@@ -1,0 +1,16 @@
+STEPS TO RUN THE PROJECT
+1) Install all the packages by npm i
+2) Pass the connection string (URI) in the .env file .
+3) Run the application by typing npm start (Uses nodemon so it automatically restarts after saving changes)
+
+FLOW OF THE PROJECT FOR DEVELOPMENT
+1) Create a unique file in routes folder corresponding to the required route.
+2) Register its usage in the main entry point (server.js)
+3) Create a unique folder in the controllers folder for the specific modules.
+4) Create two files for the controller and service of the same.
+
+FLOW OF AN API REQUEST
+1) After a network request, the request is passed to the corresponding ROUTE.
+2) The ROUTE calls the CONTROLLER based on the params and URL.
+3) The SERVICES execute the business logic.
+4) The results are collected and returned back to the user by the CONTROLLER.
