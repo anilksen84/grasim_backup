@@ -344,8 +344,11 @@ const checkOrderNoDuplicate = async (req, res) => {
       orderid
     );
     res
+    
       .status(httpStatus.OK)
-      .send({ error: 0, msg: "Orders unlink successfully", data: result });
+         .send({ error: 0, msg: "duplicate status", data: result });
+      
+      
   } catch (err) {
     // console.error(":==================:", err, ":==========:");
     if (err.isJoi) {
