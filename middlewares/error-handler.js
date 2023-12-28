@@ -15,7 +15,7 @@ export default async (err, req, res, next) => {
   // catch all api errors
   if (err instanceof APIError) {
     msg = message;
-  } else if (err instanceof ValidationError) {
+  } else if (err.isJoi) {
     status = httpStatus.BAD_REQUEST;
     msg = httpStatus[httpStatus.BAD_REQUEST];
     error = err.validationErrors;
