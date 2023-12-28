@@ -10,9 +10,20 @@ import { orderErrorMessage } from '../../utils/Messages.js'
  */
 
 import {
-  getincomingorderServices,vieworderServices,getOrderEmailUsersService, getOrderIdByOrderNumberService, getOrderTraceService, updateOrderService, updateOrderProductService, unlinkOrderService, deleteOrderService, deleteOrderProductService, isOrderShipmentStartedService
+  getincomingorderServices,
+  vieworderServices,
+  getUomServices,
+  createOrderServices,
+  unlinkOrderServices,
+  checkOrderNoDuplicateServices,
+  addOrderProductServices,
+  uploadOrderServices,
+  getneworderServices, getproducttypeServices , getorderproductServices , getproductcategoryServices , updateorderreadServices , getallgarmenttypeServices
+,getalllablelistServices , gettagrequeststatusServices , getsuppliercompaniesServices , cancelorderServices , getsuppliertypeServices , createtagrequestService, fulfilledorderServices, dashboardgetordersServices , getincomingordersdownloadServices , getoutgoingordersServices, getoutgoingordersdownloadServices, placeorderServices,
+getOrderEmailUsersService, getOrderIdByOrderNumberService, getOrderTraceService, updateOrderService, updateOrderProductService, unlinkOrderService, deleteOrderService, deleteOrderProductService, isOrderShipmentStartedService
 } from "./orderServices.js";
-import { validateOrderincoming, validateViewOrder, getOrderEmailUsersValidator, getOrderIdByOrderNumberValidator, getOrderTraceValidator, updateOrderValidator, updateOrderProductValidator, unlinkOrderValidator, deleteOrderValidator, deleteOrderProductValidator, validateOrderid } from "./orderValidator.js";
+import { validateOrderincoming, validateViewOrder, validategetnewOrder, validateCreateOrder, validateUnlinkOrder, validateOrderNoDuplicate,validateAddOrderProduct, validateUploadOrder,validategetOrderproduct  , validateupdateOrder , 
+  validategettagrequest , validategetsuppliercompanies , validatecancelorder, validategetsuppliertype , validatecreatetagrequest, validatefulfilledorder, validatedashboardgetorders , validategetincomingordersdownload , validategetoutgoingorders , validategetoutgoingordersdownload, validateplaceorder} from "./orderValidator.js";
 
 //  this controller is called to get a paticular order by order_id
 const vieworder = async (req, res) => {
@@ -67,10 +78,10 @@ const getincomingorders = async (req, res) => {
       page_number,
     } = validationData;
     //const { order_number, order_companykeyid } = req.query;
-    // console.log("req.body",req.body);
+     console.log("search_text11",search_text);
     // console.log("order_number",order_number,"order_companykeyid",order_companykeyid);
     // console.log("validationData",validationData);
-    const result = await getincomingorderServices(
+      const result = await getincomingorderServices(
       companykey_id,
       from_date,
       to_date,
@@ -79,6 +90,7 @@ const getincomingorders = async (req, res) => {
       page_size,
       page_number
     );
+    console.log("search_text1",search_text);
     res
       .status(httpStatus.OK)
       .send({ error: 0, msg: "Orders extracted successfully", data: result });
@@ -102,35 +114,54 @@ const getincomingorders = async (req, res) => {
     }
   }
 };
-
+// this controller is user to get any new orders
 const getnewrecordcount = async (req, res) => {
   try {
-    const validationData = await validateOrderincoming.validateAsync(req.body);
+    const validationData = await validategetnewOrder.validateAsync(req.body);
     const {
-      companykey_id,
-      from_date,
-      to_date,
-      search_text,
-      db_param_text,
-      page_size,
-      page_number,
+        company_keyid,
     } = validationData;
     //const { order_number, order_companykeyid } = req.query;
     // console.log("req.body",req.body);
     // console.log("order_number",order_number,"order_companykeyid",order_companykeyid);
     // console.log("validationData",validationData);
-    const result = await getincomingorderServices(
-      companykey_id,
-      from_date,
-      to_date,
-      search_text,
-      db_param_text,
-      page_size,
-      page_number
+    const result = await getneworderServices(
+        company_keyid
     );
     res
       .status(httpStatus.OK)
-      .send({ error: 0, msg: "Orders extracted successfully", data: result });
+      .send({ error: 0, msg: "New Orders extracted successfully", data: result });
+  } catch (err) {
+    // console.error(":==================:", err, ":==========:");
+    if (err.isJoi) {
+      const errorMessage =
+        err.details && err.details.length > 0
+          ? `${err.details[0].path.join(".")} ${err.details[0].message}`
+          : "Validation error";
+      console.log("errorMessage", errorMessage);
+      res
+        .status(httpStatus.INTERNAL_SERVER_ERROR)
+        .send({ error: 1, msg: errorMessage, data: null });
+    } else {
+      // For other types of errors, use a generic error message.
+      console.log("errorMessage last else", err.message);
+      res
+        .status(httpStatus.INTERNAL_SERVER_ERROR)
+        .send({ error: 1, msg: err.message, data: null });
+    }
+  }
+};
+
+const getUom = async (req, res) => {
+  try {
+  
+    const result = await getUomServices(
+      req.query.company_keyid,
+      req.query.unit_map_type
+    );
+    res
+      .status(httpStatus.OK)
+      .send({ error: 0, msg: "extracted UOM list", data: result });
   } catch (err) {
     // console.error(":==================:", err, ":==========:");
     if (err.isJoi) {
@@ -221,24 +252,24 @@ const updateOrderProduct = async (req, res, next) => {
   } catch (err) {
      next(err);
   }
-}
+};
 
 // controller to unlink the order
-const unlinkOrder = async (req, res, next) => {
-  try {
-      const result = await unlinkOrderValidator.validateAsync(req.body)
-      const [data] = await unlinkOrderService(result.orderid, result.ordercompany_key_id, result.user_id)
-      res.send(
-          {
-              error: 0,
-              msg: `Order unlinked Successfully`,
-              data: data
-          }
-      )
-  } catch (err) {
-    next(err);
- }
-}
+// const unlinkOrder = async (req, res, next) => {
+//   try {
+//       const result = await unlinkOrderValidator.validateAsync(req.body)
+//       const [data] = await unlinkOrderService(result.orderid, result.ordercompany_key_id, result.user_id)
+//       res.send(
+//           {
+//               error: 0,
+//               msg: `Order unlinked Successfully`,
+//               data: data
+//           }
+//       )
+//   } catch (err) {
+//     next(err);
+//  }
+// }
 
 // controller to delete Order by orderId
 const deleteOrder = async (req, res, next) => {
@@ -255,7 +286,7 @@ const deleteOrder = async (req, res, next) => {
   } catch (err) {
      next(err);
   }
-}
+};
 
 // controller to delete Order by orderid and user_id
 const deleteOrderProduct = async (req, res, next) => {
@@ -272,7 +303,7 @@ const deleteOrderProduct = async (req, res, next) => {
   } catch (err) {
       next(err);
   }
-}
+};
 
 //to check whether the shipment is started or not 
 const isOrderShipmentStarted = async(req , res)=>{
@@ -300,9 +331,923 @@ catch (err) {
     res.status(httpStatus.INTERNAL_SERVER_ERROR).send({ error: 1, msg: err.message, data: null });
   }
 }
-}
+};
 
-export { getincomingorders, vieworder, getnewrecordcount, getOrderEmailUsers, getOrderIdByOrderNumber, getOrderTrace, updateOrder, updateOrderProduct, unlinkOrder, deleteOrder, deleteOrderProduct, isOrderShipmentStarted };
-// module.exports = {
-//     getOrderEmailusers
-// }
+const addOrderProduct = async (req, res) => {
+  try {
+   const validationData = await validateAddOrderProduct.validateAsync(req.body);
+    const {
+      p_order_id,
+      companykey_id,
+      productname,
+      productdescription,
+      productid,
+      productqty,
+      productuom,
+      p_glm,
+      p_mpg,
+      blendpercentage,
+      user_id,
+      p_gpg
+    } = validationData;
+    //const { order_number, order_companykeyid } = req.query;
+    // console.log("req.body",req.body);
+    // console.log("order_number",order_number,"order_companykeyid",order_companykeyid);
+    // console.log("validationData",validationData);
+    const result = await addOrderProductServices(
+      req.body.p_order_id,
+      req.body.companykey_id,
+      req.body.productname,
+      req.body.productdescription,
+      req.body.productid,
+      req.body.productqty,
+      req.body.productuom,
+      req.body.p_glm,
+      req.body.blendpercentage,
+      req.body.p_mpg,
+      req.body.user_id,
+      req.body.p_gpg,
+      
+    );
+    res
+      .status(httpStatus.OK)
+      .send({ error: 0, msg: "Orders Product added successfully", data: result });
+  } catch (err) {
+    // console.error(":==================:", err, ":==========:");
+    if (err.isJoi) {
+      const errorMessage =
+        err.details && err.details.length > 0
+          ? `${err.details[0].path.join(".")} ${err.details[0].message}`
+          : "Validation error";
+      console.log("errorMessage", errorMessage);
+      res
+        .status(httpStatus.INTERNAL_SERVER_ERROR)
+        .send({ error: 1, msg: errorMessage, data: null });
+    } else {
+      // For other types of errors, use a generic error message.
+      console.log("errorMessage last else", err.message);
+      res
+        .status(httpStatus.INTERNAL_SERVER_ERROR)
+        .send({ error: 1, msg: err.message, data: null });
+    }
+  }
+};
+
+const createOrder = async (req, res) => {
+  try {
+   const validationData = await validateCreateOrder.validateAsync(req.body);
+    const {
+      ordernumber,
+      order_companykey_id,
+      supplier_companykey_id,
+      orderdate,
+      orderstatus,
+      orderdescription,
+      orderexpecteddate, 
+      created_by
+      } = validationData;
+ 
+    const result = await createOrderServices(
+      ordernumber,
+      order_companykey_id,
+      supplier_companykey_id,
+      orderdate,
+      orderexpecteddate,
+      orderdescription,
+      orderstatus,
+      created_by,
+      
+    );
+    res
+      .status(httpStatus.OK)
+      .send({ error: 0, msg: "Orders created successfully", data: result });
+  } catch (err) {
+    // console.error(":==================:", err, ":==========:");
+    if (err.isJoi) {
+      const errorMessage =
+        err.details && err.details.length > 0
+          ? `${err.details[0].path.join(".")} ${err.details[0].message}`
+          : "Validation error";
+      console.log("errorMessage1", errorMessage);
+      res
+        .status(httpStatus.INTERNAL_SERVER_ERROR)
+        .send({ error: 1, msg: errorMessage, data: null });
+    } else {
+      // For other types of errors, use a generic error message.
+      console.log("errorMessage last else", err.message);
+      res
+        .status(httpStatus.INTERNAL_SERVER_ERROR)
+        .send({ error: 1, msg: err.message, data: null });
+    }
+  }
+};
+
+
+const unlinkOrder = async (req, res) => {
+  try {
+   const validationData = await validateUnlinkOrder.validateAsync(req.body);
+    const {
+      orderid,
+      ordercompany_key_id,
+      user_id
+      } = validationData;
+ 
+    const result = await unlinkOrderServices(
+      orderid,
+      ordercompany_key_id,
+      user_id
+    );
+    res
+      .status(httpStatus.OK)
+      .send({ error: 0, msg: "Orders unlink successfully", data: result });
+  } catch (err) {
+    // console.error(":==================:", err, ":==========:");
+    if (err.isJoi) {
+      const errorMessage =
+        err.details && err.details.length > 0
+          ? `${err.details[0].path.join(".")} ${err.details[0].message}`
+          : "Validation error";
+      console.log("errorMessage1", errorMessage);
+      res
+        .status(httpStatus.INTERNAL_SERVER_ERROR)
+        .send({ error: 1, msg: errorMessage, data: null });
+    } else {
+      // For other types of errors, use a generic error message.
+      console.log("errorMessage last else", err.message);
+      res
+        .status(httpStatus.INTERNAL_SERVER_ERROR)
+        .send({ error: 1, msg: err.message, data: null });
+    }
+  }
+};
+
+const checkOrderNoDuplicate = async (req, res) => {
+  try {
+   const validationData = await validateOrderNoDuplicate.validateAsync(req.body);
+    const {
+      order_no,
+      company_key_id,
+      orderid
+      } = validationData;
+ 
+    const result = await checkOrderNoDuplicateServices(
+      order_no,
+      company_key_id,
+      orderid
+    );
+    res
+      .status(httpStatus.OK)
+      .send({ error: 0, msg: "Orders unlink successfully", data: result });
+  } catch (err) {
+    // console.error(":==================:", err, ":==========:");
+    if (err.isJoi) {
+      const errorMessage =
+        err.details && err.details.length > 0
+          ? `${err.details[0].path.join(".")} ${err.details[0].message}`
+          : "Validation error";
+      console.log("errorMessage1", errorMessage);
+      res
+        .status(httpStatus.INTERNAL_SERVER_ERROR)
+        .send({ error: 1, msg: errorMessage, data: null });
+    } else {
+      // For other types of errors, use a generic error message.
+      console.log("errorMessage last else", err.message);
+      res
+        .status(httpStatus.INTERNAL_SERVER_ERROR)
+        .send({ error: 1, msg: err.message, data: null });
+    }
+  }
+};
+
+
+const uploadOrder = async (req, res) => {
+  try {
+   const validationData = await validateUploadOrder.validateAsync(req.body);
+    const {
+       user_id,
+       companykey_id
+      } = validationData;
+ 
+    const result = await uploadOrderServices(
+      user_id,
+      companykey_id
+     
+    );
+    res
+      .status(httpStatus.OK)
+      .send({ error: 0, msg: "Orders unlink successfully", data: result });
+  } catch (err) {
+    // console.error(":==================:", err, ":==========:");
+    if (err.isJoi) {
+      const errorMessage =
+        err.details && err.details.length > 0
+          ? `${err.details[0].path.join(".")} ${err.details[0].message}`
+          : "Validation error";
+      console.log("errorMessage1", errorMessage);
+      res
+        .status(httpStatus.INTERNAL_SERVER_ERROR)
+        .send({ error: 1, msg: errorMessage, data: null });
+    } else {
+      // For other types of errors, use a generic error message.
+      console.log("errorMessage last else", err.message);
+      res
+        .status(httpStatus.INTERNAL_SERVER_ERROR)
+        .send({ error: 1, msg: err.message, data: null });
+    }
+  }
+};
+
+const getproducttype = async (req, res) => {
+    try {
+      //const { order_number, order_companykeyid } = req.query;
+      // console.log("req.body",req.body);
+      // console.log("order_number",order_number,"order_companykeyid",order_companykeyid);
+      // console.log("validationData",validationData);
+      const result = await getproducttypeServices();
+      res
+        .status(httpStatus.OK)
+        .send({ error: 0, msg: "New Orders extracted successfully", data: result });
+    } catch (err) {
+      // console.error(":==================:", err, ":==========:");
+      if (err.isJoi) {
+        const errorMessage =
+          err.details && err.details.length > 0
+            ? `${err.details[0].path.join(".")} ${err.details[0].message}`
+            : "Validation error";
+        console.log("errorMessage", errorMessage);
+        res
+          .status(httpStatus.INTERNAL_SERVER_ERROR)
+          .send({ error: 1, msg: errorMessage, data: null });
+      } else {
+        // For other types of errors, use a generic error message.
+        console.log("errorMessage last else", err.message);
+        res
+          .status(httpStatus.INTERNAL_SERVER_ERROR)
+          .send({ error: 1, msg: err.message, data: null });
+      }
+    }
+  };
+
+  const getorderproduct = async (req, res) => {
+    try {
+      const validationData = await validategetOrderproduct.validateAsync(req.body);
+      const {
+        orderid,
+      } = validationData;
+      //const { order_number, order_companykeyid } = req.query;
+      // console.log("req.body",req.body);
+      // console.log("order_number",order_number,"order_companykeyid",order_companykeyid);
+      // console.log("validationData",validationData);
+      const result = await getorderproductServices(
+        orderid
+      );
+      res
+        .status(httpStatus.OK)
+       // console.log("KHAns result" , )
+        .send({ error: 0, msg: "Orders extracted successfully", data: result });
+    } catch (err) {
+      // console.error(":==================:", err, ":==========:");
+      if (err.isJoi) {
+        const errorMessage =
+          err.details && err.details.length > 0
+            ? `${err.details[0].path.join(".")} ${err.details[0].message}`
+            : "Validation error";
+        console.log("errorMessage", errorMessage);
+        res
+          .status(httpStatus.INTERNAL_SERVER_ERROR)
+          .send({ error: 1, msg: errorMessage, data: null });
+      } else {
+        // For other types of errors, use a generic error message.
+        console.log("errorMessage last else", err.message);
+        res
+          .status(httpStatus.INTERNAL_SERVER_ERROR)
+          .send({ error: 1, msg: err.message, data: null });
+      }
+    }
+  };
+
+  const getproductcategory = async (req, res) => {
+    try {
+      //const { order_number, order_companykeyid } = req.query;
+      // console.log("req.body",req.body);
+      // console.log("order_number",order_number,"order_companykeyid",order_companykeyid);
+      // console.log("validationData",validationData);
+      const result = await getproductcategoryServices();
+      res
+        .status(httpStatus.OK)
+        .send({ error: 0, msg: "New Orders for extracted successfully", data: result });
+    } catch (err) {
+      // console.error(":==================:", err, ":==========:");
+      if (err.isJoi) {
+        const errorMessage =
+          err.details && err.details.length > 0
+            ? `${err.details[0].path.join(".")} ${err.details[0].message}`
+            : "Validation error";
+        console.log("errorMessage", errorMessage);
+        res
+          .status(httpStatus.INTERNAL_SERVER_ERROR)
+          .send({ error: 1, msg: errorMessage, data: null });
+      } else {
+        // For other types of errors, use a generic error message.
+        console.log("errorMessage last else", err.message);
+        res
+          .status(httpStatus.INTERNAL_SERVER_ERROR)
+          .send({ error: 1, msg: err.message, data: null });
+      }
+    }
+  };
+
+  const updateorderread = async (req, res) => {
+    try {
+      const validationData = await validateupdateOrder.validateAsync(req.body);
+      const {
+        orderid,
+      } = validationData;
+      //const { order_number, order_companykeyid } = req.query;
+      // console.log("req.body",req.body);
+      // console.log("order_number",order_number,"order_companykeyid",order_companykeyid);
+      // console.log("validationData",validationData);
+      const result = await updateorderreadServices(
+        orderid
+      );
+      res
+        .status(httpStatus.OK)
+       // console.log("KHAns result" , )
+        .send({ error: 0, msg: "Orders extracted successfully", data: result });
+    } catch (err) {
+      // console.error(":==================:", err, ":==========:");
+      if (err.isJoi) {
+        const errorMessage =
+          err.details && err.details.length > 0
+            ? `${err.details[0].path.join(".")} ${err.details[0].message}`
+            : "Validation error";
+        console.log("errorMessage", errorMessage);
+        res
+          .status(httpStatus.INTERNAL_SERVER_ERROR)
+          .send({ error: 1, msg: errorMessage, data: null });
+      } else {
+        // For other types of errors, use a generic error message.
+        console.log("errorMessage last else", err.message);
+        res
+          .status(httpStatus.INTERNAL_SERVER_ERROR)
+          .send({ error: 1, msg: err.message, data: null });
+      }
+    }
+  };
+
+  const getallgarmenttype = async (req, res) => {
+    try {
+      //const { order_number, order_companykeyid } = req.query;
+      // console.log("req.body",req.body);
+      // console.log("order_number",order_number,"order_companykeyid",order_companykeyid);
+      // console.log("validationData",validationData);
+      const result = await getallgarmenttypeServices();
+      res
+        .status(httpStatus.OK)
+        .send({ error: 0, msg: "New Orders for extracted successfully", data: result });
+    } catch (err) {
+      // console.error(":==================:", err, ":==========:");
+      if (err.isJoi) {
+        const errorMessage =
+          err.details && err.details.length > 0
+            ? `${err.details[0].path.join(".")} ${err.details[0].message}`
+            : "Validation error";
+        console.log("errorMessage", errorMessage);
+        res
+          .status(httpStatus.INTERNAL_SERVER_ERROR)
+          .send({ error: 1, msg: errorMessage, data: null });
+      } else {
+        // For other types of errors, use a generic error message.
+        console.log("errorMessage last else", err.message);
+        res
+          .status(httpStatus.INTERNAL_SERVER_ERROR)
+          .send({ error: 1, msg: err.message, data: null });
+      }
+    }
+  };
+
+  const getalllablelist = async (req, res) => {
+    try {
+      //const { order_number, order_companykeyid } = req.query;
+      // console.log("req.body",req.body);
+      // console.log("order_number",order_number,"order_companykeyid",order_companykeyid);
+      // console.log("validationData",validationData);
+      const result = await getalllablelistServices();
+      res
+        .status(httpStatus.OK)
+        .send({ error: 0, msg: "New Orders for extracted successfully", data: result });
+    } catch (err) {
+      // console.error(":==================:", err, ":==========:");
+      if (err.isJoi) {
+        const errorMessage =
+          err.details && err.details.length > 0
+            ? `${err.details[0].path.join(".")} ${err.details[0].message}`
+            : "Validation error";
+        console.log("errorMessage", errorMessage);
+        res
+          .status(httpStatus.INTERNAL_SERVER_ERROR)
+          .send({ error: 1, msg: errorMessage, data: null });
+      } else {
+        // For other types of errors, use a generic error message.
+        console.log("errorMessage last else", err.message);
+        res
+          .status(httpStatus.INTERNAL_SERVER_ERROR)
+          .send({ error: 1, msg: err.message, data: null });
+      }
+    }
+  };
+
+  const gettagrequeststatus = async (req, res) => {
+    try {
+      const validationData = await validategettagrequest.validateAsync(req.body);
+      const {
+        orderid,
+      } = validationData;
+      //const { order_number, order_companykeyid } = req.query;
+      // console.log("req.body",req.body);
+      // console.log("order_number",order_number,"order_companykeyid",order_companykeyid);
+      // console.log("validationData",validationData);
+      const result = await gettagrequeststatusServices(
+        orderid
+      );
+      res
+        .status(httpStatus.OK)
+       // console.log("KHAns result" , )
+        .send({ error: 0, msg: "Tag request extracted successfully", data: result });
+    } catch (err) {
+      // console.error(":==================:", err, ":==========:");
+      if (err.isJoi) {
+        const errorMessage =
+          err.details && err.details.length > 0
+            ? `${err.details[0].path.join(".")} ${err.details[0].message}`
+            : "Validation error";
+        console.log("errorMessage", errorMessage);
+        res
+          .status(httpStatus.INTERNAL_SERVER_ERROR)
+          .send({ error: 1, msg: errorMessage, data: null });
+      } else {
+        // For other types of errors, use a generic error message.
+        console.log("errorMessage last else", err.message);
+        res
+          .status(httpStatus.INTERNAL_SERVER_ERROR)
+          .send({ error: 1, msg: err.message, data: null });
+      }
+    }
+  };
+
+  const getsuppliercompanies = async (req, res) => {
+    try {
+      const validationData = await validategetsuppliercompanies.validateAsync(req.body);
+      const {
+        company_keyid,
+      } = validationData;
+      //const { order_number, order_companykeyid } = req.query;
+      // console.log("req.body",req.body);
+      // console.log("order_number",order_number,"order_companykeyid",order_companykeyid);
+      // console.log("validationData",validationData);
+      const result = await getsuppliercompaniesServices(
+        company_keyid
+      );
+      res
+        .status(httpStatus.OK)
+       // console.log("KHAns result" , )
+        .send({ error: 0, msg: "Supplier companies extracted successfully", data: result });
+    } catch (err) {
+      // console.error(":==================:", err, ":==========:");
+      if (err.isJoi) {
+        const errorMessage =
+          err.details && err.details.length > 0
+            ? `${err.details[0].path.join(".")} ${err.details[0].message}`
+            : "Validation error";
+        console.log("errorMessage", errorMessage);
+        res
+          .status(httpStatus.INTERNAL_SERVER_ERROR)
+          .send({ error: 1, msg: errorMessage, data: null });
+      } else {
+        // For other types of errors, use a generic error message.
+        console.log("errorMessage last else", err.message);
+        res
+          .status(httpStatus.INTERNAL_SERVER_ERROR)
+          .send({ error: 1, msg: err.message, data: null });
+      }
+    }
+  };
+
+  const cancelorder = async (req, res) => {
+    try {
+      const validationData = await validatecancelorder.validateAsync(req.body);
+      const {
+        orderid,
+        cancelreason,
+        user_id,
+      } = validationData;
+      //const { order_number, order_companykeyid } = req.query;
+      // console.log("req.body",req.body);
+      // console.log("order_number",order_number,"order_companykeyid",order_companykeyid);
+      // console.log("validationData",validationData);
+      const result = await cancelorderServices(
+        orderid,
+        cancelreason,
+        user_id
+      );
+      res
+        .status(httpStatus.OK)
+       // console.log("KHAns result" , )
+        .send({ error: 0, msg: "cancelled order successfully", data: result });
+    } catch (err) {
+      // console.error(":==================:", err, ":==========:");
+      if (err.isJoi) {
+        const errorMessage =
+          err.details && err.details.length > 0
+            ? `${err.details[0].path.join(".")} ${err.details[0].message}`
+            : "Validation error";
+        console.log("errorMessage", errorMessage);
+        res
+          .status(httpStatus.INTERNAL_SERVER_ERROR)
+          .send({ error: 1, msg: errorMessage, data: null });
+      } else {
+        // For other types of errors, use a generic error message.
+        console.log("errorMessage last else", err.message);
+        res
+          .status(httpStatus.INTERNAL_SERVER_ERROR)
+          .send({ error: 1, msg: err.message, data: null });
+      }
+    }
+  };
+  const getsuppliertype = async (req, res) => {
+    try {
+      const validationData = await validategetsuppliertype.validateAsync(req.body);
+      const {
+        company_keyid,
+      } = validationData;
+      //const { order_number, order_companykeyid } = req.query;
+      // console.log("req.body",req.body);
+      // console.log("order_number",order_number,"order_companykeyid",order_companykeyid);
+      // console.log("validationData",validationData);
+      const result = await getsuppliertypeServices(
+        company_keyid
+      );
+      res
+        .status(httpStatus.OK)
+       // console.log("KHAns result" , )
+        .send({ error: 0, msg: "Fetched supplier type successfully", data: result });
+    } catch (err) {
+      // console.error(":==================:", err, ":==========:");
+      if (err.isJoi) {
+        const errorMessage =
+          err.details && err.details.length > 0
+            ? `${err.details[0].path.join(".")} ${err.details[0].message}`
+            : "Validation error";
+        console.log("errorMessage", errorMessage);
+        res
+          .status(httpStatus.INTERNAL_SERVER_ERROR)
+          .send({ error: 1, msg: errorMessage, data: null });
+      } else {
+        // For other types of errors, use a generic error message.
+        console.log("errorMessage last else", err.message);
+        res
+          .status(httpStatus.INTERNAL_SERVER_ERROR)
+          .send({ error: 1, msg: err.message, data: null });
+      }
+    }
+  };
+  
+  const createtagrequest = async (req, res) => {
+    try {
+      const validationData = await validatecreatetagrequest.validateAsync(req.body);
+      const {
+        company_keyid , 
+        orderid , 
+        ordernumber , 
+        quantityrequest , 
+        labelid , 
+        styleno , 
+        p_color , 
+        p_remarks , 
+        fibre_name , 
+        p_garment_type , 
+        gst_no , 
+        p_address , 
+        p_pincode , 
+        person_name , 
+        csvemail , 
+        person_no , 
+        user_id ,
+      } = validationData;
+      //const { order_number, order_companykeyid } = req.query;
+      // console.log("req.body",req.body);
+      // console.log("order_number",order_number,"order_companykeyid",order_companykeyid);
+      // console.log("validationData",validationData);
+      const result = await createtagrequestService(
+        company_keyid , 
+        orderid , 
+        ordernumber , 
+        quantityrequest , 
+        labelid , 
+        styleno , 
+        p_color , 
+        p_remarks , 
+        fibre_name , 
+        p_garment_type , 
+        gst_no , 
+        p_address , 
+        p_pincode , 
+        person_name , 
+        csvemail , 
+        person_no , 
+        user_id ,
+      );
+      res
+        .status(httpStatus.OK)
+       // console.log("KHAns result" , )
+        .send({ error: 0, msg: "Fetched supplier type successfully", data: result });
+    } catch (err) {
+      // console.error(":==================:", err, ":==========:");
+      if (err.isJoi) {
+        const errorMessage =
+          err.details && err.details.length > 0
+            ? `${err.details[0].path.join(".")} ${err.details[0].message}`
+            : "Validation error";
+        console.log("errorMessage", errorMessage);
+        res
+          .status(httpStatus.INTERNAL_SERVER_ERROR)
+          .send({ error: 1, msg: errorMessage, data: null });
+      } else {
+        // For other types of errors, use a generic error message.
+        console.log("errorMessage last else", err.message);
+        res
+          .status(httpStatus.INTERNAL_SERVER_ERROR)
+          .send({ error: 1, msg: err.message, data: null });
+      }
+    }
+  };
+  const fulfilledorder = async (req, res) => {
+    try {
+      const validationData = await validatefulfilledorder.validateAsync(req.body);
+      const {
+        orderid,
+        userid,
+      } = validationData;
+      //const { order_number, order_companykeyid } = req.query;
+      // console.log("req.body",req.body);
+      // console.log("order_number",order_number,"order_companykeyid",order_companykeyid);
+      // console.log("validationData",validationData);
+      const result = await fulfilledorderServices(
+        orderid,
+        userid
+      );
+      res
+        .status(httpStatus.OK)
+       // console.log("KHAns result" , )
+        .send({ error: 0, msg: "order fullfilled successfully", data: result });
+    } catch (err) {
+      // console.error(":==================:", err, ":==========:");
+      if (err.isJoi) {
+        const errorMessage =
+          err.details && err.details.length > 0
+            ? `${err.details[0].path.join(".")} ${err.details[0].message}`
+            : "Validation error";
+        console.log("errorMessage", errorMessage);
+        res
+          .status(httpStatus.INTERNAL_SERVER_ERROR)
+          .send({ error: 1, msg: errorMessage, data: null });
+      } else {
+        // For other types of errors, use a generic error message.
+        console.log("errorMessage last else", err.message);
+        res
+          .status(httpStatus.INTERNAL_SERVER_ERROR)
+          .send({ error: 1, msg: err.message, data: null });
+      }
+    }
+  };
+  const dashboardgetorders = async (req, res) => {
+    try {
+      console.log("from_date", req.body);
+      const validationData = await validatedashboardgetorders.validateAsync(req.body);
+      // const {
+      //   from_date,
+      //   to_date,
+      // } = validationData;
+      // //const { order_number, order_companykeyid } = req.query;
+      // 
+      // console.log("order_number",order_number,"order_companykeyid",order_companykeyid);
+      // console.log("validationData",validationData);
+      const result = await dashboardgetordersServices(
+        validationData.from_date,
+        validationData.to_date
+      );
+     // console.log("to_date",to_date);
+      res
+        .status(httpStatus.OK)
+       // console.log("KHAns result" , )
+        .send({ error: 0, msg: "order extracted successfully", data: result[0],totalRecords:result[0].length });
+    } catch (err) {
+      // console.error(":==================:", err, ":==========:");
+      if (err.isJoi) {
+        const errorMessage =
+          err.details && err.details.length > 0
+            ? `${err.details[0].path.join(".")} ${err.details[0].message}`
+            : "Validation error";
+        console.log("errorMessage", errorMessage);
+        res
+          .status(httpStatus.INTERNAL_SERVER_ERROR)
+          .send({ error: 1, msg: errorMessage, data: null });
+      } else {
+        // For other types of errors, use a generic error message.
+        console.log("errorMessage last else", err.message);
+        res
+          .status(httpStatus.INTERNAL_SERVER_ERROR)
+          .send({ error: 1, msg: err.message, data: null });
+      }
+    }
+  };
+
+  const getincomingordersdownload = async (req, res) => {
+    try {
+      const validationData = await validategetincomingordersdownload.validateAsync(req.body);
+      const {
+        companykey_id,
+        from_date,
+        to_date,
+        search_text,
+        db_param_text, 
+      } = validationData;
+      //const { order_number, order_companykeyid } = req.query;
+       console.log("search_text11",search_text);
+      // console.log("order_number",order_number,"order_companykeyid",order_companykeyid);
+      // console.log("validationData",validationData);
+        const result = await getincomingordersdownloadServices(
+        companykey_id,
+        from_date,
+        to_date,
+        search_text,
+        db_param_text,
+      );
+      console.log("search_text1",search_text);
+      res
+        .status(httpStatus.OK)
+        .send({ error: 0, msg: "Orders extracted successfully", data: result });
+    } catch (err) {
+      // console.error(":==================:", err, ":==========:");
+      if (err.isJoi) {
+        const errorMessage =
+          err.details && err.details.length > 0
+            ? `${err.details[0].path.join(".")} ${err.details[0].message}`
+            : "Validation error";
+        console.log("errorMessage", errorMessage);
+        res
+          .status(httpStatus.INTERNAL_SERVER_ERROR)
+          .send({ error: 1, msg: errorMessage, data: null });
+      } else {
+        // For other types of errors, use a generic error message.
+        console.log("errorMessage last else", err.message);
+        res
+          .status(httpStatus.INTERNAL_SERVER_ERROR)
+          .send({ error: 1, msg: err.message, data: null });
+      }
+    }
+  };
+
+
+  const getoutgoingorders = async (req, res) => {
+    try {
+      const validationData = await validategetoutgoingorders.validateAsync(req.body);
+      const {
+        companykey_id,
+        from_date,
+        to_date,
+        search_text,
+        db_param_text, 
+        page_size,
+       page_number,
+      } = validationData;
+      //const { order_number, order_companykeyid } = req.query;
+       console.log("search_text11",search_text);
+      // console.log("order_number",order_number,"order_companykeyid",order_companykeyid);
+      // console.log("validationData",validationData);
+        const result = await getoutgoingordersServices(
+        companykey_id,
+        from_date,
+        to_date,
+        search_text,
+        db_param_text,
+        page_size,
+        page_number,
+      );
+      console.log("search_text1",search_text);
+      res
+        .status(httpStatus.OK)
+        .send({ error: 0, msg: "Orders extracted successfully", data: result });
+    } catch (err) {
+      // console.error(":==================:", err, ":==========:");
+      if (err.isJoi) {
+        const errorMessage =
+          err.details && err.details.length > 0
+            ? `${err.details[0].path.join(".")} ${err.details[0].message}`
+            : "Validation error";
+        console.log("errorMessage", errorMessage);
+        res
+          .status(httpStatus.INTERNAL_SERVER_ERROR)
+          .send({ error: 1, msg: errorMessage, data: null });
+      } else {
+        // For other types of errors, use a generic error message.
+        console.log("errorMessage last else", err.message);
+        res
+          .status(httpStatus.INTERNAL_SERVER_ERROR)
+          .send({ error: 1, msg: err.message, data: null });
+      }
+    }
+  };
+  const getoutgoingordersdownload = async (req, res) => {
+    try {
+      const validationData = await validategetoutgoingordersdownload.validateAsync(req.body);
+      const {
+        companykey_id,
+        from_date,
+        to_date,
+        search_text,
+        db_param_text,
+      } = validationData;
+      //const { order_number, order_companykeyid } = req.query;
+       console.log("search_text11",search_text);
+      // console.log("order_number",order_number,"order_companykeyid",order_companykeyid);
+      // console.log("validationData",validationData);
+        const result = await getoutgoingordersdownloadServices(
+        companykey_id,
+        from_date,
+        to_date,
+        search_text,
+        db_param_text
+      );
+      console.log("search_text1",search_text);
+      res
+        .status(httpStatus.OK)
+        .send({ error: 0, msg: "Orders extracted successfully", data: result });
+    } catch (err) {
+      // console.error(":==================:", err, ":==========:");
+      if (err.isJoi) {
+        const errorMessage =
+          err.details && err.details.length > 0
+            ? `${err.details[0].path.join(".")} ${err.details[0].message}`
+            : "Validation error";
+        console.log("errorMessage", errorMessage);
+        res
+          .status(httpStatus.INTERNAL_SERVER_ERROR)
+          .send({ error: 1, msg: errorMessage, data: null });
+      } else {
+        // For other types of errors, use a generic error message.
+        console.log("errorMessage last else", err.message);
+        res
+          .status(httpStatus.INTERNAL_SERVER_ERROR)
+          .send({ error: 1, msg: err.message, data: null });
+      }
+    }
+  };
+
+  const placeorder = async (req, res) => {
+    try {
+      const validationData = await validateplaceorder.validateAsync(req.body);
+      const {
+        orderid,
+        ordercompany_key_id,
+        user_id,
+      } = validationData;
+      //const { order_number, order_companykeyid } = req.query;
+      // console.log("search_text11",search_text);
+      // console.log("order_number",order_number,"order_companykeyid",order_companykeyid);
+      // console.log("validationData",validationData);
+        const result = await placeorderServices(
+          orderid,
+          ordercompany_key_id,
+          user_id,
+      );
+   //   console.log("search_text1",search_text);
+      res
+        .status(httpStatus.OK)
+        .send({ error: 0, msg: "Orders extracted successfully", data: result });
+    } catch (err) {
+      // console.error(":==================:", err, ":==========:");
+      if (err.isJoi) {
+        const errorMessage =
+          err.details && err.details.length > 0
+            ? `${err.details[0].path.join(".")} ${err.details[0].message}`
+            : "Validation error";
+        console.log("errorMessage", errorMessage);
+        res
+          .status(httpStatus.INTERNAL_SERVER_ERROR)
+          .send({ error: 1, msg: errorMessage, data: null });
+      } else {
+        // For other types of errors, use a generic error message.
+        console.log("errorMessage last else", err.message);
+        res
+          .status(httpStatus.INTERNAL_SERVER_ERROR)
+          .send({ error: 1, msg: err.message, data: null });
+      }
+    }
+  };
+  
+
+
+export { getincomingorders, vieworder, getnewrecordcount , getproducttype , getorderproduct , getproductcategory , updateorderread ,
+getallgarmenttype, getalllablelist , gettagrequeststatus , getsuppliercompanies , cancelorder , getsuppliertype ,createtagrequest, fulfilledorder, dashboardgetorders , getincomingordersdownload , getoutgoingorders , getoutgoingordersdownload , placeorder,
+getUom, addOrderProduct, createOrder, unlinkOrder,checkOrderNoDuplicate, uploadOrder, getOrderEmailUsers, getOrderIdByOrderNumber, getOrderTrace, updateOrder, updateOrderProduct, deleteOrder, deleteOrderProduct, isOrderShipmentStarted};
