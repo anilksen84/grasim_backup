@@ -25,7 +25,7 @@ const validategetnewOrder = Joi.object().keys({
 });
 
 const getOrderEmailUsersValidator = Joi.object().keys({
-  order_id: Joi.number().required(),
+  orderId: Joi.number().required(),
 }).options({ abortEarly: false});;
 
 const getOrderIdByOrderNumberValidator = Joi.object().keys({
@@ -67,15 +67,15 @@ const updateOrderValidator = Joi.object().keys({
 
 // validator for unlinkOrder controller
 const unlinkOrderValidator = Joi.object().keys({
-  orderid: Joi.number().required(),
+  orderId: Joi.number().required(),
   ordercompany_key_id: Joi.number().required(),
   user_id: Joi.number().required()
 });
 
 // Validator for deleteOrder Controller
 const deleteOrderValidator = Joi.object().keys({
-  orderid: Joi.number().required(),
-  user_id: Joi.number().required()
+  orderId: Joi.number().required(),
+  userId: Joi.number().required()
 });
 
 // Validator for deleteOrderProduct Controller

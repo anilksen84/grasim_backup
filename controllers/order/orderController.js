@@ -187,10 +187,8 @@ const getUom = async (req, res) => {
 // Controller to get email id of all users to be notified while placing/ cancelling the order.
 const getOrderEmailUsers = async(req, res, next) => {
   try {
-      const validationData = await getOrderEmailUsersValidator.validateAsync( req.params ); 
-      const { order_id } = validationData
-      console.log('validationData',validationData)    
-      const result = await getOrderEmailUsersService(order_id);  
+      const orderId = await getOrderEmailUsersValidator.validateAsync( req.params );  
+      const result = await getOrderEmailUsersService(orderId);  
       res.status(httpStatus.OK).send({ error: 0, msg: orderErrorMessage.success.userEmailId, data: result });
     } catch (err) {
      next(err);
@@ -225,7 +223,7 @@ const getOrderTrace = async(req, res, next) => {
 const updateOrder = async (req, res, next) => {
   try {
       const result = await updateOrderValidator.validateAsync(req.body)
-      const [data] = await updateOrderService( [result.ordernumber, result.order_companykey_id, result.supplier_companykey_id , result.orderdate, result.orderexpecteddate, result.orderdescription, result.user_id, result.orderid] )
+      const [data] = await updateOrderService( result )
       res.send(
           {
               error: 0,
@@ -256,27 +254,34 @@ const updateOrderProduct = async (req, res, next) => {
 };
 
 // controller to unlink the order
-// const unlinkOrder = async (req, res, next) => {
-//   try {
-//       const result = await unlinkOrderValidator.validateAsync(req.body)
-//       const [data] = await unlinkOrderService(result.orderid, result.ordercompany_key_id, result.user_id)
-//       res.send(
-//           {
-//               error: 0,
-//               msg: `Order unlinked Successfully`,
-//               data: data
-//           }
-//       )
-//   } catch (err) {
-//     next(err);
-//  }
-// }
+const unlinkOrder = async (req, res, next) => {
+  try {
+      const action = req.query.action;
+      const orderId = req.params.orderId;
+      const { ordercompany_key_id, user_id } = req.body;
+      if(action === 'link') {
+        const result = await unlinkOrderValidator.validateAsync({ orderId, ordercompany_key_id, user_id})
+        const [data] = await unlinkOrderService(result)
+        res.send(
+            {
+                error: 0,
+                msg: `Order unlinked Successfully`,
+                data: data
+            }
+        )
+      }
+  } catch (err) {
+    next(err);
+ }
+}
 
 // controller to delete Order by orderId
 const deleteOrder = async (req, res, next) => {
   try {
-    const result = await deleteOrderValidator.validateAsync(req.body)
-    const [id, data] = await deleteOrderService(result.orderid, result.user_id);
+    const orderId = req.params.orderId;
+    const userId = req.body.user_id;
+    const result = await deleteOrderValidator.validateAsync({orderId , userId})
+    const [id, data] = await deleteOrderService( result );
       res.send(
           {
               error: 0,
@@ -293,7 +298,7 @@ const deleteOrder = async (req, res, next) => {
 const deleteOrderProduct = async (req, res, next) => {
   try {
       const result = await deleteOrderProductValidator.validateAsync(req.body)
-      const [id, data] = await deleteOrderProductService(result.orderproduct_id, result.user_id);
+      const [id, data] = await deleteOrderProductService(result);
       res.send(
           {
               error: 0,
@@ -444,43 +449,43 @@ const createOrder = async (req, res) => {
 };
 
 
-const unlinkOrder = async (req, res) => {
-  try {
-   const validationData = await validateUnlinkOrder.validateAsync(req.body);
-    const {
-      orderid,
-      ordercompany_key_id,
-      user_id
-      } = validationData;
+// const unlinkOrder = async (req, res) => {
+//   try {
+//    const validationData = await validateUnlinkOrder.validateAsync(req.body);
+//     const {
+//       orderid,
+//       ordercompany_key_id,
+//       user_id
+//       } = validationData;
  
-    const result = await unlinkOrderServices(
-      orderid,
-      ordercompany_key_id,
-      user_id
-    );
-    res
-      .status(httpStatus.OK)
-      .send({ error: 0, msg: "Orders unlink successfully", data: result });
-  } catch (err) {
-    // console.error(":==================:", err, ":==========:");
-    if (err.isJoi) {
-      const errorMessage =
-        err.details && err.details.length > 0
-          ? `${err.details[0].path.join(".")} ${err.details[0].message}`
-          : "Validation error";
-      console.log("errorMessage1", errorMessage);
-      res
-        .status(httpStatus.INTERNAL_SERVER_ERROR)
-        .send({ error: 1, msg: errorMessage, data: null });
-    } else {
-      // For other types of errors, use a generic error message.
-      console.log("errorMessage last else", err.message);
-      res
-        .status(httpStatus.INTERNAL_SERVER_ERROR)
-        .send({ error: 1, msg: err.message, data: null });
-    }
-  }
-};
+//     const result = await unlinkOrderServices(
+//       orderid,
+//       ordercompany_key_id,
+//       user_id
+//     );
+//     res
+//       .status(httpStatus.OK)
+//       .send({ error: 0, msg: "Orders unlink successfully", data: result });
+//   } catch (err) {
+//     // console.error(":==================:", err, ":==========:");
+//     if (err.isJoi) {
+//       const errorMessage =
+//         err.details && err.details.length > 0
+//           ? `${err.details[0].path.join(".")} ${err.details[0].message}`
+//           : "Validation error";
+//       console.log("errorMessage1", errorMessage);
+//       res
+//         .status(httpStatus.INTERNAL_SERVER_ERROR)
+//         .send({ error: 1, msg: errorMessage, data: null });
+//     } else {
+//       // For other types of errors, use a generic error message.
+//       console.log("errorMessage last else", err.message);
+//       res
+//         .status(httpStatus.INTERNAL_SERVER_ERROR)
+//         .send({ error: 1, msg: err.message, data: null });
+//     }
+//   }
+// };
 
 const checkOrderNoDuplicate = async (req, res) => {
   try {

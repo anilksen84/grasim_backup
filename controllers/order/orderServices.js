@@ -1,7 +1,7 @@
 import sequelize from "../../config/config.js"
 //import { v4 as uuidv4 } from 'uuid';
 import { QueryTypes } from 'sequelize';
-import { getOrderEmailUsersDAO, checkOrderExistsDAO, checkOrderPlacedDAO, getOrderIdByOrderNumberDAO, updateOrderDAO, unlinkOrderDAO, deleteOrderDAO } from "./orderDAO.js";
+import { getOrderEmailUsersDAO, checkOrderExistsDAO, checkOrderPlacedDAO, getOrderIdByOrderNumberDAO, updateOrderDAO, unlinkOrderDAO, deleteOrderDAO, deleteOrderProductDAO } from "./orderDAO.js";
 
 // this query is user for vieworder bu order_id
 const vieworderServices = async (orderid) => {
@@ -1641,19 +1641,19 @@ const updateIPorderprocessflowServices = async (orderid, ordercompany_key_id, us
     }
 };
 
-const getOrderEmailUsersService = async (order_id) => {
-    return await getOrderEmailUsersDAO(order_id);
+const getOrderEmailUsersService = async (value) => {
+    return await getOrderEmailUsersDAO(value);
 
 }
 
 // Service to get the orderId by orderNumber
 const getOrderIdByOrderNumberService = async (order_number, order_companykeyid) => {
     let orderid;
-    const checkOrderExists = await checkOrderExistsDAO(order_number, order_companykeyid);
+    const checkOrderExists = await checkOrderExistsDAO({order_number, order_companykeyid});
     if (checkOrderExists[0].count > 0) {
-        const checkOrderPlaced = await checkOrderPlacedDAO(order_number, order_companykeyid);
+        const checkOrderPlaced = await checkOrderPlacedDAO({order_number, order_companykeyid});
         if (checkOrderPlaced[0].is_order_placed == 0) {
-            orderid = await getOrderIdByOrderNumberDAO(order_number, order_companykeyid);
+            orderid = await getOrderIdByOrderNumberDAO({order_number, order_companykeyid});
             orderid = orderid[0].order_id;
         }
         else {
@@ -1724,8 +1724,8 @@ const getOrderTraceService = async (linked_orderid) => {
 }
 
 // Service to update the order
-const updateOrderService = async (data) => {
-    await updateOrderDAO(data)
+const updateOrderService = async (value) => {
+    await updateOrderDAO(value)
     return [1];
 }
 
@@ -1788,28 +1788,21 @@ const updateOrderProductService = async (order_productid, companykey_id, product
 }
 
 // Service to unlink the order
-const unlinkOrderService = async (orderid, ordercompany_key_id, user_id) => {
-    await unlinkOrderDAO(user_id, orderid, ordercompany_key_id);
+const unlinkOrderService = async (value) => {
+    await unlinkOrderDAO(value);
     return [1];
 }
 
 // Service to delete Order
-const deleteOrderService = async (orderId, user_id) => {
-    await deleteOrderDAO([orderId, user_id])
-    return [orderId, 1]
+const deleteOrderService = async (value) => {
+    await deleteOrderDAO(value)
+    return [value.orderId, 1]
 }
 
 // Service to delete Order
-const deleteOrderProductService = async (orderproduct_id, user_id) => {
-    await sequelize.query(`UPDATE order_product
-    SET is_deleted = 1,
-        modified_date = now(),
-        modified_by = $2
-WHERE order_product_id = $1`, {
-    bind: [orderproduct_id, user_id],
-    type: QueryTypes.UPDATE
-})
-    return [orderproduct_id, 1]
+const deleteOrderProductService = async (value) => {
+  await deleteOrderProductDAO(value);
+    return [value.orderproduct_id, 1]
 }
 
 //to check whether the shipment is started or not 
