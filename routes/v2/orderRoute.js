@@ -29,7 +29,7 @@ orders.post('/create_order', createOrder)
 orders.post('/unlink_order', unlinkOrder)
 orders.get('/is_order_no_duplicate', checkOrderNoDuplicate)
 orders.post('/upload_order', uploadOrder)
-orders.get('/get_incoming_orders', getincomingorders) // to get incomingorder for the user it is still WIP
+orders.get('/get_incoming_orders', getincomingorders) // to get incomingorder for the user 
 orders.get('/get_product_type', getproducttype) // to get the product type
 orders.get('/get_order_product', getorderproduct) // to get the order product details
 orders.get('/get_product_category', getproductcategory) //to get the product category

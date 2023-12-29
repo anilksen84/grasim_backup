@@ -196,7 +196,7 @@ const gettagrequeststatusServices = async (orderid) => {
   const data = await sequelize.query(
     `SELECT tag_id FROM tagging_request WHERE order_id = ${orderid};`
   );
-  return data[0];
+  return data[0][0];
 };
 
 const getsuppliercompaniesServices = async (company_keyid) => {
