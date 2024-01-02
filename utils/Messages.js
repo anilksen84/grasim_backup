@@ -32,4 +32,16 @@ const orderErrorMessage = {
 
     }
 }
-export { usersErrorMessage, companyErrorMessage, orderErrorMessage }
+
+
+const LoggerMessages = {
+    infoMessages: {
+        "entered": "Entered the Controller: ",
+        "exited": "Exited the Controller: ",
+    },
+    errorMessages:{
+        "validationError":"VALIDATION ERROR! message: ",
+        "otherError":"ERROR! error:1, message: ",
+    }
+}
+export { usersErrorMessage, companyErrorMessage, LoggerMessages, orderErrorMessage}
