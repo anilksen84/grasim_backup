@@ -9,7 +9,7 @@ getOrderEmailUsers, getOrderIdByOrderNumber, getOrderTrace, updateOrder, updateO
 const orders = express.Router();
 
 orders.get('/get_outgoing_orders', getincomingorders) // to get incomingorder for the user it is still WIP
-orders.get('/view_order', vieworder) // this route is called to get a paticular order by order_id
+orders.get('/:id', vieworder) // this route is called to get a paticular order by order_id
 orders.get('/get_new_record_count', getnewrecordcount) // to get any new orders if users has any
 orders.get('/:order_id/email', getOrderEmailUsers); // API endpoint to get the emails of users 
 orders.get('/orderid/:orderNumber', getOrderIdByOrderNumber); // API endpoint to get the order_id by ordernumber 
