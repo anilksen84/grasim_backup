@@ -5,10 +5,8 @@ import cors from 'cors';
 import morgan from 'morgan';
 import { fileURLToPath } from 'url';
 import { badJsonHandler, notFoundHandler, errorHandler } from './middlewares/index.js';
-import { Logger } from './config/logger.js';
+import { logger } from './config/logger.js';
 import v2Routes from './routes/v2/index.js';
-
-const logger = Logger(fileURLToPath(import.meta.url));
 
 const app = express();
 

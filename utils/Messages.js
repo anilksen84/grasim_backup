@@ -19,4 +19,15 @@ const companyErrorMessage = {
     "validationError": "Validation error",
     "EMAILFORMATORERROR": "Email is required with a valid format"
 }
-export { usersErrorMessage, companyErrorMessage }
+
+const LoggerMessages = {
+    infoMessages: {
+        "entered": "Entered the Controller: ",
+        "exited": "Exited the Controller: ",
+    },
+    errorMessages:{
+        "validationError":"VALIDATION ERROR! message: ",
+        "otherError":"ERROR! error:1, message: ",
+    }
+}
+export { usersErrorMessage, companyErrorMessage, LoggerMessages}

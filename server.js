@@ -5,14 +5,12 @@ import 'dotenv/config';
 
 import app from './app.js';
 import { gracefulShutdown } from './utils/graceful-shutdown.js';
-import { Logger } from './config/logger.js';
-
-const logger = Logger(fileURLToPath(import.meta.url));
+import { logger } from './config/logger.js';
 
 const port = process.env.APP_PORT || 3200;
 
 const server = app.listen(port, () => {
-  logger.info(`App running on port ${chalk.greenBright(port)}...`);
+  logger.info(`App running on port ${port}...`);
 });
 
 // In case of an error
