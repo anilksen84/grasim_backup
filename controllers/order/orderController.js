@@ -1,5 +1,7 @@
 import httpStatus from "http-status";
-import { orderErrorMessage } from '../../utils/Messages.js'
+import { LoggerMessages, orderErrorMessage } from '../../utils/Messages.js'
+import { logger } from "../../config/logger.js"; 
+import { fileURLToPath } from "url";
 // import create
 
 /**
@@ -26,11 +28,18 @@ import { validateOrderincoming, validateViewOrder, validategetnewOrder, validate
   validategettagrequest , validategetsuppliercompanies , validatecancelorder, validategetsuppliertype , validatecreatetagrequest, validatefulfilledorder, validatedashboardgetorders , validategetincomingordersdownload , validategetoutgoingorders , validategetoutgoingordersdownload, validateplaceorder,
   getOrderEmailUsersValidator, getOrderIdByOrderNumberValidator, getOrderTraceValidator, updateOrderValidator, updateOrderProductValidator, unlinkOrderValidator, deleteOrderValidator, deleteOrderProductValidator, validateOrderid} from "./orderValidator.js";
 
+  var filePath = fileURLToPath(import.meta.url);
+
 //  this controller is called to get a paticular order by order_id
 const vieworder = async (req, res) => {
+  logger.info(`${LoggerMessages.infoMessages.entered} vieworder`,{filepath: filePath})
   try {
-    const validationData = await validateViewOrder.validateAsync(req.body);
-    const { orderid } = validationData;
+    console.log('Input Para',req.params.id);
+   // var orderid = req.params;
+    const validationData = await validateViewOrder.validateAsync(req.params);
+    console.log('validationData',validationData);
+    const orderid = validationData.id;
+    console.log('order_id',orderid);
     const result = await vieworderServices(orderid);
     res.status(httpStatus.OK).send({
       error: 0,
@@ -44,6 +53,7 @@ const vieworder = async (req, res) => {
         err.details && err.details.length > 0
           ? `${err.details[0].path.join(".")} ${err.details[0].message}`
           : "Validation error";
+          logger.error(`${LoggerMessages.errorMessages.validationError}${errorMessage}`,{filepath: filePath});
       res.status(httpStatus.PRECONDITION_FAILED).send({
         error: 1,
         msg: errorMessage,
@@ -57,6 +67,7 @@ const vieworder = async (req, res) => {
       });
     } else {
       // For other types of errors, use a generic error message.
+      logger.error(`${LoggerMessages.errorMessages.otherError}${err.message}`,{filepath: filePath});
       res.status(httpStatus.INTERNAL_SERVER_ERROR).send({
         error: 1,
         msg: err.message,
@@ -64,6 +75,7 @@ const vieworder = async (req, res) => {
       });
     }
   }
+  logger.info(`${LoggerMessages.infoMessages.exited} vieworder`,{filepath: filePath})
 };
 // this controller is used to get incomingorder for the user (WIP)
 const getincomingorders = async (req, res) => {
@@ -502,8 +514,11 @@ const checkOrderNoDuplicate = async (req, res) => {
       orderid
     );
     res
+    
       .status(httpStatus.OK)
-      .send({ error: 0, msg: "Orders unlink successfully", data: result });
+         .send({ error: 0, msg: "duplicate status", data: result });
+      
+      
   } catch (err) {
     // console.error(":==================:", err, ":==========:");
     if (err.isJoi) {

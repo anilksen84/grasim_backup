@@ -17,7 +17,7 @@ const validateOrderincoming = Joi.object().keys({
 });
 // to validate view order
 const validateViewOrder = Joi.object().keys({
-  orderid: Joi.number().required()
+  id: Joi.number().required()
 });
 // to validate if any new order
 const validategetnewOrder = Joi.object().keys({

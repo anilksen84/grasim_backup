@@ -1137,9 +1137,9 @@ const createOrderServices = async (ordernumber,order_companykey_id,supplier_comp
 (select max(order_id) from orders)+1,'${ordernumber}', '${order_companykey_id}', '${supplier_companykey_id}',
                 '${orderdate}', '${orderexpecteddate}', '${orderdescription}', '${orderstatus}', '${assetid}', '${created_by}' )`);
 
-            const orderId = await sequelize.query(`select max(order_id) from orders`);
+            const orderId = await sequelize.query(`select max(order_id) as order_id from orders`);
 
-        return orderId;
+        return orderId[0];
     
 }
 
