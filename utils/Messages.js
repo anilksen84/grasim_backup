@@ -25,6 +25,7 @@ const orderErrorMessage = {
         "orderId" : "Returned order Id successfully",
         "orderUpdated" : "Order updated Successfully",
         "orderDeleted" : "Order Deleted Successfully with id",
+        "orderProductUpdated" : "Order products updated Successfully",
         "orderTrace" : "Details returned successfully"
      
     },
