@@ -1403,4 +1403,4 @@ const getproducttype = async (req, res) => {
 
 export { getincomingorders, vieworder, getnewrecordcount , getproducttype , getorderproduct , getproductcategory , updateorderread ,
 getAllGarmentType, getalllablelist , gettagrequeststatus , getsuppliercompanies , cancelorder , getsuppliertype ,createtagrequest, fulfilledorder, dashboardgetorders , getincomingordersdownload , getOrders , getoutgoingordersdownload , placeorder,
-getUom, addOrderProduct, createOrder, unlinkOrder,checkOrderNoDuplicate, uploadOrder, getOrderEmailUsers, getOrderIdByOrderNumber, getOrderTrace, updateOrder, updateOrderProduct, deleteOrder, deleteOrderProduct, isOrderShipmentStarted, getLinkingOrders};
+getUom, addOrderProduct, createOrder, linkUnlinkPlaceCancelOrder, checkOrderNoDuplicate, uploadOrder, getOrderEmailUsers, getOrderIdByOrderNumber, getOrderTrace, updateOrder, updateOrderProduct, deleteOrder, deleteOrderProduct, isOrderShipmentStarted, getLinkingOrders};

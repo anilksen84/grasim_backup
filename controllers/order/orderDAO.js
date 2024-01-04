@@ -90,13 +90,13 @@ const unlinkOrderDAO = async (value) => {
     });
     // update column is_linked in table order
     await sequelize.query(`     
-UPDATE orders
-SET is_linked = 0,
-    asset_id = NULL,
-    modified_date = now(),
-    modified_by = $user_id
-WHERE 	order_id = $orderId
-        AND order_company_key_id = $ordercompany_key_id;
+                UPDATE orders
+                SET is_linked = 0,
+                    asset_id = NULL,
+                    modified_date = now(),
+                    modified_by = $user_id
+                WHERE 	order_id = $orderId
+                        AND order_company_key_id = $ordercompany_key_id;
 `, {
         bind: value,
         type: QueryTypes.UPDATE
