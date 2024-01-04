@@ -6,7 +6,7 @@ const myJoi = JoiBase.extend(JoiDate);
 const Joi = JoiBase.extend(JoiDate);
 
 // to validate incoming orders
-const validateOrderincoming = Joi.object().keys({
+const validateIncomingOrder = Joi.object().keys({
   companykey_id: myJoi.number().required(),
   from_date: myJoi.date().format('YYYY-MM-DD').raw().allow("").default(""),
   to_date: myJoi.date().format('YYYY-MM-DD').raw().allow("").default(""),
@@ -146,7 +146,7 @@ const validategetOrderproduct = Joi.object().keys({
   });
 
   const validategettagrequest = Joi.object().keys({
-    orderid: Joi.number().required()
+    ID: Joi.number().required()
   });
   
   const validategetsuppliercompanies = Joi.object().keys({
@@ -180,7 +180,7 @@ const validategetOrderproduct = Joi.object().keys({
     user_id:Joi.number(),
   });
   const validatefulfilledorder = Joi.object().keys({
-    orderid: Joi.number().required(),
+    orderId: Joi.number().required(),
     userid:Joi.number().required(),
   });
   
@@ -230,7 +230,7 @@ const validategetOrderproduct = Joi.object().keys({
   });
 
   
-export {validateOrderincoming , validateViewOrder , validategetnewOrder , validategetOrderproduct , validateupdateOrder , validategettagrequest,
+export {validateIncomingOrder , validateViewOrder , validategetnewOrder , validategetOrderproduct , validateupdateOrder , validategettagrequest,
 validategetsuppliercompanies,validatecancelorder, validategetsuppliertype, validatecreatetagrequest, validatefulfilledorder, validatedashboardgetorders, validategetincomingordersdownload, validategetoutgoingorders , validategetoutgoingordersdownload ,validateplaceorder,
 validateCreateOrder, validateUnlinkOrder, validateOrderNoDuplicate,validateAddOrderProduct, validateUploadOrder, getOrderEmailUsersValidator, getOrderIdByOrderNumberValidator, getOrderTraceValidator,
 updateOrderValidator, updateOrderProductValidator, unlinkOrderValidator, deleteOrderValidator, deleteOrderProductValidator, validateOrderid, validateLinkingOrders}

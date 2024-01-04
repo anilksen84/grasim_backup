@@ -146,8 +146,7 @@ const getneworderServices = async (company_keyid) => {
 const getproducttypeServices = async () => {
   console.log("Khans");
   const data =
-    await sequelize.query(`SELECT product_type.product_type_id, product_type.product_type_name FROM product_type where  
-    is_deleted=0;`);
+    await sequelize.query(`SELECT product_type.product_type_id, product_type.product_type_name FROM product_type where is_deleted=0;`);
   return data[0];
 };
 
@@ -155,8 +154,7 @@ const getorderproductServices = async (orderid) => {
   console.log("Khans111", orderid);
   const orderprodct =
     await sequelize.query(`SELECT op.order_product_id, p.product_id,p.product_name, op.product_description, p.product_type_id, op.product_uom,op.product_qty, op.GLM, op.MPG, op.blend_percentage, op.GPG
-FROM order_product op INNER JOIN product p ON p.product_id= op.product_id
-WHERE op.order_id = ${orderid} AND op.is_deleted = 0;`);
+FROM order_product op INNER JOIN product p ON p.product_id= op.product_id WHERE op.order_id = ${orderid} AND op.is_deleted = 0;`);
   console.log("Khans orderprodct", orderprodct);
   return orderprodct[0];
 };
@@ -169,13 +167,11 @@ const getproductcategoryServices = async () => {
 };
 const updateorderreadServices = async (orderid) => {
   console.log("Khans", orderid);
-  const data = await sequelize.query(`UPDATE orders
-    SET is_read = 1
-    WHERE order_id = ${orderid};`);
+  const data = await sequelize.query(`UPDATE orders SET is_read = 1 WHERE order_id = ${orderid};`);
   return data[0];
 };
 
-const getallgarmenttypeServices = async () => {
+const getAllGarmentTypeServices = async () => {
   console.log("Khans122");
   const data = await sequelize.query(
     `SELECT garment_type_id,garment_type FROM garment_type GT WHERE GT.is_deleted = 0;`
@@ -191,10 +187,14 @@ const getalllablelistServices = async () => {
   return data[0];
 };
 
-const gettagrequeststatusServices = async (orderid) => {
-  console.log("Khans", orderid);
+const gettagrequeststatusServices = async (value) => {
+  console.log("Khans", value);
   const data = await sequelize.query(
-    `SELECT tag_id FROM tagging_request WHERE order_id = ${orderid};`
+    `SELECT tag_id FROM tagging_request WHERE order_id = $ID;` ,
+  {
+      bind: value,
+      type: QueryTypes.SELECT
+  }
   );
   return data[0];
 };
@@ -350,7 +350,7 @@ const createtagrequestService = async (
 
   return { data: res };
 };
-const fulfilledorderServices = async (orderid, userid) => {
+const fulfilledorderServices = async (value) => {
   let date_ob = new Date();
 
   // current date
@@ -407,9 +407,9 @@ const fulfilledorderServices = async (orderid, userid) => {
     SET is_fulfilled = 1,
        order_status = 'Fulfilled',
        fulfilled_date='${date1}', 
-       modified_by = ${userid} , 
+       modified_by = ${value.userid} , 
         modified_date =' ${date1}'
-  WHERE order_id = ${orderid};`);
+  WHERE order_id = ${value.orderId};`);
   return data[0];
 };
 
@@ -802,42 +802,59 @@ const placeorderServices = async (orderid, ordercompany_key_id, user_id) => {
   return data[0];
 };
 const updateorderprocessflowServices = async (orderid,ordercompany_key_id,user_id,) => {
-  const companytype_shortname =
+  var order_std_qty_meter=0 ;
+  var order_std_qty_kg  =0;
+  
+  var order_std_qty_pieces=0;
+  
+  var avgGLM =0;
+  var avgMPG =0;
+  var avgGPG =0;
+  var linked_orderid =0;
+  var process_loss_factor =0;
+  var data1 =
     await sequelize.query(`SELECT company_type_shortname FROM vw_companies 
         WHERE company_key_id=${ordercompany_key_id}`);
+        var companytype_shortname =  data1[0][0].company_type_shortname;
 
   if ( companytype_shortname != "BR" &&companytype_shortname != "BC" && companytype_shortname != "TR") {
     if ((companytype_shortname == "GM")) {
-      const order_std_qty_meter =
+  
+      const data2 =
         await sequelize.query(`SELECT (CASE WHEN product_uom = 'Meter' THEN SUM(product_qty)
                                                 WHEN product_uom = 'kg' THEN SUM((product_qty*1000)/GLM)
                                                 WHEN product_uom = 'Metric Ton' THEN SUM(((product_qty*1000)*1000)/GLM)
                                                 WHEN product_uom = 'Pieces' THEN SUM(product_qty * MPG)
-                                         END
-                                        )
+                                         else 0
+                                                END
+                                        ) 
                                     FROM order_product WHERE order_id=${orderid} GROUP BY product_uom`);
-      const order_std_qty_kg = await sequelize.query `SELECT (CASE    WHEN product_uom = 'Meter' THEN SUM(((product_qty * GLM)/1000))
+                                    var order_std_qty_meter = data2[0][0].case;
+     console.log("product_uom", data2[0][0].case)
+      const data3 = await sequelize.query (`SELECT (CASE    WHEN product_uom = 'Meter' THEN SUM(((product_qty * GLM)/1000))
                                     WHEN product_uom = 'kg' THEN SUM(product_qty)
                                     WHEN product_uom = 'Metric Ton' THEN SUM(product_qty*1000)
                                     WHEN product_uom = 'Pieces' THEN SUM((product_qty * MPG * GLM)/1000)
                              END
                             )
-                        FROM order_product WHERE order_id=${orderid} GROUP BY product_uom`;
-
+                        FROM order_product WHERE order_id=${orderid} GROUP BY product_uom`);
+                        var order_std_qty_kg = data3[0][0].case;  
+                       // console.log("product_uom", data2)
       const avgGLM = (order_std_qty_kg * 1000) / order_std_qty_meter;
 
-      const order_std_qty_pieces = await sequelize.query (`SELECT (CASE    WHEN product_uom = 'Meter' THEN SUM((product_qty/MPG))
+      const data4 = await sequelize.query (`SELECT (CASE    WHEN product_uom = 'Meter' THEN SUM((product_qty/MPG))
                                     WHEN product_uom = 'kg' THEN SUM(((product_qty*1000)/GLM)/MPG)
                                     WHEN product_uom = 'Metric Ton' THEN SUM(((product_qty*1000*1000)/GLM)/MPG)
                                     WHEN product_uom = 'Pieces' THEN SUM(product_qty)
                              END
                             )
                         FROM order_product WHERE order_id=${orderid} GROUP BY product_uom`);
-
+                        console.log("product_uom", data2)
+                        const order_std_qty_pieces = data4[0][0].case;  
 var avgMPG = (order_std_qty_meter/order_std_qty_pieces);
 is_valid_entry = 1;
         
-       
+console.log("product_uom", data2)
     }
     else if (companytype_shortname == 'IP') 
     {
@@ -850,20 +867,20 @@ is_valid_entry = 1;
          else if (companytype_shortname == 'FK')
          {
 
-           const order_std_qty_kg = await sequelize.query (`SELECT (CASE  WHEN product_uom = 'kg' THEN SUM(product_qty)
+           const data5 = await sequelize.query (`SELECT (CASE  WHEN product_uom = 'kg' THEN SUM(product_qty)
                                                     WHEN product_uom = 'Metric Ton' THEN SUM(product_qty*1000)
                                                     WHEN product_uom = 'Pieces' THEN SUM((product_qty * GPG)/1000)
                                              END
                                             )
                                         FROM order_product WHERE order_id=${orderid} GROUP BY product_uom`);
-
-           const order_std_qty_pieces = await sequelize.query (`SELECT (CASE WHEN product_uom = 'kg' THEN SUM((product_qty*1000)/GPG)
+          const order_std_qty_kg = data5[0][0].case;
+           const data6 = await sequelize.query (`SELECT (CASE WHEN product_uom = 'kg' THEN SUM((product_qty*1000)/GPG)
                                                     WHEN product_uom = 'Metric Ton' THEN SUM((product_qty*1000*1000)/GPG)
                                                     WHEN product_uom = 'Pieces' THEN SUM(product_qty)
                                              END
                                             )
                                         FROM order_product WHERE order_id=${orderid} GROUP BY product_uom`);
-
+          const order_std_qty_pieces = data6[0][0].case;
            var avgGPG = (order_std_qty_kg * 1000)/order_std_qty_pieces;
 
           var  is_valid_entry = 1;
@@ -882,8 +899,8 @@ is_valid_entry = 1;
             
                 if (CheckExists != 0) { 
             
-                   const process_loss_factor = await sequelize.query (`SELECT process_loss FROM process_loss WHERE process_shortname=${companytype_shortname}`);
-                    
+                   const data7 = await sequelize.query (`SELECT process_loss FROM process_loss WHERE process_shortname=${companytype_shortname}`);
+                   const process_loss_factor  = data7[0][0].case;
                     if (companytype_shortname == 'FFM') {
                         
                         avgGLM = await sequelize.query (`SELECT avg_GLM FROM order_process_flow WHERE order_id=${linked_orderid}`);
@@ -902,12 +919,14 @@ is_valid_entry = 1;
                             avgGLM = avgGLM / ((100- process_loss_factor)/100) 
                         }
      }        
-        const order_std_qty_meter =  await sequelize.query (`SELECT order_qty_meter FROM order_process_flow WHERE order_id=${linked_orderid}`);
+        const data8 =  await sequelize.query (`SELECT order_qty_meter FROM order_process_flow WHERE order_id=${linked_orderid}`);
+        const order_std_qty_meter = data8[0][0];
                     if (order_std_qty_meter != null) {
-                        order_std_qty_meter = order_std_qty_meter / ((100- process_loss_factor)/100) ;
+                      order_std_qty_meter = order_std_qty_meter / ((100- process_loss_factor)/100) ;
                        }
                     
-        const order_std_qty_kg =  await sequelize.query (`SELECT order_qty_kg FROM order_process_flow WHERE order_id=${linked_orderid}`);
+        const data9 =  await sequelize.query (`SELECT order_qty_kg FROM order_process_flow WHERE order_id=${linked_orderid}`);
+        const order_std_qty_kg = data9[0][0];
                     order_std_qty_kg = order_std_qty_kg / ((100- process_loss_factor)/100) ;          
                     
                     is_valid_entry = 1;
@@ -1895,7 +1914,7 @@ export {
   getproducttypeServices,
   getproductcategoryServices,
   updateorderreadServices,
-  getallgarmenttypeServices,
+  getAllGarmentTypeServices,
   getalllablelistServices,
   gettagrequeststatusServices,
   getsuppliercompaniesServices,
