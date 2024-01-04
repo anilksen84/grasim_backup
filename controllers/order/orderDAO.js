@@ -1,137 +1,198 @@
 import sequelize from "../../config/config.js";
 import { QueryTypes } from 'sequelize';
 
-const getOrderEmailUsersDAO = async (order_id) => {
+const getOrderEmailUsersDAO = async (value) => {
     return await sequelize.query(`SELECT (case when notify_users_email is not null then concat(email, ',', notify_users_email) 
-                    else email  end) as email FROM users WHERE company_key_id IN 
-                (SELECT order_company_key_id FROM orders WHERE order_id=$1)  and is_deleted =0 and is_active= 1  and email not in ('labchina@marketing.com','william.xiao@adityabirla.com','jiang.fang@adityabirla.com','ravi.k.sharma@adityabirla.com','zhang.qun@adityabirla.com')
-            UNION
-            SELECT 
-                (case when notify_users_email is not null then concat(email, ',', notify_users_email) 
-                    else email
-                end) as email    
-            FROM users WHERE company_key_id IN 
-                (SELECT supplier_company_key_id FROM orders WHERE order_id=$1)   and is_deleted =0 and is_active= 1 and email not in ('labchina@marketing.com','william.xiao@adityabirla.com','jiang.fang@adityabirla.com','ravi.k.sharma@adityabirla.com','zhang.qun@adityabirla.com');
+        else email
+    end) as email
+FROM users WHERE company_key_id IN 
+    (SELECT order_company_key_id FROM orders WHERE order_id=$orderId)  and is_deleted =0 and is_active= 1  and email not in ('labchina@marketing.com','william.xiao@adityabirla.com','jiang.fang@adityabirla.com','ravi.k.sharma@adityabirla.com','zhang.qun@adityabirla.com')
+UNION
+SELECT 
+    (case when notify_users_email is not null then concat(email, ',', notify_users_email) 
+        else email
+    end) as email    
+FROM users WHERE company_key_id IN 
+    (SELECT supplier_company_key_id FROM orders WHERE order_id=$orderId)   and is_deleted =0 and is_active= 1 and email not in ('labchina@marketing.com','william.xiao@adityabirla.com','jiang.fang@adityabirla.com','ravi.k.sharma@adityabirla.com','zhang.qun@adityabirla.com');
     `, {
-        bind: [order_id],
+        bind: value,
         type: QueryTypes.SELECT
     }
     );
 }
 
-const checkOrderExistsDAO = async (order_number, order_companykeyid) => {
-   
-    return await sequelize.query(`SELECT COUNT(*) FROM orders
-                                    WHERE 	order_number = $1
-                                            AND order_company_key_id = $2
-                                            AND is_deleted = 0 AND is_cancelled = 0`,
+const checkOrderExistsDAO = async (order_number, order_companykeyid, table_name, column_name1, column_name2) => {
+    const value = { order_number, order_companykeyid, table_name, column_name1, column_name2 };
+    console.log("value",value);
+    return await sequelize.query(`SELECT COUNT(*) FROM ${table_name}
+    WHERE 	${column_name1} = $order_number
+            AND ${column_name2} = $order_companykeyid
+            AND is_deleted = 0 AND is_cancelled = 0`,
         {
-            bind: [order_number, order_companykeyid],
+            bind: value,
             type: QueryTypes.SELECT
         });
 }
 
-const checkOrderPlacedDAO = async (order_number, order_companykeyid) => {
+const checkOrderPlacedDAO = async (value) => {
     return await sequelize.query(`SELECT is_order_placed FROM orders 
-                                    WHERE 	order_number = $1
-                                        AND order_company_key_id = $2
-                                        AND is_deleted = 0 AND is_cancelled = 0`,
+    WHERE 	order_number = $order_number
+           AND order_company_key_id = $order_companykeyid
+           AND is_deleted = 0 AND is_cancelled = 0`,
         {
-            bind: [order_number, order_companykeyid],
+            bind: value,
             type: QueryTypes.SELECT
         });
 }
 
-const getOrderIdByOrderNumberDAO = async (order_number, order_companykeyid) => {
+const getOrderIdByOrderNumberDAO = async (value) => {
+    console.log("value",value)
     return await sequelize.query(`SELECT order_id FROM orders
-                                    WHERE 	order_number = $1
-                                    AND order_company_key_id = $2
-                                    AND is_deleted = 0 AND is_cancelled = 0`,
+    WHERE 	order_number = $order_number
+    AND order_company_key_id = $order_companykeyid
+    AND is_deleted = 0 AND is_cancelled = 0`,
         {
-            bind: [order_number, order_companykeyid],
+            bind: value,
             type: QueryTypes.SELECT
         });
 }
 
-const updateOrderDAO = async (data) => {
-    console.log("data", data)
-    await sequelize.query(` UPDATE orders
-            SET
-                    order_number = $1,
-                    order_company_key_id = $2,
-                    supplier_company_key_id = $3,
-                    order_date = $4,
-                    order_expected_date= $5,
-                    order_description = $6,
-                    modified_date = now(),
-                    modified_by = $7           
-            WHERE   order_id = $8; `,
+const updateOrderDAO = async (value) => {
+        await sequelize.query(` UPDATE orders
+    SET
+            order_number = $orderNumber,
+            order_company_key_id = $orderCompanyKeyId,
+            supplier_company_key_id = $supplierCompanyKeyId,
+            order_date = $orderDate,
+            order_expected_date= $orderExpectedDate,
+            order_description = $orderDescription,
+            modified_date = now(),
+            modified_by = $userId           
+    WHERE   order_id = $orderId;
+ `,
         {
-            bind: data,
+            bind: value,
             type: QueryTypes.UPDATE
         });
+    
 }
 
-const unlinkOrderDAO = async (user_id, orderid, ordercompany_key_id) => {
+const unlinkOrderDAO = async (value) => {
     await sequelize.query(`UPDATE order_linking 
-                            SET is_deleted = 1,
-                                modified_date = now(),
-                                modified_by = $1
-                            WHERE 	order_id = $2
-                                    AND order_company_key_id = $3;`,
-        {
-        bind: [user_id, orderid, ordercompany_key_id],
+   SET is_deleted = 1,
+       modified_date = now(),
+       modified_by = $userId
+   WHERE 	order_id = $orderId
+           AND order_company_key_id = $orderCompanyKeyId;
+`, {
+        bind: value,
         type: QueryTypes.UPDATE
     });
     // update column is_linked in table order
     await sequelize.query(`     
-                UPDATE orders
-                SET is_linked = 0,
-                    asset_id = NULL,
-                    modified_date = now(),
-                    modified_by = $1
-                WHERE 	order_id = $2
-                        AND order_company_key_id = $3;`, 
-        {
-        bind: [user_id, orderid, ordercompany_key_id],
+UPDATE orders
+SET is_linked = 0,
+    asset_id = NULL,
+    modified_date = now(),
+    modified_by = $user_id
+WHERE 	order_id = $orderId
+        AND order_company_key_id = $ordercompany_key_id;
+`, {
+        bind: value,
         type: QueryTypes.UPDATE
     })
 }
 
-const deleteOrderDAO = async(data) => {
-    try{
+const deleteOrderDAO = async(value) => {
         await sequelize.query(`UPDATE orders
         SET is_deleted = 1,
             modified_date = now(),
-            modified_by = $2
-        WHERE order_id = $1`, {
-            bind: data,
+            modified_by = $userId
+        WHERE order_id = $orderId`, {
+            bind: value,
             type: QueryTypes.UPDATE
         })
         
         await sequelize.query(`UPDATE order_product 
         SET is_deleted = 1,
             modified_date = now(),
-            modified_by = $2
-        WHERE order_id = $1`, {
-            bind: data,
+            modified_by = $userId
+        WHERE order_id = $orderId`, {
+            bind: value,
             type: QueryTypes.UPDATE
         })
-        
+
         await sequelize.query(`UPDATE order_linking 
         SET is_deleted = 1,
             modified_date = now(),
-            modified_by = $2
-        WHERE order_id = $1`, 
+            modified_by = $userId
+        WHERE order_id = $orderId`, 
         {
-            bind: data,
+            bind: value,
             type: QueryTypes.UPDATE
         })
-    } catch(err) {
-        console.log("Erro while deleting the order", err);
+}
+
+const deleteOrderProductDAO = async(value) => {
+    console.log("value",value)
+    try{
+        await sequelize.query(`UPDATE order_product
+        SET is_deleted = 1,
+            modified_date = now(),
+            modified_by = $user_id
+    WHERE order_product_id = $orderproduct_id`, {
+        bind: value,
+        type: QueryTypes.UPDATE
+    })
+    } catch (err) {
+        console.log("Erro while deleting the product in the order", err);
     }
 }
 
+const isGarmenterDAO = async(value) => {
+    console.log("value",value);
+    return await sequelize.query(`SELECT COUNT(*)
+    FROM company_roles_mapping crm
+    INNER JOIN company_roles cr ON cr.company_role_id = crm.company_role_id
+    WHERE company_key_id = $companyKeyId AND cr.company_role_shortname = 'GM'`,
+        {
+            bind: value,
+            type: QueryTypes.SELECT
+        }
+    );
+}
+const isFlatknitterOrYarndyeingDAO = async(value) => {
+    return await sequelize.query(`SELECT COUNT(*)
+    FROM company_roles_mapping crm
+    INNER JOIN company_roles cr ON cr.company_role_id = crm.company_role_id
+    WHERE company_key_id = $companyKeyId AND cr.company_role_shortname in ('FK','YD')`,
+        {
+            bind: value,
+            type: QueryTypes.SELECT
+        }
+    );
+}
+
+const updateOrderProductDAO = async(value) => {
+    await sequelize.query(`UPDATE order_product
+        SET product_qty = $productQty,
+            product_id = $productId,
+            product_description = $productDescription,
+            product_uom = $productUom,
+            GLM = $pGLM,
+            MPG = $pMPG,
+            GPG = $pGPG,
+            blend_percentage = $blendPercentage,
+            modified_by = $userId,
+            modified_date = now()
+        WHERE order_product_id = $orderProductId`,
+            {
+                bind: value,
+                type: QueryTypes.UPDATE
+            }
+        );
+}
+
 export {
-    getOrderEmailUsersDAO, checkOrderExistsDAO, checkOrderPlacedDAO, getOrderIdByOrderNumberDAO, updateOrderDAO, unlinkOrderDAO, deleteOrderDAO
+    getOrderEmailUsersDAO, checkOrderExistsDAO, checkOrderPlacedDAO, getOrderIdByOrderNumberDAO, updateOrderDAO, unlinkOrderDAO, deleteOrderDAO, deleteOrderProductDAO, isGarmenterDAO, isFlatknitterOrYarndyeingDAO, updateOrderProductDAO
 };

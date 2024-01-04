@@ -25,7 +25,7 @@ const validategetnewOrder = Joi.object().keys({
 });
 
 const getOrderEmailUsersValidator = Joi.object().keys({
-  order_id: Joi.number().required(),
+  orderId: Joi.number().required(),
 }).options({ abortEarly: false});;
 
 const getOrderIdByOrderNumberValidator = Joi.object().keys({
@@ -39,43 +39,43 @@ const getOrderTraceValidator = Joi.object().keys({
 
 // validator for updateOrderProduct controller
 const updateOrderProductValidator = Joi.object().keys({
-  order_productid: Joi.number().required(),
-  companykey_id: Joi.number().required(),
-  productname: Joi.string().required(), 
-  productdescription: Joi.string().allow(""), 
-  productid: Joi.number().required(),  
-  productqty: Joi.number().required(),
-  productuom: Joi.string().required(), 
-  p_glm: Joi.number(),  
-  p_mpg: Joi.number(),  
-  blendpercentage: Joi.number().required(),
-  user_id: Joi.number().required(),
-  p_gpg: Joi.number()  
+  orderProductId: Joi.number().required(),
+  companyKeyId: Joi.number().required(),
+  productName: Joi.string().required(), 
+  productDescription: Joi.string().allow(""), 
+  productId: Joi.number().required(),  
+  productQty: Joi.number().required(),
+  productUom: Joi.string().required(), 
+  pGLM: Joi.number(),  
+  pMPG: Joi.number(),  
+  blendPercentage: Joi.number().required(),
+  userId: Joi.number().required(),
+  pGPG: Joi.number()  
 }).options({ abortEarly: false});;
 
 // validator for updateOrder controller
 const updateOrderValidator = Joi.object().keys({
-  orderid: Joi.number().required(),
-  ordernumber: Joi.string().required(),
-  order_companykey_id: Joi.number().required(),
-  supplier_companykey_id: Joi.number().required(),
-  orderdate: Joi.date().format('YYYY-MM-DD').raw().allow("").default("").required(),
-  orderexpecteddate: Joi.date().format('YYYY-MM-DD').raw().allow("").default("").required(),
-  orderdescription: Joi.string().allow(""),
-  user_id: Joi.number().required()
+  orderId: Joi.number().required(),
+  orderNumber: Joi.string().required(),
+  orderCompanyKeyId: Joi.number().required(),
+  supplierCompanyKeyId: Joi.number().required(),
+  orderDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default("").required(),
+  orderExpectedDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default("").required(),
+  orderDescription: Joi.string().allow(""),
+  userId: Joi.number().required()
 });
 
 // validator for unlinkOrder controller
 const unlinkOrderValidator = Joi.object().keys({
-  orderid: Joi.number().required(),
-  ordercompany_key_id: Joi.number().required(),
-  user_id: Joi.number().required()
+  orderId: Joi.number().required(),
+  orderCompanyKeyId: Joi.number().required(),
+  userId: Joi.number().required()
 });
 
 // Validator for deleteOrder Controller
 const deleteOrderValidator = Joi.object().keys({
-  orderid: Joi.number().required(),
-  user_id: Joi.number().required()
+  orderId: Joi.number().required(),
+  userId: Joi.number().required()
 });
 
 // Validator for deleteOrderProduct Controller
@@ -229,8 +229,16 @@ const validategetOrderproduct = Joi.object().keys({
     page_number: Joi.number().required(),
   });
 
+  const linkOrderValidator = Joi.object().keys({
+    "orderid" : Joi.number().required(),
+    "ordercompany_key_id" : Joi.number().required(),
+    "linkedorder_id" : Joi.number().required(),
+    "linkedcompany_key_id" : Joi.number().required(),
+    "user_id" : Joi.number().required()
+})
+
   
 export {validateIncomingOrder , validateViewOrder , validategetnewOrder , validategetOrderproduct , validateupdateOrder , validategettagrequest,
 validategetsuppliercompanies,validatecancelorder, validategetsuppliertype, validatecreatetagrequest, validatefulfilledorder, validatedashboardgetorders, validategetincomingordersdownload, validategetoutgoingorders , validategetoutgoingordersdownload ,validateplaceorder,
 validateCreateOrder, validateUnlinkOrder, validateOrderNoDuplicate,validateAddOrderProduct, validateUploadOrder, getOrderEmailUsersValidator, getOrderIdByOrderNumberValidator, getOrderTraceValidator,
-updateOrderValidator, updateOrderProductValidator, unlinkOrderValidator, deleteOrderValidator, deleteOrderProductValidator, validateOrderid, validateLinkingOrders}
+updateOrderValidator, updateOrderProductValidator, unlinkOrderValidator, deleteOrderValidator, deleteOrderProductValidator, validateOrderid, validateLinkingOrders,linkOrderValidator}
