@@ -3,7 +3,7 @@ import express from 'express';
 import { getincomingorders, vieworder , getnewrecordcount,getUom, addOrderProduct, createOrder, unlinkOrder,checkOrderNoDuplicate, uploadOrder,
 getproducttype , getorderproduct , getproductcategory , updateorderread ,getallgarmenttype,getalllablelist,
 gettagrequeststatus, getsuppliercompanies , cancelorder , getsuppliertype, createtagrequest , fulfilledorder, dashboardgetorders , getincomingordersdownload, getoutgoingorders , getoutgoingordersdownload , placeorder,
-getOrderEmailUsers, getOrderIdByOrderNumber, getOrderTrace, updateOrder, updateOrderProduct, deleteOrder, deleteOrderProduct, isOrderShipmentStarted} from '../../controllers/order/orderController.js';
+getOrderEmailUsers, getOrderIdByOrderNumber, getOrderTrace, updateOrder, updateOrderProduct, deleteOrder, deleteOrderProduct, isOrderShipmentStarted, getLinkingOrders} from '../../controllers/order/orderController.js';
 // import param from 'express-validation';
 
 const orders = express.Router();
@@ -23,9 +23,9 @@ orders.put("/unlink_order", unlinkOrder) // API endpoint to unlink the order
 orders.delete("/delete_order", deleteOrder) // API endpoint to delete the order orders/orderid
 orders.delete("/delete_order_product", deleteOrderProduct) // API endpoint to delete the product in an order
 
-orders.get('/get_uom', getUom) // to get UOM
-orders.post('/add_order_product', addOrderProduct) // to get UOM
-orders.post('/create_order', createOrder)
+orders.get('/get_uom/:id', getUom) // to get UOM
+orders.post('/add_order_product/:p_order_id/product/:product_id', addOrderProduct) // to get UOM
+orders.post('/', createOrder)
 orders.post('/unlink_order', unlinkOrder)
 orders.get('/is_order_no_duplicate', checkOrderNoDuplicate)
 orders.post('/upload_order', uploadOrder)
@@ -46,5 +46,6 @@ orders.get('/dashboard_get_orders', dashboardgetorders) // to get the whole orde
 orders.get('/get_incoming_orders_download',getincomingordersdownload)// to get the incoming orders
 orders.get('/get_outgoing_orders_download', getoutgoingordersdownload)// to get outgoing oders for download
 orders.post('/place_order', placeorder)// to place the order
+orders.post('/get_linking_orders', getLinkingOrders)// to place the order
 
 export default orders;

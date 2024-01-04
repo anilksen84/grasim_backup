@@ -219,7 +219,18 @@ const validategetOrderproduct = Joi.object().keys({
     ordercompany_key_id: myJoi.number().required(),
     user_id: myJoi.number().required(),
   });
+
+  const validateLinkingOrders = Joi.object().keys({
+    companykey_id: myJoi.number().required(),
+    from_date: myJoi.date().format('YYYY-MM-DD').raw().allow("").default(""),
+    to_date: myJoi.date().format('YYYY-MM-DD').raw().allow("").default(""),
+    search_text: Joi.string().allow(""),
+    page_size: Joi.number().required(),
+    page_number: Joi.number().required(),
+  });
+
+  
 export {validateOrderincoming , validateViewOrder , validategetnewOrder , validategetOrderproduct , validateupdateOrder , validategettagrequest,
 validategetsuppliercompanies,validatecancelorder, validategetsuppliertype, validatecreatetagrequest, validatefulfilledorder, validatedashboardgetorders, validategetincomingordersdownload, validategetoutgoingorders , validategetoutgoingordersdownload ,validateplaceorder,
 validateCreateOrder, validateUnlinkOrder, validateOrderNoDuplicate,validateAddOrderProduct, validateUploadOrder, getOrderEmailUsersValidator, getOrderIdByOrderNumberValidator, getOrderTraceValidator,
-updateOrderValidator, updateOrderProductValidator, unlinkOrderValidator, deleteOrderValidator, deleteOrderProductValidator, validateOrderid}
+updateOrderValidator, updateOrderProductValidator, unlinkOrderValidator, deleteOrderValidator, deleteOrderProductValidator, validateOrderid, validateLinkingOrders}

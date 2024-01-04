@@ -7,7 +7,7 @@ import { getOrderEmailUsersDAO, checkOrderExistsDAO, checkOrderPlacedDAO, getOrd
 const vieworderServices = async (orderid) => {
   const data = await sequelize.query(`SELECT 	o.order_id,o.order_number,
 			o.order_company_key_id,
-            vwc.company_name as order_company_name,
+            vwc.company_name as orderCompanyName,
 			o.supplier_company_key_id,
             vwc1.company_name as supplier_company_name,
 			o.order_date,
@@ -946,10 +946,7 @@ is_valid_entry = 1;
 
 // this query for get UOM
 const getUomServices = async (company_keyid,unit_map_type) => {
-    //console.log('unit',unit_map_type);
-//const data = [];
-   /*const data1 = await sequelize.query(`SELECT company_type_id FROM company_type_map WHERE company_key_id='${company_keyid}'`);
-            const compId =  data1[0][0].company_type_id;*/
+    
         if(unit_map_type == ''){
             const data = await sequelize.query(`SELECT distinct u.uom_id, u.uom  FROM uom u`);
 
@@ -957,11 +954,10 @@ const getUomServices = async (company_keyid,unit_map_type) => {
 
         }else{
             const data = await sequelize.query(`SELECT distinct u.uom_id, u.uom FROM uom u INNER JOIN uom_access_map uam ON uam.uom_id = u.uom_id WHERE u.is_deleted = 0 and uam.product_type_id IN (SELECT product_type_id FROM product_access_map WHERE is_deleted = 0 and company_type_id IN (SELECT company_role_id FROM company_roles_mapping  WHERE company_key_id='${company_keyid}') AND map_type = '${unit_map_type}' AND is_deleted=0)`);
-
             return data[0];
         }
 
-        return data[0];
+      //  return data[0];
     
 }
 
@@ -1398,7 +1394,7 @@ const uploadOrderServices = async (user_id,companykey_id) => {
                              data1[0][i].order_description = " ";
                         }
 
-                        CALL `usp_create_order`(purchaseorder, companykey_id,supplier_companyid, dataorder_date, orderexpecteddate, orderdescription, 'Open', user_id, orderid);
+                       CALL `usp_create_order`(purchaseorder, companykey_id,supplier_companyid, dataorder_date, orderexpecteddate, orderdescription, 'Open', user_id, orderid);
 
                         const orderid =   await createOrderServices(data1[0][i].purchase_order, companykey_id,supplier_companyid, data1[0][i].order_date, data1[0][i].order_expected_date, data1[0][i].order_description, 'Open', user_id);
 
@@ -1820,6 +1816,76 @@ const isOrderShipmentStartedService= async (orderid)=>{
     return response[0][0].count;
 }
 
+// SERVICE TO GET ALL LINKING ORDERS WITH PAGINATION AND SEARCH TEXT FEATURE
+const getLinkingOrdersServices = async (companykey_id, from_date,to_date, search_text ,page_size, page_number) => {
+  var totalRecords = 0
+ // console.log(totalRecords)
+  var limitQuery = "";
+  var searchQuery = "";
+  const recordEndCount = page_number * page_size; // SETTING END COUNT
+  const recordStartCount = recordEndCount - page_size + 1; // GETTING START COUNT FROM START COUNT
+  var dateQuery = "";
+
+  limitQuery = ` LIMIT ${page_size} OFFSET ${recordStartCount}` // WHEN THE REQUESTED page_size IS THAN TOTAL RECORDS ONLY THEN ADDING LIMIT QUERY
+
+  if ( from_date != "" && to_date != "" ) {
+      dateQuery = ` AND (orders.order_date >= CAST('${from_date}' AS DATE)  
+          AND orders.order_date < (CAST('${to_date}' AS DATE)+1))`;
+    }
+    
+  if (search_text != '') {
+      searchQuery = ` AND (c.company_name like '%${search_text}%'
+                      OR orders.order_number like '%${search_text}%'
+          OR orders.order_description like '%${search_text}%'
+        )`
+  }
+
+  var rownumber = 0;
+      // SEARCHING WHEN SEARCH TEXT IS SENT, CASE INSENSITIVE
+     const totalRecords1 = await sequelize.query(`SELECT count(*) FROM orders
+      INNER JOIN company_type_map ctm ON ctm.company_key_id = orders.order_company_key_id
+      INNER JOIN company c ON c.company_id=ctm.company_id
+      WHERE supplier_company_key_id = ${companykey_id} AND orders.is_deleted = 0 AND is_fulfilled = 0
+          AND (orders.order_status = 'Placed')                                               
+          ${searchQuery} ${dateQuery}
+           `)
+
+      totalRecords = totalRecords1[0][0].count
+  
+      
+  const result = await sequelize.query(`SELECT ROW_NUMBER() OVER (ORDER BY 0) - 1 AS id ,
+      orders.order_id, 
+      orders.order_number, 
+      orders.supplier_company_key_id as receiver_company_key_id,
+      orders.order_company_key_id as sender_company_key_id, 
+      c.company_name as sender_company_name,
+      orders.order_date, 
+      orders.order_description, 
+      orders.order_status, 
+      orders.is_order_placed,
+      orders.is_linked, 
+      orders.is_deleted, 
+      orders.is_cancelled, 
+      orders.asset_id,
+      orders.created_date, 
+      orders.created_by, 
+      orders.modified_date, 
+      orders.modified_by
+  
+      FROM orders
+
+      INNER JOIN company_type_map ctm ON ctm.company_key_id = orders.order_company_key_id
+      INNER JOIN company c ON c.company_id=ctm.company_id
+      WHERE supplier_company_key_id = ${companykey_id} AND orders.is_deleted = 0 AND is_fulfilled = 0
+          AND (orders.order_status = 'Placed')                                               
+          ${searchQuery} ${dateQuery}
+          ORDER BY orders.created_date DESC 
+      ${limitQuery}`)
+
+  return [result[0], totalRecords]
+}
+
+
 
 export {
   getincomingorderServices,
@@ -1845,5 +1911,5 @@ export {
   updateorderprocessflowServices,
   updateIPorderprocessflowServices,
   getUomServices, createOrderServices, unlinkOrderServices,checkOrderNoDuplicateServices, addOrderProductServices,uploadOrderServices,
-  getOrderEmailUsersService, getOrderIdByOrderNumberService, getOrderTraceService, updateOrderService, updateOrderProductService, deleteOrderService, deleteOrderProductService, unlinkOrderService, isOrderShipmentStartedService
+  getOrderEmailUsersService, getOrderIdByOrderNumberService, getOrderTraceService, updateOrderService, updateOrderProductService, deleteOrderService, deleteOrderProductService, unlinkOrderService, isOrderShipmentStartedService, getLinkingOrdersServices
 };
