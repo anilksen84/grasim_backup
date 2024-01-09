@@ -1,9 +1,11 @@
 import express from 'express'; 
 
-import {} from '../../controllers/shipment/shipmentController.js'
+import shipmentController from '../../controllers/shipment/shipmentController.js'
 
 
 const shipment = express.Router();
 
+shipment.get('/shipment-count',shipmentController.getNewShipmentCount)
+shipment.get('/:id',shipmentController.viewShipment)
 
 export default shipment;
