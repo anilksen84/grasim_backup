@@ -11,5 +11,5 @@ router.use('/company', coRoute);
 router.use('/user',useRoute);
 router.use('/orders',orderRoute);
 router.use('/public/lookups',lookups);
-router.use('./shipment',shipment)
+router.use('./shipments',shipmentRoute)
 export default router;
