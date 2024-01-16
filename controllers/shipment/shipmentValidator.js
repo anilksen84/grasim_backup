@@ -7,24 +7,36 @@ const Joi = JoiBase.extend(JoiDate);
 
 const getNewShipmentCount = Joi.object().keys({
     buyer_company_keyid: myJoi.number().required(),
-});
+}).options({ abortEarly: false });
 
 const downloadShipmentsValidator = Joi.object().keys({
     id: Joi.number().required(),
-    search_text: Joi.string().allow("").required(),
-    shipment_status: Joi.string().allow("").required()
-});
+    searchText: Joi.string().allow("").required(),
+    shipmentStatus: Joi.string().allow("").required()
+}).options({ abortEarly: false });
 
 const getShipmentsValidator = Joi.object().keys({
     id: Joi.number().required(),
-    search_text: Joi.string().allow("").required(),
-    page_size: Joi.number().required(),
-    page_number: Joi.number().required(),
-    search_text: Joi.string().required().allow("").default(""),
-    from_date: Joi.date().format('YYYY-MM-DD').raw().allow(""),
-    to_date: Joi.date().format('YYYY-MM-DD').raw().allow(""),
-    shipment_status: Joi.string().allow("").required()
-});
+    searchText: Joi.string().allow("").required(),
+    pageSize: Joi.number().required(),
+    pageNumber: Joi.number().required(),
+    searchText: Joi.string().required().allow("").default(""),
+    fromDate: Joi.date().format('YYYY-MM-DD').raw().allow(""),
+    toDate: Joi.date().format('YYYY-MM-DD').raw().allow(""),
+    shipmentStatus: Joi.string().allow("").required()
+}).options({ abortEarly: false });
 
+const deleteShipmentProductLotsValidator = Joi.object().keys({
+    productLotId: Joi.number().required(),
+    id: Joi.number().required(),
+    userId: Joi.number().required()
+}).options({ abortEarly: false });
 
-export default { getNewShipmentCount, downloadShipmentsValidator, getShipmentsValidator }
+const generateForestShipmentValidator = Joi.object().keys({
+    shipmentId: Joi.number().required(),
+    forestId: Joi.number().required(),
+    companyKeyId: Joi.number().required(),
+    userId: Joi.number().required(),
+})
+
+export default { getNewShipmentCount, downloadShipmentsValidator, getShipmentsValidator, deleteShipmentProductLotsValidator, generateForestShipmentValidator }

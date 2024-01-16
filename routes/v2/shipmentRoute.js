@@ -8,6 +8,10 @@ const shipment = express.Router();
 shipment.get('/shipment-count', shipmentController.getNewShipmentCount)
 
 shipment.get("/", shipmentController.getShipments)
+
+shipment.delete("/:id/product-lots/:productLotId", shipmentController.deleteShipmentProductLots)
+
+shipment.post("/", shipmentController.generateForestShipment)
 // shipment.get('/:id',shipmentController.viewShipment)
 
 export default shipment;

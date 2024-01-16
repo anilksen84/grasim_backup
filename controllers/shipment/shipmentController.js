@@ -34,8 +34,8 @@ const getShipments = async (req, res) => {
   const action = req.query;
   if (action.action == "download") {
     if (action.type == "incoming") {
-      const result = await shipmentValidator.downloadShipmentsValidator.validateAsync({ id: action.company_id, search_text: action.search_text, shipment_status: action.shipment_status })
-      const data = await shipmentServices.downloadIncomingShipments(result.id, result.search_text, result.shipment_status)
+      const result = await shipmentValidator.downloadShipmentsValidator.validateAsync({ id: action.companyId, searchText: action.searchText, shipmentStatus: action.shipmentStatus })
+      const data = await shipmentServices.downloadIncomingShipments(result)
       res.send({
         success: true,
         msg: "Incoming Shipment Download",
@@ -43,8 +43,8 @@ const getShipments = async (req, res) => {
       })
     }
     if (action.type == "outgoing") {
-      const result = await shipmentValidator.downloadShipmentsValidator.validateAsync({ id: action.company_id, search_text: action.search_text, shipment_status: action.shipment_status })
-      const data = await shipmentServices.downloadOutgoingShipments(result.id, result.search_text, result.shipment_status)
+      const result = await shipmentValidator.downloadShipmentsValidator.validateAsync({ id: action.companyId, searchText: action.searchText, shipmentStatus: action.shipmentStatus })
+      const data = await shipmentServices.downloadOutgoingShipments(result)
       res.send({
         success: true,
         msg: "Outgoing Shipment Download",
@@ -53,8 +53,8 @@ const getShipments = async (req, res) => {
     }
   } else {
     if (action.type == "incoming") {
-      const result = await shipmentValidator.getShipmentsValidator.validateAsync({ id: action.company_id, search_text: action.search_text, from_date: action.from_date, to_date: action.to_date, page_size: action.page_size, page_number: action.page_number, shipment_status: action.shipment_status })
-      const data = await shipmentServices.getIncomingShipments(result.id, result.search_text, result.from_date, result.to_date, result.page_size, result.page_number, result.shipment_status)
+      const result = await shipmentValidator.getShipmentsValidator.validateAsync({ id: action.companyId, searchText: action.searchText, fromDate: action.fromDate, toDate: action.toDate, pageSize: action.pageSize, pageNumber: action.pageNumber, shipmentStatus: action.shipmentStatus })
+      const data = await shipmentServices.getIncomingShipments(result)
       res.send({
         success: true,
         msg: "Outgoing Shipment Download",
@@ -62,8 +62,8 @@ const getShipments = async (req, res) => {
       })
     }
     if (action.type == "outgoing") {
-      const result = await shipmentValidator.getShipmentsValidator.validateAsync({ id: action.company_id, search_text: action.search_text, from_date: action.from_date, to_date: action.to_date, page_size: action.page_size, page_number: action.page_number, shipment_status: action.shipment_status })
-      const data = await shipmentServices.getOutgoingShipments(result.id, result.search_text, result.from_date, result.to_date, result.page_size, result.page_number, result.shipment_status)
+      const result = await shipmentValidator.getShipmentsValidator.validateAsync({ id: action.companyId, searchText: action.searchText, fromDate: action.fromDate, toDate: action.toDate, pageSize: action.pageSize, pageNumber: action.pageNumber, shipmentStatus: action.shipmentStatus })
+      const data = await shipmentServices.getOutgoingShipments(result)
       res.send({
         success: true,
         msg: "Outgoing Shipment Download",
@@ -73,4 +73,23 @@ const getShipments = async (req, res) => {
   }
 }
 
-export default { getNewShipmentCount, getShipments };
+const deleteShipmentProductLots = async (req, res) => {
+  const result = await shipmentValidator.deleteShipmentProductLotsValidator.validateAsync({ id: req.params.id, productLotId: req.params.productLotId, userId: req.body.userId })
+  const data = await shipmentServices.deleteShipmentProductLots(result)
+  res.send({
+    success: true,
+    msg: "Shipment Product Lot Deleted Successfully",
+    data: {
+      id: result.productLotId
+    }
+  })
+}
+
+const generateForestShipment = async (req, res) => {
+  const result = await shipmentValidator.generateForestShipmentValidator(req.body);
+  const data = await shipmentServices.generateForestShipment(result)
+}
+
+
+
+export default { getNewShipmentCount, getShipments, deleteShipmentProductLots, generateForestShipment };

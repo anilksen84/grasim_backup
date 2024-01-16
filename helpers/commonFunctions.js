@@ -16,7 +16,6 @@ export const getNextIdtoInsert = async (_id, table_name) => {
 
 // HELPER SERVICE TO FILTER ON STATUS
 export const getStatus = (status, compare_status) => {
-    console.log("cp,oadnsakjdsd  " + compare_status)
     if (compare_status == "") {
         return true;
     }

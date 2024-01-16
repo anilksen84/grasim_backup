@@ -289,4 +289,74 @@ const getOutgoingShipments = async (id, search_text, from_date, to_date, page_si
     })
 }
 
-export default { getNewShipmentCount, getParentCompanyIdFromChildCompanyId, downloadIncomingShipments, downloadOutgoingShipments, getIncomingShipments, getOutgoingShipments };
+const deleteShipmentProductLots = async (results) => {
+    return await sequelize.query(`UPDATE shipment_product_lots
+			SET is_deleted = 1,
+				modified_by = $userId,
+                modified_date = now(),
+                
+                deleted_date =  now(),
+                deleted_by  = $userId
+            WHERE shipment_product_lot_id = $productLotId;`, {
+        bind: [results],
+        type: QueryTypes.UPDATE
+    })
+}
+
+const getShipmentProductIdFromShipmentProductLotId = async (id) => {
+    return await sequelize.query(`SELECT shipment_product_id FROM shipment_product_lots WHERE shipment_product_lot_id = $1 and is_deleted  = 0`, {
+        bind: [id],
+        type: QueryTypes.SELECT
+    })
+}
+
+const getReceivedStatusAndShippedStatusFromShipmentId = async (id) => {
+    return await sequelize.query(`SELECT is_received,is_shipped FROM shipment WHERE shipment_id = $1 and is_deleted  = 0`, {
+        bind: [id],
+        type: QueryTypes.SELECT
+    })
+}
+
+const getPreviousModifiedDateFromShipmentId = async (id) => {
+    return await sequelize.query(`SELECT modified_date FROM shipment WHERE shipment_id=$1`, {
+        bind: [id],
+        type: QueryTypes.SELECT
+    })
+}
+
+const checkIfShipmentOrderExists = async (id) => {
+    return await sequelize.query(`SELECT COUNT(*) FROM order_shipments 
+		WHERE shipment_id =$1 AND is_deleted=0;`, {
+        bind: [id],
+        type: QueryTypes.SELECT
+    })
+}
+
+const getBuyerCompanyKeyIdAndSellerCompanyKeyIdFromShipmentId = async (id) => {
+    return await sequelize.query(`SELECT buyer_company_key_id,seller_company_key_id FROM shipment WHERE 
+                                    shipment_id = $1 limit 1`, {
+        type: QueryTypes.SELECT,
+        bind: [id]
+    })
+}
+
+// TODO : ADD THIS DAO TO COMPANY MODULE
+const getCompanyTypeFromCompanyId = async (id) => {
+    return await sequelize.query(`SELECT company_type_id FROM company_type_map 
+									WHERE company_key_id=$1 limit 1`, {
+        type: QueryTypes.SELECT,
+        bind: [id]
+    })
+}
+
+const updateLinkedStatusOfShipment = async (id, _status) => {
+    return await sequelize.query(`UPDATE shipment 
+			 SET is_linked =$2, 
+				asset_id = asset_id_temp
+        WHERE shipment_id =$1;`, {
+        bind: [id, _status],
+        type: QueryTypes.UPDATE
+    })
+}
+
+export default { getNewShipmentCount, getParentCompanyIdFromChildCompanyId, downloadIncomingShipments, downloadOutgoingShipments, getCompanyTypeFromCompanyId, updateLinkedStatusOfShipment, getIncomingShipments, checkIfShipmentOrderExists, getOutgoingShipments, getShipmentProductIdFromShipmentProductLotId, deleteShipmentProductLots, getReceivedStatusAndShippedStatusFromShipmentId, getPreviousModifiedDateFromShipmentId, getBuyerCompanyKeyIdAndSellerCompanyKeyIdFromShipmentId };
