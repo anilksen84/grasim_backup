@@ -21,8 +21,8 @@ const getShipmentsValidator = Joi.object().keys({
     page_size: Joi.number().required(),
     page_number: Joi.number().required(),
     search_text: Joi.string().required().allow("").default(""),
-    from_date: Joi.date().format('YYYY-MM-DD HH:mm:ss').raw().allow(""),
-    to_date: Joi.date().format('YYYY-MM-DD HH:mm:ss').raw().allow(""),
+    from_date: Joi.date().format('YYYY-MM-DD').raw().allow(""),
+    to_date: Joi.date().format('YYYY-MM-DD').raw().allow(""),
     shipment_status: Joi.string().allow("").required()
 });
 
