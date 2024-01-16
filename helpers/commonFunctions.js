@@ -13,3 +13,12 @@ export const getNextIdtoInsert = async (_id, table_name) => {
     const id = await sequelize.query(`SELECT MAX(${_id}) from ${table_name}`);
     return id[0][0].max + 1
 }
+
+// HELPER SERVICE TO FILTER ON STATUS
+export const getStatus = (status, compare_status) => {
+    console.log("cp,oadnsakjdsd  " + compare_status)
+    if (compare_status == "") {
+        return true;
+    }
+    return status == compare_status
+}
