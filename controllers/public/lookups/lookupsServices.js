@@ -1,17 +1,16 @@
 import sequelize from "../../../config/config.js"
 //import { v4 as uuidv4 } from 'uuid';
-import { QueryTypes } from 'sequelize';
-import {getAllGarmentTypesDAO,getAllLabelsDAO,getProductTypesDAO} from "./lookUpsDAO.js"
+import lookupsDAO from "./lookupsDAO.js"
 
-const getAllGarmentTypesServices = async () => {
-    return getAllGarmentTypesDAO()
+const getAllGarmentTypes = async () => {
+    return lookupsDAO.getAllGarmentTypes()
   };
-  const getAllLabelsServices = async () => {
-    return getAllLabelsDAO()
+  const getAllLabels = async () => {
+    return lookupsDAO.getAllLabels()
   };
 
-  const getProductTypesServices = async () => {
-    return getProductTypesDAO()
+  const getProductTypes = async () => {
+    return lookupsDAO.getProductTypes()
   };
   
-export {getAllGarmentTypesServices,getAllLabelsServices,getProductTypesServices};
+export default {getAllGarmentTypes,getAllLabels,getProductTypes};

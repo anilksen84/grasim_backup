@@ -2,7 +2,7 @@ import sequelize from "../../../config/config.js"
 //import { v4 as uuidv4 } from 'uuid';
 import { QueryTypes } from 'sequelize';
 
-const getAllGarmentTypesDAO= async () => {
+const getAllGarmentTypes= async () => {
     const data = await sequelize.query(
       `SELECT garment_type_id,garment_type FROM garment_type GT WHERE GT.is_deleted = 0;`,
       {
@@ -11,7 +11,7 @@ const getAllGarmentTypesDAO= async () => {
     );
     return data;
   };
-  const getAllLabelsDAO= async () => {
+  const getAllLabels= async () => {
     const data = await sequelize.query(
       `SELECT label_id, label_name FROM label_list LL WHERE LL.is_deleted = 0;`,
       {
@@ -21,7 +21,7 @@ const getAllGarmentTypesDAO= async () => {
     return data;
   };
 
-  const getProductTypesDAO = async () => {
+  const getProductTypes = async () => {
 
     const data =
     await sequelize.query(`SELECT product_type.product_type_id, product_type.product_type_name FROM product_type where  
@@ -31,4 +31,4 @@ const getAllGarmentTypesDAO= async () => {
     });
     return data;
 };
-export {getAllGarmentTypesDAO,getAllLabelsDAO,getProductTypesDAO};
+export default {getAllGarmentTypes,getAllLabels,getProductTypes};
