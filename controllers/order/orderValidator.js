@@ -37,7 +37,7 @@ const downloadOrdersValidator = Joi.object().keys({
 });
 
 // to validate view order
-const validateViewOrder = Joi.object().keys({
+const validateviewOrder = Joi.object().keys({
   id: Joi.number().required()
 });
 // to validate if any new order
@@ -114,8 +114,7 @@ const validateCreateOrder = Joi.object().keys({
   orderStatus: Joi.string().required(),
   createdBy: Joi.number().required(),
   orderDescription: Joi.string().default('').allow(''),
-  orderExpectedDate: Joi.string().default('').allow(''),  
-  
+  orderExpectedDate: Joi.string().default('').allow(''),   
 });
 
 const validateUnlinkOrder = Joi.object().keys({
@@ -126,25 +125,25 @@ const validateUnlinkOrder = Joi.object().keys({
 });
 
 const validateOrderNoDuplicate = Joi.object().keys({
-  orderid: Joi.number().required(),
-  order_no: Joi.string().required(),  
-  company_key_id: Joi.number().required()   
+  orderId: Joi.number().required(),
+  orderNo: Joi.string().required(),  
+  companyKeyId: Joi.number().required()   
   
 });
 
 const validateAddOrderProduct = Joi.object().keys({
-  p_order_id: Joi.number().required(),
-  companykey_id: Joi.number().required(),
-  productname: Joi.string().required(),
-  productdescription: Joi.string().default('').allow(''),
-  productid: Joi.number().required(),
-  productqty: Joi.number().required(),
-  productuom: Joi.string().required(),
-  p_glm: Joi.string().default('').allow(''),
-  p_mpg: Joi.string().default('').allow(''),  
-  blendpercentage: Joi.number().required(),
-  user_id: Joi.number().required(),
-  p_gpg: Joi.string().default('').allow(''),
+  pOrderId: Joi.number().required(),
+  companykeyId: Joi.number().required(),
+  productName: Joi.string().required(),
+  productDescription: Joi.string().default('').allow(''),
+  productId: Joi.number().required(),
+  productQty: Joi.number().required(),
+  productUom: Joi.string().required(),
+  pGlm: Joi.string().default('').allow(''),
+  pMpg: Joi.string().default('').allow(''),  
+  blendPercentage: Joi.number().required(),
+  userId: Joi.number().required(),
+  pGpg: Joi.string().default('').allow(''),
   
 });
 
@@ -154,8 +153,8 @@ const validateUploadOrder = Joi.object().keys({
   
 });
 
-const validategetOrderproduct = Joi.object().keys({
-    orderid: Joi.number().required()
+const validategetOrderProduct = Joi.object().keys({
+    orderID: Joi.number().required()
   });
 
   const validateupdateOrder = Joi.object().keys({
@@ -196,12 +195,8 @@ const validategetOrderproduct = Joi.object().keys({
     person_no:Joi.number(), 
     user_id:Joi.number(),
   });
-  const validatefulfilledorder = Joi.object().keys({
-    orderId: Joi.number().required(),
-    userid:Joi.number().required(),
-  });
   
-  const validatedashboardgetorders = myJoi.object().keys({
+  const validategetDashboardOrders = myJoi.object().keys({
     from_date: myJoi.date().format('YYYY-MM-DD').raw().allow("").default(""),
     to_date: myJoi.date().format('YYYY-MM-DD').raw().allow("").default("")
   });
@@ -256,6 +251,9 @@ const validategetOrderproduct = Joi.object().keys({
 
   
 export {validateIncomingOrder , validateViewOrder , validategetnewOrder , validategetOrderproduct , validateupdateOrder , validategettagrequest,
-validategetsuppliercompanies,validateCancelOrder, validategetsuppliertype, validatecreatetagrequest, validatefulfilledorder, validatedashboardgetorders, validategetincomingordersdownload, validategetoutgoingorders , validategetoutgoingordersdownload ,validatePlaceOrder,
-validateCreateOrder, validateUnlinkOrder, validateOrderNoDuplicate,validateAddOrderProduct, validateUploadOrder, getOrderEmailUsersValidator, getOrderIdByOrderNumberValidator,
-updateOrderValidator, updateOrderProductValidator, unlinkOrderValidator, deleteOrderValidator, deleteOrderProductValidator, validateOrderid, validateLinkingOrders,linkOrderValidator, getOrdersValidator, downloadOrdersValidator}
+  validategetsuppliercompanies,validateCancelOrder, validategetsuppliertype, validatecreatetagrequest, validatefulfilledorder, validatedashboardgetorders, validategetincomingordersdownload, validategetoutgoingorders , validategetoutgoingordersdownload ,validatePlaceOrder,
+  validateCreateOrder, validateUnlinkOrder, validateOrderNoDuplicate,validateAddOrderProduct, validateUploadOrder, getOrderEmailUsersValidator, getOrderIdByOrderNumberValidator,
+  updateOrderValidator, updateOrderProductValidator, unlinkOrderValidator, deleteOrderValidator, deleteOrderProductValidator, validateOrderid, validateLinkingOrders,linkOrderValidator, getOrdersValidator, downloadOrdersValidator,validateIncomingOrder , validateviewOrder , validategetnewOrder , validategetOrderProduct , validateupdateOrder , validategettagrequest,
+validategetsuppliercompanies, validategetsuppliertype, validatecreatetagrequest, validategetDashboardOrders, validategetincomingordersdownload, validategetoutgoingorders , validategetoutgoingordersdownload ,validateplaceorder,
+validateCreateOrder, validateUnlinkOrder, validateOrderNoDuplicate,validateAddOrderProduct, validateUploadOrder, getOrderEmailUsersValidator, getOrderIdByOrderNumberValidator, getOrderTraceValidator,
+updateOrderValidator, updateOrderProductValidator, unlinkOrderValidator, deleteOrderValidator, deleteOrderProductValidator, validateOrderid, validateLinkingOrders,linkOrderValidator}
