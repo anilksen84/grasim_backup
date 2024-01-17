@@ -15,31 +15,13 @@ import orderValidator from "../../controllers/order/orderValidator.js"
  * @param {*} res - express HTTP response object
  */
 
-// import {
-//   getincomingorderServices,
-//   viewOrderServices,
-//   getUomServices,
-//   createOrderServices,
-//   unlinkOrderServices,
-//   checkOrderNoDuplicateServices,
-//   addOrderProductServices,
-//   uploadOrderServices,
-//   getneworderServices, getProductTypesServices , getOrderProductServices , getproductcategoryServices , updateorderreadServices , getAllGarmentTypesServices
-// ,getAllLabelsServices , gettagrequeststatusServices , getsuppliercompaniesServices , cancelorderServices , getsuppliertypeServices , createtagrequestService, getDashboardOrdersServices , getincomingordersdownloadServices , getoutgoingordersServices, getoutgoingordersdownloadServices, placeorderServices,
-// getOrderEmailUsersService, getOrderIdByOrderNumberService, getOrderTraceService, updateOrderService, updateOrderProductService, unlinkOrderService, deleteOrderService, deleteOrderProductService, isOrderShipmentStartedService,  getLinkingOrdersServices
-// } from "./orderServices.js";
-// import { validateIncomingOrder, validateviewOrder, validategetnewOrder, validateCreateOrder, validateUnlinkOrder, validateOrderNoDuplicate,validateAddOrderProduct, validateUploadOrder,validategetOrderProduct  , validateupdateOrder , 
-//   validategettagrequest , validategetsuppliercompanies , validatecancelorder, validategetsuppliertype , validatecreatetagrequest, validategetDashboardOrders , validategetincomingordersdownload , validategetoutgoingorders , validategetoutgoingordersdownload, validateplaceorder,
-//   getOrderEmailUsersValidator, getOrderIdByOrderNumberValidator, getOrderTraceValidator, updateOrderValidator, updateOrderProductValidator, unlinkOrderValidator, deleteOrderValidator, deleteOrderProductValidator, validateOrderid, validateLinkingOrders} from "./orderValidator.js";
-
-
   var filePath = fileURLToPath(import.meta.url);
 //  this controller is called to get a particular order by order_id
 const viewOrder = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} viewOrder`,{filepath: filePath})
  const id = req.params.id;
     const validationData = await orderValidator.viewOrder.validateAsync({id});
-    const result = await orderServices.viewOrderServices(validationData);
+    const result = await orderServices.viewOrder(validationData);
     res.status(httpStatus.OK).send({
       error: 0,
       msg: "Orders extracted successfully",
@@ -55,7 +37,7 @@ const getNewRecordOrder = async (req, res) => {
         company_keyid,
     } = validationData;
     //const { order_number, order_companykeyid } = req.query;
-    const result = await getneworderServices(
+    const result = await orderServices.getneworder(
         company_keyid
     );
     res
@@ -65,7 +47,7 @@ const getNewRecordOrder = async (req, res) => {
 
 const getUom = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} getUom`,{filepath: filePath})
-    const result = await getUomServices(
+    const result = await orderServices.getUom(
       req.params.id,
       req.query.type
     );
@@ -76,38 +58,30 @@ const getUom = async (req, res) => {
 };
 
 // Controller to get email id of all users to be notified while placing/ cancelling the order.
-const getOrderEmailUsers = async(req, res, next) => {
-  try {
+const getOrderEmailUsers = async(req, res) => {
       const orderId = await orderValidator.getOrderEmailUsers.validateAsync( req.params );  
-      const result = await getOrderEmailUsersService(orderId);  
+      const result = await orderServices.getOrderEmailUsers(orderId);  
       res.status(httpStatus.OK).send({ error: 0, msg: orderErrorMessage.success.userEmailId, data: result });
-    } catch (err) {
-      err.filePath = filePath;
-     next(err);
-}
 }
 
 // controller to get order_id by ordernumber
-const getOrderIdByOrderNumber = async(req, res, next) => {
-  try {
+const getOrderIdByOrderNumber = async(req, res) => {
+  logger.info(`${LoggerMessages.infoMessages.entered} getOrderIdByOrderNumber`,{filepath: filePath})
       const orderNumber = req.params.orderNumber;
       const orderCompanyKeyId = req.body.order_companykeyid;
       const validationData = await orderValidator.getOrders.getOrderIdByOrderNumber.validateAsync({orderNumber, orderCompanyKeyId});
-      const result = await getOrderIdByOrderNumberService(orderNumber,orderCompanyKeyId);  
+      const result = await orderServices.getOrderIdByOrderNumber(orderNumber,orderCompanyKeyId);  
       res.status(httpStatus.OK).send({ error: 0, msg: orderErrorMessage.success.orderId, data: result });
-    } catch (err) {
-      err.filePath = filePath;
-      next(err);
-    }
+      logger.info(`${LoggerMessages.infoMessages.exited} getOrderIdByOrderNumber`,{filepath: filePath})
 }
 
 // controller to update the Order
-const updateOrder = async (req, res, next) => {
+const updateOrder = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} updateOrder`,{filepath: filePath})
       const { orderId } = req.params;
       const {orderNumber, orderCompanyKeyId, supplierCompanyKeyId, orderDate, orderExpectedDate, orderDescription, userId} = req.body;
       const result = await orderValidator.updateOrder.validateAsync({orderId, orderNumber, orderCompanyKeyId, supplierCompanyKeyId, orderDate, orderExpectedDate, orderDescription, userId })
-      const [data] = await updateOrderService( result )
+      const [data] = await orderServices.updateOrder( result )
       res.send(
           {
               error: 0,
@@ -118,10 +92,10 @@ const updateOrder = async (req, res, next) => {
       logger.info(`${LoggerMessages.infoMessages.exited} updateOrder`,{filepath: filePath})
 } 
 // controller to update the products in Order
-const updateOrderProduct = async (req, res, next) => {
+const updateOrderProduct = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} updateOrderProduct`,{filepath: filePath})
-      const result = await updateOrderProductValidator.validateAsync(req.body)
-      const [data] = await updateOrderProductService(result.orderProductId, result.companyKeyId, result.productName, result.productDescription, result.productId, result.productQty, result.productUom, result.pGLM, result.pMPG, result.blendPercentage, result.userId, result.pGPG)
+      const result = await orderValidator.updateOrderProduct.validateAsync(req.body)
+      const [data] = await orderServices.updateOrderProduct(result.orderProductId, result.companyKeyId, result.productName, result.productDescription, result.productId, result.productQty, result.productUom, result.pGLM, result.pMPG, result.blendPercentage, result.userId, result.pGPG)
       res.send(
           {
               error: 0,
@@ -133,14 +107,14 @@ const updateOrderProduct = async (req, res, next) => {
 };
 
 // controller to link, unlink, cancel and place the order
-const patchOrder = async (req, res, next) => {
+const patchOrder = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} patchOrder`,{filepath: filePath})
       const action = req.body.action;
       const orderId = req.params.orderId;
       switch(action){
         case ORDERS.UNLINK : {const { orderCompanyKeyId, userId } = req.body;
         const result = await  orderValidator.unlinkOrder.validateAsync({ orderId, orderCompanyKeyId, userId})
-        const [data] = await unlinkOrderService(result)
+        const [data] = await orderServices.unlinkOrder(result)
         res.send(
             {
                 error: 0,
@@ -152,7 +126,7 @@ const patchOrder = async (req, res, next) => {
         case ORDERS.LINK : {const { orderCompanyKeyId, linkedOrderId, linkedCompanyKeyId, userId } = req.body;
         const result = await orderValidator.linkOrder.validateAsync({ orderId, orderCompanyKeyId, linkedOrderId, linkedCompanyKeyId, userId});
         // const data1 = await linkOrderService(response);
-        const data1 = await linkOrderService(result.orderId, result.orderCompanyKeyId, result.linkedOrderId, result.linkedCompanyKeyId, result.userId);
+        const data1 = await orderServices.linkOrder(result.orderId, result.orderCompanyKeyId, result.linkedOrderId, result.linkedCompanyKeyId, result.userId);
         res.status(httpStatus.OK).
             send(
                 {
@@ -165,7 +139,7 @@ const patchOrder = async (req, res, next) => {
             case ORDERS.CANCEL : { 
               const {cancelReason, userId } = req.body;
               const validationData = await orderValidator.cancelOrder.validateAsync({ orderId, cancelReason, userId });
-              const result = await cancelOrderService(validationData)
+              const result = await orderServices.cancelOrder(validationData)
         res.status(httpStatus.OK)
             .send({ error: 0, msg: orderErrorMessage.success.orderCancelled, data: result });
             }
@@ -173,7 +147,7 @@ const patchOrder = async (req, res, next) => {
             case ORDERS.PLACE : { 
               {const { orderCompanyKeyId, userId } = req.body;
               const validationData = await orderValidator.placeOrder.validateAsync({ orderId, orderCompanyKeyId, userId });
-              const result = await placeOrderService( validationData );
+              const result = await orderServices.placeOrder( validationData );
               res
                 .status(httpStatus.OK)
                 .send({ error: 0, msg: orderErrorMessage.success.orderPlaced, data: result });
@@ -187,12 +161,12 @@ const patchOrder = async (req, res, next) => {
 
 
 // controller to delete Order by orderId
-const deleteOrder = async (req, res, next) => {
+const deleteOrder = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} deleteOrder`,{filepath: filePath})
     const orderId = req.params.orderId;
     const userId = req.body.user_id;
     const result = await orderValidator.deleteOrder.validateAsync({orderId , userId})
-    const [id, data] = await deleteOrderService( result );
+    const [id, data] = await orderServices.deleteOrder( result );
       res.send(
           {
               error: 0,
@@ -204,12 +178,12 @@ const deleteOrder = async (req, res, next) => {
 };
 
 // controller to delete Order by orderid and user_id
-const deleteOrderProduct = async (req, res, next) => {
+const deleteOrderProduct = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} deleteOrderProduct`,{filepath: filePath})
   const userId = 62; // to be fetched from userDetails later
       const { orderId: orderId, productId: orderProductId } = req.params;
       const result = await orderValidator.deleteOrderProduct.validateAsync({orderProductId, userId})
-      const [id, data] = await deleteOrderProductService(result);
+      const [id, data] = await orderServices.deleteOrderProduct(result);
       res.send(
           {
               error: 0,
@@ -226,7 +200,7 @@ const isOrderShipmentStarted = async(req , res)=>{
         orderid:req.body.orderid
     });
     const { orderid } = validationData    
-    const data = await isOrderShipmentStartedService(orderid);
+    const data = await orderServices.isOrderShipmentStarted(orderid);
     res.status(httpStatus.OK).send({ error: 0, msg: "Order Shipment started successfully", data: data });
 };
 
@@ -248,7 +222,7 @@ const addOrderProduct = async (req, res) => {
       pGpg
     } = validationData;
     //const { order_number, order_companykeyid } = req.query;
-    const result = await addOrderProductServices(
+    const result = await orderServices.addOrderProduct(
       req.body.pOrderId,
       req.body.companykeyId,
       req.body.productName,
@@ -282,7 +256,7 @@ const createOrder = async (req, res) => {
       createdBy
       } = validationData;
  
-    const result = await createOrderServices(
+    const result = await orderServices.createOrder(
       orderNumber,
       orderCompanyKeyId,
       supplierCompanyKeyId,
@@ -301,45 +275,6 @@ const createOrder = async (req, res) => {
           });
 };
 
-
-// const unlinkOrder = async (req, res) => {
-//   try {
-//    const validationData = await validateUnlinkOrder.validateAsync(req.body);
-//     const {
-//       orderid,
-//       ordercompany_key_id,
-//       user_id
-//       } = validationData;
- 
-//     const result = await unlinkOrderServices(
-//       orderid,
-//       ordercompany_key_id,
-//       user_id
-//     );
-//     res
-//       .status(httpStatus.OK)
-//       .send({ error: 0, msg: "Orders unlink successfully", data: result });
-//   } catch (err) {
-//     // console.error(":==================:", err, ":==========:");
-//     if (err.isJoi) {
-//       const errorMessage =
-//         err.details && err.details.length > 0
-//           ? `${err.details[0].path.join(".")} ${err.details[0].message}`
-//           : "Validation error";
-//       console.log("errorMessage1", errorMessage);
-//       res
-//         .status(httpStatus.INTERNAL_SERVER_ERROR)
-//         .send({ error: 1, msg: errorMessage, data: null });
-//     } else {
-//       // For other types of errors, use a generic error message.
-//       console.log("errorMessage last else", err.message);
-//       res
-//         .status(httpStatus.INTERNAL_SERVER_ERROR)
-//         .send({ error: 1, msg: err.message, data: null });
-//     }
-//   }
-// };
-
 const checkOrderNoDuplicate = async (req, res) => {
    const validationData = await orderValidator.orderNoDuplicate.validateAsync(req.body);
     const {
@@ -348,7 +283,7 @@ const checkOrderNoDuplicate = async (req, res) => {
       orderId
       } = validationData;
  
-    const result = await checkOrderNoDuplicateServices(
+    const result = await orderServices.checkOrderNoDuplicate(
       orderNo,
       companyKeyId,
       orderId
@@ -367,7 +302,7 @@ const uploadOrder = async (req, res) => {
        companykey_id
       } = validationData;
  
-    const result = await uploadOrderServices(
+    const result = await orderServices.uploadOrder(
       user_id,
       companykey_id
      
@@ -384,7 +319,7 @@ const uploadOrder = async (req, res) => {
       //   orderID,
       // } = validationData;
       //const { order_number, order_companykeyid } = req.query;
-      const result = await getOrderProductServices(
+      const result = await orderServices.getOrderProduct(
         validationData
       );
       res
@@ -395,7 +330,7 @@ const uploadOrder = async (req, res) => {
   const getProductCategory = async (req, res) => {
  
       //const { order_number, order_companykeyid } = req.query;
-      const result = await getproductcategoryServices();
+      const result = await orderServices.getproductcategory();
       res
         .status(httpStatus.OK)
         .send({ error: 0, msg: "New Orders for extracted successfully", data: result });
@@ -407,7 +342,7 @@ const uploadOrder = async (req, res) => {
         orderid,
       } = validationData;
       //const { order_number, order_companykeyid } = req.query;
-      const result = await updateorderreadServices(
+      const result = await orderServices.updateorderread(
         orderid
       );
       res
@@ -427,7 +362,7 @@ const uploadOrder = async (req, res) => {
   //     // console.log("req.body",req.body);
   //     // console.log("order_number",order_number,"order_companykeyid",order_companykeyid);
   //      console.log("validationData",validationData);
-  //     const result = await gettagrequeststatusServices(
+  //     const result = await gettagrequeststatus(
   //       validationData
   //     );
   //     res
@@ -464,7 +399,7 @@ const uploadOrder = async (req, res) => {
   //       company_keyid,
   //     } = validationData;
   //     //const { order_number, order_companykeyid } = req.query;
-  //     const result = await getsuppliercompaniesServices(
+  //     const result = await getsuppliercompanies(
   //       company_keyid
   //     );
   //     res
@@ -491,46 +426,6 @@ const uploadOrder = async (req, res) => {
   //   }
   // };
 
-  const cancelOrder = async (req, res) => {
-    try {
-      const validationData = await orderValidator.cancelOrder.validateAsync(req.body);
-      const {
-        orderid,
-        cancelreason,
-        user_id,
-      } = validationData;
-      //const { order_number, order_companykeyid } = req.query;
-      // console.log("req.body",req.body);
-      // console.log("order_number",order_number,"order_companykeyid",order_companykeyid);
-      // console.log("validationData",validationData);
-      const result = await cancelOrderService(
-        orderid,
-        cancelreason,
-        user_id
-      );
-      res
-        .status(httpStatus.OK)
-        .send({ error: 0, msg: "cancelled order successfully", data: result });
-    } catch (err) {
-      // console.error(":==================:", err, ":==========:");
-      if (err.isJoi) {
-        const errorMessage =
-          err.details && err.details.length > 0
-            ? `${err.details[0].path.join(".")} ${err.details[0].message}`
-            : "Validation error";
-        console.log("errorMessage", errorMessage);
-        res
-          .status(httpStatus.INTERNAL_SERVER_ERROR)
-          .send({ error: 1, msg: errorMessage, data: null });
-      } else {
-        // For other types of errors, use a generic error message.
-        console.log("errorMessage last else", err.message);
-        res
-          .status(httpStatus.INTERNAL_SERVER_ERROR)
-          .send({ error: 1, msg: err.message, data: null });
-      }
-    }
-  };
   // TODO: should be done in company module
   // const getsuppliertype = async (req, res) => {
   //     const validationData = await validategetsuppliertype.validateAsync(req.body);
@@ -541,7 +436,7 @@ const uploadOrder = async (req, res) => {
   //     // console.log("req.body",req.body);
   //     // console.log("order_number",order_number,"order_companykeyid",order_companykeyid);
   //     // console.log("validationData",validationData);
-  //     const result = await getsuppliertypeServices(
+  //     const result = await getsuppliertype(
   //       company_keyid
   //     );
   //     res
@@ -609,7 +504,7 @@ const uploadOrder = async (req, res) => {
       // 
       // console.log("order_number",order_number,"order_companykeyid",order_companykeyid);
       // console.log("validationData",validationData);
-      const result = await getDashboardOrdersServices(
+      const result = await orderServices.getDashboardOrders(
         validationData.from_date,
         validationData.to_date
       );
@@ -619,53 +514,24 @@ const uploadOrder = async (req, res) => {
         .send({ error: 0, msg: "order extracted successfully", data: result[0],totalRecords:result[0].length });
   };
 
-  // const getincomingordersdownload = async (req, res) => {
-
-  //     const validationData = await validategetincomingordersdownload.validateAsync(req.body);
-  //     const {
-  //       companykey_id,
-  //       from_date,
-  //       to_date,
-  //       search_text,
-  //       db_param_text, 
-  //     } = validationData;
-  //     //const { order_number, order_companykeyid } = req.query;
-  //      console.log("search_text11",search_text);
-  //     // console.log("order_number",order_number,"order_companykeyid",order_companykeyid);
-  //     // console.log("validationData",validationData);
-  //       const result = await getincomingordersdownloadServices(
-  //       companykey_id,
-  //       from_date,
-  //       to_date,
-  //       search_text,
-  //       db_param_text,
-  //     );
-  //     console.log("search_text1",search_text);
-  //     res
-  //       .status(httpStatus.OK)
-  //       .send({ error: 0, msg: "Orders extracted successfully", data: result });
-  // };
-
-
   const getOrders = async (req, res) => {
     //const type = req.query.type
     //const action = req.query.action
     // need to validate query params first?
     const { type, action, searchText, fromDate, toDate, dbParamText, pageSize, pageNumber} = req.query;
     const { companyKeyId } = req.body;  //need to be fetched from userDetails, not to be passed in body
-    console.log("companyKeyId",companyKeyId)
     let validationData, result;
     switch(type){
       case ORDERS.INCOMING: 
             if(action === ORDERS.DOWNLOAD){
               validationData = await orderValidator.downloadOrders.validateAsync({ companyKeyId, fromDate, toDate, searchText, dbParamText});
-              result = await getIncomingOrderService( companyKeyId, fromDate, toDate, searchText, dbParamText, action );
+              result = await orderServices.getIncomingOrder( companyKeyId, fromDate, toDate, searchText, dbParamText, action );
               res
                 .status(httpStatus.OK)
                 .send({ error: 0, msg: "Orders extracted successfully INCOMING", data: result, totalRecords:result.length });
             } else{
               validationData = await orderValidator.getOrders.validateAsync({ companyKeyId, fromDate, toDate, searchText, dbParamText, pageSize, pageNumber });
-              result = await getIncomingOrderService( companyKeyId, fromDate, toDate, searchText, dbParamText, action, pageSize, pageNumber );
+              result = await orderServices.getIncomingOrder( companyKeyId, fromDate, toDate, searchText, dbParamText, action, pageSize, pageNumber );
               res
                 .status(httpStatus.OK)
                 .send({ error: 0, msg: "Orders extracted successfully INCOMING", data: result, totalRecords:result.length });
@@ -674,13 +540,13 @@ const uploadOrder = async (req, res) => {
       case ORDERS.OUTGOING: 
       if(action === ORDERS.DOWNLOAD){
         validationData = await orderValidator.getOrders.validateAsync({ companyKeyId, fromDate, toDate, searchText, dbParamText});
-        result = await getOutgoingOrderService( companyKeyId, fromDate, toDate, searchText, dbParamText, action );
+        result = await orderServices.getOutgoingOrder( companyKeyId, fromDate, toDate, searchText, dbParamText, action );
         res
           .status(httpStatus.OK)
           .send({ error: 0, msg: "Orders extracted successfully OUTGOING", data: result, totalRecords:result.length });
       } else{
         validationData = await orderValidator.getOrders.validateAsync({ companyKeyId, fromDate, toDate, searchText, dbParamText, pageSize, pageNumber });
-        result = await getOutgoingOrderService( companyKeyId, fromDate, toDate, searchText, dbParamText, action, pageSize, pageNumber );
+        result = await orderServices.getOutgoingOrder( companyKeyId, fromDate, toDate, searchText, dbParamText, action, pageSize, pageNumber );
         res
           .status(httpStatus.OK)
           .send({ error: 0, msg: "Orders extracted successfully OUTGOING", data: result, totalRecords:result.length });
@@ -689,73 +555,6 @@ const uploadOrder = async (req, res) => {
     }
   };
   
-  // const getoutgoingordersdownload = async (req, res) => {
-  //   try {
-  //     const validationData = await validategetoutgoingordersdownload.validateAsync(req.body);
-  //     const {
-  //       companyKeyId,
-  //       fromDate,
-  //       to_date,
-  //       search_text,
-  //       db_param_text,
-  //     } = validationData;
-  //     //const { order_number, order_companykeyid } = req.query;
-  //      console.log("search_text11",search_text);
-  //     // console.log("order_number",order_number,"order_companykeyid",order_companykeyid);
-  //     // console.log("validationData",validationData);
-  //       const result = await getoutgoingordersdownloadServices(
-  //       companykey_id,
-  //       from_date,
-  //       to_date,
-  //       search_text,
-  //       db_param_text
-  //     );
-  //     console.log("search_text1",search_text);
-  //     res
-  //       .status(httpStatus.OK)
-  //       .send({ error: 0, msg: "Orders extracted successfully", data: result });
-  //   } catch (err) {
-  //     // console.error(":==================:", err, ":==========:");
-  //     if (err.isJoi) {
-  //       const errorMessage =
-  //         err.details && err.details.length > 0
-  //           ? `${err.details[0].path.join(".")} ${err.details[0].message}`
-  //           : "Validation error";
-  //       console.log("errorMessage", errorMessage);
-  //       res
-  //         .status(httpStatus.INTERNAL_SERVER_ERROR)
-  //         .send({ error: 1, msg: errorMessage, data: null });
-  //     } else {
-  //       // For other types of errors, use a generic error message.
-  //       console.log("errorMessage last else", err.message);
-  //       res
-  //         .status(httpStatus.INTERNAL_SERVER_ERROR)
-  //         .send({ error: 1, msg: err.message, data: null });
-  //     }
-  //   }
-  // };
-
-  // const placeorder = async (req, res) => {
-  //   logger.info(`${LoggerMessages.infoMessages.entered} placeorder`,{filepath: filePath})
-  //     const validationData = await validatePlaceOrder.validateAsync(req.body);
-  //     const {
-  //       orderid,
-  //       ordercompany_key_id,
-  //       user_id,
-  //     } = validationData;
-     
-  //       const result = await placeOrderService(
-  //         orderid,
-  //         ordercompany_key_id,
-  //         user_id,
-  //     );
-  //  //   console.log("search_text1",search_text);
-  //     res
-  //       .status(httpStatus.OK)
-  //       .send({ error: 0, msg: "Orders extracted successfully", data: result });
-  //   logger.info(`${LoggerMessages.infoMessages.exited} viewOrder`,{filepath: filePath})
-  // };
-
   const getLinkingOrders = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} getLinkingOrders`,{filepath: filePath})
       const validationData = await orderValidator.validateLinkingOrders.validateAsync(req.body);
@@ -770,7 +569,7 @@ const uploadOrder = async (req, res) => {
       
       // console.log("order_number",order_number,"order_companykeyid",order_companykeyid);
       // console.log("validationData",validationData);
-        const result = await getLinkingOrdersServices(
+        const result = await orderServices.getLinkingOrders(
         companykey_id,
         from_date,
         to_date,
@@ -787,9 +586,7 @@ const uploadOrder = async (req, res) => {
   
 
 
-export default { viewOrder, getNewRecordOrder , getProductCategory , updateOrderRead , cancelOrder  , getOrders ,
+export default { viewOrder, getNewRecordOrder , getProductCategory , updateOrderRead, getOrders ,
 getUom, addOrderProduct, createOrder, patchOrder, checkOrderNoDuplicate, uploadOrder, getOrderEmailUsers, getOrderIdByOrderNumber, 
 updateOrder, updateOrderProduct, deleteOrder, deleteOrderProduct, isOrderShipmentStarted , getOrderProduct ,
 getDashboardOrders , getOrders , getLinkingOrders};
-//getoutgoingordersdownload getproducttype , getorderproduct , getAllGarmentType, getalllablelist , gettagrequeststatus , getsuppliercompanies , fulfilledorder, dashboardgetorders , getincomingordersdownload ,getoutgoingordersdownload ,
-//getoutgoingordersdownload , placeOrder,, getincomingordersdownload linkUnlinkPlaceCancelOrder,gettagrequeststatus , getsuppliercompanies  ,getOrderTrace

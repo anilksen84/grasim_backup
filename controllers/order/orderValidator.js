@@ -55,7 +55,7 @@ orderNumber: Joi.string().required(),
 }).options({ abortEarly: false});;
 
 // validator for updateOrderProduct controller
-const updateOrder = Joi.object().keys({
+const updateOrderProduct = Joi.object().keys({
   orderProductId: Joi.number().required(),
   companyKeyId: Joi.number().required(),
   productName: Joi.string().required(), 
@@ -71,7 +71,7 @@ const updateOrder = Joi.object().keys({
 }).options({ abortEarly: false});;
 
 // validator for updateOrder controller
-const updateOrderValidator = Joi.object().keys({
+const updateOrder = Joi.object().keys({
   orderId: Joi.number().required(),
   orderNumber: Joi.string().required(),
   orderCompanyKeyId: Joi.number().required(),
@@ -227,8 +227,8 @@ const getOrderProduct = Joi.object().keys({
   
 export default {validateIncomingOrder , viewOrder, getNewRecordOrder , getOrderProduct , updateOrderRead ,cancelOrder, placeOrder,
   createOrder, validateUnlinkOrder, validateOrderNoDuplicate,addOrderProduct, uploadOrder, getOrderEmailUsers, getOrderIdByOrderNumber,
-  updateOrderValidator, updateOrder, unlinkOrder, deleteOrder, deleteOrderProduct, OrderId, validateLinkingOrders, getOrders, downloadOrders ,
-    validategettagrequest,getDashboardOrders, validateOrderNoDuplicate, getOrderTraceValidator,linkOrder}
+  updateOrder, updateOrder, unlinkOrder, deleteOrder, deleteOrderProduct, OrderId, validateLinkingOrders, getOrders, downloadOrders ,
+    validategettagrequest,getDashboardOrders, validateOrderNoDuplicate, linkOrder, updateOrderProduct}
 // export {validateIncomingOrder , validateviewOrder , getNewOrder , validategetOrderProduct , validateupdateOrder , validategettagrequest,
 // validategetsuppliercompanies,validatecancelorder, validategetsuppliertype, validatecreatetagrequest, validategetDashboardOrders, validategetincomingordersdownload, validategetoutgoingorders , validategetoutgoingordersdownload ,validateplaceorder,
 // validateCreateOrder, validateUnlinkOrder, validateOrderNoDuplicate,validateAddOrderProduct, validateUploadOrder, getOrderEmailUsersValidator, getOrderIdByOrderNumberValidator, getOrderTraceValidator,

@@ -85,15 +85,29 @@ WHERE o.order_id = $id
   };
 
 const getOrderProduct = async (value) => {
-    return await sequelize.query(`SELECT op.order_product_id, p.product_id,p.product_name, op.product_description, p.product_type_id, op.product_uom,op.product_qty, op.GLM, op.MPG, op.blend_percentage, op.GPG
+
+    const result =  await sequelize.query(`SELECT op.order_product_id, p.product_id,p.product_name, op.product_description, p.product_type_id, op.product_uom,op.product_qty, op.GLM, op.MPG, op.blend_percentage, op.GPG
   FROM order_product op INNER JOIN product p ON p.product_id= op.product_id WHERE op.order_id = $id AND op.is_deleted = 0;`,
   {
     bind: value,
     type: QueryTypes.SELECT
 });
+return result;
   };
 
   const checkIsOrderExists = async (order_number, order_companykeyid, table_name, column_name1, column_name2) => {
+    const value = { order_number, order_companykeyid, table_name, column_name1, column_name2 };
+    return await sequelize.query(`SELECT COUNT(*) FROM ${table_name}
+    WHERE 	${column_name1} = $order_number
+            AND ${column_name2} = $order_companykeyid
+            AND is_deleted = 0 AND is_cancelled = 0`,
+        {
+            bind: value,
+            type: QueryTypes.SELECT
+        });
+}
+
+const checkOrderExists = async (order_number, order_companykeyid, table_name, column_name1, column_name2) => {
     const value = { order_number, order_companykeyid, table_name, column_name1, column_name2 };
     return await sequelize.query(`SELECT COUNT(*) FROM ${table_name}
     WHERE 	${column_name1} = $order_number
@@ -750,5 +764,5 @@ export default { getOrderEmailUsers, getOrderProduct, getDashboardOrders, viewOr
     checkOrderNumberDuplicate, getCompanyKeyId,insertOrder,checkCompanyTypeMapping,checkCompanyTypeMappingFkYd,checkOrderProductCount,
     insertDataOrderProduct, getCompanyTypeShortName, saveProductTypeIds, insertProductByProductName, getProductIdByProductName, getCountProductByProductName,
     getOrderLinkingId, updateOrderLinking, insertOrderLinking, getId, getTotalIncomingRecords, getTotalOutgoingRecords, getOrderCompanyKeyId, 
-    getIncomingOrders, getOutgoingOrders, cancelOrder, placeOrder, getAssetIdByLinkedId, updateOrderForLinkOrder, checkIsOrderExists
+    getIncomingOrders, getOutgoingOrders, cancelOrder, placeOrder, getAssetIdByLinkedId, updateOrderForLinkOrder, checkOrderExists
 };
