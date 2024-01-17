@@ -21,7 +21,7 @@ FROM users WHERE company_key_id IN
     );
 }
 
-const getDashboardOrdersDAO = async (value) => {
+const getDashboardOrders = async (value) => {
    var dateQuery = "";
 
   if (
@@ -51,8 +51,7 @@ INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = orders.supplier_company_ke
 });
 };
 
-const viewOrderDAO = async (value) => {
-    console.log("viewOrderDAO",value)
+const viewOrder = async (value) => {
     return await sequelize.query(`SELECT o.order_id, o.order_number,
     o.order_company_key_id,
     vwc.company_name as orderCompanyName,
@@ -85,8 +84,7 @@ WHERE o.order_id = $id
 });
   };
 
-const getOrderProductDAO = async (value) => {
-    console.log("valueDAO",value)
+const getOrderProduct = async (value) => {
     return await sequelize.query(`SELECT op.order_product_id, p.product_id,p.product_name, op.product_description, p.product_type_id, op.product_uom,op.product_qty, op.GLM, op.MPG, op.blend_percentage, op.GPG
   FROM order_product op INNER JOIN product p ON p.product_id= op.product_id WHERE op.order_id = $id AND op.is_deleted = 0;`,
   {
@@ -97,7 +95,6 @@ const getOrderProductDAO = async (value) => {
 
   const checkIsOrderExists = async (order_number, order_companykeyid, table_name, column_name1, column_name2) => {
     const value = { order_number, order_companykeyid, table_name, column_name1, column_name2 };
-    console.log("value",value);
     return await sequelize.query(`SELECT COUNT(*) FROM ${table_name}
     WHERE 	${column_name1} = $order_number
             AND ${column_name2} = $order_companykeyid
@@ -273,7 +270,7 @@ const getOrderLinkingId = async(value) => {
 );
 }
 
-const checkOrderNumberDuplicateDAO = async(value) => {
+const checkOrderNumberDuplicate = async(value) => {
     
     return await sequelize.query(`SELECT COUNT(*) as total FROM orders 
     WHERE 	order_number = $orderNo AND is_deleted =0 AND is_cancelled = 0
@@ -311,7 +308,8 @@ const getAssetIdByLinkedId = async(value) => {
         })
         return linkedOrderAsIdData[0]?.asset_id
     }
-const getCompanyKeyIdDAO = async(value) => {
+
+const getCompanyKeyId = async(value) => {
     
     return await sequelize.query(`SELECT company_type_id FROM company_type_map 
     WHERE company_key_id=$orderCompanyKeyId`,
@@ -321,7 +319,6 @@ const getCompanyKeyIdDAO = async(value) => {
         }
     );
 }
-
 
 const updateOrderForLinkOrder = async(value) => {
     await sequelize.query(`
@@ -362,7 +359,7 @@ const getId = async(id, columnValue1, tableName, columnName1) => {
     });
 }
 
-const insertOrderDAO = async(value) => {
+const insertOrder = async(value) => {
     
         return await sequelize.query(`INSERT INTO orders (order_id,
         order_number, order_company_key_id, supplier_company_key_id, 
@@ -380,7 +377,7 @@ const insertOrderDAO = async(value) => {
 }
 
 
-const checkCompanyTypeMappingDAO = async(value) => {
+const checkCompanyTypeMapping = async(value) => {
     
         return await sequelize.query(`SELECT COUNT(*) as total 
         FROM company_roles_mapping crm
@@ -413,7 +410,7 @@ const getTotalIncomingRecords = async (value) => {
             return totalRecords[0]?.count;
         }
 
-const checkCompanyTypeMappingFkYdDAO = async(value) => {
+const checkCompanyTypeMappingFkYd = async(value) => {
     
         return await sequelize.query(`SELECT COUNT(*) as total 
         FROM company_roles_mapping crm
@@ -535,7 +532,6 @@ LIMIT $pageSize OFFSET $recordStartCount`,
             type: QueryTypes.SELECT
         }
       );
-    //   console.log("resultlen",result.length)
     return result;
 }
 
@@ -645,7 +641,7 @@ const placeOrder = async(value) => {
            });
 }
 
-const checkOrderProductCountDAO = async(value) => {
+const checkOrderProductCount = async(value) => {
     
     return await sequelize.query(`SELECT COUNT(*) as total FROM order_product 
     WHERE product_id = $productId AND order_id= $pOrderId AND is_deleted = 0;`,
@@ -657,7 +653,7 @@ const checkOrderProductCountDAO = async(value) => {
 );
 }
 
-const insertDataOrderProductDAO = async(value) => {
+const insertDataOrderProduct = async(value) => {
     
     return await sequelize.query(`INSERT INTO order_product (order_product_id, order_id, product_id, product_description, product_qty, product_uom,
         GLM, MPG, GPG, blend_percentage,created_by)
@@ -749,9 +745,10 @@ const insertProductByProductName = async(value) => {
 
 }
 
-export {getOrderEmailUsers,getOrderProductDAO,getDashboardOrdersDAO,viewOrderDAO, checkIsOrderExists, checkOrderPlaced, getOrderIdByOrderNumber, updateOrder, unlinkOrder, deleteOrder, deleteOrderProduct, checkIsGarmenter, checkIsFlatknitterOrYarnDyeing, updateOrderProduct, checkOrderNumberDuplicateDAO,
-    getCompanyKeyIdDAO,insertOrderDAO,checkCompanyTypeMappingDAO,checkCompanyTypeMappingFkYdDAO,checkOrderProductCountDAO,
-    insertDataOrderProductDAO, getCompanyTypeShortName, saveProductTypeIds,insertProductByProductName,getProductIdByProductName,getCountProductByProductName,
-    getOrderLinkingId, updateOrderLinking, insertOrderLinking, getId, getTotalIncomingRecords, getTotalOutgoingRecords, getOrderCompanyKeyId, getIncomingOrders, getOutgoingOrders, cancelOrder, placeOrder, 
-    getAssetIdByLinkedId, updateOrderForLinkOrder, checkIsOrderExists
+export default { getOrderEmailUsers, getOrderProduct, getDashboardOrders, viewOrder, checkIsOrderExists, checkOrderPlaced, getOrderIdByOrderNumber, 
+    updateOrder, unlinkOrder, deleteOrder, deleteOrderProduct, checkIsGarmenter, checkIsFlatknitterOrYarnDyeing, updateOrderProduct, 
+    checkOrderNumberDuplicate, getCompanyKeyId,insertOrder,checkCompanyTypeMapping,checkCompanyTypeMappingFkYd,checkOrderProductCount,
+    insertDataOrderProduct, getCompanyTypeShortName, saveProductTypeIds, insertProductByProductName, getProductIdByProductName, getCountProductByProductName,
+    getOrderLinkingId, updateOrderLinking, insertOrderLinking, getId, getTotalIncomingRecords, getTotalOutgoingRecords, getOrderCompanyKeyId, 
+    getIncomingOrders, getOutgoingOrders, cancelOrder, placeOrder, getAssetIdByLinkedId, updateOrderForLinkOrder, checkIsOrderExists
 };

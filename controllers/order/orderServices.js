@@ -1,9 +1,7 @@
 import sequelize from "../../config/config.js"
 //import { v4 as uuidv4 } from 'uuid';
 import { QueryTypes } from 'sequelize';
-import { getOrderEmailUsers, checkOrderExists, checkOrderPlaced, getOrderIdByOrderNumber, updateOrder, unlinkOrder, deleteOrder, deleteOrderProduct, checkIsGarmenter, checkIsFlatknitterOrYarnDyeing, updateOrderProduct, getOrderLinkingId,
-         updateOrderLinking, insertOrderLinking, getId,  getTotalIncomingRecords, getTotalOutgoingRecords, getIncomingOrders, getOutgoingOrders, cancelOrder, placeOrder, getOrderCompanyKeyId, getAssetIdByLinkedId, updateOrderForLinkOrder,
-         checkIsOrderExists } from "./orderDAO.js";
+import orderDAO from "./orderDAO.js";
 // import { UomDTO } from "../../utils/DTO/uomDTO.js";
 import { UomDTOMapper } from "../../utils/dtoMappers/uomDTOMapper.js"
 import { CompanyViewsDTOMapper } from "../../utils/dtoMappers/companyViewsDTOMapper.js"
@@ -12,9 +10,9 @@ import {ORDERS} from "../../helpers/commonStrings.js"
 // import { CompanyViewsDTO } from "../../utils/DTO/companyViewsDTO.js";
 
 // this query is user for vieworder bu order_id
-const viewOrderServices = async (orderid) => {
-  const orderDetails =  await viewOrderDAO(value)
-  const productDetails = await getOrderProductDAO(value)
+const viewOrderServices = async (value) => {
+  const orderDetails =  await orderDAO.viewOrder(value)
+  const productDetails = await orderDAO.getOrderProduct(value)
   const [OrdersDetail] = orderDetails
   const [productDetail] = productDetails
   return [{OrdersDetail},{productDetail}]
@@ -129,16 +127,16 @@ AND orders.is_deleted = 0 ${limitQuery};`);
 const getIncomingOrderService = async ( companyKeyId, fromDate='', toDate='', searchText='', dbParamText='', action='', pageSize = 12, pageNumber = 1 ) => {
   //  const companyId = await getId('company_id',companyKeyId,'vw_companies','company_key_id');// present in SP but not in API(may be not req)
   //  console.log("companyId",companyId);
-    const orderCompanyKeyIdArray = await getOrderCompanyKeyId({ companyKeyId });
+    const orderCompanyKeyIdArray = await orderDAO.getOrderCompanyKeyId({ companyKeyId });
     const orderCompanyKeyIds = orderCompanyKeyIdArray.map(company => company.company_key_id);
-    const totalRecords = await getTotalIncomingRecords({ orderCompanyKeyIds });
+    const totalRecords = await orderDAO.getTotalIncomingRecords({ orderCompanyKeyIds });
   if(orderCompanyKeyIds != undefined && action === ORDERS.DOWNLOAD){
-    return await getIncomingOrders({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText, "pageSize":totalRecords , "recordStartCount":0 });
+    return await orderDAO.getIncomingOrders({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText, "pageSize":totalRecords , "recordStartCount":0 });
   }
   else if(orderCompanyKeyIds){
     const recordEndCount = pageNumber * pageSize; // SETTING END COUNT
     const recordStartCount = recordEndCount - pageSize; // GETTING START COUNT FROM END COUNT
-    return await getIncomingOrders({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText, pageSize , recordStartCount });
+    return await orderDAO.getIncomingOrders({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText, pageSize , recordStartCount });
   }
    
 }
@@ -146,16 +144,16 @@ const getIncomingOrderService = async ( companyKeyId, fromDate='', toDate='', se
 const getOutgoingOrderService = async ( companyKeyId, fromDate='', toDate='', searchText='', dbParamText='', action='', pageSize = 12, pageNumber = 1 ) => {
   //  const companyId = await getId('company_id',companyKeyId,'vw_companies','company_key_id');// present in SP but not in API(may be not req)
   //  console.log("companyId",companyId);
-    const orderCompanyKeyIdArray = await getOrderCompanyKeyId({ companyKeyId });
+    const orderCompanyKeyIdArray = await orderDAO.getOrderCompanyKeyId({ companyKeyId });
     const orderCompanyKeyIds = orderCompanyKeyIdArray.map(company => company.company_key_id);
-    const totalRecords = await getTotalOutgoingRecords({ orderCompanyKeyIds });
+    const totalRecords = await orderDAO.getTotalOutgoingRecords({ orderCompanyKeyIds });
   if(orderCompanyKeyIds != undefined && action === ORDERS.DOWNLOAD){
-    return await getOutgoingOrders({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText, "pageSize":totalRecords , "recordStartCount":0 });
+    return await orderDAO.getOutgoingOrders({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText, "pageSize":totalRecords , "recordStartCount":0 });
   }
   else if(orderCompanyKeyIds){
     const recordEndCount = pageNumber * pageSize; // SETTING END COUNT
     const recordStartCount = recordEndCount - pageSize; // GETTING START COUNT FROM END COUNT
-    return await getOutgoingOrders({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText, pageSize , recordStartCount });
+    return await orderDAO.getOutgoingOrders({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText, pageSize , recordStartCount });
   }
    
 }
@@ -275,9 +273,7 @@ const getProductTypesServices = async () => {
 };
 
 const getOrderProductServices = async (value) => {
-  console.log("VALUE", value)
- 
-    return await getOrderProductDAO(value);
+    return await orderDAO.getOrderProduct(value);
 
 };
 const getproductcategoryServices = async () => {
@@ -337,7 +333,7 @@ const getsuppliercompaniesServices = async (company_keyid) => {
 };
 
 const cancelOrderService = async (value) => {
-  return await cancelOrder(value);
+  return await orderDAO.cancelOrder(value);
 };
 
 const getsuppliertypeServices = async (company_keyid) => {
@@ -457,7 +453,7 @@ const createtagrequestService = async (
 };
 
 const getDashboardOrdersServices = async (value) => {
-  return getDashboardOrdersDAO(value)
+  return orderDAO.getDashboardOrders(value)
 };
 
 const getincomingordersdownloadServices = async (
@@ -810,10 +806,11 @@ AND orders.is_deleted = 0;`);
   return checkOrderExists[0];
 };
 const placeOrderService = async (value) => {
-    await placeOrder(value);
+    await orderDAO.placeOrder(value);
     await updateorderprocessflowServices(value.orderId, value.orderCompanyKeyId, value.userId);
   return 1;
 };
+
 const updateorderprocessflowServices = async (orderid, ordercompany_key_id, user_id,) => {
   var order_std_qty_meter = 0;
   var order_std_qty_kg = 0;
@@ -994,7 +991,7 @@ const getUomServices = async (company_keyid,unit_map_type) => {
 const addOrderProductServices = async (pOrderId, companykeyId, productName, productDescription, productId, productQty, productUom, pGlm, pMpg, blendPercentage, userId, pGpg) => {
   //console.log('unit', companykey_id);
 
-  const data1 = await checkCompanyTypeMappingDAO(companykeyId);
+  const data1 = await orderDAO.checkCompanyTypeMapping(companykeyId);
   
     const checkExist = data1[0].total;
 
@@ -1004,7 +1001,7 @@ const addOrderProductServices = async (pOrderId, companykeyId, productName, prod
 
       }
 
-  const data2 = await checkCompanyTypeMappingFkYdDAO(companykeyId);
+  const data2 = await orderDAO.checkCompanyTypeMappingFkYd(companykeyId);
 
     const checkExist2 = data2[0].total;
 
@@ -1027,12 +1024,12 @@ const addOrderProductServices = async (pOrderId, companykeyId, productName, prod
 
   if (productId != 0) {
 
-    const data3 = await checkOrderProductCountDAO({pOrderId,productId});
+    const data3 = await orderDAO.checkOrderProductCount({pOrderId,productId});
 
     const checkExist3 = data3[0].total;
 
         if (checkExist3 == 0) {
-          const data3  = await insertDataOrderProductDAO({pOrderId, companykeyId, productName, productDescription, productId, productQty, productUom, pGlm, pMpg,  pGpg, blendPercentage, userId})
+          const data3  = await orderDAO.insertDataOrderProduct({pOrderId, companykeyId, productName, productDescription, productId, productQty, productUom, pGlm, pMpg,  pGpg, blendPercentage, userId})
         
           const b_result = 1;
 
@@ -1050,11 +1047,11 @@ const addOrderProductServices = async (pOrderId, companykeyId, productName, prod
 // this query for add product
 const addProductByProductNameService = async (companykeyId, productName, productDescription, productUom, userId) => {
   
-  const v_companytype_name = await getCompanyTypeShortName(companykeyId);
+  const v_companytype_name = await orderDAO.getCompanyTypeShortName(companykeyId);
 
   const v_companytype = v_companytype_name[0].company_type_shortname;
 
-  const data1 = await saveProductTypeIds(companykeyId);
+  const data1 = await orderDAO.saveProductTypeIds(companykeyId);
 
   const data2 = await sequelize.query(`SELECT COUNT(*) as total FROM t_product_type_ids`);
 
@@ -1066,13 +1063,13 @@ const addProductByProductNameService = async (companykeyId, productName, product
       const companykey_id = NULL;
     }
 
-    const data3 = await saveProductTypeIds({companykeyId,productName});
+    const data3 = await orderDAO.saveProductTypeIds({companykeyId,productName});
 
     const checkExist2 = data3[0].total;
 
     if (checkExist2 > 0) {
 
-      const data4 = await getProductIdByProductName({companykeyId,productName});
+      const data4 = await orderDAO.getProductIdByProductName({companykeyId,productName});
 
       const productid = data4[0].product_id;
 
@@ -1084,7 +1081,7 @@ const addProductByProductNameService = async (companykeyId, productName, product
 
         const vProductTypeId = data5[0][0].t_product_type_id;
 
-        const data6 = await insertProductByProductName({productName,productDescription,vProductTypeId,productUom, companykeyId, userId});
+        const data6 = await orderDAO.insertProductByProductName({productName,productDescription,vProductTypeId,productUom, companykeyId, userId});
 
         const productid = await sequelize.query(`select MAX(product_id) from product)`);
         
@@ -1111,7 +1108,7 @@ const createOrderServices = async (orderNumber, orderCompanyKeyId, supplierCompa
 
   const assetid = null;
 
-  const data1 = await getCompanyKeyIdDAO({ orderCompanyKeyId });
+  const data1 = await orderDAO.getCompanyKeyId({ orderCompanyKeyId });
 
   const companytype_id = data1[0].company_type_id;
 
@@ -1119,7 +1116,7 @@ const createOrderServices = async (orderNumber, orderCompanyKeyId, supplierCompa
     assetid = uuidv4();
   }
 
-  const data2 = await insertOrderDAO({ orderNumber, orderCompanyKeyId, supplierCompanyKeyId, orderDate, orderStatus, orderDescription, orderExpecteddate, assetid, createdBy });
+  const data2 = await orderDAO.insertOrder({ orderNumber, orderCompanyKeyId, supplierCompanyKeyId, orderDate, orderStatus, orderDescription, orderExpecteddate, assetid, createdBy });
 
   const orderId = await sequelize.query(`select max(order_id) as order_id from orders`);
 
@@ -1129,35 +1126,10 @@ const createOrderServices = async (orderNumber, orderCompanyKeyId, supplierCompa
 
 }
 
-// this query for unlink order
-const unlinkOrderServices = async (orderid, ordercompany_key_id, user_id) => {
-
-  const data1 = await sequelize.query(`UPDATE order_linking 
-                                                SET is_deleted = 1,
-                                                    modified_date = now(),
-                                                    modified_by = '${user_id}'
-                                                    WHERE 	order_id = '${orderid}' 
-                                                    AND order_company_key_id = '${ordercompany_key_id}'`);
-
-
-  const data2 = await sequelize.query(`UPDATE orders
-                                                SET is_linked = 0,
-                                                    asset_id = NULL,
-                                                    modified_date = now(),
-                                                    modified_by = '${user_id}'
-                                                WHERE 	order_id = '${orderid}' 
-					                            AND order_company_key_id = '${ordercompany_key_id}'`);
-
-  const b_result = 1;
-
-  return b_result;
-
-}
-
 // this query for check duplicate order no
 const checkOrderNoDuplicateServices = async (orderNo, companyKeyId, orderId) => {
 
-  const data1 = await checkOrderNumberDuplicateDAO({ orderNo, companyKeyId, orderId });
+  const data1 = await orderDAO.checkOrderNumberDuplicate({ orderNo, companyKeyId, orderId });
 
   const checkExists = data1[0].total;
 
@@ -1623,18 +1595,18 @@ const updateIPorderprocessflowServices = async (orderid, ordercompany_key_id, us
 };
 
 const getOrderEmailUsersService = async (value) => {
-    return await getOrderEmailUsers(value);
+    return await orderDAO.getOrderEmailUsers(value);
 
 }
 
 // Service to get the orderId by orderNumber
 const getOrderIdByOrderNumberService = async (order_number, order_companykeyid) => {
     let orderid;
-    const checkOrderExists = await checkIsOrderExists(order_number, order_companykeyid,"orders","order_number","order_company_key_id");
+    const checkOrderExists = await orderDAO.checkIsOrderExists(order_number, order_companykeyid,"orders","order_number","order_company_key_id");
     if (checkOrderExists[0].count > 0) {
-        const checkOrderPlaced = await checkOrderPlaced({order_number, order_companykeyid});
+        const checkOrderPlaced = await orderDAO.checkOrderPlaced({order_number, order_companykeyid});
         if (checkOrderPlaced[0].is_order_placed == 0) {
-            orderid = await getOrderIdByOrderNumber({order_number, order_companykeyid});
+            orderid = await orderDAO.getOrderIdByOrderNumber({order_number, order_companykeyid});
             orderid = orderid[0].order_id;
         }
         else {
@@ -1650,31 +1622,31 @@ const getOrderIdByOrderNumberService = async (order_number, order_companykeyid) 
 
 // Service to update the order
 const updateOrderService = async (value) => {
-    await updateOrder(value)
+    await orderDAO.updateOrder(value)
     return [1];
 }
 
 // Service to update the products in an Oder
 const updateOrderProductService = async (orderProductId, companyKeyId, productName, productDescription, productId, productQty, productUom, pGLM, pMPG, blendPercentage, userId, pGPG) => {
   // const updateOrderProductService = async (order_productid, companykey_id, productname, productdescription, productid, productqty, productuom, p_GLM, p_MPG, blendpercentage, user_id, p_GPG) => {
-    const CheckExists1 = await checkIsGarmenter({companyKeyId});  //checkIsGarmenter
+    const CheckExists1 = await orderDAO.checkIsGarmenter({companyKeyId});  //checkIsGarmenter
     console.log("CheckExists1", CheckExists1)
     if (CheckExists1[0].count === 0) {
         pGLM = null;
         pMPG = null;
     }
-    const CheckExists2 = await checkIsFlatknitterOrYarnDyeing({companyKeyId});  ////checkIsFlatknitterOrYarnDyeing
+    const CheckExists2 = await orderDAO.checkIsFlatknitterOrYarnDyeing({companyKeyId});  ////checkIsFlatknitterOrYarnDyeing
     console.log("CheckExists2", CheckExists2);
     if (CheckExists2[0].count === 0) {
         pGPG = null;
     }
 
     if (productId === '') {
-        await addProductByProductNameService(companyKeyId, productName, productDescription, productUom, userId);
+        await orderDAO.addProductByProductNameService(companyKeyId, productName, productDescription, productUom, userId);
     }
 
     if (productId != '0') {
-        await updateOrderProduct({productQty, productId, productDescription, productUom, pGLM, pMPG, pGPG, blendPercentage, userId, orderProductId});
+        await orderDAO.updateOrderProduct({productQty, productId, productDescription, productUom, pGLM, pMPG, pGPG, blendPercentage, userId, orderProductId});
         return [1];
     } else {
         return [0];
@@ -1683,7 +1655,7 @@ const updateOrderProductService = async (orderProductId, companyKeyId, productNa
 
 // Service to unlink the order
 const unlinkOrderService = async (value) => {
-    await unlinkOrder(value);
+    await orderDAO.unlinkOrder(value);
     return [1];
 }
 
@@ -1693,13 +1665,13 @@ const linkOrderService = async ( orderId, orderCompanyKeyId, linkedOrderId, link
     let checkExists = 0;
     let b_result;
 
-    const data = await checkOrderExists(orderId, orderCompanyKeyId,"order_linking","order_id","order_company_key_id");
+    const data = await orderDAO.checkOrderExists(orderId, orderCompanyKeyId,"order_linking","order_id","order_company_key_id");
     checkExists = data[0]?.count || 0;
 
     // console.log("checkExists in link",checkExists);
 
     if (checkExists > 0) {  
-        const orderlinkingData = await getOrderLinkingId({ orderId, orderCompanyKeyId });
+        const orderlinkingData = await orderDAO.getOrderLinkingId({ orderId, orderCompanyKeyId });
         // console.log("orderlinkingData",orderlinkingData);
         orderLinkingId = orderlinkingData[0]?.order_linking_id;
         // console.log("orderLinkingId",orderLinkingId);
@@ -1714,8 +1686,8 @@ const linkOrderService = async ( orderId, orderCompanyKeyId, linkedOrderId, link
     }
 
     if (orderLinkingId > 0) {
-        const linkedOrderAssetId = await getAssetIdByLinkedId({ linkedOrderId });
-        await updateOrderForLinkOrder({linkedOrderAssetId, userId, orderId});
+        const linkedOrderAssetId = await orderDAO.getAssetIdByLinkedId({ linkedOrderId });
+        await orderDAO.updateOrderForLinkOrder({linkedOrderAssetId, userId, orderId});
         b_result = 1;
     } else {
         b_result = 0;
@@ -1802,13 +1774,13 @@ const linkOrderService = async ( orderId, orderCompanyKeyId, linkedOrderId, link
 
 // Service to delete Order
 const deleteOrderService = async (value) => {
-    await deleteOrder(value)
+    await orderDAO.deleteOrder(value)
     return [value.orderId, 1]
 }
 
 // Service to delete Order
 const deleteOrderProductService = async (value) => {
-  await deleteOrderProduct(value);
+  await orderDAO.deleteOrderProduct(value);
     return [value.orderProductId, 1]
 }
 
@@ -1913,7 +1885,7 @@ export {
   placeOrderService,
   updateorderprocessflowServices,
   updateIPorderprocessflowServices,
-  getUomServices, createOrderServices, unlinkOrderServices,checkOrderNoDuplicateServices, addOrderProductServices,uploadOrderServices,
+  getUomServices, createOrderServices,checkOrderNoDuplicateServices, addOrderProductServices,uploadOrderServices,
   getOrderEmailUsersService, getOrderIdByOrderNumberService, updateOrderService, updateOrderProductService,
   deleteOrderService, deleteOrderProductService, unlinkOrderService, isOrderShipmentStartedService, getLinkingOrdersServices, linkOrderService,
   getIncomingOrderService, getOutgoingOrderService
