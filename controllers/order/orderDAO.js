@@ -21,6 +21,80 @@ FROM users WHERE company_key_id IN
     );
 }
 
+const getDashboardOrdersDAO = async (value) => {
+   var dateQuery = "";
+
+  if (
+    from_date != "" &&
+    from_date != null &&
+    to_date != "" &&
+    to_date != null
+  ) {
+    dateQuery = ` Where (orders.order_date >= CAST('${from_date}' AS DATE)  
+        AND orders.order_date < (CAST('${to_date}' AS DATE)+1))`;
+  }
+
+  //const totalRecords = await sequelize.query (`SELECT count(*) from orders`)
+
+  return await sequelize.query(`SELECT  orders.order_number,      
+    vwc.company_name as buyer_company_name,
+    orders.order_date, orders.order_expected_date, 
+    orders.order_description,
+    order_status,
+    vwc1.company_name as supplier_company_name
+FROM orders 
+INNER JOIN vw_companies vwc ON vwc.company_key_id = orders.order_company_key_id
+INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = orders.supplier_company_key_id ${dateQuery} Order by orders.created_date DESC;`,
+  {
+    bind: value,
+    type: QueryTypes.SELECT
+});
+};
+
+const viewOrderDAO = async (value) => {
+    console.log("viewOrderDAO",value)
+    return await sequelize.query(`SELECT o.order_id, o.order_number,
+    o.order_company_key_id,
+    vwc.company_name as orderCompanyName,
+    o.supplier_company_key_id,
+    vwc1.company_name as supplier_company_name,
+    o.order_date,
+    o.order_expected_date,
+    o.order_description,
+    o.order_status,	
+    o2.order_number as linked_order_number,
+    o.asset_id,
+    o.created_date,
+    o.created_by,
+    o.is_linked,
+    o.cancellation_date,
+    o.cancellation_reason
+
+FROM orders o
+
+INNER JOIN vw_companies vwc ON vwc.company_key_id = o.order_company_key_id
+INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = o.supplier_company_key_id
+
+LEFT OUTER JOIN order_linking ol on ol.order_id = o.order_id AND ol.is_deleted=0
+LEFT OUTER JOIN orders o2 on o2.order_id = ol.linked_order_id
+WHERE o.order_id = $id
+    AND o.is_deleted=0;`,
+{
+    bind: value,
+    type: QueryTypes.SELECT
+});
+  };
+
+const getOrderProductDAO = async (value) => {
+    console.log("valueDAO",value)
+    return await sequelize.query(`SELECT op.order_product_id, p.product_id,p.product_name, op.product_description, p.product_type_id, op.product_uom,op.product_qty, op.GLM, op.MPG, op.blend_percentage, op.GPG
+  FROM order_product op INNER JOIN product p ON p.product_id= op.product_id WHERE op.order_id = $id AND op.is_deleted = 0;`,
+  {
+    bind: value,
+    type: QueryTypes.SELECT
+});
+  };
+
 const checkOrderExistsDAO = async (order_number, order_companykeyid, table_name, column_name1, column_name2) => {
     const value = { order_number, order_companykeyid, table_name, column_name1, column_name2 };
     console.log("value",value);
@@ -195,4 +269,4 @@ const updateOrderProductDAO = async(value) => {
 
 export {
     getOrderEmailUsersDAO, checkOrderExistsDAO, checkOrderPlacedDAO, getOrderIdByOrderNumberDAO, updateOrderDAO, unlinkOrderDAO, deleteOrderDAO, deleteOrderProductDAO, isGarmenterDAO, isFlatknitterOrYarndyeingDAO, updateOrderProductDAO
-};
+,getOrderProductDAO,getDashboardOrdersDAO,viewOrderDAO};

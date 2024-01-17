@@ -16,7 +16,7 @@ const validateIncomingOrder = Joi.object().keys({
  page_number: Joi.number().required(),
 });
 // to validate view order
-const validateViewOrder = Joi.object().keys({
+const validateviewOrder = Joi.object().keys({
   id: Joi.number().required()
 });
 // to validate if any new order
@@ -137,8 +137,8 @@ const validateUploadOrder = Joi.object().keys({
   
 });
 
-const validategetOrderproduct = Joi.object().keys({
-    orderid: Joi.number().required()
+const validategetOrderProduct = Joi.object().keys({
+    orderID: Joi.number().required()
   });
 
   const validateupdateOrder = Joi.object().keys({
@@ -179,12 +179,8 @@ const validategetOrderproduct = Joi.object().keys({
     person_no:Joi.number(), 
     user_id:Joi.number(),
   });
-  const validatefulfilledorder = Joi.object().keys({
-    orderId: Joi.number().required(),
-    userid:Joi.number().required(),
-  });
   
-  const validatedashboardgetorders = myJoi.object().keys({
+  const validategetDashboardOrders = myJoi.object().keys({
     from_date: myJoi.date().format('YYYY-MM-DD').raw().allow("").default(""),
     to_date: myJoi.date().format('YYYY-MM-DD').raw().allow("").default("")
   });
@@ -238,7 +234,7 @@ const validategetOrderproduct = Joi.object().keys({
 })
 
   
-export {validateIncomingOrder , validateViewOrder , validategetnewOrder , validategetOrderproduct , validateupdateOrder , validategettagrequest,
-validategetsuppliercompanies,validatecancelorder, validategetsuppliertype, validatecreatetagrequest, validatefulfilledorder, validatedashboardgetorders, validategetincomingordersdownload, validategetoutgoingorders , validategetoutgoingordersdownload ,validateplaceorder,
+export {validateIncomingOrder , validateviewOrder , validategetnewOrder , validategetOrderProduct , validateupdateOrder , validategettagrequest,
+validategetsuppliercompanies,validatecancelorder, validategetsuppliertype, validatecreatetagrequest, validategetDashboardOrders, validategetincomingordersdownload, validategetoutgoingorders , validategetoutgoingordersdownload ,validateplaceorder,
 validateCreateOrder, validateUnlinkOrder, validateOrderNoDuplicate,validateAddOrderProduct, validateUploadOrder, getOrderEmailUsersValidator, getOrderIdByOrderNumberValidator, getOrderTraceValidator,
 updateOrderValidator, updateOrderProductValidator, unlinkOrderValidator, deleteOrderValidator, deleteOrderProductValidator, validateOrderid, validateLinkingOrders,linkOrderValidator}

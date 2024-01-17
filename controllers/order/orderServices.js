@@ -1,37 +1,16 @@
 import sequelize from "../../config/config.js"
 //import { v4 as uuidv4 } from 'uuid';
 import { QueryTypes } from 'sequelize';
-import { getOrderEmailUsersDAO, checkOrderExistsDAO, checkOrderPlacedDAO, getOrderIdByOrderNumberDAO, updateOrderDAO, unlinkOrderDAO, deleteOrderDAO, deleteOrderProductDAO, isGarmenterDAO, isFlatknitterOrYarndyeingDAO, updateOrderProductDAO } from "./orderDAO.js";
+import { getOrderEmailUsersDAO, checkOrderExistsDAO, checkOrderPlacedDAO, getOrderIdByOrderNumberDAO, updateOrderDAO, unlinkOrderDAO, deleteOrderDAO, deleteOrderProductDAO, isGarmenterDAO, isFlatknitterOrYarndyeingDAO, updateOrderProductDAO, getOrderProductDAO, getDashboardOrdersDAO, viewOrderDAO } from "./orderDAO.js";
 
-// this query is user for vieworder bu order_id
-const vieworderServices = async (orderid) => {
-  const data = await sequelize.query(`SELECT 	o.order_id,o.order_number,
-			o.order_company_key_id,
-            vwc.company_name as orderCompanyName,
-			o.supplier_company_key_id,
-            vwc1.company_name as supplier_company_name,
-			o.order_date,
-            o.order_expected_date,
-			o.order_description,
-			o.order_status,	
-            o2.order_number as linked_order_number,
-			o.asset_id,
-			o.created_date,
-			o.created_by,
-            o.is_linked,
-            o.cancellation_date,
-			o.cancellation_reason
-		
-	FROM orders o
-    
-		INNER JOIN vw_companies vwc ON vwc.company_key_id = o.order_company_key_id
-        INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = o.supplier_company_key_id
-        
-		LEFT OUTER JOIN order_linking ol on ol.order_id = o.order_id AND ol.is_deleted=0
-		LEFT OUTER JOIN orders o2 on o2.order_id = ol.linked_order_id
-		WHERE o.order_id = ${orderid} 
-            AND o.is_deleted=0;`);
-  return data[0];
+// this query is user for viewOrder bu order_id
+const viewOrderServices = async (value) => {
+  console.log("VIEW",value)
+ const orderDetails =  await viewOrderDAO(value)
+ const productDetails = await getOrderProductDAO(value)
+ const [OrdersDetail] = orderDetails
+ const [productDetail] = productDetails
+ return [{OrdersDetail},{productDetail}]
 };
 const getoutgoingordersServices = async (
   companykey_id,
@@ -59,7 +38,6 @@ const getoutgoingordersServices = async (
   const companyid = await sequelize.query(
     `SELECT company_id FROM vw_companies WHERE company_key_id=${companykey_id}`
   );
-  console.log("khanssssss", companyid);
   if (db_param_text != "") {
     paramquery = `OR (
             order_stage = db_param_text 
@@ -242,52 +220,46 @@ AND orders.is_deleted = 0 ${limitQuery};`);
   return checkOrderExists[0];
 };
 
-// this query is used to get the new record count getorderproduct
+// this query is used to get the new record count getOrderProduct
 const getneworderServices = async (company_keyid) => {
-  console.log("Khans", company_keyid);
   const data = await sequelize.query(`SELECT COUNT(*) FROM orders
     WHERE supplier_company_key_id = ${company_keyid} AND is_deleted=0
         AND is_read = 0 AND (orders.order_status != 'Open');`);
   return data[0];
 };
-const getproducttypeServices = async () => {
-  console.log("Khans");
+const getProductTypesServices = async () => {
+
   const data =
     await sequelize.query(`SELECT product_type.product_type_id, product_type.product_type_name FROM product_type where is_deleted=0;`);
   return data[0];
 };
 
-const getorderproductServices = async (orderid) => {
-  console.log("Khans111", orderid);
-  const orderprodct =
-    await sequelize.query(`SELECT op.order_product_id, p.product_id,p.product_name, op.product_description, p.product_type_id, op.product_uom,op.product_qty, op.GLM, op.MPG, op.blend_percentage, op.GPG
-FROM order_product op INNER JOIN product p ON p.product_id= op.product_id WHERE op.order_id = ${orderid} AND op.is_deleted = 0;`);
-  console.log("Khans orderprodct", orderprodct);
-  return orderprodct[0];
+const getOrderProductServices = async (value) => {
+  console.log("VALUE", value)
+ 
+    return await getOrderProductDAO(value);
+
 };
 const getproductcategoryServices = async () => {
-  console.log("Khans122");
   const data = await sequelize.query(
     `SELECT product_category_id, product_category_name FROM product_category WHERE is_deleted=0;`
   );
   return data[0];
 };
 const updateorderreadServices = async (orderid) => {
-  console.log("Khans", orderid);
   const data = await sequelize.query(`UPDATE orders SET is_read = 1 WHERE order_id = ${orderid};`);
   return data[0];
 };
 
-const getAllGarmentTypeServices = async () => {
-  console.log("Khans122");
+const getAllGarmentTypesServices = async () => {
   const data = await sequelize.query(
     `SELECT garment_type_id,garment_type FROM garment_type GT WHERE GT.is_deleted = 0;`
   );
   return data[0];
 };
 
-const getalllablelistServices = async () => {
-  console.log("Khans122");
+const getAllLabelsServices = async () => {
+
   const data = await sequelize.query(
     `SELECT label_id, label_name FROM label_list LL WHERE LL.is_deleted = 0;`
   );
@@ -295,7 +267,6 @@ const getalllablelistServices = async () => {
 };
 
 const gettagrequeststatusServices = async (value) => {
-  console.log("Khans", value);
   const data = await sequelize.query(
     `SELECT tag_id FROM tagging_request WHERE order_id = $ID;` ,
   {
@@ -307,7 +278,6 @@ const gettagrequeststatusServices = async (value) => {
 };
 
 const getsuppliercompaniesServices = async (company_keyid) => {
-  console.log("Khans", company_keyid);
   const data =
     await sequelize.query(`  SELECT DISTINCT vwc.company_key_id,vwc.company_name, vwc.company_type_shortname , vwc.company_type_name 
     FROM vw_companies vwc 
@@ -328,7 +298,6 @@ const getsuppliercompaniesServices = async (company_keyid) => {
 };
 
 const cancelorderServices = async (orderid, cancelreason, user_id) => {
-  console.log("Khans", cancelreason);
   const data = await sequelize.query(`UPDATE orders
         SET is_cancelled = 1,
         order_status = 'Cancelled',
@@ -342,7 +311,6 @@ const cancelorderServices = async (orderid, cancelreason, user_id) => {
 };
 
 const getsuppliertypeServices = async (company_keyid) => {
-  console.log("Khans", company_keyid);
   const data =
     await sequelize.query(`SELECT DISTINCT  vwc.company_type_name , vwc.company_type_id
     FROM vw_companies vwc 
@@ -457,94 +425,9 @@ const createtagrequestService = async (
 
   return { data: res };
 };
-const fulfilledorderServices = async (value) => {
-  let date_ob = new Date();
 
-  // current date
-  // adjust 0 before single digit date
-  let date = ("0" + date_ob.getDate()).slice(-2);
-
-  // current month
-  let month = ("0" + (date_ob.getMonth() + 1)).slice(-2);
-
-  // current year
-  let year = date_ob.getFullYear();
-
-  // current hours
-  let hours = date_ob.getHours();
-
-  // current minutes
-  let minutes = date_ob.getMinutes();
-
-  // current seconds
-  let seconds = date_ob.getSeconds();
-
-  // prints date in YYYY-MM-DD format
-  console.log(year + "-" + month + "-" + date);
-
-  // prints date & time in YYYY-MM-DD HH:MM:SS format
-  console.log(
-    "assetid",
-    year +
-      "-" +
-      month +
-      "-" +
-      date +
-      " " +
-      hours +
-      ":" +
-      minutes +
-      ":" +
-      seconds
-  );
-  const date1 =
-    year +
-    "-" +
-    month +
-    "-" +
-    date +
-    " " +
-    hours +
-    ":" +
-    minutes +
-    ":" +
-    seconds;
-  // console.log("Khans",cancelreason)
-  const data = await sequelize.query(`UPDATE orders
-    SET is_fulfilled = 1,
-       order_status = 'Fulfilled',
-       fulfilled_date='${date1}', 
-       modified_by = ${value.userid} , 
-        modified_date =' ${date1}'
-  WHERE order_id = ${value.orderId};`);
-  return data[0];
-};
-
-const dashboardgetordersServices = async (from_date, to_date) => {
-  var dateQuery = "";
-
-  if (
-    from_date != "" &&
-    from_date != null &&
-    to_date != "" &&
-    to_date != null
-  ) {
-    dateQuery = ` Where (orders.order_date >= CAST('${from_date}' AS DATE)  
-        AND orders.order_date < (CAST('${to_date}' AS DATE)+1))`;
-  }
-
-  //const totalRecords = await sequelize.query (`SELECT count(*) from orders`)
-
-  const data = await sequelize.query(`SELECT  orders.order_number,      
-    vwc.company_name as buyer_company_name,
-    orders.order_date, orders.order_expected_date, 
-    orders.order_description,
-    order_status,
-    vwc1.company_name as supplier_company_name
-FROM orders 
-INNER JOIN vw_companies vwc ON vwc.company_key_id = orders.order_company_key_id
-INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = orders.supplier_company_key_id ${dateQuery} Order by orders.created_date DESC;`);
-  return data;
+const getDashboardOrdersServices = async (value) => {
+  return getDashboardOrdersDAO(value)
 };
 
 const getincomingordersdownloadServices = async (
@@ -704,7 +587,7 @@ AND (orders.order_status != 'Open')${limitQuery};`);
 //   const companyid = await sequelize.query(
 //     `SELECT company_id FROM vw_companies WHERE company_key_id=${companykey_id}`
 //   );
-//   console.log("khanssssss", companyid);
+
 //   if (db_param_text != "") {
 //     paramquery = `OR (
 //             order_stage = db_param_text 
@@ -897,7 +780,6 @@ AND orders.is_deleted = 0;`);
   return checkOrderExists[0];
 };
 const placeorderServices = async (orderid, ordercompany_key_id, user_id) => {
-  console.log("Khans", orderid);
   const data = await sequelize.query(`UPDATE orders
     SET is_order_placed = 1,
        order_status = 'Placed',
@@ -1635,7 +1517,6 @@ const errorInsertService = async (err_message,error_id,user_id) => {
 }
     
 const updateIPorderprocessflowServices = async (orderid, ordercompany_key_id, user_id) => {
-  console.log("Khans", orderid);
 
  const data1 = await sequelize.query(`SELECT supplier_company_key_id FROM orders WHERE order_id=${orderid}`);
  const supplier_company_keyid = data1[0][0].supplier_company_key_id;
@@ -2055,21 +1936,20 @@ const getLinkingOrdersServices = async (companykey_id, from_date,to_date, search
 
 export {
   getincomingorderServices,
-  vieworderServices,
+  viewOrderServices,
   getneworderServices,
-  getorderproductServices,
-  getproducttypeServices,
+  getOrderProductServices,
+  getProductTypesServices,
   getproductcategoryServices,
   updateorderreadServices,
-  getAllGarmentTypeServices,
-  getalllablelistServices,
+  getAllGarmentTypesServices,
+  getAllLabelsServices,
   gettagrequeststatusServices,
   getsuppliercompaniesServices,
   cancelorderServices,
   getsuppliertypeServices,
   createtagrequestService,
-  fulfilledorderServices,
-  dashboardgetordersServices,
+  getDashboardOrdersServices,
   getincomingordersdownloadServices,
   getoutgoingordersServices,
   getoutgoingordersdownloadServices,
