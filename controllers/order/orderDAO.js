@@ -120,7 +120,7 @@ const checkOrderPlacedDAO = async (value) => {
 }
 
 const getOrderIdByOrderNumberDAO = async (value) => {
-    console.log("value",value)
+    
     return await sequelize.query(`SELECT order_id FROM orders
     WHERE 	order_number = $order_number
     AND order_company_key_id = $order_companykeyid
@@ -224,7 +224,7 @@ const deleteOrderProductDAO = async(value) => {
 }
 
 const isGarmenterDAO = async(value) => {
-    console.log("value",value);
+    
     return await sequelize.query(`SELECT COUNT(*)
     FROM company_roles_mapping crm
     INNER JOIN company_roles cr ON cr.company_role_id = crm.company_role_id
@@ -267,6 +267,182 @@ const updateOrderProductDAO = async(value) => {
         );
 }
 
-export {
-    getOrderEmailUsersDAO, checkOrderExistsDAO, checkOrderPlacedDAO, getOrderIdByOrderNumberDAO, updateOrderDAO, unlinkOrderDAO, deleteOrderDAO, deleteOrderProductDAO, isGarmenterDAO, isFlatknitterOrYarndyeingDAO, updateOrderProductDAO
-,getOrderProductDAO,getDashboardOrdersDAO,viewOrderDAO};
+const checkOrderNumberDuplicateDAO = async(value) => {
+    
+    return await sequelize.query(`SELECT COUNT(*) as total FROM orders 
+    WHERE 	order_number = $orderNo AND is_deleted =0 AND is_cancelled = 0
+    AND order_company_key_id = $companyKeyId
+    AND  order_id != $orderId`,
+        {
+            bind: value,
+            type: QueryTypes.SELECT
+        }
+    );
+}
+
+const getCompanyKeyIdDAO = async(value) => {
+    
+    return await sequelize.query(`SELECT company_type_id FROM company_type_map 
+    WHERE company_key_id=$orderCompanyKeyId`,
+        {
+            bind: value,
+            type: QueryTypes.SELECT
+        }
+    );
+}
+
+const insertOrderDAO = async(value) => {
+    
+        return await sequelize.query(`INSERT INTO orders (order_id,
+        order_number, order_company_key_id, supplier_company_key_id, 
+        order_date, order_expected_date, order_description,order_status, asset_id, created_by)
+    VALUES (
+(select max(order_id) from orders)+1,$orderNumber, $orderCompanyKeyId, $supplierCompanyKeyId,
+        $orderDate, $orderExpecteddate, $orderDescription, $orderStatus, $assetid, $createdBy )`,
+
+        //return 
+        {
+            bind: value,
+            type: QueryTypes.INSERT
+        }
+    );
+}
+
+
+const checkCompanyTypeMappingDAO = async(value) => {
+    
+        return await sequelize.query(`SELECT COUNT(*) as total 
+        FROM company_roles_mapping crm
+        INNER JOIN company_roles cr ON cr.company_role_id = crm.company_role_id
+        WHERE company_key_id = $companykeyId AND cr.company_role_shortname = 'GM'`,
+
+        {
+            bind: value,
+            type: QueryTypes.SELECT
+        }
+    );
+}
+
+const checkCompanyTypeMappingFkYdDAO = async(value) => {
+    
+        return await sequelize.query(`SELECT COUNT(*) as total 
+        FROM company_roles_mapping crm
+        INNER JOIN company_roles cr ON cr.company_role_id = crm.company_role_id
+        WHERE company_key_id = $companykeyId AND cr.company_role_shortname in ('FK','YD')`,
+
+        {
+            bind: value,
+            type: QueryTypes.SELECT
+        }
+    );
+}
+
+const checkOrderProductCountDAO = async(value) => {
+    
+    return await sequelize.query(`SELECT COUNT(*) as total FROM order_product 
+    WHERE product_id = $productId AND order_id= $pOrderId AND is_deleted = 0;`,
+
+    {
+        bind: value,
+        type: QueryTypes.SELECT
+    }
+);
+}
+
+const insertDataOrderProductDAO = async(value) => {
+    
+    return await sequelize.query(`INSERT INTO order_product (order_product_id, order_id, product_id, product_description, product_qty, product_uom,
+        GLM, MPG, GPG, blend_percentage,created_by)
+     VALUES ((select max(order_product_id) from order_product) + 1, $pOrderId, $productId, $productDescription, $productQty, $productUom, 
+        $pGlm}', $pMpg', $pGpg, $blendPercentage, $userId)`,
+
+    {
+        bind: value,
+        type: QueryTypes.INSERT
+    }
+);
+}
+
+const getCompanyTypeShortName = async(value) => {
+    
+    return await sequelize.query(`SELECT company_type_shortname FROM vw_companies WHERE company_key_id='${companykey_id}`,
+
+    {
+        bind: value,
+        type: QueryTypes.SELECT
+    }
+);
+}
+
+
+const saveProductTypeIds = async(value) => {
+
+    return await sequelize.query(`DROP TABLE IF EXISTS t_product_type_ids;
+    CREATE TEMPORARY TABLE t_product_type_ids (t_product_type_id int);
+    
+    INSERT INTO t_product_type_ids (t_product_type_id)
+    SELECT pam.product_type_id FROM company_type_map ctm
+                            INNER JOIN product_access_map pam 
+                                ON pam.company_type_id = ctm.company_type_id AND pam.map_type='ORP'
+                            WHERE ctm.company_key_id=$companykeyId`,
+
+    {
+        bind: value,
+        type: QueryTypes.INSERT
+    }
+);
+
+}
+
+const getCountProductByProductName = async(value) => {
+
+    return await sequelize.query(`SELECT COUNT(*) as total FROM product 
+    WHERE product_name = $productName
+        AND ((companykey_id is null) OR (company_key_id = $companykeyId))
+        AND product_type_id IN (SELECT t_product_type_id from t_product_type_ids)
+        AND is_deleted = 0`,
+
+    {
+        bind: value,
+        type: QueryTypes.SELECT
+    }
+);
+
+}
+
+
+const getProductIdByProductName = async(value) => {
+
+    return await sequelize.query(`SELECT product_id FROM product 
+    WHERE product_name = $productName
+    AND ((companykey_id is null) OR (company_key_id = $companykeyId))
+    AND product_type_id IN (SELECT t_product_type_id from t_product_type_ids)    
+    AND is_deleted = 0
+    limit 1`,
+
+    {
+        bind: value,
+        type: QueryTypes.SELECT
+    }
+);
+
+}
+
+const insertProductByProductName = async(value) => {
+
+    return await sequelize.query(`INSERT INTO product (product_id,product_name, product_description,  product_type_id, product_uom, company_key_id, created_by)
+    VALUES ((select max(product_id) from product) + 1, $productName, $productDescription,  $vProductTypeId, $productUom,$companyKeyId, $userId')`,
+
+    {
+        bind: value,
+        type: QueryTypes.INSERT
+    }
+);
+
+}
+
+
+export {getOrderEmailUsersDAO,getOrderProductDAO,getDashboardOrdersDAO,viewOrderDAO, checkOrderExistsDAO, checkOrderPlacedDAO, getOrderIdByOrderNumberDAO, updateOrderDAO, unlinkOrderDAO, deleteOrderDAO, deleteOrderProductDAO, isGarmenterDAO, isFlatknitterOrYarndyeingDAO, updateOrderProductDAO, checkOrderNumberDuplicateDAO,
+    getCompanyKeyIdDAO,insertOrderDAO,checkCompanyTypeMappingDAO,checkCompanyTypeMappingFkYdDAO,checkOrderProductCountDAO,
+    insertDataOrderProductDAO, getCompanyTypeShortName, saveProductTypeIds,insertProductByProductName,getProductIdByProductName,getCountProductByProductName
+};

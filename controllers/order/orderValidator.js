@@ -90,14 +90,14 @@ const validateOrderid = Joi.object({
 });
 
 const validateCreateOrder = Joi.object().keys({
-  order_companykey_id: Joi.number().required(),
-  supplier_companykey_id: Joi.number().required(),
-  orderdate: Joi.string().required(),
-  ordernumber: Joi.string().required(),
-  orderstatus: Joi.string().required(),
-  created_by: Joi.number().required(),
-  orderdescription: Joi.string().default('').allow(''),
-  orderexpecteddate: Joi.string().default('').allow(''),  
+  orderCompanyKeyId: Joi.number().required(),
+  supplierCompanyKeyId: Joi.number().required(),
+  orderDate: Joi.string().required(),
+  orderNumber: Joi.string().required(),
+  orderStatus: Joi.string().required(),
+  createdBy: Joi.number().required(),
+  orderDescription: Joi.string().default('').allow(''),
+  orderExpecteddate: Joi.string().default('').allow(''),  
   
 });
 
@@ -109,25 +109,25 @@ const validateUnlinkOrder = Joi.object().keys({
 });
 
 const validateOrderNoDuplicate = Joi.object().keys({
-  orderid: Joi.number().required(),
-  order_no: Joi.string().required(),  
-  company_key_id: Joi.number().required()   
+  orderId: Joi.number().required(),
+  orderNo: Joi.string().required(),  
+  companyKeyId: Joi.number().required()   
   
 });
 
 const validateAddOrderProduct = Joi.object().keys({
-  p_order_id: Joi.number().required(),
-  companykey_id: Joi.number().required(),
-  productname: Joi.string().required(),
-  productdescription: Joi.string().default('').allow(''),
-  productid: Joi.number().required(),
-  productqty: Joi.number().required(),
-  productuom: Joi.string().required(),
-  p_glm: Joi.string().default('').allow(''),
-  p_mpg: Joi.string().default('').allow(''),  
-  blendpercentage: Joi.number().required(),
-  user_id: Joi.number().required(),
-  p_gpg: Joi.string().default('').allow(''),
+  pOrderId: Joi.number().required(),
+  companykeyId: Joi.number().required(),
+  productName: Joi.string().required(),
+  productDescription: Joi.string().default('').allow(''),
+  productId: Joi.number().required(),
+  productQty: Joi.number().required(),
+  productUom: Joi.string().required(),
+  pGlm: Joi.string().default('').allow(''),
+  pMpg: Joi.string().default('').allow(''),  
+  blendPercentage: Joi.number().required(),
+  userId: Joi.number().required(),
+  pGpg: Joi.string().default('').allow(''),
   
 });
 

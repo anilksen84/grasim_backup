@@ -353,120 +353,79 @@ catch (err) {
 };
 
 const addOrderProduct = async (req, res) => {
-  logger.info(`${LoggerMessages.infoMessages.entered} addOrderProduct`,{filepath: filePath})
-  try {
-    
+      
    const validationData = await validateAddOrderProduct.validateAsync(req.body);
   
     const {
-      p_order_id,
-      companykey_id,
-      productname,
-      productdescription,
-      productid,
-      productqty,
-      productuom,
-      p_glm,
-      p_mpg,
-      blendpercentage,
-      user_id,
-      p_gpg
+      pOrderId,
+      companykeyId,
+      productName,
+      productDescription,
+      productId,
+      productQty,
+      productUom,
+      pGlm,
+      pMpg,
+      blendPercentage,
+      userId,
+      pGpg
     } = validationData;
     //const { order_number, order_companykeyid } = req.query;
     // console.log("req.body",req.body);
     // console.log("order_number",order_number,"order_companykeyid",order_companykeyid);
     // console.log("validationData",validationData);
     const result = await addOrderProductServices(
-      req.body.p_order_id,
-      req.body.companykey_id,
-      req.body.productname,
-      req.body.productdescription,
-      req.body.productid,
-      req.body.productqty,
-      req.body.productuom,
-      req.body.p_glm,
-      req.body.blendpercentage,
-      req.body.p_mpg,
-      req.body.user_id,
-      req.body.p_gpg,
+      req.body.pOrderId,
+      req.body.companykeyId,
+      req.body.productName,
+      req.body.productDescription,
+      req.body.productId,
+      req.body.productQty,
+      req.body.productUom,
+      req.body.pGlm,
+      req.body.blendPercentage,
+      req.body.pMpg,
+      req.body.userId,
+      req.body.pGpg,
       
     );
     res
       .status(httpStatus.OK)
-      .send({ error: 0, msg: "Orders Product added successfully", data: result });
-  } catch (err) {
-    // console.error(":==================:", err, ":==========:");
-    if (err.isJoi) {
-      const errorMessage =
-        err.details && err.details.length > 0
-          ? `${err.details[0].path.join(".")} ${err.details[0].message}`
-          : "Validation error";
-          logger.error(`${LoggerMessages.errorMessages.validationError}${errorMessage}`,{filepath: filePath});
-      res
-        .status(httpStatus.INTERNAL_SERVER_ERROR)
-        .send({ error: 1, msg: errorMessage, data: null });
-    } else {
-      logger.error(`${LoggerMessages.errorMessages.otherError}${err.message}`,{filepath: filePath});
-      // For other types of errors, use a generic error message.
-      console.log("errorMessage last else", err.message);
-      res
-        .status(httpStatus.INTERNAL_SERVER_ERROR)
-        .send({ error: 1, msg: err.message, data: null });
-    }
-  }
-  logger.info(`${LoggerMessages.infoMessages.exited} addOrderProduct`,{filepath: filePath})
+      .send({ error: 0, msg: "Order Product added successfully", data: result });
+  
 };
 
 const createOrder = async (req, res) => {
-  logger.info(`${LoggerMessages.infoMessages.entered} createOrder`,{filepath: filePath})
-  try {
+  
    const validationData = await validateCreateOrder.validateAsync(req.body);
     const {
-      ordernumber,
-      order_companykey_id,
-      supplier_companykey_id,
-      orderdate,
-      orderstatus,
-      orderdescription,
-      orderexpecteddate, 
-      created_by
+      orderNumber,
+      orderCompanyKeyId,
+      supplierCompanyKeyId,
+      orderDate,
+      orderStatus,
+      orderDescription,
+      orderExpecteddate, 
+      createdBy
       } = validationData;
  
     const result = await createOrderServices(
-      ordernumber,
-      order_companykey_id,
-      supplier_companykey_id,
-      orderdate,
-      orderexpecteddate,
-      orderdescription,
-      orderstatus,
-      created_by,
+      orderNumber,
+      orderCompanyKeyId,
+      supplierCompanyKeyId,
+      orderDate,
+      orderStatus,
+      orderDescription,
+      orderExpecteddate, 
+      createdBy
       
     );
     res
       .status(httpStatus.OK)
-      .send({ error: 0, msg: "Orders created successfully", data: result });
-  } catch (err) {
-    // console.error(":==================:", err, ":==========:");
-    if (err.isJoi) {
-      const errorMessage =
-        err.details && err.details.length > 0
-          ? `${err.details[0].path.join(".")} ${err.details[0].message}`
-          : "Validation error";
-          logger.error(`${LoggerMessages.errorMessages.validationError}${errorMessage}`,{filepath: filePath});
-      res
-        .status(httpStatus.INTERNAL_SERVER_ERROR)
-        .send({ error: 1, msg: errorMessage, data: null });
-    } else {
-      logger.error(`${LoggerMessages.errorMessages.otherError}${err.message}`,{filepath: filePath});
-      // For other types of errors, use a generic error message.
-      console.log("errorMessage last else", err.message);
-      res
-        .status(httpStatus.INTERNAL_SERVER_ERROR)
-        .send({ error: 1, msg: err.message, data: null });
-    }
-  }
-  logger.info(`${LoggerMessages.infoMessages.exited} createOrder`,{filepath: filePath})
+      .send({ error: 0,
+             msg:  "Order Created Succusfully",
+             data: result 
+          });
 };
 
 
@@ -512,15 +471,15 @@ const checkOrderNoDuplicate = async (req, res) => {
   try {
    const validationData = await validateOrderNoDuplicate.validateAsync(req.body);
     const {
-      order_no,
-      company_key_id,
-      orderid
+      orderNo,
+      companyKeyId,
+      orderId
       } = validationData;
  
     const result = await checkOrderNoDuplicateServices(
-      order_no,
-      company_key_id,
-      orderid
+      orderNo,
+      companyKeyId,
+      orderId
     );
     res
     
