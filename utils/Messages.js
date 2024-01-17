@@ -23,11 +23,18 @@ const orderErrorMessage = {
     success: {
         "userEmailId" : "User Email Id's returned successfully",
         "orderId" : "Returned order Id successfully",
-        "orderUpdated" : "Order updated Successfully",
-        "orderDeleted" : "Order Deleted Successfully with id",
-        "orderProductUpdated" : "Order products updated Successfully",
-        "orderTrace" : "Details returned successfully"
-     
+        "orderUpdated" : "Order updated successfully",
+        "orderDeleted" : "Order deleted successfully with id",
+        "orderProductUpdated" : "Order products updated successfully",
+        "orderUnlinked": "Order unlinked successfully",
+        "orderLinked": "Order linked successfully",
+        "orderCancelled": "Order cancelled successfully",
+        "orderPlaced": "Order placed successfully",
+        "incomingOrders": "Returned incoming Orders successfully",
+        "downloadIncomingOrders": "Incoming Orders downloaded successfully",
+        "outgoingOrders": "Returned outgoing Orders successfully",
+        "downloadoutgoingOrders": "Outgoing Orders downloaded successfully",
+        "orderTrace" : "Details returned successfully" 
     },
     error: {
 

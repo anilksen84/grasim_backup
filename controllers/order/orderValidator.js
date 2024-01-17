@@ -15,6 +15,27 @@ const validateIncomingOrder = Joi.object().keys({
  page_size: Joi.number().required(),
  page_number: Joi.number().required(),
 });
+
+// to validate incoming and outgoing orders
+const getOrdersValidator = Joi.object().keys({
+  companyKeyId: myJoi.number().required(),
+  fromDate: myJoi.date().format('YYYY-MM-DD').raw().allow("").default(""),
+  toDate: myJoi.date().format('YYYY-MM-DD').raw().allow("").default(""),
+ searchText: Joi.string().allow(""),
+ dbParamText: myJoi.string().allow(""),
+ pageSize: Joi.number().required(),
+ pageNumber: Joi.number().required(),
+});
+
+//to validate incoming and outgoing orders download
+const downloadOrdersValidator = Joi.object().keys({
+  companyKeyId: myJoi.number().required(),
+  fromDate: myJoi.date().format('YYYY-MM-DD').raw().allow("").default(""),
+  toDate: myJoi.date().format('YYYY-MM-DD').raw().allow("").default(""),
+  searchText: Joi.string().allow(""),
+  dbParamText: myJoi.string().allow(""),
+});
+
 // to validate view order
 const validateViewOrder = Joi.object().keys({
   id: Joi.number().required()
@@ -31,10 +52,6 @@ const getOrderEmailUsersValidator = Joi.object().keys({
 const getOrderIdByOrderNumberValidator = Joi.object().keys({
 orderCompanyKeyId: Joi.number().required(),
 orderNumber: Joi.string().required(),
-}).options({ abortEarly: false});;
-
-const getOrderTraceValidator = Joi.object().keys({
-  linked_orderid: Joi.number().required()
 }).options({ abortEarly: false});;
 
 // validator for updateOrderProduct controller
@@ -80,8 +97,8 @@ const deleteOrderValidator = Joi.object().keys({
 
 // Validator for deleteOrderProduct Controller
 const deleteOrderProductValidator = Joi.object().keys({
-  orderproduct_id: Joi.number().required(),
-  user_id: Joi.number().required()
+  orderProductId: Joi.number().required(),
+  userId: Joi.number().required()
 });
 
 //validation for the API - to check whether the shipment is started or not 
@@ -90,14 +107,14 @@ const validateOrderid = Joi.object({
 });
 
 const validateCreateOrder = Joi.object().keys({
-  order_companykey_id: Joi.number().required(),
-  supplier_companykey_id: Joi.number().required(),
-  orderdate: Joi.string().required(),
-  ordernumber: Joi.string().required(),
-  orderstatus: Joi.string().required(),
-  created_by: Joi.number().required(),
-  orderdescription: Joi.string().default('').allow(''),
-  orderexpecteddate: Joi.string().default('').allow(''),  
+  orderCompanyKeyId: Joi.number().required(),
+  supplierCompanyKeyId: Joi.number().required(),
+  orderDate: Joi.string().required(),
+  orderNumber: Joi.string().required(),
+  orderStatus: Joi.string().required(),
+  createdBy: Joi.number().required(),
+  orderDescription: Joi.string().default('').allow(''),
+  orderExpectedDate: Joi.string().default('').allow(''),  
   
 });
 
@@ -152,10 +169,10 @@ const validategetOrderproduct = Joi.object().keys({
   const validategetsuppliercompanies = Joi.object().keys({
     company_keyid: Joi.number().required()
   });
-  const validatecancelorder = Joi.object().keys({
-    orderid: Joi.number().required(),
-    cancelreason: Joi.string().default(''),
-    user_id: Joi.number().required()
+  const validateCancelOrder = Joi.object().keys({
+    orderId: Joi.number().required(),
+    cancelReason: Joi.string().default(''),
+    userId: Joi.number().required()
   });
   const validategetsuppliertype= Joi.object().keys({
     company_keyid: Joi.number().required()
@@ -214,10 +231,10 @@ const validategetOrderproduct = Joi.object().keys({
    db_param_text: myJoi.string().allow(""),
   });
 
-  const validateplaceorder = Joi.object().keys({
-    orderid: myJoi.number().required(),
-    ordercompany_key_id: myJoi.number().required(),
-    user_id: myJoi.number().required(),
+  const validatePlaceOrder = Joi.object().keys({
+    orderId: myJoi.number().required(),
+    orderCompanyKeyId: myJoi.number().required(),
+    userId: myJoi.number().required(),
   });
 
   const validateLinkingOrders = Joi.object().keys({
@@ -230,15 +247,15 @@ const validategetOrderproduct = Joi.object().keys({
   });
 
   const linkOrderValidator = Joi.object().keys({
-    "orderid" : Joi.number().required(),
-    "ordercompany_key_id" : Joi.number().required(),
-    "linkedorder_id" : Joi.number().required(),
-    "linkedcompany_key_id" : Joi.number().required(),
-    "user_id" : Joi.number().required()
+    "orderId" : Joi.number().required(),
+    "orderCompanyKeyId" : Joi.number().required(),
+    "linkedOrderId" : Joi.number().required(),
+    "linkedCompanyKeyId" : Joi.number().required(),
+    "userId" : Joi.number().required()
 })
 
   
 export {validateIncomingOrder , validateViewOrder , validategetnewOrder , validategetOrderproduct , validateupdateOrder , validategettagrequest,
-validategetsuppliercompanies,validatecancelorder, validategetsuppliertype, validatecreatetagrequest, validatefulfilledorder, validatedashboardgetorders, validategetincomingordersdownload, validategetoutgoingorders , validategetoutgoingordersdownload ,validateplaceorder,
-validateCreateOrder, validateUnlinkOrder, validateOrderNoDuplicate,validateAddOrderProduct, validateUploadOrder, getOrderEmailUsersValidator, getOrderIdByOrderNumberValidator, getOrderTraceValidator,
-updateOrderValidator, updateOrderProductValidator, unlinkOrderValidator, deleteOrderValidator, deleteOrderProductValidator, validateOrderid, validateLinkingOrders,linkOrderValidator}
+validategetsuppliercompanies,validateCancelOrder, validategetsuppliertype, validatecreatetagrequest, validatefulfilledorder, validatedashboardgetorders, validategetincomingordersdownload, validategetoutgoingorders , validategetoutgoingordersdownload ,validatePlaceOrder,
+validateCreateOrder, validateUnlinkOrder, validateOrderNoDuplicate,validateAddOrderProduct, validateUploadOrder, getOrderEmailUsersValidator, getOrderIdByOrderNumberValidator,
+updateOrderValidator, updateOrderProductValidator, unlinkOrderValidator, deleteOrderValidator, deleteOrderProductValidator, validateOrderid, validateLinkingOrders,linkOrderValidator, getOrdersValidator, downloadOrdersValidator}
