@@ -332,6 +332,18 @@ const checkIfShipmentOrderExists = async (id) => {
     })
 }
 
+const updateShipmentReceivedStatus = async (id, userId) => {
+    return await sequelize.query(`UPDATE shipment
+		SET is_received = 1,
+			received_date = now(),
+            modified_by = $2,
+            modified_date = now()
+		WHERE shipment_id = $1;`, {
+        bind: [id, userId],
+        type: QueryTypes.UPDATE
+    })
+}
+
 const getBuyerCompanyKeyIdAndSellerCompanyKeyIdFromShipmentId = async (id) => {
     return await sequelize.query(`SELECT buyer_company_key_id,seller_company_key_id FROM shipment WHERE 
                                     shipment_id = $1 limit 1`, {
@@ -349,7 +361,15 @@ const getCompanyTypeFromCompanyId = async (id) => {
     })
 }
 
-const updateLinkedStatusOfShipment = async (id, _status) => {
+// TODO : ADD THIS DAO TO COMPANY MODULE
+const getCompanyTypeShortNameFromCompanyId = async (id) => {
+    return await sequelize.query(`SELECT company_type_shortname FROM vw_companies WHERE company_key_id=$1;`, {
+        bind: [id],
+        type: QueryTypes.SELECT
+    })
+}
+
+const updateShipmentLinkedStatus = async (id, _status) => {
     return await sequelize.query(`UPDATE shipment 
 			 SET is_linked =$2, 
 				asset_id = asset_id_temp
@@ -359,4 +379,126 @@ const updateLinkedStatusOfShipment = async (id, _status) => {
     })
 }
 
-export default { getNewShipmentCount, getParentCompanyIdFromChildCompanyId, downloadIncomingShipments, downloadOutgoingShipments, getCompanyTypeFromCompanyId, updateLinkedStatusOfShipment, getIncomingShipments, checkIfShipmentOrderExists, getOutgoingShipments, getShipmentProductIdFromShipmentProductLotId, deleteShipmentProductLots, getReceivedStatusAndShippedStatusFromShipmentId, getPreviousModifiedDateFromShipmentId, getBuyerCompanyKeyIdAndSellerCompanyKeyIdFromShipmentId };
+
+// TODO MOVE THIS DAO FUNCTION TO THE ORDER MODULE
+const updateOrderStatusToPartiallyFulfilledFromShipmentId = async (id, userId) => {
+    return await sequelize.query(`UPDATE orders 
+                                SET  is_fulfilled_enabled = 1,
+                                                    order_status = 'Partially Fulfilled',
+                                                    modified_date = now(),
+                                                    modified_by = $2
+                                                    from orders as o1
+                                    INNER JOIN order_shipments as os1
+                                        ON o1.order_id = os1.order_id
+
+                                            WHERE
+                                                    os1.shipment_id=$1;`, {
+        bind: [id, userId],
+        type: QueryTypes.UPDATE
+    })
+}
+
+const getOrderIdFromShipmentId = async (id) => {
+    return await sequelize.query(`SELECT order_id FROM order_shipments WHERE shipment_id = $1 and is_deleted = 0`,
+        {
+            bind: [id],
+            type: QueryTypes.SELECT
+        })
+}
+
+const updateShipmentProductOrderIdFromShipmentId = async (id, orderId) => {
+    return await sequelize.query(`UPDATE shipment_product
+				SET    order_id = $2						
+				WHERE   shipment_id=$1`, {
+        type: QueryTypes.UPDATE,
+        bind: [id, orderId]
+    })
+}
+
+const insertStockLotDataFromShipmentProductTableByShipmentId = async (id, userId) => {
+    return await sequelize.query(`INSERT INTO stock_lots (lot_number, shipment_id, 
+							product_id, product_qty, product_consume_qty, product_uom, blend_percentage,
+							company_key_id, supplier_company_key_id, 
+							created_date, created_by)
+                            
+                        SELECT 	sp.shipment_product_lot_no, sp.shipment_id, 
+                                sp.product_id, sp.product_qty_received,0, sp.product_uom, sp.blend_percentage,
+                                s.buyer_company_key_id, s.seller_company_key_id,
+                                now(), $2
+                            FROM shipment_product sp
+                            
+                                INNER JOIN shipment s ON s.shipment_id = sp.shipment_id
+                                
+                                WHERE s.shipment_id = $1 and sp.is_deleted = 0;`, {
+        bind: [id, userId],
+        type: QueryTypes.INSERT
+    })
+}
+
+// TODO MOVE TO ORDER 
+const getSumOfProductQuantityFromOrderProductByOrderId = async (orderId) => {
+    return await sequelize.query(`SELECT SUM(product_qty) FROM order_product WHERE order_id = $1`, {
+        bind: [id],
+        type: QueryTypes.SELECT
+    })
+}
+
+// TODO : MOVE TO PRODUCT MODULE
+const getShipmentProducts = async (companyId, companyTypeId) => {
+    return await sequelize.query(`SELECT DISTINCT p.product_name, pt.product_type_name 
+                                FROM product p , product_type pt
+                                WHERE p.product_type_id IN (
+                                                                        SELECT DISTINCT product_type_id FROM product_access_map 
+                                                                            WHERE $2 IN (
+                                                                                    SELECT company_role_id FROM company_roles_mapping 
+                                                                                        WHERE company_key_id=$1
+                                                                            ) 
+                                                                            AND map_type= 'SHP'
+                                                                    )
+                                                                    
+                                                    AND p.is_deleted=0 
+                                                    
+                                                    and p.product_type_id = pt.product_type_id order by pt.product_type_name Desc;`, {
+        bind: [companyId, companyTypeId]
+    })
+}
+
+const getSumOfProductQuantityFromShipmentProductByOrderId = async (orderId) => {
+    return await sequelize.query(`SELECT SUM(product_qty_received) FROM shipment_product WHERE order_id=$1 AND is_deleted = 0`, {
+        bind: [id],
+        type: QueryTypes.SELECT
+    })
+}
+
+const updateOrderStatusToFulfilledFromOrderId = async (orderId) => {
+    return await sequelize.query(`UPDATE orders
+				SET is_fulfilled = 1,
+				order_status = 'Fulfilled',
+                fulfilled_date=now()
+				WHERE
+						order_id =$1`, {
+        bind: [orderId],
+        type: QueryTypes.UPDATE
+    })
+}
+
+
+// TODO : NAME THIS FUNCTION
+const nameThisFunction = async (orderId) => {
+    return await sequelize.query(`select sp.product_id, sp.order_id, 
+                                    CASE 
+                                    when op.product_qty <= SUM(sp.product_qty_received) then  0 else 1
+                                    end as total
+                                    from shipment_product sp
+                                    JOIN order_product op ON op.order_id = sp.order_id
+                                    where sp.order_id = $1 AND sp.shipment_id 
+                                                    IN (select shipment_id from order_shipments
+                                                    where order_id = $1) AND sp.is_deleted = 0 AND sp.product_id =  op.product_id 
+                                                     group by sp.product_id,sp.order_id,op.product_qty; `,
+        {
+            bind: [orderId],
+            type: QueryTypes.SELECT
+        })
+}
+
+export default { getCompanyTypeShortNameFromCompanyId, getShipmentProducts, getNewShipmentCount, updateOrderStatusToFulfilledFromOrderId, nameThisFunction, getParentCompanyIdFromChildCompanyId, getSumOfProductQuantityFromShipmentProductByOrderId, getSumOfProductQuantityFromOrderProductByOrderId, downloadIncomingShipments, updateShipmentProductOrderIdFromShipmentId, downloadOutgoingShipments, updateOrderStatusToPartiallyFulfilledFromShipmentId, getCompanyTypeFromCompanyId, updateShipmentLinkedStatus, getIncomingShipments, updateShipmentReceivedStatus, checkIfShipmentOrderExists, insertStockLotDataFromShipmentProductTableByShipmentId, getOrderIdFromShipmentId, getOutgoingShipments, getShipmentProductIdFromShipmentProductLotId, deleteShipmentProductLots, getReceivedStatusAndShippedStatusFromShipmentId, getPreviousModifiedDateFromShipmentId, getBuyerCompanyKeyIdAndSellerCompanyKeyIdFromShipmentId };

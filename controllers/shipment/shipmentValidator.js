@@ -39,4 +39,8 @@ const generateForestShipmentValidator = Joi.object().keys({
     userId: Joi.number().required(),
 })
 
-export default { getNewShipmentCount, downloadShipmentsValidator, getShipmentsValidator, deleteShipmentProductLotsValidator, generateForestShipmentValidator }
+const shipmentIdValidator = Joi.object().keys({
+    id: Joi.number().required(),
+}).options({ abortEarly: false });
+
+export default { getNewShipmentCount, downloadShipmentsValidator, getShipmentsValidator, shipmentIdValidator, deleteShipmentProductLotsValidator, generateForestShipmentValidator }

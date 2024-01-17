@@ -9,7 +9,7 @@ export const checkIfSomethingExists = async (table_name, column_name, value) => 
 }
 
 // INTERNAL FUNCTION TO GET NEXT PRODUCT ID FOR INSERTION BY PASSING IN ID AND TABLENAME
-export const getNextIdtoInsert = async (_id, table_name) => {
+export const getNextIdToInsert = async (_id, table_name) => {
     const id = await sequelize.query(`SELECT MAX(${_id}) from ${table_name}`);
     return id[0][0].max + 1
 }

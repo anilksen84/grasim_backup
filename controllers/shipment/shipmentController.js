@@ -51,7 +51,8 @@ const getShipments = async (req, res) => {
         data: data
       })
     }
-  } else {
+  }
+  else {
     if (action.type == "incoming") {
       const result = await shipmentValidator.getShipmentsValidator.validateAsync({ id: action.companyId, searchText: action.searchText, fromDate: action.fromDate, toDate: action.toDate, pageSize: action.pageSize, pageNumber: action.pageNumber, shipmentStatus: action.shipmentStatus })
       const data = await shipmentServices.getIncomingShipments(result)
@@ -90,6 +91,16 @@ const generateForestShipment = async (req, res) => {
   const data = await shipmentServices.generateForestShipment(result)
 }
 
+const getShipmentProducts = async (req, res) => {
+  const result = await shipmentValidator.shipmentIdValidator.validateAsync({ id: req.body.companyId });
+  const data = await shipmentServices.getShipmentProducts(result)
+  res.send({
+    success: false,
+    msg: "Shipment Products Fetched",
+    data: data
+  })
+}
 
 
-export default { getNewShipmentCount, getShipments, deleteShipmentProductLots, generateForestShipment };
+
+export default { getNewShipmentCount, getShipments, deleteShipmentProductLots, generateForestShipment, getShipmentProducts };

@@ -2,7 +2,8 @@ import shipmentDAO from './shipmentDAO.js'
 import { getStatus } from "../../helpers/commonFunctions.js";
 import { APIError } from '../../utils/api-error.js';
 import httpStatus from 'http-status'
-import uuid from "uuid"
+import { v4 } from "uuid"
+import sequelize from '../../config/config.js';
 
 const getNewShipmentCount = async (value) => {
     return await shipmentDAO.getNewShipmentCount(value);
@@ -158,26 +159,109 @@ const generateShipmentAutoOrder = async (results) => {
     orderCompanyKeyId = _ids[0].buyer_company_key_id
     supplierCompanyKeyId = _ids[0].seller_company_key_id
 
+    // TODO : getCompanyTypeIdFromCompanyId PRESENT IN COMPANY DAO WHICH IS TO BE USED HERE
     companyTypeId = await shipmentDAO.getCompanyTypeFromCompanyId(orderCompanyKeyId)
-    if (companyTypeId[0].company_type_id == 6) {
-        assetId = uuid.v4()
+    if (companyTypeId.length == 0) {
+        throw new APIError(httpStatus.NOT_FOUND, "COMPANY TYPE ID NOT FOUND FOR THE GIVEN COMPANY KEY ID")
     }
-    // TODO :
-    // 1)INSERT ORDER IN THE ORDER TABLE
+    if (companyTypeId[0].company_type_id == 6) {
+        assetId = v4()
+    }
+    // TODO : INSERT ORDER IN THE ORDER TABLE
     // await orderDAO.addOrder(new OrderEntity)
 
-    // 1)INSERT ORDER_PRODUCT INFO IN THE ORDER_PRODUCT TABLE
+    // TODO : INSERT ORDER_PRODUCT INFO IN THE ORDER_PRODUCT TABLE
     // await orderDAO.addOrderProduct(new OrderEntity)
 
-    // 1)INSERT ORDER_SHIPMENT IN THE ORDER_SHIPMENT TABLE
+    // TODO : ORDER_SHIPMENT IN THE ORDER_SHIPMENT TABLE
     // await orderDAO.addOrderShipment(new OrderEntity)
 
-    await shipmentDAO.updateLinkedStatusOfShipment(results.id, 1)
+
+    await shipmentDAO.updateShipmentLinkedStatus(results.id, 1)
 
     return
 
 }
 
+const receiveShipment = async (results) => {
+    let orderId
+    let orderProductQuantity
+    let shippedProductQuantity
+    const result = await sequelize.transaction(async (t) => {
+        await shipmentDAO.updateShipmentReceivedStatus(result.id, result.userId)
+
+        // TODO CALL THE BELOW SP/API
+        // CALL usp_get_shipment_certificate SP TO FETCH THE CERTIFICATE DETAILS
+        // 1)shipmentDAO.getShipmentCertificate(result.id, certificateNumber)
+
+        await shipmentDAO.updateOrderStatusToPartiallyFulfilledFromShipmentId(results.id, results.userId)
+
+        const _orderId = await shipmentDAO.getOrderIdFromShipmentId(results.id)
+
+        if (orderId.length == 0) {
+            throw new APIError(httpStatus.NOT_FOUND, "NO ORDER ID FOUND WITH THE GIVEN SHIPMENT ID")
+        }
+
+        orderId = _orderId[0].order_id
+
+        await shipmentDAO.updateShipmentProductOrderIdFromShipmentId(results.id, orderId)
+
+        await shipmentDAO.insertStockLotDataFromShipmentProductTableByShipmentId(results.id, results.userId)
+
+        //     --after doing shipment, we need to update order fulfilled status if its delivered completely....
 
 
-export default { getNewShipmentCount, getIncomingShipments, getOutgoingShipments, downloadIncomingShipments, downloadOutgoingShipments, deleteShipmentProductLots, generateForestShipment }
+        // ----In case of partial acceptance where some shipment - products items are going to return back to supplier
+        // ----then we need to make a call to below procedure to add back raw material to supplier raw - stock so that
+        // ----they can consume this returned stock to make another new shipment....
+
+        // TODO CALL THE BELOW SP/API 
+        //  usp_update_return_shipment_stock(shipmentid, userid);
+        // updateShipmentStock(results.id, results.userId)
+
+        const _orderProductQuantity = await shipmentDAO.getSumOfProductQuantityFromOrderProductByOrderId(orderId)
+        if (_orderProductQuantity.length == 0) {
+            throw new APIError(httpStatus.NOT_FOUND, "NO PRODUCTS FOR THE GIVEN ORDER ID")
+        }
+        orderProductQuantity = _orderProductQuantity[0].sum
+        const _shippedProductQuantity = await shipmentDAO.getSumOfProductQuantityFromShipmentProductByOrderId(orderId)
+        if (_shippedProductQuantity.length == 0) {
+            throw new APIError(httpStatus.NOT_FOUND, "NO PRODUCTS FOR THE GIVEN ORDER ID")
+        }
+        shippedProductQuantity = _shippedProductQuantity[0].sum
+
+        if (Math.round(shippedProductQuantity) >= Math.round(orderProductQuantity)) {
+            await shipmentDAO.updateOrderStatusToFulfilledFromOrderId(orderId)
+        } else {
+            // TODO : IMPLEMENT ELSE CONDITION
+        }
+        // TODO : UNDERSTAND THE FUNCTIONALITY AND NAME THE FUNCTION
+        await shipmentDAO.nameThisFunction(orderId)
+
+        return;
+    });
+
+}
+
+// TODO : IMPLEMENT THIS SERVICE IN PRODUCTS MODULE BY PASSING COMPANY ID
+const getShipmentProducts = async (results) => {
+    // TODO : getCompanyTypeIdFromCompanyId PRESENT IN COMPANY DAO WHICH IS TO BE USED HERE
+    var companyTypeId
+    var companyShortName
+    const _companyTypeId = await shipmentDAO.getCompanyTypeFromCompanyId(results.id)
+    if (_companyTypeId.length == 0) {
+        throw new APIError(httpStatus.NOT_FOUND, "COMPANY TYPE ID NOT FOUND FOR THE GIVEN COMPANY KEY ID")
+    }
+    companyTypeId = _companyTypeId[0].company_type_id
+    const _companyShortName = await shipmentDAO.getCompanyTypeShortNameFromCompanyId(results.id)
+    if (_companyShortName.length == 0) {
+        throw new APIError(httpStatus.NOT_FOUND, "COMPANY TYPE ID NOT FOUND FOR THE GIVEN COMPANY KEY ID")
+    }
+    companyShortName = _companyShortName[0].company_type_shortname
+
+    return await shipmentDAO.getShipmentProducts(results.id, companyTypeId)
+
+}
+
+
+export default { getNewShipmentCount, getShipmentProducts, getIncomingShipments, getOutgoingShipments, downloadIncomingShipments, downloadOutgoingShipments, deleteShipmentProductLots, generateForestShipment }
