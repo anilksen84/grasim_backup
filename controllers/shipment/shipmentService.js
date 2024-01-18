@@ -113,7 +113,7 @@ const deleteShipmentProductLots = async (results) => {
         throw new APIError(httpStatus.NOT_FOUND, "NO PRODUCT LOT FOUND WITH THE GIVEN ID")
     }
     shipmentProductId = _shipmentProductId[0].shipment_product_id
-    const _status_data = await shipmentDAO.getReceivedStatusAndShippedStatusFromShipmentId(results.id)
+    const _status_data = await shipmentDAO.getReceivedStatusAndShippedStatusFromShipmentId(results.shipmentId)
     if (_status_data.length == 0) {
         throw new APIError(httpStatus.NOT_FOUND, "NO SHIPMENT FOUND WITH THE GIVEN ID")
     }
@@ -128,13 +128,64 @@ const deleteShipmentProductLots = async (results) => {
 }
 
 const generateForestShipment = async (results) => {
-    var _prevDate
-    const prevDate = await shipmentDAO.getPreviousModifiedDateFromShipmentId(results.id)
-    if (prevDate.length > 0) {
-        _prevDate = prevDate[0].modified_date
+    let prevDate
+    let conversionFactor
+    let productQty
+    let assetId
+    let pulpShipmentProductId
+    let forestStockId
+    const invoiceNumber = 'INV' + Math.floor(Math.random() * 90000 + 10000);
+    const shipmentTransportMode = 'Rail Transport'
+    const shipmentDescription = 'AUTO-GENERATED Shipment by system'
+    const _prevDate = await shipmentDAO.getPreviousModifiedDateFromShipmentId(results.shipmentId)
+    if (_prevDate.length > 0) {
+        prevDate = _prevDate[0].modified_date
     } else {
-        prevDate = Date.now()
+        prevDate = new Date().toISOString().slice(0, 19).replace('T', ' ');
     }
+    const _conversionFactor = await shipmentDAO.getPulpConversionFactorFromCompanyId(results.companyId)
+    if (_conversionFactor.length == 0) {
+        throw new APIError(httpStatus.NOT_FOUND, "CONVERSION FACTOR NOT FOUND FOR THE GIVEN COMPANY ID")
+    }
+    conversionFactor = _conversionFactor[0].conversion_factor
+    const _productQty = await shipmentDAO.getProductQuantityFromShipmentId(results.shipmentId)
+    if (_productQty.length == 0) {
+        throw new APIError(httpStatus.NOT_FOUND, "PRODUCT NOT FOUND FOR THE GIVEN SHIPMENT ID")
+    }
+    productQty = _productQty[0].product_qty
+    const _assetId = await shipmentDAO.getAssetIdFromShipmentId(results.shipmentId)
+    if (_assetId.length == 0) {
+        assetId = null
+    } else {
+        assetId = _assetId[0].asset_id
+    }
+
+    const generatedShipmentId = await getNextIdToInsert("shipment_id", "shipment");
+    // TODO CALL DAO TO INSERT A SHIPMENT
+    // await shipmentDAO.addShipment(ShipmentEntity s)
+
+    //
+    // TODO : TO CHECK
+    await shipmentDAO.addShipmentProductFromForestProductMapping(results.shipmentId, results.userId, generatedShipmentId)
+
+    await receiveShipment({ shipmentId: results.shipmentId, userId: results.userId })
+
+    const _shipmentProductId = await shipmentDAO.getShipmentProductIdFromShipmentId(results.shipmentId)
+    if (_shipmentProductId.length != 0) {
+        pulpShipmentProductId = _shipmentProductId[0].shipment_product_id
+    }
+
+    const _forestStockId = await shipmentDAO.getStockLotIdFromShipmentId(generatedShipmentId)
+    if (_forestStockId.length != 0) {
+        forestStockId = _forestStockId[0].shipment_product_id
+    }
+
+    // TODO : CALL usp_add_shipment_product_lots( pulp_shipment_product_id::int, pulp_company_keyid::int ,forest_stock_id::int, forest_product_qty::int , userid::int , shipment_productlot_id )   ;
+    // await shipmentDAO.addShipmentProductLots()
+
+
+
+    return
 
 }
 
@@ -187,27 +238,28 @@ const receiveShipment = async (results) => {
     let orderId
     let orderProductQuantity
     let shippedProductQuantity
+    const t = await sequelize.transaction();
+
     const result = await sequelize.transaction(async (t) => {
-        await shipmentDAO.updateShipmentReceivedStatus(result.id, result.userId)
+        await shipmentDAO.updateShipmentReceivedStatus(results.shipmentId, results.userId)
 
         // TODO CALL THE BELOW SP/API
         // CALL usp_get_shipment_certificate SP TO FETCH THE CERTIFICATE DETAILS
         // 1)shipmentDAO.getShipmentCertificate(result.id, certificateNumber)
 
-        await shipmentDAO.updateOrderStatusToPartiallyFulfilledFromShipmentId(results.id, results.userId)
+        await shipmentDAO.updateOrderStatusToPartiallyFulfilledFromShipmentId(results.shipmentId, results.userId, t)
 
-        const _orderId = await shipmentDAO.getOrderIdFromShipmentId(results.id)
-
-        if (orderId.length == 0) {
+        const _orderId = await shipmentDAO.getOrderIdFromShipmentId(results.shipmentId)
+        if (_orderId.length == 0) {
             throw new APIError(httpStatus.NOT_FOUND, "NO ORDER ID FOUND WITH THE GIVEN SHIPMENT ID")
         }
 
         orderId = _orderId[0].order_id
 
-        await shipmentDAO.updateShipmentProductOrderIdFromShipmentId(results.id, orderId)
+        await shipmentDAO.updateShipmentProductOrderIdFromShipmentId(results.shipmentId, orderId, t)
 
-        await shipmentDAO.insertStockLotDataFromShipmentProductTableByShipmentId(results.id, results.userId)
-
+        const stockLotsId = await getNextIdToInsert("stock_lot_id", "stock_lots")
+        await shipmentDAO.insertStockLotDataFromShipmentProductTableByShipmentId(results.shipmentId, results.userId, stockLotsId, t)
         //     --after doing shipment, we need to update order fulfilled status if its delivered completely....
 
 
@@ -219,6 +271,7 @@ const receiveShipment = async (results) => {
         //  usp_update_return_shipment_stock(shipmentid, userid);
         // updateShipmentStock(results.id, results.userId)
 
+        // TODO : UPDATE THE LOGIC OF THE BELOW FUNCTIONS 
         const _orderProductQuantity = await shipmentDAO.getSumOfProductQuantityFromOrderProductByOrderId(orderId)
         if (_orderProductQuantity.length == 0) {
             throw new APIError(httpStatus.NOT_FOUND, "NO PRODUCTS FOR THE GIVEN ORDER ID")
@@ -231,15 +284,16 @@ const receiveShipment = async (results) => {
         shippedProductQuantity = _shippedProductQuantity[0].sum
 
         if (Math.round(shippedProductQuantity) >= Math.round(orderProductQuantity)) {
-            await shipmentDAO.updateOrderStatusToFulfilledFromOrderId(orderId)
+            await shipmentDAO.updateOrderStatusToFulfilledFromOrderId(orderId, t)
         } else {
             // TODO : IMPLEMENT ELSE CONDITION
+
         }
         // TODO : UNDERSTAND THE FUNCTIONALITY AND NAME THE FUNCTION
         await shipmentDAO.nameThisFunction(orderId)
-
-        return;
+        return 1;
     });
+    return result;
 
 }
 
@@ -248,23 +302,23 @@ const getShipmentProducts = async (results) => {
     // TODO : getCompanyTypeIdFromCompanyId PRESENT IN COMPANY DAO WHICH IS TO BE USED HERE
     var companyTypeId
     var companyShortName
-    const _companyTypeId = await shipmentDAO.getCompanyTypeFromCompanyId(results.id)
+    const _companyTypeId = await shipmentDAO.getCompanyTypeFromCompanyId(results.companyId)
     if (_companyTypeId.length == 0) {
         throw new APIError(httpStatus.NOT_FOUND, "COMPANY TYPE ID NOT FOUND FOR THE GIVEN COMPANY KEY ID")
     }
     companyTypeId = _companyTypeId[0].company_type_id
-    const _companyShortName = await shipmentDAO.getCompanyTypeShortNameFromCompanyId(results.id)
+    const _companyShortName = await shipmentDAO.getCompanyTypeShortNameFromCompanyId(results.companyId)
     if (_companyShortName.length == 0) {
         throw new APIError(httpStatus.NOT_FOUND, "COMPANY TYPE ID NOT FOUND FOR THE GIVEN COMPANY KEY ID")
     }
     companyShortName = _companyShortName[0].company_type_shortname
 
-    return await shipmentDAO.getShipmentProducts(results.id, companyTypeId)
+    return await shipmentDAO.getShipmentProducts(results.companyId, companyTypeId)
 
 }
 
 const getExternalVendorShipmentFromShipmentId = async (result) => {
-    return await shipmentDAO.getExternalVendorShipmentFromShipmentId(result.id)
+    return await shipmentDAO.getExternalVendorShipmentFromShipmentId(result.shipmentId)
 }
 
 const addExternalShipmentProduct = async (result) => {
@@ -274,5 +328,20 @@ const addExternalShipmentProduct = async (result) => {
     return id
 }
 
+const receiveMultipleShipment = async (results) => {
+    const shipmentIds = results.shipmentIds.split(",")
+    for (var i = 0; i < shipmentIds.length; i++) {
+        const response = await receiveShipment(
+            {
+                shipmentId: shipmentIds[i],
+                userId: results.userId
+            })
+        if (response != 1) {
+            break
+        }
+    }
+    return 1
+}
 
-export default { getNewShipmentCount, getShipmentProducts, addExternalShipmentProduct, getExternalVendorShipmentFromShipmentId, getIncomingShipments, getOutgoingShipments, downloadIncomingShipments, downloadOutgoingShipments, deleteShipmentProductLots, generateForestShipment }
+
+export default { getNewShipmentCount, receiveMultipleShipment, receiveShipment, getShipmentProducts, addExternalShipmentProduct, getExternalVendorShipmentFromShipmentId, getIncomingShipments, getOutgoingShipments, downloadIncomingShipments, downloadOutgoingShipments, deleteShipmentProductLots, generateForestShipment }

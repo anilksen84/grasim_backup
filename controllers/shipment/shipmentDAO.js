@@ -332,7 +332,7 @@ const checkIfShipmentOrderExists = async (id) => {
     })
 }
 
-const updateShipmentReceivedStatus = async (id, userId) => {
+const updateShipmentReceivedStatus = async (id, userId, t) => {
     return await sequelize.query(`UPDATE shipment
 		SET is_received = 1,
 			received_date = now(),
@@ -340,7 +340,8 @@ const updateShipmentReceivedStatus = async (id, userId) => {
             modified_date = now()
 		WHERE shipment_id = $1;`, {
         bind: [id, userId],
-        type: QueryTypes.UPDATE
+        type: QueryTypes.UPDATE,
+        transaction: t
     })
 }
 
@@ -365,6 +366,14 @@ const getCompanyTypeFromCompanyId = async (id) => {
 const getCompanyTypeShortNameFromCompanyId = async (id) => {
     return await sequelize.query(`SELECT company_type_shortname FROM vw_companies WHERE company_key_id=$1;`, {
         bind: [id],
+        type: QueryTypes.SELECT
+    })
+}
+
+// TODO : ADD THIS DAO TO COMPANY MODULE
+const getPulpConversionFactorFromCompanyId = async (companyId) => {
+    return await sequelize.query(`SELECT conversion_factor FROM pulp_conversion_factor where company_key_id = $1 `, {
+        bind: [companyId],
         type: QueryTypes.SELECT
     })
 }
@@ -406,22 +415,23 @@ const getOrderIdFromShipmentId = async (id) => {
         })
 }
 
-const updateShipmentProductOrderIdFromShipmentId = async (id, orderId) => {
+const updateShipmentProductOrderIdFromShipmentId = async (id, orderId, t) => {
     return await sequelize.query(`UPDATE shipment_product
 				SET    order_id = $2						
 				WHERE   shipment_id=$1`, {
         type: QueryTypes.UPDATE,
-        bind: [id, orderId]
+        bind: [id, orderId],
+        transaction: t
     })
 }
 
-const insertStockLotDataFromShipmentProductTableByShipmentId = async (id, userId) => {
-    return await sequelize.query(`INSERT INTO stock_lots (lot_number, shipment_id, 
+const insertStockLotDataFromShipmentProductTableByShipmentId = async (shipmentId, userId, stockLotsId, t) => {
+    return await sequelize.query(`INSERT INTO stock_lots (stock_lot_id, lot_number, shipment_id, 
 							product_id, product_qty, product_consume_qty, product_uom, blend_percentage,
 							company_key_id, supplier_company_key_id, 
 							created_date, created_by)
                             
-                        SELECT 	sp.shipment_product_lot_no, sp.shipment_id, 
+                        SELECT 	$3, sp.shipment_product_lot_no, sp.shipment_id, 
                                 sp.product_id, sp.product_qty_received,0, sp.product_uom, sp.blend_percentage,
                                 s.buyer_company_key_id, s.seller_company_key_id,
                                 now(), $2
@@ -430,15 +440,16 @@ const insertStockLotDataFromShipmentProductTableByShipmentId = async (id, userId
                                 INNER JOIN shipment s ON s.shipment_id = sp.shipment_id
                                 
                                 WHERE s.shipment_id = $1 and sp.is_deleted = 0;`, {
-        bind: [id, userId],
-        type: QueryTypes.INSERT
+        bind: [shipmentId, userId, stockLotsId],
+        type: QueryTypes.INSERT,
+        transaction: t
     })
 }
 
 // TODO MOVE TO ORDER 
 const getSumOfProductQuantityFromOrderProductByOrderId = async (orderId) => {
     return await sequelize.query(`SELECT SUM(product_qty) FROM order_product WHERE order_id = $1`, {
-        bind: [id],
+        bind: [orderId],
         type: QueryTypes.SELECT
     })
 }
@@ -466,12 +477,12 @@ const getShipmentProducts = async (companyId, companyTypeId) => {
 
 const getSumOfProductQuantityFromShipmentProductByOrderId = async (orderId) => {
     return await sequelize.query(`SELECT SUM(product_qty_received) FROM shipment_product WHERE order_id=$1 AND is_deleted = 0`, {
-        bind: [id],
+        bind: [orderId],
         type: QueryTypes.SELECT
     })
 }
 
-const updateOrderStatusToFulfilledFromOrderId = async (orderId) => {
+const updateOrderStatusToFulfilledFromOrderId = async (orderId, t) => {
     return await sequelize.query(`UPDATE orders
 				SET is_fulfilled = 1,
 				order_status = 'Fulfilled',
@@ -479,12 +490,13 @@ const updateOrderStatusToFulfilledFromOrderId = async (orderId) => {
 				WHERE
 						order_id =$1`, {
         bind: [orderId],
-        type: QueryTypes.UPDATE
+        type: QueryTypes.UPDATE,
+        transaction: t
     })
 }
 
 
-// TODO : NAME THIS FUNCTION
+// TODO : UPDATE THE FUNCTION NAME ACCORDING TO THE LOGIC
 const nameThisFunction = async (orderId) => {
     return await sequelize.query(`select sp.product_id, sp.order_id, 
                                     CASE 
@@ -501,6 +513,7 @@ const nameThisFunction = async (orderId) => {
             type: QueryTypes.SELECT
         })
 }
+
 
 const getExternalVendorShipmentFromShipmentId = async (id) => {
     return await sequelize.query(`SELECT ext_vendor_shipment_id,
@@ -539,4 +552,53 @@ const addExternalShipmentProduct = async (results) => {
     })
 }
 
-export default { getCompanyTypeShortNameFromCompanyId, addExternalShipmentProduct, addExternalShipmentProduct, getShipmentProducts, getExternalVendorShipmentFromShipmentId, getNewShipmentCount, updateOrderStatusToFulfilledFromOrderId, nameThisFunction, getParentCompanyIdFromChildCompanyId, getSumOfProductQuantityFromShipmentProductByOrderId, getSumOfProductQuantityFromOrderProductByOrderId, downloadIncomingShipments, updateShipmentProductOrderIdFromShipmentId, downloadOutgoingShipments, updateOrderStatusToPartiallyFulfilledFromShipmentId, getCompanyTypeFromCompanyId, updateShipmentLinkedStatus, getIncomingShipments, updateShipmentReceivedStatus, checkIfShipmentOrderExists, insertStockLotDataFromShipmentProductTableByShipmentId, getOrderIdFromShipmentId, getOutgoingShipments, getShipmentProductIdFromShipmentProductLotId, deleteShipmentProductLots, getReceivedStatusAndShippedStatusFromShipmentId, getPreviousModifiedDateFromShipmentId, getBuyerCompanyKeyIdAndSellerCompanyKeyIdFromShipmentId };
+const getProductQuantityFromShipmentId = async (shipmentId) => {
+    return await sequelize.query(`SELECT product_qty from shipment_product where shipment_id = $1 and is_deleted =0`, {
+        bind: [shipmentId],
+        type: QueryTypes.SELECT
+    })
+}
+
+const getAssetIdFromShipmentId = async (shipmentId) => {
+    return await sequelize.query(`SELECT asset_id FROM shipment where shipment_id =$1`, {
+        bind: [shipmentId],
+        type: QueryTypes.SELECT
+    })
+}
+
+const addShipmentProductFromForestProductMapping = async (shipmentId, userId, generatedShipmentId) => {
+    return await sequelize.query(`INSERT INTO shipment_product (
+            shipment_id, 
+            product_id, product_qty, 
+            product_uom, blend_percentage,product_qty_received,
+            is_deleted, created_date, created_by)
+        SELECT 
+            $3,   
+            fpm.product_id as product_id,
+            forest_product_qty as product_qty ,
+            'odmt', sp.blend_percentage,sp.product_qty,
+            0, now(), $2            
+            FROM forest_product_mapping fpm 
+            INNER JOIN shipment_product sp 
+            ON (sp.shipment_id= $1)
+            AND fpm.forest_company_key_id = (SELECT linked_forest_key_id from shipment where shipment_id = $1)
+                                    WHERE sp.is_deleted = 0 and fpm.is_deleted=0;`, {
+        bind: [shipmentId, userId, generatedShipmentId]
+    })
+}
+
+const getShipmentProductIdFromShipmentId = async (shipmentId) => {
+    return await sequelize.query(`SELECT shipment_product_id from shipment_product where shipment_id = $1 and is_deleted =0 LIMIT 1`, {
+        bind: [shipmentId],
+        type: QueryTypes.SELECT
+    })
+}
+
+const getStockLotIdFromShipmentId = async (shipmentId) => {
+    return await sequelize.query(`SELECT stock_lot_id from stock_lots where shipment_id = $1 and is_deleted =0`, {
+        bind: [shipmentId],
+        type: QueryTypes.SELECT
+    })
+}
+
+export default { getCompanyTypeShortNameFromCompanyId, getStockLotIdFromShipmentId, getShipmentProductIdFromShipmentId, addShipmentProductFromForestProductMapping, getAssetIdFromShipmentId, getProductQuantityFromShipmentId, getPulpConversionFactorFromCompanyId, addExternalShipmentProduct, addExternalShipmentProduct, getShipmentProducts, getExternalVendorShipmentFromShipmentId, getNewShipmentCount, updateOrderStatusToFulfilledFromOrderId, nameThisFunction, getParentCompanyIdFromChildCompanyId, getSumOfProductQuantityFromShipmentProductByOrderId, getSumOfProductQuantityFromOrderProductByOrderId, downloadIncomingShipments, updateShipmentProductOrderIdFromShipmentId, downloadOutgoingShipments, updateOrderStatusToPartiallyFulfilledFromShipmentId, getCompanyTypeFromCompanyId, updateShipmentLinkedStatus, getIncomingShipments, updateShipmentReceivedStatus, checkIfShipmentOrderExists, insertStockLotDataFromShipmentProductTableByShipmentId, getOrderIdFromShipmentId, getOutgoingShipments, getShipmentProductIdFromShipmentProductLotId, deleteShipmentProductLots, getReceivedStatusAndShippedStatusFromShipmentId, getPreviousModifiedDateFromShipmentId, getBuyerCompanyKeyIdAndSellerCompanyKeyIdFromShipmentId };

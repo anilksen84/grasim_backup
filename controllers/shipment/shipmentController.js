@@ -75,7 +75,7 @@ const getShipments = async (req, res) => {
 }
 
 const deleteShipmentProductLots = async (req, res) => {
-  const result = await shipmentValidator.deleteShipmentProductLotsValidator.validateAsync({ id: req.params.id, productLotId: req.params.productLotId, userId: req.body.userId })
+  const result = await shipmentValidator.deleteShipmentProductLotsValidator.validateAsync({ shipmentId: req.params.id, productLotId: req.params.productLotId, userId: req.body.userId })
   const data = await shipmentServices.deleteShipmentProductLots(result)
   res.send({
     success: true,
@@ -86,14 +86,23 @@ const deleteShipmentProductLots = async (req, res) => {
   })
 }
 
-const generateForestShipment = async (req, res) => {
-  const result = await shipmentValidator.generateForestShipmentValidator(req.body);
+const addShipment = async (req, res) => {
+  const action = req.body
+  // if (action.type == "Forest") {
+  const result = await shipmentValidator.generateForestShipmentValidator.validateAsync(req.body);
   const data = await shipmentServices.generateForestShipment(result)
+  res.send({
+    success: true,
+    msg: "Shipment Added Successfully",
+    data: 1
+  })
+  // }
 }
 
 const getShipmentProducts = async (req, res) => {
-  const result = await shipmentValidator.shipmentIdValidator.validateAsync({ id: req.body.companyId });
-  const data = await shipmentServices.getShipmentProducts(result)
+  // TODO : GET COMPANY ID FROM LOGIN INFO
+  //  Validator not required as company_key_id will be extracted from login info
+  const data = await shipmentServices.getShipmentProducts(req.body)
   res.send({
     success: true,
     msg: "Shipment Products Fetched",
@@ -102,7 +111,7 @@ const getShipmentProducts = async (req, res) => {
 }
 
 const getExternalVendorShipment = async (req, res) => {
-  const result = await shipmentValidator.shipmentIdValidator.validateAsync({ id: req.query.shipmentId });
+  const result = await shipmentValidator.shipmentIdValidator.validateAsync({ shipmentId: req.query.shipmentId });
   const data = await shipmentServices.getExternalVendorShipmentFromShipmentId(result)
   res.send({
     success: true,
@@ -124,5 +133,26 @@ const addExternalShipmentProduct = async (req, res) => {
   })
 }
 
+const receiveShipment = async (req, res) => {
+  const action = req.body
+  if (action.type == "multiple") {
+    const result = await shipmentValidator.receiveMultipleShipmentValidator.validateAsync({ shipmentIds: req.body.shipmentIds, userId: req.body.userId })
+    const data = await shipmentServices.receiveMultipleShipment(result)
+    res.send({
+      success: true,
+      msg: "Shipments received successfully",
+      data: data
+    })
+  } else {
+    const result = await shipmentValidator.receiveShipmentValidator.validateAsync({ shipmentId: req.params.shipmentId, userId: req.body.userId })
+    const data = await shipmentServices.receiveShipment(result)
+    res.send({
+      success: true,
+      msg: "Shipment received successfully",
+      data: data
+    })
+  }
+}
 
-export default { getNewShipmentCount, getExternalVendorShipment, addExternalShipmentProduct, getShipments, deleteShipmentProductLots, generateForestShipment, getShipmentProducts };
+
+export default { getNewShipmentCount, getExternalVendorShipment, addExternalShipmentProduct, getShipments, deleteShipmentProductLots, addShipment, getShipmentProducts, receiveShipment };
