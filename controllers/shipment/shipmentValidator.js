@@ -43,4 +43,6 @@ const shipmentIdValidator = Joi.object().keys({
     id: Joi.number().required(),
 }).options({ abortEarly: false });
 
+// TODO : ADD A VALIDATOR FOR ADD EXTERNAL SHIPMENT
+
 export default { getNewShipmentCount, downloadShipmentsValidator, getShipmentsValidator, shipmentIdValidator, deleteShipmentProductLotsValidator, generateForestShipmentValidator }

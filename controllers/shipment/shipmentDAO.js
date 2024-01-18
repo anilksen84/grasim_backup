@@ -459,7 +459,8 @@ const getShipmentProducts = async (companyId, companyTypeId) => {
                                                     AND p.is_deleted=0 
                                                     
                                                     and p.product_type_id = pt.product_type_id order by pt.product_type_name Desc;`, {
-        bind: [companyId, companyTypeId]
+        bind: [companyId, companyTypeId],
+        type: QueryTypes.SELECT
     })
 }
 
@@ -501,4 +502,41 @@ const nameThisFunction = async (orderId) => {
         })
 }
 
-export default { getCompanyTypeShortNameFromCompanyId, getShipmentProducts, getNewShipmentCount, updateOrderStatusToFulfilledFromOrderId, nameThisFunction, getParentCompanyIdFromChildCompanyId, getSumOfProductQuantityFromShipmentProductByOrderId, getSumOfProductQuantityFromOrderProductByOrderId, downloadIncomingShipments, updateShipmentProductOrderIdFromShipmentId, downloadOutgoingShipments, updateOrderStatusToPartiallyFulfilledFromShipmentId, getCompanyTypeFromCompanyId, updateShipmentLinkedStatus, getIncomingShipments, updateShipmentReceivedStatus, checkIfShipmentOrderExists, insertStockLotDataFromShipmentProductTableByShipmentId, getOrderIdFromShipmentId, getOutgoingShipments, getShipmentProductIdFromShipmentProductLotId, deleteShipmentProductLots, getReceivedStatusAndShippedStatusFromShipmentId, getPreviousModifiedDateFromShipmentId, getBuyerCompanyKeyIdAndSellerCompanyKeyIdFromShipmentId };
+const getExternalVendorShipmentFromShipmentId = async (id) => {
+    return await sequelize.query(`SELECT ext_vendor_shipment_id,
+                                    shipment_id,
+                                    Invoice_number,
+                                    invoice_date,
+                                    order_number,
+                                    shipment_transport_mode,
+                                    shipment_description,
+                                    buyer_company_key_id,
+                                    seller_company_key_id,
+                                    vwc.company_name as seller_company_name,
+                                    seller_company_type_name,
+                                    shipment_date,
+                                    created_date,
+                                    created_by,
+                                    modified_date,
+                                    modified_by
+                            FROM ext_vendor_shipment evs
+                            INNER JOIN vw_companies vwc ON vwc.company_key_id = evs.seller_company_key_id
+                            WHERE shipment_id = $1 AND evs.is_deleted=0;`, {
+        bind: [id],
+        type: QueryTypes.SELECT
+    })
+}
+
+const addExternalShipmentProduct = async (results) => {
+    return await sequelize.query(`INSERT INTO ext_vendor_shipment_product
+                                    (ext_vendor_shipment_product_id,ext_vendor_shipment_id, shipment_id, blend_percentage,
+                                    product_id, product_description, product_qty, product_uom, created_by)
+                                    VALUES ($ext_vendor_shipment_product_id,$ext_vendor_shipment_id, $shipment_id, $blend_percentage,
+                                            $product_id, $product_description, $product_qty, $product_uom, $created_by);`, {
+        bind: results,
+        type: QueryTypes.INSERT
+
+    })
+}
+
+export default { getCompanyTypeShortNameFromCompanyId, addExternalShipmentProduct, addExternalShipmentProduct, getShipmentProducts, getExternalVendorShipmentFromShipmentId, getNewShipmentCount, updateOrderStatusToFulfilledFromOrderId, nameThisFunction, getParentCompanyIdFromChildCompanyId, getSumOfProductQuantityFromShipmentProductByOrderId, getSumOfProductQuantityFromOrderProductByOrderId, downloadIncomingShipments, updateShipmentProductOrderIdFromShipmentId, downloadOutgoingShipments, updateOrderStatusToPartiallyFulfilledFromShipmentId, getCompanyTypeFromCompanyId, updateShipmentLinkedStatus, getIncomingShipments, updateShipmentReceivedStatus, checkIfShipmentOrderExists, insertStockLotDataFromShipmentProductTableByShipmentId, getOrderIdFromShipmentId, getOutgoingShipments, getShipmentProductIdFromShipmentProductLotId, deleteShipmentProductLots, getReceivedStatusAndShippedStatusFromShipmentId, getPreviousModifiedDateFromShipmentId, getBuyerCompanyKeyIdAndSellerCompanyKeyIdFromShipmentId };

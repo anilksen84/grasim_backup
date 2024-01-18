@@ -14,6 +14,10 @@ shipment.delete("/:id/product-lots/:productLotId", shipmentController.deleteShip
 shipment.post("/", shipmentController.generateForestShipment)
 
 shipment.get("/products", shipmentController.getShipmentProducts)
+
+shipment.get("/external", shipmentController.getExternalVendorShipment)
+
+shipment.post("/external", shipmentController.addExternalShipmentProduct)
 // shipment.get('/:id',shipmentController.viewShipment)
 
 export default shipment;

@@ -1,5 +1,5 @@
 import shipmentDAO from './shipmentDAO.js'
-import { getStatus } from "../../helpers/commonFunctions.js";
+import { getNextIdToInsert, getStatus } from "../../helpers/commonFunctions.js";
 import { APIError } from '../../utils/api-error.js';
 import httpStatus from 'http-status'
 import { v4 } from "uuid"
@@ -263,5 +263,16 @@ const getShipmentProducts = async (results) => {
 
 }
 
+const getExternalVendorShipmentFromShipmentId = async (result) => {
+    return await shipmentDAO.getExternalVendorShipmentFromShipmentId(result.id)
+}
 
-export default { getNewShipmentCount, getShipmentProducts, getIncomingShipments, getOutgoingShipments, downloadIncomingShipments, downloadOutgoingShipments, deleteShipmentProductLots, generateForestShipment }
+const addExternalShipmentProduct = async (result) => {
+    const id = await getNextIdToInsert("ext_vendor_shipment_product_id", "ext_vendor_shipment_product")
+    result.ext_vendor_shipment_product_id = id
+    await shipmentDAO.addExternalShipmentProduct(result)
+    return id
+}
+
+
+export default { getNewShipmentCount, getShipmentProducts, addExternalShipmentProduct, getExternalVendorShipmentFromShipmentId, getIncomingShipments, getOutgoingShipments, downloadIncomingShipments, downloadOutgoingShipments, deleteShipmentProductLots, generateForestShipment }

@@ -95,12 +95,34 @@ const getShipmentProducts = async (req, res) => {
   const result = await shipmentValidator.shipmentIdValidator.validateAsync({ id: req.body.companyId });
   const data = await shipmentServices.getShipmentProducts(result)
   res.send({
-    success: false,
+    success: true,
     msg: "Shipment Products Fetched",
     data: data
   })
 }
 
+const getExternalVendorShipment = async (req, res) => {
+  const result = await shipmentValidator.shipmentIdValidator.validateAsync({ id: req.query.shipmentId });
+  const data = await shipmentServices.getExternalVendorShipmentFromShipmentId(result)
+  res.send({
+    success: true,
+    msg: "External Shipment Products Fetched",
+    data: data
+  })
+
+}
+
+const addExternalShipmentProduct = async (req, res) => {
+  // TODO : ADD VALIDATOR FUNCTION
+  const id = await shipmentServices.addExternalShipmentProduct(req.body)
+  res.send({
+    success: true,
+    msg: "Added External Shipment",
+    data: {
+      id
+    }
+  })
+}
 
 
-export default { getNewShipmentCount, getShipments, deleteShipmentProductLots, generateForestShipment, getShipmentProducts };
+export default { getNewShipmentCount, getExternalVendorShipment, addExternalShipmentProduct, getShipments, deleteShipmentProductLots, generateForestShipment, getShipmentProducts };
