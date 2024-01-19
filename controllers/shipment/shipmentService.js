@@ -13,7 +13,7 @@ const downloadIncomingShipments = async (result) => {
     if (result.searchText == '') {
         result.searchText = null
     }
-    const parentCompanyId = await shipmentDAO.getParentCompanyIdFromChildCompanyId(result.id)
+    const parentCompanyId = await shipmentDAO.getChildCompanyIdFromParentCompanyId(result.id)
     const _ids = [];
     _ids.push(result.id)
     const res = []
@@ -41,8 +41,9 @@ const getIncomingShipments = async (result) => {
     }
     const recordEndCount = result.pageNumber * result.pageSize;
     const recordStartCount = recordEndCount - result.pageSize;
-    const parentCompanyId = await shipmentDAO.getParentCompanyIdFromChildCompanyId(result.id)
+    const parentCompanyId = await shipmentDAO.getChildCompanyIdFromParentCompanyId(result.id)
     const _ids = [];
+    // PASSING PARENT COMPANY ID ALSO
     _ids.push(result.id)
     const res = []
     if (parentCompanyId.length != 0) {
@@ -69,7 +70,7 @@ const getOutgoingShipments = async (result) => {
     }
     const recordEndCount = result.pageNumber * result.pageSize;
     const recordStartCount = recordEndCount - result.pageSize;
-    const parentCompanyId = await shipmentDAO.getParentCompanyIdFromChildCompanyId(result.id)
+    const parentCompanyId = await shipmentDAO.getChildCompanyIdFromParentCompanyId(result.id)
     const _ids = [];
     _ids.push(result.id)
     const res = []
@@ -89,7 +90,7 @@ const downloadOutgoingShipments = async (result) => {
     if (result.searchText == '') {
         result.searchText = null
     }
-    const parentCompanyId = await shipmentDAO.getParentCompanyIdFromChildCompanyId(result.id)
+    const parentCompanyId = await shipmentDAO.getChildCompanyIdFromParentCompanyId(result.id)
     const _ids = [];
     _ids.push(result.id)
     const res = []
@@ -127,7 +128,7 @@ const deleteShipmentProductLots = async (results) => {
     return
 }
 
-const generateForestShipment = async (results) => {
+const createForestShipment = async (results) => {
     let prevDate
     let conversionFactor
     let productQty
@@ -165,8 +166,8 @@ const generateForestShipment = async (results) => {
     // await shipmentDAO.addShipment(ShipmentEntity s)
 
     //
-    // TODO : TO CHECK
-    await shipmentDAO.addShipmentProductFromForestProductMapping(results.shipmentId, results.userId, generatedShipmentId)
+    // TODO : TO CHECK AND UNCOMMENT AFTER OTHER CHANGES
+    // await shipmentDAO.addShipmentProductFromForestProductMapping(results.shipmentId, results.userId, generatedShipmentId)
 
     await receiveShipment({ shipmentId: results.shipmentId, userId: results.userId })
 
@@ -344,4 +345,4 @@ const receiveMultipleShipment = async (results) => {
 }
 
 
-export default { getNewShipmentCount, receiveMultipleShipment, receiveShipment, getShipmentProducts, addExternalShipmentProduct, getExternalVendorShipmentFromShipmentId, getIncomingShipments, getOutgoingShipments, downloadIncomingShipments, downloadOutgoingShipments, deleteShipmentProductLots, generateForestShipment }
+export default { getNewShipmentCount, receiveMultipleShipment, receiveShipment, getShipmentProducts, addExternalShipmentProduct, getExternalVendorShipmentFromShipmentId, getIncomingShipments, getOutgoingShipments, downloadIncomingShipments, downloadOutgoingShipments, deleteShipmentProductLots, createForestShipment }

@@ -19,7 +19,9 @@ shipment.get("/external", shipmentController.getExternalVendorShipment)
 
 shipment.post("/external", shipmentController.addExternalShipmentProduct)
 
-shipment.patch("/receive/:shipmentId", shipmentController.receiveShipment)
+shipment.patch("/", shipmentController.patchShipment)
+
+shipment.patch("/:id", shipmentController.patchShipmentById)
 // shipment.get('/:id',shipmentController.viewShipment)
 
 export default shipment;
