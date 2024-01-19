@@ -30,4 +30,19 @@ const LoggerMessages = {
         "otherError":"ERROR! error:1, message: ",
     }
 }
-export { usersErrorMessage, companyErrorMessage, LoggerMessages}
+const tracerTestMessage = {
+  success: {
+    createdTRFRecord: "Created TRF Successfully!",
+    createdTRFDoc: "Inserted the TRF Document Successfully!",
+    editedTRFRecord: "Updated TRF Successfully!",
+    deletedTRF: "Deleted the TRF Successfully!"
+  },
+  error: {
+    trfNotExists: "TRF Does Not Exist",
+    trfDocExists: "TRF Document alreday Exist for this TRF with trfId: "
+  },
+};
+const commonMessage = {
+  noRecords: "No Records Found!",
+};
+export { usersErrorMessage, companyErrorMessage,LoggerMessages,tracerTestMessage,commonMessage}
