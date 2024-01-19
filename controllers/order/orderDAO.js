@@ -481,6 +481,7 @@ const getIncomingOrders = async (value) => {
     //                 )
     //         )
     // )
+    console.log(value)
     const result = await sequelize.query(
         ` SELECT orders.order_id, 
         orders.order_number, 
@@ -504,7 +505,7 @@ const getIncomingOrders = async (value) => {
                              AND is_shipped=1 AND is_deleted=0 AND is_cancelled=0
                      )>0 THEN 'In Progress'	
             ELSE 'Not Linked'
-         END) AS order_stage,
+        END) AS order_stage,
         orders.is_order_placed,
         orders.is_linked, 
         orders.is_deleted, 

@@ -17,12 +17,12 @@ orders.get('/get_new_record_count', orderController.getNewRecordOrder) // to get
 // orders.get('/orderid/:orderNumber', getOrderIdByOrderNumber); // API not required, service to be used to get the order_id by ordernumber 
 // orders.get("/is_order_shipment_started", isOrderShipmentStarted);  //to check whether the shipment is started or not (created by vidhi)
 
- orders.put("/:orderId", orderController.updateOrder) // API endpoint to update the order 
- orders.put("/:orderId/products/:productId", orderController.updateOrderProduct) // API endpoint to update the product details in order 
- orders.patch("/:orderId", orderController.patchOrder) // API endpoint to unlink the order
+orders.put("/:orderId", orderController.updateOrder) // API endpoint to update the order 
+orders.put("/:orderId/products/:productId", orderController.updateOrderProduct) // API endpoint to update the product details in order 
+orders.patch("/:orderId", orderController.patchOrder) // API endpoint to unlink the order
 
- orders.delete("/:orderId", orderController.deleteOrder) // API endpoint to delete the order orders/orderid
- orders.delete("/:orderId/products/:productId",orderController.deleteOrderProduct) // API endpoint to delete the product in an order
+orders.delete("/:orderId", orderController.deleteOrder) // API endpoint to delete the order orders/orderid
+orders.delete("/:orderId/products/:productId",orderController.deleteOrderProduct) // API endpoint to delete the product in an order
 
 orders.get('/get_uom/:id', orderController.getUom) // to get UOM
 orders.post('/add_order_product/:p_order_id/product/:product_id', orderController.addOrderProduct) // to get UOM
@@ -50,8 +50,7 @@ orders.patch('/:orderid', orderController.updateOrderRead) //to get the product 
 // orders.get('/get_incoming_orders_download',getincomingordersdownload)// to get the incoming orders
 // orders.get('/get_outgoing_orders_download', getoutgoingordersdownload)// to get outgoing oders for download
 // orders.post('/place_order', orderController.placeorder)// to place the order this is called in patchOrder
-orders.post('/get_linking_orders', orderController.getLinkingOrders)// to place the order
-
+orders.post('/get_linking_orders', orderController.getLinkingOrders)// need to change this request to GET and change the body.
 orders.get('/', orderController.getOrders) // to get incoming and outgoing order for the user it is still WIP
 
 export default orders;
