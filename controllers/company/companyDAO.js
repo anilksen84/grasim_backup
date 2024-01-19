@@ -23,7 +23,6 @@ const TotalRecordCountOfCompany = async () => {
 };
 //DAO to get all the active companies  based on serach_text, page_size, page_number, company_type_name, country_name
 const getAllActiveCompanies = async (values) => {
-  console.log("values", values);
   const activecompaniesdata = await sequelize.query(
     `SELECT 
             ctm.company_key_id,
@@ -70,7 +69,6 @@ const getAllActiveCompanies = async (values) => {
 };
 //DAO to get all the pending companies based on serach_text, page_size, page_number, company_type_name, country_name, active_status
 const getAllPendingCompanies = async (values) => {
-  console.log("values1: ", values);
   const pendingcompaniesdata = await sequelize.query(
     `SELECT
         ctm.company_key_id,
