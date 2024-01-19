@@ -5,10 +5,8 @@ import cors from 'cors';
 import morgan from 'morgan';
 import { fileURLToPath } from 'url';
 import { badJsonHandler, notFoundHandler, errorHandler } from './middlewares/index.js';
-import { Logger } from './config/logger.js';
+import { logger } from './config/logger.js';
 import v2Routes from './routes/v2/index.js';
-
-const logger = Logger(fileURLToPath(import.meta.url));
 
 const app = express();
 
@@ -28,17 +26,19 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cors());
 app.options('*', cors());
 
+//performance logging using morgan and winston
 app.use(morgan(
-  'combined',
+  '[method: :method] [url: :url] [status: :status] [response_content_length: :res[content-length]] [response-time: :response-time ms]',
   {
-    write(message) {
-      logger.info(message.substring(0, message.lastIndexOf('\n')));
+    stream: {
+      // Configure Morgan to use our custom logger with the http severity
+      write: (message) => logger.http(message.trim()),
     },
     skip() {
-      return process.env.NODE_ENV === 'test';
+      return process.env.NODE_ENV==="test1"
     },
-  },
-));
+  }
+))
 
 // handle bad json format
 app.use(badJsonHandler);

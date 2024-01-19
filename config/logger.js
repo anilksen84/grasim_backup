@@ -1,96 +1,46 @@
-/**
- * Logger: winston logger
- *
- * @author Prashant Patil
- * @version 1.0.0
- */
-import { transports, createLogger, format } from 'winston';
+import { createLogger, format, transports } from "winston";
+const { combine, timestamp, printf, align, errors } = format;
 
-const {
-  combine, printf, errors,
-} = format;
+/** TO Set NODE_ENV */
+const { NODE_ENV, JSON_LOG = 'false', LOG_LEVEL, ERROR_LOGS_FILE, COMBINED_LOGS_FILE, EXCEPTION_LOGS_FILE, REJECTION_LOGS_FILE } = process.env;
 
-const { NODE_ENV, JSON_LOG = 'false' } = process.env;
+/** logging levels */
+const logLevels={error: 0, warn: 1, info: 2, http: 3, verbose: 4, debug: 5, silly: 6};
 
-const severityLookup = {
-  default: 'DEFAULT',
-  silly: 'DEFAULT',
-  verbose: 'DEBUG',
-  debug: 'DEBUG',
-  http: 'NOTICE',
-  info: 'INFO',
-  warn: 'WARNING',
-  error: 'ERROR',
-};
-
-const setTrasnsport = () => [new transports.Console()];
-
-const getFilename = input => {
-  const parts = input.split(/[\\/]/);
-  return `${parts[parts.length - 2]}/${parts.pop()}`;
-};
-
-/**
-   * In this function custom log format is created
-   * Here we have defined two formats one is JSON & other SingleLine
-   *
-   * If "JSON_LOG" from env is set to true then  JSON log is returned
-   * else single line
-   *
-   * @param {string} filename - filename in which log is added
-   */
-
-const loggerFormat = filename => printf(({
-  // eslint-disable-next-line no-shadow
-  timestamp, level, message, stack,
-}) => {
-  let fName = filename;
-  let output = {
-    processPID: process.pid,
-    level: level.toUpperCase(),
-    file: fName,
-    message,
-    ts: timestamp,
-    severity: severityLookup[level] || severityLookup.default,
-  };
-
-  if (stack) {
-    const frame = (stack.split('\n')[1]).trim().split(' ');
-    const stackTrace = {
-      function: frame[1],
-      line: frame[2].split(':')[2],
-      stack,
-    };
-    // eslint-disable-next-line prefer-destructuring
-    fName = `${getFilename(frame[2]).split(':')[0]}-[Line: ${stackTrace.line}]`;
-    output = { ...output, ...stackTrace };
+/** --- Set Log Format like [timestamp serviity:message||stack_tarce] [errorContext] [userId: user_id] --- **/
+const logFormat = printf(({level, message, timestamp, stack, errorContext})=> {
+  if(errorContext !== undefined)
+  { const parts = errorContext.split(/[\\/]/);
+    errorContext =  `${parts[parts.length - 2]}/${parts.pop()}`;
   }
+  if(errorContext !== undefined){
+      return `[${timestamp}] ${level}: ${stack || message} [${errorContext}]`;
+    }else{
+      return `[${timestamp}] ${level}: ${stack || message}`;
+    }
+  });
 
-  const lChar = level.charAt(0).toUpperCase();
-  let singleLineLog = `${timestamp}-[${process.pid}]-${lChar}-${fName}-${message}`;
+/** --- Set Log Transport to Console, a combined log file (logs of all level from info) 
+ * and an error file (which logs only those whose severity-level is error) --- **/
+const setTrasnsport = () => [new transports.Console(), 
+    new transports.File({filename: COMBINED_LOGS_FILE,}), //combined logs
+    new transports.File({filename: ERROR_LOGS_FILE,level:'error'})]
 
-  if (stack) {
-    singleLineLog = `${singleLineLog}- {stack: ${stack}}`;
-  }
-
-  return JSON.parse(JSON_LOG.toLowerCase()) ? JSON.stringify(output) : singleLineLog;
-});
-
-const Logger = filepath => createLogger({
+/** --- Creating Logger object for logging --- **/
+const logger = createLogger({
+  // level: "http", // logging level is set to http
+  level: logLevels[LOG_LEVEL] !== undefined ? LOG_LEVEL : 'http',
   format: combine(
-    format.colorize({ all: true }),
-    format.timestamp(),
-    //  format.align(),
-    errors({ stack: true }),
-    loggerFormat(getFilename(filepath)),
+      timestamp(),
+      align(),
+      errors({ stack: true }), //capture stacktrace
+      logFormat
   ),
-  silent: (NODE_ENV === 'test'),
-  defaultMeta: {
-    service: 'my-service',
-  },
-  transports: setTrasnsport(),
+  silent: (NODE_ENV === 'test1'), //to pause logging in case of testing environment i.e. when NODE_ENV isset to "test"
+  defaultMeta: {service: 'my-service'},
+  transports: setTrasnsport(), // seeting transport to define where the logs needs to be looged into
+  exceptionHandlers: [new transports.File({ filename: EXCEPTION_LOGS_FILE })], // to log uncaught exceptions
+  rejectionHandlers: [new transports.File({ filename: REJECTION_LOGS_FILE })], // to log uncaught promise rejections
 });
 
-export {
-  Logger,
-};
+export { logger };
