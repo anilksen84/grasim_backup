@@ -12,6 +12,7 @@ import {ORDERS} from "../../helpers/commonStrings.js"
 // this query is user for vieworder bu order_id
 const viewOrder = async (value) => {
   const orderDetails =  await orderDAO.viewOrder(value)
+  
   const productDetails = await orderDAO.getOrderProduct(value)
   const [OrdersDetail] = orderDetails
   return [OrdersDetail, productDetails]
@@ -24,6 +25,7 @@ const getIncomingOrder = async ( companyKeyId, fromDate='', toDate='', searchTex
     const orderCompanyKeyIdArray = await orderDAO.getOrderCompanyKeyId({ companyKeyId });
     const orderCompanyKeyIds = orderCompanyKeyIdArray.map(company => company.company_key_id);
     const totalRecords = await orderDAO.getTotalIncomingRecords({ orderCompanyKeyIds });
+    console.log("orderCompanyKeyIds",orderCompanyKeyIds);
   if(orderCompanyKeyIds != undefined && action === ORDERS.DOWNLOAD){
     return await orderDAO.getIncomingOrders({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText, "pageSize":totalRecords , "recordStartCount":0 });
   }
@@ -52,12 +54,9 @@ const getOutgoingOrder = async ( companyKeyId, fromDate='', toDate='', searchTex
    
 }
 
-// this query is used to get the new record count getOrderProduct
-const getneworder = async (company_keyid) => {
-  const data = await sequelize.query(`SELECT COUNT(*) FROM orders
-    WHERE supplier_company_key_id = ${company_keyid} AND is_deleted=0
-        AND is_read = 0 AND (orders.order_status != 'Open');`);
-  return data[0];
+// this query is used to get the new record count 
+const getNewIncomingOrdersCount = async (value) => {
+  return await orderDAO.getNewIncomingOrdersCount(value)
 };
 
 const getOrderProduct = async (value) => {
@@ -1201,7 +1200,7 @@ const getLinkingOrders = async (companykey_id, from_date, to_date, search_text, 
 
 export default {
   viewOrder,
-  getneworder,
+  getNewIncomingOrdersCount,
   getOrderProduct,
   getproductcategory,
   updateorderread,

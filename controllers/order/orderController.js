@@ -16,6 +16,7 @@ import orderValidator from "../../controllers/order/orderValidator.js"
  */
 
   var filePath = fileURLToPath(import.meta.url);
+
 //  this controller is called to get a particular order by order_id
 const viewOrder = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} viewOrder`,{filepath: filePath})
@@ -69,7 +70,7 @@ const getOrderIdByOrderNumber = async(req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} getOrderIdByOrderNumber`,{filepath: filePath})
       const orderNumber = req.params.orderNumber;
       const orderCompanyKeyId = req.body.order_companykeyid;
-      const validationData = await orderValidator.getOrders.getOrderIdByOrderNumber.validateAsync({orderNumber, orderCompanyKeyId});
+      const validationData = await orderValidator.getOrderIdByOrderNumber.validateAsync({orderNumber, orderCompanyKeyId});
       const result = await orderServices.getOrderIdByOrderNumber(orderNumber,orderCompanyKeyId);  
       res.status(httpStatus.OK).send({ error: 0, msg: orderErrorMessage.success.orderId, data: result });
       logger.info(`${LoggerMessages.infoMessages.exited} getOrderIdByOrderNumber`,{filepath: filePath})
@@ -523,18 +524,24 @@ const uploadOrder = async (req, res) => {
     let validationData, result;
     switch(type){
       case ORDERS.INCOMING: 
-            if(action === ORDERS.DOWNLOAD){
+            if(action === ORDERS.COUNT){
+              validationData = await orderValidator.getNewIncomingOrdersCount.validateAsync({ companyKeyId });
+              result = await orderServices.getNewIncomingOrdersCount( validationData );
+              res
+                .status(httpStatus.OK)
+                .send({ error: 0, msg: orderErrorMessage.success.count, data: result });
+            } else if(action === ORDERS.DOWNLOAD){
               validationData = await orderValidator.downloadOrders.validateAsync({ companyKeyId, fromDate, toDate, searchText, dbParamText});
               result = await orderServices.getIncomingOrder( companyKeyId, fromDate, toDate, searchText, dbParamText, action );
               res
                 .status(httpStatus.OK)
-                .send({ error: 0, msg: "Orders extracted successfully INCOMING", data: result, totalRecords:result.length });
+                .send({ error: 0, msg: orderErrorMessage.success.getOrders, data: result, totalRecords:result.length });
             } else{
               validationData = await orderValidator.getOrders.validateAsync({ companyKeyId, fromDate, toDate, searchText, dbParamText, pageSize, pageNumber });
               result = await orderServices.getIncomingOrder( companyKeyId, fromDate, toDate, searchText, dbParamText, action, pageSize, pageNumber );
               res
                 .status(httpStatus.OK)
-                .send({ error: 0, msg: "Orders extracted successfully INCOMING", data: result, totalRecords:result.length });
+                .send({ error: 0, msg: orderErrorMessage.success.getOrders, data: result, totalRecords:result.length });
             }
             break;
       case ORDERS.OUTGOING: 
@@ -543,13 +550,13 @@ const uploadOrder = async (req, res) => {
         result = await orderServices.getOutgoingOrder( companyKeyId, fromDate, toDate, searchText, dbParamText, action );
         res
           .status(httpStatus.OK)
-          .send({ error: 0, msg: "Orders extracted successfully OUTGOING", data: result, totalRecords:result.length });
+          .send({ error: 0, msg: orderErrorMessage.success.getOrders, data: result, totalRecords:result.length });
       } else{
         validationData = await orderValidator.getOrders.validateAsync({ companyKeyId, fromDate, toDate, searchText, dbParamText, pageSize, pageNumber });
         result = await orderServices.getOutgoingOrder( companyKeyId, fromDate, toDate, searchText, dbParamText, action, pageSize, pageNumber );
         res
           .status(httpStatus.OK)
-          .send({ error: 0, msg: "Orders extracted successfully OUTGOING", data: result, totalRecords:result.length });
+          .send({ error: 0, msg: orderErrorMessage.success.getOrders, data: result, totalRecords:result.length });
       }
       break;
     }

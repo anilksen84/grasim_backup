@@ -34,7 +34,9 @@ const orderErrorMessage = {
         "downloadIncomingOrders": "Incoming Orders downloaded successfully",
         "outgoingOrders": "Returned outgoing Orders successfully",
         "downloadoutgoingOrders": "Outgoing Orders downloaded successfully",
-        "orderTrace" : "Details returned successfully" 
+        "orderTrace" : "Details returned successfully",
+        "count": "New incoming orders count returned successfully",
+        "getOrders":  "Orders returned successfully"
     },
     error: {
 

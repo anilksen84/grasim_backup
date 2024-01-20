@@ -759,10 +759,21 @@ const insertProductByProductName = async(value) => {
 
 }
 
+const getNewIncomingOrdersCount = async (value) => {
+    const data = await sequelize.query(`SELECT COUNT(*) FROM orders
+      WHERE supplier_company_key_id = $companyKeyId AND is_deleted=0
+          AND is_read = 0 AND (orders.order_status != 'Open');`,
+          {
+            bind: value,
+            type: QueryTypes.INSERT
+        });
+    return data[0][0];
+  };
+
 export default { getOrderEmailUsers, getOrderProduct, getDashboardOrders, viewOrder, checkIsOrderExists, checkOrderPlaced, getOrderIdByOrderNumber, 
     updateOrder, unlinkOrder, deleteOrder, deleteOrderProduct, checkIsGarmenter, checkIsFlatknitterOrYarnDyeing, updateOrderProduct, 
     checkOrderNumberDuplicate, getCompanyKeyId,insertOrder,checkCompanyTypeMapping,checkCompanyTypeMappingFkYd,checkOrderProductCount,
     insertDataOrderProduct, getCompanyTypeShortName, saveProductTypeIds, insertProductByProductName, getProductIdByProductName, getCountProductByProductName,
     getOrderLinkingId, updateOrderLinking, insertOrderLinking, getId, getTotalIncomingRecords, getTotalOutgoingRecords, getOrderCompanyKeyId, 
-    getIncomingOrders, getOutgoingOrders, cancelOrder, placeOrder, getAssetIdByLinkedId, updateOrderForLinkOrder, checkOrderExists
+    getIncomingOrders, getOutgoingOrders, cancelOrder, placeOrder, getAssetIdByLinkedId, updateOrderForLinkOrder, checkOrderExists, getNewIncomingOrdersCount
 };

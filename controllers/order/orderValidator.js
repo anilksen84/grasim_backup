@@ -41,8 +41,8 @@ const viewOrder = Joi.object().keys({
   id: Joi.number().required()
 });
 // to validate if any new order
-const getNewRecordOrder = Joi.object().keys({
-  company_keyid: Joi.number().required()
+const getNewIncomingOrdersCount = Joi.object().keys({
+  companyKeyId: Joi.number().required()
 });
 
 const getOrderEmailUsers = Joi.object().keys({
@@ -225,7 +225,7 @@ const getOrderProduct = Joi.object().keys({
 })
 
   
-export default {validateIncomingOrder , viewOrder, getNewRecordOrder , getOrderProduct , updateOrderRead ,cancelOrder, placeOrder,
+export default {validateIncomingOrder , viewOrder, getNewIncomingOrdersCount , getOrderProduct , updateOrderRead ,cancelOrder, placeOrder,
   createOrder, validateUnlinkOrder, validateOrderNoDuplicate,addOrderProduct, uploadOrder, getOrderEmailUsers, getOrderIdByOrderNumber,
   updateOrder, updateOrder, unlinkOrder, deleteOrder, deleteOrderProduct, OrderId, validateLinkingOrders, getOrders, downloadOrders ,
     validategettagrequest,getDashboardOrders, validateOrderNoDuplicate, linkOrder, updateOrderProduct}
