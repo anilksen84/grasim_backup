@@ -6,7 +6,8 @@ const ORDERS = {
     UNLINK: "unlink",
     CANCEL: "cancel",
     PLACE: "place",
-    COUNT: "count"
+    COUNT: "count",
+    BUYER:"buyer"
 }
 
 export {ORDERS}

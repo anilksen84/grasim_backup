@@ -7,6 +7,7 @@ import { UomDTOMapper } from "../../utils/dtoMappers/uomDTOMapper.js"
 import { CompanyViewsDTOMapper } from "../../utils/dtoMappers/companyViewsDTOMapper.js"
 import { getNextIdtoInsert } from "../../helpers/commonFunctions.js";
 import {ORDERS} from "../../helpers/commonStrings.js"
+import OrderDTOMapper from "../../utils/dtoMappers/orderDTOMapper.js";
 // import { CompanyViewsDTO } from "../../utils/DTO/companyViewsDTO.js";
 
 // this query is user for vieworder bu order_id
@@ -22,35 +23,47 @@ const viewOrder = async (value) => {
 const getIncomingOrder = async ( companyKeyId, fromDate='', toDate='', searchText='', dbParamText='', action='', pageSize = 12, pageNumber = 1 ) => {
   //  const companyId = await getId('company_id',companyKeyId,'vw_companies','company_key_id');// present in SP but not in API(may be not req)
   //  console.log("companyId",companyId);
+    let orderDTO = []
     const orderCompanyKeyIdArray = await orderDAO.getOrderCompanyKeyId({ companyKeyId });
     const orderCompanyKeyIds = orderCompanyKeyIdArray.map(company => company.company_key_id);
     const totalRecords = await orderDAO.getTotalIncomingRecords({ orderCompanyKeyIds });
     console.log("orderCompanyKeyIds",orderCompanyKeyIds);
   if(orderCompanyKeyIds != undefined && action === ORDERS.DOWNLOAD){
-    return await orderDAO.getIncomingOrders({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText, "pageSize":totalRecords , "recordStartCount":0 });
+    const orders =  await orderDAO.getIncomingOrders({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText, "pageSize":totalRecords , "recordStartCount":0 });
+    console.log(orders);
+    orderDTO = orders.map((order) => new OrderDTOMapper().map(order))
+    // const tagDispatchDetailsDTO = tagDispatchDetails.map((item) => new DispatchTagsDTOMapper().map(item))
   }
   else if(orderCompanyKeyIds){
+    console.log("value1");
     const recordEndCount = pageNumber * pageSize; // SETTING END COUNT
     const recordStartCount = recordEndCount - pageSize; // GETTING START COUNT FROM END COUNT
-    return await orderDAO.getIncomingOrders({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText, pageSize , recordStartCount });
+   const orders = await orderDAO.getIncomingOrders({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText, pageSize , recordStartCount });
+   orderDTO = orders.map((order) => new OrderDTOMapper().map(order))
+   console.log(orders)
   }
+  return orderDTO
    
 }
 
 const getOutgoingOrder = async ( companyKeyId, fromDate='', toDate='', searchText='', dbParamText='', action='', pageSize = 12, pageNumber = 1 ) => {
   //  const companyId = await getId('company_id',companyKeyId,'vw_companies','company_key_id');// present in SP but not in API(may be not req)
   //  console.log("companyId",companyId);
+  let orderDTO = []
     const orderCompanyKeyIdArray = await orderDAO.getOrderCompanyKeyId({ companyKeyId });
     const orderCompanyKeyIds = orderCompanyKeyIdArray.map(company => company.company_key_id);
     const totalRecords = await orderDAO.getTotalOutgoingRecords({ orderCompanyKeyIds });
   if(orderCompanyKeyIds != undefined && action === ORDERS.DOWNLOAD){
-    return await orderDAO.getOutgoingOrders({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText, "pageSize":totalRecords , "recordStartCount":0 });
+    const orders  =  await orderDAO.getOutgoingOrders({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText, "pageSize":totalRecords , "recordStartCount":0 });
+    orderDTO = orders.map((order) => new OrderDTOMapper().map(order))
   }
   else if(orderCompanyKeyIds){
     const recordEndCount = pageNumber * pageSize; // SETTING END COUNT
     const recordStartCount = recordEndCount - pageSize; // GETTING START COUNT FROM END COUNT
-    return await orderDAO.getOutgoingOrders({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText, pageSize , recordStartCount });
+    const orders =  await orderDAO.getOutgoingOrders({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText, pageSize , recordStartCount });
+    orderDTO = orders.map((order) => new OrderDTOMapper().map(order))
   }
+  return orderDTO
    
 }
 
@@ -75,151 +88,152 @@ const updateorderread = async (orderid) => {
   return data[0];
 };
 
-const gettagrequeststatus = async (value) => {
-  const data = await sequelize.query(
-    `SELECT tag_id FROM tagging_request WHERE order_id = $ID;`,
-    {
-      bind: value,
-      type: QueryTypes.SELECT
-    }
-  );
-  return data[0];
-};
+// const gettagrequeststatus = async (value) => {
+//   const data = await sequelize.query(
+//     `SELECT tag_id FROM tagging_request WHERE order_id = $ID;`,
+//     {
+//       bind: value,
+//       type: QueryTypes.SELECT
+//     }
+//   );
+//   return data[0];
+// };
 
 // TODO - transfer the below service in companyServices.js 
-const getsuppliercompanies = async (company_keyid) => {
-  const data =
-    await sequelize.query(`  SELECT DISTINCT vwc.company_key_id,vwc.company_name, vwc.company_type_shortname , vwc.company_type_name 
-    FROM vw_companies vwc 
-    INNER JOIN company_roles_mapping crm ON crm.company_key_id = vwc.company_key_id
-    INNER JOIN company c ON c.company_id = vwc.company_key_id
-    WHERE crm.company_role_id IN (
+// const getsuppliercompanies = async (company_keyid) => {
+//   const data =
+//     await sequelize.query(`  SELECT DISTINCT vwc.company_key_id,vwc.company_name, vwc.company_type_shortname , vwc.company_type_name 
+//     FROM vw_companies vwc 
+//     INNER JOIN company_roles_mapping crm ON crm.company_key_id = vwc.company_key_id
+//     INNER JOIN company c ON c.company_id = vwc.company_key_id
+//     WHERE crm.company_role_id IN (
                         
-                        SELECT access_company_type_id FROM company_type_access_map 
-                            WHERE company_type_id IN (
+//                         SELECT access_company_type_id FROM company_type_access_map 
+//                             WHERE company_type_id IN (
                                 
-                                SELECT company_role_id FROM company_roles_mapping 
-                                    WHERE company_key_id=${company_keyid})
-                    ) 
-            AND vwc.company_name is not null 
-            AND  c.is_active = 1
-        ORDER BY company_name;`);
-  return data[0];
-};
+//                                 SELECT company_role_id FROM company_roles_mapping 
+//                                     WHERE company_key_id=${company_keyid})
+//                     ) 
+//             AND vwc.company_name is not null 
+//             AND  c.is_active = 1
+//         ORDER BY company_name;`);
+//   return data[0];
+// };
 
 const cancelOrder = async (value) => {
   return await orderDAO.cancelOrder(value);
 };
 
-const createtagrequest = async (
-  company_keyid,
-  orderid,
-  ordernumber,
-  quantityrequest,
-  labelid,
-  styleno,
-  p_color,
-  p_remarks,
-  fibre_name,
-  p_garment_type,
-  gst_no,
-  p_address,
-  p_pincode,
-  person_name,
-  csvemail,
-  person_no,
-  user_id
-) => {
-  let date_ob = new Date();
+// const createtagrequest = async (
+//   company_keyid,
+//   orderid,
+//   ordernumber,
+//   quantityrequest,
+//   labelid,
+//   styleno,
+//   p_color,
+//   p_remarks,
+//   fibre_name,
+//   p_garment_type,
+//   gst_no,
+//   p_address,
+//   p_pincode,
+//   person_name,
+//   csvemail,
+//   person_no,
+//   user_id
+// ) => {
+//   let date_ob = new Date();
 
-  // current date
-  // adjust 0 before single digit date
-  let date = ("0" + date_ob.getDate()).slice(-2);
+//   // current date
+//   // adjust 0 before single digit date
+//   let date = ("0" + date_ob.getDate()).slice(-2);
 
-  // current month
-  let month = ("0" + (date_ob.getMonth() + 1)).slice(-2);
+//   // current month
+//   let month = ("0" + (date_ob.getMonth() + 1)).slice(-2);
 
-  // current year
-  let year = date_ob.getFullYear();
+//   // current year
+//   let year = date_ob.getFullYear();
 
-  // current hours
-  let hours = date_ob.getHours();
+//   // current hours
+//   let hours = date_ob.getHours();
 
-  // current minutes
-  let minutes = date_ob.getMinutes();
+//   // current minutes
+//   let minutes = date_ob.getMinutes();
 
-  // current seconds
-  let seconds = date_ob.getSeconds();
+//   // current seconds
+//   let seconds = date_ob.getSeconds();
 
-  // prints date in YYYY-MM-DD format
-  console.log(year + "-" + month + "-" + date);
+//   // prints date in YYYY-MM-DD format
+//   console.log(year + "-" + month + "-" + date);
 
-  // prints date & time in YYYY-MM-DD HH:MM:SS format
-  console.log(
-    "assetid",
-    year +
-    "-" +
-    month +
-    "-" +
-    date +
-    " " +
-    hours +
-    ":" +
-    minutes +
-    ":" +
-    seconds
-  );
+//   // prints date & time in YYYY-MM-DD HH:MM:SS format
+//   console.log(
+//     "assetid",
+//     year +
+//     "-" +
+//     month +
+//     "-" +
+//     date +
+//     " " +
+//     hours +
+//     ":" +
+//     minutes +
+//     ":" +
+//     seconds
+//   );
 
-  // prints time in HH:MM format
-  const id = await sequelize.query(`SELECT MAX(tag_id) from tagging_request;`);
-  const brand_comp_id1 = await sequelize.query(
-    `Select order_company_key_id from orders Where order_id = ${orderid};`
-  );
-  // const moment = moment().format('yyyy-mm-dd:hh:mm:ss');
-  const brand_comp_id = brand_comp_id1[0][0].order_company_key_id;
-  console.log("brand_comp_id", brand_comp_id);
-  const assetid1 = await sequelize.query(
-    `Select asset_id from orders Where order_id = ${orderid};`
-  );
-  const assetid = assetid1[0][0].asset_id;
-  //console.log('assetid',new Date().toISOString().slice(0,10))
-  // const date1 = new Date().toISOString().slice(0,10)
-  const date1 =
-    year +
-    "-" +
-    month +
-    "-" +
-    date +
-    " " +
-    hours +
-    ":" +
-    minutes +
-    ":" +
-    seconds;
-  const tagid = id[0][0].max + 1;
-  //const company_key_id = 2626
-  // console.log('USER ID',user_id,'company_key_id',company_key_id)
+//   // prints time in HH:MM format
+//   const id = await sequelize.query(`SELECT MAX(tag_id) from tagging_request;`);
+//   const brand_comp_id1 = await sequelize.query(
+//     `Select order_company_key_id from orders Where order_id = ${orderid};`
+//   );
+//   // const moment = moment().format('yyyy-mm-dd:hh:mm:ss');
+//   const brand_comp_id = brand_comp_id1[0][0].order_company_key_id;
+//   console.log("brand_comp_id", brand_comp_id);
+//   const assetid1 = await sequelize.query(
+//     `Select asset_id from orders Where order_id = ${orderid};`
+//   );
+//   const assetid = assetid1[0][0].asset_id;
+//   //console.log('assetid',new Date().toISOString().slice(0,10))
+//   // const date1 = new Date().toISOString().slice(0,10)
+//   const date1 =
+//     year +
+//     "-" +
+//     month +
+//     "-" +
+//     date +
+//     " " +
+//     hours +
+//     ":" +
+//     minutes +
+//     ":" +
+//     seconds;
+//   const tagid = id[0][0].max + 1;
+//   //const company_key_id = 2626
+//   // console.log('USER ID',user_id,'company_key_id',company_key_id)
 
-  const res =
-    await sequelize.query(`INSERT INTO tagging_request (tag_id, order_id, order_number, order_company_key_id,brand_company_key_id,asset_id,quantity_requested,
-     label , style_no,fibre, color,remarks,garment_type, gst,address,pincode,contact_no,contact_name,email,created_date,created_by) VALUES (${tagid}, '${orderid}', '${ordernumber}', '${company_keyid}', '${brand_comp_id}', '${assetid}',${quantityrequest},'${labelid}', 
-   '${styleno}', '${fibre_name}', ${p_color}, ${p_remarks},${p_garment_type}, ${gst_no},${p_address}, ${p_pincode},${person_no}, 
-   ${person_name}, ${csvemail},'${date1}', ${user_id});`);
-  //     (tagid, orderid, ordernumber , company_keyid,brand_comp_id , assetid, quantityRequest ,
-  //labelid , styleno ,fibre_name, p_color, p_remarks ,
-  //	 p_garment_type,gst_no, p_address, p_pincode, person_no, person_name, csvEmail, now(), user_id );
+//   const res =
+//     await sequelize.query(`INSERT INTO tagging_request (tag_id, order_id, order_number, order_company_key_id,brand_company_key_id,asset_id,quantity_requested,
+//      label , style_no,fibre, color,remarks,garment_type, gst,address,pincode,contact_no,contact_name,email,created_date,created_by) VALUES (${tagid}, '${orderid}', '${ordernumber}', '${company_keyid}', '${brand_comp_id}', '${assetid}',${quantityrequest},'${labelid}', 
+//    '${styleno}', '${fibre_name}', ${p_color}, ${p_remarks},${p_garment_type}, ${gst_no},${p_address}, ${p_pincode},${person_no}, 
+//    ${person_name}, ${csvemail},'${date1}', ${user_id});`);
+//   //     (tagid, orderid, ordernumber , company_keyid,brand_comp_id , assetid, quantityRequest ,
+//   //labelid , styleno ,fibre_name, p_color, p_remarks ,
+//   //	 p_garment_type,gst_no, p_address, p_pincode, person_no, person_name, csvEmail, now(), user_id );
 
-  return { data: res };
-};
+//   return { data: res };
+// };
 
-const getDashboardOrders = async (value) => {
-  return orderDAO.getDashboardOrders(value)
-};
+// const getDashboardOrders = async (value) => {
+//   return orderDAO.getDashboardOrders(value)
+// };
 
 const placeOrder = async (value) => {
-    await orderDAO.placeOrder(value);
-    await updateorderprocessflow(value.orderId, value.orderCompanyKeyId, value.userId);
-  return 1;
+   const order = await orderDAO.placeOrder(value);
+   // await orderDAO.
+    //await updateorderprocessflow(value.orderId, value.orderCompanyKeyId, value.userId);
+  return order;
 };
 
 const updateorderprocessflow = async (orderid, ordercompany_key_id, user_id,) => {
@@ -1204,11 +1218,11 @@ export default {
   getOrderProduct,
   getproductcategory,
   updateorderread,
-  gettagrequeststatus,
-  getsuppliercompanies,
+  //gettagrequeststatus,
+  //getsuppliercompanies,
   cancelOrder,
-  createtagrequest,
-  getDashboardOrders,
+  ///createtagrequest,
+  //getDashboardOrders,
   placeOrder,
   updateorderprocessflow,
   updateIPorderprocessflow,

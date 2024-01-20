@@ -26,8 +26,18 @@ const getOrders = Joi.object().keys({
  pageSize: Joi.number().required(),
  pageNumber: Joi.number().required(),
 });
+// to get the buyer orders
+// const getBuyerOrders = Joi.object().keys({
+//   companyKeyId: myJoi.number().required(),
+//   buyerCompanyKeyId: myJoi.number().required(),
+//   fromDate: myJoi.date().format('YYYY-MM-DD').raw().allow("").default(""),
+//   toDate: myJoi.date().format('YYYY-MM-DD').raw().allow("").default(""),
+//   searchText: Joi.string().allow(""),
+//   pageSize: Joi.number().required(),
+//   pageNumber: Joi.number().required(),
+// });
 
-//to validate incoming and outgoing orders download
+//to validate incoming and outgoing orders download buyer_companykey_id
 const downloadOrders = Joi.object().keys({
   companyKeyId: myJoi.number().required(),
   fromDate: myJoi.date().format('YYYY-MM-DD').raw().allow("").default(""),
@@ -228,7 +238,8 @@ const getOrderProduct = Joi.object().keys({
 export default {validateIncomingOrder , viewOrder, getNewIncomingOrdersCount , getOrderProduct , updateOrderRead ,cancelOrder, placeOrder,
   createOrder, validateUnlinkOrder, validateOrderNoDuplicate,addOrderProduct, uploadOrder, getOrderEmailUsers, getOrderIdByOrderNumber,
   updateOrder, updateOrder, unlinkOrder, deleteOrder, deleteOrderProduct, OrderId, validateLinkingOrders, getOrders, downloadOrders ,
-    validategettagrequest,getDashboardOrders, validateOrderNoDuplicate, linkOrder, updateOrderProduct}
+    validategettagrequest,getDashboardOrders, validateOrderNoDuplicate, linkOrder, updateOrderProduct,//getBuyerOrders
+  }
 // export {validateIncomingOrder , validateviewOrder , getNewOrder , validategetOrderProduct , validateupdateOrder , validategettagrequest,
 // validategetsuppliercompanies,validatecancelorder, validategetsuppliertype, validatecreatetagrequest, validategetDashboardOrders, validategetincomingordersdownload, validategetoutgoingorders , validategetoutgoingordersdownload ,validateplaceorder,
 // validateCreateOrder, validateUnlinkOrder, validateOrderNoDuplicate,validateAddOrderProduct, validateUploadOrder, getOrderEmailUsersValidator, getOrderIdByOrderNumberValidator, getOrderTraceValidator,
