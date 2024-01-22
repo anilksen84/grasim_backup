@@ -1,5 +1,11 @@
-import express from "express"
+import express from 'express'
+import businessUnitController from '../../controllers/businessUnit/businessUnitController.js'
 
-const businessUnit = express.Router()
+const businessUnitRoute = express.Router()
 
-export default businessUnit;
+businessUnitRoute.get("/:businessUnitId", businessUnitController.getBusinessUnitById)
+
+businessUnitRoute.delete("/:businessUnitId", businessUnitController.deleteBusinessUnit)
+
+
+export default businessUnitRoute;
