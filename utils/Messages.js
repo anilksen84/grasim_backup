@@ -44,4 +44,14 @@ const LoggerMessages = {
         "otherError":"ERROR! error:1, message: ",
     }
 }
-export { usersErrorMessage, companyErrorMessage, LoggerMessages, orderErrorMessage}
+
+const shipmentMessage = {
+    success: {
+
+    },
+    error:{
+        "productExist":"Product Already Exists!",
+        "invoiceExist":"Invoice Already Exists!",
+    }
+}
+export { usersErrorMessage, companyErrorMessage, LoggerMessages, orderErrorMessage, shipmentMessage}

@@ -22,16 +22,12 @@ export default async (err, req, res, next) => {
     status = httpStatus.PRECONDITION_FAILED;
     msg = err.message;
     error = err.validationErrors;
-    console.log("err",err,"err.pathhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",err.details[0].path);
-    console.log("err.contextttttttttttttt",err.details[0].context);
     logger.error(`${LoggerMessages.errorMessages.validationError}${msg}`);
   }
   else {
     status = httpStatus.INTERNAL_SERVER_ERROR;
     msg = err.message; //'Something went wrong!';
     error = err;
-    console.log("err",err,"err.pathhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",err.details[0].path);
-    console.log("err.contextttttttttttttt",err.details[0].context);
     logger.error(`${LoggerMessages.errorMessages.otherError}${err.message}`);
   }
 
