@@ -13,7 +13,9 @@ import OrderDTOMapper from "../../utils/dtoMappers/orderDTOMapper.js";
 // this query is user for vieworder bu order_id
 const viewOrder = async (value) => {
   const orderDetails =  await orderDAO.viewOrder(value)
+ // orderDTO = orders.map((order) => new OrderDTOMapper().map(order))
   const productDetails = await orderDAO.getOrderProduct(value)
+ // orderDTO = orders.map((order) => new OrderDTOMapper().map(order))
   const [OrdersDetail] = orderDetails
   return [OrdersDetail, productDetails]
 };
@@ -126,118 +128,55 @@ const cancelOrder = async (value) => {
   return await orderDAO.cancelOrder(value);
 };
 
-// const createtagrequest = async (
-//   company_keyid,
-//   orderid,
-//   ordernumber,
-//   quantityrequest,
-//   labelid,
-//   styleno,
-//   p_color,
-//   p_remarks,
-//   fibre_name,
-//   p_garment_type,
-//   gst_no,
-//   p_address,
-//   p_pincode,
-//   person_name,
-//   csvemail,
-//   person_no,
-//   user_id
-// ) => {
-//   let date_ob = new Date();
-
-//   // current date
-//   // adjust 0 before single digit date
-//   let date = ("0" + date_ob.getDate()).slice(-2);
-
-//   // current month
-//   let month = ("0" + (date_ob.getMonth() + 1)).slice(-2);
-
-//   // current year
-//   let year = date_ob.getFullYear();
-
-//   // current hours
-//   let hours = date_ob.getHours();
-
-//   // current minutes
-//   let minutes = date_ob.getMinutes();
-
-//   // current seconds
-//   let seconds = date_ob.getSeconds();
-
-//   // prints date in YYYY-MM-DD format
-//   console.log(year + "-" + month + "-" + date);
-
-//   // prints date & time in YYYY-MM-DD HH:MM:SS format
-//   console.log(
-//     "assetid",
-//     year +
-//     "-" +
-//     month +
-//     "-" +
-//     date +
-//     " " +
-//     hours +
-//     ":" +
-//     minutes +
-//     ":" +
-//     seconds
-//   );
-
-//   // prints time in HH:MM format
-//   const id = await sequelize.query(`SELECT MAX(tag_id) from tagging_request;`);
-//   const brand_comp_id1 = await sequelize.query(
-//     `Select order_company_key_id from orders Where order_id = ${orderid};`
-//   );
-//   // const moment = moment().format('yyyy-mm-dd:hh:mm:ss');
-//   const brand_comp_id = brand_comp_id1[0][0].order_company_key_id;
-//   console.log("brand_comp_id", brand_comp_id);
-//   const assetid1 = await sequelize.query(
-//     `Select asset_id from orders Where order_id = ${orderid};`
-//   );
-//   const assetid = assetid1[0][0].asset_id;
-//   //console.log('assetid',new Date().toISOString().slice(0,10))
-//   // const date1 = new Date().toISOString().slice(0,10)
-//   const date1 =
-//     year +
-//     "-" +
-//     month +
-//     "-" +
-//     date +
-//     " " +
-//     hours +
-//     ":" +
-//     minutes +
-//     ":" +
-//     seconds;
-//   const tagid = id[0][0].max + 1;
-//   //const company_key_id = 2626
-//   // console.log('USER ID',user_id,'company_key_id',company_key_id)
-
-//   const res =
-//     await sequelize.query(`INSERT INTO tagging_request (tag_id, order_id, order_number, order_company_key_id,brand_company_key_id,asset_id,quantity_requested,
-//      label , style_no,fibre, color,remarks,garment_type, gst,address,pincode,contact_no,contact_name,email,created_date,created_by) VALUES (${tagid}, '${orderid}', '${ordernumber}', '${company_keyid}', '${brand_comp_id}', '${assetid}',${quantityrequest},'${labelid}', 
-//    '${styleno}', '${fibre_name}', ${p_color}, ${p_remarks},${p_garment_type}, ${gst_no},${p_address}, ${p_pincode},${person_no}, 
-//    ${person_name}, ${csvemail},'${date1}', ${user_id});`);
-//   //     (tagid, orderid, ordernumber , company_keyid,brand_comp_id , assetid, quantityRequest ,
-//   //labelid , styleno ,fibre_name, p_color, p_remarks ,
-//   //	 p_garment_type,gst_no, p_address, p_pincode, person_no, person_name, csvEmail, now(), user_id );
-
-//   return { data: res };
-// };
-
-// const getDashboardOrders = async (value) => {
-//   return orderDAO.getDashboardOrders(value)
-// };
-
 const placeOrder = async (value) => {
+  // var orderStdQtyMeter = 0;
+  // var orderStdQtyKg = 0;
+
+  // var getOrderStdQtyPieces = 0;
+
+  // var avgGLM = 0;
+  // // var avgMPG = 0;
+  // // var avgGPG = 0;
+  // console.log("companyTypeShortName", value)
    const order = await orderDAO.placeOrder(value);
-   // await orderDAO.
-    //await updateorderprocessflow(value.orderId, value.orderCompanyKeyId, value.userId);
-  return order;
+//    const companyTypeShortName = await orderDAO.getCompanyTypeShortNameFromCompanyKeyID(value)
+//    value.companyTypeShortName=companyTypeShortName[0].company_type_shortname
+//    if(value.companyTypeShortName!='BR'&&value.companyTypeShortName!='BC' && value.companyTypeShortName!='TR' ){
+//     if(value.companyTypeShortName=='GM'){
+//      var orderStdQtyMeter =  await orderDAO.getOrderStdQtyMeter(value)
+//      value.orderStdQtyMeter=orderStdQtyMeter[0].case
+//      console.log("orderStdQtyMeter", orderStdQtyMeter)
+//      var orderStdQtyKg =  await orderDAO.getOrderStdQtyKg(value) 
+//      value.orderStdQtyKg=orderStdQtyKg[0].case
+//      console.log("orderStdQtyKg", orderStdQtyKg)
+//      var avgGLM = (value.order_std_qty_kg * 1000) / value.order_std_qty_meter;
+//      console.log("avgGLM", avgGLM)
+//     var getOrderStdQtyPieces = await orderDAO.getOrderStdQtyPieces(value)
+//     value.getOrderStdQtyPieces=getOrderStdQtyPieces[0].case
+//     console.log("orderStdQtyKg", getOrderStdQtyPieces)
+//     }
+//     // TODO this place API will be done while mass balancing of IP and FK
+//   else{
+// const linkedOrderId = await orderDAO.getLinkedOrderIDByOrderId(value)
+// value.linkedOrderId=linkedOrderId[0].linked_order_id
+// console.log("getLinkedOrderIDByOrderId",linkedOrderId)
+// if(value.linkedOrderId!=null)
+// {
+//   const orderProcessFlowId = await orderDAO.getOrderProcessFlowByOrderID(value)
+//   console.log("orderProcessFlowId",orderProcessFlowId)
+// }
+//   }
+//    }
+//    console.log("companyTypeShortName",value)
+//     //await updateorderprocessflow(value.orderId, value.orderCompanyKeyId, value.userId);
+//   return order;
 };
 
+
+const updateIPOrderProcessFlow = async (value)=>{
+  const supplierCompanyKeyId = await orderDAO.getSupplierCompanyKeyIdFromOrderID(value)
+  console.log("supplierCompanyKeyId",supplierCompanyKeyId)
+  }
 const updateorderprocessflow = async (orderid, ordercompany_key_id, user_id,) => {
   var order_std_qty_meter = 0;
   var order_std_qty_kg = 0;
@@ -1223,13 +1162,11 @@ export default {
   //gettagrequeststatus,
   //getsuppliercompanies,
   cancelOrder,
-  ///createtagrequest,
-  //getDashboardOrders,
   placeOrder,
   updateorderprocessflow,
   updateIPorderprocessflow,
   getUom, createOrder,checkOrderNoDuplicate, addOrderProduct,uploadOrder,
   getOrderEmailUsers, getOrderIdByOrderNumber, updateOrder, updateOrderProduct,
   deleteOrder, deleteOrderProduct, unlinkOrder, isOrderShipmentStarted, getLinkingOrders, linkOrder,
-  getIncomingOrder, getOutgoingOrder
+  getIncomingOrder, getOutgoingOrder,updateIPOrderProcessFlow
 }
