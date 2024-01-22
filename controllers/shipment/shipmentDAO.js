@@ -1381,7 +1381,6 @@ const insertCertificateNumber = async (value) => {
 
 
 const getShipmentCreateDate = async (value) => {
-
     const res = await sequelize.query(`SELECT created_date FROM shipment WHERE shipment_id=$shipmentId`,
         {
             bind: value,

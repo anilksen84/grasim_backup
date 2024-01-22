@@ -87,7 +87,7 @@ const deleteExtVendorShipment = Joi.object().keys({
  });
 
  const uploadShipmentCsv = Joi.object().keys({
-    companyKeyId: Joi.number().required(),
+    companykey_id: Joi.number().required(),
     userId: Joi.number().required(),
  });
 
@@ -136,48 +136,10 @@ const extVendorUpdate = Joi.object().keys({
    userId: Joi.number().required(),
  });
 
-const getExportDocumentShipmentId = Joi.object().keys({
-   shipmentId: Joi.number().required(),
-});
-
-const getShipmentDocument = Joi.object().keys({
-   shipmentId: Joi.number().required(),
-});
-
-const updateReversalReceRejShipment = Joi.object().keys({
-   shipmentId: Joi.number().required(),
-   userId: Joi.number().required(),
-   rejectedReason: Joi.string().default('').allow(''),
-});
-
-const getShipmentEmailUsers = Joi.object().keys({
-   shipmentId: Joi.number().required(),
-});
-
-const updateShipmentProductReceQty = Joi.object().keys({
-   shipmentProductId: Joi.number().required(),
-   productReceiveQty: Joi.string().required(),
-   productDescription: Joi.string().default('').allow(''),
-   userId: Joi.number().required(),
-});
-
-const validateShipmentLotExistence = Joi.object().keys({
-   shipmentId: Joi.number().required(),
-});
-
-const getShipmentIdByAssetsId = Joi.object().keys({
-   assetsId: Joi.string().required(),
-});
-
-const ShipmentProductsByOrderId = Joi.object().keys({
-   shipmentId: Joi.number().required(),
-   orderId: Joi.number().required(),
-});
-
-const ShipmentProductByShipmentId = Joi.object().keys({
+ const getExportDocumentShipmentId = Joi.object().keys({
    shipmentId: Joi.number().required(),
 });
 
 
-export default {getNewShipmentCount,rejectShipmentDocumnet,updateShipmentProduct,updateShipment,cancelShipment,placeShipment,addShipmentProductLots,deleteExtVendorShipment, deleteExtVendorShipmentProduct, validateStock, getShipmentProductId,getShipmentIdByInvoiceNumber,checkProductLotsDuplicate,uploadShipmentCsv,updateShipmentDocument,updateReturnShipmentStock,updateShipmentProductLot,getShipmentCertificate,extVendorProductUpdate,extVendorUpdate,getExportDocumentShipmentId,getShipmentDocument,updateReversalReceRejShipment,getShipmentEmailUsers,updateShipmentProductReceQty,validateShipmentLotExistence,getShipmentIdByAssetsId,ShipmentProductsByOrderId,ShipmentProductByShipmentId
+export default {getNewShipmentCount,rejectShipmentDocumnet,updateShipmentProduct,updateShipment,cancelShipment,placeShipment,addShipmentProductLots,deleteExtVendorShipment, deleteExtVendorShipmentProduct, validateStock, getShipmentProductId,getShipmentIdByInvoiceNumber,checkProductLotsDuplicate,uploadShipmentCsv,updateShipmentDocument,updateReturnShipmentStock,updateShipmentProductLot,getShipmentCertificate,extVendorProductUpdate,extVendorUpdate,getExportDocumentShipmentId
 }

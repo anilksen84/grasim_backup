@@ -70,6 +70,7 @@ shipment.get('/:shipmentId/certificate-trace-shipmentId',shipmentController.ship
 shipment.get('/:shipmentId/shipment-trace-geo',shipmentController.shipmentTraceGeoByShipmentId) //
 
 shipment.get('/:shipmentId/getProductsBy-shipmentId',shipmentController.getShipmentProductByShipmentId) //
+shipment.get('/:orderId/shipment-trace-shipmentId',shipmentController.shipmentTraceByShipmentId) //testing pending
 
 shipment.post('/getShipment-invoiceNumber',shipmentController.getShipmentIdByInvoiceNumber) // Not found in List
 
