@@ -16,7 +16,7 @@ const getProductByID = async (req, res) => {
         send(
             {
                 success: true,
-                msg: PRODUCTS.FETCHED_SUCCESS_MSG,
+                msg: PRODUCTS.FETCHED_SUCCESS_MESSAGE,
                 data: product,
             }
         );
@@ -38,7 +38,7 @@ const getProducts = async (req, res) => {
             send(
                 {
                     success: true,
-                    msg: PRODUCTS.FETCHED_SUCCESS_MSG,
+                    msg: PRODUCTS.FETCHED_SUCCESS_MESSAGE,
                     data: products
                 }
             );
@@ -53,7 +53,7 @@ const getProducts = async (req, res) => {
             send(
                 {
                     success: true,
-                    msg: PRODUCTS.FETCHED_SUCCESS_MSG,
+                    msg: PRODUCTS.FETCHED_SUCCESS_MESSAGE,
                     data: products
                 }
             );
@@ -68,7 +68,7 @@ const getProducts = async (req, res) => {
             send(
                 {
                     success: true,
-                    msg: PRODUCTS.FETCHED_SUCCESS_MSG,
+                    msg: PRODUCTS.FETCHED_SUCCESS_MESSAGE,
                     data: product,
                     totalRecords: totalRecords
                 }
@@ -87,7 +87,7 @@ const getProductsByProductTypeId = async (req, res) => {
         send(
             {
                 success: true,
-                msg: PRODUCTS.FETCHED_SUCCESS_MSG,
+                msg: PRODUCTS.FETCHED_SUCCESS_MESSAGE,
                 data: products
             }
         );
@@ -108,7 +108,7 @@ const updateProduct = async (req, res) => {
     await productService.updateProduct(result)
     res.send({
         success: true,
-        msg: PRODUCTS.UPDATED_SUCCESS_MSG,
+        msg: PRODUCTS.UPDATED_SUCCESS_MESSAGE,
         data: {
             id: result.productId
         }
@@ -121,14 +121,12 @@ const updateProduct = async (req, res) => {
 const addProduct = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} addProduct`, { filepath: filePath })
     const result = await productValidator.addProductValidator.validateAsync(req.body)
-    const productId = await productService.addProduct(result);
+    await productService.addProduct(result);
     res.send(
         {
             success: true,
-            msg: PRODUCTS.ADDED_SUCCESS_MSG,
-            data: {
-                id: productId
-            },
+            msg: PRODUCTS.ADDED_SUCCESS_MESSAGE,
+            data: PRODUCTS.CREATED_CODE,
         }
     )
     logger.info("Product added with id : " + productId)
@@ -145,9 +143,7 @@ const deleteProduct = async (req, res) => {
         {
             success: true,
             msg: PRODUCTS.DELETED_SUCCESS_MSG,
-            data: {
-                id: result.productId
-            },
+            data: PRODUCTS.DELETED_CODE,
         }
     )
     logger.info("Product deleted with id : " + result.id)

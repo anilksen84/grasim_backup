@@ -56,7 +56,7 @@ const addProduct = async (result) => {
     result.id = id
     await productDAO.addProduct(result) // USER ID FROM LOGGED IN USER
 
-    return id;
+    return
 }
 
 const deleteProduct = async (result) => {
