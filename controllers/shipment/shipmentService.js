@@ -291,7 +291,7 @@ const receiveShipment = async (results) => {
 
         }
         // TODO : UNDERSTAND THE FUNCTIONALITY AND NAME THE FUNCTION
-        await shipmentDAO.nameThisFunction(orderId)
+        await shipmentDAO.getSumProductQuantity(orderId)
         return 1;
     });
     return result;

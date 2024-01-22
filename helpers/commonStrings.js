@@ -8,14 +8,10 @@ const SHIPMENTS = {
     DOWNLOAD: "download",
     INCOMING: "incoming",
     OUTGOING: "outgoing",
-    DELETED_SUCCESS_MESSAGE: "Deleted Successfully",
-    ADDED_SUCCESS_MESSAGE: "Added Successfully",
-    FETCHED_SUCCESS_MESSAGE: "Fetched Successfully",
-    RECEIVED_SUCCESS_MESSAGE: "Received Successfully",
-    DELETED_FAILED_MESSAGE: "Deleted Successfully",
-    ADDED_FAILED_MESSAGE: "Added Successfully",
-    FETCHED_FAILED_MESSAGE: "Fetched Successfully",
-    RECEIVED_FAILED_MESSAGE: "Received Successfully"
+    DELETED_SUCCESS_MESSAGE: "DELETED SUCCESSFULLY",
+    ADDED_SUCCESS_MESSAGE: "ADDED SUCCESSFULLY",
+    FETCHED_SUCCESS_MESSAGE: "FETCHED SUCCESSFULLY",
+    RECEIVED_SUCCESS_MESSAGE: "RECEIVED SUCCESSFULLY",
 }
 
 export { ORDERS, SHIPMENTS }

@@ -496,8 +496,7 @@ const updateOrderStatusToFulfilledFromOrderId = async (orderId, t) => {
 }
 
 
-// TODO : UPDATE THE FUNCTION NAME ACCORDING TO THE LOGIC
-const nameThisFunction = async (orderId) => {
+const getSumProductQuantity = async (orderId) => {
     return await sequelize.query(`select sp.product_id, sp.order_id, 
                                     CASE 
                                     when op.product_qty <= SUM(sp.product_qty_received) then  0 else 1
@@ -601,4 +600,12 @@ const getStockLotIdFromShipmentId = async (shipmentId) => {
     })
 }
 
-export default { getCompanyTypeShortNameFromCompanyId, getStockLotIdFromShipmentId, getShipmentProductIdFromShipmentId, addShipmentProductFromForestProductMapping, getAssetIdFromShipmentId, getProductQuantityFromShipmentId, getPulpConversionFactorFromCompanyId, addExternalShipmentProduct, addExternalShipmentProduct, getShipmentProducts, getExternalVendorShipmentFromShipmentId, getNewShipmentCount, updateOrderStatusToFulfilledFromOrderId, nameThisFunction, getChildCompanyIdFromParentCompanyId, getSumOfProductQuantityFromShipmentProductByOrderId, getSumOfProductQuantityFromOrderProductByOrderId, downloadIncomingShipments, updateShipmentProductOrderIdFromShipmentId, downloadOutgoingShipments, updateOrderStatusToPartiallyFulfilledFromShipmentId, getCompanyTypeFromCompanyId, updateShipmentLinkedStatus, getIncomingShipments, updateShipmentReceivedStatus, checkIfShipmentOrderExists, insertStockLotDataFromShipmentProductTableByShipmentId, getOrderIdFromShipmentId, getOutgoingShipments, getShipmentProductIdFromShipmentProductLotId, deleteShipmentProductLots, getReceivedStatusAndShippedStatusFromShipmentId, getPreviousModifiedDateFromShipmentId, getBuyerCompanyKeyIdAndSellerCompanyKeyIdFromShipmentId };
+export default {
+    getCompanyTypeShortNameFromCompanyId, getStockLotIdFromShipmentId,
+    getShipmentProductIdFromShipmentId, addShipmentProductFromForestProductMapping,
+    getAssetIdFromShipmentId, getProductQuantityFromShipmentId,
+    getPulpConversionFactorFromCompanyId, addExternalShipmentProduct,
+    addExternalShipmentProduct, getShipmentProducts,
+    getExternalVendorShipmentFromShipmentId, getNewShipmentCount,
+    updateOrderStatusToFulfilledFromOrderId, getSumProductQuantity, getChildCompanyIdFromParentCompanyId, getSumOfProductQuantityFromShipmentProductByOrderId, getSumOfProductQuantityFromOrderProductByOrderId, downloadIncomingShipments, updateShipmentProductOrderIdFromShipmentId, downloadOutgoingShipments, updateOrderStatusToPartiallyFulfilledFromShipmentId, getCompanyTypeFromCompanyId, updateShipmentLinkedStatus, getIncomingShipments, updateShipmentReceivedStatus, checkIfShipmentOrderExists, insertStockLotDataFromShipmentProductTableByShipmentId, getOrderIdFromShipmentId, getOutgoingShipments, getShipmentProductIdFromShipmentProductLotId, deleteShipmentProductLots, getReceivedStatusAndShippedStatusFromShipmentId, getPreviousModifiedDateFromShipmentId, getBuyerCompanyKeyIdAndSellerCompanyKeyIdFromShipmentId
+};
