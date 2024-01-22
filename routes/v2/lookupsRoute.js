@@ -1,5 +1,5 @@
 import express from 'express'
 
-const lookUpsRoute = express.Router()
+const lookUps = express.Router()
 
-export default lookUpsRoute
+export default lookUps

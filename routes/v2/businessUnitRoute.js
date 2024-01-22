@@ -1,5 +1,5 @@
 import express from "express"
 
-const businessUnitRoute = express.Router()
+const businessUnit = express.Router()
 
-export default businessUnitRoute;
+export default businessUnit;
