@@ -1,0 +1,38 @@
+import JoiBase from 'joi'
+import JoiDate from '@joi/date'
+
+const Joi = JoiBase.extend(JoiDate)
+
+const bannerIdValidator = Joi.object().keys({
+    bannerId: Joi.number().required()
+}).options({ abortEarly: false })
+
+const addBannerValidator = Joi.object().keys({
+    bannerHeader: Joi.string().required(),
+    bannerText: Joi.string().required(),
+    startTime: Joi.date().format('YYYY-MM-DD HH:mm:ss').raw().required().default(null),
+    endTime: Joi.date().format('YYYY-MM-DD HH:mm:ss').raw().required().default(null),
+    companyTypeId: Joi.string().required(),
+    isVisibleToAll: Joi.number().required(),
+    bannerImagePath: Joi.string().required(),
+    userId: Joi.number().required()
+}).options({ abortEarly: false })
+
+const deleteBannerValidator = Joi.object().keys({
+    bannerId: Joi.number().required(),
+    userId: Joi.number().required()
+}).options({ abortEarly: false })
+
+const getBannersValidator = Joi.object().keys({
+    pageSize: Joi.number().required(),
+    pageNumber: Joi.number().required(),
+    searchText: Joi.string().default("").allow('')
+}).options({ abortEarly: false })
+
+
+export default {
+    bannerIdValidator,
+    addBannerValidator,
+    deleteBannerValidator,
+    getBannersValidator
+}
