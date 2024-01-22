@@ -12,7 +12,6 @@
 //import { CompanyViewsDTO } from "./companyViewsDTO"
 import CompanyDTO from "../company/CompanyDTO.js";
 import ProductDTO from "../product/ProductDTO.js";
-import OrderLinkingDTO from "./OrderLinkingDTO.js";
 import OrderProductDTO from "./OrderProductDTO.js";
  class OrderDTO{
   orderId;	

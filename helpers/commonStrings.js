@@ -7,6 +7,8 @@ const ORDERS = {
     CANCEL: "cancel",
     PLACE: "place",
     COUNT: "count",
+    READ: "read",
+    AUTO: "auto-generate",
     BUYER:"buyer"
 }
 

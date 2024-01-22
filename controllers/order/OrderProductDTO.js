@@ -3,7 +3,10 @@ import ProductDTO from "../product/ProductDTO.js"
 class OrderProductDTO{
     orderProductId
     orderId
-    product = new ProductDTO()
+    productId
+    productName
+    productTypeId
+    // product = new ProductDTO()
     productDescription
     productQty
     productUom

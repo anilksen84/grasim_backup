@@ -113,7 +113,7 @@ const patchOrder = async (req, res) => {
       const action = req.body.action;
       const orderId = req.params.orderId;
       switch(action){
-        case ORDERS.UNLINK : {const { orderCompanyKeyId, userId } = req.body;
+        case ORDERS.UNLINK: {const { orderCompanyKeyId, userId } = req.body;
         const result = await  orderValidator.unlinkOrder.validateAsync({ orderId, orderCompanyKeyId, userId})
         const [data] = await orderServices.unlinkOrder(result)
         res.send(
@@ -124,9 +124,8 @@ const patchOrder = async (req, res) => {
             }
         );}
         break;
-        case ORDERS.LINK : {const { orderCompanyKeyId, linkedOrderId, linkedCompanyKeyId, userId } = req.body;
+        case ORDERS.LINK: {const { orderCompanyKeyId, linkedOrderId, linkedCompanyKeyId, userId } = req.body;
         const result = await orderValidator.linkOrder.validateAsync({ orderId, orderCompanyKeyId, linkedOrderId, linkedCompanyKeyId, userId});
-        // const data1 = await linkOrderService(response);
         const data1 = await orderServices.linkOrder(result.orderId, result.orderCompanyKeyId, result.linkedOrderId, result.linkedCompanyKeyId, result.userId);
         res.status(httpStatus.OK).
             send(
@@ -137,7 +136,7 @@ const patchOrder = async (req, res) => {
                 }
             );}
             break;
-            case ORDERS.CANCEL : { 
+            case ORDERS.CANCEL: { 
               const {cancelReason, userId } = req.body;
               const validationData = await orderValidator.cancelOrder.validateAsync({ orderId, cancelReason, userId });
               const result = await orderServices.cancelOrder(validationData)
@@ -145,17 +144,21 @@ const patchOrder = async (req, res) => {
             .send({ error: 0, msg: orderErrorMessage.success.orderCancelled, data: result });
             }
             break;
-            case ORDERS.PLACE : { 
-              {const { orderCompanyKeyId, userId } = req.body;
+            case ORDERS.PLACE: { 
+              const { orderCompanyKeyId, userId } = req.body;
               const validationData = await orderValidator.placeOrder.validateAsync({ orderId, orderCompanyKeyId, userId });
               const result = await orderServices.placeOrder( validationData );
               res
                 .status(httpStatus.OK)
                 .send({ error: 0, msg: orderErrorMessage.success.orderPlaced, data: result });
-            }
-            break;
-          
-      }
+             }
+             break;
+             case ORDERS.READ: 
+              await orderValidator.updateOrderRead.validateAsync({ orderId });
+              await orderServices.updateOrderRead({ orderId });
+                res
+                  .status(httpStatus.OK)
+                  .send({ error: 0, msg: orderErrorMessage.success.orderPlaced, data: result });
   }
       logger.info(`${LoggerMessages.infoMessages.exited} patchOrder`,{filepath: filePath})
 }
@@ -244,8 +247,11 @@ const addOrderProduct = async (req, res) => {
 };
 
 const createOrder = async (req, res) => {
-  
-   const validationData = await orderValidator.createOrder.validateAsync(req.body);
+   const type = req.body.type;
+   if( type === ORDERS.AUTO){
+    await orderServices.generateOrder(req.body.shipmentId, req.body.orderNumber, req.body.userId) // WIP
+   } else {
+    const validationData = await orderValidator.createOrder.validateAsync(req.body);
     const {
       orderNumber,
       orderCompanyKeyId,
@@ -253,7 +259,7 @@ const createOrder = async (req, res) => {
       orderDate,
       orderStatus,
       orderDescription,
-      orderExpecteddate, 
+      orderExpectedDate, 
       createdBy
       } = validationData;
  
@@ -264,7 +270,7 @@ const createOrder = async (req, res) => {
       orderDate,
       orderStatus,
       orderDescription,
-      orderExpecteddate, 
+      orderExpectedDate, 
       createdBy
       
     );
@@ -274,6 +280,7 @@ const createOrder = async (req, res) => {
              msg:  "Order Created Succusfully",
              data: result 
           });
+   }
 };
 
 const checkOrderNoDuplicate = async (req, res) => {
@@ -495,7 +502,6 @@ const uploadOrder = async (req, res) => {
   // };
  
   const getDashboardOrders = async (req, res) => {
-      console.log("from_date", req.body);
       const validationData = await orderValidator.getDashboardOrders.validateAsync(req.body);
       // const {
       //   from_date,
@@ -516,9 +522,6 @@ const uploadOrder = async (req, res) => {
   };
 
   const getOrders = async (req, res) => {
-    //const type = req.query.type
-    //const action = req.query.action
-    // need to validate query params first?
     const { type, action, searchText, fromDate, toDate, dbParamText, pageSize, pageNumber} = req.query;
     const { companyKeyId } = req.body;  //need to be fetched from userDetails, not to be passed in body
     let validationData, result;

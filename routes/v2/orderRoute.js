@@ -34,7 +34,7 @@ orders.post('/upload_order', orderController.uploadOrder)
 //orders.get('/get_product_type', getProductTypes) // to get the product type
 orders.get('/get-order-product/:id', orderController.getOrderProduct) // to get the order product details
 orders.get('/get_product_category', orderController.getProductCategory) //to get the product category
-orders.patch('/:orderid', orderController.updateOrderRead) //to get the product category //Shivani to add this in common patch controller
+orders.patch('/:orderId', orderController.updateOrderRead) //to get the product category 
 // orders.get('/tag_status/:ID', gettagrequeststatus)// to get the tag status
 // orders.get('/get_supplier_companies',getsuppliercompanies)// to get the supplier companies
 // orders.post('/cancel_order', orderController.cancelOrder) // to cancel the order in the outbox

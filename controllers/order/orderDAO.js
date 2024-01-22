@@ -95,19 +95,19 @@ const getOrderProduct = async (value) => {
 return result;
   };
 
-  const checkIsOrderExists = async (order_number, order_companykeyid, table_name, column_name1, column_name2) => {
+  const checkOrderExists = async (order_number, order_companykeyid, table_name, column_name1, column_name2) => {
     const value = { order_number, order_companykeyid, table_name, column_name1, column_name2 };
     return await sequelize.query(`SELECT COUNT(*) FROM ${table_name}
     WHERE 	${column_name1} = $order_number
             AND ${column_name2} = $order_companykeyid
-            AND is_deleted = 0 AND is_cancelled = 0`,
+            AND is_deleted = 0`,
         {
             bind: value,
             type: QueryTypes.SELECT
         });
 }
 
-const checkOrderExists = async (order_number, order_companykeyid, table_name, column_name1, column_name2) => {
+const checkIsOrderExists = async (order_number, order_companykeyid, table_name, column_name1, column_name2) => {
     const value = { order_number, order_companykeyid, table_name, column_name1, column_name2 };
     return await sequelize.query(`SELECT COUNT(*) FROM ${table_name}
     WHERE 	${column_name1} = $order_number
@@ -144,15 +144,15 @@ const getOrderIdByOrderNumber = async (value) => {
 const updateOrder = async (value) => {
         await sequelize.query(` UPDATE orders
     SET
-            order_number = $orderNumber,
-            order_company_key_id = $orderCompanyKeyId,
-            supplier_company_key_id = $supplierCompanyKeyId,
-            order_date = $orderDate,
-            order_expected_date= $orderExpectedDate,
-            order_description = $orderDescription,
+            order_number = $order_number,
+            order_company_key_id = $order_company_key_id,
+            supplier_company_key_id = $supplier_company_key_id,
+            order_date = $order_date,
+            order_expected_date= $order_expected_date,
+            order_description = $order_description,
             modified_date = now(),
-            modified_by = $userId           
-    WHERE   order_id = $orderId;
+            modified_by = $modified_by           
+    WHERE   order_id = $order_id;
  `,
         {
             bind: value,
@@ -253,17 +253,17 @@ const checkIsFlatknitterOrYarnDyeing = async(value) => {
 
 const updateOrderProduct = async(value) => {
     await sequelize.query(`UPDATE order_product
-        SET product_qty = $productQty,
-            product_id = $productId,
-            product_description = $productDescription,
-            product_uom = $productUom,
-            GLM = $pGLM,
-            MPG = $pMPG,
-            GPG = $pGPG,
-            blend_percentage = $blendPercentage,
-            modified_by = $userId,
+        SET product_qty = $product_qty,
+            product_id = $product_id,
+            product_description = $product_description,
+            product_uom = $product_uom,
+            GLM = $GLM,
+            MPG = $MPG,
+            GPG = $GPG,
+            blend_percentage = $blend_percentage,
+            modified_by = $modified_by,
             modified_date = now()
-        WHERE order_product_id = $orderProductId`,
+        WHERE order_product_id = $order_product_id`,
             {
                 bind: value,
                 type: QueryTypes.UPDATE
@@ -338,10 +338,10 @@ const updateOrderForLinkOrder = async(value) => {
     await sequelize.query(`
             UPDATE orders
             SET is_linked = 1,
-                asset_id = '${linkedOrderAssetId}',
+                asset_id = $linkedOrderAssetId,
                 modified_date = NOW(),
-                modified_by = ${userId}
-            WHERE order_id = ${orderId}
+                modified_by = $userId
+            WHERE order_id = $orderId
         `,
         {
             bind: value,
@@ -369,7 +369,7 @@ const getId = async(id, columnValue1, tableName, columnName1) => {
     SELECT ${id} FROM ${tableName} WHERE ${columnName1}=$columnValue1`,
     {
         bind: value,
-        type: QueryTypes.INSERT
+        type: QueryTypes.SELECT
     });
 }
 
@@ -379,8 +379,8 @@ const insertOrder = async(value) => {
         order_number, order_company_key_id, supplier_company_key_id, 
         order_date, order_expected_date, order_description,order_status, asset_id, created_by)
     VALUES (
-(select max(order_id) from orders)+1,$orderNumber, $orderCompanyKeyId, $supplierCompanyKeyId,
-        $orderDate, $orderExpecteddate, $orderDescription, $orderStatus, $assetid, $createdBy )`,
+(select max(order_id) from orders)+1,$order_number, $order_company_key_id, $supplier_company_key_id,
+        $order_date, $order_expected_date, $order_description, $order_status, $asset_id, $created_by )`,
 
         //return 
         {
@@ -481,7 +481,6 @@ const getIncomingOrders = async (value) => {
     //                 )
     //         )
     // )
-    console.log(value)
     const result = await sequelize.query(
         ` SELECT orders.order_id, 
         orders.order_number, 
@@ -659,7 +658,7 @@ const placeOrder = async(value) => {
 const checkOrderProductCount = async(value) => {
     
     return await sequelize.query(`SELECT COUNT(*) as total FROM order_product 
-    WHERE product_id = $productId AND order_id= $pOrderId AND is_deleted = 0;`,
+    WHERE product_id = $productId AND order_id= $OrderId AND is_deleted = 0;`,
 
     {
         bind: value,
@@ -672,8 +671,8 @@ const insertDataOrderProduct = async(value) => {
     
     return await sequelize.query(`INSERT INTO order_product (order_product_id, order_id, product_id, product_description, product_qty, product_uom,
         GLM, MPG, GPG, blend_percentage,created_by)
-     VALUES ((select max(order_product_id) from order_product) + 1, $pOrderId, $productId, $productDescription, $productQty, $productUom, 
-        $pGlm}', $pMpg', $pGpg, $blendPercentage, $userId)`,
+     VALUES ((select max(order_product_id) from order_product) + 1, $order_id, $product_id, $product_description, $product_qty, $product_uom, 
+        $GLM}', $MPG', $GPG, $blend_percentage, $created_by)`,
 
     {
         bind: value,
@@ -771,10 +770,78 @@ const getNewIncomingOrdersCount = async (value) => {
     return data[0][0];
   };
 
+  const updateOrderRead = async (value) => {
+    return await sequelize.query(`UPDATE orders SET is_read = 1 WHERE order_id = $orderId;`,
+    {
+        bind: value,
+        type: QueryTypes.UPDATE
+    });
+  };
+
+  const generateOrder = async (value) => {
+    await sequelize.transaction(async (t) => {
+        // Create order
+        await sequelize.query( `INSERT INTO orders (
+            order_number, order_company_key_id, supplier_company_key_id, 
+            order_date, order_expected_date, order_description, order_status, 
+            is_order_placed, is_linked, is_read, asset_id, created_by
+          ) VALUES (
+            $order_number, $order_company_key_id, $supplier_company_key_id,
+            NOW(), NOW() + INTERVAL '1 DAY', $order_description, $order_status, 
+            1, 1, 1, $asset_id_temp, $created_by
+          );
+          `,
+          {
+            bind: value,
+            type: QueryTypes.INSERT,
+            transaction: t,
+        });
+  
+        // Create order products based on the products shipping in shipment
+        await sequelize.query(
+          `
+          INSERT INTO order_product (order_id, product_id, product_description, product_qty, product_uom, blend_percentage, created_by)
+          SELECT $order_id, product_id, product_description, product_qty, product_uom, blend_percentage, $created_by
+          FROM shipment_product WHERE shipment_id = $shipment_id AND is_deleted = 0;
+          `,
+          {
+            bind: value,
+            type: QueryTypes.INSERT,
+            transaction: t,
+        });
+  
+        // Link generated order with the shipment in order_shipments table
+        await sequelize.query(
+          `
+          INSERT INTO order_shipments (order_id, shipment_id, created_by)
+          VALUES ($order_id, $shipment_id, $user_id);
+          `,
+          {
+            bind: value,
+            type: QueryTypes.INSERT,
+            transaction: t,
+        });
+
+        // Update shipmment table for is_linked column to 1
+        await sequelize.query(
+            `UPDATE shipment 
+            SET is_linked =1, asset_id = asset_id_temp
+            WHERE shipment_id = $shipment_id;
+            `,
+            {
+              bind: value,
+              type: QueryTypes.UPDATE,
+              transaction: t,
+          });
+        
+    })
+  };
+
 export default { getOrderEmailUsers, getOrderProduct, getDashboardOrders, viewOrder, checkIsOrderExists, checkOrderPlaced, getOrderIdByOrderNumber, 
     updateOrder, unlinkOrder, deleteOrder, deleteOrderProduct, checkIsGarmenter, checkIsFlatknitterOrYarnDyeing, updateOrderProduct, 
     checkOrderNumberDuplicate, getCompanyKeyId,insertOrder,checkCompanyTypeMapping,checkCompanyTypeMappingFkYd,checkOrderProductCount,
     insertDataOrderProduct, getCompanyTypeShortName, saveProductTypeIds, insertProductByProductName, getProductIdByProductName, getCountProductByProductName,
     getOrderLinkingId, updateOrderLinking, insertOrderLinking, getId, getTotalIncomingRecords, getTotalOutgoingRecords, getOrderCompanyKeyId, 
-    getIncomingOrders, getOutgoingOrders, cancelOrder, placeOrder, getAssetIdByLinkedId, updateOrderForLinkOrder, checkOrderExists, getNewIncomingOrdersCount
+    getIncomingOrders, getOutgoingOrders, cancelOrder, placeOrder, getAssetIdByLinkedId, updateOrderForLinkOrder, checkOrderExists, getNewIncomingOrdersCount,
+    updateOrderRead, generateOrder
 };

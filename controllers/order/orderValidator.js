@@ -168,7 +168,7 @@ const getOrderProduct = Joi.object().keys({
   });
 
   const updateOrderRead = Joi.object().keys({
-    orderid: Joi.number().required()
+    orderId: Joi.number().required()
   });
 
   const validategettagrequest = Joi.object().keys({
