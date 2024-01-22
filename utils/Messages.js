@@ -39,6 +39,7 @@ const orderErrorMessage = {
         "getOrders":  "Orders returned successfully"
     },
     error: {
+        "invoiceExists":"Invoice number already exist"
 
     }
 }

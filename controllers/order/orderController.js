@@ -287,14 +287,12 @@ const checkOrderNoDuplicate = async (req, res) => {
    const validationData = await orderValidator.orderNoDuplicate.validateAsync(req.body);
     const {
       orderNo,
-      companyKeyId,
-      orderId
+      companyKeyId
       } = validationData;
  
     const result = await orderServices.checkOrderNoDuplicate(
       orderNo,
-      companyKeyId,
-      orderId
+      companyKeyId
     );
     res
     
@@ -338,7 +336,7 @@ const uploadOrder = async (req, res) => {
   const getProductCategory = async (req, res) => {
  
       //const { order_number, order_companykeyid } = req.query;
-      const result = await orderServices.getproductcategory();
+      const result = await orderServices.getProductCategory();
       res
         .status(httpStatus.OK)
         .send({ error: 0, msg: "New Orders for extracted successfully", data: result });

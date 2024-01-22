@@ -135,7 +135,6 @@ const validateUnlinkOrder = Joi.object().keys({
 });
 
 const validateOrderNoDuplicate = Joi.object().keys({
-  orderId: Joi.number().required(),
   orderNo: Joi.string().required(),  
   companyKeyId: Joi.number().required()   
   

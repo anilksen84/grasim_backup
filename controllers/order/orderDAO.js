@@ -85,9 +85,8 @@ WHERE o.order_id = $id
   };
 
 const getOrderProduct = async (value) => {
-
     const result =  await sequelize.query(`SELECT op.order_product_id, p.product_id,p.product_name, op.product_description, p.product_type_id, op.product_uom,op.product_qty, op.GLM, op.MPG, op.blend_percentage, op.GPG
-  FROM order_product op INNER JOIN product p ON p.product_id= op.product_id WHERE op.order_id = $id AND op.is_deleted = 0;`,
+  FROM order_product op INNER JOIN product p ON p.product_id= op.product_id WHERE op.order_id = $orderID AND op.is_deleted = 0;`,
   {
     bind: value,
     type: QueryTypes.SELECT
@@ -286,15 +285,15 @@ const getOrderLinkingId = async(value) => {
 
 const checkOrderNumberDuplicate = async(value) => {
     
-    return await sequelize.query(`SELECT COUNT(*) as total FROM orders 
+    const res = await sequelize.query(`SELECT COUNT(*) FROM orders 
     WHERE 	order_number = $orderNo AND is_deleted =0 AND is_cancelled = 0
-    AND order_company_key_id = $companyKeyId
-    AND  order_id != $orderId`,
+    AND order_company_key_id = $companyKeyId`,
         {
             bind: value,
             type: QueryTypes.SELECT
         }
     );
+    return res[0].count
 }
 
 const updateOrderLinking = async(value) => {

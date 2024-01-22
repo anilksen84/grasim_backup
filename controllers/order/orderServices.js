@@ -11,6 +11,9 @@ import OrderDTOMapper from "../../utils/dtoMappers/orderDTOMapper.js";
 import { OrderEntityMapper } from "../../utils/entitiesMappers/orderEntityMapper.js";
 import { OrderProductEntityMapper } from "../../utils/entitiesMappers/OrderProductEntityMapper.js";
 import OrderProductDTOMapper from "../../utils/dtoMappers/OrderProductDTOMapper.js";
+import { orderErrorMessage } from "../../utils/Messages.js";
+import httpStatus from "http-status";
+import {APIError} from "../../utils/api-error.js"
 // import { CompanyViewsDTO } from "../../utils/DTO/companyViewsDTO.js";
 
 // this query is user for vieworder bu order_id
@@ -77,11 +80,15 @@ const getNewIncomingOrdersCount = async (value) => {
 };
 
 const getOrderProduct = async (value) => {
-    return await orderDAO.getOrderProduct(value);
+    const  ordersProduct =  await orderDAO.getOrderProduct(value);
+    console.log("ordersProduct",ordersProduct)
+    const orderDTO = ordersProduct.map((ordersProduct) => new OrderProductDTOMapper().map(ordersProduct));
+    console.log("orderDTO",orderDTO)
+    return orderDTO
 
 };
 
-const getproductcategory = async () => {
+const getProductCategory = async () => {
   const data = await sequelize.query(
     `SELECT product_category_id, product_category_name FROM product_category WHERE is_deleted=0;`
   );
@@ -478,7 +485,12 @@ const createOrder = async (orderNumber, orderCompanyKeyId, supplierCompanyKeyId,
   const data1 = await orderDAO.getCompanyKeyId({ orderCompanyKeyId });
 
   const companytype_id = data1[0].company_type_id;
-
+const orderNoDuplicate = await orderDAO.checkOrderNumberDuplicate({orderNo:orderNumber,companyKeyId:orderCompanyKeyId})
+console.log('orderNoDuplicate',orderNoDuplicate);
+  if(orderNoDuplicate>0){
+    throw new APIError(httpStatus.CONFLICT,orderErrorMessage.error.invoiceExists);
+  }
+  else{
   if (companytype_id == 6) {
     assetId = uuidv4();
   }
@@ -487,17 +499,15 @@ const createOrder = async (orderNumber, orderCompanyKeyId, supplierCompanyKeyId,
   const data2 = await orderDAO.insertOrder(orderEntity);
 
   const orderId = await sequelize.query(`select max(order_id) as order_id from orders`);
-
-  console.log(orderId);
-
+  
   return orderId[0];
-
+}
 }
 
 // this query for check duplicate order no
-const checkOrderNoDuplicate = async (orderNo, companyKeyId, orderId) => {
+const checkOrderNoDuplicate = async (orderNo, companyKeyId) => {
 
-  const data1 = await orderDAO.checkOrderNumberDuplicate({ orderNo, companyKeyId, orderId });
+  const data1 = await orderDAO.checkOrderNumberDuplicate({ orderNo, companyKeyId });
 
   const checkExists = data1[0].total;
 
@@ -1186,7 +1196,7 @@ export default {
   viewOrder,
   getNewIncomingOrdersCount,
   getOrderProduct,
-  getproductcategory,
+  getProductCategory,
   updateOrderRead,
   //gettagrequeststatus,
   //getsuppliercompanies,
