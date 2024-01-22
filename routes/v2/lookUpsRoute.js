@@ -1,5 +1,5 @@
 import express from 'express';
-import lookUpsController from '../../controllers/public/lookups/lookUpsController.js'
+import lookUpsController from '../../controllers/public/lookUps/lookupsController.js'
 
 const lookUpsRoute = express.Router();
 lookUpsRoute.get('/garment-types', lookUpsController.getAllGarmentTypes) //to get the garment type for tag

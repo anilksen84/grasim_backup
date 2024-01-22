@@ -655,6 +655,83 @@ const placeOrder = async(value) => {
            });
 }
 
+// const getCompanyTypeShortNameFromCom = async (value) =>{
+
+// }
+const getCompanyTypeShortNameFromCompanyKeyID = async(value) => {
+    
+    return await sequelize.query(`SELECT company_type_shortname FROM vw_companies WHERE company_key_id=$orderCompanyKeyId`,
+
+    {
+        bind: value,
+        type: QueryTypes.SELECT
+    }
+);
+}
+const getOrderStdQtyMeter = async (value)=>{
+return await sequelize.query(`SELECT (CASE WHEN product_uom = 'Meter' THEN SUM(product_qty)
+WHEN product_uom = 'kg' THEN SUM((product_qty*1000)/GLM)
+WHEN product_uom = 'Metric Ton' THEN SUM(((product_qty*1000)*1000)/GLM)
+WHEN product_uom = 'Pieces' THEN SUM(product_qty * MPG)
+END
+)
+FROM order_product WHERE order_id=$orderId GROUP BY product_uom;`,
+{
+    bind: value,
+    type: QueryTypes.SELECT
+}
+);
+}
+const getOrderStdQtyKg = async (value)=>{
+    return await sequelize.query(`SELECT (CASE WHEN product_uom = 'Meter' THEN SUM(product_qty)
+    WHEN product_uom = 'kg' THEN SUM((product_qty*1000)/GLM)
+    WHEN product_uom = 'Metric Ton' THEN SUM(((product_qty*1000)*1000)/GLM)
+    WHEN product_uom = 'Pieces' THEN SUM(product_qty * MPG)
+    END
+    )
+    FROM order_product WHERE order_id=$orderId GROUP BY product_uom;`,
+    {
+        bind: value,
+        type: QueryTypes.SELECT
+    }
+    );
+    }
+    const getOrderStdQtyPieces = async (value)=>{
+        return await sequelize.query(`SELECT (CASE WHEN product_uom = 'Meter' THEN SUM(product_qty)
+        WHEN product_uom = 'kg' THEN SUM((product_qty*1000)/GLM)
+        WHEN product_uom = 'Metric Ton' THEN SUM(((product_qty*1000)*1000)/GLM)
+        WHEN product_uom = 'Pieces' THEN SUM(product_qty * MPG)
+        END
+        )
+        FROM order_product WHERE order_id=$orderId GROUP BY product_uom;`,
+        {
+            bind: value,
+            type: QueryTypes.SELECT
+        }
+        );
+        }
+        const getSupplierCompanyKeyIdFromOrderID = async(value)=>{
+            return await sequelize.query(`SELECT supplier_company_key_id FROM orders WHERE order_id=$orderId`,
+            {
+                bind: value,
+                type: QueryTypes.SELECT
+            });
+        }
+
+        const getLinkedOrderIDByOrderId = async(value)=>{
+            return await sequelize.query(`SELECT linked_order_id FROM order_linking WHERE order_id=$orderId`,
+            {
+                bind: value,
+                type: QueryTypes.SELECT
+            });
+        }
+        const getOrderProcessFlowByOrderID = async(value)=>{
+            return await sequelize.query(`SELECT COUNT(*) FROM order_process_flow WHERE order_id = $linkedOrderId AND is_deleted = 0;`,
+            {
+                bind: value,
+                type: QueryTypes.SELECT
+            });
+        }
 const checkOrderProductCount = async(value) => {
     
     return await sequelize.query(`SELECT COUNT(*) as total FROM order_product 
@@ -842,6 +919,7 @@ export default { getOrderEmailUsers, getOrderProduct, getDashboardOrders, viewOr
     checkOrderNumberDuplicate, getCompanyKeyId,insertOrder,checkCompanyTypeMapping,checkCompanyTypeMappingFkYd,checkOrderProductCount,
     insertDataOrderProduct, getCompanyTypeShortName, saveProductTypeIds, insertProductByProductName, getProductIdByProductName, getCountProductByProductName,
     getOrderLinkingId, updateOrderLinking, insertOrderLinking, getId, getTotalIncomingRecords, getTotalOutgoingRecords, getOrderCompanyKeyId, 
-    getIncomingOrders, getOutgoingOrders, cancelOrder, placeOrder, getAssetIdByLinkedId, updateOrderForLinkOrder, checkOrderExists, getNewIncomingOrdersCount,
-    updateOrderRead, generateOrder
+    getIncomingOrders, getOutgoingOrders, cancelOrder, placeOrder, getAssetIdByLinkedId, updateOrderForLinkOrder, checkOrderExists,
+    getCompanyTypeShortNameFromCompanyKeyID,getOrderStdQtyMeter,getOrderStdQtyKg,getOrderStdQtyPieces,getSupplierCompanyKeyIdFromOrderID,
+    getLinkedOrderIDByOrderId,getOrderProcessFlowByOrderID, getNewIncomingOrdersCount,updateOrderRead, generateOrder
 };
