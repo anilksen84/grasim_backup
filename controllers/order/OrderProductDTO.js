@@ -2,7 +2,6 @@ import ProductDTO from "../product/ProductDTO.js"
 
 class OrderProductDTO{
     orderProductId
-    orderId
     productId
     productName
     productTypeId

@@ -20,9 +20,10 @@ const viewOrder = async (value) => {
   const productDetails = await orderDAO.getOrderProduct(value)
  // orderDTO = orders.map((order) => new OrderDTOMapper().map(order))
   const [OrdersDetail] = orderDetails
-  const orderDTO = new OrderDTOMapper().map(OrdersDetail);
-  const orderProductDTOArray = productDetails.map((product) => new OrderProductDTOMapper().map(product))
-  return [orderDTO, orderProductDTOArray]
+  const orderDTO = new OrderDTOMapper().map(OrdersDetail,productDetails);
+  // const orderProductDTOArray = productDetails.map((product) => new OrderProductDTOMapper().map(product))
+  return orderDTO;
+  // return [orderDTO, orderProductDTOArray]
 };
 
 //  for getting incoming orders
@@ -55,6 +56,7 @@ const getOutgoingOrder = async ( companyKeyId, fromDate='', toDate='', searchTex
     const orderCompanyKeyIdArray = await orderDAO.getOrderCompanyKeyId({ companyKeyId });
     const orderCompanyKeyIds = orderCompanyKeyIdArray.map(company => company.company_key_id);
     const totalRecords = await orderDAO.getTotalOutgoingRecords({ orderCompanyKeyIds });
+    console.log("totalRecords",totalRecords);
   if(orderCompanyKeyIds != undefined && action === ORDERS.DOWNLOAD){
     const orders  =  await orderDAO.getOutgoingOrders({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText, "pageSize":totalRecords , "recordStartCount":0 });
     orderDTO = orders.map((order) => new OrderDTOMapper().map(order))

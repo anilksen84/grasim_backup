@@ -549,7 +549,7 @@ const uploadOrder = async (req, res) => {
             break;
       case ORDERS.OUTGOING: 
       if(action === ORDERS.DOWNLOAD){
-        validationData = await orderValidator.getOrders.validateAsync({ companyKeyId, fromDate, toDate, searchText, dbParamText});
+        validationData = await orderValidator.downloadOrders.validateAsync({ companyKeyId, fromDate, toDate, searchText, dbParamText});
         result = await orderServices.getOutgoingOrder( companyKeyId, fromDate, toDate, searchText, dbParamText, action );
         res
           .status(httpStatus.OK)
