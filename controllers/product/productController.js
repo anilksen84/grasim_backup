@@ -109,9 +109,7 @@ const updateProduct = async (req, res) => {
     res.send({
         success: true,
         msg: PRODUCTS.UPDATED_SUCCESS_MESSAGE,
-        data: {
-            id: result.productId
-        }
+        data: PRODUCTS.UPDATED_SUCCESS_CODE
     })
     logger.info("Product updated with id : " + result.productId)
     logger.info(`${LoggerMessages.infoMessages.exited} updateProduct`, { filepath: filePath })
@@ -125,11 +123,11 @@ const addProduct = async (req, res) => {
     res.send(
         {
             success: true,
-            msg: PRODUCTS.ADDED_SUCCESS_MESSAGE,
+            msg: PRODUCTS.CREATED_SUCCESS_MESSAGE,
             data: PRODUCTS.CREATED_CODE,
         }
     )
-    logger.info("Product added with id : " + productId)
+    logger.info("Product added with id : " + result.productId)
     logger.info(`${LoggerMessages.infoMessages.exited} addProduct`, { filepath: filePath })
 }
 
