@@ -367,9 +367,36 @@ const insertProductByProductName = async(value) => {
 
 }
 
+const getUomWithoutType = async() => {
+
+    const res = await sequelize.query(`SELECT distinct uom_id, uom  FROM uom`,
+
+    {
+       // bind: value,
+        type: QueryTypes.SELECT
+    }
+);
+
+    return res;
+
+}
+
+const getUomWithType = async(value) => {
+
+    const res = await sequelize.query(`SELECT distinct u.uom_id, u.uom FROM uom u INNER JOIN uom_access_map uam ON uam.uom_id = u.uom_id WHERE u.is_deleted = 0 and uam.product_type_id IN (SELECT product_type_id FROM product_access_map WHERE is_deleted = 0 and company_type_id IN (SELECT company_role_id FROM company_roles_mapping  WHERE company_key_id= $companyKeyId AND map_type = $unitMapType AND is_deleted=0))`,
+
+    {
+        bind: value,
+        type: QueryTypes.SELECT
+    }
+);
+
+    return res;
+
+}
 
 export {
     getOrderEmailUsersDAO, checkOrderExistsDAO, checkOrderPlacedDAO, getOrderIdByOrderNumberDAO, updateOrderDAO, unlinkOrderDAO, deleteOrderDAO, deleteOrderProductDAO, isGarmenterDAO, isFlatknitterOrYarndyeingDAO, updateOrderProductDAO, checkOrderNumberDuplicateDAO,
     getCompanyKeyIdDAO,insertOrderDAO,checkCompanyTypeMappingDAO,checkCompanyTypeMappingFkYdDAO,checkOrderProductCountDAO,
-    insertDataOrderProductDAO, getCompanyTypeShortName, saveProductTypeIds,insertProductByProductName,getProductIdByProductName,getCountProductByProductName
+    insertDataOrderProductDAO, getCompanyTypeShortName, saveProductTypeIds,insertProductByProductName,getProductIdByProductName,getCountProductByProductName,getUomWithoutType,getUomWithType
 };

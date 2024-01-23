@@ -27,7 +27,7 @@ getOrderEmailUsersService, getOrderIdByOrderNumberService, getOrderTraceService,
 } from "./orderServices.js";
 import { validateIncomingOrder, validateViewOrder, validategetnewOrder, validateCreateOrder, validateUnlinkOrder, validateOrderNoDuplicate,validateAddOrderProduct, validateUploadOrder,validategetOrderproduct  , validateupdateOrder , 
   validategettagrequest , validategetsuppliercompanies , validatecancelorder, validategetsuppliertype , validatecreatetagrequest, validatefulfilledorder, validatedashboardgetorders , validategetincomingordersdownload , validategetoutgoingorders , validategetoutgoingordersdownload, validateplaceorder,
-  getOrderEmailUsersValidator, getOrderIdByOrderNumberValidator, getOrderTraceValidator, updateOrderValidator, updateOrderProductValidator, unlinkOrderValidator, deleteOrderValidator, deleteOrderProductValidator, validateOrderid, validateLinkingOrders} from "./orderValidator.js";
+  getOrderEmailUsersValidator, getOrderIdByOrderNumberValidator, getOrderTraceValidator, updateOrderValidator, updateOrderProductValidator, unlinkOrderValidator, deleteOrderValidator, deleteOrderProductValidator, validateOrderid, validateLinkingOrders,validateUom} from "./orderValidator.js";
 
   var filePath = fileURLToPath(import.meta.url);
 
@@ -146,10 +146,6 @@ const getnewrecordcount = async (req, res) => {
     const {
         company_keyid,
     } = validationData;
-    //const { order_number, order_companykeyid } = req.query;
-    // console.log("req.body",req.body);
-    // console.log("order_number",order_number,"order_companykeyid",order_companykeyid);
-    // console.log("validationData",validationData);
     const result = await getneworderServices(
         company_keyid
     );
@@ -160,8 +156,10 @@ const getnewrecordcount = async (req, res) => {
 
 const getUom = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} getUom`,{filepath: filePath})
-  try {
-  
+  const validationData = await validateUom.validateAsync(req.query);
+  const {
+    type
+  } = validationData;
     const result = await getUomServices(
       req.params.id,
       req.query.type
@@ -169,26 +167,7 @@ const getUom = async (req, res) => {
     res
       .status(httpStatus.OK)
       .send({ error: 0, msg: "extracted UOM list", data: result });
-  } catch (err) {
-    // console.error(":==================:", err, ":==========:");
-    if (err.isJoi) {
-      const errorMessage =
-        err.details && err.details.length > 0
-          ? `${err.details[0].path.join(".")} ${err.details[0].message}`
-          : "Validation error";
-          logger.error(`${LoggerMessages.errorMessages.validationError}${errorMessage}`,{filepath: filePath});
-      res
-        .status(httpStatus.INTERNAL_SERVER_ERROR)
-        .send({ error: 1, msg: errorMessage, data: null });
-    } else {
-      logger.error(`${LoggerMessages.errorMessages.otherError}${err.message}`,{filepath: filePath});
-      // For other types of errors, use a generic error message.
-      console.log("errorMessage last else", err.message);
-      res
-        .status(httpStatus.INTERNAL_SERVER_ERROR)
-        .send({ error: 1, msg: err.message, data: null });
-    }
-  }
+  
   logger.info(`${LoggerMessages.infoMessages.exited} getUom`,{filepath: filePath})
 };
 
@@ -1310,51 +1289,24 @@ const getproducttype = async (req, res) => {
 
   const getLinkingOrders = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} getLinkingOrders`,{filepath: filePath})
-    try {
+    
       const validationData = await validateLinkingOrders.validateAsync(req.body);
       const {
-        companykey_id,
-        from_date,
-        to_date,
-        search_text,
-        page_size,
-        page_number,
+        companyKeyId,
+        fromDate,
+        toDate,
+        searchText,
+        pageSize,
+        pageNumber,
       } = validationData;
       
-      // console.log("order_number",order_number,"order_companykeyid",order_companykeyid);
-      // console.log("validationData",validationData);
-        const result = await getLinkingOrdersServices(
-        companykey_id,
-        from_date,
-        to_date,
-        search_text,
-        page_size,
-        page_number,
-      );
+        const result = await getLinkingOrdersServices(validationData);
       
       res
         .status(httpStatus.OK)
         .send({ error: 0, msg: "Linking Orders extracted successfully", data: result });
-    } catch (err) {
-      // console.error(":==================:", err, ":==========:");
-      if (err.isJoi) {
-        const errorMessage =
-          err.details && err.details.length > 0
-            ? `${err.details[0].path.join(".")} ${err.details[0].message}`
-            : "Validation error";
-            logger.error(`${LoggerMessages.errorMessages.validationError}${errorMessage}`,{filepath: filePath});
-        res
-          .status(httpStatus.INTERNAL_SERVER_ERROR)
-          .send({ error: 1, msg: errorMessage, data: null });
-      } else {
-        logger.error(`${LoggerMessages.errorMessages.otherError}${err.message}`,{filepath: filePath});
-        // For other types of errors, use a generic error message.
-        console.log("errorMessage last else", err.message);
-        res
-          .status(httpStatus.INTERNAL_SERVER_ERROR)
-          .send({ error: 1, msg: err.message, data: null });
-      }
-    }
+
+    
     logger.info(`${LoggerMessages.infoMessages.exited} getLinkingOrders`,{filepath: filePath})
   };
   

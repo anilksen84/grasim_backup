@@ -221,12 +221,12 @@ const validategetOrderproduct = Joi.object().keys({
   });
 
   const validateLinkingOrders = Joi.object().keys({
-    companykey_id: myJoi.number().required(),
-    from_date: myJoi.date().format('YYYY-MM-DD').raw().allow("").default(""),
-    to_date: myJoi.date().format('YYYY-MM-DD').raw().allow("").default(""),
-    search_text: Joi.string().allow(""),
-    page_size: Joi.number().required(),
-    page_number: Joi.number().required(),
+    companyKeyId: myJoi.number().required(),
+    fromDate: myJoi.date().format('YYYY-MM-DD').raw().allow("").default(""),
+    toDate: myJoi.date().format('YYYY-MM-DD').raw().allow("").default(""),
+    searchText: Joi.string().allow(""),
+    pageSize: Joi.number().required(),
+    pageNumber: Joi.number().required(),
   });
 
   const linkOrderValidator = Joi.object().keys({
@@ -237,8 +237,13 @@ const validategetOrderproduct = Joi.object().keys({
     "user_id" : Joi.number().required()
 })
 
+const validateUom = Joi.object().keys({
+  type: Joi.string().allow('')
+  
+});
+
   
 export {validateIncomingOrder , validateViewOrder , validategetnewOrder , validategetOrderproduct , validateupdateOrder , validategettagrequest,
 validategetsuppliercompanies,validatecancelorder, validategetsuppliertype, validatecreatetagrequest, validatefulfilledorder, validatedashboardgetorders, validategetincomingordersdownload, validategetoutgoingorders , validategetoutgoingordersdownload ,validateplaceorder,
 validateCreateOrder, validateUnlinkOrder, validateOrderNoDuplicate,validateAddOrderProduct, validateUploadOrder, getOrderEmailUsersValidator, getOrderIdByOrderNumberValidator, getOrderTraceValidator,
-updateOrderValidator, updateOrderProductValidator, unlinkOrderValidator, deleteOrderValidator, deleteOrderProductValidator, validateOrderid, validateLinkingOrders,linkOrderValidator}
+updateOrderValidator, updateOrderProductValidator, unlinkOrderValidator, deleteOrderValidator, deleteOrderProductValidator, validateOrderid, validateLinkingOrders,linkOrderValidator,validateUom}

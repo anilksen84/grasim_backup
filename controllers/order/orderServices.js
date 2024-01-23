@@ -1,8 +1,8 @@
 import sequelize from "../../config/config.js"
 //import { v4 as uuidv4 } from 'uuid';
 import { QueryTypes } from 'sequelize';
-import { getOrderEmailUsersDAO, checkOrderExistsDAO, checkOrderPlacedDAO, getOrderIdByOrderNumberDAO, updateOrderDAO, unlinkOrderDAO, deleteOrderDAO, deleteOrderProductDAO, isGarmenterDAO, isFlatknitterOrYarndyeingDAO, updateOrderProductDAO, checkOrderNumberDuplicateDAO, getCompanyKeyIdDAO, insertOrderDAO } from "./orderDAO.js";
-
+import { getOrderEmailUsersDAO, checkOrderExistsDAO, checkOrderPlacedDAO, getOrderIdByOrderNumberDAO, updateOrderDAO, unlinkOrderDAO, deleteOrderDAO, deleteOrderProductDAO, isGarmenterDAO, isFlatknitterOrYarndyeingDAO, updateOrderProductDAO, checkOrderNumberDuplicateDAO, getCompanyKeyIdDAO, insertOrderDAO,getUomWithType,getUomWithoutType } from "./orderDAO.js";
+ 
 // this query is user for vieworder bu order_id
 const vieworderServices = async (orderid) => {
   const data = await sequelize.query(`SELECT 	o.order_id,o.order_number,
@@ -1068,19 +1068,20 @@ const updateorderprocessflowServices = async (orderid, ordercompany_key_id, user
 
 
 // this query for get UOM
-const getUomServices = async (company_keyid, unit_map_type) => {
+const getUomServices = async (companyKeyId, unitMapType) => {
 
-  if (unit_map_type == '') {
-    const data = await sequelize.query(`SELECT distinct u.uom_id, u.uom  FROM uom u`);
+  if (unitMapType.length === 0) { 
+    const data = await getUomWithoutType();
 
-    return data[0];
+    return data;
 
   } else {
-    const data = await sequelize.query(`SELECT distinct u.uom_id, u.uom FROM uom u INNER JOIN uom_access_map uam ON uam.uom_id = u.uom_id WHERE u.is_deleted = 0 and uam.product_type_id IN (SELECT product_type_id FROM product_access_map WHERE is_deleted = 0 and company_type_id IN (SELECT company_role_id FROM company_roles_mapping  WHERE company_key_id='${company_keyid}') AND map_type = '${unit_map_type}' AND is_deleted=0)`);
-    return data[0];
+    const data = await getUomWithType({companyKeyId:companyKeyId,unitMapType:unitMapType})
+
+    return data;
   }
 
-  //  return data[0];
+  
 
 }
 
@@ -1216,8 +1217,6 @@ const createOrderServices = async (orderNumber, orderCompanyKeyId, supplierCompa
   const data2 = await insertOrderDAO({ orderNumber, orderCompanyKeyId, supplierCompanyKeyId, orderDate, orderStatus, orderDescription, orderExpecteddate, assetid, createdBy });
 
   const orderId = await sequelize.query(`select max(order_id) as order_id from orders`);
-
-  console.log(orderId);
 
   return orderId[0];
 

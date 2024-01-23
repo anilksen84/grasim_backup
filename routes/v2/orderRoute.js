@@ -22,7 +22,7 @@ orders.get("/is_order_shipment_started", isOrderShipmentStarted);  //to check wh
  orders.delete("/:orderId", deleteOrder) // API endpoint to delete the order orders/orderid
  orders.delete("/:orderId/products/:productId", deleteOrderProduct) // API endpoint to delete the product in an order
 
-orders.get('/get_uom/:id', getUom) // to get UOM
+orders.get('/getUom/:id', getUom) // to get UOM
 orders.post('/add_order_product/:p_order_id/product/:product_id', addOrderProduct) // to get UOM
 orders.post('/', createOrder)
 //orders.post('/unlink_order', unlinkOrder)
