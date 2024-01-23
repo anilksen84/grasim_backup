@@ -31,20 +31,6 @@ const viewOrder = async (req, res) => {
 
   logger.info(`${LoggerMessages.infoMessages.exited} viewOrder`,{filepath: filePath})
 };
-// this controller is user to get any new orders
-const getNewRecordOrder = async (req, res) => {
-    const validationData = await orderValidator.getNewRecordOrder.validateAsync(req.body);
-    const {
-        company_keyid,
-    } = validationData;
-    //const { order_number, order_companykeyid } = req.query;
-    const result = await orderServices.getneworder(
-        company_keyid
-    );
-    res
-      .status(httpStatus.OK)
-      .send({ error: 0, msg: "New Orders extracted successfully", data: result });
-};
 
 const getUom = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} getUom`,{filepath: filePath})
@@ -321,202 +307,12 @@ const uploadOrder = async (req, res) => {
   const getOrderProduct = async (req, res) => {
       const orderID = req.params.id;
       const validationData = await orderValidator.getOrderProduct.validateAsync({orderID}); 
-      // const {
-      //   orderID,
-      // } = validationData;
-      //const { order_number, order_companykeyid } = req.query;
       const result = await orderServices.getOrderProduct(
         validationData
       );
       res
         .status(httpStatus.OK)
         .send({ error: 0, msg: "Orders extracted successfully", data: result });
-  };
-
-  const getProductCategory = async (req, res) => {
- 
-      //const { order_number, order_companykeyid } = req.query;
-      const result = await orderServices.getProductCategory();
-      res
-        .status(httpStatus.OK)
-        .send({ error: 0, msg: "New Orders for extracted successfully", data: result });
-  };
-
-  const updateOrderRead = async (req, res) => {
-      const validationData = await orderValidator.updateOrderRead.validateAsync(req.body);
-      const {
-        orderid,
-      } = validationData;
-      //const { order_number, order_companykeyid } = req.query;
-      const result = await orderServices.updateorderread(
-        orderid
-      );
-      res
-        .status(httpStatus.OK)
-        .send({ error: 0, msg: "Orders extracted successfully", data: result });
-  };
-
-  // const gettagrequeststatus = async (req, res) => {
-  //   try {
-  //     logger.info(`${LoggerMessages.infoMessages.entered} gettagrequeststatus`,{filepath: filePath})
-  //     const {ID} = req.params;
-  //     const validationData = await validategettagrequest.validateAsync({ID});
-  //     // const {
-  //     //   orderid,
-  //     // } = validationData;
-  //     //const { order_number, order_companykeyid } = req.query;
-  //     // console.log("req.body",req.body);
-  //     // console.log("order_number",order_number,"order_companykeyid",order_companykeyid);
-  //      console.log("validationData",validationData);
-  //     const result = await gettagrequeststatus(
-  //       validationData
-  //     );
-  //     res
-  //       .status(httpStatus.OK)
-  //       .send({ error: 0, msg: "Tag request extracted successfully", data: result });
-  //   } catch (err) {
-  //     // console.error(":==================:", err, ":==========:");
-  //     if (err.isJoi) {
-  //       const errorMessage =
-  //         err.details && err.details.length > 0
-  //           ? `${err.details[0].path.join(".")} ${err.details[0].message}`
-  //           : "Validation error";
-  //           logger.error(`${LoggerMessages.errorMessages.validationError}${errorMessage}`,{filepath: filePath});
-  //           console.log("errorMessage", errorMessage);
-  //       res
-  //         .status(httpStatus.INTERNAL_SERVER_ERROR)
-  //         .send({ error: 1, msg: errorMessage, data: null });
-  //     } else {
-  //       logger.error(`${LoggerMessages.errorMessages.otherError}${err.message}`,{filepath: filePath});
-  //       // For other types of errors, use a generic error message.
-  //       console.log("errorMessage last else", err.message);
-  //       res
-  //         .status(httpStatus.INTERNAL_SERVER_ERROR)
-  //         .send({ error: 1, msg: err.message, data: null });
-  //     }
-  //   }
-  //   logger.info(`${LoggerMessages.infoMessages.exited} gettagrequeststatus`,{filepath: filePath})
-  // };
-
-  // const getsuppliercompanies = async (req, res) => {
-  //   try {
-  //     const validationData = await validategetsuppliercompanies.validateAsync(req.body);
-  //     const {
-  //       company_keyid,
-  //     } = validationData;
-  //     //const { order_number, order_companykeyid } = req.query;
-  //     const result = await getsuppliercompanies(
-  //       company_keyid
-  //     );
-  //     res
-  //       .status(httpStatus.OK)
-  //       .send({ error: 0, msg: "Supplier companies extracted successfully", data: result });
-  //   } catch (err) {
-  //     // console.error(":==================:", err, ":==========:");
-  //     if (err.isJoi) {
-  //       const errorMessage =
-  //         err.details && err.details.length > 0
-  //           ? `${err.details[0].path.join(".")} ${err.details[0].message}`
-  //           : "Validation error";
-  //       console.log("errorMessage", errorMessage);
-  //       res
-  //         .status(httpStatus.INTERNAL_SERVER_ERROR)
-  //         .send({ error: 1, msg: errorMessage, data: null });
-  //     } else {
-  //       // For other types of errors, use a generic error message.
-  //       console.log("errorMessage last else", err.message);
-  //       res
-  //         .status(httpStatus.INTERNAL_SERVER_ERROR)
-  //         .send({ error: 1, msg: err.message, data: null });
-  //     }
-  //   }
-  // };
-
-  // TODO: should be done in company module
-  // const getsuppliertype = async (req, res) => {
-  //     const validationData = await validategetsuppliertype.validateAsync(req.body);
-  //     const {
-  //       company_keyid,
-  //     } = validationData;
-  //     //const { order_number, order_companykeyid } = req.query;
-  //     // console.log("req.body",req.body);
-  //     // console.log("order_number",order_number,"order_companykeyid",order_companykeyid);
-  //     // console.log("validationData",validationData);
-  //     const result = await getsuppliertype(
-  //       company_keyid
-  //     );
-  //     res
-  //       .status(httpStatus.OK)
-  //       .send({ error: 0, msg: "Fetched supplier type successfully", data: result });
-  // };
-  
-  // const createtagrequest = async (req, res) => {
-  //     const validationData = await validatecreatetagrequest.validateAsync(req.body);
-  //     const {
-  //       company_keyid , 
-  //       orderid , 
-  //       ordernumber , 
-  //       quantityrequest , 
-  //       labelid , 
-  //       styleno , 
-  //       p_color , 
-  //       p_remarks , 
-  //       fibre_name , 
-  //       p_garment_type , 
-  //       gst_no , 
-  //       p_address , 
-  //       p_pincode , 
-  //       person_name , 
-  //       csvemail , 
-  //       person_no , 
-  //       user_id ,
-  //     } = validationData;
-  //     //const { order_number, order_companykeyid } = req.query;
-  //     // console.log("req.body",req.body);
-  //     // console.log("order_number",order_number,"order_companykeyid",order_companykeyid);
-  //     // console.log("validationData",validationData);
-  //     const result = await createtagrequestService(
-  //       company_keyid , 
-  //       orderid , 
-  //       ordernumber , 
-  //       quantityrequest , 
-  //       labelid , 
-  //       styleno , 
-  //       p_color , 
-  //       p_remarks , 
-  //       fibre_name , 
-  //       p_garment_type , 
-  //       gst_no , 
-  //       p_address , 
-  //       p_pincode , 
-  //       person_name , 
-  //       csvemail , 
-  //       person_no , 
-  //       user_id ,
-  //     );
-  //     res
-  //       .status(httpStatus.OK)
-  //       .send({ error: 0, msg: "Fetched supplier type successfully", data: result });
-  // };
- 
-  const getDashboardOrders = async (req, res) => {
-      const validationData = await orderValidator.getDashboardOrders.validateAsync(req.body);
-      // const {
-      //   from_date,
-      //   to_date,
-      // } = validationData;
-      // //const { order_number, order_companykeyid } = req.query;
-      // 
-      // console.log("order_number",order_number,"order_companykeyid",order_companykeyid);
-      // console.log("validationData",validationData);
-      const result = await orderServices.getDashboardOrders(
-        validationData.from_date,
-        validationData.to_date
-      );
-     // console.log("to_date",to_date);
-      res
-        .status(httpStatus.OK)
-        .send({ error: 0, msg: "order extracted successfully", data: result[0],totalRecords:result[0].length });
   };
 
   const getOrders = async (req, res) => {
@@ -574,9 +370,6 @@ const uploadOrder = async (req, res) => {
         page_size,
         page_number,
       } = validationData;
-      
-      // console.log("order_number",order_number,"order_companykeyid",order_companykeyid);
-      // console.log("validationData",validationData);
         const result = await orderServices.getLinkingOrders(
         companykey_id,
         from_date,
@@ -594,7 +387,6 @@ const uploadOrder = async (req, res) => {
   
 
 
-export default { viewOrder, getNewRecordOrder , getProductCategory , updateOrderRead, getOrders ,
+export default { viewOrder, getOrders ,
 getUom, addOrderProduct, createOrder, patchOrder, checkOrderNoDuplicate, uploadOrder, getOrderEmailUsers, getOrderIdByOrderNumber, 
-updateOrder, updateOrderProduct, deleteOrder, deleteOrderProduct, isOrderShipmentStarted , getOrderProduct ,
-getDashboardOrders , getOrders , getLinkingOrders};
+updateOrder, updateOrderProduct, deleteOrder, deleteOrderProduct, isOrderShipmentStarted , getOrderProduct , getOrders , getLinkingOrders};

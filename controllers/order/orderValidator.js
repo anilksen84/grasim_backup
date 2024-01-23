@@ -26,16 +26,6 @@ const getOrders = Joi.object().keys({
  pageSize: Joi.number().required(),
  pageNumber: Joi.number().required(),
 });
-// to get the buyer orders
-// const getBuyerOrders = Joi.object().keys({
-//   companyKeyId: myJoi.number().required(),
-//   buyerCompanyKeyId: myJoi.number().required(),
-//   fromDate: myJoi.date().format('YYYY-MM-DD').raw().allow("").default(""),
-//   toDate: myJoi.date().format('YYYY-MM-DD').raw().allow("").default(""),
-//   searchText: Joi.string().allow(""),
-//   pageSize: Joi.number().required(),
-//   pageNumber: Joi.number().required(),
-// });
 
 //to validate incoming and outgoing orders download buyer_companykey_id
 const downloadOrders = Joi.object().keys({
@@ -170,40 +160,11 @@ const getOrderProduct = Joi.object().keys({
     orderId: Joi.number().required()
   });
 
-  const validategettagrequest = Joi.object().keys({
-    ID: Joi.number().required()
-  });
-  
-  // const validategetsuppliercompanies = Joi.object().keys({
-  //   company_keyid: Joi.number().required()
-  // });
   const cancelOrder = Joi.object().keys({
     orderId: Joi.number().required(),
     cancelReason: Joi.string().default(''),
     userId: Joi.number().required()
   });
-  // const validategetsuppliertype= Joi.object().keys({
-  //   company_keyid: Joi.number().required()
-  // });
-  // const validatecreatetagrequest = Joi.object().keys({
-  //   company_keyid:Joi.number().required(),
-  //   orderid:Joi.number().required(),
-  //   ordernumber:Joi.number().required(),
-  //   quantityrequest:Joi.number().required(), 
-  //   labelid:Joi.number().required(), 
-  //   styleno:Joi.number().required(), 
-  //   p_color:Joi.string().default(''), 
-  //   p_remarks:Joi.string().default(''), 
-  //   fibre_name:Joi.string().default(''),
-  //   p_garment_type:Joi.string().default(''), 
-  //   gst_no:Joi.number().required(),
-  //   p_address:Joi.string().default(''),
-  //   p_pincode:Joi.string().default(''),
-  //   person_name:Joi.string().default(''), 
-  //   csvemail:Joi.string().default(''), 
-  //   person_no:Joi.number(), 
-  //   user_id:Joi.number(),
-  // });
   
   const getDashboardOrders = myJoi.object().keys({
     from_date: myJoi.date().format('YYYY-MM-DD').raw().allow("").default(""),
@@ -237,10 +198,5 @@ const getOrderProduct = Joi.object().keys({
 export default {validateIncomingOrder , viewOrder, getNewIncomingOrdersCount , getOrderProduct , updateOrderRead ,cancelOrder, placeOrder,
   createOrder, validateUnlinkOrder, validateOrderNoDuplicate,addOrderProduct, uploadOrder, getOrderEmailUsers, getOrderIdByOrderNumber,
   updateOrder, updateOrder, unlinkOrder, deleteOrder, deleteOrderProduct, OrderId, validateLinkingOrders, getOrders, downloadOrders ,
-    validategettagrequest,getDashboardOrders, validateOrderNoDuplicate, linkOrder, updateOrderProduct,//getBuyerOrders
+    getDashboardOrders, validateOrderNoDuplicate, linkOrder, updateOrderProduct
   }
-// export {validateIncomingOrder , validateviewOrder , getNewOrder , validategetOrderProduct , validateupdateOrder , validategettagrequest,
-// validategetsuppliercompanies,validatecancelorder, validategetsuppliertype, validatecreatetagrequest, validategetDashboardOrders, validategetincomingordersdownload, validategetoutgoingorders , validategetoutgoingordersdownload ,validateplaceorder,
-// validateCreateOrder, validateUnlinkOrder, validateOrderNoDuplicate,validateAddOrderProduct, validateUploadOrder, getOrderEmailUsersValidator, getOrderIdByOrderNumberValidator, getOrderTraceValidator,
-// updateOrderValidator, updateOrderProductValidator, unlinkOrderValidator, deleteOrderValidator, deleteOrderProductValidator, validateOrderid, validateLinkingOrders,linkOrderValidator}
-//  validategetsuppliertype, validatefulfilledorder, validatedashboardgetorders, validategetincomingordersdownload, validategetoutgoingorders , validategetoutgoingordersdownload

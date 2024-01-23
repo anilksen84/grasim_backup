@@ -3,6 +3,7 @@ class CompanyDTO {
     companyName;
     companyAddress;
     parentCompanyId;
+    parentCompanyName;
     companyUrl;
     companyDesc;
     rejectedReason;

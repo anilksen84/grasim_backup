@@ -50,12 +50,12 @@ class  OrderDTOMapper extends IDTOMapper{
         orderDto.linkedOrderNumber = orderData.linked_order_number;
         // orderDto.supplierCompany.companyId = orderData.receiver_company_key_id || orderData.supplier_company_key_id;
         // orderDto.orderCompanyKeyId = orderData.sender_company_key_id;
-        orderDto.buyerCompany.companyName = orderData.sender_company_name || orderData.ordercompanyname;
+        orderDto.buyerCompany.companyName = orderData.sender_company_name || orderData.order_company_name;
         orderDto.buyerCompany.companyKeyId = orderData.order_company_key_id || orderData.sender_company_key_id;
         orderDto.buyerCompany.companyTypeName = orderData.sender_company_type;
         orderDto.supplierCompany.parentCompanyId = orderData.receiver_parent_company_id;
         orderDto.supplierCompany.companyKeyId = orderData.receiver_company_key_id || orderData.supplier_company_key_id;
-        // orderDto.supplierCompany.parentCompanyName = orderData.receiver_parent_company_name 
+        orderDto.supplierCompany.parentCompanyName = orderData.receiver_parent_company_name 
         orderDto.supplierCompany.companyName = orderData.receiver_company_name || orderData.supplier_company_name;
         orderDto.orderDate = orderData.order_date;
         orderDto.orderDescription = orderData.order_description;
