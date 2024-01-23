@@ -11,6 +11,8 @@ const getNewShipmentCount = async (value) => {
     );
 }
 
+
+// TODO : ADD TO COMPANY MODULE
 const getChildCompanyIdFromParentCompanyId = async (id) => {
     return await sequelize.query(`SELECT company_key_id FROM vw_companies WHERE parent_company_id= $1`,
         {
@@ -19,7 +21,7 @@ const getChildCompanyIdFromParentCompanyId = async (id) => {
         })
 }
 
-const downloadIncomingShipments = async (id, search_text) => {
+const downloadIncomingShipments = async (buyerCompanyId, searchText) => {
     return await sequelize.query(`SELECT 	shipment.shipment_id,
                                     shipment.invoice_number,
                                     shipment.invoice_date,
@@ -79,12 +81,12 @@ const downloadIncomingShipments = async (id, search_text) => {
                                             OR o.order_number like concat('%', $2::varchar, '%')                
                                         )
                                 ORDER BY shipment.created_date DESC ;`, {
-        bind: [id, search_text],
+        bind: [buyerCompanyId, searchText],
         type: QueryTypes.SELECT
     })
 }
 
-const downloadOutgoingShipments = async (id, search_text) => {
+const downloadOutgoingShipments = async (sellerCompanyId, searchText) => {
     return await sequelize.query(`SELECT 	shipment.shipment_id,
                                             shipment.invoice_number,
                                             shipment.invoice_date,
@@ -145,12 +147,12 @@ const downloadOutgoingShipments = async (id, search_text) => {
                                                 OR o.order_number like concat('%', $2::varchar, '%')                
                                             )		
                                     ORDER BY created_date DESC ;`, {
-        bind: [id, search_text],
+        bind: [sellerCompanyId, searchText],
         type: QueryTypes.SELECT
     })
 }
 
-const getIncomingShipments = async (id, search_text, from_date, to_date, page_size, recordStartCount) => {
+const getIncomingShipments = async (sellerCompanyId, searchText, fromDate, toDate, pageSize, recordStartCount) => {
     return await sequelize.query(`SELECT 	shipment.shipment_id,
 		shipment.invoice_number,
 		shipment.invoice_date,
@@ -216,12 +218,12 @@ const getIncomingShipments = async (id, search_text, from_date, to_date, page_si
 			)
 	ORDER BY shipment.shipment_id DESC
     LIMIT $5 OFFSET $6 `, {
-        bind: [id, search_text, from_date, to_date, page_size, recordStartCount],
+        bind: [sellerCompanyId, searchText, fromDate, toDate, pageSize, recordStartCount],
         type: QueryTypes.SELECT
     })
 }
 
-const getOutgoingShipments = async (id, search_text, from_date, to_date, page_size, recordStartCount) => {
+const getOutgoingShipments = async (buyerCompanyId, searchText, fromDate, toDate, pageSize, recordStartCount) => {
     return await sequelize.query(`SELECT 	shipment.shipment_id,
 			shipment.invoice_number,
 			shipment.invoice_date,
@@ -284,7 +286,7 @@ const getOutgoingShipments = async (id, search_text, from_date, to_date, page_si
 				) 
 			 )
 	 LIMIT $5 OFFSET $6 `, {
-        bind: [id, search_text, from_date, to_date, page_size, recordStartCount],
+        bind: [buyerCompanyId, searchText, fromDate, toDate, pageSize, recordStartCount],
         type: QueryTypes.SELECT
     })
 }
@@ -298,36 +300,36 @@ const deleteShipmentProductLots = async (results) => {
                 deleted_date =  now(),
                 deleted_by  = $userId
             WHERE shipment_product_lot_id = $productLotId;`, {
-        bind: [results],
+        bind: results,
         type: QueryTypes.UPDATE
     })
 }
 
-const getShipmentProductIdFromShipmentProductLotId = async (id) => {
+const getShipmentProductIdFromShipmentProductLotId = async (shipmentProductLotId) => {
     return await sequelize.query(`SELECT shipment_product_id FROM shipment_product_lots WHERE shipment_product_lot_id = $1 and is_deleted  = 0`, {
-        bind: [id],
+        bind: [shipmentProductLotId],
         type: QueryTypes.SELECT
     })
 }
 
-const getReceivedStatusAndShippedStatusFromShipmentId = async (id) => {
+const getReceivedStatusAndShippedStatusFromShipmentId = async (shipmentId) => {
     return await sequelize.query(`SELECT is_received,is_shipped FROM shipment WHERE shipment_id = $1 and is_deleted  = 0`, {
-        bind: [id],
+        bind: [shipmentId],
         type: QueryTypes.SELECT
     })
 }
 
-const getPreviousModifiedDateFromShipmentId = async (id) => {
+const getPreviousModifiedDateFromShipmentId = async (shipmentId) => {
     return await sequelize.query(`SELECT modified_date FROM shipment WHERE shipment_id=$1`, {
-        bind: [id],
+        bind: [shipmentId],
         type: QueryTypes.SELECT
     })
 }
 
-const checkIfShipmentOrderExists = async (id) => {
+const checkIfShipmentOrderExists = async (shipmentId) => {
     return await sequelize.query(`SELECT COUNT(*) FROM order_shipments 
 		WHERE shipment_id =$1 AND is_deleted=0;`, {
-        bind: [id],
+        bind: [shipmentId],
         type: QueryTypes.SELECT
     })
 }
@@ -345,27 +347,27 @@ const updateShipmentReceivedStatus = async (id, userId, t) => {
     })
 }
 
-const getBuyerCompanyKeyIdAndSellerCompanyKeyIdFromShipmentId = async (id) => {
+const getBuyerCompanyKeyIdAndSellerCompanyKeyIdFromShipmentId = async (shipmentId) => {
     return await sequelize.query(`SELECT buyer_company_key_id,seller_company_key_id FROM shipment WHERE 
                                     shipment_id = $1 limit 1`, {
         type: QueryTypes.SELECT,
-        bind: [id]
+        bind: [shipmentId]
     })
 }
 
 // TODO : ADD THIS DAO TO COMPANY MODULE
-const getCompanyTypeFromCompanyId = async (id) => {
+const getCompanyTypeFromCompanyId = async (companyId) => {
     return await sequelize.query(`SELECT company_type_id FROM company_type_map 
 									WHERE company_key_id=$1 limit 1`, {
         type: QueryTypes.SELECT,
-        bind: [id]
+        bind: [companyId]
     })
 }
 
 // TODO : ADD THIS DAO TO COMPANY MODULE
-const getCompanyTypeShortNameFromCompanyId = async (id) => {
+const getCompanyTypeShortNameFromCompanyId = async (companyId) => {
     return await sequelize.query(`SELECT company_type_shortname FROM vw_companies WHERE company_key_id=$1;`, {
-        bind: [id],
+        bind: [companyId],
         type: QueryTypes.SELECT
     })
 }
@@ -378,12 +380,12 @@ const getPulpConversionFactorFromCompanyId = async (companyId) => {
     })
 }
 
-const updateShipmentLinkedStatus = async (id, _status) => {
+const updateShipmentLinkedStatus = async (id, status) => {
     return await sequelize.query(`UPDATE shipment 
 			 SET is_linked =$2, 
 				asset_id = asset_id_temp
         WHERE shipment_id =$1;`, {
-        bind: [id, _status],
+        bind: [id, status],
         type: QueryTypes.UPDATE
     })
 }
@@ -407,20 +409,20 @@ const updateOrderStatusToPartiallyFulfilledFromShipmentId = async (id, userId) =
     })
 }
 
-const getOrderIdFromShipmentId = async (id) => {
+const getOrderIdFromShipmentId = async (shipmentId) => {
     return await sequelize.query(`SELECT order_id FROM order_shipments WHERE shipment_id = $1 and is_deleted = 0`,
         {
-            bind: [id],
+            bind: [shipmentId],
             type: QueryTypes.SELECT
         })
 }
 
-const updateShipmentProductOrderIdFromShipmentId = async (id, orderId, t) => {
+const updateShipmentProductOrderIdFromShipmentId = async (shipmentId, orderId, t) => {
     return await sequelize.query(`UPDATE shipment_product
 				SET    order_id = $2						
 				WHERE   shipment_id=$1`, {
         type: QueryTypes.UPDATE,
-        bind: [id, orderId],
+        bind: [shipmentId, orderId],
         transaction: t
     })
 }
@@ -514,7 +516,7 @@ const getSumProductQuantity = async (orderId) => {
 }
 
 
-const getExternalVendorShipmentFromShipmentId = async (id) => {
+const getExternalVendorShipmentFromShipmentId = async (shipmentId) => {
     return await sequelize.query(`SELECT ext_vendor_shipment_id,
                                     shipment_id,
                                     Invoice_number,
@@ -534,7 +536,7 @@ const getExternalVendorShipmentFromShipmentId = async (id) => {
                             FROM ext_vendor_shipment evs
                             INNER JOIN vw_companies vwc ON vwc.company_key_id = evs.seller_company_key_id
                             WHERE shipment_id = $1 AND evs.is_deleted=0;`, {
-        bind: [id],
+        bind: [shipmentId],
         type: QueryTypes.SELECT
     })
 }

@@ -46,7 +46,7 @@ const shipmentIdValidator = Joi.object().keys({
 // TODO : ADD A VALIDATOR FOR ADD EXTERNAL SHIPMENT
 
 const receiveMultipleShipmentValidator = Joi.object().keys({
-    shipmentIds: Joi.string().required(),
+    shipmentIds: Joi.array().items(Joi.number()).required(),
     userId: Joi.number().required() // TODO : TO REMOVE THIS VALIDATION AND GET IT FROM LOGIN INFO
 }).options({ abortEarly: false });
 

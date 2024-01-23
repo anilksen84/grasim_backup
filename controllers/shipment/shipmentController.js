@@ -87,7 +87,7 @@ const getShipments = async (req, res) => {
 
 const deleteShipmentProductLots = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} deleteShipmentProductLots`, { filepath: filePath })
-  const result = await shipmentValidator.deleteShipmentProductLotsValidator.validateAsync({ shipmentId: req.params.id, productLotId: req.params.productLotId, userId: req.body.userId })
+  const result = await shipmentValidator.deleteShipmentProductLotsValidator.validateAsync({ shipmentId: req.params.shipmentId, productLotId: req.params.productLotId, userId: req.body.userId })
   const data = await shipmentServices.deleteShipmentProductLots(result)
   res.send({
     success: true,
@@ -99,9 +99,9 @@ const deleteShipmentProductLots = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.exited} deleteShipmentProductLots`, { filepath: filePath })
 }
 
-const addShipment = async (req, res) => {
+const createShipment = async (req, res) => {
   const action = req.body
-  logger.info(`${LoggerMessages.infoMessages.entered} addShipment`, { filepath: filePath })
+  logger.info(`${LoggerMessages.infoMessages.entered} createShipment`, { filepath: filePath })
   if (action.type == "forest") {
     logger.info(`${LoggerMessages.infoMessages.entered} generateForestShipment`, { filepath: filePath })
     const result = await shipmentValidator.generateForestShipmentValidator.validateAsync({
@@ -123,7 +123,7 @@ const addShipment = async (req, res) => {
       msg: "TODO"
     })
   }
-  logger.info(`${LoggerMessages.infoMessages.exited} addShipment`, { filepath: filePath })
+  logger.info(`${LoggerMessages.infoMessages.exited} createShipment`, { filepath: filePath })
 }
 
 const getShipmentProducts = async (req, res) => {
@@ -167,11 +167,13 @@ const addExternalShipmentProduct = async (req, res) => {
 }
 
 const patchShipment = async (req, res) => {
-  const action = req.params
+  const action = req.query
   logger.info(`${LoggerMessages.infoMessages.entered} patchShipment`, { filepath: filePath })
-  if (action.type == "bulk" && req.body.receive == "true") {
+
+  if (action.type == "bulk" && req.body.receive == true) {
     logger.info(`${LoggerMessages.infoMessages.entered} receiveMultipleShipment`, { filepath: filePath })
     const result = await shipmentValidator.receiveMultipleShipmentValidator.validateAsync({ shipmentIds: req.body.shipmentIds, userId: req.body.userId })
+
     const data = await shipmentServices.receiveMultipleShipment(result)
     res.send({
       success: true,
@@ -190,7 +192,7 @@ const patchShipment = async (req, res) => {
 
 const patchShipmentById = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} patchShipmentById`, { filepath: filePath })
-  if (req.body.receive == "true") {
+  if (req.body.receive == true) {
     logger.info(`${LoggerMessages.infoMessages.entered} receiveShipment`, { filepath: filePath })
     const result = await shipmentValidator.receiveShipmentValidator.validateAsync({ shipmentId: req.params.shipmentId, userId: req.body.userId })
     const data = await shipmentServices.receiveShipment(result)
@@ -208,4 +210,4 @@ const patchShipmentById = async (req, res) => {
 }
 
 
-export default { getNewShipmentCount, patchShipmentById, getExternalVendorShipment, addExternalShipmentProduct, getShipments, deleteShipmentProductLots, addShipment, getShipmentProducts, patchShipment };
+export default { getNewShipmentCount, patchShipmentById, getExternalVendorShipment, addExternalShipmentProduct, getShipments, deleteShipmentProductLots, createShipment, getShipmentProducts, patchShipment };

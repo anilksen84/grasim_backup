@@ -1,0 +1,32 @@
+class ShipmentEntity {
+    shipment_id
+    invoice_number
+    invoice_date
+    shipment_transport_mode
+    shipment_description
+    seller_company_key_id
+    buyer_company_key_id
+    seller_company_bu_id
+    buyer_company_bu_id
+    linked_forest_key_id
+    is_linked
+    asset_id
+    is_shipped
+    shipment_date
+    is_received
+    received_date
+    is_cancelled
+    cancellation_date
+    cancellation_reason
+    is_rejected
+    rejected_reason
+    rejected_date
+    is_deleted
+    is_read
+    created_date
+    created_by
+    modified_date
+    modified_by
+    is_csv
+    added_from
+}

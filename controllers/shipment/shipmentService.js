@@ -4,6 +4,8 @@ import { APIError } from '../../utils/api-error.js';
 import httpStatus from 'http-status'
 import { v4 } from "uuid"
 import sequelize from '../../config/config.js';
+import ShipmentDTOMapper from '../../utils/dtoMapper/ShipmentDTOMapper.js';
+import ShipmentProductDTOMapper from '../../utils/dtoMapper/ShipmentProductDTOMapper.js';
 
 const getNewShipmentCount = async (value) => {
     return await shipmentDAO.getNewShipmentCount(value);
@@ -26,7 +28,7 @@ const downloadIncomingShipments = async (result) => {
         const temp = await shipmentDAO.downloadIncomingShipments(_ids[i], result.searchText)
         res.push(...temp)
     }
-    return res.filter((shipment) => getStatus(shipment.status, result.shipmentStatus))
+    return res.filter((shipment) => getStatus(shipment.status, result.shipmentStatus)).map((shipment) => new ShipmentDTOMapper().map(shipment))
 }
 
 const getIncomingShipments = async (result) => {
@@ -55,7 +57,7 @@ const getIncomingShipments = async (result) => {
         const temp = await shipmentDAO.getIncomingShipments(_ids[i], result.searchText, result.fromDate, result.toDate, result.pageSize, recordStartCount)
         res.push(...temp)
     }
-    return res.slice(result.pageNumber - 1, result.pageSize).filter(shipment => getStatus(shipment.status, result.shipmentStatus))
+    return res.filter((shipment) => getStatus(shipment.status, result.shipmentStatus)).map((shipment) => new ShipmentDTOMapper().map(shipment))
 }
 
 const getOutgoingShipments = async (result) => {
@@ -83,7 +85,7 @@ const getOutgoingShipments = async (result) => {
         const temp = await shipmentDAO.getOutgoingShipments(_ids[i], result.searchText, result.fromDate, result.toDate, result.pageSize, recordStartCount)
         res.push(...temp)
     }
-    return res.slice(result.pageNumber - 1, result.pageNumber).filter(shipment => getStatus(shipment.status, result.shipmentStatus))
+    return res.filter((shipment) => getStatus(shipment.status, result.shipmentStatus)).map((shipment) => new ShipmentDTOMapper().map(shipment))
 }
 
 const downloadOutgoingShipments = async (result) => {
@@ -103,7 +105,7 @@ const downloadOutgoingShipments = async (result) => {
         const temp = await shipmentDAO.downloadOutgoingShipments(_ids[i], result.searchText)
         res.push(...temp)
     }
-    return res.filter((shipment) => getStatus(shipment.status, result.shipmentStatus))
+    return res.filter((shipment) => getStatus(shipment.status, result.shipmentStatus)).map((shipment) => new ShipmentDTOMapper().map(shipment))
 }
 
 const deleteShipmentProductLots = async (results) => {
@@ -239,7 +241,6 @@ const receiveShipment = async (results) => {
     let orderId
     let orderProductQuantity
     let shippedProductQuantity
-    const t = await sequelize.transaction();
 
     const result = await sequelize.transaction(async (t) => {
         await shipmentDAO.updateShipmentReceivedStatus(results.shipmentId, results.userId)
@@ -314,7 +315,8 @@ const getShipmentProducts = async (results) => {
     }
     companyShortName = _companyShortName[0].company_type_shortname
 
-    return await shipmentDAO.getShipmentProducts(results.companyId, companyTypeId)
+    const products = await shipmentDAO.getShipmentProducts(results.companyId, companyTypeId)
+    return products.map((product) => new ShipmentProductDTOMapper().map(product))
 
 }
 
@@ -330,11 +332,10 @@ const addExternalShipmentProduct = async (result) => {
 }
 
 const receiveMultipleShipment = async (results) => {
-    const shipmentIds = results.shipmentIds.split(",")
-    for (var i = 0; i < shipmentIds.length; i++) {
+    for (var i = 0; i < results.shipmentIds.length; i++) {
         const response = await receiveShipment(
             {
-                shipmentId: shipmentIds[i],
+                shipmentId: results.shipmentIds[i],
                 userId: results.userId
             })
         if (response != 1) {
