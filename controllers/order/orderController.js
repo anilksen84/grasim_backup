@@ -144,7 +144,7 @@ const patchOrder = async (req, res) => {
               await orderServices.updateOrderRead({ orderId });
                 res
                   .status(httpStatus.OK)
-                  .send({ error: 0, msg: orderErrorMessage.success.orderPlaced, data: result });
+                  .send({ error: 0, msg: orderErrorMessage.success.orderReadUpdated});
   }
       logger.info(`${LoggerMessages.infoMessages.exited} patchOrder`,{filepath: filePath})
 }
@@ -186,16 +186,18 @@ const deleteOrderProduct = async (req, res) => {
 
 //to check whether the shipment is started or not 
 const isOrderShipmentStarted = async(req , res)=>{
+  logger.info(`${LoggerMessages.infoMessages.entered} isOrderShipmentStarted`,{filepath: filePath})
     const validationData = await orderValidator.OrderId.validateAsync({
         orderid:req.body.orderid
     });
     const { orderid } = validationData    
     const data = await orderServices.isOrderShipmentStarted(orderid);
     res.status(httpStatus.OK).send({ error: 0, msg: "Order Shipment started successfully", data: data });
+    logger.info(`${LoggerMessages.infoMessages.exited} isOrderShipmentStarted`,{filepath: filePath})
 };
 
 const addOrderProduct = async (req, res) => {
-      
+  logger.info(`${LoggerMessages.infoMessages.entered} addOrderProduct`,{filepath: filePath})
    const validationData = await orderValidator.addOrderProduct.validateAsync(req.body);
     const {
       pOrderId,
@@ -230,9 +232,11 @@ const addOrderProduct = async (req, res) => {
     res
       .status(httpStatus.OK)
       .send({ error: 0, msg: "Order Product added successfully", data: result });
+      logger.info(`${LoggerMessages.infoMessages.exited} addOrderProduct`,{filepath: filePath})
 };
 
 const createOrder = async (req, res) => {
+  logger.info(`${LoggerMessages.infoMessages.entered} createOrder`,{filepath: filePath})
    const type = req.body.type;
    if( type === ORDERS.AUTO){
     await orderServices.generateOrder(req.body.shipmentId, req.body.orderNumber, req.body.userId) // WIP
@@ -267,9 +271,11 @@ const createOrder = async (req, res) => {
              data: result 
           });
    }
+   logger.info(`${LoggerMessages.infoMessages.exited} createOrder`,{filepath: filePath})
 };
 
 const checkOrderNoDuplicate = async (req, res) => {
+  logger.info(`${LoggerMessages.infoMessages.entered} checkOrderNoDuplicate`,{filepath: filePath})
    const validationData = await orderValidator.orderNoDuplicate.validateAsync(req.body);
     const {
       orderNo,
@@ -284,10 +290,12 @@ const checkOrderNoDuplicate = async (req, res) => {
     
       .status(httpStatus.OK)
          .send({ error: 0, msg: "duplicate status", data: result });
+         logger.info(`${LoggerMessages.infoMessages.exited} checkOrderNoDuplicate`,{filepath: filePath})
 };
 
 
 const uploadOrder = async (req, res) => {
+  logger.info(`${LoggerMessages.infoMessages.entered} uploadOrder`,{filepath: filePath})
    const validationData = await orderValidator.uploadOrder.validateAsync(req.body);
     const {
        user_id,
@@ -302,20 +310,24 @@ const uploadOrder = async (req, res) => {
     res
       .status(httpStatus.OK)
       .send({ error: 0, msg: "Orders unlink successfully", data: result });
+      logger.info(`${LoggerMessages.infoMessages.exited} uploadOrder`,{filepath: filePath})
 };
 
   const getOrderProduct = async (req, res) => {
-      const orderID = req.params.id;
-      const validationData = await orderValidator.getOrderProduct.validateAsync({orderID}); 
+    logger.info(`${LoggerMessages.infoMessages.entered} deleteOrder`,{filepath: filePath})
+      const id = req.params.id;
+      const validationData = await orderValidator.getOrderProduct.validateAsync({id}); 
       const result = await orderServices.getOrderProduct(
         validationData
       );
       res
         .status(httpStatus.OK)
         .send({ error: 0, msg: "Orders extracted successfully", data: result });
+        logger.info(`${LoggerMessages.infoMessages.entered} deleteOrder`,{filepath: filePath})
   };
 
   const getOrders = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} getOrders`,{filepath: filePath})
     const { type, action, searchText, fromDate, toDate, dbParamText, pageSize, pageNumber} = req.query;
     const { companyKeyId } = req.body;  //need to be fetched from userDetails, not to be passed in body
     let validationData, result;
@@ -357,6 +369,7 @@ const uploadOrder = async (req, res) => {
       }
       break;
     }
+    logger.info(`${LoggerMessages.infoMessages.entered} getOrders`,{filepath: filePath})
   };
   
   const getLinkingOrders = async (req, res) => {

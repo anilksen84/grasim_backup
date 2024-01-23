@@ -153,7 +153,7 @@ const uploadOrder = Joi.object().keys({
 });
 
 const getOrderProduct = Joi.object().keys({
-    orderID: Joi.number().required()
+    id: Joi.number().required()
   });
 
   const updateOrderRead = Joi.object().keys({

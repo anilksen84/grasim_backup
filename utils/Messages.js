@@ -36,7 +36,8 @@ const orderErrorMessage = {
         "downloadoutgoingOrders": "Outgoing Orders downloaded successfully",
         "orderTrace" : "Details returned successfully",
         "count": "New incoming orders count returned successfully",
-        "getOrders":  "Orders returned successfully"
+        "getOrders":  "Orders returned successfully",
+        "orderReadUpdated": "Updated the read to 1 for this particular order"
     },
     error: {
         "invoiceExists":"Invoice number already exist"
