@@ -30,17 +30,15 @@ const viewOrder = async (value) => {
 };
 
 //  for getting incoming orders
-const getIncomingOrder = async ( companyKeyId, fromDate='', toDate='', searchText='', dbParamText='', action='', pageSize = 12, pageNumber = 1 ) => {
+const getIncomingOrders = async ( companyKeyId, fromDate='', toDate='', searchText='', dbParamText='', action='', pageSize = 12, pageNumber = 1 ) => {
   //  const companyId = await getId('company_id',companyKeyId,'vw_companies','company_key_id');// present in SP but not in API(may be not req)
   //  console.log("companyId",companyId);
     let orderDTO = []
     const orderCompanyKeyIdArray = await orderDAO.getOrderCompanyKeyId({ companyKeyId });
     const orderCompanyKeyIds = orderCompanyKeyIdArray.map(company => company.company_key_id);
-    const totalRecords = await orderDAO.getTotalIncomingRecords({ orderCompanyKeyIds });
   if(orderCompanyKeyIds != undefined && action === ORDERS.DOWNLOAD){
-    const orders =  await orderDAO.getIncomingOrders({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText, "pageSize":totalRecords , "recordStartCount":0 });
+    const orders =  await orderDAO.downloadIncomingOrders({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText });
     orderDTO = orders.map((order) => new OrderDTOMapper().map(order))
-    // const tagDispatchDetailsDTO = tagDispatchDetails.map((item) => new DispatchTagsDTOMapper().map(item))
   }
   else if(orderCompanyKeyIds){
     const recordEndCount = pageNumber * pageSize; // SETTING END COUNT
@@ -52,16 +50,14 @@ const getIncomingOrder = async ( companyKeyId, fromDate='', toDate='', searchTex
    
 }
 
-const getOutgoingOrder = async ( companyKeyId, fromDate='', toDate='', searchText='', dbParamText='', action='', pageSize = 12, pageNumber = 1 ) => {
+const getOutgoingOrders = async ( companyKeyId, fromDate='', toDate='', searchText='', dbParamText='', action='', pageSize = 12, pageNumber = 1 ) => {
   //  const companyId = await getId('company_id',companyKeyId,'vw_companies','company_key_id');// present in SP but not in API(may be not req)
   //  console.log("companyId",companyId);
   let orderDTO = []
     const orderCompanyKeyIdArray = await orderDAO.getOrderCompanyKeyId({ companyKeyId });
     const orderCompanyKeyIds = orderCompanyKeyIdArray.map(company => company.company_key_id);
-    const totalRecords = await orderDAO.getTotalOutgoingRecords({ orderCompanyKeyIds });
-    console.log("totalRecords",totalRecords);
   if(orderCompanyKeyIds != undefined && action === ORDERS.DOWNLOAD){
-    const orders  =  await orderDAO.getOutgoingOrders({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText, "pageSize":totalRecords , "recordStartCount":0 });
+    const orders  =  await orderDAO.downloadOutgoingOrders({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText});
     orderDTO = orders.map((order) => new OrderDTOMapper().map(order))
   }
   else if(orderCompanyKeyIds){
@@ -495,7 +491,6 @@ console.log('orderNoDuplicate',orderNoDuplicate);
     assetId = uuidv4();
   }
   const orderEntity =  new OrderEntityMapper().map({ orderNumber, orderCompanyKeyId, supplierCompanyKeyId, orderDate, orderStatus, orderDescription, orderExpectedDate, assetId, createdBy });
-    console.log("orderentity",orderEntity)
   const data2 = await orderDAO.insertOrder(orderEntity);
 
   const orderId = await sequelize.query(`select max(order_id) as order_id from orders`);
@@ -1001,7 +996,6 @@ const getOrderIdByOrderNumber = async (order_number, order_companykeyid) => {
 //  to update the order
 const updateOrder = async (value) => {
     const orderEntity =  new OrderEntityMapper().map(value);
-    console.log("orderentity",orderEntity)
     await orderDAO.updateOrder(orderEntity)
     return [1];
 }
@@ -1027,7 +1021,6 @@ const updateOrderProduct = async (orderProductId, companyKeyId, productName, pro
 
     if (productId != '0') {
       const orderProductEntity = new OrderProductEntityMapper().map({productQty, productId, productDescription, productUom, pGLM, pMPG, pGPG, blendPercentage, userId, orderProductId});
-      console.log("orderProductEntity",orderProductEntity);
         await orderDAO.updateOrderProduct(orderProductEntity);
         return [1];
     } else {
@@ -1050,27 +1043,18 @@ const linkOrder = async ( orderId, orderCompanyKeyId, linkedOrderId, linkedCompa
     const data = await orderDAO.checkOrderExists(orderId, orderCompanyKeyId,"order_linking","order_id","order_company_key_id");
     checkExists = data[0]?.count || 0;
 
-    // console.log("checkExists in link",checkExists);
-
     if (checkExists > 0) {  
         const orderlinkingData = await orderDAO.getOrderLinkingId({ orderId, orderCompanyKeyId });
-        // console.log("orderlinkingData",orderlinkingData);
         orderLinkingId = orderlinkingData[0]?.order_linking_id;
-        // console.log("orderLinkingId",orderLinkingId);
         await orderDAO.updateOrderLinking({ linkedOrderId, linkedCompanyKeyId, userId, orderLinkingId })
     } else {
         orderLinkingId = await getNextIdtoInsert('order_linking_id', "order_linking")
         await orderDAO.insertOrderLinking({ orderLinkingId, orderId, orderCompanyKeyId, linkedOrderId, linkedCompanyKeyId, userId });
-        // const lastInsertedId = await sequelize.query(`SELECT MAX(order_linking_id) as last_id from order_linking`) // Access the returned ID // redundant not required
-
-        // orderLinkingId = lastInsertedId[0][0].last_id;
-        //  console.log('Order Linking Id is lastInsertedId[0][0].last_id', lastInsertedId[0][0].last_id)
     }
 
     if (orderLinkingId > 0) {
         let linkedOrderAssetId = await orderDAO.getAssetIdByLinkedId({ linkedOrderId });
         linkedOrderAssetId = linkedOrderAssetId != null ? linkedOrderAssetId : 'ab';
-        console.log("linkedOrderAssetId",linkedOrderAssetId)
         await orderDAO.updateOrderForLinkOrder({linkedOrderAssetId, userId, orderId});
         b_result = 1;
     } else {
@@ -1207,5 +1191,5 @@ export default {
   getUom, createOrder,checkOrderNoDuplicate, addOrderProduct,uploadOrder,
   getOrderEmailUsers, getOrderIdByOrderNumber, updateOrder, updateOrderProduct,
   deleteOrder, deleteOrderProduct, unlinkOrder, isOrderShipmentStarted, getLinkingOrders, linkOrder,
-  getIncomingOrder, getOutgoingOrder,updateIPOrderProcessFlow, generateOrder
+  getIncomingOrders, getOutgoingOrders,updateIPOrderProcessFlow, generateOrder
 }
