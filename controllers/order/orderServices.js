@@ -1065,7 +1065,7 @@ const updateorderprocessflowServices = async (orderid, ordercompany_key_id, user
     }
   }
 };
-
+  
 
 // this query for get UOM
 const getUomServices = async (companyKeyId, unitMapType) => {
