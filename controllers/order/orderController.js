@@ -168,7 +168,7 @@ const patchOrder = async (req, res) => {
 const deleteOrder = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} deleteOrder`,{filepath: filePath})
     const orderId = req.params.orderId;
-    const userId = req.body.user_id;
+    const userId = req.body.userId; // to be fetched from userDetails
     const result = await orderValidator.deleteOrder.validateAsync({orderId , userId})
     const [id, data] = await orderServices.deleteOrder( result );
       res.send(
@@ -535,13 +535,13 @@ const uploadOrder = async (req, res) => {
                 .send({ error: 0, msg: orderErrorMessage.success.count, data: result });
             } else if(action === ORDERS.DOWNLOAD){
               validationData = await orderValidator.downloadOrders.validateAsync({ companyKeyId, fromDate, toDate, searchText, dbParamText});
-              result = await orderServices.getIncomingOrder( companyKeyId, fromDate, toDate, searchText, dbParamText, action );
+              result = await orderServices.getIncomingOrders( companyKeyId, fromDate, toDate, searchText, dbParamText, action );
               res
                 .status(httpStatus.OK)
                 .send({ error: 0, msg: orderErrorMessage.success.getOrders, data: result, totalRecords:result.length });
             } else{
               validationData = await orderValidator.getOrders.validateAsync({ companyKeyId, fromDate, toDate, searchText, dbParamText, pageSize, pageNumber });
-              result = await orderServices.getIncomingOrder( companyKeyId, fromDate, toDate, searchText, dbParamText, action, pageSize, pageNumber );
+              result = await orderServices.getIncomingOrders( companyKeyId, fromDate, toDate, searchText, dbParamText, action, pageSize, pageNumber );
               res
                 .status(httpStatus.OK)
                 .send({ error: 0, msg: orderErrorMessage.success.getOrders, data: result, totalRecords:result.length });
@@ -550,13 +550,13 @@ const uploadOrder = async (req, res) => {
       case ORDERS.OUTGOING: 
       if(action === ORDERS.DOWNLOAD){
         validationData = await orderValidator.downloadOrders.validateAsync({ companyKeyId, fromDate, toDate, searchText, dbParamText});
-        result = await orderServices.getOutgoingOrder( companyKeyId, fromDate, toDate, searchText, dbParamText, action );
+        result = await orderServices.getOutgoingOrders( companyKeyId, fromDate, toDate, searchText, dbParamText, action );
         res
           .status(httpStatus.OK)
           .send({ error: 0, msg: orderErrorMessage.success.getOrders, data: result, totalRecords:result.length });
       } else{
         validationData = await orderValidator.getOrders.validateAsync({ companyKeyId, fromDate, toDate, searchText, dbParamText, pageSize, pageNumber });
-        result = await orderServices.getOutgoingOrder( companyKeyId, fromDate, toDate, searchText, dbParamText, action, pageSize, pageNumber );
+        result = await orderServices.getOutgoingOrders( companyKeyId, fromDate, toDate, searchText, dbParamText, action, pageSize, pageNumber );
         res
           .status(httpStatus.OK)
           .send({ error: 0, msg: orderErrorMessage.success.getOrders, data: result, totalRecords:result.length });
