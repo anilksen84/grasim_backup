@@ -9,13 +9,13 @@ orders.put("/:orderId/products/:productId", orderController.updateOrderProduct) 
 orders.patch("/:orderId", orderController.patchOrder) // API endpoint to unlink the order
 orders.delete("/:orderId", orderController.deleteOrder) // API endpoint to delete the order orders/orderid
 orders.delete("/:orderId/products/:productId",orderController.deleteOrderProduct) // API endpoint to delete the product in an order
-orders.get('/getUom/:id', orderController.getUom) // to get UOM
+orders.get('/uom/:id', orderController.getUom) // to get UOM
 orders.post('/add_order_product/:p_order_id/product/:product_id', orderController.addOrderProduct) // to get UOM
 orders.post('/', orderController.createOrder)
 orders.get('/is_order_no_duplicate', orderController.checkOrderNoDuplicate)
 orders.post('/upload_order', orderController.uploadOrder)
-orders.get('/get-order-product/:id', orderController.getOrderProduct) // to get the order product details
-orders.post('/get_linking_orders', orderController.getLinkingOrders)// need to change this request to GET and change the body.
+orders.get('/order-product/:id', orderController.getOrderProduct) // to get the order product details
+orders.get('/linking-orders', orderController.getLinkingOrders)// need to change this request to GET and change the body.
 orders.get('/', orderController.getOrders) // to get incoming and outgoing order for the user it is still WIP
 
 export default orders;
