@@ -1,914 +1,136 @@
 import sequelize from "../../config/config.js"
-//import { v4 as uuidv4 } from 'uuid';
+// import { v4 as uuidv4 } from 'uuid';
 import { QueryTypes } from 'sequelize';
-import { getOrderEmailUsersDAO, checkOrderExistsDAO, checkOrderPlacedDAO, getOrderIdByOrderNumberDAO, updateOrderDAO, unlinkOrderDAO, deleteOrderDAO, deleteOrderProductDAO, isGarmenterDAO, isFlatknitterOrYarndyeingDAO, updateOrderProductDAO, checkOrderNumberDuplicateDAO, getCompanyKeyIdDAO, insertOrderDAO,getUomWithType,getUomWithoutType } from "./orderDAO.js";
- 
+import orderDAO from "./orderDAO.js";
+// import { UomDTO } from "../../utils/DTO/uomDTO.js";
+import { UomDTOMapper } from "../../utils/dtoMappers/uomDTOMapper.js"
+import { CompanyViewsDTOMapper } from "../../utils/dtoMappers/companyViewsDTOMapper.js"
+import { checkIfSomethingExists, getNextIdtoInsert, getId } from "../../helpers/commonFunctions.js";
+import {ORDERS} from "../../helpers/commonStrings.js"
+import OrderDTOMapper from "../../utils/dtoMappers/orderDTOMapper.js";
+import { OrderEntityMapper } from "../../utils/entitiesMappers/orderEntityMapper.js";
+import { OrderProductEntityMapper } from "../../utils/entitiesMappers/OrderProductEntityMapper.js";
+import OrderProductDTOMapper from "../../utils/dtoMappers/OrderProductDTOMapper.js";
+import { orderErrorMessage } from "../../utils/Messages.js";
+import httpStatus from "http-status";
+import {APIError} from "../../utils/api-error.js"
+// import { CompanyViewsDTO } from "../../utils/DTO/companyViewsDTO.js";
+
 // this query is user for vieworder bu order_id
-const vieworderServices = async (orderid) => {
-  const data = await sequelize.query(`SELECT 	o.order_id,o.order_number,
-			o.order_company_key_id,
-            vwc.company_name as orderCompanyName,
-			o.supplier_company_key_id,
-            vwc1.company_name as supplier_company_name,
-			o.order_date,
-            o.order_expected_date,
-			o.order_description,
-			o.order_status,	
-            o2.order_number as linked_order_number,
-			o.asset_id,
-			o.created_date,
-			o.created_by,
-            o.is_linked,
-            o.cancellation_date,
-			o.cancellation_reason
-		
-	FROM orders o
-    
-		INNER JOIN vw_companies vwc ON vwc.company_key_id = o.order_company_key_id
-        INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = o.supplier_company_key_id
-        
-		LEFT OUTER JOIN order_linking ol on ol.order_id = o.order_id AND ol.is_deleted=0
-		LEFT OUTER JOIN orders o2 on o2.order_id = ol.linked_order_id
-		WHERE o.order_id = ${orderid} 
-            AND o.is_deleted=0;`);
-  return data[0];
+const viewOrder = async (value) => {
+  const orderDetails =  await orderDAO.viewOrder(value)
+  const productDetails = await orderDAO.getOrderProduct(value)
+  const [OrdersDetail] = orderDetails
+  const orderDTO = new OrderDTOMapper().map(OrdersDetail,productDetails);
+  return orderDTO;
 };
-const getoutgoingordersServices = async (
-  companykey_id,
-  from_date,
-  to_date,
-  search_text,
-  db_param_text,
-  page_size,
-  page_number
-) => {
-  console.log("Furkhan", search_text);
-  var totalRecords = 0;
-  console.log(totalRecords);
-  var limitQuery = "";
-  var searchQuery = "";
-  var dateQuery = "";
-  var db_param_text = "";
-  var paramquery = "";
-  const recordEndCount = page_number * page_size; // SETTING END COUNT
-  const recordStartCount = recordEndCount - page_size; // GETTING START COUNT FROM START COUNT
-  var dateQuery = "";
 
-  limitQuery = ` LIMIT ${page_size} OFFSET ${recordStartCount}`; // WHEN THE REQUESTED page_size IS THAN TOTAL RECORDS ONLY THEN ADDING LIMIT QUERY
-
-  const companyid = await sequelize.query(
-    `SELECT company_id FROM vw_companies WHERE company_key_id=${companykey_id}`
-  );
-  console.log("khanssssss", companyid);
-  if (db_param_text != "") {
-    paramquery = `OR (
-            order_stage = db_param_text 
-            AND (	chk_order_expecteddate IS NULL 
-                    OR (orders.order_expected_date < now())
-                )
-        )`;
+//  for getting incoming orders
+const getIncomingOrders = async ( companyKeyId, fromDate='', toDate='', searchText='', dbParamText='', action='', pageSize = 12, pageNumber = 1 ) => {
+  //  const companyId = await getId('company_id',companyKeyId,'vw_companies','company_key_id');// present in SP but not in API(may be not req)
+    let orderDTO = []
+    const orderCompanyKeyIdArray = await orderDAO.getOrderCompanyKeyId({ companyKeyId });
+    const orderCompanyKeyIds = orderCompanyKeyIdArray.map(company => company.company_key_id);
+  if(orderCompanyKeyIds != undefined && action === ORDERS.DOWNLOAD){
+    const orders =  await orderDAO.downloadIncomingOrders({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText });
+    orderDTO = orders.map((order) => new OrderDTOMapper().map(order))
   }
-  if (
-    from_date != "" &&
-    from_date != null &&
-    to_date != "" &&
-    to_date != null
-  ) {
-    dateQuery = ` AND (orders.order_date >= CAST('${from_date}' AS DATE)  
-        AND orders.order_date < (CAST('${to_date}' AS DATE)+1))`;
+  else if(orderCompanyKeyIds){
+    const recordEndCount = pageNumber * pageSize; // SETTING END COUNT
+    const recordStartCount = recordEndCount - pageSize; // GETTING START COUNT FROM END COUNT
+   const orders = await orderDAO.getIncomingOrders({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText, pageSize , recordStartCount });
+   orderDTO = orders.map((order) => new OrderDTOMapper().map(order))
   }
+  return orderDTO
+   
+}
 
-  if (search_text != "") {
-    searchQuery = ` AND (vwc.company_name like '%${search_text}%' OR orders.order_number like '%${search_text}%'
-						OR orders.order_description like '%${search_text}%'
-					)`;
-    totalRecords = await sequelize.query(`SELECT count(*) FROM orders 
-INNER JOIN vw_companies vwc ON vwc.company_key_id = orders.supplier_company_key_id
-INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = orders.order_company_key_id
-LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id where order_company_key_id = ${companykey_id} and orders.is_deleted=0 ${searchQuery} `);
-    totalRecords = totalRecords[0][0].count;
-  } else {
-    totalRecords = await sequelize.query(
-      `SELECT count(*) FROM orders WHERE  order_company_key_id = ${companykey_id} and is_deleted=0`
-    );
-
-    totalRecords = totalRecords[0][0].count;
+const getOutgoingOrders = async ( companyKeyId, fromDate='', toDate='', searchText='', dbParamText='', action='', pageSize = 12, pageNumber = 1 ) => {
+  //  const companyId = await getId('company_id',companyKeyId,'vw_companies','company_key_id');// present in SP but not in API(may be not req)
+  let orderDTO = []
+    const orderCompanyKeyIdArray = await orderDAO.getOrderCompanyKeyId({ companyKeyId });
+    const orderCompanyKeyIds = orderCompanyKeyIdArray.map(company => company.company_key_id);
+  if(orderCompanyKeyIds != undefined && action === ORDERS.DOWNLOAD){
+    const orders  =  await orderDAO.downloadOutgoingOrders({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText});
+    orderDTO = orders.map((order) => new OrderDTOMapper().map(order))
   }
-  const checkOrderExists1 =
-    await sequelize.query(` SELECT company_key_id FROM vw_companies WHERE company_key_id=${companykey_id}
-    UNION
-    SELECT company_key_id FROM vw_companies WHERE parent_company_id=${companyid[0][0].company_id}`);
-
-  console.log("ORDER_COMPANY_KEY_ID", checkOrderExists1[0][0].company_key_id);
-
-  const checkOrderExists =
-    await sequelize.query(`    SELECT     orders.order_id,
-    orders.order_number,
-    orders.supplier_company_key_id as receiver_company_key_id,
-    orders.order_company_key_id as sender_company_key_id,
-    vwc.company_name as receiver_company_name,
-    vwc1.company_name as sender_company_name,
-    vwc1.parent_company_id as sender_parent_company_id,
-    pc.company_name as sender_parent_company_name,
-    orders.order_date, orders.order_expected_date, orders.order_description,
-    orders.order_status,
-     (CASE
-        WHEN order_status = 'Fulfilled' THEN 'Completed'
-        WHEN order_status = 'Cancelled' THEN 'Cancelled'
-        WHEN (
-                 SELECT COUNT(shipment_id) FROM shipment
-                    WHERE asset_id = orders.asset_id                            
-                        AND is_shipped=1 AND is_deleted=0 AND is_cancelled=0
-                )>0 THEN 'In Progress'   
-        ELSE 'Not Linked'
-     END) AS shipment_status,
-    orders.is_order_placed,
-    orders.is_linked, orders.is_deleted, orders.is_cancelled,
-    orders.is_fulfilled,orders.asset_id,orders.is_fulfilled_enabled,
-    orders.created_date, orders.created_by, orders.modified_date, orders.modified_by,
-    is_read
-
-FROM orders
-
-INNER JOIN vw_companies vwc ON vwc.company_key_id = orders.supplier_company_key_id
-INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = orders.order_company_key_id
-LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id  
-
-WHERE
-order_company_key_id IN ( ${checkOrderExists1[0][0].company_key_id} ) ${searchQuery} ${dateQuery} ${paramquery}
-AND orders.is_deleted = 0 ${limitQuery};`);
-  return checkOrderExists[0];
-};
-
-// this query is called for getting incoming orders
-const getincomingorderServices = async (
-  companykey_id,
-  from_date,
-  to_date,
-  search_text,
-  db_param_text,
-  page_size,
-  page_number
-) => {
-  console.log("Furkhan", search_text);
-  var totalRecords = 0;
-  console.log(totalRecords);
-  var limitQuery = "";
-  var searchQuery = "";
-  var dateQuery = "";
-  var db_param_text = "";
-  var paramquery = "";
-  const recordEndCount = page_number * page_size; // SETTING END COUNT
-  const recordStartCount = recordEndCount - page_size; // GETTING START COUNT FROM START COUNT
-  var dateQuery = "";
-
-  limitQuery = ` LIMIT ${page_size} OFFSET ${recordStartCount}`; // WHEN THE REQUESTED page_size IS THAN TOTAL RECORDS ONLY THEN ADDING LIMIT QUERY
-
-  if (db_param_text != "") {
-    paramquery = `OR (
-            order_stage = db_param_text 
-            AND (	chk_order_expecteddate IS NULL 
-                    OR (orders.order_expected_date < now())
-                )
-        )`;
+  else if(orderCompanyKeyIds){
+    const recordEndCount = pageNumber * pageSize; // SETTING END COUNT
+    const recordStartCount = recordEndCount - pageSize; // GETTING START COUNT FROM END COUNT
+    const orders =  await orderDAO.getOutgoingOrders({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText, pageSize , recordStartCount });
+    orderDTO = orders.map((order) => new OrderDTOMapper().map(order))
   }
-  if (
-    from_date != "" &&
-    from_date != null &&
-    to_date != "" &&
-    to_date != null
-  ) {
-    dateQuery = ` AND (orders.order_date >= CAST('${from_date}' AS DATE)  
-        AND orders.order_date < (CAST('${to_date}' AS DATE)+1))`;
-  }
-
-  if (search_text != "") {
-    searchQuery = ` AND (vwc.company_name like '%${search_text}%' OR orders.order_number like '%${search_text}%'
-						OR orders.order_description like '%${search_text}%'
-					)`;
-    totalRecords = await sequelize.query(`SELECT count(*) FROM orders 
-INNER JOIN vw_companies vwc ON vwc.company_key_id = orders.supplier_company_key_id
-INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = orders.order_company_key_id
-LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id where order_company_key_id = ${companykey_id} and orders.is_deleted=0 ${searchQuery} `);
-    totalRecords = totalRecords[0][0].count;
-  } else {
-    totalRecords = await sequelize.query(
-      `SELECT count(*) FROM orders WHERE  order_company_key_id = ${companykey_id} and is_deleted=0`
-    );
-
-    totalRecords = totalRecords[0][0].count;
-  }
-  const checkOrderExists1 =
-    await sequelize.query(`SELECT company_key_id FROM vw_companies WHERE company_key_id=${companykey_id}
-    UNION
-    SELECT company_key_id FROM vw_companies WHERE parent_company_id=${companykey_id}`);
-
-  console.log("ORDER_COMPANY_KEY_ID", checkOrderExists1[0][0].company_key_id);
-
-  const checkOrderExists = await sequelize.query(`SELECT  orders.order_id,
-    orders.order_number,
-    orders.supplier_company_key_id as receiver_company_key_id,
-    orders.order_company_key_id as sender_company_key_id,
-    vwc.company_name as receiver_company_name,
-    vwc1.company_name as sender_company_name,
-    vwc1.parent_company_id as sender_parent_company_id,
-    pc.company_name as sender_parent_company_name,
-    orders.order_date, orders.order_expected_date, orders.order_description,
-    orders.order_status,
-     (CASE
-        WHEN order_status = 'Fulfilled' THEN 'Completed'
-        WHEN order_status = 'Cancelled' THEN 'Cancelled'
-        WHEN (
-                 SELECT COUNT(shipment_id) FROM shipment
-                    WHERE asset_id = orders.asset_id                            
-                        AND is_shipped=1 AND is_deleted=0 AND is_cancelled=0
-                )>0 THEN 'In Progress'   
-        ELSE 'Not Linked'
-     END) AS shipment_status,
-    orders.is_order_placed,
-    orders.is_linked, orders.is_deleted, orders.is_cancelled,
-    orders.is_fulfilled,orders.asset_id,orders.is_fulfilled_enabled,
-    orders.created_date, orders.created_by, orders.modified_date, orders.modified_by,
-    is_read
-
-FROM orders 
-INNER JOIN vw_companies vwc ON vwc.company_key_id = orders.supplier_company_key_id
-INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = orders.order_company_key_id
-LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id   
-
-WHERE
-order_company_key_id IN ( ${checkOrderExists1[0][0].company_key_id} ) ${searchQuery} ${dateQuery} ${paramquery}
-AND orders.is_deleted = 0 ${limitQuery};`);
-  return checkOrderExists[0];
+  return orderDTO
+}
+// this query is used to get the new record count 
+const getNewIncomingOrdersCount = async (value) => {
+  return await orderDAO.getNewIncomingOrdersCount(value)
 };
 
-// this query is used to get the new record count getorderproduct
-const getneworderServices = async (company_keyid) => {
-  console.log("Khans", company_keyid);
-  const data = await sequelize.query(`SELECT COUNT(*) FROM orders
-    WHERE supplier_company_key_id = ${company_keyid} AND is_deleted=0
-        AND is_read = 0 AND (orders.order_status != 'Open');`);
-  return data[0];
-};
-const getproducttypeServices = async () => {
-  console.log("Khans");
-  const data =
-    await sequelize.query(`SELECT product_type.product_type_id, product_type.product_type_name FROM product_type where is_deleted=0;`);
-  return data[0];
+const getOrderProduct = async (value) => {
+    const  ordersProduct =  await orderDAO.getOrderProduct(value);
+    const orderDTO = ordersProduct.map((ordersProduct) => new OrderProductDTOMapper().map(ordersProduct));
+    return orderDTO
+
 };
 
-const getorderproductServices = async (orderid) => {
-  console.log("Khans111", orderid);
-  const orderprodct =
-    await sequelize.query(`SELECT op.order_product_id, p.product_id,p.product_name, op.product_description, p.product_type_id, op.product_uom,op.product_qty, op.GLM, op.MPG, op.blend_percentage, op.GPG
-FROM order_product op INNER JOIN product p ON p.product_id= op.product_id WHERE op.order_id = ${orderid} AND op.is_deleted = 0;`);
-  console.log("Khans orderprodct", orderprodct);
-  return orderprodct[0];
+const updateOrderRead = async (value) => {
+  return await orderDAO.updateOrderRead(value)
 };
-const getproductcategoryServices = async () => {
-  console.log("Khans122");
-  const data = await sequelize.query(
-    `SELECT product_category_id, product_category_name FROM product_category WHERE is_deleted=0;`
-  );
-  return data[0];
-};
-const updateorderreadServices = async (orderid) => {
-  console.log("Khans", orderid);
-  const data = await sequelize.query(`UPDATE orders SET is_read = 1 WHERE order_id = ${orderid};`);
-  return data[0];
+const cancelOrder = async (value) => {
+  return await orderDAO.cancelOrder(value);
 };
 
-const getAllGarmentTypeServices = async () => {
-  console.log("Khans122");
-  const data = await sequelize.query(
-    `SELECT garment_type_id,garment_type FROM garment_type GT WHERE GT.is_deleted = 0;`
-  );
-  return data[0];
-};
+const placeOrder = async (value) => {
+  // var orderStdQtyMeter = 0;
+  // var orderStdQtyKg = 0;
 
-const getalllablelistServices = async () => {
-  console.log("Khans122");
-  const data = await sequelize.query(
-    `SELECT label_id, label_name FROM label_list LL WHERE LL.is_deleted = 0;`
-  );
-  return data[0];
-};
+  // var getOrderStdQtyPieces = 0;
 
-const gettagrequeststatusServices = async (value) => {
-  console.log("Khans", value);
-  const data = await sequelize.query(
-    `SELECT tag_id FROM tagging_request WHERE order_id = $ID;`,
-    {
-      bind: value,
-      type: QueryTypes.SELECT
-    }
-  );
-  return data[0];
-};
-
-const getsuppliercompaniesServices = async (company_keyid) => {
-  console.log("Khans", company_keyid);
-  const data =
-    await sequelize.query(`  SELECT DISTINCT vwc.company_key_id,vwc.company_name, vwc.company_type_shortname , vwc.company_type_name 
-    FROM vw_companies vwc 
-    INNER JOIN company_roles_mapping crm ON crm.company_key_id = vwc.company_key_id
-    INNER JOIN company c ON c.company_id = vwc.company_key_id
-    WHERE crm.company_role_id IN (
-                        
-                        SELECT access_company_type_id FROM company_type_access_map 
-                            WHERE company_type_id IN (
-                                
-                                SELECT company_role_id FROM company_roles_mapping 
-                                    WHERE company_key_id=${company_keyid})
-                    ) 
-            AND vwc.company_name is not null 
-            AND  c.is_active = 1
-        ORDER BY company_name;`);
-  return data[0];
-};
-
-const cancelorderServices = async (orderid, cancelreason, user_id) => {
-  console.log("Khans", cancelreason);
-  const data = await sequelize.query(`UPDATE orders
-        SET is_cancelled = 1,
-        order_status = 'Cancelled',
-        cancellation_date = now(),
-        cancellation_reason = '${cancelreason}',
-        modified_by = ${user_id},
-        modified_date = now()
-        
-    WHERE order_id = ${orderid};`);
-  return data[0];
-};
-
-const getsuppliertypeServices = async (company_keyid) => {
-  console.log("Khans", company_keyid);
-  const data =
-    await sequelize.query(`SELECT DISTINCT  vwc.company_type_name , vwc.company_type_id
-    FROM vw_companies vwc 
-    INNER JOIN company_roles_mapping crm ON crm.company_key_id = vwc.company_key_id
-    WHERE crm.company_role_id IN (
-                        -- what all company types can be accessed by company (as per defined company roles)
-                        SELECT access_company_type_id FROM company_type_access_map 
-                            WHERE company_type_id IN (
-                                -- get defined company roles from table company_roles_mapping
-                                SELECT company_role_id FROM company_roles_mapping 
-                                    WHERE company_key_id=${company_keyid}));`);
-  return data[0];
-};
-
-const createtagrequestService = async (
-  company_keyid,
-  orderid,
-  ordernumber,
-  quantityrequest,
-  labelid,
-  styleno,
-  p_color,
-  p_remarks,
-  fibre_name,
-  p_garment_type,
-  gst_no,
-  p_address,
-  p_pincode,
-  person_name,
-  csvemail,
-  person_no,
-  user_id
-) => {
-  let date_ob = new Date();
-
-  // current date
-  // adjust 0 before single digit date
-  let date = ("0" + date_ob.getDate()).slice(-2);
-
-  // current month
-  let month = ("0" + (date_ob.getMonth() + 1)).slice(-2);
-
-  // current year
-  let year = date_ob.getFullYear();
-
-  // current hours
-  let hours = date_ob.getHours();
-
-  // current minutes
-  let minutes = date_ob.getMinutes();
-
-  // current seconds
-  let seconds = date_ob.getSeconds();
-
-  // prints date in YYYY-MM-DD format
-  console.log(year + "-" + month + "-" + date);
-
-  // prints date & time in YYYY-MM-DD HH:MM:SS format
-  console.log(
-    "assetid",
-    year +
-    "-" +
-    month +
-    "-" +
-    date +
-    " " +
-    hours +
-    ":" +
-    minutes +
-    ":" +
-    seconds
-  );
-
-  // prints time in HH:MM format
-  const id = await sequelize.query(`SELECT MAX(tag_id) from tagging_request;`);
-  const brand_comp_id1 = await sequelize.query(
-    `Select order_company_key_id from orders Where order_id = ${orderid};`
-  );
-  // const moment = moment().format('yyyy-mm-dd:hh:mm:ss');
-  const brand_comp_id = brand_comp_id1[0][0].order_company_key_id;
-  console.log("brand_comp_id", brand_comp_id);
-  const assetid1 = await sequelize.query(
-    `Select asset_id from orders Where order_id = ${orderid};`
-  );
-  const assetid = assetid1[0][0].asset_id;
-  //console.log('assetid',new Date().toISOString().slice(0,10))
-  // const date1 = new Date().toISOString().slice(0,10)
-  const date1 =
-    year +
-    "-" +
-    month +
-    "-" +
-    date +
-    " " +
-    hours +
-    ":" +
-    minutes +
-    ":" +
-    seconds;
-  const tagid = id[0][0].max + 1;
-  //const company_key_id = 2626
-  // console.log('USER ID',user_id,'company_key_id',company_key_id)
-
-  const res =
-    await sequelize.query(`INSERT INTO tagging_request (tag_id, order_id, order_number, order_company_key_id,brand_company_key_id,asset_id,quantity_requested,
-     label , style_no,fibre, color,remarks,garment_type, gst,address,pincode,contact_no,contact_name,email,created_date,created_by) VALUES (${tagid}, '${orderid}', '${ordernumber}', '${company_keyid}', '${brand_comp_id}', '${assetid}',${quantityrequest},'${labelid}', 
-   '${styleno}', '${fibre_name}', ${p_color}, ${p_remarks},${p_garment_type}, ${gst_no},${p_address}, ${p_pincode},${person_no}, 
-   ${person_name}, ${csvemail},'${date1}', ${user_id});`);
-  //     (tagid, orderid, ordernumber , company_keyid,brand_comp_id , assetid, quantityRequest ,
-  //labelid , styleno ,fibre_name, p_color, p_remarks ,
-  //	 p_garment_type,gst_no, p_address, p_pincode, person_no, person_name, csvEmail, now(), user_id );
-
-  return { data: res };
-};
-const fulfilledorderServices = async (value) => {
-  let date_ob = new Date();
-
-  // current date
-  // adjust 0 before single digit date
-  let date = ("0" + date_ob.getDate()).slice(-2);
-
-  // current month
-  let month = ("0" + (date_ob.getMonth() + 1)).slice(-2);
-
-  // current year
-  let year = date_ob.getFullYear();
-
-  // current hours
-  let hours = date_ob.getHours();
-
-  // current minutes
-  let minutes = date_ob.getMinutes();
-
-  // current seconds
-  let seconds = date_ob.getSeconds();
-
-  // prints date in YYYY-MM-DD format
-  console.log(year + "-" + month + "-" + date);
-
-  // prints date & time in YYYY-MM-DD HH:MM:SS format
-  console.log(
-    "assetid",
-    year +
-    "-" +
-    month +
-    "-" +
-    date +
-    " " +
-    hours +
-    ":" +
-    minutes +
-    ":" +
-    seconds
-  );
-  const date1 =
-    year +
-    "-" +
-    month +
-    "-" +
-    date +
-    " " +
-    hours +
-    ":" +
-    minutes +
-    ":" +
-    seconds;
-  // console.log("Khans",cancelreason)
-  const data = await sequelize.query(`UPDATE orders
-    SET is_fulfilled = 1,
-       order_status = 'Fulfilled',
-       fulfilled_date='${date1}', 
-       modified_by = ${value.userid} , 
-        modified_date =' ${date1}'
-  WHERE order_id = ${value.orderId};`);
-  return data[0];
-};
-
-const dashboardgetordersServices = async (from_date, to_date) => {
-  var dateQuery = "";
-
-  if (
-    from_date != "" &&
-    from_date != null &&
-    to_date != "" &&
-    to_date != null
-  ) {
-    dateQuery = ` Where (orders.order_date >= CAST('${from_date}' AS DATE)  
-        AND orders.order_date < (CAST('${to_date}' AS DATE)+1))`;
-  }
-
-  //const totalRecords = await sequelize.query (`SELECT count(*) from orders`)
-
-  const data = await sequelize.query(`SELECT  orders.order_number,      
-    vwc.company_name as buyer_company_name,
-    orders.order_date, orders.order_expected_date, 
-    orders.order_description,
-    order_status,
-    vwc1.company_name as supplier_company_name
-FROM orders 
-INNER JOIN vw_companies vwc ON vwc.company_key_id = orders.order_company_key_id
-INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = orders.supplier_company_key_id ${dateQuery} Order by orders.created_date DESC;`);
-  return data;
-};
-
-const getincomingordersdownloadServices = async (
-  companykey_id,
-  from_date,
-  to_date,
-  search_text,
-  db_param_text
-) => {
-  console.log("Furkhan", search_text);
-  var totalRecords = 0;
-  console.log(totalRecords);
-  var limitQuery = "";
-  var searchQuery = "";
-  var dateQuery = "";
-  var db_param_text = "";
-  var paramquery = "";
-  // const recordEndCount = page_number * page_size; // SETTING END COUNT
-  // const recordStartCount = recordEndCount - page_size; // GETTING START COUNT FROM START COUNT
-  var dateQuery = "";
-
-  // limitQuery = ` LIMIT ${page_size} OFFSET ${recordStartCount}` // WHEN THE REQUESTED page_size IS THAN TOTAL RECORDS ONLY THEN ADDING LIMIT QUERY
-
-  const checkOrderExists1 =
-    await sequelize.query(`SELECT company_key_id FROM vw_companies WHERE company_key_id=${companykey_id}
-	UNION
-	SELECT company_key_id FROM vw_companies WHERE parent_company_id=${companykey_id}`);
-  if (db_param_text != "") {
-    paramquery = `OR (
-            order_stage = db_param_text 
-            AND (	chk_order_expecteddate IS NULL 
-                    OR (orders.order_expected_date < now())
-                )
-        )`;
-  }
-  if (
-    from_date != "" &&
-    from_date != null &&
-    to_date != "" &&
-    to_date != null
-  ) {
-    dateQuery = ` AND (orders.order_date >= CAST('${from_date}' AS DATE)  
-        AND orders.order_date < (CAST('${to_date}' AS DATE)+1))`;
-  }
-
-  if (search_text != "") {
-    searchQuery = ` AND (vwc.company_name like '%${search_text}%' 
-                        OR orders.order_number like '%${search_text}%'
-						OR orders.order_description like '%${search_text}%'
-					)`;
-    totalRecords = await sequelize.query(`SELECT count(*) FROM orders 
-INNER JOIN order_product op ON op.order_id = orders.order_id AND op.Is_deleted=0
-INNER JOIN product p ON p.product_id = op.product_id
-
-INNER JOIN vw_companies vwc ON vwc.company_key_id = orders.order_company_key_id
-INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = orders.supplier_company_key_id
-LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id    
-left outer join order_linking ol on orders.order_id=ol.linked_order_id AND ol.is_deleted=0
-left outer join orders o on o.order_id=ol.order_id
-
-WHERE 
-    orders.supplier_company_key_id IN (${checkOrderExists1[0][0].company_key_id})and orders.is_deleted=0 ${searchQuery} `);
-    totalRecords = totalRecords[0][0].count;
-  } else {
-    totalRecords = await sequelize.query(
-      `SELECT count(*) FROM orders WHERE  order_company_key_id = ${companykey_id} and is_deleted=0`
-    );
-
-    totalRecords = totalRecords[0][0].count;
-  }
-
-  console.log("ORDER_COMPANY_KEY_ID", checkOrderExists1[0][0].company_key_id);
-
-  const checkOrderExists =
-    await sequelize.query(`SELECT 	orders.order_id,orders.order_number, 
-    ol.order_id as linked_order_id, o.order_number as linked_order_number,
-    orders.supplier_company_key_id as receiver_company_key_id,
-    orders.order_company_key_id as sender_company_key_id, 
-    vwc.company_name as sender_company_name,
-    vwc1.company_name as receiver_company_name,
-    vwc1.parent_company_id as receiver_parent_company_id,
-    pc.company_name as receiver_parent_company_name,
-    orders.order_date, 
-    orders.order_description,  
-    orders.order_status,
-    (CASE 
-        WHEN orders.order_status = 'Fulfilled' THEN 'Completed'
-        WHEN orders.order_status = 'Cancelled' THEN 'Cancelled'
-        WHEN (
-                SELECT COUNT(shipment_id) FROM shipment 
-                    WHERE asset_id = orders.asset_id 							
-                        AND is_shipped=1 AND Is_deleted=0 AND is_cancelled=0
-                )>0 THEN 'In Progress'	
-        ELSE 'Not Linked'
-     END) AS order_stage,
-    orders.is_order_placed,
-    orders.is_linked, 
-    orders.is_deleted, 
-    orders.is_cancelled, 
-    orders.asset_id,
-    orders.created_date, 
-    orders.created_by, 
-    orders.modified_date, 
-    orders.modified_by,
-    orders.is_read,
-    orders.order_expected_date,
-    p.product_name,
-    op.product_description,
-    op.product_qty,
-    op.product_uom,
-    op.blend_percentage,
-    op.GLM,
-    op.MPG,
-    op.GPG
-
-
-FROM orders
-
-INNER JOIN order_product op ON op.order_id = orders.order_id AND op.Is_deleted=0
-INNER JOIN product p ON p.product_id = op.product_id
-
-INNER JOIN vw_companies vwc ON vwc.company_key_id = orders.order_company_key_id
-INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = orders.supplier_company_key_id
-LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id    
-left outer join order_linking ol on orders.order_id=ol.linked_order_id AND ol.is_deleted=0
-left outer join orders o on o.order_id=ol.order_id
-WHERE
-orders.order_company_key_id IN ( ${checkOrderExists1[0][0].company_key_id} ) ${searchQuery} ${dateQuery} ${paramquery}
-AND orders.is_deleted = 0 
-AND (orders.order_status != 'Open')${limitQuery};`);
-  return checkOrderExists[0];
-};
-
-// const getoutgoingordersServices = async (
-//   companykey_id,
-//   from_date,
-//   to_date,
-//   search_text,
-//   db_param_text,
-//   page_size,
-//   page_number
-// ) => {
-//   console.log("Furkhan", search_text);
-//   var totalRecords = 0;
-//   console.log(totalRecords);
-//   var limitQuery = "";
-//   var searchQuery = "";
-//   var dateQuery = "";
-//   var db_param_text = "";
-//   var paramquery = "";
-//   const recordEndCount = page_number * page_size; // SETTING END COUNT
-//   const recordStartCount = recordEndCount - page_size; // GETTING START COUNT FROM START COUNT
-//   var dateQuery = "";
-
-//   limitQuery = ` LIMIT ${page_size} OFFSET ${recordStartCount}`; // WHEN THE REQUESTED page_size IS THAN TOTAL RECORDS ONLY THEN ADDING LIMIT QUERY
-
-//   const companyid = await sequelize.query(
-//     `SELECT company_id FROM vw_companies WHERE company_key_id=${companykey_id}`
-//   );
-//   console.log("khanssssss", companyid);
-//   if (db_param_text != "") {
-//     paramquery = `OR (
-//             order_stage = db_param_text 
-//             AND (	chk_order_expecteddate IS NULL 
-//                     OR (orders.order_expected_date < now())
-//                 )
-//         )`;
+  // var avgGLM = 0;
+  // // var avgMPG = 0;
+  // // var avgGPG = 0;
+  // console.log("companyTypeShortName", value)
+   const order = await orderDAO.placeOrder(value);
+//    const companyTypeShortName = await orderDAO.getCompanyTypeShortNameFromCompanyKeyID(value)
+//    value.companyTypeShortName=companyTypeShortName[0].company_type_shortname
+//    if(value.companyTypeShortName!='BR'&&value.companyTypeShortName!='BC' && value.companyTypeShortName!='TR' ){
+//     if(value.companyTypeShortName=='GM'){
+//      var orderStdQtyMeter =  await orderDAO.getOrderStdQtyMeter(value)
+//      value.orderStdQtyMeter=orderStdQtyMeter[0].case
+//      console.log("orderStdQtyMeter", orderStdQtyMeter)
+//      var orderStdQtyKg =  await orderDAO.getOrderStdQtyKg(value) 
+//      value.orderStdQtyKg=orderStdQtyKg[0].case
+//      console.log("orderStdQtyKg", orderStdQtyKg)
+//      var avgGLM = (value.order_std_qty_kg * 1000) / value.order_std_qty_meter;
+//      console.log("avgGLM", avgGLM)
+//     var getOrderStdQtyPieces = await orderDAO.getOrderStdQtyPieces(value)
+//     value.getOrderStdQtyPieces=getOrderStdQtyPieces[0].case
+//     console.log("orderStdQtyKg", getOrderStdQtyPieces)
+//     }
+//     // TODO this place API will be done while mass balancing of IP and FK
+//   else{
+// const linkedOrderId = await orderDAO.getLinkedOrderIDByOrderId(value)
+// value.linkedOrderId=linkedOrderId[0].linked_order_id
+// console.log("getLinkedOrderIDByOrderId",linkedOrderId)
+// if(value.linkedOrderId!=null)
+// {
+//   const orderProcessFlowId = await orderDAO.getOrderProcessFlowByOrderID(value)
+//   console.log("orderProcessFlowId",orderProcessFlowId)
+// }
 //   }
-//   if (
-//     from_date != "" &&
-//     from_date != null &&
-//     to_date != "" &&
-//     to_date != null
-//   ) {
-//     dateQuery = ` AND (orders.order_date >= CAST('${from_date}' AS DATE)  
-//         AND orders.order_date < (CAST('${to_date}' AS DATE)+1))`;
-//   }
-
-//   if (search_text != "") {
-//     searchQuery = ` AND (vwc.company_name like '%${search_text}%' OR orders.order_number like '%${search_text}%'
-// 						OR orders.order_description like '%${search_text}%'
-// 					)`;
-//     totalRecords = await sequelize.query(`SELECT count(*) FROM orders 
-// INNER JOIN vw_companies vwc ON vwc.company_key_id = orders.supplier_company_key_id
-// INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = orders.order_company_key_id
-// LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id where order_company_key_id = ${companykey_id} and orders.is_deleted=0 ${searchQuery} `);
-//     totalRecords = totalRecords[0][0].count;
-//   } else {
-//     totalRecords = await sequelize.query(
-//       `SELECT count(*) FROM orders WHERE  order_company_key_id = ${companykey_id} and is_deleted=0`
-//     );
-
-//     totalRecords = totalRecords[0][0].count;
-//   }
-//   const checkOrderExists1 =
-//     await sequelize.query(` SELECT company_key_id FROM vw_companies WHERE company_key_id=${companykey_id}
-//     UNION
-//     SELECT company_key_id FROM vw_companies WHERE parent_company_id=${companyid[0][0].company_id}`);
-
-//   console.log("ORDER_COMPANY_KEY_ID", checkOrderExists1[0][0].company_key_id);
-
-//   const checkOrderExists =
-//     await sequelize.query(`    SELECT     orders.order_id,
-//     orders.order_number,
-//     orders.supplier_company_key_id as receiver_company_key_id,
-//     orders.order_company_key_id as sender_company_key_id,
-//     vwc.company_name as receiver_company_name,
-//     vwc1.company_name as sender_company_name,
-//     vwc1.parent_company_id as sender_parent_company_id,
-//     pc.company_name as sender_parent_company_name,
-//     orders.order_date, orders.order_expected_date, orders.order_description,
-//     orders.order_status,
-//      (CASE
-//         WHEN order_status = 'Fulfilled' THEN 'Completed'
-//         WHEN order_status = 'Cancelled' THEN 'Cancelled'
-//         WHEN (
-//                  SELECT COUNT(shipment_id) FROM shipment
-//                     WHERE asset_id = orders.asset_id                            
-//                         AND is_shipped=1 AND is_deleted=0 AND is_cancelled=0
-//                 )>0 THEN 'In Progress'   
-//         ELSE 'Not Linked'
-//      END) AS shipment_status,
-//     orders.is_order_placed,
-//     orders.is_linked, orders.is_deleted, orders.is_cancelled,
-//     orders.is_fulfilled,orders.asset_id,orders.is_fulfilled_enabled,
-//     orders.created_date, orders.created_by, orders.modified_date, orders.modified_by,
-//     is_read
-
-// FROM orders
-
-// INNER JOIN vw_companies vwc ON vwc.company_key_id = orders.supplier_company_key_id
-// INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = orders.order_company_key_id
-// LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id  
-
-// WHERE
-// order_company_key_id IN ( ${checkOrderExists1[0][0].company_key_id} ) ${searchQuery} ${dateQuery} ${paramquery}
-// AND orders.is_deleted = 0 ${limitQuery};`);
-//   return checkOrderExists[0];
-// };
-
-const getoutgoingordersdownloadServices = async (
-  companykey_id,
-  from_date,
-  to_date,
-  search_text,
-  db_param_text
-) => {
-  console.log("Furkhan", search_text);
-  var totalRecords = 0;
-  console.log(totalRecords);
-  var limitQuery = "";
-  var searchQuery = "";
-  var dateQuery = "";
-  var db_param_text = "";
-  var paramquery = "";
-  // const recordEndCount = page_number * page_size; // SETTING END COUNT
-  // const recordStartCount = recordEndCount - page_size; // GETTING START COUNT FROM START COUNT
-  var dateQuery = "";
-
-  // limitQuery = ` LIMIT ${page_size} OFFSET ${recordStartCount}` // WHEN THE REQUESTED page_size IS THAN TOTAL RECORDS ONLY THEN ADDING LIMIT QUERY
-
-  const companyid = await sequelize.query(
-    `SELECT company_id FROM vw_companies WHERE company_key_id=${companykey_id}`
-  );
-  if (db_param_text != "") {
-    paramquery = `OR (
-            order_stage = db_param_text 
-            AND (	chk_order_expecteddate IS NULL 
-                    OR (orders.order_expected_date < now())
-                )
-        )`;
-  }
-  if (
-    from_date != "" &&
-    from_date != null &&
-    to_date != "" &&
-    to_date != null
-  ) {
-    dateQuery = ` AND (orders.order_date >= CAST('${from_date}' AS DATE)  
-        AND orders.order_date < (CAST('${to_date}' AS DATE)+1))`;
-  }
-
-  if (search_text != "") {
-    searchQuery = ` AND (vwc.company_name like '%${search_text}%' OR orders.order_number like '%${search_text}%'
-						OR orders.order_description like '%${search_text}%'
-					)`;
-    totalRecords = await sequelize.query(`SELECT count(*) FROM orders 
-INNER JOIN vw_companies vwc ON vwc.company_key_id = orders.supplier_company_key_id
-INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = orders.order_company_key_id
-LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id where order_company_key_id = ${companykey_id} and orders.is_deleted=0 ${searchQuery} `);
-    totalRecords = totalRecords[0][0].count;
-  } else {
-    totalRecords = await sequelize.query(
-      `SELECT count(*) FROM orders WHERE  order_company_key_id = ${companykey_id} and is_deleted=0`
-    );
-
-    totalRecords = totalRecords[0][0].count;
-  }
-  const checkOrderExists1 =
-    await sequelize.query(` SELECT company_key_id FROM vw_companies WHERE company_key_id=${companykey_id}
-    UNION
-    SELECT company_key_id FROM vw_companies WHERE parent_company_id=${companyid[0][0].company_id}`);
-
-  console.log("ORDER_COMPANY_KEY_ID", checkOrderExists1[0][0].company_key_id);
-
-  const checkOrderExists = await sequelize.query(` SELECT 	orders.order_id, 
-    orders.order_number, 
-    orders.supplier_company_key_id as receiver_company_key_id,
-    orders.order_company_key_id as sender_company_key_id, 
-    vwc.company_name as receiver_company_name,
-    vwc1.company_name as sender_company_name,
-    vwc1.parent_company_id as sender_parent_company_id,
-    pc.company_name as sender_parent_company_name,
-    orders.order_date, orders.order_expected_date, orders.order_description, 
-    orders.order_status, 
-     (CASE 
-        WHEN order_status = 'Fulfilled' THEN 'Completed'
-        WHEN order_status = 'Cancelled' THEN 'Cancelled'
-        WHEN (
-                SELECT COUNT(shipment_id) FROM shipment 
-                    WHERE asset_id = orders.asset_id 							
-                        AND is_shipped=1 AND Is_deleted=0 AND is_cancelled=0
-                )>0 THEN 'In Progress'	
-        ELSE 'Not Linked'
-     END) AS shipment_status,
-    orders.is_order_placed,
-    orders.is_linked, orders.is_deleted, orders.is_cancelled, orders.asset_id,
-    orders.created_date, orders.created_by, orders.modified_date, orders.modified_by,
-    is_read,
-    p.product_name,
-    op.product_description,
-    op.product_qty,
-    op.product_uom,
-    op.blend_percentage,
-    op.GLM,
-    op.MPG,
-    op.GPG
-
-FROM orders
-
-INNER JOIN order_product op ON op.order_id = orders.order_id AND op.Is_deleted=0
-INNER JOIN product p ON p.product_id = op.product_id
-
-INNER JOIN vw_companies vwc ON vwc.company_key_id = orders.supplier_company_key_id
-INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = orders.order_company_key_id
-LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id  
-WHERE
-order_company_key_id IN ( ${checkOrderExists1[0][0].company_key_id} ) ${searchQuery} ${dateQuery} ${paramquery}
-AND orders.is_deleted = 0;`);
-  return checkOrderExists[0];
+//    }
+//    console.log("companyTypeShortName",value)
+//     //await updateorderprocessflow(value.orderId, value.orderCompanyKeyId, value.userId);
+//   return order;
 };
-const placeorderServices = async (orderid, ordercompany_key_id, user_id) => {
-  console.log("Khans", orderid);
-  const data = await sequelize.query(`UPDATE orders
-    SET is_order_placed = 1,
-       order_status = 'Placed',
-       modified_date = now(),
-       modified_by = ${user_id}
-   WHERE 	order_id = ${orderid} 
-           AND order_company_key_id = ${ordercompany_key_id};`);
-  await updateorderprocessflowServices(orderid, ordercompany_key_id, user_id);
-  return data[0];
-};
-const updateorderprocessflowServices = async (orderid, ordercompany_key_id, user_id,) => {
+
+
+const updateIPOrderProcessFlow = async (value)=>{
+  const supplierCompanyKeyId = await orderDAO.getSupplierCompanyKeyIdFromOrderID(value)
+  console.log("supplierCompanyKeyId",supplierCompanyKeyId)
+  }
+const updateorderprocessflow = async (orderid, ordercompany_key_id, user_id,) => {
   var order_std_qty_meter = 0;
   var order_std_qty_kg = 0;
 
@@ -964,7 +186,7 @@ const updateorderprocessflowServices = async (orderid, ordercompany_key_id, user
       console.log("product_uom", data2)
     }
     else if (companytype_shortname == 'IP') {
-      await updateIPorderprocessflowServices(orderid, ordercompany_keyid, user_id, order_std_qty_meter, order_std_qty_kg, avgGLM, avgMPG);
+      await updateIPorderprocessflow(orderid, ordercompany_keyid, user_id, order_std_qty_meter, order_std_qty_kg, avgGLM, avgMPG);
 
       if (order_std_qty_meter != null && order_std_qty_kg != null) {
         is_valid_entry = 1;
@@ -1083,13 +305,16 @@ const getUomServices = async (companyKeyId, unitMapType) => {
 
   
 
+        
+        //  const result = data[0].map((uomData) => new UomDTO(uomData).getUomAndId());
+        const result = UomDTOMapper.getUomDetails(data[0]);
+         return result;
 }
 
 // this query for get UOM
-const addOrderProductServices = async (pOrderId, companykeyId, productName, productDescription, productId, productQty, productUom, pGlm, pMpg, blendPercentage, userId, pGpg) => {
-  //console.log('unit', companykey_id);
-
-  const data1 = await checkCompanyTypeMappingDAO(companykeyId);
+const addOrderProduct = async (orderId, companykeyId, productName, productDescription, productId, productQty, productUom, pGLM, pMPG, blendPercentage, userId, pGPG) => {
+  const orderProductEntity = new OrderProductEntityMapper().map({productQty, productId, productDescription, productUom, pGLM, pMPG, pGPG, blendPercentage, userId, orderId});
+  const data1 = await orderDAO.checkCompanyTypeMapping(companykeyId);
   
     const checkExist = data1[0].total;
 
@@ -1099,7 +324,7 @@ const addOrderProductServices = async (pOrderId, companykeyId, productName, prod
 
       }
 
-  const data2 = await checkCompanyTypeMappingFkYdDAO(companykeyId);
+  const data2 = await orderDAO.checkCompanyTypeMappingFkYd(companykeyId);
 
     const checkExist2 = data2[0].total;
 
@@ -1112,7 +337,7 @@ const addOrderProductServices = async (pOrderId, companykeyId, productName, prod
 
   if (productId = 0) {
 
-    const productId = await addProductByProductNameService(companykeyId, productName, productDescription, productUom, userId)
+    const productId = await addProductByProductName(companykeyId, productName, productDescription, productUom, userId)
       if (productId = 0) {
         const b_result = 1;
       } else {
@@ -1122,12 +347,12 @@ const addOrderProductServices = async (pOrderId, companykeyId, productName, prod
 
   if (productId != 0) {
 
-    const data3 = await checkOrderProductCountDAO({pOrderId,productId});
+    const data3 = await orderDAO.checkOrderProductCount({orderId,productId});
 
     const checkExist3 = data3[0].total;
 
         if (checkExist3 == 0) {
-          const data3  = await insertDataOrderProductDAO({pOrderId, companykeyId, productName, productDescription, productId, productQty, productUom, pGlm, pMpg,  pGpg, blendPercentage, userId})
+          const data3  = await orderDAO.insertDataOrderProduct(orderProductEntity)
         
           const b_result = 1;
 
@@ -1143,13 +368,13 @@ const addOrderProductServices = async (pOrderId, companykeyId, productName, prod
 }
 
 // this query for add product
-const addProductByProductNameService = async (companykeyId, productName, productDescription, productUom, userId) => {
+const addProductByProductName = async (companykeyId, productName, productDescription, productUom, userId) => {
   
-  const v_companytype_name = await getCompanyTypeShortName(companykeyId);
+  const v_companytype_name = await orderDAO.getCompanyTypeShortName(companykeyId);
 
   const v_companytype = v_companytype_name[0].company_type_shortname;
 
-  const data1 = await saveProductTypeIds(companykeyId);
+  const data1 = await orderDAO.saveProductTypeIds(companykeyId);
 
   const data2 = await sequelize.query(`SELECT COUNT(*) as total FROM t_product_type_ids`);
 
@@ -1161,13 +386,13 @@ const addProductByProductNameService = async (companykeyId, productName, product
       const companykey_id = NULL;
     }
 
-    const data3 = await saveProductTypeIds({companykeyId,productName});
+    const data3 = await orderDAO.saveProductTypeIds({companykeyId,productName});
 
     const checkExist2 = data3[0].total;
 
     if (checkExist2 > 0) {
 
-      const data4 = await getProductIdByProductName({companykeyId,productName});
+      const data4 = await orderDAO.getProductIdByProductName({companykeyId,productName});
 
       const productid = data4[0].product_id;
 
@@ -1179,7 +404,7 @@ const addProductByProductNameService = async (companykeyId, productName, product
 
         const vProductTypeId = data5[0][0].t_product_type_id;
 
-        const data6 = await insertProductByProductName({productName,productDescription,vProductTypeId,productUom, companykeyId, userId});
+        const data6 = await orderDAO.insertProductByProductName({productName,productDescription,vProductTypeId,productUom, companykeyId, userId});
 
         const productid = await sequelize.query(`select MAX(product_id) from product)`);
         
@@ -1201,56 +426,33 @@ const addProductByProductNameService = async (companykeyId, productName, product
 }
 
 // this query for create order
-const createOrderServices = async (orderNumber, orderCompanyKeyId, supplierCompanyKeyId, orderDate, orderStatus, orderDescription, orderExpecteddate, createdBy) => {
-  console.log('unit');
+const createOrder = async (orderNumber, orderCompanyKeyId, supplierCompanyKeyId, orderDate, orderStatus, orderDescription, orderExpectedDate, createdBy) => {
 
-  const assetid = null;
+  const assetId = null;
 
-  const data1 = await getCompanyKeyIdDAO({ orderCompanyKeyId });
+  const data1 = await orderDAO.getCompanyKeyId({ orderCompanyKeyId });
 
   const companytype_id = data1[0].company_type_id;
-
-  if (companytype_id == 6) {
-    assetid = uuidv4();
+const orderNoDuplicate = await orderDAO.checkOrderNumberDuplicate({orderNo:orderNumber,companyKeyId:orderCompanyKeyId})
+  if(orderNoDuplicate>0){
+    throw new APIError(httpStatus.CONFLICT,orderErrorMessage.error.invoiceExists);
   }
-
-  const data2 = await insertOrderDAO({ orderNumber, orderCompanyKeyId, supplierCompanyKeyId, orderDate, orderStatus, orderDescription, orderExpecteddate, assetid, createdBy });
+  else{
+  if (companytype_id == 6) {
+    assetId = uuidv4();
+  }
+  const orderEntity =  new OrderEntityMapper().map({ orderNumber, orderCompanyKeyId, supplierCompanyKeyId, orderDate, orderStatus, orderDescription, orderExpectedDate, assetId, createdBy });
+  const data2 = await orderDAO.insertOrder(orderEntity);
 
   const orderId = await sequelize.query(`select max(order_id) as order_id from orders`);
-
   return orderId[0];
-
 }
-
-// this query for unlink order
-const unlinkOrderServices = async (orderid, ordercompany_key_id, user_id) => {
-
-  const data1 = await sequelize.query(`UPDATE order_linking 
-                                                SET is_deleted = 1,
-                                                    modified_date = now(),
-                                                    modified_by = '${user_id}'
-                                                    WHERE 	order_id = '${orderid}' 
-                                                    AND order_company_key_id = '${ordercompany_key_id}'`);
-
-
-  const data2 = await sequelize.query(`UPDATE orders
-                                                SET is_linked = 0,
-                                                    asset_id = NULL,
-                                                    modified_date = now(),
-                                                    modified_by = '${user_id}'
-                                                WHERE 	order_id = '${orderid}' 
-					                            AND order_company_key_id = '${ordercompany_key_id}'`);
-
-  const b_result = 1;
-
-  return b_result;
-
 }
 
 // this query for check duplicate order no
-const checkOrderNoDuplicateServices = async (orderNo, companyKeyId, orderId) => {
+const checkOrderNoDuplicate = async (orderNo, companyKeyId) => {
 
-  const data1 = await checkOrderNumberDuplicateDAO({ orderNo, companyKeyId, orderId });
+  const data1 = await orderDAO.checkOrderNumberDuplicate({ orderNo, companyKeyId });
 
   const checkExists = data1[0].total;
 
@@ -1268,7 +470,7 @@ const checkOrderNoDuplicateServices = async (orderNo, companyKeyId, orderId) => 
 }
 
 // this query for check duplicate order no
-const uploadOrderServices = async (user_id, companykey_id) => {
+const uploadOrder = async (user_id, companykey_id) => {
 
   await sequelize.query(`delete from csv_errors where user_id = ${user_id}`);
 
@@ -1290,8 +492,6 @@ const uploadOrderServices = async (user_id, companykey_id) => {
 
 
   const checkExists = data1[0].length;
-
-  console.log('data-', checkExists);
 
   const data2 = await sequelize.query(`SELECT floor(random() * 100 + 89)::int`);
   const error_id = data2[0][0].floor;
@@ -1323,7 +523,7 @@ const uploadOrderServices = async (user_id, companykey_id) => {
       if (supplier_companyid < 1) {
         const err_message = 'Row no # ' + rowcount + ' Company does not exists for purchase order # ' + data1[0][i].purchase_order;
 
-        const errorInsert = await errorInsertService(err_message, error_id, user_id);
+        const errorInsert = await errorInsert(err_message, error_id, user_id);
 
       }
 
@@ -1335,7 +535,7 @@ const uploadOrderServices = async (user_id, companykey_id) => {
 
         const err_message = 'Row no # ' + rowcount + ' ' + data1[0][i].supplier_company_name + ' does not exists in Supplier list for purchase order # ' + data1[0][i].purchase_order;
 
-        const errorInsert = await errorInsertService(err_message, error_id, user_id);
+        const errorInsert = await errorInsert(err_message, error_id, user_id);
 
       }
 
@@ -1365,7 +565,7 @@ const uploadOrderServices = async (user_id, companykey_id) => {
 
         //   const err_message = 'Row no # '+rowcount+' Product #'+ data1[0][i].product+ 'Unit # '+punit+' not valid for # '+ data1[0][0].purchase_order;
 
-        //  const errorInsert = await errorInsertService(err_message,error_id,user_id);
+        //  const errorInsert = await errorInsert(err_message,error_id,user_id);
 
       }
 
@@ -1377,7 +577,7 @@ const uploadOrderServices = async (user_id, companykey_id) => {
 
         const err_message = 'Row no # ' + rowcount + ' Incorrect Date Format other than DD-MM-YYYY for purchase order -->  ' + data1[0][i].purchase_order;
 
-        const errorInsert = await errorInsertService(err_message, error_id, user_id);
+        const errorInsert = await errorInsert(err_message, error_id, user_id);
 
       }
 
@@ -1391,7 +591,7 @@ const uploadOrderServices = async (user_id, companykey_id) => {
 
           const err_message = 'Row no # ' + rowcount + ' Incorrect order expected Date Format other than DD-MM-YYYY for purchase order -->  ' + data1[0][i].purchase_order;
 
-          const errorInsert = await errorInsertService(err_message, error_id, user_id);
+          const errorInsert = await errorInsert(err_message, error_id, user_id);
 
         }
       } else {
@@ -1408,7 +608,7 @@ const uploadOrderServices = async (user_id, companykey_id) => {
 
         const err_message = 'Row no # ' + rowcount + ' Invoice number already exits #  ' + data1[0][i].purchase_order;
 
-        const errorInsert = await errorInsertService(err_message, error_id, user_id);
+        const errorInsert = await errorInsert(err_message, error_id, user_id);
 
       }
 
@@ -1422,7 +622,7 @@ const uploadOrderServices = async (user_id, companykey_id) => {
 
         const err_message = 'Row no # ' + rowcount + ' Invoice number already exits #  ' + data1[0][i].purchase_order;
 
-        const errorInsert = await errorInsertService(err_message, error_id, user_id);
+        const errorInsert = await errorInsert(err_message, error_id, user_id);
 
       }
 
@@ -1460,7 +660,7 @@ const uploadOrderServices = async (user_id, companykey_id) => {
 
         const err_message = 'Row no # ' + rowcount + ' Order is already placed # ' + data1[0][i].purchase_order;
 
-        const errorInsert = await errorInsertService(err_message, error_id, user_id);
+        const errorInsert = await errorInsert(err_message, error_id, user_id);
 
       }
 
@@ -1476,7 +676,7 @@ const uploadOrderServices = async (user_id, companykey_id) => {
 
        // CALL`usp_create_order`(purchaseorder, companykey_id, supplier_companyid, dataorder_date, orderexpecteddate, orderdescription, 'Open', user_id, orderid);
 
-        const orderid = await createOrderServices(data1[0][i].purchase_order, companykey_id, supplier_companyid, data1[0][i].order_date, data1[0][i].order_expected_date, data1[0][i].order_description, 'Open', user_id);
+        const orderid = await createOrder(data1[0][i].purchase_order, companykey_id, supplier_companyid, data1[0][i].order_date, data1[0][i].order_expected_date, data1[0][i].order_description, 'Open', user_id);
 
         // CALL `usp_place_order`(orderid,companykey_id,user_id);
 
@@ -1498,13 +698,13 @@ const uploadOrderServices = async (user_id, companykey_id) => {
         }
 
 
-        const b_result_add_order_product = await addOrderProductServices(orderid, companykey_id, data1[0][i].product, '', '', data1[0][i].quantity, data1[0][i].unit, data1[0][i].glm, data1[0][i].mpg, data1[0][i].blend_percentage, user_id, data1[0][i].gpg); // CALLING ANOTHER SP
+        const b_result_add_order_product = await addOrderProduct(orderid, companykey_id, data1[0][i].product, '', '', data1[0][i].quantity, data1[0][i].unit, data1[0][i].glm, data1[0][i].mpg, data1[0][i].blend_percentage, user_id, data1[0][i].gpg); // CALLING ANOTHER SP
 
         if (b_result_add_order_product = -1) {
 
           const err_message = 'Row no # ' + rowcount + ' Product # ' + data1[0][i].product + ' already added in # ' + data1[0][i].purchase_order;
 
-          const errorInsert = await errorInsertService(err_message, error_id, user_id);
+          const errorInsert = await errorInsert(err_message, error_id, user_id);
 
         }
 
@@ -1541,7 +741,7 @@ const uploadOrderServices = async (user_id, companykey_id) => {
 
                 const err_message = 'Row no # ' + rowcount + ' Link purchase order # ' + data1[0][i].link_purchase_order + ' does not exists for purchase order # ' + data1[0][i].purchase_order;
 
-                const errorInsert = await errorInsertService(err_message, error_id, user_id);
+                const errorInsert = await errorInsert(err_message, error_id, user_id);
 
               }
             }
@@ -1549,7 +749,7 @@ const uploadOrderServices = async (user_id, companykey_id) => {
 
             const err_message = 'Row no # ' + rowcount + ' Found issue in product addition...';
 
-            const errorInsert = await errorInsertService(err_message, error_id, user_id);
+            const errorInsert = await errorInsert(err_message, error_id, user_id);
 
           }
 
@@ -1557,7 +757,7 @@ const uploadOrderServices = async (user_id, companykey_id) => {
 
           const err_message = 'Row no # ' + rowcount + ' Found issue in creating order...';
 
-          const errorInsert = await errorInsertService(err_message, error_id, user_id);
+          const errorInsert = await errorInsert(err_message, error_id, user_id);
 
         }
 
@@ -1583,13 +783,12 @@ const uploadOrderServices = async (user_id, companykey_id) => {
   }
 }
 
-const errorInsertService = async (err_message, error_id, user_id) => {
+const errorInsert = async (err_message, error_id, user_id) => {
 
   const inserError = await sequelize.query(`INSERT INTO csv_errors (error_name,error_id,user_id) VALUES ('${pg_escape_string(err_message)}','${error_id}','${user_id}')`);
 }
 
-const updateIPorderprocessflowServices = async (orderid, ordercompany_key_id, user_id) => {
-  console.log("Khans", orderid);
+const updateIPorderprocessflow = async (orderid, ordercompany_key_id, user_id) => {
 
   const data1 = await sequelize.query(`SELECT supplier_company_key_id FROM orders WHERE order_id=${orderid}`);
   const supplier_company_keyid = data1[0][0].supplier_company_key_id;
@@ -1716,219 +915,115 @@ const updateIPorderprocessflowServices = async (orderid, ordercompany_key_id, us
   }
 };
 
-const getOrderEmailUsersService = async (value) => {
-  return await getOrderEmailUsersDAO(value);
+const getOrderEmailUsers = async (value) => {
+    return await orderDAO.getOrderEmailUsers(value);
 
 }
 
-// Service to get the orderId by orderNumber
-const getOrderIdByOrderNumberService = async (order_number, order_companykeyid) => {
-  let orderid;
-  const checkOrderExists = await checkOrderExistsDAO(order_number, order_companykeyid, "orders", "order_number", "order_company_key_id");
-  if (checkOrderExists[0].count > 0) {
-    const checkOrderPlaced = await checkOrderPlacedDAO({ order_number, order_companykeyid });
-    if (checkOrderPlaced[0].is_order_placed == 0) {
-      orderid = await getOrderIdByOrderNumberDAO({ order_number, order_companykeyid });
-      orderid = orderid[0].order_id;
+//  to get the orderId by orderNumber
+const getOrderIdByOrderNumber = async (order_number, order_companykeyid) => {
+    let orderid;
+    const checkOrderExists = await orderDAO.checkIsOrderExists(order_number, order_companykeyid,"orders","order_number","order_company_key_id");
+    if (checkOrderExists[0].count > 0) {
+        const checkOrderPlaced = await orderDAO.checkOrderPlaced({order_number, order_companykeyid});
+        if (checkOrderPlaced[0].is_order_placed == 0) {
+            orderid = await orderDAO.getOrderIdByOrderNumber({order_number, order_companykeyid});
+            orderid = orderid[0].order_id;
+        }
+        else {
+            orderid = -1;
+        }
+
     }
     else {
       orderid = -1;
     }
-
-  }
-  else {
-    orderid = 0;
-  }
-  return orderid;
-}
-
-const getOrderTraceService = async (linked_orderid) => {
-  await sequelize.query('CREATE TEMPORARY TABLE IF NOT EXISTS tbl_orderids (order_id INT, is_read INT)');
-  // await sequelize.query('CREATE TEMPORARY TABLE IF NOT EXISTS tbl_linked_orderids (order_id INT, is_read INT)');
-  await sequelize.query('INSERT INTO tbl_orderids (order_id, is_read) VALUES ($1, 0)', {
-    bind: [linked_orderid],
-    type: QueryTypes.INSERT,
-  });
-
-  let bRunLoop = 1;
-
-  while (bRunLoop === 1) {
-
-    const linkedOrderIds = await sequelize.query(`
-        SELECT order_id, 0 as is_read FROM order_linking
-        WHERE linked_order_id IN (SELECT DISTINCT order_id FROM tbl_orderids WHERE is_read = 0) AND is_deleted = 0
-      `, { type: QueryTypes.SELECT });
-
-    if (linkedOrderIds && linkedOrderIds.length > 0) {
-
-      const checkExists = linkedOrderIds.length;
-      console.log("linkedOrderIds", linkedOrderIds);
-      let data = linkedOrderIds[0];
-
-      await sequelize.query('UPDATE tbl_orderids SET is_read = 1', { type: QueryTypes.UPDATE });
-      await sequelize.query('INSERT INTO tbl_orderids (order_id, is_read) VALUES ($1, $2)', {
-        bind: [data.order_id, data.is_read],
-        type: QueryTypes.INSERT,
-      });
-      //  await sequelize.query('DELETE FROM tbl_linked_orderids', { type: QueryTypes.DELETE });
-      bRunLoop = 1;
-    } else {
-      await sequelize.query('UPDATE tbl_orderids SET is_read = 1', { type: QueryTypes.UPDATE });
-      bRunLoop = 0;
-    }
-  }
-  return await sequelize.query(` SELECT 
-        o.order_id,
-        o.order_number,
-        vwc1.company_name as order_company_name,
-        vwc1.company_type_name as order_company_type_name,
-        o2.order_number as linked_order_number,
-        vwc2.company_name as supplier_company_name,
-        vwc2.company_type_name as supplier_company_type_name
-
-        FROM orders o
-        LEFT OUTER JOIN order_linking ol ON ol.order_id = o.order_id
-        LEFT OUTER JOIN orders o2 ON o2.order_id = ol.linked_order_id
-        INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = o.order_company_key_id
-        INNER JOIN vw_companies vwc2 ON vwc2.company_key_id = o.supplier_company_key_id
-
-        WHERE o.order_id IN (SELECT distinct order_id FROM tbl_orderids
-                    WHERE is_read=1 and order_id is not null) 
-        AND o.is_cancelled=0 AND o.is_deleted=0;`,
-    { type: QueryTypes.SELECT });
-}
-
-// Service to update the order
-const updateOrderService = async (value) => {
-  await updateOrderDAO(value)
-  return [1];
-}
-
-// Service to update the products in an Oder
-const updateOrderProductService = async (orderProductId, companyKeyId, productName, productDescription, productId, productQty, productUom, pGLM, pMPG, blendPercentage, userId, pGPG) => {
-  // const updateOrderProductService = async (order_productid, companykey_id, productname, productdescription, productid, productqty, productuom, p_GLM, p_MPG, blendpercentage, user_id, p_GPG) => {
-  const CheckExists1 = await isGarmenterDAO({ companyKeyId });
-  console.log("CheckExists1", CheckExists1)
-  if (CheckExists1[0].count === 0) {
-    pGLM = null;
-    pMPG = null;
-  }
-  const CheckExists2 = await isFlatknitterOrYarndyeingDAO({ companyKeyId });
-  console.log("CheckExists2", CheckExists2);
-  if (CheckExists2[0].count === 0) {
-    pGPG = null;
+    return orderid;
   }
 
-  if (productId === '') {
-    await addProductByProductNameService(companykey_id, productname, productdescription, productuom, user_id);
-  }
-
-  if (productId != '0') {
-    await updateOrderProductDAO({ productQty, productId, productDescription, productUom, pGLM, pMPG, pGPG, blendPercentage, userId, orderProductId });
+//  to update the order
+const updateOrder = async (value) => {
+    const orderEntity =  new OrderEntityMapper().map(value);
+    await orderDAO.updateOrder(orderEntity)
     return [1];
-  } else {
-    return [0];
-  }
 }
 
-// Service to unlink the order
-const unlinkOrderService = async (value) => {
-  await unlinkOrderDAO(value);
-  return [1];
+//  to update the products in an Oder
+const updateOrderProduct = async (orderProductId, companyKeyId, productName, productDescription, productId, productQty, productUom, pGLM, pMPG, blendPercentage, userId, pGPG) => {
+  // const updateOrderProduct = async (order_productid, companykey_id, productname, productdescription, productid, productqty, productuom, p_GLM, p_MPG, blendpercentage, user_id, p_GPG) => {
+    const CheckExists1 = await orderDAO.checkIsGarmenter({companyKeyId});  //checkIsGarmenter
+    if (CheckExists1[0].count === 0) {
+        pGLM = null;
+        pMPG = null;
+    }
+    const CheckExists2 = await orderDAO.checkIsFlatknitterOrYarnDyeing({companyKeyId});  ////checkIsFlatknitterOrYarnDyeing
+    if (CheckExists2[0].count === 0) {
+        pGPG = null;
+    }
+
+    if (productId === '') {
+        await addProductByProductName(companyKeyId, productName, productDescription, productUom, userId);
+    }
+
+    if (productId != '0') {
+      const orderProductEntity = new OrderProductEntityMapper().map({productQty, productId, productDescription, productUom, pGLM, pMPG, pGPG, blendPercentage, userId, orderProductId});
+        await orderDAO.updateOrderProduct(orderProductEntity);
+        return [1];
+    } else {
+        return [0];
+    }
 }
 
-// Service to link the order
-const linkOrderService = async (orderid, ordercompany_key_id, linkedorder_id, linkedcompany_key_id, user_id) => {
-  let orderlinking_id;
-  let linked_order_as_id;
-  let CheckExists;
-  let b_result;
+//  to unlink the order
+const unlinkOrder = async (value) => {
+    await orderDAO.unlinkOrder(value);
+    return [1];
+}
 
-  CheckExists = 0;
+//  to link the order
+const linkOrder = async ( orderId, orderCompanyKeyId, linkedOrderId, linkedCompanyKeyId, userId ) => {
+    let orderLinkingId;
+    let checkExists = 0;
+    let b_result;
 
-  const data1 = await sequelize.query(`
-        SELECT COUNT(*) as count FROM order_linking 
-        WHERE order_id = ${orderid} 
-        AND order_company_key_id = ${ordercompany_key_id} 
-        AND is_deleted = 0
-    `);
+    const data = await orderDAO.checkOrderExists(orderId, orderCompanyKeyId,"order_linking","order_id","order_company_key_id");
+    checkExists = data[0]?.count || 0;
 
-  CheckExists = data1[0][0]?.count || 0;
+    if (checkExists > 0) {  
+        const orderlinkingData = await orderDAO.getOrderLinkingId({ orderId, orderCompanyKeyId });
+        orderLinkingId = orderlinkingData[0]?.order_linking_id;
+        await orderDAO.updateOrderLinking({ linkedOrderId, linkedCompanyKeyId, userId, orderLinkingId })
+    } else {
+        orderLinkingId = await getNextIdtoInsert('order_linking_id', "order_linking")
+        await orderDAO.insertOrderLinking({ orderLinkingId, orderId, orderCompanyKeyId, linkedOrderId, linkedCompanyKeyId, userId });
+    }
 
-  if (CheckExists > 0) {
-    const orderlinkingData = await sequelize.query(`
-            SELECT order_linking_id FROM order_linking 
-            WHERE order_id = ${orderid} 
-            AND order_company_key_id = ${ordercompany_key_id} 
-            LIMIT 1
-        `);
-    orderlinking_id = orderlinkingData[0][0]?.order_linking_id;
-
-    const data2 = await sequelize.query(`
-            UPDATE order_linking
-            SET is_deleted = 0,
-                linked_order_id = ${linkedorder_id},
-                linked_company_key_id = ${linkedcompany_key_id},
-                modified_date = NOW(),
-                modified_by = ${user_id}
-            WHERE order_linking_id = ${orderlinking_id}
-        `);
-  } else {
-    const data3 = await sequelize.query(`
-        INSERT INTO order_linking (
-        order_linking_id, order_id, order_company_key_id,
-        linked_order_id, linked_company_key_id, created_by
-    )
-    VALUES (
-        (SELECT MAX(order_linking_id) + 1 from order_linking),
-        ${orderid}, ${ordercompany_key_id}, ${linkedorder_id},
-        ${linkedcompany_key_id}, ${user_id}
-    )
-`);
-    const lastInsertedId = await sequelize.query(`SELECT MAX(order_linking_id) as last_id from order_linking`) // Access the returned ID
-
-    orderlinking_id = lastInsertedId[0][0].last_id;
-    console.log('Order Linking Id is', orderlinking_id)
-  }
-
-  if (orderlinking_id > 0) {
-    const linkedOrderAsIdData = await sequelize.query(`
-            SELECT asset_id FROM orders WHERE order_id = ${linkedorder_id} LIMIT 1
-        `);
-
-    linked_order_as_id = linkedOrderAsIdData[0][0]?.asset_id;
-
-    const data4 = await sequelize.query(`
-            UPDATE orders
-            SET is_linked = 1,
-                asset_id = '${linked_order_as_id}',
-                modified_date = NOW(),
-                modified_by = ${user_id}
-            WHERE order_id = ${orderid}
-        `);
-
-    b_result = 1;
-  } else {
-    b_result = 0;
-  }
+    if (orderLinkingId > 0) {
+        let linkedOrderAssetId = await orderDAO.getAssetIdByLinkedId({ linkedOrderId });
+        linkedOrderAssetId = linkedOrderAssetId != null ? linkedOrderAssetId : 'ab';
+        await orderDAO.updateOrderForLinkOrder({linkedOrderAssetId, userId, orderId});
+        b_result = 1;
+    } else {
+        b_result = 0;
+    }
 
   return b_result;
 };
 
-// Service to delete Order
-const deleteOrderService = async (value) => {
-  await deleteOrderDAO(value)
-  return [value.orderId, 1]
+//  to delete Order
+const deleteOrder = async (value) => {
+    await orderDAO.deleteOrder(value)
+    return [value.orderId, 1]
 }
 
-// Service to delete Order
-const deleteOrderProductService = async (value) => {
-  await deleteOrderProductDAO(value);
-  return [value.orderproduct_id, 1]
+//  to delete Order
+const deleteOrderProduct = async (value) => {
+  await orderDAO.deleteOrderProduct(value);
+    return [value.orderProductId, 1]
 }
 
 //to check whether the shipment is started or not 
-const isOrderShipmentStartedService = async (orderid) => {
+const isOrderShipmentStarted = async (orderid) => {
   const response = await sequelize.query(`SELECT COUNT(*) FROM order_shipments
     WHERE 	order_id = ${orderid}
             AND is_deleted = 0;`)
@@ -1936,9 +1031,8 @@ const isOrderShipmentStartedService = async (orderid) => {
 }
 
 // SERVICE TO GET ALL LINKING ORDERS WITH PAGINATION AND SEARCH TEXT FEATURE
-const getLinkingOrdersServices = async (companykey_id, from_date, to_date, search_text, page_size, page_number) => {
+const getLinkingOrders = async (companykey_id, from_date, to_date, search_text, page_size, page_number) => {
   var totalRecords = 0
-  // console.log(totalRecords)
   var limitQuery = "";
   var searchQuery = "";
   const recordEndCount = page_number * page_size; // SETTING END COUNT
@@ -2004,31 +1098,37 @@ const getLinkingOrdersServices = async (companykey_id, from_date, to_date, searc
   return [result[0], totalRecords]
 }
 
+const generateOrder = async (shipmentId, orderNumber, userId) => {
+  const checkExists = await checkIfSomethingExists("order_shipments","shipment_id",shipmentId);
+  if(!checkExists) {
+    if (orderNumber = '') 
+      orderNumber = concat('SYS-',FLOOR(rand() * 90000 + 10000));     
+    const orderDescription = 'AUTO-GENERATED Order by system';
+    const orderStatus = 'Placed';
+    const orderCompanyKeyId = await getId("buyer_company_key_id", shipmentId, "shipment", "shipment_id");
+    const supplierCompanyKeyId = await getId("seller_company_key_id", shipmentId, "shipment", "shipment_id");
+    const companyTypeId = await getId("company_type_id", orderCompanyKeyId[0], "company_type_map", "company_key_id");
+    if (companyTypeId = 6) 
+    assetIdTemp = 90704;
+    // assetIdTemp = (SELECT uuid_generate_v4());
+    const orderId =  getNextIdtoInsert("order_id","orders");
+    const orderEntity = new OrderEntityMapper().map({ shipmentId, orderId, orderNumber, orderDescription, orderStatus, orderCompanyKeyId, supplierCompanyKeyId, userId});
+    //const orderProductEntity = new OrderProductEntityMapper().map({ orderId, orderNumber, orderDescription, orderStatus, orderCompanyKeyId, supplierCompanyKeyId, userId});
+    await orderDAO.generateOrder(orderEntity);
+  }
+}
 
-
-export {
-  getincomingorderServices,
-  vieworderServices,
-  getneworderServices,
-  getorderproductServices,
-  getproducttypeServices,
-  getproductcategoryServices,
-  updateorderreadServices,
-  getAllGarmentTypeServices,
-  getalllablelistServices,
-  gettagrequeststatusServices,
-  getsuppliercompaniesServices,
-  cancelorderServices,
-  getsuppliertypeServices,
-  createtagrequestService,
-  fulfilledorderServices,
-  dashboardgetordersServices,
-  getincomingordersdownloadServices,
-  getoutgoingordersServices,
-  getoutgoingordersdownloadServices,
-  placeorderServices,
-  updateorderprocessflowServices,
-  updateIPorderprocessflowServices,
-  getUomServices, createOrderServices, unlinkOrderServices, checkOrderNoDuplicateServices, addOrderProductServices, uploadOrderServices,
-  getOrderEmailUsersService, getOrderIdByOrderNumberService, getOrderTraceService, updateOrderService, updateOrderProductService, deleteOrderService, deleteOrderProductService, unlinkOrderService, isOrderShipmentStartedService, getLinkingOrdersServices, linkOrderService
-};
+export default {
+  viewOrder,
+  getNewIncomingOrdersCount,
+  getOrderProduct,
+  updateOrderRead,
+  cancelOrder,
+  placeOrder,
+  updateorderprocessflow,
+  updateIPorderprocessflow,
+  getUom, createOrder,checkOrderNoDuplicate, addOrderProduct,uploadOrder,
+  getOrderEmailUsers, getOrderIdByOrderNumber, updateOrder, updateOrderProduct,
+  deleteOrder, deleteOrderProduct, unlinkOrder, isOrderShipmentStarted, getLinkingOrders, linkOrder,
+  getIncomingOrders, getOutgoingOrders,updateIPOrderProcessFlow, generateOrder
+}
