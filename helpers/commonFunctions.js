@@ -25,3 +25,13 @@ export const getPrefixNameFromPrefixId = async (id) => {
             return null
     }
 }
+
+export const getId = async (id, columnValue1, tableName, columnName1) => {
+    const value = { id, columnValue1, tableName, columnName1 }
+    return await sequelize.query(`
+    SELECT ${id} FROM ${tableName} WHERE ${columnName1}=$columnValue1 LIMIT 1`,
+        {
+            bind: value,
+            type: QueryTypes.SELECT
+        });
+}

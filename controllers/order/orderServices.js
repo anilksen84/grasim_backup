@@ -5,59 +5,59 @@ import orderDAO from "./orderDAO.js";
 // import { UomDTO } from "../../utils/DTO/uomDTO.js";
 import { UomDTOMapper } from "../../utils/dtoMappers/uomDTOMapper.js"
 import { CompanyViewsDTOMapper } from "../../utils/dtoMappers/companyViewsDTOMapper.js"
-import { checkIfSomethingExists, getNextIdtoInsert, getId } from "../../helpers/commonFunctions.js";
-import {ORDERS} from "../../helpers/commonStrings.js"
+import { checkIfSomethingExists, getNextIdToInsert, getId } from "../../helpers/commonFunctions.js";
+import { ORDERS } from "../../helpers/commonStrings.js"
 import OrderDTOMapper from "../../utils/dtoMappers/orderDTOMapper.js";
 import { OrderEntityMapper } from "../../utils/entitiesMappers/orderEntityMapper.js";
 import { OrderProductEntityMapper } from "../../utils/entitiesMappers/OrderProductEntityMapper.js";
 import OrderProductDTOMapper from "../../utils/dtoMappers/OrderProductDTOMapper.js";
 import { orderErrorMessage } from "../../utils/Messages.js";
 import httpStatus from "http-status";
-import {APIError} from "../../utils/api-error.js"
+import { APIError } from "../../utils/api-error.js"
 // import { CompanyViewsDTO } from "../../utils/DTO/companyViewsDTO.js";
 
 // this query is user for vieworder bu order_id
 const viewOrder = async (value) => {
-  const orderDetails =  await orderDAO.viewOrder(value)
+  const orderDetails = await orderDAO.viewOrder(value)
   const productDetails = await orderDAO.getOrderProduct(value)
   const [OrdersDetail] = orderDetails
-  const orderDTO = new OrderDTOMapper().map(OrdersDetail,productDetails);
+  const orderDTO = new OrderDTOMapper().map(OrdersDetail, productDetails);
   return orderDTO;
 };
 
 //  for getting incoming orders
-const getIncomingOrders = async ( companyKeyId, fromDate='', toDate='', searchText='', dbParamText='', action='', pageSize = 12, pageNumber = 1 ) => {
-  //  const companyId = await getId('company_id',companyKeyId,'vw_companies','company_key_id');// present in SP but not in API(may be not req)
-    let orderDTO = []
-    const orderCompanyKeyIdArray = await orderDAO.getOrderCompanyKeyId({ companyKeyId });
-    const orderCompanyKeyIds = orderCompanyKeyIdArray.map(company => company.company_key_id);
-  if(orderCompanyKeyIds != undefined && action === ORDERS.DOWNLOAD){
-    const orders =  await orderDAO.downloadIncomingOrders({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText });
-    orderDTO = orders.map((order) => new OrderDTOMapper().map(order))
-  }
-  else if(orderCompanyKeyIds){
-    const recordEndCount = pageNumber * pageSize; // SETTING END COUNT
-    const recordStartCount = recordEndCount - pageSize; // GETTING START COUNT FROM END COUNT
-   const orders = await orderDAO.getIncomingOrders({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText, pageSize , recordStartCount });
-   orderDTO = orders.map((order) => new OrderDTOMapper().map(order))
-  }
-  return orderDTO
-   
-}
-
-const getOutgoingOrders = async ( companyKeyId, fromDate='', toDate='', searchText='', dbParamText='', action='', pageSize = 12, pageNumber = 1 ) => {
+const getIncomingOrders = async (companyKeyId, fromDate = '', toDate = '', searchText = '', dbParamText = '', action = '', pageSize = 12, pageNumber = 1) => {
   //  const companyId = await getId('company_id',companyKeyId,'vw_companies','company_key_id');// present in SP but not in API(may be not req)
   let orderDTO = []
-    const orderCompanyKeyIdArray = await orderDAO.getOrderCompanyKeyId({ companyKeyId });
-    const orderCompanyKeyIds = orderCompanyKeyIdArray.map(company => company.company_key_id);
-  if(orderCompanyKeyIds != undefined && action === ORDERS.DOWNLOAD){
-    const orders  =  await orderDAO.downloadOutgoingOrders({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText});
+  const orderCompanyKeyIdArray = await orderDAO.getOrderCompanyKeyId({ companyKeyId });
+  const orderCompanyKeyIds = orderCompanyKeyIdArray.map(company => company.company_key_id);
+  if (orderCompanyKeyIds != undefined && action === ORDERS.DOWNLOAD) {
+    const orders = await orderDAO.downloadIncomingOrders({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText });
     orderDTO = orders.map((order) => new OrderDTOMapper().map(order))
   }
-  else if(orderCompanyKeyIds){
+  else if (orderCompanyKeyIds) {
     const recordEndCount = pageNumber * pageSize; // SETTING END COUNT
     const recordStartCount = recordEndCount - pageSize; // GETTING START COUNT FROM END COUNT
-    const orders =  await orderDAO.getOutgoingOrders({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText, pageSize , recordStartCount });
+    const orders = await orderDAO.getIncomingOrders({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText, pageSize, recordStartCount });
+    orderDTO = orders.map((order) => new OrderDTOMapper().map(order))
+  }
+  return orderDTO
+
+}
+
+const getOutgoingOrders = async (companyKeyId, fromDate = '', toDate = '', searchText = '', dbParamText = '', action = '', pageSize = 12, pageNumber = 1) => {
+  //  const companyId = await getId('company_id',companyKeyId,'vw_companies','company_key_id');// present in SP but not in API(may be not req)
+  let orderDTO = []
+  const orderCompanyKeyIdArray = await orderDAO.getOrderCompanyKeyId({ companyKeyId });
+  const orderCompanyKeyIds = orderCompanyKeyIdArray.map(company => company.company_key_id);
+  if (orderCompanyKeyIds != undefined && action === ORDERS.DOWNLOAD) {
+    const orders = await orderDAO.downloadOutgoingOrders({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText });
+    orderDTO = orders.map((order) => new OrderDTOMapper().map(order))
+  }
+  else if (orderCompanyKeyIds) {
+    const recordEndCount = pageNumber * pageSize; // SETTING END COUNT
+    const recordStartCount = recordEndCount - pageSize; // GETTING START COUNT FROM END COUNT
+    const orders = await orderDAO.getOutgoingOrders({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText, pageSize, recordStartCount });
     orderDTO = orders.map((order) => new OrderDTOMapper().map(order))
   }
   return orderDTO
@@ -68,9 +68,9 @@ const getNewIncomingOrdersCount = async (value) => {
 };
 
 const getOrderProduct = async (value) => {
-    const  ordersProduct =  await orderDAO.getOrderProduct(value);
-    const orderDTO = ordersProduct.map((ordersProduct) => new OrderProductDTOMapper().map(ordersProduct));
-    return orderDTO
+  const ordersProduct = await orderDAO.getOrderProduct(value);
+  const orderDTO = ordersProduct.map((ordersProduct) => new OrderProductDTOMapper().map(ordersProduct));
+  return orderDTO
 
 };
 
@@ -91,45 +91,45 @@ const placeOrder = async (value) => {
   // // var avgMPG = 0;
   // // var avgGPG = 0;
   // console.log("companyTypeShortName", value)
-   const order = await orderDAO.placeOrder(value);
-//    const companyTypeShortName = await orderDAO.getCompanyTypeShortNameFromCompanyKeyID(value)
-//    value.companyTypeShortName=companyTypeShortName[0].company_type_shortname
-//    if(value.companyTypeShortName!='BR'&&value.companyTypeShortName!='BC' && value.companyTypeShortName!='TR' ){
-//     if(value.companyTypeShortName=='GM'){
-//      var orderStdQtyMeter =  await orderDAO.getOrderStdQtyMeter(value)
-//      value.orderStdQtyMeter=orderStdQtyMeter[0].case
-//      console.log("orderStdQtyMeter", orderStdQtyMeter)
-//      var orderStdQtyKg =  await orderDAO.getOrderStdQtyKg(value) 
-//      value.orderStdQtyKg=orderStdQtyKg[0].case
-//      console.log("orderStdQtyKg", orderStdQtyKg)
-//      var avgGLM = (value.order_std_qty_kg * 1000) / value.order_std_qty_meter;
-//      console.log("avgGLM", avgGLM)
-//     var getOrderStdQtyPieces = await orderDAO.getOrderStdQtyPieces(value)
-//     value.getOrderStdQtyPieces=getOrderStdQtyPieces[0].case
-//     console.log("orderStdQtyKg", getOrderStdQtyPieces)
-//     }
-//     // TODO this place API will be done while mass balancing of IP and FK
-//   else{
-// const linkedOrderId = await orderDAO.getLinkedOrderIDByOrderId(value)
-// value.linkedOrderId=linkedOrderId[0].linked_order_id
-// console.log("getLinkedOrderIDByOrderId",linkedOrderId)
-// if(value.linkedOrderId!=null)
-// {
-//   const orderProcessFlowId = await orderDAO.getOrderProcessFlowByOrderID(value)
-//   console.log("orderProcessFlowId",orderProcessFlowId)
-// }
-//   }
-//    }
-//    console.log("companyTypeShortName",value)
-//     //await updateorderprocessflow(value.orderId, value.orderCompanyKeyId, value.userId);
-//   return order;
+  const order = await orderDAO.placeOrder(value);
+  //    const companyTypeShortName = await orderDAO.getCompanyTypeShortNameFromCompanyKeyID(value)
+  //    value.companyTypeShortName=companyTypeShortName[0].company_type_shortname
+  //    if(value.companyTypeShortName!='BR'&&value.companyTypeShortName!='BC' && value.companyTypeShortName!='TR' ){
+  //     if(value.companyTypeShortName=='GM'){
+  //      var orderStdQtyMeter =  await orderDAO.getOrderStdQtyMeter(value)
+  //      value.orderStdQtyMeter=orderStdQtyMeter[0].case
+  //      console.log("orderStdQtyMeter", orderStdQtyMeter)
+  //      var orderStdQtyKg =  await orderDAO.getOrderStdQtyKg(value) 
+  //      value.orderStdQtyKg=orderStdQtyKg[0].case
+  //      console.log("orderStdQtyKg", orderStdQtyKg)
+  //      var avgGLM = (value.order_std_qty_kg * 1000) / value.order_std_qty_meter;
+  //      console.log("avgGLM", avgGLM)
+  //     var getOrderStdQtyPieces = await orderDAO.getOrderStdQtyPieces(value)
+  //     value.getOrderStdQtyPieces=getOrderStdQtyPieces[0].case
+  //     console.log("orderStdQtyKg", getOrderStdQtyPieces)
+  //     }
+  //     // TODO this place API will be done while mass balancing of IP and FK
+  //   else{
+  // const linkedOrderId = await orderDAO.getLinkedOrderIDByOrderId(value)
+  // value.linkedOrderId=linkedOrderId[0].linked_order_id
+  // console.log("getLinkedOrderIDByOrderId",linkedOrderId)
+  // if(value.linkedOrderId!=null)
+  // {
+  //   const orderProcessFlowId = await orderDAO.getOrderProcessFlowByOrderID(value)
+  //   console.log("orderProcessFlowId",orderProcessFlowId)
+  // }
+  //   }
+  //    }
+  //    console.log("companyTypeShortName",value)
+  //     //await updateorderprocessflow(value.orderId, value.orderCompanyKeyId, value.userId);
+  //   return order;
 };
 
 
-const updateIPOrderProcessFlow = async (value)=>{
+const updateIPOrderProcessFlow = async (value) => {
   const supplierCompanyKeyId = await orderDAO.getSupplierCompanyKeyIdFromOrderID(value)
-  console.log("supplierCompanyKeyId",supplierCompanyKeyId)
-  }
+  console.log("supplierCompanyKeyId", supplierCompanyKeyId)
+}
 const updateorderprocessflow = async (orderid, ordercompany_key_id, user_id,) => {
   var order_std_qty_meter = 0;
   var order_std_qty_kg = 0;
@@ -290,41 +290,41 @@ const updateorderprocessflow = async (orderid, ordercompany_key_id, user_id,) =>
 
 
 // this query for get UOM
-const getUom = async (company_keyid,unit_map_type) => {
-    let data;
-        if(unit_map_type == ''){
-             data = await sequelize.query(`SELECT distinct u.uom_id, u.uom  FROM uom u`);
+const getUom = async (company_keyid, unit_map_type) => {
+  let data;
+  if (unit_map_type == '') {
+    data = await sequelize.query(`SELECT distinct u.uom_id, u.uom  FROM uom u`);
 
 
-        }else{
-             data = await sequelize.query(`SELECT distinct u.uom_id, u.uom FROM uom u INNER JOIN uom_access_map uam ON uam.uom_id = u.uom_id WHERE u.is_deleted = 0 and uam.product_type_id IN (SELECT product_type_id FROM product_access_map WHERE is_deleted = 0 and company_type_id IN (SELECT company_role_id FROM company_roles_mapping  WHERE company_key_id='${company_keyid}') AND map_type = '${unit_map_type}' AND is_deleted=0)`);
+  } else {
+    data = await sequelize.query(`SELECT distinct u.uom_id, u.uom FROM uom u INNER JOIN uom_access_map uam ON uam.uom_id = u.uom_id WHERE u.is_deleted = 0 and uam.product_type_id IN (SELECT product_type_id FROM product_access_map WHERE is_deleted = 0 and company_type_id IN (SELECT company_role_id FROM company_roles_mapping  WHERE company_key_id='${company_keyid}') AND map_type = '${unit_map_type}' AND is_deleted=0)`);
 
-        }
-        //  const result = data[0].map((uomData) => new UomDTO(uomData).getUomAndId());
-        const result = UomDTOMapper.getUomDetails(data[0]);
-         return result;
+  }
+  //  const result = data[0].map((uomData) => new UomDTO(uomData).getUomAndId());
+  const result = UomDTOMapper.getUomDetails(data[0]);
+  return result;
 }
 
 // this query for get UOM
 const addOrderProduct = async (orderId, companykeyId, productName, productDescription, productId, productQty, productUom, pGLM, pMPG, blendPercentage, userId, pGPG) => {
-  const orderProductEntity = new OrderProductEntityMapper().map({productQty, productId, productDescription, productUom, pGLM, pMPG, pGPG, blendPercentage, userId, orderId});
+  const orderProductEntity = new OrderProductEntityMapper().map({ productQty, productId, productDescription, productUom, pGLM, pMPG, pGPG, blendPercentage, userId, orderId });
   const data1 = await orderDAO.checkCompanyTypeMapping(companykeyId);
-  
-    const checkExist = data1[0].total;
 
-      if (checkExist == 0) {
-        const p_GLM = 'NULL';
-        const p_MPG = 'NULL';
+  const checkExist = data1[0].total;
 
-      }
+  if (checkExist == 0) {
+    const p_GLM = 'NULL';
+    const p_MPG = 'NULL';
+
+  }
 
   const data2 = await orderDAO.checkCompanyTypeMappingFkYd(companykeyId);
 
-    const checkExist2 = data2[0].total;
+  const checkExist2 = data2[0].total;
 
-      if (checkExist2 == 0) {
-        const p_GPG = 'NULL';
-      }
+  if (checkExist2 == 0) {
+    const p_GPG = 'NULL';
+  }
 
   const b_result = 0;
 
@@ -332,27 +332,27 @@ const addOrderProduct = async (orderId, companykeyId, productName, productDescri
   if (productId = 0) {
 
     const productId = await addProductByProductName(companykeyId, productName, productDescription, productUom, userId)
-      if (productId = 0) {
-        const b_result = 1;
-      } else {
-        const b_result = 0;
-      }
+    if (productId = 0) {
+      const b_result = 1;
+    } else {
+      const b_result = 0;
+    }
   }
 
   if (productId != 0) {
 
-    const data3 = await orderDAO.checkOrderProductCount({orderId,productId});
+    const data3 = await orderDAO.checkOrderProductCount({ orderId, productId });
 
     const checkExist3 = data3[0].total;
 
-        if (checkExist3 == 0) {
-          const data3  = await orderDAO.insertDataOrderProduct(orderProductEntity)
-        
-          const b_result = 1;
+    if (checkExist3 == 0) {
+      const data3 = await orderDAO.insertDataOrderProduct(orderProductEntity)
 
-        } else {
-          const b_result = 0;
-        }
+      const b_result = 1;
+
+    } else {
+      const b_result = 0;
+    }
 
   } else {
     const b_result = 0;
@@ -363,7 +363,7 @@ const addOrderProduct = async (orderId, companykeyId, productName, productDescri
 
 // this query for add product
 const addProductByProductName = async (companykeyId, productName, productDescription, productUom, userId) => {
-  
+
   const v_companytype_name = await orderDAO.getCompanyTypeShortName(companykeyId);
 
   const v_companytype = v_companytype_name[0].company_type_shortname;
@@ -380,13 +380,13 @@ const addProductByProductName = async (companykeyId, productName, productDescrip
       const companykey_id = NULL;
     }
 
-    const data3 = await orderDAO.saveProductTypeIds({companykeyId,productName});
+    const data3 = await orderDAO.saveProductTypeIds({ companykeyId, productName });
 
     const checkExist2 = data3[0].total;
 
     if (checkExist2 > 0) {
 
-      const data4 = await orderDAO.getProductIdByProductName({companykeyId,productName});
+      const data4 = await orderDAO.getProductIdByProductName({ companykeyId, productName });
 
       const productid = data4[0].product_id;
 
@@ -398,10 +398,10 @@ const addProductByProductName = async (companykeyId, productName, productDescrip
 
         const vProductTypeId = data5[0][0].t_product_type_id;
 
-        const data6 = await orderDAO.insertProductByProductName({productName,productDescription,vProductTypeId,productUom, companykeyId, userId});
+        const data6 = await orderDAO.insertProductByProductName({ productName, productDescription, vProductTypeId, productUom, companykeyId, userId });
 
         const productid = await sequelize.query(`select MAX(product_id) from product)`);
-        
+
       } else {
         const productid = 0;
 
@@ -427,21 +427,21 @@ const createOrder = async (orderNumber, orderCompanyKeyId, supplierCompanyKeyId,
   const data1 = await orderDAO.getCompanyKeyId({ orderCompanyKeyId });
 
   const companytype_id = data1[0].company_type_id;
-const orderNoDuplicate = await orderDAO.checkOrderNumberDuplicate({orderNo:orderNumber,companyKeyId:orderCompanyKeyId})
-  if(orderNoDuplicate>0){
-    throw new APIError(httpStatus.CONFLICT,orderErrorMessage.error.invoiceExists);
+  const orderNoDuplicate = await orderDAO.checkOrderNumberDuplicate({ orderNo: orderNumber, companyKeyId: orderCompanyKeyId })
+  if (orderNoDuplicate > 0) {
+    throw new APIError(httpStatus.CONFLICT, orderErrorMessage.error.invoiceExists);
   }
-  else{
-  if (companytype_id == 6) {
-    assetId = uuidv4();
-  }
-  const orderEntity =  new OrderEntityMapper().map({ orderNumber, orderCompanyKeyId, supplierCompanyKeyId, orderDate, orderStatus, orderDescription, orderExpectedDate, assetId, createdBy });
-  const data2 = await orderDAO.insertOrder(orderEntity);
+  else {
+    if (companytype_id == 6) {
+      assetId = uuidv4();
+    }
+    const orderEntity = new OrderEntityMapper().map({ orderNumber, orderCompanyKeyId, supplierCompanyKeyId, orderDate, orderStatus, orderDescription, orderExpectedDate, assetId, createdBy });
+    const data2 = await orderDAO.insertOrder(orderEntity);
 
-  const orderId = await sequelize.query(`select max(order_id) as order_id from orders`);
-  
-  return orderId[0];
-}
+    const orderId = await sequelize.query(`select max(order_id) as order_id from orders`);
+
+    return orderId[0];
+  }
 }
 
 // this query for check duplicate order no
@@ -669,7 +669,7 @@ const uploadOrder = async (user_id, companykey_id) => {
           data1[0][i].order_description = " ";
         }
 
-       // CALL`usp_create_order`(purchaseorder, companykey_id, supplier_companyid, dataorder_date, orderexpecteddate, orderdescription, 'Open', user_id, orderid);
+        // CALL`usp_create_order`(purchaseorder, companykey_id, supplier_companyid, dataorder_date, orderexpecteddate, orderdescription, 'Open', user_id, orderid);
 
         const orderid = await createOrder(data1[0][i].purchase_order, companykey_id, supplier_companyid, data1[0][i].order_date, data1[0][i].order_expected_date, data1[0][i].order_description, 'Open', user_id);
 
@@ -911,110 +911,110 @@ const updateIPorderprocessflow = async (orderid, ordercompany_key_id, user_id) =
 };
 
 const getOrderEmailUsers = async (value) => {
-    return await orderDAO.getOrderEmailUsers(value);
+  return await orderDAO.getOrderEmailUsers(value);
 
 }
 
 //  to get the orderId by orderNumber
 const getOrderIdByOrderNumber = async (order_number, order_companykeyid) => {
-    let orderid;
-    const checkOrderExists = await orderDAO.checkIsOrderExists(order_number, order_companykeyid,"orders","order_number","order_company_key_id");
-    if (checkOrderExists[0].count > 0) {
-        const checkOrderPlaced = await orderDAO.checkOrderPlaced({order_number, order_companykeyid});
-        if (checkOrderPlaced[0].is_order_placed == 0) {
-            orderid = await orderDAO.getOrderIdByOrderNumber({order_number, order_companykeyid});
-            orderid = orderid[0].order_id;
-        }
-        else {
-            orderid = -1;
-        }
-
+  let orderid;
+  const checkOrderExists = await orderDAO.checkIsOrderExists(order_number, order_companykeyid, "orders", "order_number", "order_company_key_id");
+  if (checkOrderExists[0].count > 0) {
+    const checkOrderPlaced = await orderDAO.checkOrderPlaced({ order_number, order_companykeyid });
+    if (checkOrderPlaced[0].is_order_placed == 0) {
+      orderid = await orderDAO.getOrderIdByOrderNumber({ order_number, order_companykeyid });
+      orderid = orderid[0].order_id;
     }
     else {
       orderid = -1;
     }
-    return orderid;
+
   }
+  else {
+    orderid = -1;
+  }
+  return orderid;
+}
 
 //  to update the order
 const updateOrder = async (value) => {
-    const orderEntity =  new OrderEntityMapper().map(value);
-    await orderDAO.updateOrder(orderEntity)
-    return [1];
+  const orderEntity = new OrderEntityMapper().map(value);
+  await orderDAO.updateOrder(orderEntity)
+  return [1];
 }
 
 //  to update the products in an Oder
 const updateOrderProduct = async (orderProductId, companyKeyId, productName, productDescription, productId, productQty, productUom, pGLM, pMPG, blendPercentage, userId, pGPG) => {
   // const updateOrderProduct = async (order_productid, companykey_id, productname, productdescription, productid, productqty, productuom, p_GLM, p_MPG, blendpercentage, user_id, p_GPG) => {
-    const CheckExists1 = await orderDAO.checkIsGarmenter({companyKeyId});  //checkIsGarmenter
-    if (CheckExists1[0].count === 0) {
-        pGLM = null;
-        pMPG = null;
-    }
-    const CheckExists2 = await orderDAO.checkIsFlatknitterOrYarnDyeing({companyKeyId});  ////checkIsFlatknitterOrYarnDyeing
-    if (CheckExists2[0].count === 0) {
-        pGPG = null;
-    }
+  const CheckExists1 = await orderDAO.checkIsGarmenter({ companyKeyId });  //checkIsGarmenter
+  if (CheckExists1[0].count === 0) {
+    pGLM = null;
+    pMPG = null;
+  }
+  const CheckExists2 = await orderDAO.checkIsFlatknitterOrYarnDyeing({ companyKeyId });  ////checkIsFlatknitterOrYarnDyeing
+  if (CheckExists2[0].count === 0) {
+    pGPG = null;
+  }
 
-    if (productId === '') {
-        await addProductByProductName(companyKeyId, productName, productDescription, productUom, userId);
-    }
+  if (productId === '') {
+    await addProductByProductName(companyKeyId, productName, productDescription, productUom, userId);
+  }
 
-    if (productId != '0') {
-      const orderProductEntity = new OrderProductEntityMapper().map({productQty, productId, productDescription, productUom, pGLM, pMPG, pGPG, blendPercentage, userId, orderProductId});
-        await orderDAO.updateOrderProduct(orderProductEntity);
-        return [1];
-    } else {
-        return [0];
-    }
+  if (productId != '0') {
+    const orderProductEntity = new OrderProductEntityMapper().map({ productQty, productId, productDescription, productUom, pGLM, pMPG, pGPG, blendPercentage, userId, orderProductId });
+    await orderDAO.updateOrderProduct(orderProductEntity);
+    return [1];
+  } else {
+    return [0];
+  }
 }
 
 //  to unlink the order
 const unlinkOrder = async (value) => {
-    await orderDAO.unlinkOrder(value);
-    return [1];
+  await orderDAO.unlinkOrder(value);
+  return [1];
 }
 
 //  to link the order
-const linkOrder = async ( orderId, orderCompanyKeyId, linkedOrderId, linkedCompanyKeyId, userId ) => {
-    let orderLinkingId;
-    let checkExists = 0;
-    let b_result;
+const linkOrder = async (orderId, orderCompanyKeyId, linkedOrderId, linkedCompanyKeyId, userId) => {
+  let orderLinkingId;
+  let checkExists = 0;
+  let b_result;
 
-    const data = await orderDAO.checkOrderExists(orderId, orderCompanyKeyId,"order_linking","order_id","order_company_key_id");
-    checkExists = data[0]?.count || 0;
+  const data = await orderDAO.checkOrderExists(orderId, orderCompanyKeyId, "order_linking", "order_id", "order_company_key_id");
+  checkExists = data[0]?.count || 0;
 
-    if (checkExists > 0) {  
-        const orderlinkingData = await orderDAO.getOrderLinkingId({ orderId, orderCompanyKeyId });
-        orderLinkingId = orderlinkingData[0]?.order_linking_id;
-        await orderDAO.updateOrderLinking({ linkedOrderId, linkedCompanyKeyId, userId, orderLinkingId })
-    } else {
-        orderLinkingId = await getNextIdtoInsert('order_linking_id', "order_linking")
-        await orderDAO.insertOrderLinking({ orderLinkingId, orderId, orderCompanyKeyId, linkedOrderId, linkedCompanyKeyId, userId });
-    }
+  if (checkExists > 0) {
+    const orderlinkingData = await orderDAO.getOrderLinkingId({ orderId, orderCompanyKeyId });
+    orderLinkingId = orderlinkingData[0]?.order_linking_id;
+    await orderDAO.updateOrderLinking({ linkedOrderId, linkedCompanyKeyId, userId, orderLinkingId })
+  } else {
+    orderLinkingId = await getNextIdtoInsert('order_linking_id', "order_linking")
+    await orderDAO.insertOrderLinking({ orderLinkingId, orderId, orderCompanyKeyId, linkedOrderId, linkedCompanyKeyId, userId });
+  }
 
-    if (orderLinkingId > 0) {
-        let linkedOrderAssetId = await orderDAO.getAssetIdByLinkedId({ linkedOrderId });
-        linkedOrderAssetId = linkedOrderAssetId != null ? linkedOrderAssetId : 'ab';
-        await orderDAO.updateOrderForLinkOrder({linkedOrderAssetId, userId, orderId});
-        b_result = 1;
-    } else {
-        b_result = 0;
-    }
+  if (orderLinkingId > 0) {
+    let linkedOrderAssetId = await orderDAO.getAssetIdByLinkedId({ linkedOrderId });
+    linkedOrderAssetId = linkedOrderAssetId != null ? linkedOrderAssetId : 'ab';
+    await orderDAO.updateOrderForLinkOrder({ linkedOrderAssetId, userId, orderId });
+    b_result = 1;
+  } else {
+    b_result = 0;
+  }
 
   return b_result;
 };
 
 //  to delete Order
 const deleteOrder = async (value) => {
-    await orderDAO.deleteOrder(value)
-    return [value.orderId, 1]
+  await orderDAO.deleteOrder(value)
+  return [value.orderId, 1]
 }
 
 //  to delete Order
 const deleteOrderProduct = async (value) => {
   await orderDAO.deleteOrderProduct(value);
-    return [value.orderProductId, 1]
+  return [value.orderProductId, 1]
 }
 
 //to check whether the shipment is started or not 
@@ -1094,20 +1094,20 @@ const getLinkingOrders = async (companykey_id, from_date, to_date, search_text, 
 }
 
 const generateOrder = async (shipmentId, orderNumber, userId) => {
-  const checkExists = await checkIfSomethingExists("order_shipments","shipment_id",shipmentId);
-  if(!checkExists) {
-    if (orderNumber = '') 
-      orderNumber = concat('SYS-',FLOOR(rand() * 90000 + 10000));     
+  const checkExists = await checkIfSomethingExists("order_shipments", "shipment_id", shipmentId);
+  if (!checkExists) {
+    if (orderNumber = '')
+      orderNumber = concat('SYS-', FLOOR(rand() * 90000 + 10000));
     const orderDescription = 'AUTO-GENERATED Order by system';
     const orderStatus = 'Placed';
     const orderCompanyKeyId = await getId("buyer_company_key_id", shipmentId, "shipment", "shipment_id");
     const supplierCompanyKeyId = await getId("seller_company_key_id", shipmentId, "shipment", "shipment_id");
     const companyTypeId = await getId("company_type_id", orderCompanyKeyId[0], "company_type_map", "company_key_id");
-    if (companyTypeId = 6) 
-    assetIdTemp = 90704;
+    if (companyTypeId = 6)
+      assetIdTemp = 90704;
     // assetIdTemp = (SELECT uuid_generate_v4());
-    const orderId =  getNextIdtoInsert("order_id","orders");
-    const orderEntity = new OrderEntityMapper().map({ shipmentId, orderId, orderNumber, orderDescription, orderStatus, orderCompanyKeyId, supplierCompanyKeyId, userId});
+    const orderId = getNextIdtoInsert("order_id", "orders");
+    const orderEntity = new OrderEntityMapper().map({ shipmentId, orderId, orderNumber, orderDescription, orderStatus, orderCompanyKeyId, supplierCompanyKeyId, userId });
     //const orderProductEntity = new OrderProductEntityMapper().map({ orderId, orderNumber, orderDescription, orderStatus, orderCompanyKeyId, supplierCompanyKeyId, userId});
     await orderDAO.generateOrder(orderEntity);
   }
@@ -1122,8 +1122,8 @@ export default {
   placeOrder,
   updateorderprocessflow,
   updateIPorderprocessflow,
-  getUom, createOrder,checkOrderNoDuplicate, addOrderProduct,uploadOrder,
+  getUom, createOrder, checkOrderNoDuplicate, addOrderProduct, uploadOrder,
   getOrderEmailUsers, getOrderIdByOrderNumber, updateOrder, updateOrderProduct,
   deleteOrder, deleteOrderProduct, unlinkOrder, isOrderShipmentStarted, getLinkingOrders, linkOrder,
-  getIncomingOrders, getOutgoingOrders,updateIPOrderProcessFlow, generateOrder
+  getIncomingOrders, getOutgoingOrders, updateIPOrderProcessFlow, generateOrder
 }
