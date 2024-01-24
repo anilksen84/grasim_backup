@@ -8,7 +8,7 @@ orders.put("/:orderId", orderController.updateOrder) // API endpoint to update t
 orders.put("/:orderId/products/:productId", orderController.updateOrderProduct) // API endpoint to update the product details in order 
 orders.patch("/:orderId", orderController.patchOrder) // API endpoint to unlink the order
 orders.delete("/:orderId", orderController.deleteOrder) // API endpoint to delete the order orders/orderid
-orders.delete("/:orderId/products/:productId",orderController.deleteOrderProduct) // API endpoint to delete the product in an order
+orders.delete("/:orderId/products/:productId", orderController.deleteOrderProduct) // API endpoint to delete the product in an order
 orders.get('/uom/:id', orderController.getUom) // to get UOM
 orders.post('/add_order_product/:p_order_id/product/:product_id', orderController.addOrderProduct) // to get UOM
 orders.post('/', orderController.createOrder)
