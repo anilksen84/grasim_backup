@@ -1,6 +1,7 @@
 import express from 'express';
 import 'express-async-errors';
 // import helmet from 'helmet';
+import session from 'express-session'
 import cors from 'cors';
 import morgan from 'morgan';
 import { fileURLToPath } from 'url';
@@ -9,6 +10,9 @@ import { logger } from './config/logger.js';
 import v2Routes from './routes/v2/index.js';
 
 const app = express();
+app.use(
+  session({ secret: "lostmymarbles", resave: true, saveUninitialized: true })
+);
 
 // disable `X-Powered-By` header that reveals information about the server
 app.disable('x-powered-by');
@@ -35,7 +39,7 @@ app.use(morgan(
       write: (message) => logger.http(message.trim()),
     },
     skip() {
-      return process.env.NODE_ENV==="test1"
+      return process.env.NODE_ENV === "test1"
     },
   }
 ))
