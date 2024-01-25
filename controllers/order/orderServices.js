@@ -128,7 +128,6 @@ const placeOrder = async (value) => {
 
 const updateIPOrderProcessFlow = async (value) => {
   const supplierCompanyKeyId = await orderDAO.getSupplierCompanyKeyIdFromOrderID(value)
-  console.log("supplierCompanyKeyId", supplierCompanyKeyId)
 }
 const updateorderprocessflow = async (orderid, ordercompany_key_id, user_id,) => {
   var order_std_qty_meter = 0;
@@ -178,12 +177,10 @@ const updateorderprocessflow = async (orderid, ordercompany_key_id, user_id,) =>
                              END
                             )
                         FROM order_product WHERE order_id=${orderid} GROUP BY product_uom`);
-      console.log("product_uom", data2)
       const order_std_qty_pieces = data4[0][0].case;
       var avgMPG = (order_std_qty_meter / order_std_qty_pieces);
       is_valid_entry = 1;
 
-      console.log("product_uom", data2)
     }
     else if (companytype_shortname == 'IP') {
       await updateIPorderprocessflow(orderid, ordercompany_keyid, user_id, order_std_qty_meter, order_std_qty_kg, avgGLM, avgMPG);
@@ -215,13 +212,10 @@ const updateorderprocessflow = async (orderid, ordercompany_key_id, user_id,) =>
     else {
 
       const linked_orderid = await sequelize.query(`SELECT linked_order_id FROM order_linking WHERE order_id=${orderid}`);
-      console.log("linked_orderid1222", linked_orderid[0].length)
       if (linked_orderid != null && linked_orderid != "undefined" && linked_orderid[0].length > 0) {
 
         const CheckExists = await sequelize.query(`SELECT COUNT(*) FROM order_process_flow 
                                 WHERE order_id = ${linked_orderid} AND is_deleted = 0;`);
-
-        console.log("\nCheckExists: ", CheckExists)
 
         if (CheckExists != 0) {
 
@@ -290,69 +284,82 @@ const updateorderprocessflow = async (orderid, ordercompany_key_id, user_id,) =>
 
 
 // this query for get UOM
-const getUom = async (company_keyid, unit_map_type) => {
-  let data;
-  if (unit_map_type == '') {
-    data = await sequelize.query(`SELECT distinct u.uom_id, u.uom  FROM uom u`);
+const getUom = async (companyKeyId, unitMapType) => {
 
+  if (unitMapType.length === 0) { 
+    const data = await orderDAO.getUomWithoutType();
+
+    return data;
 
   } else {
-    data = await sequelize.query(`SELECT distinct u.uom_id, u.uom FROM uom u INNER JOIN uom_access_map uam ON uam.uom_id = u.uom_id WHERE u.is_deleted = 0 and uam.product_type_id IN (SELECT product_type_id FROM product_access_map WHERE is_deleted = 0 and company_type_id IN (SELECT company_role_id FROM company_roles_mapping  WHERE company_key_id='${company_keyid}') AND map_type = '${unit_map_type}' AND is_deleted=0)`);
+    const data = await orderDAO.getUomWithType({companyKeyId:companyKeyId,unitMapType:unitMapType})
 
+    return data;
   }
-  //  const result = data[0].map((uomData) => new UomDTO(uomData).getUomAndId());
-  const result = UomDTOMapper.getUomDetails(data[0]);
-  return result;
+        //  const result = data[0].map((uomData) => new UomDTO(uomData).getUomAndId());
+        const result = UomDTOMapper.getUomDetails(data[0]);
+         return result;
 }
 
 // this query for get UOM
-const addOrderProduct = async (orderId, companykeyId, productName, productDescription, productId, productQty, productUom, pGLM, pMPG, blendPercentage, userId, pGPG) => {
-  const orderProductEntity = new OrderProductEntityMapper().map({ productQty, productId, productDescription, productUom, pGLM, pMPG, pGPG, blendPercentage, userId, orderId });
-  const data1 = await orderDAO.checkCompanyTypeMapping(companykeyId);
-
-  const checkExist = data1[0].total;
-
-  if (checkExist == 0) {
-    const p_GLM = 'NULL';
-    const p_MPG = 'NULL';
-
+const addOrderProduct = async (orderId,productId, companykeyId, productName, productDescription, productQty, productUom, pGLM, blendPercentage,pMPG, userId, pGPG) => {
+  if(pGLM==''){
+    pGLM = null;
   }
-
-  const data2 = await orderDAO.checkCompanyTypeMappingFkYd(companykeyId);
-
-  const checkExist2 = data2[0].total;
-
-  if (checkExist2 == 0) {
-    const p_GPG = 'NULL';
+  if(pMPG==''){
+    pMPG = null;
   }
+  if(pGPG==''){
+    pGPG = null;
+  }
+  
+  const orderProductEntity = new OrderProductEntityMapper().map({productQty, productId, productDescription, productUom, pGLM, pMPG, pGPG, blendPercentage, userId, orderId});
+  
+  const data1 = await orderDAO.checkCompanyTypeMapping({companykeyId:companykeyId});
+  
+    const checkExist = data1[0].total;
+
+      if (checkExist == 0) {
+        const p_GLM = 'NULL';
+        const p_MPG = 'NULL';
+
+      }
+
+  const data2 = await orderDAO.checkCompanyTypeMappingFkYd({companykeyId:companykeyId});
+
+    const checkExist2 = data2[0].total;
+
+      if (checkExist2 == 0) {
+        const p_GPG = 'NULL';
+      }
 
   const b_result = 0;
 
 
-  if (productId = 0) {
-
-    const productId = await addProductByProductName(companykeyId, productName, productDescription, productUom, userId)
-    if (productId = 0) {
-      const b_result = 1;
-    } else {
-      const b_result = 0;
-    }
+  if (productId == 0) {
+    
+    const productIds = await addProductByProductName({companykeyId:companykeyId, productName:productName, productDescription:productDescription, productUom:productUom, userId:userId})
+      if (productIds == 0) {
+        const b_result = 1;
+      } else {
+        const b_result = 0;
+      }
   }
-
+  
   if (productId != 0) {
 
-    const data3 = await orderDAO.checkOrderProductCount({ orderId, productId });
+    const data3 = await orderDAO.checkOrderProductCount({orderId:orderId,productId:productId});
 
     const checkExist3 = data3[0].total;
 
-    if (checkExist3 == 0) {
-      const data3 = await orderDAO.insertDataOrderProduct(orderProductEntity)
+        if (checkExist3 == 0) {
+          const data3  = await orderDAO.insertDataOrderProduct(orderProductEntity)
+        
+          const b_result = 1;
 
-      const b_result = 1;
-
-    } else {
-      const b_result = 0;
-    }
+        } else {
+          throw new APIError(httpStatus.CONFLICT,orderErrorMessage.error.productExists);
+        }
 
   } else {
     const b_result = 0;
@@ -362,17 +369,19 @@ const addOrderProduct = async (orderId, companykeyId, productName, productDescri
 }
 
 // this query for add product
-const addProductByProductName = async (companykeyId, productName, productDescription, productUom, userId) => {
+const addProductByProductName = async (value) => {
 
-  const v_companytype_name = await orderDAO.getCompanyTypeShortName(companykeyId);
+  let productid = 0;
+  
+  const v_companytype_name = await orderDAO.getCompanyTypeShortName({companykeyId:value.companykeyId});
 
   const v_companytype = v_companytype_name[0].company_type_shortname;
 
-  const data1 = await orderDAO.saveProductTypeIds(companykeyId);
+  const data2 = await orderDAO.saveProductTypeIds({companykeyId:value.companykeyId});
 
-  const data2 = await sequelize.query(`SELECT COUNT(*) as total FROM t_product_type_ids`);
+  // data2 = await sequelize.query(`SELECT COUNT(*) as total FROM t_product_type_ids`);
 
-  const checkExist = data2[0][0].total;
+  const checkExist = data2.length;
 
   if (checkExist > 0) {
 
@@ -380,41 +389,36 @@ const addProductByProductName = async (companykeyId, productName, productDescrip
       const companykey_id = NULL;
     }
 
-    const data3 = await orderDAO.saveProductTypeIds({ companykeyId, productName });
+    const data3 = await orderDAO.getCountProductByProductName({companykeyId:value.companykeyId,productName:value.productName});
 
     const checkExist2 = data3[0].total;
 
     if (checkExist2 > 0) {
 
-      const data4 = await orderDAO.getProductIdByProductName({ companykeyId, productName });
+      const data4 = await orderDAO.getProductIdByProductName({companykeyId:value.companykeyId,productName:value.productName});
 
-      const productid = data4[0].product_id;
+      productid = data4[0].product_id;
 
     } else {
 
-      if (v_companytype = 'BR') {
+      if (v_companytype == 'BR') {
+        const vProductTypeId = data2[0].product_type_id;
 
-        const data5 = await sequelize.query(`SELECT t_product_type_id from t_product_type_ids LIMIT 1`);
+        const data6 = await orderDAO.insertProductByProductName({productName:value.productName,productDescription:value.productDescription,vProductTypeId:vProductTypeId,productUom:value.productUom, companykeyId:value.companykeyId, userId:value.userId});
 
-        const vProductTypeId = data5[0][0].t_product_type_id;
-
-        const data6 = await orderDAO.insertProductByProductName({ productName, productDescription, vProductTypeId, productUom, companykeyId, userId });
-
-        const productid = await sequelize.query(`select MAX(product_id) from product)`);
-
+        productid = await sequelize.query(`select MAX(product_id) from product)`);
+        
       } else {
-        const productid = 0;
+        productid = 0;
 
       }
 
     }
   } else {
-    const productid = 0;
+    productid = 0;
 
   }
-
-
-
+  
   return productid;
 
 }
@@ -448,19 +452,21 @@ const createOrder = async (orderNumber, orderCompanyKeyId, supplierCompanyKeyId,
 const checkOrderNoDuplicate = async (orderNo, companyKeyId) => {
 
   const data1 = await orderDAO.checkOrderNumberDuplicate({ orderNo, companyKeyId });
+if(data1[0].count>0){
+  throw new APIError(httpStatus.CONFLICT,orderErrorMessage.error.invoiceExists);
+}
 
-  const checkExists = data1[0].total;
+// const checkExists = data1[0].total;
+  // const b_result = 0;
 
-  const b_result = 0;
-
-  if (checkExists > 0) {
-    const b_result = 1;
-  } else {
-    const b_result = 0;
-  }
+  // if (checkExists > 0) {
+  //   const b_result = 1;
+  // } else {
+  //   const b_result = 0;
+  // }
 
 
-  return b_result;
+  // return b_result;
 
 }
 

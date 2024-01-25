@@ -125,18 +125,17 @@ const validateUnlinkOrder = Joi.object().keys({
   
 });
 
-const validateOrderNoDuplicate = Joi.object().keys({
+const orderNoDuplicate = Joi.object().keys({
   orderNo: Joi.string().required(),  
   companyKeyId: Joi.number().required()   
-  
 });
 
 const addOrderProduct = Joi.object().keys({
-  pOrderId: Joi.number().required(),
+  orderId: Joi.number().required(),
+  productId: Joi.number().required(),
   companykeyId: Joi.number().required(),
   productName: Joi.string().required(),
   productDescription: Joi.string().default('').allow(''),
-  productId: Joi.number().required(),
   productQty: Joi.number().required(),
   productUom: Joi.string().required(),
   pGlm: Joi.string().default('').allow(''),
@@ -192,7 +191,7 @@ const getOrderProduct = Joi.object().keys({
 
   
 export default {viewOrder, getNewIncomingOrdersCount , getOrderProduct , updateOrderRead ,cancelOrder, placeOrder,
-  createOrder, validateUnlinkOrder, validateOrderNoDuplicate,addOrderProduct, uploadOrder, getOrderEmailUsers, getOrderIdByOrderNumber,
+  createOrder, validateUnlinkOrder, addOrderProduct, uploadOrder, getOrderEmailUsers, getOrderIdByOrderNumber,
   updateOrder, updateOrder, unlinkOrder, deleteOrder, deleteOrderProduct, OrderId, validateLinkingOrders, getOrders, downloadOrders ,
-   validateOrderNoDuplicate, linkOrder, updateOrderProduct,getSupplierCompanies
+  orderNoDuplicate, linkOrder, updateOrderProduct,getSupplierCompanies
   }

@@ -198,36 +198,15 @@ const isOrderShipmentStarted = async(req , res)=>{
 
 const addOrderProduct = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} addOrderProduct`,{filepath: filePath})
-   const validationData = await orderValidator.addOrderProduct.validateAsync(req.body);
-    const {
-      pOrderId,
-      companykeyId,
-      productName,
-      productDescription,
-      productId,
-      productQty,
-      productUom,
-      pGlm,
-      pMpg,
-      blendPercentage,
-      userId,
-      pGpg
-    } = validationData;
+   const {orderId,productId}=req.params
+   const {companykeyId,productName,productDescription,productQty,productUom,pGlm,blendPercentage,pMpg,userId,pGpg} = req.body
+   const validationData = await orderValidator.addOrderProduct.validateAsync({orderId,productId,companykeyId,productName,productDescription,
+    productQty,productUom,pGlm,blendPercentage,pMpg,userId,pGpg});
+ //   const (companykeyId,productName,productDescription,productQty,productUom,pGlm,blendPercentage,pMpg,userId,pGpg) = validationData;
     //const { order_number, order_companykeyid } = req.query;
     const result = await orderServices.addOrderProduct(
-      req.body.pOrderId,
-      req.body.companykeyId,
-      req.body.productName,
-      req.body.productDescription,
-      req.body.productId,
-      req.body.productQty,
-      req.body.productUom,
-      req.body.pGlm,
-      req.body.blendPercentage,
-      req.body.pMpg,
-      req.body.userId,
-      req.body.pGpg,
-      
+      orderId,productId,companykeyId,productName,productDescription,
+      productQty,productUom,pGlm,blendPercentage,pMpg,userId,pGpg
     );
     res
       .status(httpStatus.OK)
@@ -289,7 +268,7 @@ const checkOrderNoDuplicate = async (req, res) => {
     res
     
       .status(httpStatus.OK)
-         .send({ error: 0, msg: "duplicate status", data: result });
+         .send({ error: 0, msg: orderErrorMessage.success.notDuplicate, data: result });
          logger.info(`${LoggerMessages.infoMessages.exited} checkOrderNoDuplicate`,{filepath: filePath})
 };
 
@@ -328,8 +307,8 @@ const uploadOrder = async (req, res) => {
 
   const getOrders = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} getOrders`,{filepath: filePath})
-    const { type, action, searchText, fromDate, toDate, dbParamText, pageSize, pageNumber} = req.query;
-    const { companyKeyId } = req.body;  //need to be fetched from userDetails, not to be passed in body
+    const { type, action, companyKeyId,searchText, fromDate, toDate, dbParamText, pageSize, pageNumber} = req.query;
+  //  const { companyKeyId } = req.body;  //need to be fetched from userDetails, not to be passed in body
     let validationData, result;
     switch(type){
       case ORDERS.INCOMING: 
@@ -355,6 +334,7 @@ const uploadOrder = async (req, res) => {
             break;
       case ORDERS.OUTGOING: 
       if(action === ORDERS.DOWNLOAD){
+       
         validationData = await orderValidator.downloadOrders.validateAsync({ companyKeyId, fromDate, toDate, searchText, dbParamText});
         result = await orderServices.getOutgoingOrders( companyKeyId, fromDate, toDate, searchText, dbParamText, action );
         res

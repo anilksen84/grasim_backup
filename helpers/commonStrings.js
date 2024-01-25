@@ -1,7 +1,8 @@
 const ORDERS = {
     INCOMING: "incoming",
     OUTGOING: "outgoing",
-    DOWNLOAD: "download"
+    DOWNLOAD: "download",
+    COUNT : 'count'
 }
 
 const USERS = {

@@ -33,14 +33,17 @@ const orderErrorMessage = {
         "incomingOrders": "Returned incoming Orders successfully",
         "downloadIncomingOrders": "Incoming Orders downloaded successfully",
         "outgoingOrders": "Returned outgoing Orders successfully",
-        "downloadoutgoingOrders": "Outgoing Orders downloaded successfully",
+        "downloadOutgoingOrders": "Outgoing Orders downloaded successfully",
         "orderTrace" : "Details returned successfully",
         "count": "New incoming orders count returned successfully",
         "getOrders":  "Orders returned successfully",
-        "orderReadUpdated": "Updated the read to 1 for this particular order"
+        "orderReadUpdated": "Updated the read to 1 for this particular order",
+        "notDuplicate": "Order no is not duplicate"
     },
     error: {
-        "invoiceExists":"Invoice number already exist"
+        "invoiceExists":"Invoice number already exist",
+        "productExists":"Product already exists with order number",
+        
 
     }
 }
