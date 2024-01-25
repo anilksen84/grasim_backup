@@ -214,6 +214,7 @@ const addOrderProduct = async (req, res) => {
       pGpg
     } = validationData;
     //const { order_number, order_companykeyid } = req.query;
+    console.log(req.body)
     const result = await orderServices.addOrderProduct(
       req.body.pOrderId,
       req.body.companykeyId,
@@ -373,25 +374,13 @@ const uploadOrder = async (req, res) => {
   };
   
   const getLinkingOrders = async (req, res) => {
+    console.log('here')
+    const companyKeyId = req.body.companyKeyId
     logger.info(`${LoggerMessages.infoMessages.entered} getLinkingOrders`,{filepath: filePath})
-      const validationData = await orderValidator.validateLinkingOrders.validateAsync(req.body);
-      const {
-        companyKeyId,
-        fromDate,
-        toDate,
-        searchText,
-        pageSize,
-        pageNumber,
-      } = validationData;
-        const result = await orderServices.getLinkingOrders(
-        companykey_id,
-        from_date,
-        to_date,
-        search_text,
-        page_size,
-        page_number,
-      );
+      const validationData = await orderValidator.validateLinkingOrders.validateAsync(req.query);
       
+        const result = await orderServices.getLinkingOrders(validationData);
+       
       res
         .status(httpStatus.OK)
         .send({ error: 0, msg: "Linking Orders extracted successfully", data: result });

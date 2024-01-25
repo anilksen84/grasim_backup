@@ -40,7 +40,8 @@ const orderErrorMessage = {
         "orderReadUpdated": "Updated the read to 1 for this particular order"
     },
     error: {
-        "invoiceExists":"Invoice number already exist"
+        "invoiceExists":"Invoice number already exist",
+        "productExists":"Product already exists with order number",
 
     }
 }

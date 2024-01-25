@@ -197,11 +197,11 @@ const getOrderProduct = Joi.object().keys({
 const validateUom = Joi.object().keys({
   type: Joi.string().allow('')
   
-});
+}); 
 
   
 export default {validateIncomingOrder , viewOrder, getNewIncomingOrdersCount , getOrderProduct , updateOrderRead ,cancelOrder, placeOrder,
   createOrder, validateUnlinkOrder, validateOrderNoDuplicate,addOrderProduct, uploadOrder, getOrderEmailUsers, getOrderIdByOrderNumber,
   updateOrder, updateOrder, unlinkOrder, deleteOrder, deleteOrderProduct, OrderId, validateLinkingOrders, getOrders, downloadOrders ,
-    getDashboardOrders, validateOrderNoDuplicate, linkOrder, updateOrderProduct
+    getDashboardOrders, validateOrderNoDuplicate, linkOrder, updateOrderProduct,validateUom
   }
