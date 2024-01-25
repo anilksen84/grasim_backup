@@ -20,8 +20,8 @@ import orderValidator from "../../controllers/order/orderValidator.js"
 //  this controller is called to get a particular order by order_id
 const viewOrder = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} viewOrder`,{filepath: filePath})
- const id = req.params.id;
-    const validationData = await orderValidator.viewOrder.validateAsync({id});
+ const orderId = req.params.orderId;
+    const validationData = await orderValidator.viewOrder.validateAsync({orderId});
     const result = await orderServices.viewOrder(validationData);
     res.status(httpStatus.OK).send({
       error: 0,
@@ -314,16 +314,16 @@ const uploadOrder = async (req, res) => {
 };
 
   const getOrderProduct = async (req, res) => {
-    logger.info(`${LoggerMessages.infoMessages.entered} deleteOrder`,{filepath: filePath})
-      const id = req.params.id;
-      const validationData = await orderValidator.getOrderProduct.validateAsync({id}); 
+    logger.info(`${LoggerMessages.infoMessages.entered}getOrderProduct`,{filepath: filePath})
+      const orderId = req.params.orderId;
+      const validationData = await orderValidator.getOrderProduct.validateAsync({orderId: orderId}); 
       const result = await orderServices.getOrderProduct(
         validationData
       );
       res
         .status(httpStatus.OK)
         .send({ error: 0, msg: "Orders extracted successfully", data: result });
-        logger.info(`${LoggerMessages.infoMessages.entered} deleteOrder`,{filepath: filePath})
+        logger.info(`${LoggerMessages.infoMessages.entered}getOrderProduct`,{filepath: filePath})
   };
 
   const getOrders = async (req, res) => {
@@ -397,9 +397,33 @@ const uploadOrder = async (req, res) => {
         .send({ error: 0, msg: "Linking Orders extracted successfully", data: result });
     logger.info(`${LoggerMessages.infoMessages.exited} getLinkingOrders`,{filepath: filePath})
   };
-  
+   // TODO: should be done in company module
+  const getSupplierCompanies = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} getSupplierCompanies`,{filepath: filePath})
+    const { companyKeyId } = req.body; 
+      const validationData = await orderValidator.getSupplierCompanies.validateAsync({companyKeyId});
+      const result = await orderServices.getSupplierCompanies(validationData);
+          res
+        .status(httpStatus.OK)
+        .send({ error: 0, msg: "Supplier companies extracted successfully", data: result, totalRecords: result.length});
+        logger.info(`${LoggerMessages.infoMessages.exited} getSupplierCompanies`,{filepath: filePath})
+  };
 
+  // TODO: should be done in company module
+  const getSupplierType = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} getSupplierType`,{filepath: filePath})
+    const { companyKeyId } = req.body; 
+      const validationData = await orderValidator.getSupplierCompanies.validateAsync({companyKeyId});
+       const result = await orderServices.getSupplierType(
+        validationData
+      );
+      res
+        .status(httpStatus.OK)
+        .send({ error: 0, msg: "Fetched supplier type successfully", data: result });
+        logger.info(`${LoggerMessages.infoMessages.exited} getSupplierType`,{filepath: filePath})
+  };
 
 export default { viewOrder, getOrders ,
 getUom, addOrderProduct, createOrder, patchOrder, checkOrderNoDuplicate, uploadOrder, getOrderEmailUsers, getOrderIdByOrderNumber, 
-updateOrder, updateOrderProduct, deleteOrder, deleteOrderProduct, isOrderShipmentStarted , getOrderProduct , getOrders , getLinkingOrders};
+updateOrder, updateOrderProduct, deleteOrder, deleteOrderProduct, isOrderShipmentStarted , getOrderProduct , getOrders , getLinkingOrders,
+getSupplierCompanies,getSupplierType};

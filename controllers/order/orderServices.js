@@ -1113,6 +1113,14 @@ const generateOrder = async (shipmentId, orderNumber, userId) => {
   }
 }
 
+const getSupplierCompanies = async(value)=>{
+  const supplierCompanies =  await orderDAO.getSupplierCompanies(value)
+  return supplierCompanies;
+}
+const getSupplierType = async(value)=>{
+  const supplierCompanies =  await orderDAO.getSupplierType(value)
+  return supplierCompanies;
+}
 export default {
   viewOrder,
   getNewIncomingOrdersCount,
@@ -1125,5 +1133,5 @@ export default {
   getUom, createOrder, checkOrderNoDuplicate, addOrderProduct, uploadOrder,
   getOrderEmailUsers, getOrderIdByOrderNumber, updateOrder, updateOrderProduct,
   deleteOrder, deleteOrderProduct, unlinkOrder, isOrderShipmentStarted, getLinkingOrders, linkOrder,
-  getIncomingOrders, getOutgoingOrders, updateIPOrderProcessFlow, generateOrder
+  getIncomingOrders, getOutgoingOrders, updateIPOrderProcessFlow, generateOrder,getSupplierCompanies,getSupplierType
 }

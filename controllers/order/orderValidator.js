@@ -2,43 +2,42 @@
 import JoiBase from 'joi'
 import JoiDate from '@joi/date'
 
-const myJoi = JoiBase.extend(JoiDate);
 const Joi = JoiBase.extend(JoiDate);
 
 // to validate incoming orders
-const validateIncomingOrder = Joi.object().keys({
-  companykey_id: myJoi.number().required(),
-  from_date: myJoi.date().format('YYYY-MM-DD').raw().allow("").default(""),
-  to_date: myJoi.date().format('YYYY-MM-DD').raw().allow("").default(""),
- search_text: Joi.string().allow(""),
- db_param_text: myJoi.string().allow(""),
- page_size: Joi.number().required(),
- page_number: Joi.number().required(),
-});
+// const validateIncomingOrder = Joi.object().keys({
+//   companykey_id: Joi.number().required(),
+//   from_date: Joi.date().format('YYYY-MM-DD').raw().allow("").default(""),
+//   to_date: Joi.date().format('YYYY-MM-DD').raw().allow("").default(""),
+//  search_text: Joi.string().allow(""),
+//  db_param_text: Joi.string().allow(""),
+//  page_size: Joi.number().required(),
+//  page_number: Joi.number().required(),
+// });
 
 // to validate incoming and outgoing orders
 const getOrders = Joi.object().keys({
-  companyKeyId: myJoi.number().required(),
-  fromDate: myJoi.date().format('YYYY-MM-DD').raw().allow("").default(""),
-  toDate: myJoi.date().format('YYYY-MM-DD').raw().allow("").default(""),
+  companyKeyId: Joi.number().required(),
+  fromDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default(""),
+  toDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default(""),
  searchText: Joi.string().allow(""),
- dbParamText: myJoi.string().allow(""),
+ dbParamText: Joi.string().allow(""),
  pageSize: Joi.number().required(),
  pageNumber: Joi.number().required(),
 });
 
 //to validate incoming and outgoing orders download buyer_companykey_id
 const downloadOrders = Joi.object().keys({
-  companyKeyId: myJoi.number().required(),
-  fromDate: myJoi.date().format('YYYY-MM-DD').raw().allow("").default(""),
-  toDate: myJoi.date().format('YYYY-MM-DD').raw().allow("").default(""),
+  companyKeyId: Joi.number().required(),
+  fromDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default(""),
+  toDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default(""),
   searchText: Joi.string().allow(""),
-  dbParamText: myJoi.string().allow(""),
+  dbParamText: Joi.string().allow(""),
 });
 
 // to validate view order
 const viewOrder = Joi.object().keys({
-  id: Joi.number().required()
+  orderId: Joi.number().required()
 });
 // to validate if any new order
 const getNewIncomingOrdersCount = Joi.object().keys({
@@ -105,7 +104,9 @@ const deleteOrderProduct = Joi.object().keys({
 const OrderId = Joi.object({
   orderid: Joi.number().required(),
 });
-
+const getSupplierCompanies = Joi.object({
+  companyKeyId: Joi.number().required(),
+});
 const createOrder = Joi.object().keys({
   orderCompanyKeyId: Joi.number().required(),
   supplierCompanyKeyId: Joi.number().required(),
@@ -153,7 +154,7 @@ const uploadOrder = Joi.object().keys({
 });
 
 const getOrderProduct = Joi.object().keys({
-    id: Joi.number().required()
+  orderId: Joi.number().required()
   });
 
   const updateOrderRead = Joi.object().keys({
@@ -165,22 +166,17 @@ const getOrderProduct = Joi.object().keys({
     cancelReason: Joi.string().default(''),
     userId: Joi.number().required()
   });
-  
-  const getDashboardOrders = myJoi.object().keys({
-    from_date: myJoi.date().format('YYYY-MM-DD').raw().allow("").default(""),
-    to_date: myJoi.date().format('YYYY-MM-DD').raw().allow("").default("")
-  });
 
   const placeOrder = Joi.object().keys({
-    orderId: myJoi.number().required(),
-    orderCompanyKeyId: myJoi.number().required(),
-    userId: myJoi.number().required(),
+    orderId: Joi.number().required(),
+    orderCompanyKeyId: Joi.number().required(),
+    userId: Joi.number().required(),
   });
 
   const validateLinkingOrders = Joi.object().keys({
-    companykey_id: myJoi.number().required(),
-    from_date: myJoi.date().format('YYYY-MM-DD').raw().allow("").default(""),
-    to_date: myJoi.date().format('YYYY-MM-DD').raw().allow("").default(""),
+    companykey_id: Joi.number().required(),
+    from_date: Joi.date().format('YYYY-MM-DD').raw().allow("").default(""),
+    to_date: Joi.date().format('YYYY-MM-DD').raw().allow("").default(""),
     search_text: Joi.string().allow(""),
     page_size: Joi.number().required(),
     page_number: Joi.number().required(),
@@ -195,8 +191,8 @@ const getOrderProduct = Joi.object().keys({
 })
 
   
-export default {validateIncomingOrder , viewOrder, getNewIncomingOrdersCount , getOrderProduct , updateOrderRead ,cancelOrder, placeOrder,
+export default {viewOrder, getNewIncomingOrdersCount , getOrderProduct , updateOrderRead ,cancelOrder, placeOrder,
   createOrder, validateUnlinkOrder, validateOrderNoDuplicate,addOrderProduct, uploadOrder, getOrderEmailUsers, getOrderIdByOrderNumber,
   updateOrder, updateOrder, unlinkOrder, deleteOrder, deleteOrderProduct, OrderId, validateLinkingOrders, getOrders, downloadOrders ,
-    getDashboardOrders, validateOrderNoDuplicate, linkOrder, updateOrderProduct
+   validateOrderNoDuplicate, linkOrder, updateOrderProduct,getSupplierCompanies
   }

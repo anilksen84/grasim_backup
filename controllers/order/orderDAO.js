@@ -46,7 +46,7 @@ INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = o.supplier_company_key_id
 
 LEFT OUTER JOIN order_linking ol on ol.order_id = o.order_id AND ol.is_deleted=0
 LEFT OUTER JOIN orders o2 on o2.order_id = ol.linked_order_id
-WHERE o.order_id = $id
+WHERE o.order_id = $orderId
     AND o.is_deleted=0;`,
 {
     bind: value,
@@ -56,7 +56,7 @@ WHERE o.order_id = $id
 
 const getOrderProduct = async (value) => {
     const result =  await sequelize.query(`SELECT op.order_product_id, p.product_id,p.product_name, op.product_description, p.product_type_id, op.product_uom,op.product_qty, op.GLM, op.MPG, op.blend_percentage, op.GPG
-  FROM order_product op INNER JOIN product p ON p.product_id= op.product_id WHERE op.order_id = $id AND op.is_deleted = 0;`,
+  FROM order_product op INNER JOIN product p ON p.product_id= op.product_id WHERE op.order_id = $orderId AND op.is_deleted = 0;`,
   {
     bind: value,
     type: QueryTypes.SELECT
@@ -734,9 +734,7 @@ const placeOrder = async(value) => {
            });
 }
 
-// const getCompanyTypeShortNameFromCom = async (value) =>{
-
-// }
+// TODO to be shifted to company module 
 const getCompanyTypeShortNameFromCompanyKeyID = async(value) => {
     
     return await sequelize.query(`SELECT company_type_shortname FROM vw_companies WHERE company_key_id=$orderCompanyKeyId`,
@@ -747,6 +745,7 @@ const getCompanyTypeShortNameFromCompanyKeyID = async(value) => {
     }
 );
 }
+
 const getOrderStdQtyMeter = async (value)=>{
 return await sequelize.query(`SELECT (CASE WHEN product_uom = 'Meter' THEN SUM(product_qty)
 WHEN product_uom = 'kg' THEN SUM((product_qty*1000)/GLM)
@@ -921,7 +920,7 @@ const getNewIncomingOrdersCount = async (value) => {
           AND is_read = 0 AND (orders.order_status != 'Open');`,
           {
             bind: value,
-            type: QueryTypes.INSERT
+            type: QueryTypes.SELECT
         });
     return data[0][0];
   };
@@ -992,7 +991,44 @@ const getNewIncomingOrdersCount = async (value) => {
         
     })
   };
-
+  const getSupplierCompanies = async(value)=>{
+    const supplierCompaniesData =await sequelize.query(`SELECT DISTINCT vwc.company_key_id,vwc.company_name, vwc.company_type_shortname , vwc.company_type_name 
+        FROM vw_companies vwc 
+        INNER JOIN company_roles_mapping crm ON crm.company_key_id = vwc.company_key_id
+        INNER JOIN company c ON c.company_id = vwc.company_key_id
+        WHERE crm.company_role_id IN (SELECT access_company_type_id FROM company_type_access_map 
+                                WHERE company_type_id IN (
+                                    SELECT company_role_id FROM company_roles_mapping 
+                                        WHERE company_key_id=$companyKeyId)) 
+                AND vwc.company_name is not null 
+                AND  c.is_active = 1
+            ORDER BY company_name;    `,
+    {
+        bind: value,
+        type: QueryTypes.SELECT,
+  
+    })
+    return supplierCompaniesData;
+  }
+  const getSupplierType = async(value)=>{
+    const supplierCompaniesData =await sequelize.query(`SELECT DISTINCT  vwc.company_type_name , vwc.company_type_id
+    FROM vw_companies vwc 
+    INNER JOIN company_roles_mapping crm ON crm.company_key_id = vwc.company_key_id
+    WHERE crm.company_role_id IN (
+                        -- what all company types can be accessed by company (as per defined company roles)
+                        SELECT access_company_type_id FROM company_type_access_map 
+                            WHERE company_type_id IN (
+                                -- get defined company roles from table company_roles_mapping
+                                SELECT company_role_id FROM company_roles_mapping 
+                                    WHERE company_key_id=$companyKeyId)
+                    ) ; `,
+    {
+        bind: value,
+        type: QueryTypes.SELECT,
+  
+    })
+    return supplierCompaniesData;
+  }
 export default { getOrderEmailUsers, getOrderProduct,  viewOrder, checkIsOrderExists, checkOrderPlaced, getOrderIdByOrderNumber, 
     updateOrder, unlinkOrder, deleteOrder, deleteOrderProduct, checkIsGarmenter, checkIsFlatknitterOrYarnDyeing, updateOrderProduct, 
     checkOrderNumberDuplicate, getCompanyKeyId,insertOrder,checkCompanyTypeMapping,checkCompanyTypeMappingFkYd,checkOrderProductCount,
@@ -1001,5 +1037,5 @@ export default { getOrderEmailUsers, getOrderProduct,  viewOrder, checkIsOrderEx
     getIncomingOrders, getOutgoingOrders, cancelOrder, placeOrder, getAssetIdByLinkedId, updateOrderForLinkOrder, checkOrderExists,
     getCompanyTypeShortNameFromCompanyKeyID,getOrderStdQtyMeter,getOrderStdQtyKg,getOrderStdQtyPieces,getSupplierCompanyKeyIdFromOrderID,
     getLinkedOrderIDByOrderId,getOrderProcessFlowByOrderID, getNewIncomingOrdersCount,updateOrderRead, generateOrder, downloadIncomingOrders, 
-    downloadOutgoingOrders
+    downloadOutgoingOrders,getSupplierCompanies,getSupplierType
 };
