@@ -29,7 +29,7 @@ const getProducts = async (req, res) => {
     const action = req.query
     var result
     // API CALLED WHEN COMPANY_ROLE_ID & COMPANY_ID PASSED AS A QUERY PARAMETER
-    if (PRODUCTS.COMPANY_ROLE_ID in action) {
+    if (PRODUCTS.COMPANY_ROLE_ID in action && PRODUCTS.COMPANY_ID) {
         logger.info(`${LoggerMessages.infoMessages.entered} getProductsByRoleIdValidator`, { filepath: filePath })
         // TODO : COMPANY ID TO BE FETCHED FROM LOGIN DETAILS
         const result = await productValidator.getProductsByCompanyRoleIdValidator.validateAsync({ companyId: req.body.companyId, companyRoleId: req.query.companyRoleId })
@@ -45,10 +45,10 @@ const getProducts = async (req, res) => {
         logger.info(`${LoggerMessages.infoMessages.exited} getProductsByRoleIdValidator`, { filepath: filePath })
     }
     // API CALLED TO GET PRODUCTS FOR A COMPANY ID
-    else if (PRODUCTS.COMPANY_ID in req.body) {
+    else if (PRODUCTS.COMPANY_ID in action) {
         logger.info(`${LoggerMessages.infoMessages.entered} getProductsByCompanyID`, { filepath: filePath })
         // TODO : GET COMPANY ID FROM LOGIN DETAILS
-        const products = await productService.getProductsByCompanyID(req.body)
+        const products = await productService.getProductsByCompanyID(req.query)
         res.status(httpStatus.OK).
             send(
                 {
