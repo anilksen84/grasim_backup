@@ -24,6 +24,7 @@ const getProductsByCompanyID = async (result) => {
 
 // SERVICE TO GET PRODUCT BY ROLE ID
 const getProductsByCompanyRoleId = async (result) => {
+
     return await productDAO.getProductsByCompanyRoleId(result.companyId, result.companyRoleId) // PASSING A COMPANY ROLE ID
 }
 
