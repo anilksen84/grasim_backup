@@ -45,22 +45,22 @@ const getUom = async (req, res) => {
 };
 
 // Controller to get email id of all users to be notified while placing/ cancelling the order.
-const getOrderEmailUsers = async(req, res) => {
-      const orderId = await orderValidator.getOrderEmailUsers.validateAsync( req.params );  
-      const result = await orderServices.getOrderEmailUsers(orderId);  
-      res.status(httpStatus.OK).send({ error: 0, msg: orderErrorMessage.success.userEmailId, data: result });
-}
+// const getOrderEmailUsers = async(req, res) => {
+// const orderId = await orderValidator.getOrderEmailUsers.validateAsync( req.params );  
+// const result = await orderServices.getOrderEmailUsers(orderId);  
+// res.status(httpStatus.OK).send({ error: 0, msg: orderErrorMessage.success.userEmailId, data: result });
+// }
 
 // controller to get order_id by ordernumber
-const getOrderIdByOrderNumber = async(req, res) => {
-  logger.info(`${LoggerMessages.infoMessages.entered} getOrderIdByOrderNumber`,{filepath: filePath})
-      const orderNumber = req.params.orderNumber;
-      const orderCompanyKeyId = req.body.order_companykeyid;
-      const validationData = await orderValidator.getOrderIdByOrderNumber.validateAsync({orderNumber, orderCompanyKeyId});
-      const result = await orderServices.getOrderIdByOrderNumber(orderNumber,orderCompanyKeyId);  
-      res.status(httpStatus.OK).send({ error: 0, msg: orderErrorMessage.success.orderId, data: result });
-      logger.info(`${LoggerMessages.infoMessages.exited} getOrderIdByOrderNumber`,{filepath: filePath})
-}
+// const getOrderIdByOrderNumber = async(req, res) => {
+// logger.info(`${LoggerMessages.infoMessages.entered} getOrderIdByOrderNumber`,{filepath: filePath})
+// const orderNumber = req.params.orderNumber;
+// const orderCompanyKeyId = req.body.order_companykeyid;
+// const validationData = await orderValidator.getOrderIdByOrderNumber.validateAsync({orderNumber, orderCompanyKeyId});
+// const result = await orderServices.getOrderIdByOrderNumber(orderNumber,orderCompanyKeyId);  
+// res.status(httpStatus.OK).send({ error: 0, msg: orderErrorMessage.success.orderId, data: result });
+// logger.info(`${LoggerMessages.infoMessages.exited} getOrderIdByOrderNumber`,{filepath: filePath})
+// }
 
 // controller to update the Order
 const updateOrder = async (req, res) => {
@@ -184,7 +184,7 @@ const deleteOrderProduct = async (req, res) => {
       logger.info(`${LoggerMessages.infoMessages.exited} deleteOrderProduct`,{filepath: filePath})
 };
 
-//to check whether the shipment is started or not 
+//to check whether the shipment is started or not //TODO: To check whether it is in use or not
 const isOrderShipmentStarted = async(req , res)=>{
   logger.info(`${LoggerMessages.infoMessages.entered} isOrderShipmentStarted`,{filepath: filePath})
     const validationData = await orderValidator.OrderId.validateAsync({
@@ -354,22 +354,22 @@ const uploadOrder = async (req, res) => {
   
   const getLinkingOrders = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} getLinkingOrders`,{filepath: filePath})
-      const validationData = await orderValidator.validateLinkingOrders.validateAsync(req.body);
+      const validationData = await orderValidator.validateLinkingOrders.validateAsync(req.query);
       const {
-        companykey_id,
-        from_date,
-        to_date,
-        search_text,
-        page_size,
-        page_number,
+        companyKeyId,
+        fromDate,
+        toDate,
+        searchText,
+        pageSize,
+        pageNumber,
       } = validationData;
         const result = await orderServices.getLinkingOrders(
-        companykey_id,
-        from_date,
-        to_date,
-        search_text,
-        page_size,
-        page_number,
+          companyKeyId,
+          fromDate,
+          toDate,
+          searchText,
+          pageSize,
+          pageNumber,
       );
       
       res
@@ -380,7 +380,7 @@ const uploadOrder = async (req, res) => {
    // TODO: should be done in company module
   const getSupplierCompanies = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} getSupplierCompanies`,{filepath: filePath})
-    const { companyKeyId } = req.body; 
+    const { companyKeyId } = req.query; 
       const validationData = await orderValidator.getSupplierCompanies.validateAsync({companyKeyId});
       const result = await orderServices.getSupplierCompanies(validationData);
           res
@@ -392,7 +392,7 @@ const uploadOrder = async (req, res) => {
   // TODO: should be done in company module
   const getSupplierType = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} getSupplierType`,{filepath: filePath})
-    const { companyKeyId } = req.body; 
+    const { companyKeyId } = req.query; 
       const validationData = await orderValidator.getSupplierCompanies.validateAsync({companyKeyId});
        const result = await orderServices.getSupplierType(
         validationData
@@ -404,6 +404,6 @@ const uploadOrder = async (req, res) => {
   };
 
 export default { viewOrder, getOrders ,
-getUom, addOrderProduct, createOrder, patchOrder, checkOrderNoDuplicate, uploadOrder, getOrderEmailUsers, getOrderIdByOrderNumber, 
+getUom, addOrderProduct, createOrder, patchOrder, checkOrderNoDuplicate, uploadOrder, // getOrderEmailUsers, getOrderIdByOrderNumber, 
 updateOrder, updateOrderProduct, deleteOrder, deleteOrderProduct, isOrderShipmentStarted , getOrderProduct , getOrders , getLinkingOrders,
 getSupplierCompanies,getSupplierType};

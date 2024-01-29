@@ -19,7 +19,6 @@ export class CompanyViewsDTO{
         order;
 
         constructor(data){
-            console.log("data",data)
             this.companyKeyId = data?.company_key_id;
             this.companyId = data?.company_id;
             this.companyTypeId = data?.company_type_id;

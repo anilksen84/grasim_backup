@@ -7,7 +7,6 @@ class  OrderProductDTOMapper extends IDTOMapper{
     }
  
     map(data) {
-        console.log("DATAAAAA", data)
         const orderProductDto = new OrderProductDTO()
         orderProductDto.orderProductId = data.order_product_id
         orderProductDto.productId = data.product_id

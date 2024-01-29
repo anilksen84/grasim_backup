@@ -173,12 +173,12 @@ const getOrderProduct = Joi.object().keys({
   });
 
   const validateLinkingOrders = Joi.object().keys({
-    companykey_id: Joi.number().required(),
-    from_date: Joi.date().format('YYYY-MM-DD').raw().allow("").default(""),
-    to_date: Joi.date().format('YYYY-MM-DD').raw().allow("").default(""),
-    search_text: Joi.string().allow(""),
-    page_size: Joi.number().required(),
-    page_number: Joi.number().required(),
+    companyKeyId: Joi.number().required(),
+    fromDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default(""),
+    toDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default(""),
+    searchText: Joi.string().allow(""),
+    pageSize: Joi.number().required(),
+    pageNumber: Joi.number().required(),
   });
 
   const linkOrder = Joi.object().keys({

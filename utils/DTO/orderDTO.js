@@ -27,7 +27,6 @@ export class OrderDTO{
     isCsv  
 
     constructor(data) {
-      console.log("dataaaaaaaaaaaaaaaaaa",data)
         this.orderId = data.order_id;
         this.orderNumber = data.order_number;
         this.orderCompanyKeyId = data.order_company_key_id;
