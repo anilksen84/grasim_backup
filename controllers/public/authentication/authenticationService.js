@@ -3,6 +3,7 @@ import authenticationDAO from "./authenticationDAO.js";
 import httpStatus from 'http-status'
 import bcrypt from 'bcryptjs'
 import userDAO from "../../user/userDAO.js";
+import jwt from 'jsonwebtoken'
 
 const login = async (result) => {
     const _user = await authenticationDAO.getUserFromUserEmail(result.email)
@@ -19,7 +20,11 @@ const login = async (result) => {
         companyId: userDetails[0].company_key_id,
         userType: userDetails[0].user_type
     }
-    return user
+    console.log(process.env.JWT_SECRET_STRING)
+    const token = jwt.sign(user, process.env.JWT_SECRET_STRING, {
+        expiresIn: '1h'
+    })
+    return token
 }
 
 export default {

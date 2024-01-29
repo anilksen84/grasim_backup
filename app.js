@@ -1,7 +1,7 @@
 import express from 'express';
 import 'express-async-errors';
 // import helmet from 'helmet';
-import session from 'express-session'
+import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import morgan from 'morgan';
 import { fileURLToPath } from 'url';
@@ -9,10 +9,7 @@ import { badJsonHandler, notFoundHandler, errorHandler } from './middlewares/ind
 import { logger } from './config/logger.js';
 import v2Routes from './routes/v2/index.js';
 
-const app = express();
-app.use(
-  session({ secret: "lostmymarbles", resave: true, saveUninitialized: true })
-);
+const app = express();;
 
 // disable `X-Powered-By` header that reveals information about the server
 app.disable('x-powered-by');
@@ -29,6 +26,7 @@ app.use(express.urlencoded({ extended: true }));
 // enable cors
 app.use(cors());
 app.options('*', cors());
+app.use(cookieParser(process.env.COOKIE_SECRET_STRING))
 
 //performance logging using morgan and winston
 app.use(morgan(

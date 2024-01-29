@@ -5,4 +5,6 @@ const authRouter = express.Router()
 
 authRouter.post("/login", authenticationController.login)
 
+authRouter.post("/logout", authenticationController.logout)
+
 export default authRouter

@@ -1,21 +1,33 @@
+import httpStatus from "http-status"
 import authenticationService from "./authenticationService.js"
 import authenticationValidator from "./authenticationValidator.js"
 
 const login = async (req, res) => {
     const result = await authenticationValidator.loginValidator.validateAsync(req.body)
-    const user = await authenticationService.login(result)
-    req.session.userId = user.userId,
-        req.session.companyTypeId = user.companyTypeId
-    req.session.companyId = user.companyId
-    req.userType = user.userType
+    const token = await authenticationService.login(result)
 
-    res.send({
-        success: true,
-        msg: "User Logged in Successfully",
-        data: 1
-    })
+    res.status(httpStatus.OK)
+        .cookie("access_token", token, {
+            httpOnly: true,
+            maxAge: 3600000
+        })
+        .send({
+            success: true,
+            msg: "User logged in successfully"
+        })
+}
+
+const logout = async (req, res) => {
+    res.clearCookie('access_token')
+
+    res.status(httpStatus.OK)
+        .send({
+            success: true,
+            msg: "User logged out successfully"
+        })
 }
 
 export default {
-    login
+    login,
+    logout
 }
