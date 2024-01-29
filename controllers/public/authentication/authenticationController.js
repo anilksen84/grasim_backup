@@ -9,11 +9,12 @@ const login = async (req, res) => {
     res.status(httpStatus.OK)
         .cookie("access_token", token, {
             httpOnly: true,
-            maxAge: 3600000
+            maxAge: 3600000 * 24
         })
         .send({
             success: true,
-            msg: "User logged in successfully"
+            msg: "User logged in successfully",
+            token: token
         })
 }
 
