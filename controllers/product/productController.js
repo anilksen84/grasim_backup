@@ -45,10 +45,11 @@ const getProducts = async (req, res) => {
         logger.info(`${LoggerMessages.infoMessages.exited} getProductsByRoleIdValidator`, { filepath: filePath })
     }
     // API CALLED TO GET PRODUCTS FOR A COMPANY ID
-    else if (PRODUCTS.COMPANY_ID in req.body) {
+    // TODO TO CHANGE THE ROUTE ACCORDING TO THE ROLE
+    else if (PRODUCTS.COMPANY_ID in action) {
         logger.info(`${LoggerMessages.infoMessages.entered} getProductsByCompanyID`, { filepath: filePath })
         // TODO : GET COMPANY ID FROM LOGIN DETAILS
-        const products = await productService.getProductsByCompanyID(req.body)
+        const products = await productService.getProductsByCompanyID(action)
         res.status(httpStatus.OK).
             send(
                 {

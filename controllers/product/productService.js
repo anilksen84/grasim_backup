@@ -1,11 +1,13 @@
 import { checkIfSomethingExists, getNextIdToInsert } from '../../helpers/commonFunctions.js';
 import { APIError } from "../../utils/api-error.js"
+import ProductDTOMapper from '../../utils/dtoMapper.js/ProductDTOMapper.js';
 import productDAO from './productDAO.js'
 import httpStatus from 'http-status'
 
 // SERVICE TO GET PRODUCT DETAIL BY productId
-const getProductByID = (results) => {
-    return productDAO.getProductByID(results.productId)
+const getProductByID = async (results) => {
+    const products = await productDAO.getProductByID(results.productId)
+    return products.map((product) => new ProductDTOMapper().map(product))
 }
 
 // SERVICE TO GET PRODUCT LISTING
@@ -13,23 +15,27 @@ const getAllProducts = async (result) => {
     const recordEndCount = result.pageNumber * result.pageSize; // SETTING END COUNT
     const recordStartCount = recordEndCount - result.pageSize; // GETTING START COUNT FROM START COUNT
     const data = await productDAO.getAllProducts(result.searchText, result.pageSize, recordStartCount)
+    const products = data.map((p) => new ProductDTOMapper().map(p))
     const totalRecords = await productDAO.getTotalProductCount(result.searchText)
-    return [data, totalRecords.length]
+    return [products, totalRecords.length]
 }
 
 // SERVICE TO GET PRODUCTS BY COMPANY FKP
 const getProductsByCompanyID = async (result) => {
-    return await productDAO.getProductsByCompanyID(result.companyId) // PASSING A COMPANY ID
+    const products = await productDAO.getProductsByCompanyID(result.companyId) // PASSING A COMPANY ID
+    return products.map((product) => new ProductDTOMapper().map(product))
 }
 
 // SERVICE TO GET PRODUCT BY ROLE ID
 const getProductsByCompanyRoleId = async (result) => {
-    return await productDAO.getProductsByCompanyRoleId(result.companyId, result.companyRoleId) // PASSING A COMPANY ROLE ID
+    const products = await productDAO.getProductsByCompanyRoleId(result.companyId, result.companyRoleId) // PASSING A COMPANY ROLE ID
+    return products.map((product) => new ProductDTOMapper().map(product))
 }
 
 // SERVICE TO GET PRODUCT BY PRODUCT TYPE ID
 const getProductsByProductTypeId = async (result) => {
-    return await productDAO.getProductsByProductTypeId(result.productTypeId) // PASSING A PRODUCT TYPE ID
+    const products = await productDAO.getProductsByProductTypeId(result.productTypeId) // PASSING A PRODUCT TYPE ID
+    return products.map((product) => new ProductDTOMapper().map(product))
 }
 
 const updateProduct = async (product) => {
