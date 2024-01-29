@@ -2,7 +2,8 @@ const ORDERS = {
     INCOMING: "incoming",
     OUTGOING: "outgoing",
     DOWNLOAD: "download",
-    COUNT : 'count'
+    COUNT : 'count',
+    AUTO : 'auto-generate'
 }
 
 const USERS = {

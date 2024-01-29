@@ -312,7 +312,6 @@ const addOrderProduct = async (orderId,productId, companykeyId, productName, pro
   if(pGPG==''){
     pGPG = null;
   }
-  
   const orderProductEntity = new OrderProductEntityMapper().map({productQty, productId, productDescription, productUom, pGLM, pMPG, pGPG, blendPercentage, userId, orderId});
   
   const data1 = await orderDAO.checkCompanyTypeMapping({companykeyId:companykeyId});
@@ -432,7 +431,7 @@ const createOrder = async (orderNumber, orderCompanyKeyId, supplierCompanyKeyId,
 
   const companytype_id = data1[0].company_type_id;
   const orderNoDuplicate = await orderDAO.checkOrderNumberDuplicate({ orderNo: orderNumber, companyKeyId: orderCompanyKeyId })
-  if (orderNoDuplicate > 0) {
+  if (orderNoDuplicate[0].count > 0) {
     throw new APIError(httpStatus.CONFLICT, orderErrorMessage.error.invoiceExists);
   }
   else {
