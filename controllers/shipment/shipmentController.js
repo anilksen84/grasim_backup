@@ -37,7 +37,7 @@ const getShipments = async (req, res) => {
   if (action.action == "download") {
     if (action.type == "incoming") {
       logger.info(`${LoggerMessages.infoMessages.entered} downloadIncomingShipments`, { filepath: filePath })
-      const result = await shipmentValidator.downloadShipmentsValidator.validateAsync({ id: action.companyId, searchText: action.searchText, shipmentStatus: action.shipmentStatus })
+      const result = await shipmentValidator.downloadShipmentsValidator.validateAsync({ companyId: action.companyId, searchText: action.searchText, shipmentStatus: action.shipmentStatus })
       const data = await shipmentServices.downloadIncomingShipments(result)
       res.send({
         success: true,
@@ -48,7 +48,7 @@ const getShipments = async (req, res) => {
     }
     if (action.type == "outgoing") {
       logger.info(`${LoggerMessages.infoMessages.entered} downloadOutgoingShipments`, { filepath: filePath })
-      const result = await shipmentValidator.downloadShipmentsValidator.validateAsync({ id: action.companyId, searchText: action.searchText, shipmentStatus: action.shipmentStatus })
+      const result = await shipmentValidator.downloadShipmentsValidator.validateAsync({ companyId: action.companyId, searchText: action.searchText, shipmentStatus: action.shipmentStatus })
       const data = await shipmentServices.downloadOutgoingShipments(result)
       res.send({
         success: true,
@@ -61,7 +61,7 @@ const getShipments = async (req, res) => {
   else {
     if (action.type == "incoming") {
       logger.info(`${LoggerMessages.infoMessages.entered} getIncomingShipments`, { filepath: filePath })
-      const result = await shipmentValidator.getShipmentsValidator.validateAsync({ id: action.companyId, searchText: action.searchText, fromDate: action.fromDate, toDate: action.toDate, pageSize: action.pageSize, pageNumber: action.pageNumber, shipmentStatus: action.shipmentStatus })
+      const result = await shipmentValidator.getShipmentsValidator.validateAsync({ companyId: action.companyId, searchText: action.searchText, fromDate: action.fromDate, toDate: action.toDate, pageSize: action.pageSize, pageNumber: action.pageNumber, shipmentStatus: action.shipmentStatus })
       const data = await shipmentServices.getIncomingShipments(result)
       res.send({
         success: true,
@@ -72,7 +72,7 @@ const getShipments = async (req, res) => {
     }
     if (action.type == "outgoing") {
       logger.info(`${LoggerMessages.infoMessages.entered} getOutgoingShipments`, { filepath: filePath })
-      const result = await shipmentValidator.getShipmentsValidator.validateAsync({ id: action.companyId, searchText: action.searchText, fromDate: action.fromDate, toDate: action.toDate, pageSize: action.pageSize, pageNumber: action.pageNumber, shipmentStatus: action.shipmentStatus })
+      const result = await shipmentValidator.getShipmentsValidator.validateAsync({ companyId: action.companyId, searchText: action.searchText, fromDate: action.fromDate, toDate: action.toDate, pageSize: action.pageSize, pageNumber: action.pageNumber, shipmentStatus: action.shipmentStatus })
       const data = await shipmentServices.getOutgoingShipments(result)
       res.send({
         success: true,

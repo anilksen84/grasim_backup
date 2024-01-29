@@ -10,13 +10,13 @@ const getNewShipmentCount = Joi.object().keys({
 }).options({ abortEarly: false });
 
 const downloadShipmentsValidator = Joi.object().keys({
-    id: Joi.number().required(), // TODO : TO REMOVE THIS VALIDATION AND GET COMPANY ID FROM LOGIN INFO 
+    companyId: Joi.number().required(), // TODO : TO REMOVE THIS VALIDATION AND GET COMPANY ID FROM LOGIN INFO 
     searchText: Joi.string().allow("").required(),
     shipmentStatus: Joi.string().allow("").required()
 }).options({ abortEarly: false });
 
 const getShipmentsValidator = Joi.object().keys({
-    id: Joi.number().required(), // TODO : TO REMOVE THIS VALIDATION AND GET COMPANY ID FROM LOGIN INFO 
+    companyId: Joi.number().required(), // TODO : TO REMOVE THIS VALIDATION AND GET COMPANY ID FROM LOGIN INFO 
     searchText: Joi.string().allow("").required(),
     pageSize: Joi.number().required(),
     pageNumber: Joi.number().required(),

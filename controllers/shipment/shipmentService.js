@@ -15,9 +15,9 @@ const downloadIncomingShipments = async (result) => {
     if (result.searchText == '') {
         result.searchText = null
     }
-    const parentCompanyId = await shipmentDAO.getChildCompanyIdFromParentCompanyId(result.id)
+    const parentCompanyId = await shipmentDAO.getChildCompanyIdFromParentCompanyId(result.companyId)
     const _ids = [];
-    _ids.push(result.id)
+    _ids.push(result.companyId)
     const res = []
     if (parentCompanyId.length != 0) {
         for (var i = 0; i < parentCompanyId.length; i++) {
@@ -43,10 +43,10 @@ const getIncomingShipments = async (result) => {
     }
     const recordEndCount = result.pageNumber * result.pageSize;
     const recordStartCount = recordEndCount - result.pageSize;
-    const parentCompanyId = await shipmentDAO.getChildCompanyIdFromParentCompanyId(result.id)
+    const parentCompanyId = await shipmentDAO.getChildCompanyIdFromParentCompanyId(result.companyId)
     const _ids = [];
     // PASSING PARENT COMPANY ID ALSO
-    _ids.push(result.id)
+    _ids.push(result.companyId)
     const res = []
     if (parentCompanyId.length != 0) {
         for (var i = 0; i < parentCompanyId.length; i++) {
@@ -72,9 +72,9 @@ const getOutgoingShipments = async (result) => {
     }
     const recordEndCount = result.pageNumber * result.pageSize;
     const recordStartCount = recordEndCount - result.pageSize;
-    const parentCompanyId = await shipmentDAO.getChildCompanyIdFromParentCompanyId(result.id)
+    const parentCompanyId = await shipmentDAO.getChildCompanyIdFromParentCompanyId(result.companyId)
     const _ids = [];
-    _ids.push(result.id)
+    _ids.push(result.companyId)
     const res = []
     if (parentCompanyId.length != 0) {
         for (var i = 0; i < parentCompanyId.length; i++) {
@@ -92,9 +92,9 @@ const downloadOutgoingShipments = async (result) => {
     if (result.searchText == '') {
         result.searchText = null
     }
-    const parentCompanyId = await shipmentDAO.getChildCompanyIdFromParentCompanyId(result.id)
+    const parentCompanyId = await shipmentDAO.getChildCompanyIdFromParentCompanyId(result.companyId)
     const _ids = [];
-    _ids.push(result.id)
+    _ids.push(result.companyId)
     const res = []
     if (parentCompanyId.length != 0) {
         for (var i = 0; i < parentCompanyId.length; i++) {
