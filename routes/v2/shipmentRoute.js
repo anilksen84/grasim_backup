@@ -1,17 +1,15 @@
 import express from 'express'; 
-
 import shipmentController from '../../controllers/shipment/shipmentController.js'
-
 
 const shipment = express.Router();
 
 // shipment.get('/',shipmentController.getNewShipmentCount)
-shipment.get('/:id',shipmentController.viewShipment)
-shipment.patch('/',shipmentController.shipmentRead)
+shipment.get('/:shipmentId',shipmentController.viewShipment)
+shipment.patch('/',shipmentController.shipmentRead) // it has link,unlink,shipmentRead API
 shipment.delete('/',shipmentController.deleteShipment)
-shipment.post('/:id/shipment-product',shipmentController.addShipmentProduct)
-shipment.delete('/:id/product/:productid',shipmentController.deleteShipmentProduct)
-shipment.post('/external-vendor',shipmentController.createExtShipment) // doubt in this end point
+shipment.post('/:shipmentId/shipment-product',shipmentController.addShipmentProduct) 
+shipment.delete('/:shipmentId/shipment-product/:productId',shipmentController.deleteShipmentProduct)
+shipment.post('/external-vendor',shipmentController.createExtShipment) 
 shipment.get('/external-vendor/:productId',shipmentController.viewExtShipment)
 shipment.post('/',shipmentController.createShipment)
 // shipment.get('/view-txn-certificate/:id',shipmentController.viewTxnCertificate)

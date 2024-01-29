@@ -3,7 +3,7 @@ import { QueryTypes } from 'sequelize';
 
 const getNewShipmentCount = async (value) => {
     return await sequelize.query(`SELECT COUNT(*) FROM shipment 
-							WHERE buyer_company_key_id = $buyer_company_keyid AND is_deleted=0
+							WHERE buyer_company_key_id = $buyerCompanyKeyId AND is_deleted=0
 								AND is_read = 0 AND is_shipped =1`,
         {
             bind: value,
@@ -27,16 +27,6 @@ const getShipmentDetailsInvoice = async (value) => {
             bind: value
         }
     );
-}
-
-const dropTemp = async () => {
-    await sequelize.query(`
-     DROP TABLE IF EXISTS shipment_temp_invoice2;`,
-        {
-            type: QueryTypes.DELETE
-        }
-    );
-
 }
 
 const getShipmentDetailsReceivedInvoice = async (value) => {
@@ -90,29 +80,27 @@ INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = sp.buyer_company_key_id
     );
 }
 
-const getShipmentDetailsInvoiceAndReceived = async () => {
-    return await sequelize.query(`
-    SELECT t1.*,string_agg(td.r_invoice_number,',') as r_invoice_number FROM shipment_temp_invoice1 td RIGHT join shipment_temp_invoice2 t1 on t1.shipment_id = td.shipment_id group by td.shipment_id,t1.invoice_number,t1.shipment_id,t1.invoice_date
-    ,t1.shipment_transport_mode,t1.shipment_description,t1.seller_company_key_id,t1.seller_company_name,
-    t1.buyer_company_key_id,t1.buyer_company_name,t1.seller_company_bu_id,t1.seller_company_bu_name,
-    t1.buyer_company_bu_id,t1.buyer_company_bu_name,t1.linked_forest_key_id,t1.linked_forest_name,t1.is_linked,
-    t1.asset_id,t1.is_shipped,t1.shipment_date,t1.is_received,t1.received_date,t1.is_cancelled,t1.is_rejected,t1.rejected_reason,
-    t1.rejected_date,t1.cancellation_date,t1.cancellation_reason,t1.order_id,t1.order_number  
-    ;`,
-        {
-            type: QueryTypes.SELECT
-        }
-    );
-}
+// const getShipmentDetailsInvoiceAndReceived = async () => {
+//     return await sequelize.query(`
+//     SELECT t1.*,string_agg(td.r_invoice_number,',') as r_invoice_number FROM shipment_temp_invoice1 td RIGHT join shipment_temp_invoice2 t1 on t1.shipment_id = td.shipment_id group by td.shipment_id,t1.invoice_number,t1.shipment_id,t1.invoice_date
+//     ,t1.shipment_transport_mode,t1.shipment_description,t1.seller_company_key_id,t1.seller_company_name,
+//     t1.buyer_company_key_id,t1.buyer_company_name,t1.seller_company_bu_id,t1.seller_company_bu_name,
+//     t1.buyer_company_bu_id,t1.buyer_company_bu_name,t1.linked_forest_key_id,t1.linked_forest_name,t1.is_linked,
+//     t1.asset_id,t1.is_shipped,t1.shipment_date,t1.is_received,t1.received_date,t1.is_cancelled,t1.is_rejected,t1.rejected_reason,
+//     t1.rejected_date,t1.cancellation_date,t1.cancellation_reason,t1.order_id,t1.order_number  
+//     ;`,
+//         {
+//             type: QueryTypes.SELECT
+//         }
+//     );
+// }
 const getShipmentOrderIDShip = async (value) => {
-    console.log("getShipmentOrderShipment", value)
     const orderIdShip = await sequelize.query(`SELECT order_id FROM order_shipments WHERE shipment_id = $shipmentId;`,
         {
             type: QueryTypes.SELECT,
             bind: value
         }
     );
-    console.log("orderIdShip", orderIdShip)
     return (orderIdShip)
 }
 const getShipmentCheckExist = async (value) => {
@@ -131,7 +119,6 @@ const getShipmentCheckExist = async (value) => {
     );
 }
 const getShipmentCheckExistTemp = async (value) => {
-    console.log("getShipmentProductTemp", value)
     const orderIdShipTemp = await sequelize.query(`SELECT COUNT(*) FROM temp_rec_ship
    WHERE  order_id = $orderId and total = 1;`,
         {
@@ -141,10 +128,8 @@ const getShipmentCheckExistTemp = async (value) => {
     );
     return orderIdShipTemp;
 }
-const getShipmentIf = async (value) => {
-    console.log("getShipmentProduct", value)
-    const orderIdShip = await sequelize.query(`SELECT order_id FROM order_shipments WHERE shipment_id = $shipmentId;`);
-    console.log("orderIdShip", orderIdShip)
+const getProductDetailsByOrderProduct = async (value) => {
+   // const orderIdShip = await sequelize.query(`SELECT order_id FROM order_shipments WHERE shipment_id = $shipmentId;`);
     return await sequelize.query(`SELECT 
     p.product_name,                
     sp.shipment_product_id,
@@ -160,9 +145,7 @@ const getShipmentIf = async (value) => {
     sp.product_qty  as product_qty,
     od.order_id
     --  (od.product_qty) as product_qty_requested
-
-     
-FROM shipment_product sp 
+    FROM shipment_product sp 
     INNER JOIN product p ON p.product_id = sp.product_id
     
 --   LEFT JOIN order_shipments os 
@@ -190,9 +173,9 @@ od.order_id;`,
         }
     );
 }
-const getShipmentElseif = async (value) => {
-    console.log("getShipmentProduct", value)
-    return await sequelize.query(`SELECT 
+const getProductDetailsByOrderProducts = async (value) => {
+    return await sequelize.query(`
+    SELECT 
    p.product_name,                
    sp.shipment_product_id,
    sp.shipment_id,
@@ -234,33 +217,32 @@ JOIN order_product od
         }
     );
 }
-const getShipmentElse = async (value) => {
-    console.log("getShipmentProductElse", value)
+const getProductDetailsByOrderShipment = async (value) => {
     return await sequelize.query(`SELECT 
-   p.product_name,                
-   sp.shipment_product_id,
-   sp.shipment_id,
-   sp.shipment_product_lot_no,				
-   sp.product_id,
-   sp.product_description,
-   -- sp.product_qty,
-   sp.product_qty_received,
-   sp.product_uom,
-   sp.blend_percentage, 
-   od.product_qty  as original_product_qty,
-   sp.product_qty  as product_qty,
-   od.order_id
-   --  (od.product_qty) as product_qty_requested
-FROM shipment_product sp 
-   INNER JOIN product p ON p.product_id = sp.product_id
---   LEFT JOIN order_shipments os 
--- on os.shipment_id = sp.shipment_id AND os.is_deleted = 0
-JOIN order_product od   
-     on od.product_id = sp.product_id AND od.is_deleted=0
- WHERE sp.is_deleted = 0
-           AND sp.shipment_id = $shipmentId                      
-         AND od.order_id = $orderId
-             GROUP BY sp.product_id, p.product_name ,  sp.shipment_product_id,
+        p.product_name,                
+        sp.shipment_product_id,
+        sp.shipment_id,
+        sp.shipment_product_lot_no,				
+        sp.product_id,
+        sp.product_description,
+        -- sp.product_qty,
+        sp.product_qty_received,
+        sp.product_uom,
+        sp.blend_percentage, 
+        od.product_qty  as original_product_qty,
+        sp.product_qty  as product_qty
+        -- os.order_id,
+        --  (od.product_qty) as product_qty_requested
+    FROM shipment_product sp 
+        INNER JOIN product p ON p.product_id = sp.product_id
+   LEFT JOIN order_shipments os 
+             on os.shipment_id = sp.shipment_id AND os.is_deleted = 0
+       LEFT JOIN order_product od   
+          on od.order_id = os.order_id AND od.is_deleted=0				  
+         WHERE sp.is_deleted = 0
+                AND sp.shipment_id = $shipmentId     
+             GROUP BY sp.product_id, p.product_name , 
+             sp.shipment_product_id,
              sp.shipment_id,
              sp.shipment_product_lot_no,				
              sp.product_id,
@@ -269,8 +251,7 @@ JOIN order_product od
              sp.product_uom,
              sp.blend_percentage, 
              od.product_qty,
-             sp.product_qty,
-             od.order_id;`,
+             sp.product_qty;`,
         {
             bind: value,
             type: QueryTypes.SELECT
@@ -278,7 +259,6 @@ JOIN order_product od
     );
 }
 const shipmentRead = async (value) => {
-    console.log("shipmentRead", value)
     return await sequelize.query(`UPDATE shipment SET is_read = 1 WHERE shipment_id = $shipmentId;`,
         {
             bind: value,
@@ -286,8 +266,7 @@ const shipmentRead = async (value) => {
         }
     );
 }
-const deleteShipment = async (value) => {
-    console.log("shipmentRead", value)
+const deleteShipment = async (value, t) => {
     return await sequelize.query(`UPDATE shipment
     SET is_deleted = 1,
         modified_by = $userId,
@@ -295,12 +274,12 @@ const deleteShipment = async (value) => {
     WHERE shipment_id = $shipmentId;`,
         {
             bind: value,
-            type: QueryTypes.UPDATE
+            type: QueryTypes.UPDATE,
+            transaction : t
         }
     );
 }
-const deleteShipmentProducts = async (value) => {
-    console.log("shipmentRead", value)
+const deleteShipmentProducts = async (value, t) => {
     return await sequelize.query(`UPDATE shipment_product
     SET is_deleted = 1,
         modified_by = $userId,
@@ -308,12 +287,12 @@ const deleteShipmentProducts = async (value) => {
     WHERE shipment_id = $shipmentId;`,
         {
             bind: value,
-            type: QueryTypes.UPDATE
+            type: QueryTypes.UPDATE,
+            transaction : t
         }
     );
 }
-const deleteShipmentLots = async (value) => {
-    console.log("shipmentRead", value)
+const deleteShipmentLots = async (value, t) => {
     return await sequelize.query(`UPDATE shipment_product_lots
     SET is_deleted = 1,
         modified_by = $userId,
@@ -324,12 +303,12 @@ const deleteShipmentLots = async (value) => {
                                     WHERE shipment_id = $shipmentId);`,
         {
             bind: value,
-            type: QueryTypes.UPDATE
+            type: QueryTypes.UPDATE,
+            transaction : t
         }
     );
 }
 const deleteFromOrderShipment = async (value) => {
-    console.log("deleteFromOrderShipment", value)
     return await sequelize.query(`UPDATE order_shipments
     SET is_deleted = 1,
         modified_date = now(),
@@ -342,7 +321,6 @@ const deleteFromOrderShipment = async (value) => {
     );
 }
 const deleteFromShipment = async (value) => {
-    console.log("deleteFromOrderShipment", value)
     return await sequelize.query(`	
     UPDATE shipment
 			SET is_linked = 0,
@@ -369,7 +347,6 @@ const deleteFromShipmentProduct = async (value) => {
     );
 }
 const getShipmentProductId = async (value) => {
-    console.log("getShipmentProductId", value)
     return await sequelize.query(`SELECT shipment_product_id from shipment_product WHERE shipment_id = $shipmentId LIMIT 1;`,
         {
             bind: value,
@@ -378,7 +355,6 @@ const getShipmentProductId = async (value) => {
     );
 }
 const deleteFromShipmentProductLots = async (value) => {
-    console.log("deleteFromShipmentProductLots", value)
     return await sequelize.query(`UPDATE shipment_product_lots
     SET is_deleted = 1,
         modified_by = $userId,
@@ -393,7 +369,6 @@ const deleteFromShipmentProductLots = async (value) => {
     );
 }
 const CheckExistOrderShipment = async (value) => {
-    console.log("getShipmentProductTemp", value)
     const orderShipment = await sequelize.query(` SELECT COUNT(*) FROM order_shipments 
    WHERE order_id = $orderId AND shipment_id = $shipmentId;`,
         {
@@ -404,7 +379,6 @@ const CheckExistOrderShipment = async (value) => {
     return orderShipment;
 }
 const OrderShipmentId = async (value) => {
-    console.log("getShipmentProductTemp", value)
     const OrderShipmentId = await sequelize.query(`SELECT order_shipment_id FROM order_shipments 
    WHERE order_id = $orderId AND shipment_id = $shipmentId;`,
         {
@@ -412,11 +386,9 @@ const OrderShipmentId = async (value) => {
             type: QueryTypes.SELECT
         }
     );
-    console.log("OrderShipmentIdHere", OrderShipmentId)
     return OrderShipmentId;
 }
 const restoreOrderShipments = async (value) => {
-    console.log("restoreOrderShipments", value)
     return await sequelize.query(`UPDATE order_shipments
     SET is_deleted = 0,
         modified_date = now(),
@@ -438,7 +410,6 @@ const selectMaxValue = async (value) => {
     return orderShipmentId
 }
 const insertIntoOrderShipments = async (value) => {
-    console.log("restoreOrderShipments", value)
     return await sequelize.query(`INSERT INTO order_shipments (order_shipment_id, order_id, shipment_id, created_by)
     VALUES ($incrementedOrderShipmentID,$orderId, $shipmentId, $userId);`,
         {
@@ -448,7 +419,6 @@ const insertIntoOrderShipments = async (value) => {
     );
 }
 const selectAssetID = async (value) => {
-    console.log("selectAssetID")
     const assetID = await sequelize.query(`SELECT asset_id from orders WHERE order_id = $orderId limit 1;`,
         {
             bind: value,
@@ -458,7 +428,6 @@ const selectAssetID = async (value) => {
     return assetID
 }
 const linkedShipment = async (value) => {
-    console.log("restoreOrderShipments", value)
     return await sequelize.query(`UPDATE shipment 
     SET is_linked = 1,
         asset_id=$assetId,
@@ -472,7 +441,6 @@ const linkedShipment = async (value) => {
     );
 }
 const CheckExistShipmentProduct = async (value) => {
-    console.log("CheckExistShipmentProduct", value)
     const orderShipment = await sequelize.query(`SELECT COUNT(*) FROM shipment_product 
    WHERE shipment_id = $shipmentId and is_deleted=0;`,
         {
@@ -483,7 +451,6 @@ const CheckExistShipmentProduct = async (value) => {
     return orderShipment;
 }
 const insertIntoShipmentProduct = async (value) => {
-    console.log("insertIntoShipmentProduct", value)
     return await sequelize.query(`INSERT INTO shipment_product(shipment_id, product_id, product_description, product_qty, product_qty_received, product_uom, blend_percentage, created_by)
     SELECT shipmentid, product_id, product_description, product_qty, product_qty, product_uom, blend_percentage, user_id
         FROM order_product where order_id = $orderId AND  product_id NOT IN (select product_id from temp_rec_ship where total = 0 and order_id = $orderId group by product_id);`,
@@ -494,7 +461,6 @@ const insertIntoShipmentProduct = async (value) => {
     );
 }
 const getShipmentProductLotsByShipmentId = async (value) => {
-    console.log("getShipmentProductLotsByShipmentId", value)
     return await sequelize.query(`SELECT 	spl.shipment_product_lot_id,
    spl.consume_lot_number,
    spl.consume_product_id,
@@ -518,7 +484,6 @@ INNER JOIN shipment s2 ON s2.shipment_id = sl.shipment_id
     );
 }
 const getExternalShipmentDetails = async (value) => {
-    console.log("getShipmentProductLotsByShipmentId", value)
     return await sequelize.query(` SELECT ext_vendor_shipment_id,
    shipment_id,
    Invoice_number,
@@ -546,16 +511,16 @@ WHERE shipment_id = $shipmentId AND evs.is_deleted=0;`,
     );
 }
 const getShipmentProductIdByProduct = async (value) => {
-    console.log("getShipmentProductIdByProductDAO", value)
-    return await sequelize.query(`Select shipment_product_id from shipment_product WHERE shipment_id = $shipmentId AND product_id= $productId AND is_deleted = 0;`,
+   let shipmentProductId = 0
+     shipmentProductId = await sequelize.query(`Select shipment_product_id from shipment_product WHERE shipment_id = $shipmentId AND product_id= $productId AND is_deleted = 0;`,
         {
             bind: value,
             type: QueryTypes.SELECT
         }
     );
+    return shipmentProductId;
 }
 const insertIntoShipmentProductShipment = async (value) => {
-    console.log("addShipmentProductService", value)
     return await sequelize.query(`INSERT INTO shipment_product(shipment_product_id,shipment_id, shipment_product_lot_no, blend_percentage,
     product_id, product_description, product_qty, product_qty_received, product_uom, created_by)
 VALUES ((SELECT MAX(shipment_product_id) from shipment_product)+1,$shipmentId, $productLotNumber, $blendPercentage,
@@ -576,8 +541,7 @@ VALUES ((SELECT MAX(shipment_product_id) from shipment_product)+1,$shipmentId, $
 //     );
 // }
 const selectIsReceived = async (value) => {
-    console.log("getShipmentProductIdByProductDAO", value)
-    return await sequelize.query(`SELECT is_received,is_shipped FROM shipment WHERE shipment_id = $shipmentId and is_deleted  = 0;`,
+      return await sequelize.query(`SELECT is_received,is_shipped FROM shipment WHERE shipment_id = $shipmentId;`,
         {
             bind: value,
             type: QueryTypes.SELECT
@@ -585,15 +549,16 @@ const selectIsReceived = async (value) => {
     );
 }
 const deleteShipmentProductLots = async (value) => {
-    console.log("restoreOrderShipments", value)
-    await sequelize.query(`UPDATE shipment_product
+   await sequelize.transaction(async (t) => {
+     await sequelize.query(`UPDATE shipment_product
     SET is_deleted = 1,
         modified_by = $userId,
         modified_date = now()
     WHERE shipment_product_id  = $shipmentProductId ;`,
         {
             bind: value,
-            type: QueryTypes.UPDATE
+            type: QueryTypes.UPDATE,
+            transaction:t
         }
     );
     await sequelize.query(`UPDATE shipment_product_lots
@@ -605,12 +570,14 @@ const deleteShipmentProductLots = async (value) => {
         WHERE shipment_product_id = $shipmentProductId ;`,
         {
             bind: value,
-            type: QueryTypes.UPDATE
+            type: QueryTypes.UPDATE,
+            transaction:t
         }
     );
+    }
+    )
 }
 const selectProductId = async (value) => {
-    console.log("selectProductId", value)
     return await sequelize.query(`SELECT shipment_id,product_id FROM shipment_product WHERE shipment_product_id  = $shipmentProductId  limit 1;`,
         {
             bind: value,
@@ -619,8 +586,7 @@ const selectProductId = async (value) => {
     );
 }
 const selectOrderId = async (value) => {
-    console.log("selectProductId", value)
-    return await sequelize.query(`SELECT order_id,created_date FROM order_shipments  WHERE shipment_id = $shipmentId limit 1;`,
+     return await sequelize.query(`SELECT order_id,created_date FROM order_shipments  WHERE shipment_id = $shipmentId limit 1;`,
         {
             bind: value,
             type: QueryTypes.SELECT
@@ -628,7 +594,6 @@ const selectOrderId = async (value) => {
     );
 }
 const insertIntoTempRec = async (value) => {
-    console.log("restoreOrderShipments", value)
     return await sequelize.query(`INSERT INTO temp_rec_ship (product_id,order_id,total)
     VALUES ($productId,$orderId,1);`,
         {
@@ -760,8 +725,8 @@ VALUES ((SELECT MAX(shipment_id) from shipment)+1, $invoiceNumber, $invoiceDate,
 //      );
 //  }
 export default {
-    getNewShipmentCount, getShipmentDetailsInvoice, getShipmentDetailsReceivedInvoice, getShipmentDetailsInvoiceAndReceived, getShipmentOrderIDShip
-    , getShipmentCheckExist, getShipmentCheckExistTemp, getShipmentIf, getShipmentElseif, getShipmentElse, dropTemp, shipmentRead, deleteShipment, deleteShipmentProducts, deleteShipmentLots, deleteFromOrderShipment, deleteFromShipment,
+    getNewShipmentCount, getShipmentDetailsInvoice, getShipmentDetailsReceivedInvoice, getShipmentOrderIDShip
+    , getShipmentCheckExist, getShipmentCheckExistTemp, getProductDetailsByOrderProduct, getProductDetailsByOrderProducts,getProductDetailsByOrderShipment, shipmentRead, deleteShipment, deleteShipmentProducts, deleteShipmentLots, deleteFromOrderShipment, deleteFromShipment,
     deleteFromShipmentProduct, getShipmentProductId, deleteFromShipmentProductLots, CheckExistOrderShipment, OrderShipmentId, restoreOrderShipments, insertIntoOrderShipments, selectMaxValue, selectAssetID, linkedShipment
     , CheckExistShipmentProduct, insertIntoShipmentProduct, getShipmentProductLotsByShipmentId, getExternalShipmentDetails, getShipmentProductIdByProduct, insertIntoShipmentProductShipment
     , selectIsReceived, deleteShipmentProductLots, selectProductId, insertIntoTempRec, selectOrderId, insertIntoExtShipment, viewExtShipment, insertIntoShipment, checkDuplicateInvoiceShipment

@@ -52,6 +52,7 @@ const shipmentMessage = {
     error:{
         "productExist":"Product Already Exists!",
         "invoiceExist":"Invoice Already Exists!",
+        "productAlreadyDeleted":"Cannot delete the product as it is already shipped"
     }
 }
 export { usersErrorMessage, companyErrorMessage, LoggerMessages, orderErrorMessage, shipmentMessage}

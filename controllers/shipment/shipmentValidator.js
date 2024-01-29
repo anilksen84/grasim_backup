@@ -1,84 +1,83 @@
 import JoiBase from 'joi'
 import JoiDate from '@joi/date'
 
-const myJoi = JoiBase.extend(JoiDate);
 const Joi = JoiBase.extend(JoiDate);
 
 const getNewShipmentCount = Joi.object().keys({
-    buyerCompanyKeyId: myJoi.number().required(),
+    buyerCompanyKeyId: Joi.number().required(),
 });
 const viewShipment = Joi.object().keys({
-    shipmentId: myJoi.number().required(),
+    shipmentId: Joi.number().required(),
 });
 const shipmentRead = Joi.object().keys({
-    shipmentId: myJoi.number().required(),
+    shipmentId: Joi.number().required(),
 });
 const deleteShipment = Joi.object().keys({
-    shipmentId: myJoi.number().required(),
-    userId: myJoi.number().required(),
+    shipmentId: Joi.number().required(),
+    userId: Joi.number().required(),
 });
 const linkUnlinkShipment = Joi.object().keys({
-    action:myJoi.required(),
-    shipmentId: myJoi.number().required(),
-    orderId: myJoi.number().required(),
-    userId: myJoi.number().required(),
+    action:Joi.required(),
+    shipmentId: Joi.number().required(),
+    orderId: Joi.number().required(),
+    userId: Joi.number().required(),
 });
 const addShipmentProduct = Joi.object().keys({
-    shipmentId: myJoi.number().required(),
-    productLotNumber:myJoi.number().allow(''),
-    productId: myJoi.number().required(),
-    productDescription: myJoi.string().allow(''),
-    productQty: myJoi.number().required(),
-    productUom: myJoi.string().required(),
-    blendPercentage: myJoi.number().required(),
-    userId: myJoi.number().required(),
+    shipmentId: Joi.number().required(),
+    productLotNumber:Joi.number().allow(''),
+    productId: Joi.number().required(),
+    productDescription: Joi.string().allow(''),
+    productQty: Joi.number().required(),
+    productUom: Joi.string().required(),
+    blendPercentage: Joi.number().required(),
+    userId: Joi.number().required(),
 });
 const deleteShipmentProduct = Joi.object().keys({
-    shipmentId: myJoi.number().required(),
-    shipmentProductId: myJoi.number().required(),
-    userId: myJoi.number().required(),
+    shipmentId: Joi.number().required(),
+    shipmentProductId: Joi.number().required(),
+    userId: Joi.number().required(),
 });
 const createExtShipment = Joi.object().keys({
-    shipmentId: myJoi.number().required(),
-    invoiceNumber: myJoi.string().required(),
-    invoiceDate: myJoi.string().required(),
-    orderNumber: myJoi.number().required(),
-    shipmentTransportMode: myJoi.string().required(),
-    shipmentDescription:myJoi.string().allow(''),
-    buyerCompanyKeyId:myJoi.number().required(),
-    sellerCompanyKeyId: myJoi.number().required(),
-    sellerCompanyTypeName: myJoi.string().required(),
-    shipmentDate: myJoi.string().required(),
-    userId: myJoi.number().required(),
+    shipmentId: Joi.number().required(),
+    invoiceNumber: Joi.string().required(),
+    invoiceDate: Joi.string().required(),
+    orderNumber: Joi.number().required(),
+    shipmentTransportMode: Joi.string().required(),
+    shipmentDescription:Joi.string().allow(''),
+    buyerCompanyKeyId:Joi.number().required(),
+    sellerCompanyKeyId: Joi.number().required(),
+    sellerCompanyTypeName: Joi.string().required(),
+    shipmentDate: Joi.string().required(),
+    userId: Joi.number().required(),
 });
 const viewExtShipment = Joi.object().keys({
-    shipmentProductId: myJoi.number().required(),
+    shipmentProductId: Joi.number().required(),
 });
 // const viewExtShipment = Joi.object().keys({
-//     shipmentId: myJoi.number().required(),
-//     invoiceNumber: myJoi.string().required(),
-//     invoiceDate: myJoi.number().required(),
-//     orderNumber: myJoi.number().required(),
-//     shipmentTransportMode: myJoi.string().required(),
-//     shipmentDescription:myJoi.string().allow(''),
-//     buyerCompanyKeyId:myJoi.number().required(),
-//     sellerCompanyKeyId: myJoi.number().required(),
-//     sellerCompanyTypeName: myJoi.string().required(),
-//     shipmentDate: myJoi.string().required(),
-//     userId: myJoi.number().required(),
+//     shipmentId: Joi.number().required(),
+//     invoiceNumber: Joi.string().required(),
+//     invoiceDate: Joi.number().required(),
+//     orderNumber: Joi.number().required(),
+//     shipmentTransportMode: Joi.string().required(),
+//     shipmentDescription:Joi.string().allow(''),
+//     buyerCompanyKeyId:Joi.number().required(),
+//     sellerCompanyKeyId: Joi.number().required(),
+//     sellerCompanyTypeName: Joi.string().required(),
+//     shipmentDate: Joi.string().required(),
+//     userId: Joi.number().required(),
 // });
 const createShipment = Joi.object().keys({
-    invoiceNumber: myJoi.string().required(),
-    invoiceDate: myJoi.string().required(),
-    shipmentTransportMode: myJoi.string().required(),
-    shipmentDescription:myJoi.string().allow(''),
-    buyerCompanyKeyId:myJoi.number().required(),
-    sellerCompanyKeyId: myJoi.number().required(),
-    sellerCompanyTypeName: myJoi.string().required(),
-    buyerCompanyBuId:myJoi.number().required(),
-    sellerCompanyBuId: myJoi.number().required(),
-    forestCompanyKeyId: myJoi.number().required(),
-    userId: myJoi.number().required(),
+    invoiceNumber: Joi.string().required(),
+    invoiceDate: Joi.string().required(),
+    shipmentTransportMode: Joi.string().required(),
+    shipmentDescription:Joi.string().allow(''),
+    buyerCompanyKeyId:Joi.number().required(),
+    sellerCompanyKeyId: Joi.number().required(),
+    sellerCompanyTypeName: Joi.string().required(),
+    buyerCompanyBuId:Joi.number().required(),
+    sellerCompanyBuId: Joi.number().required(),
+    forestCompanyKeyId: Joi.number().required(),
+    userId: Joi.number().required(),
 });
 export default {getNewShipmentCount,viewShipment,shipmentRead,deleteShipment,deleteShipment,linkUnlinkShipment,addShipmentProduct,deleteShipmentProduct
 ,createExtShipment,viewExtShipment,createShipment}
