@@ -1,7 +1,9 @@
 import express from 'express';
 import orderController from "../../controllers/order/orderController.js"
+import authHandler from '../../middlewares/authHandler.js';
 
 const orders = express.Router();
+orders.use(authHandler.checkTokenValidation)
 
 orders.put("/:orderId", orderController.updateOrder) // API endpoint to update the order 
 orders.put("/:orderId/products/:productId", orderController.updateOrderProduct) // API endpoint to update the product details in order 

@@ -1,0 +1,105 @@
+import sequelize from "../../config/config.js"
+import { QueryTypes } from 'sequelize'
+
+const getAllUsers = async (search_text, page_size, recordStartCount) => {
+    const users = await sequelize.query(`SELECT
+                                            u.user_id,
+                                            u.first_name,
+                                            u.last_name,
+                                            u.user_type,
+                                            u.email,
+                                            u.company_key_id,
+                                            vwc.company_name,
+                                            vwc.company_type_name,
+                                            u.is_super_user,
+                                            u.is_active         
+                                            FROM users u
+                                            INNER JOIN vw_companies vwc ON vwc.company_key_id = u.company_key_id
+                                            WHERE 	u.is_deleted=0 
+                                            and vwc.is_active = 1 
+                                             AND (vwc.company_name like concat('%', $3::varchar, '%')
+                                                OR u.first_name like concat('%', $3::varchar, '%')
+                                                OR u.last_name like concat('%', $3::varchar, '%')
+                                                OR u.email like concat('%', $3::varchar, '%')
+                                                )
+                                            ORDER BY u.first_name
+                                             LIMIT $1 OFFSET $2`, {
+        bind: [page_size, recordStartCount, search_text],
+        type: QueryTypes.SELECT
+    })
+    return users
+}
+
+const getTotalUsersCount = async (search_text) => {
+    return await sequelize.query(`SELECT
+                                            COUNT(*)         
+                                            FROM users u
+                                            INNER JOIN vw_companies vwc ON vwc.company_key_id = u.company_key_id
+                                            WHERE 	u.is_deleted=0 
+                                            and vwc.is_active = 1 
+                                             AND (vwc.company_name like concat('%', $1::varchar, '%')
+                                                OR u.first_name like concat('%', $1::varchar, '%')
+                                                OR u.last_name like concat('%', $1::varchar, '%')
+                                                OR u.email like concat('%', $1::varchar, '%')
+                                                );`, {
+        bind: [search_text],
+        type: QueryTypes.SELECT
+    })
+}
+
+const getUserById = async (userId) => {
+    return await sequelize.query(`SELECT u.prefix,up.prefix_name,u.first_name, u.last_name, u.email, u.isd_code,u.phone_number, u.is_super_user, -- Shivani
+                                            u.company_key_id, c.company_name,
+                                            u.is_marketing_tracer,u.is_active,
+                                            u.user_type,u.view_access,u.edit_access,u.delete_access,
+                                            u.is_marketing_lab,u.is_accounts,u.is_tagging_team,c.is_export,
+                                            ct.company_type_id, ct.company_type_name, u.notify_users_email,u.is_dummy, -- added is_dummy
+                                            string_agg(company_role_shortname,',') as company_roles
+                                            FROM company c
+                                            INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
+                                            INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
+                                            INNER JOIN company_roles_mapping crm ON crm.company_key_id = ctm.company_key_id
+                                            INNER JOIN company_roles cr ON cr.company_role_id = crm.company_role_id
+                                            INNER JOIN users u ON u.company_key_id = ctm.company_key_id
+                                            LEFT JOIN user_prefix up ON up.prefix_id:: char =  u.prefix
+                                            WHERE u.user_id=$1
+                                            GROUP BY u.prefix,up.prefix_name,u.first_name, u.last_name, u.email, u.isd_code,u.phone_number, u.is_super_user, -- Shivani
+                                            u.company_key_id, c.company_name,
+                                            u.is_marketing_tracer,u.is_active,
+                                            u.user_type,u.view_access,u.edit_access,u.delete_access,
+                                            u.is_marketing_lab,u.is_accounts,u.is_tagging_team,c.is_export,
+                                            ct.company_type_id, ct.company_type_name, u.notify_users_email,u.is_dummy;`, {
+        type: QueryTypes.SELECT,
+        bind: [userId]
+    })
+}
+
+const addUser = async (userEntity) => {
+    return await sequelize.query(`INSERT INTO users (user_id, prefix,first_name, last_name, email, 
+                                                            password, company_key_id, isd_code, phone_number,notify_users_email,
+                                                            user_type, view_access, edit_access, delete_access) 
+                                                            VALUES ($user_id, $prefix, $first_name, $last_name, $email, $password,
+                                                            $company_key_id, $isd_code, $phone_number, $notify_users_email, $user_type, $view_access,
+                                                            $edit_access, $delete_access);`, {
+        bind: userEntity,
+        type: QueryTypes.INSERT
+    })
+}
+
+const deleteUser = async (results) => {
+    return await sequelize.query(`UPDATE users 
+                                        SET is_deleted = 1,
+                                        modified_date = now()
+                                        WHERE user_id =$id;`, {
+        type: QueryTypes.DELETE,
+        bind: results
+    })
+}
+
+export default {
+    getAllUsers,
+    getTotalUsersCount,
+    getUserById,
+    addUser,
+    deleteUser
+}

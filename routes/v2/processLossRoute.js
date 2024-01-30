@@ -1,5 +1,5 @@
 import express from "express"
 
-const processLossRoute = express.Router()
+const processLoss = express.Router()
 
-export default processLossRoute;
+export default processLoss;
