@@ -4,6 +4,7 @@ import { logger } from "../../config/logger.js";
 import { fileURLToPath } from "url";
 import {ORDERS} from "../../helpers/commonStrings.js"
 import { OrderEntityMapper } from "../../utils/entitiesMappers/orderEntityMapper.js"
+import { OrderProductEntityMapper } from "../../utils/entitiesMappers/OrderProductEntityMapper.js";
 import orderServices from "../../controllers/order/orderServices.js"
 import orderValidator from "../../controllers/order/orderValidator.js" 
 // import create
@@ -25,7 +26,7 @@ const viewOrder = async (req, res) => {
     const result = await orderServices.viewOrder(validationData);
     res.status(httpStatus.OK).send({
       error: 0,
-      msg: "Orders extracted successfully",
+      msg: orderErrorMessage.success.orderDetails,
       data:  result,
     });
 
@@ -66,7 +67,8 @@ const getUom = async (req, res) => {
 const updateOrder = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} updateOrder`,{filepath: filePath})
       const { orderId } = req.params;
-      const {orderNumber, orderCompanyKeyId, supplierCompanyKeyId, orderDate, orderExpectedDate, orderDescription, userId} = req.body;
+      const {companyId: orderCompanyKeyId} = req.user
+      const {orderNumber, supplierCompanyKeyId, orderDate, orderExpectedDate, orderDescription, userId} = req.body;
       const result = await orderValidator.updateOrder.validateAsync({orderId, orderNumber, orderCompanyKeyId, supplierCompanyKeyId, orderDate, orderExpectedDate, orderDescription, userId })
       const [data] = await orderServices.updateOrder( result )
       res.send(
@@ -80,9 +82,14 @@ const updateOrder = async (req, res) => {
 } 
 // controller to update the products in Order
 const updateOrderProduct = async (req, res) => {
+  const {companyId: companyKeyId} = req.user
+  const {orderId, orderProductId} = req.params
+  const {productName,productId,productDescription,productQty,productUom,glm,mpg,blendPercentage,userId,gpg} = req.body
   logger.info(`${LoggerMessages.infoMessages.entered} updateOrderProduct`,{filepath: filePath})
-      const result = await orderValidator.updateOrderProduct.validateAsync(req.body)
-      const [data] = await orderServices.updateOrderProduct(result.orderProductId, result.companyKeyId, result.productName, result.productDescription, result.productId, result.productQty, result.productUom, result.pGLM, result.pMPG, result.blendPercentage, result.userId, result.pGPG)
+      const result = await orderValidator.updateOrderProduct.validateAsync(orderId,orderProductId, companyKeyId,productName,productDescription,productId,productQty,
+        productUom,glm, result.mpg, result.blendPercentage, result.userId, result.gpg)
+      const orderProductEntity = new OrderProductEntityMapper().map(result)
+      const [data] = await orderServices.updateOrderProduct(orderProductEntity)
       res.send(
           {
               error: 0,
@@ -98,8 +105,9 @@ const patchOrder = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} patchOrder`,{filepath: filePath})
       const action = req.body.action;
       const orderId = req.params.orderId;
+      const {companyId: orderCompanyKeyId,userId:userId} = req.user
       switch(action){
-        case ORDERS.UNLINK: {const { orderCompanyKeyId, userId } = req.body;
+        case ORDERS.UNLINK: {
         const result = await  orderValidator.unlinkOrder.validateAsync({ orderId, orderCompanyKeyId, userId})
         const [data] = await orderServices.unlinkOrder(result)
         res.send(
@@ -110,7 +118,7 @@ const patchOrder = async (req, res) => {
             }
         );}
         break;
-        case ORDERS.LINK: {const { orderCompanyKeyId, linkedOrderId, linkedCompanyKeyId, userId } = req.body;
+        case ORDERS.LINK: {const { linkedOrderId, linkedCompanyKeyId} = req.body;
         const result = await orderValidator.linkOrder.validateAsync({ orderId, orderCompanyKeyId, linkedOrderId, linkedCompanyKeyId, userId});
         const data1 = await orderServices.linkOrder(result.orderId, result.orderCompanyKeyId, result.linkedOrderId, result.linkedCompanyKeyId, result.userId);
         res.status(httpStatus.OK).
@@ -123,7 +131,7 @@ const patchOrder = async (req, res) => {
             );}
             break;
             case ORDERS.CANCEL: { 
-              const {cancelReason, userId } = req.body;
+              const {cancelReason} = req.body;
               const validationData = await orderValidator.cancelOrder.validateAsync({ orderId, cancelReason, userId });
               const result = await orderServices.cancelOrder(validationData)
         res.status(httpStatus.OK)
@@ -131,7 +139,7 @@ const patchOrder = async (req, res) => {
             }
             break;
             case ORDERS.PLACE: { 
-              const { orderCompanyKeyId, userId } = req.body;
+            //  const {userId } = req.body;
               const validationData = await orderValidator.placeOrder.validateAsync({ orderId, orderCompanyKeyId, userId });
               const result = await orderServices.placeOrder( validationData );
               res
@@ -154,7 +162,8 @@ const patchOrder = async (req, res) => {
 const deleteOrder = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} deleteOrder`,{filepath: filePath})
     const orderId = req.params.orderId;
-    const userId = req.body.userId; // to be fetched from userDetails
+    const {userId:userId} = req.user
+  //  const userId = req.body.userId; // to be fetched from userDetails
     const result = await orderValidator.deleteOrder.validateAsync({orderId , userId})
     const [id, data] = await orderServices.deleteOrder( result );
       res.send(
@@ -170,7 +179,8 @@ const deleteOrder = async (req, res) => {
 // controller to delete Order by orderid and user_id
 const deleteOrderProduct = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} deleteOrderProduct`,{filepath: filePath})
-  const userId = 62; // to be fetched from userDetails later
+  const {userId: userId} = req.user
+ // const userId = 62; // to be fetched from userDetails later
       const { orderId: orderId, productId: orderProductId } = req.params;
       const result = await orderValidator.deleteOrderProduct.validateAsync({orderProductId, userId})
       const [id, data] = await orderServices.deleteOrderProduct(result);
@@ -198,16 +208,15 @@ const isOrderShipmentStarted = async(req , res)=>{
 
 const addOrderProduct = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} addOrderProduct`,{filepath: filePath})
-   const {orderId,productId}=req.params
-   const {companykeyId,productName,productDescription,productQty,productUom,pGlm,blendPercentage,pMpg,userId,pGpg} = req.body
-   const validationData = await orderValidator.addOrderProduct.validateAsync({orderId,productId,companykeyId,productName,productDescription,
-    productQty,productUom,pGlm,blendPercentage,pMpg,userId,pGpg});
- //   const (companykeyId,productName,productDescription,productQty,productUom,pGlm,blendPercentage,pMpg,userId,pGpg) = validationData;
+   const {orderId}=req.params
+   const companyKeyId = req.user.companyId
+   const {productName,productId,productDescription,productQty,productUom,glm,blendPercentage,mpg,userId,gpg} = req.body
+   const validationData = await orderValidator.addOrderProduct.validateAsync({orderId,productId,companyKeyId,productName,productDescription,
+    productQty,productUom,glm,blendPercentage,mpg,userId,gpg});
+ //   const (companykeyId,productName,productDescription,productQty,productUom,glm,blendPercentage,mpg,userId,gpg) = validationData;
     //const { order_number, order_companykeyid } = req.query;
-    const result = await orderServices.addOrderProduct(
-      orderId,productId,companykeyId,productName,productDescription,
-      productQty,productUom,pGlm,blendPercentage,pMpg,userId,pGpg
-    );
+    const orderProductEntity = new OrderProductEntityMapper().map(validationData)
+    const result = await orderServices.addOrderProduct(orderProductEntity,companyKeyId);
     res
       .status(httpStatus.OK)
       .send({ error: 0, msg: "Order Product added successfully", data: result });
@@ -217,31 +226,29 @@ const addOrderProduct = async (req, res) => {
 const createOrder = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} createOrder`,{filepath: filePath})
    const type = req.body.type;
+   const {userId} = req.user
+   const companyKeyId = req.user.companyId
    if( type === ORDERS.AUTO){
     await orderServices.generateOrder(req.body.shipmentId, req.body.orderNumber, req.body.userId) // WIP
    } else {
     const validationData = await orderValidator.createOrder.validateAsync(req.body);
     const {
       orderNumber,
-      orderCompanyKeyId,
       supplierCompanyKeyId,
       orderDate,
       orderStatus,
       orderDescription,
-      orderExpectedDate, 
-      createdBy
+      orderExpectedDate
       } = validationData;
- 
     const result = await orderServices.createOrder(
       orderNumber,
-      orderCompanyKeyId,
+      companyKeyId,
       supplierCompanyKeyId,
       orderDate,
       orderStatus,
       orderDescription,
       orderExpectedDate, 
-      createdBy
-      
+      userId   
     );
     res
       .status(httpStatus.OK)
@@ -255,18 +262,13 @@ const createOrder = async (req, res) => {
 
 const checkOrderNoDuplicate = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} checkOrderNoDuplicate`,{filepath: filePath})
-   const validationData = await orderValidator.orderNoDuplicate.validateAsync(req.body);
-    const {
-      orderNo,
-      companyKeyId
-      } = validationData;
- 
-    const result = await orderServices.checkOrderNoDuplicate(
-      orderNo,
-      companyKeyId
-    );
+  const {companyId: companyKeyId} = req.user
+  const {orderNo} = req.query
+  console.log("checkOrderNoDuplicate",req.params,req.user)
+   const validationData = await orderValidator.orderNoDuplicate.validateAsync({orderNo,companyKeyId});
+   // const {orderNo,companyKeyId} = validationData;
+    const result = await orderServices.checkOrderNoDuplicate( validationData);
     res
-    
       .status(httpStatus.OK)
          .send({ error: 0, msg: orderErrorMessage.success.notDuplicate, data: result });
          logger.info(`${LoggerMessages.infoMessages.exited} checkOrderNoDuplicate`,{filepath: filePath})
@@ -306,8 +308,10 @@ const uploadOrder = async (req, res) => {
   };
 
   const getOrders = async (req, res) => {
+    console.log("REQ",req.user)
     logger.info(`${LoggerMessages.infoMessages.entered} getOrders`,{filepath: filePath})
-    const { type, action, companyKeyId,searchText, fromDate, toDate, dbParamText, pageSize, pageNumber} = req.query;
+    const {companyId: companyKeyId} = req.user
+    const { type, action,searchText, fromDate, toDate, dbParamText, pageSize, pageNumber} = req.query;
   //  const { companyKeyId } = req.body;  //need to be fetched from userDetails, not to be passed in body
     let validationData, result;
     switch(type){
@@ -405,5 +409,5 @@ const uploadOrder = async (req, res) => {
 
 export default { viewOrder, getOrders ,
 getUom, addOrderProduct, createOrder, patchOrder, checkOrderNoDuplicate, uploadOrder, // getOrderEmailUsers, getOrderIdByOrderNumber, 
-updateOrder, updateOrderProduct, deleteOrder, deleteOrderProduct, isOrderShipmentStarted , getOrderProduct , getOrders , getLinkingOrders,
+updateOrder, updateOrderProduct, deleteOrder, deleteOrderProduct, isOrderShipmentStarted , getOrderProduct , getLinkingOrders,
 getSupplierCompanies,getSupplierType};

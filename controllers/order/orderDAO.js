@@ -200,7 +200,7 @@ const checkIsGarmenter = async(value) => {
     return await sequelize.query(`SELECT COUNT(*)
     FROM company_roles_mapping crm
     INNER JOIN company_roles cr ON cr.company_role_id = crm.company_role_id
-    WHERE company_key_id = $companyKeyId AND cr.company_role_shortname = 'GM'`,
+    WHERE company_key_id = $company_key_id AND cr.company_role_shortname = 'GM'`,
         {
             bind: value,
             type: QueryTypes.SELECT
@@ -211,7 +211,7 @@ const checkIsFlatknitterOrYarnDyeing = async(value) => {
     return await sequelize.query(`SELECT COUNT(*)
     FROM company_roles_mapping crm
     INNER JOIN company_roles cr ON cr.company_role_id = crm.company_role_id
-    WHERE company_key_id = $companyKeyId AND cr.company_role_shortname in ('FK','YD')`,
+    WHERE company_key_id = $company_key_id AND cr.company_role_shortname in ('FK','YD')`,
         {
             bind: value,
             type: QueryTypes.SELECT
@@ -231,7 +231,7 @@ const updateOrderProduct = async(value) => {
             blend_percentage = $blend_percentage,
             modified_by = $modified_by,
             modified_date = now()
-        WHERE order_product_id = $order_product_id`,
+        WHERE order_product_id = $order_product_id and order_id=$order_id`,
             {
                 bind: value,
                 type: QueryTypes.UPDATE
@@ -253,7 +253,6 @@ const getOrderLinkingId = async(value) => {
 }
 
 const checkOrderNumberDuplicate = async(value) => {
-    
     const res = await sequelize.query(`SELECT COUNT(*) FROM orders 
     WHERE 	order_number = $orderNo AND is_deleted =0 AND is_cancelled = 0
     AND order_company_key_id = $companyKeyId`,
@@ -361,10 +360,11 @@ const insertOrder = async(value) => {
 
 const checkCompanyTypeMapping = async(value) => {
     
+    console.log("VALUE",value)
     return await sequelize.query(`SELECT COUNT(*) as total 
     FROM company_roles_mapping crm
     INNER JOIN company_roles cr ON cr.company_role_id = crm.company_role_id
-    WHERE company_key_id = $companykeyId AND cr.company_role_shortname = 'GM'`,
+    WHERE company_key_id = $company_key_id AND cr.company_role_shortname = 'GM'`,
     {
         bind: value,
         type: QueryTypes.SELECT
@@ -373,11 +373,11 @@ const checkCompanyTypeMapping = async(value) => {
 }
 
 const checkCompanyTypeMappingFkYd = async(value) => {
-
+console.log("VALUE",value)
     return await sequelize.query(`SELECT COUNT(*) as total 
     FROM company_roles_mapping crm
     INNER JOIN company_roles cr ON cr.company_role_id = crm.company_role_id
-    WHERE company_key_id = $companykeyId AND cr.company_role_shortname in ('FK','YD')`,
+    WHERE company_key_id = $company_key_id AND cr.company_role_shortname in ('FK','YD')`,
 
     {
         bind: value,
@@ -813,7 +813,7 @@ const getOrderStdQtyKg = async (value)=>{
 const checkOrderProductCount = async(value) => {
     
     return await sequelize.query(`SELECT COUNT(*) as total FROM order_product 
-    WHERE product_id = $productId AND order_id= $orderId AND is_deleted = 0;`,
+    WHERE product_id = $product_id AND order_id= $order_id AND is_deleted = 0;`,
 
     {
         bind: value,
@@ -823,7 +823,7 @@ const checkOrderProductCount = async(value) => {
 }
 
 const insertDataOrderProduct = async(value) => {
-    
+    console.log("DAO VALUE", value)
     return await sequelize.query(`INSERT INTO order_product (order_product_id, order_id, product_id,product_description,product_qty, product_uom,GLM, MPG, GPG, blend_percentage,created_by)
      VALUES ((select max(order_product_id) from order_product) + 1, $order_id, $product_id, $product_description, $product_qty, $product_uom, 
         $GLM, $MPG, $GPG, $blend_percentage, $created_by)`,
@@ -836,7 +836,7 @@ const insertDataOrderProduct = async(value) => {
 }
 
 const getCompanyTypeShortName = async(value) => {
-    return await sequelize.query(`SELECT company_type_shortname FROM vw_companies WHERE company_key_id=$companykeyId`,
+    return await sequelize.query(`SELECT company_type_shortname FROM vw_companies WHERE company_key_id=$company_key_id`,
 
     {
         bind: value,
@@ -851,7 +851,7 @@ const saveProductTypeIds = async(value) => {
      return await sequelize.query(`SELECT pam.product_type_id FROM company_type_map ctm
                             INNER JOIN product_access_map pam 
                                 ON pam.company_type_id = ctm.company_type_id AND pam.map_type='ORP'
-                            WHERE ctm.company_key_id=$companykeyId`,
+                            WHERE ctm.company_key_id=$company_key_id`,
 
     {
         bind: value,
@@ -863,12 +863,12 @@ const saveProductTypeIds = async(value) => {
 const getCountProductByProductName = async(value) => {
 
     return await sequelize.query(`SELECT COUNT(*) as total FROM product 
-    WHERE product_name = $productName
-        AND company_key_id = $companykeyId
+    WHERE product_name = $product_name
+        AND company_key_id = $company_key_id
         AND product_type_id IN (SELECT pam.product_type_id FROM company_type_map ctm
             INNER JOIN product_access_map pam 
                 ON pam.company_type_id = ctm.company_type_id AND pam.map_type='ORP'
-            WHERE ctm.company_key_id=$companykeyId)
+            WHERE ctm.company_key_id=$company_key_id)
         AND is_deleted = 0`,
 
     {
@@ -883,12 +883,12 @@ const getCountProductByProductName = async(value) => {
 const getProductIdByProductName = async(value) => {
 
     return await sequelize.query(`SELECT product_id FROM product 
-    WHERE product_name = $productName
-    AND company_key_id = $companykeyId
+    WHERE product_name = $product_name
+    AND company_key_id = $company_key_id
     AND product_type_id IN (SELECT pam.product_type_id FROM company_type_map ctm
         INNER JOIN product_access_map pam 
             ON pam.company_type_id = ctm.company_type_id AND pam.map_type='ORP'
-        WHERE ctm.company_key_id=$companykeyId)    
+        WHERE ctm.company_key_id=$company_key_id)    
     AND is_deleted = 0
     limit 1`,
 
@@ -903,7 +903,7 @@ const getProductIdByProductName = async(value) => {
 const insertProductByProductName = async(value) => {
 
     return await sequelize.query(`INSERT INTO product (product_id,product_name, product_description,  product_type_id, product_uom, company_key_id, created_by)
-    VALUES ((select max(product_id) from product) + 1, $productName, $productDescription,  $vProductTypeId, $productUom,$companykeyId, $userId)`,
+    VALUES ((select max(product_id) from product) + 1, $product_name, $product_description,  $vProductTypeId, $productUom,$companykeyId, $userId)`,
 
     {
         bind: value,

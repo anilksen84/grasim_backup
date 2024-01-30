@@ -13,9 +13,9 @@ export class OrderProductEntityMapper extends IEntityMapper {
         orderProductEntity.product_description = data.productDescription
         orderProductEntity.product_qty = data.productQty
         orderProductEntity.product_uom = data.productUom
-        orderProductEntity.GLM = data.pGLM
-        orderProductEntity.MPG = data.pMPG
-        orderProductEntity.GPG = data.pGPG
+        orderProductEntity.GLM = data.glm
+        orderProductEntity.MPG = data.mpg
+        orderProductEntity.GPG = data.gpg
         orderProductEntity.blend_percentage = data.blendPercentage
         orderProductEntity.is_deleted = data.isDeleted
         orderProductEntity.created_by = data.userId

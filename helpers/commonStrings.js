@@ -3,7 +3,12 @@ const ORDERS = {
     OUTGOING: "outgoing",
     DOWNLOAD: "download",
     COUNT : 'count',
-    AUTO : 'auto-generate'
+    AUTO : 'auto-generate',
+    UNLINK : 'unlink',
+    LINK : 'link',
+    PLACE : 'place',
+    READ : 'read',
+    CANCEL : 'cancel'
 }
 
 const USERS = {

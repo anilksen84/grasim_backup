@@ -38,7 +38,8 @@ const orderErrorMessage = {
         "count": "New incoming orders count returned successfully",
         "getOrders":  "Orders returned successfully",
         "orderReadUpdated": "Updated the read to 1 for this particular order",
-        "notDuplicate": "Order no is not duplicate"
+        "notDuplicate": "Order no is not duplicate",
+        "orderDetails":"Orders details extracted successfully"
     },
     error: {
         "invoiceExists":"Invoice number already exist",

@@ -55,6 +55,7 @@ orderNumber: Joi.string().required(),
 
 // validator for updateOrderProduct controller
 const updateOrderProduct = Joi.object().keys({
+  orderId: Joi.number().required(),
   orderProductId: Joi.number().required(),
   companyKeyId: Joi.number().required(),
   productName: Joi.string().required(), 
@@ -62,11 +63,11 @@ const updateOrderProduct = Joi.object().keys({
   productId: Joi.number().required(),  
   productQty: Joi.number().required(),
   productUom: Joi.string().required(), 
-  pGLM: Joi.number(),  
-  pMPG: Joi.number(),  
+  glm: Joi.number(),  
+  mpg: Joi.number(),  
   blendPercentage: Joi.number().required(),
   userId: Joi.number().required(),
-  pGPG: Joi.number()  
+  gpg: Joi.number()  
 }).options({ abortEarly: false});;
 
 // validator for updateOrder controller
@@ -108,12 +109,11 @@ const getSupplierCompanies = Joi.object({
   companyKeyId: Joi.number().required(),
 });
 const createOrder = Joi.object().keys({
-  orderCompanyKeyId: Joi.number().required(),
+ // orderCompanyKeyId: Joi.number().required(),
   supplierCompanyKeyId: Joi.number().required(),
   orderDate: Joi.string().required(),
   orderNumber: Joi.string().required(),
   orderStatus: Joi.string().required(),
-  createdBy: Joi.number().required(),
   orderDescription: Joi.string().default('').allow(''),
   orderExpectedDate: Joi.string().default('').allow(''),   
 });
@@ -133,16 +133,16 @@ const orderNoDuplicate = Joi.object().keys({
 const addOrderProduct = Joi.object().keys({
   orderId: Joi.number().required(),
   productId: Joi.number().required(),
-  companykeyId: Joi.number().required(),
+  companyKeyId: Joi.number().required(),
   productName: Joi.string().required(),
   productDescription: Joi.string().default('').allow(''),
   productQty: Joi.number().required(),
   productUom: Joi.string().required(),
-  pGlm: Joi.string().default('').allow(''),
-  pMpg: Joi.string().default('').allow(''),  
+  glm: Joi.string().default('').allow(''),
+  mpg: Joi.string().default('').allow(''),  
   blendPercentage: Joi.number().required(),
   userId: Joi.number().required(),
-  pGpg: Joi.string().default('').allow(''),
+  gpg: Joi.string().default('').allow(''),
   
 });
 
