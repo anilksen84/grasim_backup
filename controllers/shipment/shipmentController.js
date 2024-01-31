@@ -24,11 +24,6 @@ const getShipments = async (req, res) => {
 
   const viewShipment = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} viewShipment`,{filepath: filePath})
-    // const shipmentId = req.params.id;
-    // const action = req.query; // TODO in query
-    // const type = req.query;   // TODO in query 
-    console.log("viewShipment viewShipment",req.params)
-
     if (req.query.type==SHIPMENTS.PRODUCTLOTS) // TODO in query
     {
         const validationData = await shipmentValidator.viewShipment.validateAsync({shipmentId:req.params.shipmentId});
@@ -40,7 +35,7 @@ const getShipments = async (req, res) => {
          });
     }
     else if (req.query.type==SHIPMENTS.EXTERNALSHIPMENT){
-      console.log("EXTERNAL SHIPMENT")
+
         const validationData = await shipmentValidator.viewShipment.validateAsync({shipmentId:req.params.shipmentId});
          const result = await shipmentServices.getExternalShipmentDetails(validationData);
          res.status(httpStatus.OK).send({
@@ -61,8 +56,8 @@ const getShipments = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.exited} viewShipment`,{filepath: filePath})
   };
 
-  const shipmentRead = async (req, res) => {
-    logger.info(`${LoggerMessages.infoMessages.entered} shipmentRead`,{filepath: filePath})
+  const patchShipment = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} patchShipment`,{filepath: filePath})
     if (req.body.action==SHIPMENTS.LINK)
     {
         const validationData = await shipmentValidator.linkUnlinkShipment.validateAsync(req.body);
@@ -84,16 +79,16 @@ const getShipments = async (req, res) => {
     }
     else
     {
-        const validationData = await shipmentValidator.shipmentRead.validateAsync(req.body);
-         const result = await shipmentServices.shipmentRead(validationData);
+        const validationData = await shipmentValidator.patchShipment.validateAsync(req.body);
+         const result = await shipmentServices.patchShipment(validationData);
          res.status(httpStatus.OK).send({
            error: 0,
-           msg: SHIPMENTS.SHIPMENTREAD,
+           msg: SHIPMENTS.PATCHSHIPMENT,
            data: result,
          });
     }
     
-    logger.info(`${LoggerMessages.infoMessages.exited} shipmentRead`,{filepath: filePath})
+    logger.info(`${LoggerMessages.infoMessages.exited} patchShipment`,{filepath: filePath})
   };
 
   const deleteShipment = async (req, res) => {
@@ -188,6 +183,6 @@ const createShipment = async (req,res) =>{
 //   });
 //   logger.info(`${LoggerMessages.infoMessages.exited} viewExtShipment`, {filePath:filePath})
 // }
-export default {getShipments,viewShipment,shipmentRead,deleteShipment,addShipmentProduct,deleteShipmentProduct,createExtShipment,
+export default {getShipments,viewShipment,patchShipment,deleteShipment,addShipmentProduct,deleteShipmentProduct,createExtShipment,
     viewExtShipment,createShipment//,viewTxnCertificate
   };

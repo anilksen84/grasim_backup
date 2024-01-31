@@ -9,7 +9,7 @@ const getNewShipmentCount = Joi.object().keys({
 const viewShipment = Joi.object().keys({
     shipmentId: Joi.number().required(),
 });
-const shipmentRead = Joi.object().keys({
+const patchShipment = Joi.object().keys({
     shipmentId: Joi.number().required(),
 });
 const deleteShipment = Joi.object().keys({
@@ -79,5 +79,5 @@ const createShipment = Joi.object().keys({
     forestCompanyKeyId: Joi.number().required(),
     userId: Joi.number().required(),
 });
-export default {getNewShipmentCount,viewShipment,shipmentRead,deleteShipment,deleteShipment,linkUnlinkShipment,addShipmentProduct,deleteShipmentProduct
+export default {getNewShipmentCount,viewShipment,patchShipment,deleteShipment,deleteShipment,linkUnlinkShipment,addShipmentProduct,deleteShipmentProduct
 ,createExtShipment,viewExtShipment,createShipment}

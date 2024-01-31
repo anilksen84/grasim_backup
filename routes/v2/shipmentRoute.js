@@ -5,7 +5,7 @@ const shipment = express.Router();
 
 // shipment.get('/',shipmentController.getNewShipmentCount)
 shipment.get('/:shipmentId',shipmentController.viewShipment)
-shipment.patch('/',shipmentController.shipmentRead) // it has link,unlink,shipmentRead API
+shipment.patch('/',shipmentController.patchShipment) // it has link,unlink,shipmentRead API // patchShipment
 shipment.delete('/',shipmentController.deleteShipment)
 shipment.post('/:shipmentId/shipment-product',shipmentController.addShipmentProduct) 
 shipment.delete('/:shipmentId/shipment-product/:productId',shipmentController.deleteShipmentProduct)

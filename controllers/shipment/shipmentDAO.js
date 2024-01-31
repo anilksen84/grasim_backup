@@ -258,7 +258,7 @@ const getProductDetailsByOrderShipment = async (value) => {
         }
     );
 }
-const shipmentRead = async (value) => {
+const patchShipment = async (value) => {
     return await sequelize.query(`UPDATE shipment SET is_read = 1 WHERE shipment_id = $shipmentId;`,
         {
             bind: value,
@@ -726,7 +726,7 @@ VALUES ((SELECT MAX(shipment_id) from shipment)+1, $invoiceNumber, $invoiceDate,
 //  }
 export default {
     getNewShipmentCount, getShipmentDetailsInvoice, getShipmentDetailsReceivedInvoice, getShipmentOrderIDShip
-    , getShipmentCheckExist, getShipmentCheckExistTemp, getProductDetailsByOrderProduct, getProductDetailsByOrderProducts,getProductDetailsByOrderShipment, shipmentRead, deleteShipment, deleteShipmentProducts, deleteShipmentLots, deleteFromOrderShipment, deleteFromShipment,
+    , getShipmentCheckExist, getShipmentCheckExistTemp, getProductDetailsByOrderProduct, getProductDetailsByOrderProducts,getProductDetailsByOrderShipment, patchShipment, deleteShipment, deleteShipmentProducts, deleteShipmentLots, deleteFromOrderShipment, deleteFromShipment,
     deleteFromShipmentProduct, getShipmentProductId, deleteFromShipmentProductLots, CheckExistOrderShipment, OrderShipmentId, restoreOrderShipments, insertIntoOrderShipments, selectMaxValue, selectAssetID, linkedShipment
     , CheckExistShipmentProduct, insertIntoShipmentProduct, getShipmentProductLotsByShipmentId, getExternalShipmentDetails, getShipmentProductIdByProduct, insertIntoShipmentProductShipment
     , selectIsReceived, deleteShipmentProductLots, selectProductId, insertIntoTempRec, selectOrderId, insertIntoExtShipment, viewExtShipment, insertIntoShipment, checkDuplicateInvoiceShipment

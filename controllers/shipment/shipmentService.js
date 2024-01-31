@@ -13,21 +13,14 @@ const viewShipment = async (value) => {
   let receivedShipmentIds = "";
   let tempInvoices = await shipmentDAO.getShipmentDetailsInvoice(value);
   if (tempInvoices.length != 0) {
-    tempInvoices.map(
-      (i) =>
-        (receivedShipmentIds = receivedShipmentIds + i.r_invoice_number + ",")
-    );
+    tempInvoices.map((i) =>(receivedShipmentIds = receivedShipmentIds + i.r_invoice_number + ","));
   }
-  receivedShipmentIds = receivedShipmentIds.slice(
-    0,
-    receivedShipmentIds.length - 1
-  );
+  receivedShipmentIds = receivedShipmentIds.slice(0,receivedShipmentIds.length - 1);
   let invoices = await shipmentDAO.getShipmentDetailsReceivedInvoice(value);
   if (invoices.length == 0) {
     throw new APIError(httpStatus.NOT_FOUND, "SHIPMENT INVOICE NOT FOUND");
   }
-  invoices[0].r_invoice_number =
-    receivedShipmentIds.length > 0 ? receivedShipmentIds : null;
+  invoices[0].r_invoice_number = receivedShipmentIds.length > 0 ? receivedShipmentIds : null;
   value.shipmentId = invoices[0].shipment_id;
   const OrderIdObj = await shipmentDAO.getShipmentOrderIDShip(value);
   value.orderId = OrderIdObj[0].order_id;
@@ -47,8 +40,8 @@ const viewShipment = async (value) => {
   return { shipment: invoices, products: data };
 };
 
-const shipmentRead = async (value) => {
-  return await shipmentDAO.shipmentRead(value);
+const patchShipment = async (value) => {
+  return await shipmentDAO.patchShipment(value);
 };
 
 const deleteShipment = async (value) => {
@@ -173,7 +166,7 @@ const createShipment = async (value) => {
 export default {
   getNewShipmentCount,
   viewShipment,
-  shipmentRead,
+  patchShipment,
   deleteShipment,
   unlinkShipment,
   linkShipment,

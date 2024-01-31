@@ -16,7 +16,7 @@ const SHIPMENTS = {
     SHIPMENTPRODUCTDELETED:"Deleted the shipment product",
     SHIPMENTLINK:"Shipment linked successfully",
     SHIPMENTUNLINK:"Unlinked Shipment successfully",
-    SHIPMENTREAD:"Shipment status marked read",
+    PATCHSHIPMENT:"Shipment status marked read",
     SHIPMENTPRODUCTDELETED:"Shipment product successfully",
     ADDEDSHIPMENTPRODUCT:"Added shipment product successfully",
     EXTERNALSHIPMENTDETAILS:"External shipment details successfully",
