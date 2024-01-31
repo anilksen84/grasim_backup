@@ -57,7 +57,7 @@ orderNumber: Joi.string().required(),
 const updateOrderProduct = Joi.object().keys({
   orderId: Joi.number().required(),
   orderProductId: Joi.number().required(),
-  companyKeyId: Joi.number().required(),
+  //companyKeyId: Joi.number().required(),
   productName: Joi.string().required(), 
   productDescription: Joi.string().allow(""), 
   productId: Joi.number().required(),  

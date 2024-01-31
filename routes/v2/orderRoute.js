@@ -6,7 +6,7 @@ const orders = express.Router();
 orders.use(authHandler.checkTokenValidation)
 
 orders.put("/:orderId", orderController.updateOrder) // API endpoint to update the order 
-orders.put("/:orderId/products/:productId", orderController.updateOrderProduct) // API endpoint to update the product details in order 
+orders.put("/:orderId/products/:orderProductId", orderController.updateOrderProduct) // API endpoint to update the product details in order 
 orders.patch("/:orderId", orderController.patchOrder) // API endpoint to unlink the order
 orders.delete("/:orderId", orderController.deleteOrder) // API endpoint to delete the order orders/orderid
 orders.delete("/:orderId/products/:productId", orderController.deleteOrderProduct) // API endpoint to delete the product in an order

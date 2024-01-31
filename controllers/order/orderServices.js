@@ -28,26 +28,31 @@ const viewOrder = async (value) => {
 //  for getting incoming orders
 const getIncomingOrders = async (companyKeyId, fromDate = '', toDate = '', searchText = '', dbParamText = '', action = '', pageSize = 12, pageNumber = 1) => {
   //  const companyId = await getId('company_id',companyKeyId,'vw_companies','company_key_id');// present in SP but not in API(may be not req)
+  let totalLength = 0
   let orderDTO = []
   const orderCompanyKeyIdArray = await orderDAO.getOrderCompanyKeyId({ companyKeyId });
+  console.log("orderCompanyKeyIdArray", orderCompanyKeyIdArray)
   const orderCompanyKeyIds = orderCompanyKeyIdArray.map(company => company.company_key_id);
+  console.log("orderCompanyKeyIds", orderCompanyKeyIds)
   if (orderCompanyKeyIds != undefined && action === ORDERS.DOWNLOAD) {
     const orders = await orderDAO.downloadIncomingOrders({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText });
     orderDTO = orders.map((order) => new OrderDTOMapper().map(order))
   }
-  else if (orderCompanyKeyIds) {
+  else {
     const recordEndCount = pageNumber * pageSize; // SETTING END COUNT
     const recordStartCount = recordEndCount - pageSize; // GETTING START COUNT FROM END COUNT
     const orders = await orderDAO.getIncomingOrders({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText, pageSize, recordStartCount });
     orderDTO = orders.map((order) => new OrderDTOMapper().map(order))
+    totalLength =  await orderDAO.getIncomingOrdersCount({orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText})
   }
-  return orderDTO
+  return [orderDTO , totalLength[0].count]
 
 }
 
 const getOutgoingOrders = async (companyKeyId, fromDate = '', toDate = '', searchText = '', dbParamText = '', action = '', pageSize = 12, pageNumber = 1) => {
   //  const companyId = await getId('company_id',companyKeyId,'vw_companies','company_key_id');// present in SP but not in API(may be not req)
   let orderDTO = []
+  let totalLength = 0
   const orderCompanyKeyIdArray = await orderDAO.getOrderCompanyKeyId({ companyKeyId });
   const orderCompanyKeyIds = orderCompanyKeyIdArray.map(company => company.company_key_id);
   if (orderCompanyKeyIds != undefined && action === ORDERS.DOWNLOAD) {
@@ -59,8 +64,9 @@ const getOutgoingOrders = async (companyKeyId, fromDate = '', toDate = '', searc
     const recordStartCount = recordEndCount - pageSize; // GETTING START COUNT FROM END COUNT
     const orders = await orderDAO.getOutgoingOrders({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText, pageSize, recordStartCount });
     orderDTO = orders.map((order) => new OrderDTOMapper().map(order))
+    totalLength =  await orderDAO.getOutgoingOrdersCount({orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText})
   }
-  return orderDTO
+  return [orderDTO , totalLength.length]
 }
 // this query is used to get the new record count 
 const getNewIncomingOrdersCount = async (value) => {
@@ -948,25 +954,26 @@ const updateOrder = async (value) => {
 }
 
 //  to update the products in an Oder
-const updateOrderProduct = async (value) => {
+const updateOrderProduct = async (value,company_key_id) => {
+  console.log("updateOrderProduct",company_key_id)
   // const updateOrderProduct = async (order_productid, companykey_id, productname, productdescription, productId, productqty, productuom, p_GLM, p_MPG, blendpercentage, user_id, p_GPG) => {
-  const CheckExists1 = await orderDAO.checkIsGarmenter({ company_key_id:value.company_key_id });  //checkIsGarmenter
+  const CheckExists1 = await orderDAO.checkIsGarmenter({company_key_id});  //checkIsGarmenter
   if (CheckExists1[0].count === 0) {
-    GLM = null;
-    MPG = null;
+    value.glm = null;
+    value.mpg = null;
   }
-  const CheckExists2 = await orderDAO.checkIsFlatknitterOrYarnDyeing({ company_key_id:value.company_key_id });  ////checkIsFlatknitterOrYarnDyeing
+  const CheckExists2 = await orderDAO.checkIsFlatknitterOrYarnDyeing({ company_key_id });  ////checkIsFlatknitterOrYarnDyeing
   if (CheckExists2[0].count === 0) {
-    GPG = null;
+    value.gpg = null;
   }
 
-  if (productId === '') {
+  if (value.product_id === '') {
     await addProductByProductName(value);
   }
 
-  if (productId != '0') {
+  if (value.product_id != '0') {
    // const orderProductEntity = new OrderProductEntityMapper().map({ productQty, productId, productDescription, productUom, GLM, MPG, GPG, blendPercentage, userId, orderProductId });
-    await orderDAO.updateOrderProduct(value);
+    await orderDAO.updateOrderProduct(value,company_key_id);
     return [1];
   } else {
     return [0];

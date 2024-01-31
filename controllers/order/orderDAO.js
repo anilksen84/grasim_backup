@@ -476,7 +476,36 @@ LIMIT $pageSize OFFSET $recordStartCount`,
       );
     return result;
 }
+const getIncomingOrdersCount = async (value) => {
+    const result = await sequelize.query(
+        ` SELECT count(*) FROM orders
 
+INNER JOIN vw_companies vwc ON vwc.company_key_id = orders.order_company_key_id
+INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = orders.supplier_company_key_id
+LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id    
+left outer join order_linking ol on orders.order_id=ol.order_id AND ol.is_deleted=0
+left outer join orders o on o.order_id=ol.order_id
+
+WHERE 
+orders.supplier_company_key_id = ANY($orderCompanyKeyIds::int[])
+    AND orders.is_deleted = 0 
+    AND (orders.order_status != 'Open') 
+    AND (	$searchText :: varchar is NULL 
+            OR vwc.company_name like concat('%', $searchText :: varchar, '%')
+            OR orders.order_number like concat('%', $searchText :: varchar, '%')
+            OR orders.order_description like concat('%', $searchText :: varchar, '%')                
+        )
+            AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+            OR (orders.order_date >= CAST($fromDate::DATE AS DATE)  
+            AND orders.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+        )`,
+        {
+            bind: value,
+            type: QueryTypes.SELECT
+        }
+      );
+    return result;
+}
 const downloadIncomingOrders = async (value) => {
     // AND    //why are we using dbParamText? Below code not included in the API for now need to confirm with Anil sir
     // (		$dbParamText IS NULL 
@@ -636,7 +665,76 @@ const getOutgoingOrders = async (value) => {
       );
     return result;
 }
-
+const getOutgoingOrdersCount = async (value) => {
+    // AND    //why are we using dbParamText? Need to confirm with Anil sir about its functionality.
+    const result = await sequelize.query(
+        `SELECT *
+        FROM (
+            SELECT
+                orders.order_id,
+                orders.order_number,
+                orders.supplier_company_key_id as receiver_company_key_id,
+                orders.order_company_key_id as sender_company_key_id,
+                vwc.company_name as receiver_company_name,
+                vwc1.company_name as sender_company_name,
+                vwc1.parent_company_id as sender_parent_company_id,
+                pc.company_name as sender_parent_company_name,
+                orders.order_date,
+                orders.order_expected_date,
+                orders.order_description,
+                orders.order_status,
+                (CASE
+                    WHEN order_status = 'Fulfilled' THEN 'Completed'
+                    WHEN order_status = 'Cancelled' THEN 'Cancelled'
+                    WHEN (
+                        SELECT COUNT(shipment_id)
+                        FROM shipment
+                        WHERE asset_id = orders.asset_id
+                            AND is_shipped = 1 AND is_deleted = 0 AND is_cancelled = 0
+                    ) > 0 THEN 'In Progress'
+                    ELSE 'Not Linked'
+                END) AS shipment_status,
+                orders.is_order_placed,
+                orders.is_linked,
+                orders.is_deleted,
+                orders.is_cancelled,
+                orders.is_fulfilled,
+                orders.asset_id,
+                orders.is_fulfilled_enabled,
+                orders.created_date,
+                orders.created_by,
+                orders.modified_date,
+                orders.modified_by,
+                is_read
+            FROM orders
+            INNER JOIN vw_companies vwc ON vwc.company_key_id = orders.supplier_company_key_id
+            INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = orders.order_company_key_id
+            LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id
+            WHERE
+                orders.order_company_key_id = ANY($orderCompanyKeyIds)
+                AND orders.is_deleted = 0
+                AND (
+                    $searchText::varchar = ''
+                    OR vwc.company_name LIKE concat('%', $searchText::varchar, '%')
+                    OR orders.order_number LIKE concat('%', $searchText::varchar, '%')
+                    OR orders.order_description LIKE concat('%', $searchText::varchar, '%')
+                )
+                AND (
+                    $fromDate::VARCHAR = '' OR $toDate::VARCHAR = ''
+                        OR (orders.order_date >= CAST($fromDate::DATE AS DATE)  
+                         AND orders.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+                )
+        ) AS subquery
+        WHERE
+            $dbParamText::VARCHAR = '' OR shipment_status = $dbParamText;
+        `,
+        {
+            bind: value,
+            type: QueryTypes.SELECT
+        }
+      );
+    return result;
+}
 const downloadOutgoingOrders = async (value) => {
    //why are we using dbParamText? dbParamText code not included in the API for now need to confirm with Anil sir
     const result = await sequelize.query(
@@ -1066,5 +1164,5 @@ export default { getOrderEmailUsers, getOrderProduct,  viewOrder, checkIsOrderEx
     getIncomingOrders, getOutgoingOrders, cancelOrder, placeOrder, getAssetIdByLinkedId, updateOrderForLinkOrder, checkOrderExists,
     getCompanyTypeShortNameFromCompanyKeyID,getOrderStdQtyMeter,getOrderStdQtyKg,getOrderStdQtyPieces,getSupplierCompanyKeyIdFromOrderID,
     getLinkedOrderIDByOrderId,getOrderProcessFlowByOrderID, getNewIncomingOrdersCount,updateOrderRead, generateOrder, downloadIncomingOrders, 
-    downloadOutgoingOrders,getSupplierCompanies,getSupplierType,getUomWithoutType,getUomWithType
+    downloadOutgoingOrders,getSupplierCompanies,getSupplierType,getUomWithoutType,getUomWithType,getIncomingOrdersCount,getOutgoingOrdersCount
 };
