@@ -1,65 +1,69 @@
-/**
- * User controller
- *
- * @author Prashant Patil
- */
-import httpStatus from 'http-status';
-// import create
+import userValidator from "./userValidator.js";
+import userService from "./userService.js";
+import { USERS } from "../../helpers/commonStrings.js";
+import { LoggerMessages } from '../../utils/Messages.js'
+import { fileURLToPath } from "url";
+import { logger } from "../../config/logger.js";
+const filePath = fileURLToPath(import.meta.url);
 
-/**
- * User controller entry function
- *
- * @param {*} req - express HTTP request object
- * @param {*} res - express HTTP response object
- */
+//  CONTROLLER USED TO FETCH ALL THE USERS FOR ADMIN
+const getUsers = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} getUsers`, { filepath: filePath })
+    const results = await userValidator.listUsersValidator.validateAsync(req.query)
+    const [data, totalRecords] = await userService.listUsers(results)
+    res.send({
+        success: USERS.SUCCESS,
+        msg: USERS.SUCCESS_MSG,
+        data: data,
+        totalRecords: totalRecords
+    })
+    logger.info(`${LoggerMessages.infoMessages.exited} getUsers`, { filepath: filePath })
+}
 
-import { AdduserService } from './userServices.js';
-import { addUser } from './userValidator.js';
-// import { Logger } from '../../config/logger.js';
-const getUser = async (req, res) => {
-  const data = {
-    uptime: process.uptime(),
-    message: 'Ok',
-    date: new Date(),
-  };
+//  CONTROLLER USED TO FETCH USERS BY ID FOR ADMIN
+const getUserById = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} getUserById`, { filepath: filePath })
+    const results = await userValidator.userIDvalidator.validateAsync(req.params)
+    const data = await userService.getUserById(results)
+    res.send({
+        success: USERS.SUCCESS,
+        msg: USERS.SUCCESS_MSG,
+        data: data
+    })
+    logger.info(`${LoggerMessages.infoMessages.exited} getUserById`, { filepath: filePath })
+}
 
-  res.status(httpStatus.OK).send(data);
-};
+// CONTROLLER TO CREATE USER
+const addUser = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} addUser`, { filepath: filePath })
+    const results = await userValidator.addUserValidator.validateAsync(req.body)
+    const data = await userService.addUser(results)
+    res.send({
+        success: USERS.SUCCESS,
+        msg: USERS.CREATED,
+        data: USERS.CREATED_CODE
+    })
+    logger.info(`${LoggerMessages.infoMessages.exited} addUser`, { filepath: filePath })
+}
 
-/* this function is created for add user with validation */
-const createUser = async (req, res) => {
-  try {
-    // const {
-    //   prefix, firstname, lastname, email_address, isdcode, phonenumber, userpassword,
-    //    notify_usersemail, usertype, viewaccess, editaccess, deleteaccess
-    // } = req.body;
+// CONTROLLER TO CREATE USER
+const deleteUser = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} deleteUser`, { filepath: filePath })
+    const results = await userValidator.userIDvalidator.validateAsync(req.params);
+    await userService.deleteUser(results)
+    res.send({
+        success: USERS.SUCCESS,
+        msg: USERS.DELETED,
+        data: {
+            id: results.id
+        }
+    })
+    logger.info(`${LoggerMessages.infoMessages.exited} deleteUser`, { filepath: filePath })
+}
 
-    const validationData = await addUser.validateAsync({
-      prefix:req.body.prefix, firstname: req.body.firstname, 
-      lastname:req.body.lastname, email_address:req.body.email_address, isdcode:req.body.isdcode, phonenumber:req.body.phonenumber, userpassword:req.body.userpassword,
-      notify_usersemail:req.body.notify_usersemail, usertype:req.body.usertype, viewaccess:req.body.viewaccess, editaccess:req.body.editaccess, deleteaccess:req.body.deleteaccess
-    });
-    const {prefix, firstname, lastname, email_address, isdcode, phonenumber, userpassword,
-         notify_usersemail, usertype, viewaccess, editaccess, deleteaccess} = validationData
-    console.log(validationData)    
-    const addUsers = await AdduserService(prefix, firstname, lastname, email_address, isdcode, phonenumber, userpassword,
-      notify_usersemail, usertype, viewaccess, editaccess, deleteaccess);
-
-    res.status(httpStatus.OK).send({ error: 0, msg: "User successfully created", data: addUsers });
-  } catch (err) {
-    // console.error(":==================:", err, ":==========:");
-    if (err.isJoi) {
-      const errorMessage = err.details && err.details.length > 0
-        ? `${err.details[0].path.join('.')} ${err.details[0].message}`
-        : 'Validation error';
-      res.status(httpStatus.INTERNAL_SERVER_ERROR).send({ error: 1, msg: errorMessage, data: null });
-    }else {
-      // For other types of errors, use a generic error message.
-      res.status(httpStatus.INTERNAL_SERVER_ERROR).send({ error: 1, msg: err.message, data: null });
-    }
-  }
-};
-
-export {
-  getUser, createUser
-};
+export default {
+    getUsers,
+    getUserById,
+    addUser,
+    deleteUser
+}

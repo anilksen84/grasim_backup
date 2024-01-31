@@ -1,0 +1,42 @@
+import { checkIfSomethingExists, getNextIdToInsert } from "../../helpers/commonFunctions.js";
+import UserDTOMapper from "../../utils/dtoMapper/UserDTOMapper.js";
+import UserEntityMapper from "../../utils/entityMapper/UserEntityMapper.js";
+import userDAO from "./userDAO.js";
+import { APIError } from "../../utils/api-error.js";
+import httpStatus from 'http-status';
+
+const listUsers = async (results) => {
+    const recordEndCount = results.pageNumber * results.pageSize; // SETTING END COUNT
+    const recordStartCount = recordEndCount - results.pageSize; // GETTING START COUNT FROM START COUNT
+    const users = await userDAO.getAllUsers(results.searchText, results.pageSize, recordStartCount)
+    const usersDTO = users.map((user) => new UserDTOMapper().map(user))
+    const totalRecords = await userDAO.getTotalUsersCount(results.searchText)
+    return [usersDTO, totalRecords[0].count]
+}
+
+// SERVICE TO GET USER DETAILS BY USER ID
+const getUserById = async (results) => {
+    const user = await userDAO.getUserById(results.userId)
+    const userDTO = user.map((user) => new UserDTOMapper().map(user))
+    return userDTO;
+}
+
+// SERVICE TO CREATE A USER
+const addUser = async (data) => {
+    const isUser = await checkIfSomethingExists('users', 'email', data.email); // CHECK IF USER WITH SAME EMAIL IS PRESENT
+    if (isUser) { throw new APIError(httpStatus.CONFLICT, "User already exists") } // THROW ERROR
+
+    const id = await getNextIdToInsert('user_id', 'users'); // GET NEXT USER ID TO INSERT
+    data.userId = id
+    const userEntity = new UserEntityMapper().map(data)
+    await userDAO.addUser(userEntity)
+    return
+
+}
+
+const deleteUser = async (results) => {
+    return await userDAO.deleteUser(results)
+}
+
+
+export default { listUsers, getUserById, addUser, deleteUser }
