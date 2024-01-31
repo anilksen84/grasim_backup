@@ -1,4 +1,4 @@
-const commonErrorMessage = {
+const commonErrorMessage = { // need to use this only for message 'msg' thing
 
     "internalServerError": "Internal Server Error",
     "validationError": "Validation error",
@@ -19,6 +19,20 @@ const companyErrorMessage = {
     "validationError": "Validation error",
     "EMAILFORMATORERROR": "Email is required with a valid format"
 }
+const orderErrorMessage = {
+    success: {
+        "userEmailId" : "User Email Id's returned successfully",
+        "orderId" : "Returned order Id successfully",
+        "orderUpdated" : "Order updated Successfully",
+        "orderDeleted" : "Order Deleted Successfully with id",
+        "orderProductUpdated" : "Order products updated Successfully",
+        "orderTrace" : "Details returned successfully"
+     
+    },
+    error: {
+
+    }
+}
 
 const LoggerMessages = {
     infoMessages: {
@@ -30,4 +44,4 @@ const LoggerMessages = {
         "otherError":"ERROR! error:1, message: ",
     }
 }
-export { usersErrorMessage, companyErrorMessage, LoggerMessages}
+export { usersErrorMessage, companyErrorMessage, LoggerMessages, orderErrorMessage}

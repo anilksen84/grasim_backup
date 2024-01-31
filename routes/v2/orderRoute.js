@@ -1,5 +1,5 @@
 import express from "express"
 
-const orderRoute = express.Router()
+const order = express.Router()
 
-export default orderRoute;
+export default order;

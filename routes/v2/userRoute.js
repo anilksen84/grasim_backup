@@ -1,5 +1,6 @@
-import express from 'express';
+import express from 'express'
 
-const userRoute = express.Router()
+const user = express.Router()
 
-export default userRoute;
+
+export default user

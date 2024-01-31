@@ -1,6 +1,6 @@
-import express from 'express';
+import express from 'express'
 
-const companyRoute = express.Router();
+const company = express.Router()
 
 
-export default companyRoute
+export default company
