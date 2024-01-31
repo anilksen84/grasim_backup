@@ -1,20 +1,15 @@
 import express from 'express';
+import userController from '../../controllers/user/userController.js'
+import authHandler from '../../middlewares/authHandler.js';
+const user = express.Router();
+user.use(authHandler.checkTokenValidation)
 
-import { getUser, createUser } from '../../controllers/user/userController.js';
-// import param from 'express-validation';
-import * as userValidator from '../../controllers/user/userValidator.js';
+user.get("/", userController.getUsers)
 
-const router = express.Router();
+user.get("/:userId", userController.getUserById)
 
-// const getUserRoute = async (req, res) => {
-//   const data = {
-//     uptime: process.uptime(),
-//     message: 'Ok',
-//     date: new Date(),
-//   };
+user.post("/", userController.addUser)
 
-//   res.status(httpStatus.OK).send(data);
-// };
-// router.post('/addUser', param(userValidator.addUser), createUser);
-router.post('/addUser', createUser);
-export default router;
+user.delete("/:userId", userController.deleteUser)
+
+export default user;
