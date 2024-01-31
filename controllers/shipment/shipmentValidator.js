@@ -17,14 +17,14 @@ const deleteShipment = Joi.object().keys({
     userId: Joi.number().required(),
 });
 const linkUnlinkShipment = Joi.object().keys({
-    action:Joi.required(),
+    action: Joi.required(),
     shipmentId: Joi.number().required(),
     orderId: Joi.number().required(),
     userId: Joi.number().required(),
 });
 const addShipmentProduct = Joi.object().keys({
     shipmentId: Joi.number().required(),
-    productLotNumber:Joi.number().allow(''),
+    productLotNumber: Joi.number().allow(''),
     productId: Joi.number().required(),
     productDescription: Joi.string().allow(''),
     productQty: Joi.number().required(),
@@ -43,8 +43,8 @@ const createExtShipment = Joi.object().keys({
     invoiceDate: Joi.string().required(),
     orderNumber: Joi.number().required(),
     shipmentTransportMode: Joi.string().required(),
-    shipmentDescription:Joi.string().allow(''),
-    buyerCompanyKeyId:Joi.number().required(),
+    shipmentDescription: Joi.string().allow(''),
+    buyerCompanyKeyId: Joi.number().required(),
     sellerCompanyKeyId: Joi.number().required(),
     sellerCompanyTypeName: Joi.string().required(),
     shipmentDate: Joi.string().required(),
@@ -70,14 +70,16 @@ const createShipment = Joi.object().keys({
     invoiceNumber: Joi.string().required(),
     invoiceDate: Joi.string().required(),
     shipmentTransportMode: Joi.string().required(),
-    shipmentDescription:Joi.string().allow(''),
-    buyerCompanyKeyId:Joi.number().required(),
+    shipmentDescription: Joi.string().allow(''),
+    buyerCompanyKeyId: Joi.number().required(),
     sellerCompanyKeyId: Joi.number().required(),
     sellerCompanyTypeName: Joi.string().required(),
-    buyerCompanyBuId:Joi.number().required(),
+    buyerCompanyBuId: Joi.number().required(),
     sellerCompanyBuId: Joi.number().required(),
     forestCompanyKeyId: Joi.number().required(),
     userId: Joi.number().required(),
 });
-export default {getNewShipmentCount,viewShipment,patchShipment,deleteShipment,deleteShipment,linkUnlinkShipment,addShipmentProduct,deleteShipmentProduct
-,createExtShipment,viewExtShipment,createShipment}
+export default {
+    getNewShipmentCount, viewShipment, patchShipment, deleteShipment, deleteShipment, linkUnlinkShipment, addShipmentProduct, deleteShipmentProduct
+    , createExtShipment, viewExtShipment, createShipment
+}

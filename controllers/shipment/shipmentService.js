@@ -13,9 +13,9 @@ const viewShipment = async (value) => {
   let receivedShipmentIds = "";
   let tempInvoices = await shipmentDAO.getShipmentDetailsInvoice(value);
   if (tempInvoices.length != 0) {
-    tempInvoices.map((i) =>(receivedShipmentIds = receivedShipmentIds + i.r_invoice_number + ","));
+    tempInvoices.map((i) => (receivedShipmentIds = receivedShipmentIds + i.r_invoice_number + ","));
   }
-  receivedShipmentIds = receivedShipmentIds.slice(0,receivedShipmentIds.length - 1);
+  receivedShipmentIds = receivedShipmentIds.slice(0, receivedShipmentIds.length - 1);
   let invoices = await shipmentDAO.getShipmentDetailsReceivedInvoice(value);
   if (invoices.length == 0) {
     throw new APIError(httpStatus.NOT_FOUND, "SHIPMENT INVOICE NOT FOUND");
@@ -46,7 +46,7 @@ const patchShipment = async (value) => {
 
 const deleteShipment = async (value) => {
   await sequelize.transaction(async (t) => {
-    await shipmentDAO.deleteShipment(value,t );
+    await shipmentDAO.deleteShipment(value, t);
     await shipmentDAO.deleteShipmentProducts(value);
     // throw(new APIError(404, "err"))
     await shipmentDAO.deleteShipmentLots(value);
@@ -101,7 +101,7 @@ const getExternalShipmentDetails = async (value) => {
 };
 const addShipmentProduct = async (value) => {
   const addShipmentProduct = await shipmentDAO.getShipmentProductIdByProduct(value);
-  if (addShipmentProduct.length!=0) {
+  if (addShipmentProduct.length != 0) {
     throw new APIError(httpStatus.CONFLICT, shipmentMessage.error.productExist);
   } else {
     await shipmentDAO.insertIntoShipmentProductShipment(value);
@@ -122,7 +122,7 @@ const deleteShipmentProduct = async (value) => {
     value.orderId = orderId[0].order_id;
     await shipmentDAO.insertIntoTempRec(value);
   }
-  else{
+  else {
     throw new APIError(httpStatus.CONFLICT, shipmentMessage.error.productAlreadyDeleted);
   }
 };
