@@ -1,9 +1,10 @@
 import express from 'express';
-
 import shipmentController from '../../controllers/shipment/shipmentController.js'
+import authHandler from '../../middlewares/authHandler.js'
 
 
 const shipment = express.Router();
+shipment.use(authHandler.checkTokenValidation)
 
 shipment.get('/shipment-count', shipmentController.getNewShipmentCount)
 
