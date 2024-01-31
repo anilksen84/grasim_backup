@@ -36,8 +36,8 @@ const getShipments = async (req, res) => {
   const action = req.query;
   const { companyId, userId } = req.user
   logger.info(`${LoggerMessages.infoMessages.entered} getShipments`, { filepath: filePath })
-  if (action.action == "download") {
-    if (action.type == "incoming") {
+  if (action.action == SHIPMENTS.DOWNLOAD) {
+    if (action.type == SHIPMENTS.INCOMING) {
       logger.info(`${LoggerMessages.infoMessages.entered} downloadIncomingShipments`, { filepath: filePath })
       const result = await shipmentValidator.downloadShipmentsValidator.validateAsync({ companyId, searchText: action.searchText, shipmentStatus: action.shipmentStatus })
       const data = await shipmentServices.downloadIncomingShipments(result)
@@ -49,7 +49,7 @@ const getShipments = async (req, res) => {
         })
       logger.info(`${LoggerMessages.infoMessages.exited} downloadIncomingShipments`, { filepath: filePath })
     }
-    if (action.type == "outgoing") {
+    if (action.type == SHIPMENTS.OUTGOING) {
       logger.info(`${LoggerMessages.infoMessages.entered} downloadOutgoingShipments`, { filepath: filePath })
       const result = await shipmentValidator.downloadShipmentsValidator.validateAsync({ companyId, searchText: action.searchText, shipmentStatus: action.shipmentStatus })
       const data = await shipmentServices.downloadOutgoingShipments(result)
@@ -63,7 +63,7 @@ const getShipments = async (req, res) => {
     }
   }
   else {
-    if (action.type == "incoming") {
+    if (action.type == SHIPMENTS.INCOMING) {
       logger.info(`${LoggerMessages.infoMessages.entered} getIncomingShipments`, { filepath: filePath })
       const result = await shipmentValidator.getShipmentsValidator.validateAsync({ companyId, searchText: action.searchText, fromDate: action.fromDate, toDate: action.toDate, pageSize: action.pageSize, pageNumber: action.pageNumber, shipmentStatus: action.shipmentStatus })
       const data = await shipmentServices.getIncomingShipments(result)
@@ -75,7 +75,7 @@ const getShipments = async (req, res) => {
         })
       logger.info(`${LoggerMessages.infoMessages.exited} getIncomingShipments`, { filepath: filePath })
     }
-    if (action.type == "outgoing") {
+    if (action.type == SHIPMENTS.OUTGOING) {
       logger.info(`${LoggerMessages.infoMessages.entered} getOutgoingShipments`, { filepath: filePath })
       const result = await shipmentValidator.getShipmentsValidator.validateAsync({ companyId, searchText: action.searchText, fromDate: action.fromDate, toDate: action.toDate, pageSize: action.pageSize, pageNumber: action.pageNumber, shipmentStatus: action.shipmentStatus })
       const data = await shipmentServices.getOutgoingShipments(result)
@@ -111,7 +111,7 @@ const createShipment = async (req, res) => {
   const action = req.body
   logger.info(`${LoggerMessages.infoMessages.entered} createShipment`, { filepath: filePath })
   const { companyId, userId } = req.user
-  if (action.type == "forest") {
+  if (action.type == SHIPMENTS.FOREST) {
     logger.info(`${LoggerMessages.infoMessages.entered} generateForestShipment`, { filepath: filePath })
     const result = await shipmentValidator.generateForestShipmentValidator.validateAsync({
       shipmentId: req.body.shipmentId,
