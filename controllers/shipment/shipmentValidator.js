@@ -112,6 +112,11 @@ const getShipmentCertificate = Joi.object().keys({
    shipmentId: Joi.number().required(),
 });
 
+const shipmentById = Joi.object().keys({
+   shipmentId: Joi.number().required(),
+   type: Joi.string().required()
+});
+
 const extVendorUpdate = Joi.object().keys({
    extVendorShipmentId: Joi.number().required(),
    shipmentId: Joi.number().required(),
@@ -140,6 +145,11 @@ const extVendorUpdate = Joi.object().keys({
    shipmentId: Joi.number().required(),
 });
 
+const ShipmentProductsByOrderId = Joi.object().keys({
+   shipmentId: Joi.number().required(),
+   orderId: Joi.number().required()
+});
 
-export default {getNewShipmentCount,rejectShipmentDocumnet,updateShipmentProduct,updateShipment,cancelShipment,placeShipment,addShipmentProductLots,deleteExtVendorShipment, deleteExtVendorShipmentProduct, validateStock, getShipmentProductId,getShipmentIdByInvoiceNumber,checkProductLotsDuplicate,uploadShipmentCsv,updateShipmentDocument,updateReturnShipmentStock,updateShipmentProductLot,getShipmentCertificate,extVendorProductUpdate,extVendorUpdate,getExportDocumentShipmentId
+
+export default {getNewShipmentCount,rejectShipmentDocumnet,updateShipmentProduct,updateShipment,cancelShipment,placeShipment,addShipmentProductLots,deleteExtVendorShipment, deleteExtVendorShipmentProduct, validateStock, getShipmentProductId,getShipmentIdByInvoiceNumber,checkProductLotsDuplicate,uploadShipmentCsv,updateShipmentDocument,updateReturnShipmentStock,updateShipmentProductLot,getShipmentCertificate,extVendorProductUpdate,extVendorUpdate,getExportDocumentShipmentId,shipmentById,ShipmentProductsByOrderId
 }

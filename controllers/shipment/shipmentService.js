@@ -24,7 +24,7 @@ const updateShipmentProductServices = async (shipmentId, shipmentProductId, prod
 
     // Avoid duplicate data entry by validating, if same product is already added for same shipment 
 
-    const checkExist = await shipmentDAO.checkShipmentProductDublicate({ shipmentId, shipmentProductId, productId })
+    const checkExist = await shipmentDAO.checkShipmentProductDuplicate({ shipmentId, shipmentProductId, productId })
 
     if (checkExist > 0) {
         // this means that this product id is already mapped and added with shipment id 
@@ -351,7 +351,6 @@ const checkShipmentLotsServices = async (value) => {
 }
 
 const shipmentTraceByOrderIdServices = async (value) => {
-    console.log(value)
 
     const assetsId = await shipmentDAO.getAssetsId(value)
 
@@ -1123,7 +1122,7 @@ const getShipmentIdByAssetsIdServices = async (value) => {
 }
 
 const getShipmentProductsByOrderIdServices = async (value) => {
-
+console.log(value)
     const createdDate = await shipmentDAO.getShipmentCreatedDate(value)
 
     const result = await shipmentDAO.getShipmentOrderProduct({ orderId: value.orderId, createdDate: createdDate })

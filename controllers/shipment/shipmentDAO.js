@@ -1,8 +1,6 @@
 import sequelize from "../../config/config.js";
 import { QueryTypes } from 'sequelize';
 
-// 1) REMOVE CONSOLE STATEMENTS
-
 const getNewShipmentCount = async (value) => {
     return await sequelize.query(`SELECT COUNT(*) FROM shipment 
 							WHERE buyer_company_key_id = $buyer_company_keyid AND is_deleted=0
@@ -28,8 +26,8 @@ const updateShipmentDocument = async (value) => {
         });
 }
 
-// WRONG SPELLING
-const checkShipmentProductDublicate = async (value) => {
+
+const checkShipmentProductDuplicate = async (value) => {
 
     const res = await sequelize.query(`SELECT COUNT(*) FROM shipment_product 
                                         WHERE shipment_id = $shipmentId 
@@ -45,8 +43,7 @@ const checkShipmentProductDublicate = async (value) => {
 }
 
 const updateShipmentProduct = async (value) => {
-    console.log('Value', value);
-    //console.log('shipment',$shipmentProductId);
+    
     return await sequelize.query(`UPDATE shipment_product
                                 SET shipment_product_lot_no = $productLotNumber,
                                     product_id = $productId,
@@ -76,13 +73,12 @@ const checkCompanyPulp = async (value) => {
             bind: value,
             type: QueryTypes.SELECT
         });
-    // CAN THROW ERROR IF THE RESPONSE IS EMPTY
+    
     return res[0].count;
 }
 
 const updateShipment = async (value) => {
-    console.log('Value', value);
-    //console.log('shipment',$shipmentProductId);
+    
     return await sequelize.query(` UPDATE shipment
     
                                 SET invoice_number = $invoiceNumber,
@@ -105,8 +101,7 @@ const updateShipment = async (value) => {
 }
 
 const cancelShipment = async (value) => {
-    console.log('Value', value);
-    //console.log('shipment',$shipmentProductId);
+    
     await sequelize.query(`UPDATE shipment
                                     SET is_cancelled = 1,
                                         cancellation_date =  now(),
@@ -123,8 +118,7 @@ const cancelShipment = async (value) => {
 }
 
 const rejectShipment = async (value) => {
-    console.log('Value', value);
-    //console.log('shipment',$shipmentProductId);
+    
     await sequelize.query(`UPDATE shipment
                                         SET is_rejected = 1,
 			                            rejected_date =  now(),
@@ -148,8 +142,13 @@ const getShipmentPlacedVal = async (value) => {
             bind: value,
             type: QueryTypes.SELECT
         });
-    // CAN THROW ERROR IF THE RESPONSE IS EMPTY
-    return res[0].is_shipped;
+    
+    if (res.length > 0) {
+
+        return res[0].is_shipped;
+    } else {
+        return 0;
+    }
 }
 
 
@@ -231,8 +230,13 @@ const getConsumeProductQty = async (value) => {
             bind: value,
             type: QueryTypes.SELECT
         });
-    // CAN THROW ERROR IF THE RESPONSE IS EMPTY
-    return res[0].pqty;
+    
+    if (res.length > 0) {
+
+        return res[0].pqty;
+    } else {
+        return 0;
+    }
 }
 
 const updateStockSecond = async (value) => {
@@ -278,7 +282,7 @@ const extVendorShipmentCount = async (value) => {
             bind: value,
             type: QueryTypes.SELECT
         });
-    // CAN THROW ERROR IF THE RESPONSE IS EMPTY
+    
     return res[0].count;
 }
 
@@ -291,7 +295,7 @@ const extVendorShipmentProductCount = async (value) => {
             bind: value,
             type: QueryTypes.SELECT
         });
-    // CAN THROW ERROR IF THE RESPONSE IS EMPTY
+
     return res[0].count;
 }
 
@@ -359,7 +363,14 @@ const getStockLotProductId = async (value) => {
             type: QueryTypes.SELECT
         });
 
-    return res[0].product_id;
+        if (res.length > 0) {
+
+        return res[0].product_id;
+        } else {
+
+        return 0;
+        }
+
 }
 
 const getCountStockLotProduct = async (value) => {
@@ -373,7 +384,7 @@ const getCountStockLotProduct = async (value) => {
             bind: value,
             type: QueryTypes.SELECT
         });
-    // CAN THROW ERROR IF THE RESPONSE IS EMPTY
+    
     return res[0].count;
 }
 const getshipmentProductLotId = async (value) => {
@@ -387,8 +398,14 @@ const getshipmentProductLotId = async (value) => {
             bind: value,
             type: QueryTypes.SELECT
         });
-    // CAN THROW ERROR IF THE RESPONSE IS EMPTY
-    return res[0].shipment_product_lot_id;
+    
+    if (res.length > 0) {
+
+        return res[0].shipment_product_lot_id;
+    } else {
+        return 0;
+    }
+   
 }
 
 const updateConsumeProductQty = async (value) => {
@@ -505,7 +522,7 @@ const createTempTableShipmentConsumeStockQty = async (value) => {
 }
 
 const getCountShipmentConsumeStock = async (value) => {
-    console.log('test2')
+    
     const res = await sequelize.query(`SELECT COUNT(*) FROM temp_shipment_consume_stock_qty tscsq
                                 INNER JOIN stock_lots sl ON sl.stock_lot_id = tscsq.consume_stock_lot_id
                                     WHERE (sl.product_qty - sl.product_consume_qty) < tscsq.consume_product_qty`,
@@ -539,9 +556,15 @@ const getShipmentProductId = async (value) => {
                 bind: value,
                 type: QueryTypes.SELECT
             });
-        // CAN THROW ERROR IF THE RESPONSE IS EMPTY
+        
+        if (res.length > 0) {
 
-        return res1[0].shipment_product_id;
+        return res[0].shipment_product_id;
+        } else {
+        return 0;
+        }
+
+        
 
     } else {
 
@@ -559,8 +582,7 @@ const getShipmentProductCsvId = async (value) => {
             bind: value,
             type: QueryTypes.SELECT
         });
-    // CAN THROW ERROR IF THE RESPONSE IS EMPTY
-    // WHY IT IS NOT IN SERVICE
+    
     const checkExist = res[0].count;
 
     if (checkExist > 0) {
@@ -641,7 +663,7 @@ const checkShipmentLotsBlank = async (value) => {
             bind: value,
             type: QueryTypes.SELECT
         });
-    // CAN THROW ERROR IF THE RESPONSE IS EMPTY
+    
     return res[0].count;
 
 }
@@ -655,7 +677,14 @@ const getAssetsId = async (value) => {
             type: QueryTypes.SELECT
         });
 
-    return res[0].asset_id;
+        if (res.length > 0) {
+
+        return res[0].asset_id;
+        } else {
+        return 0;
+        }
+
+
 
 }
 
@@ -679,7 +708,7 @@ const getShipmentTraceByOrderId = async (value) => {
 }
 
 const getShipmentIdByInvoiceNumber = async (value) => {
-    // WHY NOT A SERVICE
+    
     const res = await sequelize.query(`SELECT COUNT(*) FROM shipment
                                         WHERE 	invoice_number = $invoiceNumber AND is_deleted=0
                                         AND seller_company_key_id = $companyKeyId;`,
@@ -700,7 +729,14 @@ const getShipmentIdByInvoiceNumber = async (value) => {
                 type: QueryTypes.SELECT
             });
 
-        return res2[0].shipment_id;
+            if (res2.length > 0) {
+
+            return res2[0].shipment_id;
+            } else {
+            return 0;
+            }
+
+        
     } else {
 
         return 0;
@@ -709,7 +745,7 @@ const getShipmentIdByInvoiceNumber = async (value) => {
 }
 
 const getShipmentIdByInvoiceNumberCsv = async (value) => {
-    // WHY NOT A SERVICE
+    
     const res = await sequelize.query(`SELECT COUNT(*) FROM shipment
                                         WHERE 	invoice_number = $invoiceNumber AND is_deleted=1  and added_from = 1
                                         AND seller_company_key_id = $companyKeyId;`,
@@ -729,38 +765,20 @@ const getShipmentIdByInvoiceNumberCsv = async (value) => {
                 bind: value,
                 type: QueryTypes.SELECT
             });
-        // CAN THROW ERROR IF THE RESPONSE IS EMPTY
-        return res2[0].shipment_id;
-    } else {
+          if (res.length > 0) {
+
+            return res[0].shipment_id;
+            } else {
+            return 0;
+            }
+        } else {
 
         return 0;
     }
 
 }
 
-
-const insertTempShipmentIds = async () => {
-
-    const res = await sequelize.query(`INSERT INTO tbl_shipmentids (shipment_id, is_read)
-                            SELECT  distinct s.shipment_id, 0 FROM vw_shipment_product_data vpd
-                            INNER JOIN shipment s ON s.shipment_id = vpd.shipment_id
-                            WHERE s.asset_id = order_asset_id AND s.is_cancelled = 0;`);
-
-
-}
-
-const insertCertTempShipmentIds = async () => {
-
-    const res = await sequelize.query(`INSERT INTO tbl_shipmentids (shipment_id, is_read)
-    SELECT  distinct shipment_id, 0 FROM vw_shipment_product_data vpd
-    WHERE vpd.shipment_id = $shipmentId;`);
-
-
-}
-
 const getTracerResult = async (value) => {
-
-    // PARAMETERS PASSING IS INCORRECT
 
     const res = await sequelize.query(`SELECT distinct
                                         s.asset_id,
@@ -837,7 +855,7 @@ const getTracerResult = async (value) => {
 
 
 const getCountConsusmeShipmentIds = async (value) => {
-    console.log(value)
+    
     const res = await sequelize.query(`SELECT consume_shipment_id FROM vw_shipment_product_data
     WHERE shipment_id in ($inVal)`,
         {
@@ -851,7 +869,6 @@ const getCountConsusmeShipmentIds = async (value) => {
 
 const getTracerGeoResult = async (value) => {
 
-    // PARAMETERS PASSING IS INCORRECT
     const res = await sequelize.query(`SELECT 
                                         s.asset_id,
                                         s.shipment_id AS shipment_id,
@@ -940,7 +957,7 @@ const getTracerGeoResult = async (value) => {
                                     WHERE shipment_id IN (${value.shipmentIdVals})
                                     ORDER BY modified_date DESC, seller_company_type_name;`,
 
-        {
+        { 
             bind: value,
             type: QueryTypes.SELECT
         });
@@ -963,16 +980,6 @@ const getViewShipmentsIds = async (value) => {
     return res;
 
 }
-
-const updateTempConsumeShipmentIds = async () => {
-    // WHY THIS DAO IS USED
-    await sequelize.query(`UPDATE tbl_shipmentids SET is_read = 1 where shipment_id > 0;`);
-    await sequelize.query(`INSERT INTO tbl_shipmentids (shipment_id, is_read)
-    SELECT shipment_id, is_read FROM tbl_consume_shipmentids`);
-    await sequelize.query(`DELETE FROM tbl_consume_shipmentids`);
-
-}
-
 
 const getAssetsIdForTrace = async (value) => {
 
@@ -1002,7 +1009,7 @@ const checkProductLotsDuplicate = async (value) => {
             bind: value,
             type: QueryTypes.SELECT
         });
-    // CAN THROW ERROR IF THE RESPONSE IS EMPTY
+
     return res[0].count;
 
 }
@@ -1064,7 +1071,11 @@ const getBuyerCompanyBuId = async (value) => {
             type: QueryTypes.SELECT
         });
 
-    return res[0].company_bu_id;
+        if (res.length > 0) {
+            return res[0].company_bu_id;
+        } else {
+            return 0;
+        }
 
 }
 
@@ -1077,7 +1088,12 @@ const getSellerCompanyBuId = async (value) => {
             type: QueryTypes.SELECT
         });
 
-    return res[0].company_bu_id;
+    
+    if (res.length > 0) {
+        return res[0].company_bu_id;
+    } else {
+        return 0;
+    }
 
 }
 
@@ -1190,7 +1206,13 @@ const getSupplierCompanyId = async (value) => {
             type: QueryTypes.SELECT
         });
 
-    return res[0].company_key_id;
+        if (res.length > 0) {
+
+            return res[0].company_key_id;
+        } else {
+            return 0;
+        }
+    
 
 }
 
@@ -1204,8 +1226,12 @@ const getReceivedShipmentId = async (value) => {
             type: QueryTypes.SELECT
         });
 
-    return res[0].shipment_id;
+        if (res.length > 0) {
 
+            return res[0].shipment_id;
+        } else {
+            return 0;
+        }
 }
 
 const getStockLotId = async (value) => {
@@ -1219,7 +1245,12 @@ const getStockLotId = async (value) => {
             type: QueryTypes.SELECT
         });
 
-    return res[0].stock_lot_id;
+        if (res.length > 0) {
+
+            return res[0].stock_lot_id;
+        } else {
+            return 0;
+        }  
 
 }
 
@@ -1233,7 +1264,12 @@ const getLinkOrderId = async (value) => {
             type: QueryTypes.SELECT
         });
 
-    return res[0].order_id;
+        if (res.length > 0) {
+
+            return res[0].order_id;
+        } else {
+            return 0;
+        }
 
 }
 
@@ -1373,7 +1409,14 @@ const getCertificateNumber = async (value) => {
             type: QueryTypes.SELECT
         });
 
-    return res[0].certificate;
+        if (res.length > 0) {
+
+            return res[0].certificate;
+        } else {
+            return 0;
+        }
+
+    
 }
 
 const insertCertificateNumber = async (value) => {
@@ -1396,10 +1439,12 @@ const getShipmentCreateDate = async (value) => {
             type: QueryTypes.SELECT
         });
 
-    const createDate = res[0].created_date;
+        if (res.length > 0) {
 
-    return createDate;
-
+            return res[0].created_date;
+        } else {
+            return 0;
+        }
 }
 
 const extVendorUpdate = async (value) => {
@@ -1503,14 +1548,19 @@ const getShipmentDocument = async (value) => {
 }
 
 const getStockLotIdByShipmentId = async (value) => {
-    console.log(value)
+    
     const res = await sequelize.query(`SELECT stock_lot_id FROM stock_lots WHERE shipment_id=$shipmentId`,
         {
             bind: value,
             type: QueryTypes.SELECT
         });
 
-    return res[0].stock_lot_id;
+        if (res.length > 0) {
+
+            return res[0].stock_lot_id;
+        } else {
+            return 0;
+        }
 
 }
 
@@ -1650,7 +1700,13 @@ const getVCompanyType = async (value) => {
             type: QueryTypes.SELECT
         });
 
-    return res[0].company_type_shortname;
+        if (res.length > 0) {
+
+            return res[0].company_type_shortname;
+        } else {
+            return 0;
+        }
+
 }
 
 const getProductTypeId = async (value) => {
@@ -1669,7 +1725,7 @@ const getProductTypeId = async (value) => {
 }
 
 const getVproductTypeId = async (value) => {
-    console.log(value)
+    
     const res = await sequelize.query(`SELECT product_type_id FROM product_access_map 
                                          WHERE company_type_id IN (
                                         SELECT company_role_id FROM company_roles_mapping 
@@ -1712,7 +1768,15 @@ const getProductIdByProductName = async (value) => {
             type: QueryTypes.SELECT
         });
 
-    return res[0].product_id;
+        
+        if (res.length > 0) {
+
+            return res[0].product_id;
+        } else {
+            return 0;
+        }
+
+    
 }
 
 const getShipmentCreatedDate = async (value) => {
@@ -1723,7 +1787,14 @@ const getShipmentCreatedDate = async (value) => {
             type: QueryTypes.SELECT
         });
 
-    return res[0].created_date;
+        if (res.length > 0) {
+
+            return res[0].created_date;
+        } else {
+            return 0;
+        }
+
+    
 }
 
 const getShipmentOrderProduct = async (value) => {
@@ -1932,8 +2003,8 @@ const getProductDetailsWithShipmentId = async (value) => {
 
 
 export default {
-    updateShipmentDocument, getNewShipmentCount, checkShipmentProductDublicate, updateShipmentProduct, checkCompanyPulp, updateShipment, cancelShipment, getShipmentOrderId, getShipmentPlacedVal, checkStockLotsCount, getCountFromStockTemp, updateStockFirst, getConsumeProductQty, updateStockSecond, updateOrderStatus, extVendorShipmentProductCount, extVendorShipmentCount, updateShipmentStatus, updateAddStockPlace, updateAddStockPlaceSecond, getStockLotProductId, getCountStockLotProduct, getshipmentProductLotId, updateConsumeProductQty, insertShipmentProductLots, deleteExtVendorShipment, deleteExtVendorShipmentProduct, deleteExtVendorShipmentProductFromExt, dropTempTableShipmentConsumeStockQty, createTempTableShipmentConsumeStockQty, getCountShipmentConsumeStock, getShipmentProductId, getShipmentProductCsvId, getShipmentTraceByOrderId, getAssetsId, getShipmentIdByInvoiceNumber, getShipmentIdByInvoiceNumberCsv, insertTempShipmentIds, updateTempConsumeShipmentIds, getAssetsIdForTrace, getShipmentLots, checkShipmentLotsBlank, checkProductLotsDuplicate, rejectShipment, getBuyerCompanyId, getBuyerCompanyBuId, getSellerCompanyBuId, getCompanyType,
-    getLinkForestId, getShipmentCountIsAdded, getShipmentUploadDataCount, getShipmentUploadDataCountSecond, getShipmentUploadDataCountThird, getShipmentUploadDataCountFour, getSupplierCompanyId, getReceivedShipmentId, getStockLotId, getLinkOrderId, fetchShipmentUploadData, insertCertTempShipmentIds, deleteShipmentDocument, deleteLinkedDocument, approveShipmentDoc, checkIsShipmentReceived, updateStockReturn, updateOrderStatusReturn, updateShipmentProductLot, getCountShipmentCertificateByShipmentId, getCertificateNumber, insertCertificateNumber, extVendorUpdate, getShipmentCreateDate, extVendorProductUpdate, getExportDocumentShipmentId, getShipmentDocument, getStockLotIdByShipmentId, updateShipmentRece, updateStockLot, getShipmentEmailUsers, updateShipmentProductReceQty, countShipmentProductLots, countProductsLots, countShipmentProducts, getShipmentIdByAssetsId, getVCompanyType, getProductTypeId, getVproductTypeId, getProductCountByProductName, getProductIdByProductName, getShipmentCreatedDate, getShipmentOrderProduct, getViewShipmentsIds, getTracerResult, getTracerGeoResult, getCountConsusmeShipmentIds, getCountShipmentProduct, getCountRecShipment, getProductDetailsRecShipment, getProductDetailsWithoutRecShipment, getProductDetailsWithShipmentId
+    updateShipmentDocument, getNewShipmentCount, checkShipmentProductDuplicate, updateShipmentProduct, checkCompanyPulp, updateShipment, cancelShipment, getShipmentOrderId, getShipmentPlacedVal, checkStockLotsCount, getCountFromStockTemp, updateStockFirst, getConsumeProductQty, updateStockSecond, updateOrderStatus, extVendorShipmentProductCount, extVendorShipmentCount, updateShipmentStatus, updateAddStockPlace, updateAddStockPlaceSecond, getStockLotProductId, getCountStockLotProduct, getshipmentProductLotId, updateConsumeProductQty, insertShipmentProductLots, deleteExtVendorShipment, deleteExtVendorShipmentProduct, deleteExtVendorShipmentProductFromExt, dropTempTableShipmentConsumeStockQty, createTempTableShipmentConsumeStockQty, getCountShipmentConsumeStock, getShipmentProductId, getShipmentProductCsvId, getShipmentTraceByOrderId, getAssetsId, getShipmentIdByInvoiceNumber, getShipmentIdByInvoiceNumberCsv, getAssetsIdForTrace, getShipmentLots, checkShipmentLotsBlank, checkProductLotsDuplicate, rejectShipment, getBuyerCompanyId, getBuyerCompanyBuId, getSellerCompanyBuId, getCompanyType,
+    getLinkForestId, getShipmentCountIsAdded, getShipmentUploadDataCount, getShipmentUploadDataCountSecond, getShipmentUploadDataCountThird, getShipmentUploadDataCountFour, getSupplierCompanyId, getReceivedShipmentId, getStockLotId, getLinkOrderId, fetchShipmentUploadData, deleteShipmentDocument, deleteLinkedDocument, approveShipmentDoc, checkIsShipmentReceived, updateStockReturn, updateOrderStatusReturn, updateShipmentProductLot, getCountShipmentCertificateByShipmentId, getCertificateNumber, insertCertificateNumber, extVendorUpdate, getShipmentCreateDate, extVendorProductUpdate, getExportDocumentShipmentId, getShipmentDocument, getStockLotIdByShipmentId, updateShipmentRece, updateStockLot, getShipmentEmailUsers, updateShipmentProductReceQty, countShipmentProductLots, countProductsLots, countShipmentProducts, getShipmentIdByAssetsId, getVCompanyType, getProductTypeId, getVproductTypeId, getProductCountByProductName, getProductIdByProductName, getShipmentCreatedDate, getShipmentOrderProduct, getViewShipmentsIds, getTracerResult, getTracerGeoResult, getCountConsusmeShipmentIds, getCountShipmentProduct, getCountRecShipment, getProductDetailsRecShipment, getProductDetailsWithoutRecShipment, getProductDetailsWithShipmentId
 
 }
 

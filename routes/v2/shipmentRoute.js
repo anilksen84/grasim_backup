@@ -9,30 +9,35 @@ const shipment = express.Router();
 // 3) REMOVE THE COMMENTS AFTER COMPLETING
 
 
-// TODO : CHANGE CONTROLLER TO getShipments AND PASS count IN type 
-shipment.get('/shipment-count', shipmentController.getNewShipmentCount)
-
 // CHANGE INTO getShipmentById controller AND PASS TYPE AS CERTIFICATE
-shipment.get('/:shipmentId/certificate', shipmentController.getShipmentCertificate)
+shipment.get('/:shipmentId', shipmentController.getShipmentById)
 
-// CHANGE THE shipmentDocument to document and pass it as a type parameter into getShipmentById controller
-shipment.get('/:shipmentId/shipmentDocument', shipmentController.getShipmentDocument)
-
-// CHANGE INTO getShipmentById controller AND PASS TYPE AS EMAIL
-shipment.get('/:shipmentId/shipmentEmailUsers', shipmentController.getShipmentEmailUsers)
-
-//TODO : CHECK IF THIS API IS CALLED INTERNALLY OR EXTERNALLY
-shipment.get('/:shipmentId/validate-shipment-lot-existence', shipmentController.validateShipmentLotExistence)
-
-//TODO : CHECK IF THIS API IS CALLED INTERNALLY OR EXTERNALLY
-shipment.get('/:assetsId/shipmentIdByAssetsId', shipmentController.getShipmentIdByAssetsId)
+// NEVER PASS ANY OTHER ID OTHER THAN shipmentId IF IT IS "/"" URL
+shipment.get('/:orderId/shipment-trace-orderId', shipmentController.shipmentTraceByOrderId) //testing pending
 
 // CHANGE THE shipmentProducts into products
-shipment.get('/:shipmentId/shipmentProducts', shipmentController.getShipmentProductsByOrderId)
+shipment.get('/:shipmentId/products', shipmentController.getShipmentProductsByOrderId)
 
-//shipment.get('/:shipmentId/get-export-documentBy-shipmentId',shipmentController.getExportDocumentShipmentId)
-//Not in Use
-//shipment.get('/:id',shipmentController.viewShipment)
+shipment.get('/:shipmentId/validate-stock', shipmentController.validateStock)
+
+// PASS THE ID AS /products/shipmentProductId
+shipment.get('/:shipmentProductId/shipment-lots', shipmentController.shipmentLots)
+
+
+// NEVER PASS ANY OTHER ID OTHER THAN shipmentId IF IT IS "/"" URL
+shipment.get('/:orderId/shipment-trace-orderId', shipmentController.shipmentTraceByOrderId) //
+
+
+// THE URL WILL BE /:shipmentId/products
+shipment.get('/:shipmentId/getProductsBy-shipmentId', shipmentController.getShipmentProductByShipmentId) //
+
+shipment.get('/ShipmentId-invoiceNumber/:invoiceNumber', shipmentController.getShipmentIdByInvoiceNumber)
+
+
+
+// CHANGE URL
+// CHANGE METHOD TO GET
+ // Not found in List
 
 // IT IS A PATCH REQUEST AS IT UPDATES ONLY FEW FIELDS
 // CHANGE THE CONTROLLER TO patchShipmentDocument
@@ -52,8 +57,8 @@ shipment.patch('/document', shipmentController.updateShipmentDocument)
 // CHANGE THE CONTROLLER TO patchShipmentProduct
 shipment.patch("/:shipmentId/shipmentProduct/:shipmentProductId", shipmentController.updateShipmentProduct)
 
-// CHANGE THE REQUEST TO PUT AS ALMOST ALL THE FIELD IS UPDATED
-shipment.patch("/:shipmentId", shipmentController.updateShipment) //
+
+shipment.put("/:shipmentId", shipmentController.updateShipment) 
 
 // NO NEED OF update KEYWORD IN THE URL
 // CHANGE THE URL ACCORDING TO THE FUNCTIONALITY
@@ -97,54 +102,9 @@ shipment.patch("/placeShipment/:shipmentId", shipmentController.placeShipment) /
 // URL TO BE CHANGED
 shipment.post("/addShipmentProductLots", shipmentController.addShipmentProductLots) // Testing Pending
 
-// DELETE METHOD TO BE USED HERE
-// URL TO BE CHANGED
-shipment.post("/deleteExtVendorShipment", shipmentController.deleteExtVendorShipment) // Testing Pending usp_delete_ext_vendor_shipment
+shipment.delete("/deleteExtVendorShipment", shipmentController.deleteExtVendorShipment) // Testing Pending usp_delete_ext_vendor_shipment
 
-// DELETE METHOD TO BE USED HERE
-// URL TO BE CHANGED
-shipment.post("/deleteExtVendorShipmentProduct", shipmentController.deleteExtVendorShipmentProduct) // Testing Pending usp_delete_ext_vendor_shipment
-
-// IN QUERY WE ARE NOT PASSING SHIPMENT ID SO HOW ARE WE ABLE TO GET IT IN THE CONTROLLER ?
-shipment.get('/validate-stock', shipmentController.validateStock)
-
-
-// WRONG SPELLING OF PRODUCT 
-// NO NEED OF VERB i.e GET WORD IN THE URL
-shipment.get('/get-shipment-prodcutId', shipmentController.getShipmentProductId) // not in list
-
-// NEVER PASS ANY OTHER ID OTHER THAN shipmentId IF IT IS "/"" URL
-// PASS THE ID AS /products/shipmentProductId
-shipment.get('/:shipmentProductId/shipment-lots', shipmentController.shipmentLots)
-
-shipment.get('/:shipmentId/check-shipment-lots', shipmentController.checkShipmentLots) //
-
-// NEVER PASS ANY OTHER ID OTHER THAN shipmentId IF IT IS "/"" URL
-shipment.get('/:orderId/shipment-trace-orderId', shipmentController.shipmentTraceByOrderId) //
-
-// TODO : CHANGE THE URL SO THAT IT FOLLOWS STANDARD BY UNDERSTANDING THE USE CASE
-shipment.get('/:shipmentId/shipment-trace-shipmentId', shipmentController.shipmentTraceByShipmentId) //
-
-// TODO : CHANGE THE URL SO THAT IT FOLLOWS STANDARD BY UNDERSTANDING THE USE CASE
-shipment.get('/:shipmentId/certificate-trace-shipmentId', shipmentController.shipmentTraceByShipmentId) //
-
-// TODO : CHANGE THE URL SO THAT IT FOLLOWS STANDARD BY UNDERSTANDING THE USE CASE
-shipment.get('/:shipmentId/shipment-trace-geo', shipmentController.shipmentTraceGeoByShipmentId) //
-
-// THE URL WILL BE /:shipmentId/products
-shipment.get('/:shipmentId/getProductsBy-shipmentId', shipmentController.getShipmentProductByShipmentId) //
-
-// NEVER PASS ANY OTHER ID OTHER THAN shipmentId IF IT IS "/"" URL
-shipment.get('/:orderId/shipment-trace-shipmentId', shipmentController.shipmentTraceByShipmentId) //testing pending
-
-// CHANGE URL
-// CHANGE METHOD TO GET
-shipment.post('/getShipment-invoiceNumber', shipmentController.getShipmentIdByInvoiceNumber) // Not found in List
-
-// CHANGE THE METHOD
-// CALLED INTERNALLY OR EXTERNALLY
-shipment.post('/check-productLots', shipmentController.checkProductLotsDuplicate)
-
+shipment.delete("/deleteExtVendorShipmentProduct", shipmentController.deleteExtVendorShipmentProduct) // Testing Pending usp_delete_ext_vendor_shipment
 // SHOULD PASS BULK IN THE PARAMETER FOR CSV UPLOAD
 shipment.post('/upload', shipmentController.uploadShipmentCsv)
 
