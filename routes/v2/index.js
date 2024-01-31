@@ -7,6 +7,7 @@ import productRoute from './productRoute.js';
 import bannerRoute from './bannerRoute.js';
 import businessUnitRoute from './businessUnitRoute.js';
 import orderRoute from './orderRoute.js';
+import uploadRoute from './uploadRoute.js';
 
 
 const router = express.Router();
@@ -18,6 +19,7 @@ router.use("/banners", bannerRoute)
 router.use("/business-units", businessUnitRoute)
 router.use("/process-loss", processLossRoute)
 router.use("/products", productRoute)
+router.use("/upload", uploadRoute)
 
 export default router;
 
