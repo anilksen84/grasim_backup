@@ -294,9 +294,26 @@ const createForestShipment = async (results) => {
   let assetId
   let pulpShipmentProductId
   let forestStockId
-  const invoiceNumber = 'INV' + Math.floor(Math.random() * 90000 + 10000);
-  const shipmentTransportMode = 'Rail Transport'
-  const shipmentDescription = 'AUTO-GENERATED Shipment by system'
+  // shipment_id, invoice_number, invoice_date, shipment_transport_mode, shipment_description,
+  //   seller_company_key_id, buyer_company_key_id,
+  //   asset_id, is_shipped, shipment_date, is_received, received_date,
+  //   seller_company_bu_id, buyer_company_bu_id, created_by, created_date, modified_date
+  const invoiceNumber = 'INV' + Math.floor(Math.random() * 90000 + 10000); //1, invoice_number
+  //2 : now invoice_date
+  const shipmentTransportMode = 'Rail Transport'  //3 shipment_transport_mode
+  const shipmentDescription = 'AUTO-GENERATED Shipment by system' //4 shipment_description
+  // sellerCompanyKeyId 5 seller_company_key_id
+  // buyerCompanyKeyId 6 buyer_company_key_id
+  // 294 : assetId 7 asset_id
+  // 1 : 8 is_shipped
+  // now() : 9 shipment_date
+  // 1 : 10 is_received
+  // now() : 11 received_date
+  // NULL : 12 seller_company_bu_id
+  // NULL : 13 buyer_company_bu_id
+  // userId : 14 created_by
+  // prevDate : 15
+  // prevDate : 16
   const _prevDate = await shipmentDAO.getPreviousModifiedDateFromShipmentId(results.shipmentId)
   if (_prevDate.length > 0) {
     prevDate = _prevDate[0].modified_date
