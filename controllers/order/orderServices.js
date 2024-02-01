@@ -37,6 +37,7 @@ const getIncomingOrders = async (companyKeyId, fromDate = '', toDate = '', searc
   if (orderCompanyKeyIds != undefined && action === ORDERS.DOWNLOAD) {
     const orders = await orderDAO.downloadIncomingOrders({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText });
     orderDTO = orders.map((order) => new OrderDTOMapper().map(order))
+    return orderDTO
   }
   else {
     const recordEndCount = pageNumber * pageSize; // SETTING END COUNT
@@ -44,8 +45,10 @@ const getIncomingOrders = async (companyKeyId, fromDate = '', toDate = '', searc
     const orders = await orderDAO.getIncomingOrders({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText, pageSize, recordStartCount });
     orderDTO = orders.map((order) => new OrderDTOMapper().map(order))
     totalLength =  await orderDAO.getIncomingOrdersCount({orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText})
+  
+    return [orderDTO , totalLength[0].count]
   }
-  return [orderDTO , totalLength[0].count]
+  
 
 }
 

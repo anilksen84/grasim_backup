@@ -41,9 +41,12 @@ class  OrderDTOMapper extends IDTOMapper{
         orderDto.cancellationDate = orderData.cancellation_date;
         if(productData != undefined){
             orderDto.orderProducts = productData.map((product) => new OrderProductDTOMapper().map(product))
-        } else {
-            orderDto.orderProducts = new OrderProductDTOMapper().map(orderData)
-        }
+        } else if(orderData.product_name != undefined){
+                const productArray = [ {product_name:orderData.product_name, product_description:orderData.product_description, product_qty:orderData.product_qty, product_uom:orderData.product_uom, glm:orderData.glm, mpg:orderData.mpg,gpg:orderData.gpg}]
+                orderDto.orderProducts = productArray.map((product) => new OrderProductDTOMapper().map(product))
+            } else {
+                orderDto.orderProducts = []
+            }
         return orderDto;
     }
     
