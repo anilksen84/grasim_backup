@@ -1,58 +1,37 @@
 // const Joi = require('joi');
 import Joi from 'joi'
-import {usersErrorMessage} from '../../utils/Messages.js'
 
-const login = {
-    body: {
-        email: Joi.string()
-            .email()
-            .required(),
-        password: Joi.string().required(),
-    },
-};
+const listUsersValidator = Joi.object().keys({
+    pageSize: Joi.number().required(),
+    pageNumber: Joi.number().required(),
+    searchText: Joi.string().default("").allow('') // ALLOWING TO PASS '' FOR search_text
+}).options({ abortEarly: false })
 
-const register = {
-    body: {
-        firstName: Joi.string().required(),
-        lastName: Joi.string().required(),
-        email: Joi.string()
-            .email()
-            .required(),
-        password: Joi.string().required(),
-    },
-};
-const addUser = Joi.object({
+// VALIDATOR FOR getUserDetails CONTROLLER 
+const userIDvalidator = Joi.object().keys({
+    userId: Joi.number().required()
+}).options({ abortEarly: false })
+
+
+// VALIDATOR FOR CREATE USER
+const addUserValidator = Joi.object().keys({
     prefix: Joi.string().required(),
-    firstname: Joi.string().required(),
-    lastname: Joi.string().required(),
-    email_address: Joi.string().email({ minDomainSegments: 2, tlds: { allow: ['com', 'net'] } })
-      .error(new Error(usersErrorMessage.success.EMAILFORMATORERROR)),
-    isdcode: Joi.string().required(),
-    phonenumber: Joi.string().required(),
-    userpassword: Joi.string().required(),
-    notify_usersemail: Joi.string().required(),
-    usertype: Joi.number().required(),
-    viewaccess: Joi.number().required(),
-    editaccess: Joi.number().required(),
-    deleteaccess: Joi.number().required(),
-  });
-// const addUser = {
-//     body: {
-//         prefix: Joi.string().required(),
-//         firstname: Joi.string().required(),
-//         lastname: Joi.string().required(),
-//         email_address: Joi.string().email({ minDomainSegments: 2, tlds: { allow: ['com', 'net'] } })
-//             .error(new Error('Its require')),
-//         isdcode: Joi.string().required(),
-//         phonenumber: Joi.string().required(),
-//         userpassword: Joi.string().required(),
-//         company_keyid: Joi.string().required(),
-//         notify_usersemail: Joi.string().required(),
-//         usertype: Joi.string().required(),
-//         viewaccess: Joi.number().required(),
-//         editaccess: Joi.number().required(),
-//         deleteaccess: Joi.number().required(),
+    firstName: Joi.string().required(),
+    lastName: Joi.string().required(),
+    email: Joi.string()
+        .email({ minDomainSegments: 2, tlds: { allow: ['com', 'net'] } }).required(), // EMAIL VALIDATION
+    isdCode: Joi.string().required(),
+    phoneNumber: Joi.string().required(),
+    password: Joi.string().required(),
+    companyKeyId: Joi.number().required(),
+    notifyUsersEmail: Joi.string()
+        .email({ minDomainSegments: 2, tlds: { allow: ['com', 'net'] } }).required(),
+    userType: Joi.number().required(),
+    viewAccess: Joi.number().max(1).required(),
+    editAccess: Joi.number().max(1).required(),
+    deleteAccess: Joi.number().max(1).required()
+}).options({ abortEarly: false })
 
-//     }
-// }
-export { login, register, addUser }
+
+
+export default { listUsersValidator, userIDvalidator, addUserValidator }
