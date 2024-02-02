@@ -55,7 +55,7 @@ const getCompanyById = async (req, res) => {
 
 const updateCompany = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} updateCompany`, { filepath: filePath })
-    const result = await companyValidator.updateCompanyValidator.validateAsync({ companyId: req.params.companyId, companyUrl: req.body.companyUrl, companyDesc: req.body.companyDesc, companyGst: req.body.companyGst, companyLogo: req.body.companyLogo, awards: req.body.awards, additionalIsdCode: req.body.additionalIsdCode, additionalPhone: req.body.additionalPhone, additionalEmail: req.body.additionalEmail, userId: req.body.userId });
+    const result = await companyValidator.updateCompanyValidator.validateAsync({ companyId: req.params.companyId, companyUrl: req.body.companyUrl, companyDesc: req.body.companyDesc, companyGst: req.body.companyGst, companyLogo: req.body.companyLogo, awards: req.body.awards, additionalIsdCode: req.body.additionalIsdCode, additionalPhone: req.body.additionalPhone, additionalEmail: req.body.additionalEmail, userId: req.user.userId });
     await companyService.updateCompany(result)
     res.send(
         {
@@ -69,7 +69,7 @@ const updateCompany = async (req, res) => {
 
 const deleteCompany = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} deleteCompany`, { filepath: filePath })
-    const result = await companyValidator.deleteCompanyValidator.validateAsync({ companyId: req.params.companyId, userId: req.body.userId })
+    const result = await companyValidator.deleteCompanyValidator.validateAsync({ companyId: req.params.companyId, userId: req.user.userId })
     await companyService.deleteCompany(result);
     res.send(
         {

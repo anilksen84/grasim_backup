@@ -1,7 +1,9 @@
 import express from 'express';
 import companyController from "../../controllers/company/companyController.js"
+import authHandler from '../../middlewares/authHandler.js';
 
 const company = express.Router();
+company.use(authHandler.checkTokenValidation)
 
 company.get("/:companyId", companyController.getCompanyById)
 

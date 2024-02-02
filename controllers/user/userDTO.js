@@ -1,10 +1,33 @@
+import CompanyDTO from "../company/CompanyDTO.js"
+
 class UserDTO {
+    userId
     firstName
     lastName
+    email
+    phoneNumber
     prefix
-    prefixName
     additionalPhone
+    company = new CompanyDTO()
+    notifyUsersEmail
     isActive
+    isDeleted
+    isSuperUser
+    isAccounts
+    isMarketingTracer
+    isMarketingLab
+    createdDate
+    modifiedDate
+    isTaggingTeam
+    isdCode
+    additionalIsdCode
+    passwordModifiedDate
+    userIpAddress
+    isDummy
+    userType
+    viewAccess
+    editAccess
+    deleteAccess
 }
 
 export default UserDTO

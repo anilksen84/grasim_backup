@@ -41,7 +41,14 @@ class CompanyDTO {
     additionalEmail
     companyBuName
     companyBuId
-    user = new UserDTO()
+    // user = new UserDTO()
+    user = {
+        firstName: '',
+        lastName: '',
+        additionalPhone: '',
+        prefix: '',
+        prefixName: ''
+    }
 }
 
 export default CompanyDTO
