@@ -42,6 +42,7 @@ class CompanyDTO {
     companyBuName
     companyBuId
     // user = new UserDTO()
+    // TODO : TO MAKE CHANGES TO THIS OBJECT 
     user = {
         firstName: '',
         lastName: '',
