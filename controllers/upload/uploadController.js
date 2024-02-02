@@ -17,6 +17,7 @@ import uploadService from './uploadService.js';
 XLSX.set_cptable(cpexcel);
 
 const uploadFile = async (req, res) => {
+    const { companyId, userId } = req.user
     const rows = []
     const headers = []
     if (!req.files.uploadFile) {
@@ -27,22 +28,23 @@ const uploadFile = async (req, res) => {
     }
     var file = req.files.uploadFile
     var name = file.name
-    var uploadPath = path.join('../grasim/uploadFolder/') + name;
-
+    var uploadPath = path.join('../grasim/uploadFolder/') + "USER_" + userId + "_COMPANY_" + companyId + Date.now() + ".csv";
 
     await uploadService.uploadFile(file, uploadPath)
 
     const workbook = XLSX.readFile(uploadPath);
 
-    workbook.SheetNames.forEach(function (sheetName) {
+    workbook.SheetNames.forEach((sheetName) => {
         var header = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header: 1 })[0]
         var temp = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName])
         rows.push(...temp)
         headers.push(...header)
     })
+    uploadService.validateFields(headers, rows[0])
 
     res.send({
-        headers
+        headers,
+        rows
     })
 
 }
