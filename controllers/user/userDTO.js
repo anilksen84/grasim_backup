@@ -1,4 +1,4 @@
-import CompanyDTO from "../company/CompanyDTO.js"
+import CompanyViewDTO from "../company/CompanyDTO.js"
 
 class UserDTO {
     userId
@@ -8,7 +8,7 @@ class UserDTO {
     phoneNumber
     prefix
     additionalPhone
-    company = new CompanyDTO()
+    company = new CompanyViewDTO()
     notifyUsersEmail
     isActive
     isDeleted
