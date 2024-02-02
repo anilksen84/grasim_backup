@@ -66,8 +66,80 @@ const validateForDelteTRF = Joi.object().keys({
   userId: Joi.number().required(),
 });
 
+//VALIDATOR FOR getTracerSubscribersEmails CONTROLLER FOR tracerSubscribers SERVICE
+const validateForSubscribersEmails = Joi.object().keys({
+  pTrfId: Joi.string().required() 
+})
+
+//VALIDATOR FOR getTrfTagging CONTROLLER FOR TrfTagging SERVICE
+ const validateForTrfInTaggingTeam = Joi.object().keys({
+  fromDate: Joi.date().format("YYYY-MM-DD").raw().required(),
+  toDate: Joi.date().format("YYYY-MM-DD").raw().required(),
+  searchText: Joi.string().default("").allow(),
+  pCompanyId: Joi.number().required(),
+  pUserId: Joi.number().required()
+ })
+
+ //VALIDATOR FOR getTrfDocuments CONTROLLER FOR TrfDocuments Service
+ const validateForTrfId = Joi.object().keys({
+  trfId : Joi.number().required()
+ })
+
+ // 
+ const validateForUpdateReportNumber = Joi.object().keys({
+  trfId: Joi.number().required(),
+  testReportNumber : Joi.number().required()
+ })
+
+ //
+ const validateForTrfCourierId = Joi.object().keys({
+  courierId: Joi.string().required()
+ })
+
+// VALIDATE FOR VERIFY TRF
+const validateForTrfVerification = Joi.object().keys({
+  trfId: Joi.number().required(),
+  sampleNo: Joi.string().required(),
+  referenceNo: Joi.number().required(),
+  userId: Joi.number().required()
+})
+
+// VLIDATE FOR UPDATE TRACER CERTIFICATE NAME IN THE TAGGING TABLE
+const validateForTracerCertificateName = Joi.object().keys({
+  tagId:Joi.number().required(),
+  tracerCertificateName: Joi.string().required()
+})
+
+// VALIDATOR FOR VCP
+const validateForDownloadTrfVcp = Joi.object().keys({
+  companyKeyId : Joi.number().required(),
+  fromDate : Joi.string().required(),
+  toDate : Joi.string().required(),
+  searchText : Joi.string().required()
+})
+
+// VALIDATE FOR getTrfCourierIds CONTROLLER
+const validateForGetTrfCourierIds = Joi.object().keys({
+  fromDate : Joi.string().required(),
+  toDate : Joi.string().required(),
+  searchText : Joi.string().required(),
+  pageSize : Joi.number().required(),
+  pageNo : Joi.number().required(),
+  pCompanyId : Joi.number().required(),
+  pUserId : Joi.number().required()
+})
+
 export default {
   validateForCreateTRFDoc,
   validateForEditTRF,
   validateForDelteTRF,
+  validateForSubscribersEmails,
+  validateForTrfInTaggingTeam,
+  validateForTrfId,
+  validateForUpdateReportNumber,
+  validateForTrfCourierId,
+  validateForTrfVerification,
+  validateForTracerCertificateName,
+  validateForDownloadTrfVcp,
+  validateForGetTrfCourierIds
 };
