@@ -7,6 +7,7 @@ export const checkIfSomethingExists = async (table_name, column_name, value) => 
     return data[0][0].count != '0';
 }
 
+
 // INTERNAL FUNCTION TO GET NEXT PRODUCT ID FOR INSERTION BY PASSING IN ID AND TABLENAME
 export const getNextIdToInsert = async (_id, table_name) => {
     const id = await sequelize.query(`SELECT MAX(${_id}) from ${table_name}`);
@@ -24,4 +25,12 @@ export const getPrefixNameFromPrefixId = async (id) => {
         default:
             return null
     }
+}
+
+// HELPER SERVICE TO FILTER ON STATUS
+export const getStatus = (status, compare_status) => {
+    if (compare_status == "") {
+        return true;
+    }
+    return status == compare_status
 }

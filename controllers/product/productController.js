@@ -1,0 +1,171 @@
+import productValidator from "./productValidator.js";
+import productService from './productService.js';
+import httpStatus from 'http-status'
+import { logger } from "../../config/logger.js";
+import { LoggerMessages } from "../../utils/Messages.js";
+import { fileURLToPath } from "url"; import { PRODUCTS } from "../../helpers/commonStrings.js";
+;
+const filePath = fileURLToPath(import.meta.url);
+
+// CONTROLLER TO GET PRODUCT DETAIL BY PRODUCT ID
+const getProductByID = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} getProductByID`, { filepath: filePath })
+    const result = await productValidator.productIdValidator.validateAsync(req.params)
+    const product = await productService.getProductByID(result);
+    res.status(httpStatus.OK).
+        send(
+            {
+                success: true,
+                msg: PRODUCTS.FETCHED_SUCCESS_MESSAGE,
+                data: product,
+            }
+        );
+    logger.info(`${LoggerMessages.infoMessages.exited} getProductByID`, { filepath: filePath })
+}
+
+// CONTROLLER TO GET PRODUCTS
+const getProducts = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} getProducts`, { filepath: filePath })
+    const type = req.query.type
+    const { companyId, companyTypeId } = req.user
+    var result
+    // API CALLED WHEN COMPANY_ROLE_ID & COMPANY_ID PASSED AS A QUERY PARAMETER
+    if (PRODUCTS.COMPANY_ROLE == type) {
+        logger.info(`${LoggerMessages.infoMessages.entered} getProductsByRoleIdValidator`, { filepath: filePath })
+        // TODO : COMPANY ID TO BE FETCHED FROM LOGIN DETAILS
+        const products = await productService.getProductsByCompanyRoleId({ companyId, companyTypeId });
+        res.status(httpStatus.OK).
+            send(
+                {
+                    success: true,
+                    msg: PRODUCTS.FETCHED_SUCCESS_MESSAGE,
+                    data: products
+                }
+            );
+        logger.info(`${LoggerMessages.infoMessages.exited} getProductsByRoleIdValidator`, { filepath: filePath })
+    }
+    // API CALLED TO GET PRODUCTS FOR A COMPANY ID
+    // TODO TO CHANGE THE ROUTE ACCORDING TO THE ROLE
+    else if (PRODUCTS.COMPANY == type) {
+        logger.info(`${LoggerMessages.infoMessages.entered} getProductsByCompanyID`, { filepath: filePath })
+        // TODO : GET COMPANY ID FROM LOGIN DETAILS
+        const products = await productService.getProductsByCompanyID({ companyId })
+        res.status(httpStatus.OK).
+            send(
+                {
+                    success: true,
+                    msg: PRODUCTS.FETCHED_SUCCESS_MESSAGE,
+                    data: products
+                }
+            );
+        logger.info(`${LoggerMessages.infoMessages.exited} getProductsByCompanyID`, { filepath: filePath })
+    }
+    else {
+        // API TO GET ALL PRODUCTS
+        logger.info(`${LoggerMessages.infoMessages.entered} getAllProducts`, { filepath: filePath })
+        result = await productValidator.getAllProductsValidator.validateAsync(req.query)
+        const [product, totalRecords] = await productService.getAllProducts(result);
+        res.status(httpStatus.OK).
+            send(
+                {
+                    success: true,
+                    msg: PRODUCTS.FETCHED_SUCCESS_MESSAGE,
+                    data: product,
+                    totalRecords: totalRecords
+                }
+            );
+        logger.info(`${LoggerMessages.infoMessages.exited} getAllProducts`, { filepath: filePath })
+
+    }
+    logger.info(`${LoggerMessages.infoMessages.exited} getProducts`, { filepath: filePath })
+}
+
+const getProductsByProductTypeId = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} getProductsByProductTypeId`, { filepath: filePath })
+    const result = await productValidator.productTypeId.validateAsync({ productTypeId: req.params.productTypeId })
+    const products = await productService.getProductsByProductTypeId(result);
+    res.status(httpStatus.OK).
+        send(
+            {
+                success: true,
+                msg: PRODUCTS.FETCHED_SUCCESS_MESSAGE,
+                data: products
+            }
+        );
+    logger.info(`${LoggerMessages.infoMessages.exited} getProductsByProductTypeId`, { filepath: filePath })
+}
+
+// CONTROLLER TO UPDATE PRODUCT
+const updateProduct = async (req, res) => {
+    const { userId } = req.user
+    logger.info(`${LoggerMessages.infoMessages.entered} updateProduct`, { filepath: filePath })
+    const result = await productValidator.updateProductValidator.validateAsync({
+        productId: req.params.productId,
+        productTypeId: req.body.productTypeId,
+        productName: req.body.productName,
+        productDescription: req.body.productDescription,
+        productUom: req.body.productUom,
+        userId: userId
+    })
+    await productService.updateProduct(result)
+    res.send({
+        success: true,
+        msg: PRODUCTS.UPDATED_SUCCESS_MESSAGE,
+        data: PRODUCTS.UPDATED_SUCCESS_CODE
+    })
+    logger.info("Product updated with id : " + result.productId)
+    logger.info(`${LoggerMessages.infoMessages.exited} updateProduct`, { filepath: filePath })
+}
+
+// CONTROLLER TO ADD A NEW PRODUCT
+const addProduct = async (req, res) => {
+    const { userId } = req.user
+    logger.info(`${LoggerMessages.infoMessages.entered} addProduct`, { filepath: filePath })
+    const result = await productValidator.addProductValidator.validateAsync({
+        productTypeId: req.body.productTypeId,
+        productName: req.body.productName,
+        productDescription: req.body.productDescription,
+        productUom: req.body.productUom,
+        userId: userId
+    })
+    const id = await productService.addProduct(result);
+    res.send(
+        {
+            success: true,
+            msg: PRODUCTS.CREATED_SUCCESS_MESSAGE,
+            data: {
+                productId: id
+            },
+        }
+    )
+    logger.info("Product added with id : " + result.productId)
+    logger.info(`${LoggerMessages.infoMessages.exited} addProduct`, { filepath: filePath })
+}
+
+// TO DELETE A PRODUCT
+const deleteProduct = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} deleteProduct`, { filepath: filePath })
+    // TODO : TO GET USER ID FROM LOGIN DETAILS
+    const result = await productValidator.deleteProductByIdValidator.validateAsync({ productId: req.params.productId, userId: req.user.userId })
+    await productService.deleteProduct(result)
+    res.send(
+        {
+            success: true,
+            msg: PRODUCTS.DELETED_SUCCESS_MSG,
+            data: PRODUCTS.DELETED_CODE,
+        }
+    )
+    logger.info("Product deleted with id : " + result.id)
+    logger.info(`${LoggerMessages.infoMessages.exited} deleteProduct`, { filepath: filePath })
+}
+
+
+
+export default {
+    getProducts,
+    getProductByID,
+    updateProduct,
+    addProduct,
+    deleteProduct,
+    getProductsByProductTypeId
+}
