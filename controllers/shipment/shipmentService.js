@@ -416,6 +416,10 @@ const receiveShipment = async (results) => {
   let orderProductQuantity
   let shippedProductQuantity
 
+  const shipmentExists = await shipmentDAO.checkIfShipmentExists(results.shipmentId)
+  if (!shipmentExists) {
+    throw new APIError(httpStatus.NOT_FOUND, "SHIPMENT NOT FOUND")
+  }
   const result = await sequelize.transaction(async (t) => {
     await shipmentDAO.updateShipmentReceivedStatus(results.shipmentId, results.userId)
 

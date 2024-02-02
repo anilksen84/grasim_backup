@@ -318,12 +318,14 @@ const deleteShipmentProduct = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.exited} deleteShipmentProduct`, { filepath: filePath })
 };
 
+// TODO : CREATE A EXTERNAL SHIPMENT ENTITY
 const createExtShipment = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} createExtShipment`, { filePath: filePath })
   const { shipmentId, invoiceNumber, invoiceDate, orderNumber, shipmentTransportMode, shipmentDescription, buyerCompanyKeyId, sellerCompanyKeyId, sellerCompanyTypeName, shipmentDate, userId } = req.body;
   const validationData = await shipmentValidator.createExtShipment.validateAsync({
     shipmentId, invoiceNumber, invoiceDate, orderNumber, shipmentTransportMode, shipmentDescription, buyerCompanyKeyId, sellerCompanyKeyId, sellerCompanyTypeName, shipmentDate, userId
   });
+
   const result = await shipmentServices.createExtShipment(validationData);
   res.status(httpStatus.OK).send({
     error: 0,
@@ -333,6 +335,7 @@ const createExtShipment = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.exited} createExtShipment`, { filePath: filePath })
 };
 
+// TODO : CREATE EXTERNAL SHIPMENT DAO
 const viewExtShipment = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} viewExtShipment`, { filePath: filePath })
   const shipmentProductId = req.params.productId;
