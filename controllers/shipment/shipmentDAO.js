@@ -1283,8 +1283,19 @@ VALUES ((SELECT MAX(shipment_id) from shipment)+1, $invoiceNumber, $invoiceDate,
 //      }
 //      );
 //  }
+
+const checkIfShipmentExists = async (shipmentId) => {
+    const count = await sequelize.query(`SELECT COUNT(*) FROM shipment WHERE shipment_id = $1 and is_deleted = 0`, {
+        type: QueryTypes.SELECT,
+        bind: [shipmentId]
+    })
+    return count[0].count > 0
+}
+
+
 export default {
-    getCompanyTypeShortNameFromCompanyId, getStockLotIdFromShipmentId,
+    getCompanyTypeShortNameFromCompanyId,
+    checkIfShipmentExists, getStockLotIdFromShipmentId,
     getShipmentProductIdFromShipmentId, addShipmentProductFromForestProductMapping,
     getAssetIdFromShipmentId, getProductQuantityFromShipmentId,
     getPulpConversionFactorFromCompanyId, addExternalShipmentProduct,

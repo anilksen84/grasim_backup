@@ -35,13 +35,20 @@ const COMPANIES = {
     TYPE: 'type',
     PENDING: 'pending',
     BUSINESS_UNIT_ID: 'business_unit_id',
-    COMPANY_TYPE_ID: "type_id"
-
+    COMPANY_TYPE_ID: "type_id",
+    FETCHED_SUCCESS_MESSAGE: "FETCHED SUCCESSFULLY",
+    PENDING_COMPANIES: "pending",
+    UPDATED_SUCCESS_MESSAGE: "UPDATED SUCCESSFULLY",
+    DELETED_SUCCESS_MESSAGE: "DELETED SUCCESSFULLY"
 }
+
+
+
 
 const BUSINESS_UNIT = {
 
 }
+
 
 const BANNERS = {
 
@@ -79,4 +86,4 @@ const SHIPMENTS = {
     NEWSHIPMENTCOUNT: "New Shipment count extracted successfully"
 }
 
-export { ORDERS, USERS, PROCESS_LOSS, PRODUCTS, SHIPMENTS }
+export { ORDERS, USERS, PROCESS_LOSS, PRODUCTS, SHIPMENTS, COMPANIES }
