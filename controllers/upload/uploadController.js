@@ -14,10 +14,12 @@ XLSX.stream.set_readable(Readable);
 import * as cpexcel from 'xlsx/dist/cpexcel.full.mjs';
 import { APIError } from '../../utils/api-error.js';
 import uploadService from './uploadService.js';
+import uploadValidator from './uploadValidator.js';
 XLSX.set_cptable(cpexcel);
 
 const uploadFile = async (req, res) => {
     const { companyId, userId } = req.user
+    const validationErrors = []
     const rows = []
     const headers = []
     if (!req.files.uploadFile) {
@@ -28,7 +30,7 @@ const uploadFile = async (req, res) => {
     }
     var file = req.files.uploadFile
     var name = file.name
-    var uploadPath = path.join('../grasim/uploadFolder/') + "USER_" + userId + "_COMPANY_" + companyId + Date.now() + ".csv";
+    var uploadPath = path.join('../grasim/uploadFolder/') + name + "_USER_" + userId + "_COMPANY_" + companyId + "_" + Date.now() + ".csv";
 
     await uploadService.uploadFile(file, uploadPath)
 
@@ -40,8 +42,22 @@ const uploadFile = async (req, res) => {
         rows.push(...temp)
         headers.push(...header)
     })
-    uploadService.validateFields(headers, rows[0])
+    // uploadService.validateFields(headers, rows[0])
 
+    rows.map((row, index) => {
+        const data = uploadValidator.FFMOrderValidator.validate(row)
+        if (data.error) {
+            data.error.details.map((err) => {
+                const error = {
+                    rowNumber: index,
+                    msg: err.message
+                }
+                validationErrors.push(error)
+            })
+        }
+    })
+
+    console.log(validationErrors)
     res.send({
         headers,
         rows
