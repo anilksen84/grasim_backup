@@ -5,18 +5,20 @@ import { fileURLToPath } from "url";
 import { LoggerMessages } from '../../utils/Messages.js';
 import { logger } from '../../config/logger.js';
 import { COMPANIES } from '../../helpers/commonStrings.js';
+import CompanyDTOMapper from '../../utils/dtoMapper/CompanyDTOMapper.js';
 const filePath = fileURLToPath(import.meta.url);
 
 const getCompaniesByTypeId = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} getCompany`, { filepath: filePath })
     const result = await companyValidator.companyTypeIDvalidator.validateAsync({ companyTypeId: req.params.companyTypeId })
     const companies = await companyService.getCompaniesByCompanyTypeId(result);
+    const data = companies.map((company) => new CompanyDTOMapper().map(company))
     res.status(httpStatus.OK).
         send(
             {
                 success: true,
                 msg: COMPANIES.FETCHED_SUCCESS_MESSAGE,
-                data: companies,
+                data: data,
             }
         );
     logger.info(`${LoggerMessages.infoMessages.exited} getCompany`, { filepath: filePath })
