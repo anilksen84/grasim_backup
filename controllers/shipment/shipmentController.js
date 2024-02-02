@@ -5,8 +5,7 @@ import { fileURLToPath } from "url";
 
 import shipmentServices from './shipmentService.js'
 import shipmentValidator from './shipmentValidator.js'
-
-//import {SHIPMENT} from "../../helpers/commonStrings.js"
+import {SHIPMENTS} from "../../helpers/commonStrings.js"
 
 // 1) MESSAGES TO BE SENT FROM A COMMON FILE
 // 2) REMOVE CONSOLE LOGS
@@ -19,7 +18,7 @@ const getNewShipmentCount = async (req, res) => {
   const result = await shipmentServices.getNewShipmentCount(validationData);
   res.status(httpStatus.OK).send({
     error: 0,
-    msg: "New Shipment extracted successfully",
+    msg: SHIPMENTS.FETCHED_SUCCESS_MESSAGE,
     data: result,
   });
   logger.info(`${LoggerMessages.infoMessages.exited} getNewShipmentCount`, { filepath: filePath })
@@ -27,49 +26,19 @@ const getNewShipmentCount = async (req, res) => {
 
 
 
-const rejectShipmentDocument = async (req, res) => {
-  logger.info(`${LoggerMessages.infoMessages.entered} rejectShipmentDocument`, { filepath: filePath })
-
-  const validationData = await shipmentValidator.rejectShipmentDocumnet.validateAsync(req.body);
-  // console.log('validationData',validationData);
-  // const orderid = validationData.id;
-
-  // WHY IS VALIDATED DATA NOT PASSED
-  const result = await shipmentServices.rejectShipmentDocumentServices(
-    req.params.shipmentDocumentId,
-    req.body.rejectRemarks,
-    req.body.userId
-  );
-  res.status(httpStatus.OK).send({
-    error: 0,
-    msg: "Shipment Document rejected successfully",
-    data: result,
-  });
-
-  logger.info(`${LoggerMessages.infoMessages.exited} rejectShipmentDocument`, { filepath: filePath })
-
-}
-
-const updateShipmentProduct = async (req, res) => {
+const patchShipmentProduct = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} updateShipmentProduct`, { filepath: filePath })
+  const {userId} = req.user
+  const {shipmentId,shipmentProductId} = req.params
+  const { productId,productLotNumber,productDescription,productQty,productUom,blendPercentage} = req.body
 
-  const validationData = await shipmentValidator.updateShipmentProduct.validateAsync(req.body);
+  const validationData = await shipmentValidator.updateShipmentProduct.validateAsync({shipmentId,shipmentProductId,productId,productLotNumber,productDescription,productQty,productUom,blendPercentage,userId});
 
-  // WHY IS VALIDATED DATA NOT PASSED
-  const result = await shipmentServices.updateShipmentProductServices(
-    req.params.shipmentId,
-    req.params.shipmentProductId,
-    req.body.productId,
-    req.body.productLotNumber,
-    req.body.productDescription,
-    req.body.productQty,
-    req.body.productUom,
-    req.body.blendPercentage,
-    req.body.userId
-  );
+  const result = await shipmentServices.updateShipmentProductServices(validationData);
+    
   res.status(httpStatus.OK).send({
     error: 0,
-    msg: "Shipment Product updated successfully",
+    msg: SHIPMENTS.UPDATED_SUCCESS_MESSAGE,
     data: result,
   });
 
@@ -80,25 +49,17 @@ const updateShipmentProduct = async (req, res) => {
 const updateShipment = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} updateShipment`, { filepath: filePath })
 
-  const validationData = await shipmentValidator.updateShipment.validateAsync(req.body);
+  const {userId} = req.user
+  const {shipmentId} = req.params
+  const {invoiceNumber,invoiceDate,shipmentTransportMode,shipmentDescription,buyerCompanykeyId,sellerCompanykeyId,buyerCompanybuId,sellerCompanybuId,forestKeyId} = req.body
 
-  // WHY IS VALIDATED DATA NOT PASSED
-  const result = await shipmentServices.updateShipmentServices(
-    req.params.shipmentId,
-    req.body.invoiceNumber,
-    req.body.invoiceDate,
-    req.body.shipmentTransportMode,
-    req.body.shipmentDescription,
-    req.body.buyerCompanykeyId,
-    req.body.sellerCompanykeyId,
-    req.body.buyerCompanybuId,
-    req.body.sellerCompanybuId,
-    req.body.forestKeyId,
-    req.body.userId
-  );
+  const validationData = await shipmentValidator.updateShipment.validateAsync({shipmentId,invoiceNumber,invoiceDate,shipmentTransportMode,shipmentDescription,buyerCompanykeyId,sellerCompanykeyId,buyerCompanybuId,sellerCompanybuId,forestKeyId,userId});
+
+  const result = await shipmentServices.updateShipmentServices(validationData)
+   
   res.status(httpStatus.OK).send({
     error: 0,
-    msg: "Shipment updated successfully",
+    msg: SHIPMENTS.UPDATED_SUCCESS_MESSAGE,
     data: result,
   });
 
@@ -106,76 +67,78 @@ const updateShipment = async (req, res) => {
 
 }
 
-const cancelShipment = async (req, res) => {
-  logger.info(`${LoggerMessages.infoMessages.entered} cancelShipment`, { filepath: filePath })
 
-  const validationData = await shipmentValidator.cancelShipment.validateAsync(req.body);
+const patchShipment = async (req, res) => {
+  logger.info(`${LoggerMessages.infoMessages.entered} patchShipment`, { filepath: filePath })
+  const {userId} = req.user
+  const {reason,shipmentId,action} = req.body
+  
+  const validationData = await shipmentValidator.cancelShipment.validateAsync({userId,reason,shipmentId,action});
 
-  // WHY IS VALIDATED DATA NOT PASSED
-  const result = await shipmentServices.cancelShipmentServices(
-    req.params.shipmentId,
-    req.body.cancelReason,
-    req.body.userId
-  );
-  res.status(httpStatus.OK).send({
-    error: 0,
-    msg: "Shipment cancelled successfully",
-    data: result,
-  });
+  if(req.body.action == SHIPMENTS.CANCEL_SHIPMENT){
 
-  logger.info(`${LoggerMessages.infoMessages.exited} cancelShipment`, { filepath: filePath })
+    logger.info(`${LoggerMessages.infoMessages.entered} cancelShipment`, { filepath: filePath })
 
-}
+      const result = await shipmentServices.cancelShipmentServices(validationData);
+      res.status(httpStatus.OK).send({
+        error: 0,
+        msg: SHIPMENTS.UPDATED_SUCCESS_MESSAGE,
+        data: result,
+      });
 
-const rejectShipment = async (req, res) => {
-  logger.info(`${LoggerMessages.infoMessages.entered} rejectShipment`, { filepath: filePath })
+    }
+    else if(req.body.action == SHIPMENTS.REJECT_SHIPMENT){
+      logger.info(`${LoggerMessages.infoMessages.entered} rejectShipment`, { filepath: filePath })
+      const result = await shipmentServices.rejectShipmentServices(validationData)
+      res.status(httpStatus.OK).send({
+        error: 0,
+        msg: SHIPMENTS.UPDATED_SUCCESS_MESSAGE,
+        data: result,
+      });  
 
-  const validationData = await shipmentValidator.cancelShipment.validateAsync(req.body);
-  console.log('here')
-  const result = await shipmentServices.rejectShipmentServices(
-    req.params.shipmentId,
-    req.body.cancelReason,
-    req.body.userId
-  );
-  res.status(httpStatus.OK).send({
-    error: 0,
-    msg: "Shipment rejected successfully",
-    data: result,
-  });
+    }
 
-  logger.info(`${LoggerMessages.infoMessages.exited} rejectShipment`, { filepath: filePath })
+    else if(req.body.action == SHIPMENTS.PLACE_SHIPMENT){
+      logger.info(`${LoggerMessages.infoMessages.entered} placeShipment`, { filepath: filePath })
+      const result = await shipmentServices.placeShipmentServices(validationData)
+      res.status(httpStatus.OK).send({
+        error: 0,
+        msg: SHIPMENTS.ADDED_SUCCESS_MESSAGE,
+        data: result,
+      });
+    }
+    else if(req.body.action == SHIPMENTS.REVERSAL){
 
-}
+      logger.info(`${LoggerMessages.infoMessages.entered} reversalShipment`, { filepath: filePath })
+  
+        const result = await shipmentServices.updateReversalReceRejShipmentServices(validationData);
+        res.status(httpStatus.OK).send({
+          error: 0,
+          msg: SHIPMENTS.UPDATED_SUCCESS_MESSAGE,
+          data: result,
+        });
+  
+      }
 
-const placeShipment = async (req, res) => {
-  logger.info(`${LoggerMessages.infoMessages.entered} placeShipment`, { filepath: filePath })
-
-  const validationData = await shipmentValidator.placeShipment.validateAsync(req.body);
-
-  const result = await shipmentServices.placeShipmentServices(
-    req.params.shipmentId,
-    req.body.userId
-  );
-  res.status(httpStatus.OK).send({
-    error: 0,
-    msg: "Shipment Placed successfully",
-    data: result,
-  });
-
-  logger.info(`${LoggerMessages.infoMessages.exited} placeShipment`, { filepath: filePath })
+  logger.info(`${LoggerMessages.infoMessages.exited} patchShipment`, { filepath: filePath })
 
 }
+
 
 const addShipmentProductLots = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} addShipmentProductLots`, {
     filepath: filePath,
   });
+  const {userId} = req.user  
+  const {companyId:companyKeyId} = req.user
+  const {shipmentProductId,stockLotId,consumeProductQty} = req.body
   const validationData =
-    await shipmentValidator.addShipmentProductLots.validateAsync(req.body);
+    await shipmentValidator.addShipmentProductLots.validateAsync({shipmentProductId,stockLotId,consumeProductQty,companyKeyId,userId});
+    
   const result = await shipmentServices.addShipmentProductLotsServices(validationData);
   res.status(httpStatus.OK).send({
     error: 0,
-    msg: "New Shipment extracted successfully",
+    msg: SHIPMENTS.ADDED_SUCCESS_MESSAGE,
     data: result,
   });
   logger.info(`${LoggerMessages.infoMessages.exited} addShipmentProductLots`, {
@@ -187,12 +150,14 @@ const deleteExtVendorShipment = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} deleteExtVendorShipment`, {
     filepath: filePath,
   });
+  const {userId} = req.user
+  const {extVendorShipmentId,shipmentId} = req.body
   const validationData =
-    await shipmentValidator.deleteExtVendorShipment.validateAsync(req.body);
+    await shipmentValidator.deleteExtVendorShipment.validateAsync({extVendorShipmentId,shipmentId,userId});
   const result = await shipmentServices.deleteExtVendorShipmentServices(validationData);
   res.status(httpStatus.OK).send({
     error: 0,
-    msg: "Ext Vendor Shipment deleted successfully",
+    msg: SHIPMENTS.DELETED_SUCCESS_MESSAGE,
     data: result,
   });
   logger.info(`${LoggerMessages.infoMessages.exited} deleteExtVendorShipment`, {
@@ -204,12 +169,14 @@ const deleteExtVendorShipmentProduct = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} deleteExtVendorShipment`, {
     filepath: filePath,
   });
+  const {userId} = req.user
+  const {extVendorShipmentProductId} = req.body
   const validationData =
-    await shipmentValidator.deleteExtVendorShipmentProduct.validateAsync(req.body);
+    await shipmentValidator.deleteExtVendorShipmentProduct.validateAsync({extVendorShipmentProductId,userId});
   const result = await shipmentServices.deleteExtVendorShipmentProductServices(validationData);
   res.status(httpStatus.OK).send({
     error: 0,
-    msg: "Ext Vendor Shipment Product deleted successfully",
+    msg: SHIPMENTS.DELETED_SUCCESS_MESSAGE,
     data: result,
   });
   logger.info(`${LoggerMessages.infoMessages.exited} deleteExtVendorShipment`, {
@@ -217,22 +184,6 @@ const deleteExtVendorShipmentProduct = async (req, res) => {
   });
 };
 
-const validateStock = async (req, res) => {
-  logger.info(`${LoggerMessages.infoMessages.entered} validateStock`, {
-    filepath: filePath,
-  });
-  const validationData =
-    await shipmentValidator.validateStock.validateAsync(req.params);
-  const result = await shipmentServices.validateStockServices(validationData);
-  res.status(httpStatus.OK).send({
-    error: 0,
-    msg: "Stock validate successfully",
-    data: result,
-  });
-  logger.info(`${LoggerMessages.infoMessages.exited} validateStock`, {
-    filepath: filePath,
-  });
-};
 
 const getShipmentProductId = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} getShipmentProductId`, {
@@ -243,7 +194,7 @@ const getShipmentProductId = async (req, res) => {
   const result = await shipmentServices.getShipmentProductIdServices(validationData);
   res.status(httpStatus.OK).send({
     error: 0,
-    msg: " Shipment Product id fetch successfully",
+    msg: SHIPMENTS.FETCHED_SUCCESS_MESSAGE,
     data: result,
   });
   logger.info(`${LoggerMessages.infoMessages.exited} getShipmentProductId`, {
@@ -255,15 +206,12 @@ const shipmentLots = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} shipmentLots`, {
     filepath: filePath,
   });
-  //if(Object.keys(req.query).length !== 0 && req.query.action === 'check') {
-  //console.log('check',Object.keys(req.query).length);
-  //const result = await shipmentServices.checkShipmentLotsServices(req.query);
-  // }else{
+  
   const result = await shipmentServices.shipmentLotsServices(req.params);
-  // }
+  
   res.status(httpStatus.OK).send({
     error: 0,
-    msg: "Shipment lots fetch successfully",
+    msg: SHIPMENTS.FETCHED_SUCCESS_MESSAGE,
     data: result,
   });
   logger.info(`${LoggerMessages.infoMessages.exited} shipmentLots`, {
@@ -278,7 +226,7 @@ const shipmentTraceByOrderId = async (req, res) => {
   const result = await shipmentServices.shipmentTraceByOrderIdServices(req.params);
   res.status(httpStatus.OK).send({
     error: 0,
-    msg: "Shipment Trace By order Id fetch successfully",
+    msg: SHIPMENTS.FETCHED_SUCCESS_MESSAGE,
     data: result,
   });
   logger.info(`${LoggerMessages.infoMessages.exited} shipmentTraceByOrderId`, {
@@ -291,13 +239,16 @@ const getShipmentIdByInvoiceNumber = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} getShipmentIdByInvoiceNumber`, {
     filepath: filePath,
   });
+  const {companyId: companyKeyId} = req.user
+ // const companyKeyId = comapnyId
+  const {invoiceNumber}= req.params
   const validationData =
-    await shipmentValidator.getShipmentIdByInvoiceNumber.validateAsync({invoiceNumber:req.params.invoiceNumber,companyKeyId:req.body.companyKeyId});
+    await shipmentValidator.getShipmentIdByInvoiceNumber.validateAsync({invoiceNumber,companyKeyId});
 
   const result = await shipmentServices.getShipmentIdByInvoiceNumberServices(validationData);
   res.status(httpStatus.OK).send({
     error: 0,
-    msg: "Shipment Id fetch successfully",
+    msg: SHIPMENTS.FETCHED_SUCCESS_MESSAGE,
     data: result,
   });
   logger.info(`${LoggerMessages.infoMessages.exited} getShipmentIdByInvoiceNumber`, {
@@ -314,7 +265,7 @@ const checkProductLotsDuplicate = async (req, res) => {
   const result = await shipmentServices.checkProductLotsDuplicateServices(validationData);
   res.status(httpStatus.OK).send({
     error: 0,
-    msg: " Shipment Product Lots fetch successfully",
+    msg: SHIPMENTS.FETCHED_SUCCESS_MESSAGE,
     data: result,
   });
   logger.info(`${LoggerMessages.infoMessages.exited} checkProductLotsDuplicate`, {
@@ -331,7 +282,7 @@ const uploadShipmentCsv = async (req, res) => {
   const result = await shipmentServices.uploadShipmentServices(validationData);
   res.status(httpStatus.OK).send({
     error: 0,
-    msg: "Shipment Upload successfully",
+    msg: SHIPMENTS.FETCHED_SUCCESS_MESSAGE,
     data: result,
   });
   logger.info(`${LoggerMessages.infoMessages.exited} uploadShipmentCsv`, {
@@ -339,19 +290,33 @@ const uploadShipmentCsv = async (req, res) => {
   });
 };
 
-const updateShipmentDocument = async (req, res) => {
-  logger.info(`${LoggerMessages.infoMessages.entered} updateShipmentDocument`, {
+const patchShipmentDocument = async (req, res) => {
+  logger.info(`${LoggerMessages.infoMessages.entered} patchShipmentDocument`, {
     filepath: filePath,
   });
-  const validationData =
-    await shipmentValidator.updateShipmentDocument.validateAsync(req.body);
-  const result = await shipmentServices.updateShipmentDocumentServices(validationData);
-  res.status(httpStatus.OK).send({
-    error: 0,
-    msg: "Shipment Document Updated successfully",
-    data: result,
-  });
-  logger.info(`${LoggerMessages.infoMessages.exited} updateShipmentDocument`, {
+
+  const {userId} = req.user
+  const {reason,documentId,action} = req.body
+  const validationData = await shipmentValidator.rejectShipmentDocument.validateAsync({reason,documentId,action,userId});
+  if(req.body.action == 'rejectDocument'){     
+      
+      const result = await shipmentServices.rejectShipmentDocumentServices(validationData)
+        
+      res.status(httpStatus.OK).send({
+        error: 0,
+        msg: SHIPMENTS.UPDATED_SUCCESS_MESSAGE,
+        data: result,
+      });
+  }else{
+      
+      const result = await shipmentServices.updateShipmentDocumentServices(validationData);
+      res.status(httpStatus.OK).send({
+        error: 0,
+        msg: SHIPMENTS.UPDATED_SUCCESS_MESSAGE,
+        data: result,
+      });
+  }
+  logger.info(`${LoggerMessages.infoMessages.exited} patchShipmentDocument`, {
     filepath: filePath,
   });
 };
@@ -360,12 +325,14 @@ const updateReturnShipmentStock = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} updateShipmentDocument`, {
     filepath: filePath,
   });
+  const {userId} = req.user
+  const {shipmentId} = req.body
   const validationData =
-    await shipmentValidator.updateReturnShipmentStock.validateAsync(req.body);
+    await shipmentValidator.updateReturnShipmentStock.validateAsync({shipmentId,userId});
   const result = await shipmentServices.updateReturnShipmentStockServices(validationData);
   res.status(httpStatus.OK).send({
     error: 0,
-    msg: "Shipment return Stock Updated successfully",
+    msg: SHIPMENTS.UPDATED_SUCCESS_MESSAGE,
     data: result,
   });
   logger.info(`${LoggerMessages.infoMessages.exited} updateReturnShipmentStock`, {
@@ -373,16 +340,20 @@ const updateReturnShipmentStock = async (req, res) => {
   });
 };
 
-const updateShipmentProductLot = async (req, res) => {
+const patchShipmentProductLot = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} updateShipmentProductLot`, {
     filepath: filePath,
   });
+
+  const {userId} = req.user
+  const {shipmentProductlotId,consumeProductQty} = req.body
+
   const validationData =
-    await shipmentValidator.updateShipmentProductLot.validateAsync(req.body);
+    await shipmentValidator.updateShipmentProductLot.validateAsync({shipmentProductlotId,consumeProductQty,userId});
   const result = await shipmentServices.updateShipmentProductLotServices(validationData);
   res.status(httpStatus.OK).send({
     error: 0,
-    msg: "Shipment product lots Updated successfully",
+    msg: SHIPMENTS.UPDATED_SUCCESS_MESSAGE,
     data: result,
   });
   logger.info(`${LoggerMessages.infoMessages.exited} updateShipmentProductLot`, {
@@ -390,22 +361,22 @@ const updateShipmentProductLot = async (req, res) => {
   });
 };
 
-const getShipmentById = async (req, res) => {  console.log('here')
+const getShipmentById = async (req, res) => { 
   logger.info(`${LoggerMessages.infoMessages.entered} getShipmentById`, {filepath: filePath });
 
   const validationData =
     await shipmentValidator.shipmentById.validateAsync({shipmentId:req.params.shipmentId,type:req.query.type});
 
-  if(req.query.type == 'certificate'){
+  if(req.query.type == SHIPMENTS.CERTIFICATE){
         logger.info(`${LoggerMessages.infoMessages.entered} getCertificateShipmentById`, {filepath: filePath });
         const result = await shipmentServices.getShipmentCertificateServices(validationData);
         res.status(httpStatus.OK).send({
         error: 0,
-        msg: "Shipment Certificate fatched successfully",
+        msg: SHIPMENTS.FETCHED_SUCCESS_MESSAGE,
         data: result,
         });
   }
-  if(req.query.type == 'document'){
+  if(req.query.type == SHIPMENTS.DOCUMENT){
       logger.info(`${LoggerMessages.infoMessages.entered} getShipmentDocument`, {
         filepath: filePath,
       });
@@ -413,12 +384,12 @@ const getShipmentById = async (req, res) => {  console.log('here')
       const result = await shipmentServices.getShipmentDocumentServices(validationData);
       res.status(httpStatus.OK).send({
         error: 0,
-        msg: "Shipment Document data fetched successfully",
+        msg: SHIPMENTS.FETCHED_SUCCESS_MESSAGE,
         data: result,
       });
   }
 
-  if(req.query.type == 'email'){
+  if(req.query.type == SHIPMENTS.EMAIL){
     logger.info(`${LoggerMessages.infoMessages.entered} getShipmentEmailUsers`, {
       filepath: filePath,
     });
@@ -427,48 +398,48 @@ const getShipmentById = async (req, res) => {  console.log('here')
     const result = await shipmentServices.getShipmentEmailUsersServices(validationData);
     res.status(httpStatus.OK).send({
       error: 0,
-      msg: "Shipment email user fetched successfully",
+      msg: SHIPMENTS.FETCHED_SUCCESS_MESSAGE,
       data: result,
     });
   }
 
-  if(req.query.type == 'shipmentTrace'){
+  if(req.query.type == SHIPMENTS.SHIPMENT_TRACE){
     logger.info(`${LoggerMessages.infoMessages.entered} shipmentTraceByShipmentId`, {
       filepath: filePath,
     });
     const result = await shipmentServices.getShipmentTraceService(req.params);
     res.status(httpStatus.OK).send({
       error: 0,
-      msg: "Shipment Trace By shipment Id fetch successfully",
+      msg: SHIPMENTS.FETCHED_SUCCESS_MESSAGE,
       data: result,
     });
   }
   
-  if(req.query.type == 'certificateTrace'){
+  if(req.query.type == SHIPMENTS.CERTIFICATE_TRACE){
     logger.info(`${LoggerMessages.infoMessages.entered} shipmentTraceByShipmentId`, {
       filepath: filePath,
     });
     const result = await shipmentServices.getShipmentTraceService(req.params);
     res.status(httpStatus.OK).send({
       error: 0,
-      msg: "Certificate Trace By shipment Id fetch successfully",
+      msg: SHIPMENTS.FETCHED_SUCCESS_MESSAGE,
       data: result,
     });
   }
 
-  if(req.query.type == 'geoTrace'){
+  if(req.query.type == SHIPMENTS.GEO_TRACE){
     logger.info(`${LoggerMessages.infoMessages.entered} geoTraceByShipmentId`, {
       filepath: filePath,
     });
     const result = await shipmentServices.getShipmentGeoTraceService(req.params);
     res.status(httpStatus.OK).send({
       error: 0,
-      msg: "Geo Trace By shipment Id fetch successfully",
+      msg: SHIPMENTS.FETCHED_SUCCESS_MESSAGE,
       data: result,
     });
   }
 
-  if(req.query.type == 'checkShipmentLots'){
+  if(req.query.type == SHIPMENTS.CHECK_SHIPMENT_LOTS){
     logger.info(`${LoggerMessages.infoMessages.entered} shipmentLots`, {
       filepath: filePath,
     });
@@ -477,7 +448,31 @@ const getShipmentById = async (req, res) => {  console.log('here')
 
     res.status(httpStatus.OK).send({
       error: 0,
-      msg: "Shipment lots fetch successfully",
+      msg: SHIPMENTS.FETCHED_SUCCESS_MESSAGE,
+      data: result,
+    });
+  }
+  if(req.query.type == SHIPMENTS.GET_PRODUCTS){
+    logger.info(`${LoggerMessages.infoMessages.entered} getShipmentProductByShipmentId`, {
+      filepath: filePath,
+    });
+    
+    const result = await shipmentServices.getShipmentProductByShipmentIdServices(req.params);
+    res.status(httpStatus.OK).send({
+      error: 0,
+      msg: SHIPMENTS.FETCHED_SUCCESS_MESSAGE,
+      data: result,
+    });
+  }
+
+  if(req.query.type == SHIPMENTS.VALIDATE_STOCK){
+    logger.info(`${LoggerMessages.infoMessages.entered} validateStock`, {
+      filepath: filePath,
+    });
+    const result = await shipmentServices.validateStockServices(validationData);
+    res.status(httpStatus.OK).send({
+      error: 0,
+      msg: SHIPMENTS.FETCHED_SUCCESS_MESSAGE,
       data: result,
     });
   }
@@ -491,12 +486,14 @@ const extVendorProductUpdate = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} extVendorProductUpdate`, {
     filepath: filePath,
   });
+  const {userId} = req.user
+  const {extVendorShipmentProductId,productId,productQty,productUom,productDescription,blendPercentage} = req.body
   const validationData =
-    await shipmentValidator.extVendorProductUpdate.validateAsync(req.body);
+    await shipmentValidator.extVendorProductUpdate.validateAsync({extVendorShipmentProductId,productId,productQty,productUom,productDescription,blendPercentage,userId});
   const result = await shipmentServices.extVendorProductUpdateServices(validationData);
   res.status(httpStatus.OK).send({
     error: 0,
-    msg: "Ext vendor product updated successfully",
+    msg: SHIPMENTS.UPDATED_SUCCESS_MESSAGE,
     data: result,
   });
   logger.info(`${LoggerMessages.infoMessages.exited} extVendorProductUpdate`, {
@@ -508,12 +505,14 @@ const extVendorUpdate = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} extVendorUpdate`, {
     filepath: filePath,
   });
+  const {userId} = req.user
+  const {extVendorShipmentId,shipmentId,invoiceNumber,invoiceDate,orderNumber,shipmentTransportMode,shipmentDescription,sellerCompanyKeyId,sellerCompanyTypeName,shipmentDate} = req.body
   const validationData =
-    await shipmentValidator.extVendorUpdate.validateAsync(req.body);
+    await shipmentValidator.extVendorUpdate.validateAsync({extVendorShipmentId,shipmentId,invoiceNumber,invoiceDate,orderNumber,shipmentTransportMode,shipmentDescription,sellerCompanyKeyId,sellerCompanyTypeName,shipmentDate,userId});
   const result = await shipmentServices.extVendorUpdateServices(validationData);
   res.status(httpStatus.OK).send({
     error: 0,
-    msg: "Ext vendor data updated successfully",
+    msg: SHIPMENTS.UPDATED_SUCCESS_MESSAGE,
     data: result,
   });
   logger.info(`${LoggerMessages.infoMessages.exited} extVendorUpdate`, {
@@ -530,7 +529,7 @@ const getExportDocumentShipmentId = async (req, res) => {
   const result = await shipmentServices.getExportDocumentShipmentIdServices(validationData);
   res.status(httpStatus.OK).send({
     error: 0,
-    msg: "Export Document data fetched successfully",
+    msg: SHIPMENTS.FETCHED_SUCCESS_MESSAGE,
     data: result,
   });
   logger.info(`${LoggerMessages.infoMessages.exited} getExportDocumentShipmentId`, {
@@ -548,7 +547,7 @@ const updateReversalReceRejShipment = async (req, res) => {
   const result = await shipmentServices.updateReversalReceRejShipmentServices(validationData);
   res.status(httpStatus.OK).send({
     error: 0,
-    msg: "Shipment reversal successfully",
+    msg: SHIPMENTS.FETCHED_SUCCESS_MESSAGE,
     data: result,
   });
   logger.info(`${LoggerMessages.infoMessages.exited} updateReversalReceRejShipment`, {
@@ -560,12 +559,14 @@ const updateShipmentProductReceQty = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} updateShipmentProductReceQty`, {
     filepath: filePath,
   });
+  const {userId} = req.user
+  const {shipmentProductId,productReceiveQty,productDescription} = req.body
   const validationData =
-    await shipmentValidator.updateShipmentProductReceQty.validateAsync(req.body);
+    await shipmentValidator.updateShipmentProductReceQty.validateAsync({shipmentProductId,productReceiveQty,productDescription,userId});
   const result = await shipmentServices.updateShipmentProductReceQtyServices(validationData);
   res.status(httpStatus.OK).send({
     error: 0,
-    msg: "Shipment received Qty Updated successfully",
+    msg: SHIPMENTS.UPDATED_SUCCESS_MESSAGE,
     data: result,
   });
   logger.info(`${LoggerMessages.infoMessages.exited} updateShipmentProductReceQty`, {
@@ -582,7 +583,7 @@ const validateShipmentLotExistence = async (req, res) => {
   const result = await shipmentServices.validateShipmentLotExistenceServices(validationData);
   res.status(httpStatus.OK).send({
     error: 0,
-    msg: "Validate Shipment Lot Existance successfully",
+    msg: SHIPMENTS.FETCHED_SUCCESS_MESSAGE,
     data: result,
   });
   logger.info(`${LoggerMessages.infoMessages.exited} validateShipmentLotExistence`, {
@@ -599,7 +600,7 @@ const getShipmentIdByAssetsId = async (req, res) => {
   const result = await shipmentServices.getShipmentIdByAssetsIdServices(validationData);
   res.status(httpStatus.OK).send({
     error: 0,
-    msg: "Shipment Id fetched successfully",
+    msg: SHIPMENTS.FETCHED_SUCCESS_MESSAGE,
     data: result,
   });
   logger.info(`${LoggerMessages.infoMessages.exited} getShipmentIdByAssetsId`, {
@@ -617,7 +618,7 @@ const getShipmentProductsByOrderId = async (req, res) => {
   const result = await shipmentServices.getShipmentProductsByOrderIdServices(validationData);
   res.status(httpStatus.OK).send({
     error: 0,
-    msg: "Shipment Products fetched successfully",
+    msg: SHIPMENTS.FETCHED_SUCCESS_MESSAGE,
     data: result,
   });
   logger.info(`${LoggerMessages.infoMessages.exited} getShipmentProductsByOrderId`, {
@@ -625,26 +626,10 @@ const getShipmentProductsByOrderId = async (req, res) => {
   });
 };
 
-const getShipmentProductByShipmentId = async (req, res) => {
-  logger.info(`${LoggerMessages.infoMessages.entered} getShipmentProductByShipmentId`, {
-    filepath: filePath,
-  });
-  const validationData =
-    await shipmentValidator.ShipmentProductByShipmentId.validateAsync(req.params);
-  const result = await shipmentServices.getShipmentProductByShipmentIdServices(validationData);
-  res.status(httpStatus.OK).send({
-    error: 0,
-    msg: "Shipment Products fetched successfully",
-    data: result,
-  });
-  logger.info(`${LoggerMessages.infoMessages.exited} getShipmentProductByShipmentId`, {
-    filepath: filePath,
-  });
-};
 
 
 export default {
-  rejectShipmentDocument, getNewShipmentCount, updateShipmentProduct, updateShipment, cancelShipment, placeShipment, addShipmentProductLots, deleteExtVendorShipment, deleteExtVendorShipmentProduct, validateStock, getShipmentProductId,
-  shipmentLots, shipmentTraceByOrderId, getShipmentIdByInvoiceNumber, checkProductLotsDuplicate, rejectShipment, uploadShipmentCsv, updateShipmentDocument, updateReturnShipmentStock, updateShipmentProductLot, extVendorProductUpdate, extVendorUpdate, getExportDocumentShipmentId, updateReversalReceRejShipment, updateShipmentProductReceQty, validateShipmentLotExistence, getShipmentIdByAssetsId, getShipmentProductsByOrderId, getShipmentProductByShipmentId,getShipmentById
+  patchShipmentDocument, getNewShipmentCount, patchShipmentProduct, updateShipment, addShipmentProductLots, deleteExtVendorShipment, deleteExtVendorShipmentProduct, getShipmentProductId,
+  shipmentLots, shipmentTraceByOrderId, getShipmentIdByInvoiceNumber, checkProductLotsDuplicate, uploadShipmentCsv, updateReturnShipmentStock, patchShipmentProductLot, extVendorProductUpdate, extVendorUpdate, getExportDocumentShipmentId, updateReversalReceRejShipment, updateShipmentProductReceQty, validateShipmentLotExistence, getShipmentIdByAssetsId, getShipmentProductsByOrderId,getShipmentById,patchShipment
 }
 

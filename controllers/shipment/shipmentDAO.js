@@ -14,7 +14,7 @@ const getNewShipmentCount = async (value) => {
 
 const updateShipmentDocument = async (value) => {
 
-    return await sequelize.query(`UPDATE shipment_document 
+     await sequelize.query(`UPDATE shipment_document 
                                     SET is_approved = 0,
                                         remarks = $rejectRemarks,
                                         modified_date = now(),
@@ -24,6 +24,8 @@ const updateShipmentDocument = async (value) => {
             bind: value,
             type: QueryTypes.UPDATE
         });
+
+        return true;
 }
 
 
@@ -169,7 +171,7 @@ const getShipmentOrderId = async (value) => {
 }
 
 const checkStockLotsCount = async (value) => {
-
+console.log(value)
     const res = await sequelize.query(`select sl.stock_lot_id from stock_lots as sl
 
                                             INNER JOIN shipment_product_lots as spl 
@@ -275,7 +277,7 @@ const updateOrderStatus = async (value) => {
 }
 
 const extVendorShipmentCount = async (value) => {
-
+console.log('value',value)
     const res = await sequelize.query(`SELECT COUNT(*) FROM ext_vendor_shipment
     WHERE shipment_id = $shipmentId AND is_deleted = 0;`,
         {
@@ -376,7 +378,7 @@ const getStockLotProductId = async (value) => {
 const getCountStockLotProduct = async (value) => {
 
     const res = await sequelize.query(`SELECT COUNT(*) FROM shipment_product_lots 
-                                         WHERE shipment_product_id = $shipmentProductId 
+                                         WHERE shipment_product_id = $shipmentProductId AND
                                          consume_stock_lot_id = $stockLotId
                                              AND consume_product_id = $stockLotProductId
                                                     AND is_deleted = 0;`,
@@ -1285,7 +1287,7 @@ const deleteShipmentDocument = async (value) => {
             type: QueryTypes.UPDATE
         });
 
-    return 1;
+    return true;
 
 }
 
@@ -1301,7 +1303,7 @@ const deleteLinkedDocument = async (value) => {
             type: QueryTypes.UPDATE
         });
 
-    return 1;
+        return true
 
 }
 
@@ -1317,7 +1319,7 @@ const approveShipmentDoc = async (value) => {
             type: QueryTypes.UPDATE
         });
 
-    return 1;
+        return true
 
 }
 

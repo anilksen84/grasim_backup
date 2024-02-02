@@ -12,6 +12,34 @@ const USERS = {
     DELETED: "USER SUCCESSFULLY DELETED"
 }
 
+const SHIPMENTS = {
+    DELETE_DOC: "deleteDoc",
+    DELETE_LINK_DOC: 'deleteLink',
+    APPROVE: "approve",
+    CERTIFICATE:"certificate",
+    DOCUMENT:"document",
+    EMAIL:"email",
+    SHIPMENT_TRACE:"shipmentTrace",
+    CERTIFICATE_TRACE:"certificateTrace",
+    GEO_TRACE:"geoTrace",
+    CHECK_SHIPMENT_LOTS:"checkShipmentLots",
+    GET_PRODUCTS:"getProducts",
+    VALIDATE_STOCK:"validateStock",
+    CANCEL_SHIPMENT:"cancelShipment",
+    REJECT_SHIPMENT:"rejectShipment",
+    PLACE_SHIPMENT:"placeShipment",
+    REVERSAL:"reversal",
+    DOWNLOAD: "download",
+    INCOMING: "incoming",
+    OUTGOING: "outgoing",
+    DELETED_SUCCESS_MESSAGE: "DELETED SUCCESSFULLY",
+    ADDED_SUCCESS_MESSAGE: "ADDED SUCCESSFULLY",
+    FETCHED_SUCCESS_MESSAGE: "FETCHED SUCCESSFULLY",
+    RECEIVED_SUCCESS_MESSAGE: "RECEIVED SUCCESSFULLY",
+    UPDATED_SUCCESS_MESSAGE: "UPDATED SUCCESSFULLY",
+
+}
+
 const PRODUCTS = {
     PRODUCT_TYPE_ID: "productTypeId",
     COMPANY_ID: "companyId",
@@ -47,4 +75,4 @@ const BANNERS = {
 
 }
 
-export { ORDERS, USERS, PROCESS_LOSS, PRODUCTS }
+export { ORDERS, USERS, PROCESS_LOSS, PRODUCTS, SHIPMENTS }

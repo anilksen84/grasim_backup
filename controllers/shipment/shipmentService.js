@@ -2,7 +2,7 @@ import sequelize from "../../config/config.js"
 //import { v4 as uuidv4 } from 'uuid';
 import { QueryTypes } from 'sequelize';
 import shipmentDAO from './shipmentDAO.js';
-import { SHIPMENT } from "../../helpers/commonStrings.js"
+import { SHIPMENTS } from "../../helpers/commonStrings.js"
 
 // 1) REMOVE UNUSED IMPORTS
 // 2) REMOVE CONSOLE STATEMENTS
@@ -14,13 +14,26 @@ const getNewShipmentCount = async (value) => {
 
 }
 
-const rejectShipmentDocumentServices = async (shipmentDocumentId, rejectRemarks, userId) => {
-
+const rejectShipmentDocumentServices = async (value) => {
+    console.log(value)
+    const shipmentDocumentId = value.documentId
+    const rejectRemarks = value.reason
+    const userId = value.userId
     return await shipmentDAO.updateShipmentDocument({ shipmentDocumentId, rejectRemarks, userId });
 
 }
 
-const updateShipmentProductServices = async (shipmentId, shipmentProductId, productId, productLotNumber, productDescription, productQty, productUom, blendPercentage, userId) => {
+const updateShipmentProductServices = async (value) => {
+
+    const shipmentId = value.shipmentId
+    const shipmentProductId = value.shipmentProductId
+    const productId = value.productId
+    const productLotNumber = value.productLotNumber
+    const productDescription = value.productDescription
+    const productQty = value.productQty
+    const productUom = value.productUom
+    const blendPercentage = value.blendPercentage
+    const userId = value.userId
 
     // Avoid duplicate data entry by validating, if same product is already added for same shipment 
 
@@ -43,25 +56,39 @@ const updateShipmentProductServices = async (shipmentId, shipmentProductId, prod
 
 }
 
-const updateShipmentServices = async (shipmentId, invoiceNumber, invoiceDate, shipmentTransportMode, shipmentDescription, buyerCompanykeyId, sellerCompanykeyId, buyerCompanybuId, sellerCompanybuId, forestKeyId, userId) => {
+const updateShipmentServices = async (value) => {
+    const shipmentId = value.shipmentId
+    const invoiceNumber = value.invoiceNumber
+    const invoiceDate = value.invoiceDate
+    const shipmentTransportMode = value.shipmentTransportMode
+    const shipmentDescription = value.shipmentDescription
+    const buyerCompanykeyId = value.buyerCompanykeyId
+    let sellerCompanykeyId = value.sellerCompanykeyId
+    let buyerCompanybuId = value.buyerCompanybuId
+    let sellerCompanybuId = value.sellerCompanybuId
+    let forestKeyId = value.forestKeyId
+    const userId = value.userId
+    //let forestKeyId
 
     //find that company is having Pulp role or NOT 
 
     const checkExist = await shipmentDAO.checkCompanyPulp({ sellerCompanykeyId })
-    console.log('test', checkExist);
-    if (checkExist === 0) {
+    
+    if (checkExist == 0) {
         // forest company id is realted to ONLY Pulp and for the companies with role other than Pulp 
         // forest company id would be NULL 
-        forestKeyId = NULL;
+        forestKeyId = null;
 
     }
+    
     if (forestKeyId == '') {
         forestKeyId = null;
     }
-
+    
     if (buyerCompanybuId == '') {
         buyerCompanybuId = null;
     }
+    
     if (sellerCompanybuId == '') {
         sellerCompanybuId = null;
     }
@@ -76,8 +103,10 @@ const updateShipmentServices = async (shipmentId, invoiceNumber, invoiceDate, sh
 
 }
 
-const cancelShipmentServices = async (shipmentId, cancelReason, userId) => {
-
+const cancelShipmentServices = async (value) => {
+    const userId = value.userId
+    const cancelReason = value.reason
+    const shipmentId = value.shipmentId
     // delete shipment from shipment table
 
     const checkExist = await shipmentDAO.cancelShipment({ cancelReason, userId, shipmentId })
@@ -92,11 +121,11 @@ const cancelShipmentServices = async (shipmentId, cancelReason, userId) => {
 
         if (isShipmentPlaced == 1) {
 
-            await shipmentDAO.dropTempTableStockCheck()
+            //await shipmentDAO.dropTempTableStockCheck()
 
-            await shipmentDAO.createTempTableforUpdateStock({ shipmentId })
+            //await shipmentDAO.createTempTableforUpdateStock({ shipmentId })
 
-            const data = await shipmentDAO.checkStockLotsCount()
+            const data = await shipmentDAO.checkStockLotsCount({ shipmentId })
 
             if (data.length > 1) {
 
@@ -126,7 +155,11 @@ const cancelShipmentServices = async (shipmentId, cancelReason, userId) => {
 
 }
 
-const rejectShipmentServices = async (shipmentId, cancelReason, userId) => {
+const rejectShipmentServices = async (value) => {
+
+    const userId = value.userId
+    const cancelReason = value.reason
+    const shipmentId = value.shipmentId
 
     // delete shipment from shipment table
 
@@ -175,7 +208,9 @@ const rejectShipmentServices = async (shipmentId, cancelReason, userId) => {
     return 1;
 }
 
-const placeShipmentServices = async (shipmentId, userId) => {
+const placeShipmentServices = async (value) => {
+    const userId = value.userId
+    const shipmentId = value.shipmentId
 
     var b_result = 0;
 
@@ -200,13 +235,10 @@ const placeShipmentServices = async (shipmentId, userId) => {
 
         if (updateStatus == 1) {
 
-            await shipmentDAO.dropTempTableStockCheck()
+        
+            const checkExist2 = await shipmentDAO.checkStockLotsCount({ shipmentId })
 
-            await shipmentDAO.createTempTableforUpdateStock({ shipmentId })
-
-            const checkExist2 = await shipmentDAO.getCountFromStockTemp()
-
-            if (checkExist2 > 1) {
+            if (checkExist2.length > 1) {
 
                 const result = await shipmentDAO.updateAddStockPlace({ shipmentId })
 
@@ -231,15 +263,20 @@ const placeShipmentServices = async (shipmentId, userId) => {
 
 }
 
-const addShipmentProductLotsServices = async (shipmentProductId, companyKeyId, stockLotId, consumeProductQty, userId) => {
-
+const addShipmentProductLotsServices = async (value) => {
+    
+    const shipmentProductId = value.shipmentProductId
+    const companyKeyId = value.companyKeyId
+    const stockLotId = value.stockLotId
+    const consumeProductQty = value.consumeProductQty
+    const userId = value.userId
     //get stock product id from stock lot id
     const stockLotProductId = await shipmentDAO.getStockLotProductId({ stockLotId })
 
     //check if same product lot is already added for shipment product id
 
     const checkExist = await shipmentDAO.getCountStockLotProduct({ shipmentProductId, stockLotId, stockLotProductId })
-
+    
     if (checkExist > 0) {
         //if its already exist then just update consume product qty
 
@@ -304,7 +341,7 @@ const deleteExtVendorShipmentProductServices = async (value) => {
 }
 
 const validateStockServices = async (value) => {
-    console.log(value)
+    
     await shipmentDAO.dropTempTableShipmentConsumeStockQty()
 
     await shipmentDAO.createTempTableShipmentConsumeStockQty(value)
@@ -548,27 +585,26 @@ const checkProductLotsDuplicateServices = async (value) => {
 const updateShipmentDocumentServices = async (value) => {
 
     const action = value.action;
-    console.log('here', action)
+    
+    if (action == SHIPMENTS.DELETE_DOC) {
 
-    if (action == SHIPMENT.DELETE_DOC) {
+        await shipmentDAO.deleteShipmentDocument(value)
 
-        const isUpdated = await shipmentDAO.deleteShipmentDocument(value)
-
-        return 1;
+        return true;
     }
 
-    if (action == SHIPMENT.DELETE_LINK_DOC) {
+    if (action == SHIPMENTS.DELETE_LINK_DOC) {
 
-        const isUpdated = await shipmentDAO.deleteLinkedDocument(value)
+        await shipmentDAO.deleteLinkedDocument(value)
 
-        return 1;
+        return true;
     }
 
-    if (action == SHIPMENT.APPROVE) {
+    if (action == SHIPMENTS.APPROVE) {
 
-        const isUpdated = await shipmentDAO.approveShipmentDoc(value)
+        await shipmentDAO.approveShipmentDoc(value)
 
-        return 1;
+        return true;
     }
 
 }
@@ -1053,10 +1089,10 @@ const updateReversalReceRejShipmentServices = async (value) => {
             if (isUpdatedStock == 1) {
 
                 const isUpdatedReturnShipment = await updateReturnShipmentStockServices(value)
-                console.log('here2')
+                
                 if (isUpdatedReturnShipment == 1) {
-                    console.log('here3')
-                    const isUpdatedReturnShipment = await rejectShipmentServices(value.shipmentId, value.rejectedReason, value.userId)
+                    
+                    const isUpdatedReturnShipment = await rejectShipmentServices(value)
 
                     if (isUpdatedReturnShipment == 1) {
 
@@ -1122,7 +1158,7 @@ const getShipmentIdByAssetsIdServices = async (value) => {
 }
 
 const getShipmentProductsByOrderIdServices = async (value) => {
-console.log(value)
+
     const createdDate = await shipmentDAO.getShipmentCreatedDate(value)
 
     const result = await shipmentDAO.getShipmentOrderProduct({ orderId: value.orderId, createdDate: createdDate })

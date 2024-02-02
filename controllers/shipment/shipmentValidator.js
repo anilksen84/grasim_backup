@@ -9,9 +9,11 @@ const getNewShipmentCount = Joi.object().keys({
     buyer_company_keyid: myJoi.number().required(),
 });
 
-const rejectShipmentDocumnet = Joi.object().keys({
-    rejectRemarks: Joi.string().default('').allow(''),
+const rejectShipmentDocument = Joi.object().keys({
+    reason: Joi.string().default('').allow(''),
     userId: Joi.number().required(),
+    documentId: Joi.number().required(),
+    action: Joi.string().required()
 });
 
 const updateShipmentProduct = Joi.object().keys({
@@ -22,6 +24,8 @@ const updateShipmentProduct = Joi.object().keys({
     productDescription: Joi.string().default('').allow(''),
     blendPercentage: Joi.number().required(),
     userId: Joi.number().required(),
+    shipmentId: Joi.number().required(),
+    shipmentProductId: Joi.number().required(),
 });
 
 const updateShipment = Joi.object().keys({
@@ -35,17 +39,15 @@ const updateShipment = Joi.object().keys({
     buyerCompanybuId: Joi.number().default('').allow(''),
     forestKeyId:Joi.number().default('').allow(''),
     userId: Joi.number().required(),
+    shipmentId: Joi.number().required(),
 });
 
 const cancelShipment = Joi.object().keys({
-    cancelReason: Joi.string().default('').allow(''),
+    reason: Joi.string().default('').allow(''),
     userId: Joi.number().required(),
+    shipmentId:Joi.number().required(),
+    action:Joi.string().required()
 });
-
-const placeShipment = Joi.object().keys({
-    userId: Joi.number().required(),
-});
-
 
 const addShipmentProductLots = Joi.object().keys({
     shipmentProductId: Joi.number().required(),
@@ -66,10 +68,7 @@ const deleteExtVendorShipment = Joi.object().keys({
     userId: Joi.number().required(),
  });
 
- const validateStock = Joi.object().keys({
-    shipmentId: Joi.number().required(),
- });
-
+ 
  const getShipmentProductId = Joi.object().keys({
     shipmentId: Joi.number().required(),
     productId: Joi.number().required(),
@@ -150,6 +149,13 @@ const ShipmentProductsByOrderId = Joi.object().keys({
    orderId: Joi.number().required()
 });
 
+const updateShipmentProductReceQty = Joi.object().keys({
+   shipmentProductId: Joi.number().required(),
+   productReceiveQty: Joi.number().required(),
+   productDescription: Joi.string().default('').allow(''),
+   userId: Joi.number().required()
+});
 
-export default {getNewShipmentCount,rejectShipmentDocumnet,updateShipmentProduct,updateShipment,cancelShipment,placeShipment,addShipmentProductLots,deleteExtVendorShipment, deleteExtVendorShipmentProduct, validateStock, getShipmentProductId,getShipmentIdByInvoiceNumber,checkProductLotsDuplicate,uploadShipmentCsv,updateShipmentDocument,updateReturnShipmentStock,updateShipmentProductLot,getShipmentCertificate,extVendorProductUpdate,extVendorUpdate,getExportDocumentShipmentId,shipmentById,ShipmentProductsByOrderId
+
+export default {getNewShipmentCount,rejectShipmentDocument,updateShipmentProduct,updateShipment,cancelShipment,addShipmentProductLots,deleteExtVendorShipment, deleteExtVendorShipmentProduct, getShipmentProductId,getShipmentIdByInvoiceNumber,checkProductLotsDuplicate,uploadShipmentCsv,updateShipmentDocument,updateReturnShipmentStock,updateShipmentProductLot,getShipmentCertificate,extVendorProductUpdate,extVendorUpdate,getExportDocumentShipmentId,shipmentById,ShipmentProductsByOrderId,updateShipmentProductReceQty
 }
