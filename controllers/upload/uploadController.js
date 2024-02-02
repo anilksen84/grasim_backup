@@ -48,6 +48,7 @@ const uploadFile = async (req, res) => {
         const data = uploadValidator.FFMOrderValidator.validate(row)
         if (data.error) {
             data.error.details.map((err) => {
+                console.log(err)
                 const error = {
                     rowNumber: index,
                     msg: err.message
