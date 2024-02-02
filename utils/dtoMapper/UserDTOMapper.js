@@ -1,5 +1,5 @@
 import IDTOMapper from "./IDTOMapper.js";
-import UserDTO from "../../controllers/user/UserDTO.js";
+import UserDTO from "../../controllers/user/userDTO.js";
 
 class UserDTOMapper extends IDTOMapper {
     constructor() {
