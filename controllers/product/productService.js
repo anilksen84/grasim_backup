@@ -1,6 +1,6 @@
 import { checkIfSomethingExists, getNextIdToInsert } from '../../helpers/commonFunctions.js';
 import { APIError } from "../../utils/api-error.js"
-import ProductDTOMapper from '../../utils/dtoMapper.js/ProductDTOMapper.js';
+import ProductDTOMapper from '../../utils/dtoMapper/ProductDTOMapper.js';
 import productDAO from './productDAO.js'
 import httpStatus from 'http-status'
 
@@ -28,7 +28,7 @@ const getProductsByCompanyID = async (result) => {
 
 // SERVICE TO GET PRODUCT BY ROLE ID
 const getProductsByCompanyRoleId = async (result) => {
-    const products = await productDAO.getProductsByCompanyRoleId(result.companyId, result.companyRoleId) // PASSING A COMPANY ROLE ID
+    const products = await productDAO.getProductsByCompanyRoleId(result.companyId, result.companyTypeId) // PASSING A COMPANY ROLE ID
     return products.map((product) => new ProductDTOMapper().map(product))
 }
 
@@ -62,7 +62,7 @@ const addProduct = async (result) => {
     result.id = id
     await productDAO.addProduct(result) // USER ID FROM LOGGED IN USER
 
-    return
+    return id
 }
 
 const deleteProduct = async (result) => {

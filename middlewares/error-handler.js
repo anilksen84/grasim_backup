@@ -16,7 +16,7 @@ export default async (err, req, res, next) => {
     msg = message;
   } else if (err.isJoi) {
     status = httpStatus.PRECONDITION_FAILED;
-    msg = message;
+    msg = err.message;
     error = err.validationErrors;
   } else {
     status = httpStatus.INTERNAL_SERVER_ERROR;
