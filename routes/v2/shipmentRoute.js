@@ -25,5 +25,6 @@ shipment.delete('/:shipmentId/shipment-product/:productId', shipmentController.d
 shipment.post('/external-vendor', shipmentController.createExtShipment)
 shipment.get('/external-vendor/:productId', shipmentController.viewExtShipment)
 shipment.get("/", shipmentController.getShipments)
+shipment.get('/uom/:id', shipmentController.getUom)
 // shipment.get('/view-txn-certificate/:id',shipmentController.viewTxnCertificate)
 export default shipment;

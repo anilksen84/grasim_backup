@@ -83,7 +83,8 @@ const SHIPMENTS = {
     ADDEDSHIPMENTPRODUCT: "Added shipment product successfully",
     EXTERNALSHIPMENTDETAILS: "External shipment details successfully",
     SHIPMENTPRODUCTS: "Fetched shipment product details successfully",
-    NEWSHIPMENTCOUNT: "New Shipment count extracted successfully"
+    NEWSHIPMENTCOUNT: "New Shipment count extracted successfully",
+    UOM_LIST:"extracted UOM list"
 }
 
 export { ORDERS, USERS, PROCESS_LOSS, PRODUCTS, SHIPMENTS, COMPANIES }

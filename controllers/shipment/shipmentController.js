@@ -362,7 +362,18 @@ const viewExtShipment = async (req, res) => {
 //   });
 //   logger.info(`${LoggerMessages.infoMessages.exited} viewExtShipment`, {filePath:filePath})
 // }
+const getUom = async (req, res) => {
+ const id = req.params.id;
+ const unitMapType = req.query.type
+ const companyKeyId = req.user.companyId
+  logger.info(`${LoggerMessages.infoMessages.entered} getUom`,{filepath: filePath})
+    const result = await shipmentServices.getUom({id,unitMapType,companyKeyId});
+    res
+      .status(httpStatus.OK)
+      .send({ error: 0, msg: SHIPMENTS.UOM_LIST, data: result });
+  logger.info(`${LoggerMessages.infoMessages.exited} getUom`,{filepath: filePath})
+};
 export default {
   getShipments, viewShipment, patchShipment, deleteShipment, addShipmentProduct, deleteShipmentProduct, createExtShipment,
   viewExtShipment, createShipment, patchShipmentById, getExternalVendorShipment, addExternalShipmentProduct, deleteShipmentProductLots, createShipment, getShipmentProducts,
-};
+getUom};

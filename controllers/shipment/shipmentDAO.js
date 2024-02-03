@@ -1291,8 +1291,35 @@ const checkIfShipmentExists = async (shipmentId) => {
     })
     return count[0].count > 0
 }
-
-
+const getUomWithoutType = async (value) => {
+    const res = await sequelize.query(`SELECT distinct u.uom_id, u.uom  FROM uom u`,
+    {
+         bind: value,
+         type: QueryTypes.SELECT
+    });
+    
+    return res;
+    }
+    const getUomWithType = async (value) => {
+    
+        const res = await sequelize.query(`SELECT distinct u.uom_id, u.uom 
+        FROM uom u
+            INNER JOIN uom_access_map uam ON uam.uom_id = u.uom_id
+                WHERE u.is_deleted = 0 and uam.product_type_id IN (
+                                            SELECT product_type_id FROM product_access_map 
+                                                WHERE is_deleted = 0 and company_type_id IN (
+                                                        SELECT company_role_id FROM company_roles_mapping 
+                                                            WHERE company_key_id=$companyKeyId
+                                                ) 
+                                                AND map_type=$unitMapType AND is_deleted=0
+                                        )`,
+        {
+             bind: value,
+             type: QueryTypes.SELECT
+        });
+    
+        return res;
+    }
 export default {
     getCompanyTypeShortNameFromCompanyId,
     checkIfShipmentExists, getStockLotIdFromShipmentId,
@@ -1307,5 +1334,5 @@ export default {
     deleteFromShipmentProduct, getShipmentProductId, deleteFromShipmentProductLots, CheckExistOrderShipment, OrderShipmentId, restoreOrderShipments, insertIntoOrderShipments, selectMaxValue, selectAssetID, linkedShipment
     , CheckExistShipmentProduct, insertIntoShipmentProduct, getShipmentProductLotsByShipmentId, getExternalShipmentDetails, getShipmentProductIdByProduct, insertIntoShipmentProductShipment
     , selectIsReceived, deleteShipmentProductLots, selectProductId, insertIntoTempRec, selectOrderId, insertIntoExtShipment, viewExtShipment, insertIntoShipment, checkDuplicateInvoiceShipment
-    , checkExistCompanyRolesMapping//,selectCreatedDate,getShipmentsProductByOrderId
+    , checkExistCompanyRolesMapping,getUomWithoutType,getUomWithType//,selectCreatedDate,getShipmentsProductByOrderId
 };
