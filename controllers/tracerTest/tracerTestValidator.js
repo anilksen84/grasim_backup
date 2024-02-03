@@ -63,12 +63,12 @@ const validateForEditTRF = Joi.object().keys({
 // VALIDATOR FOR deleteTracerTest CONTROLLER FOR deleteTRF SERVICE
 const validateForDelteTRF = Joi.object().keys({
   trfId: Joi.number().required(),
-  userId: Joi.number().required(),
+  userId: Joi.number().required()
 });
 
 //VALIDATOR FOR getTracerSubscribersEmails CONTROLLER FOR tracerSubscribers SERVICE
 const validateForSubscribersEmails = Joi.object().keys({
-  pTrfId: Joi.string().required() 
+  id: Joi.string().required() 
 })
 
 //VALIDATOR FOR getTrfTagging CONTROLLER FOR TrfTagging SERVICE

@@ -137,7 +137,7 @@ const getTrfInTaggingTeam = async (req, res, next) => {
   var successMessage = "";
   //Validate Data
   validatorResult =
-    await tracerTestValidator.validateForTrfInTaggingTeam.validateAsync(req.query);
+    await tracerTestValidator.validateForTrfInTaggingTeam.validateAsync({fromDate:req.query.fromDate, toDate: req.query.toDate, searchText:req.query.searchText, pCompanyId: req.user.companyId, pUserId: req.user.userId});
   //Service Call
   data = await tracerTestService.downloadTrfInTaggingTeam(
     validatorResult
@@ -314,7 +314,9 @@ const getDownloadTrf = async (req, res, next) => {
   var successMessage = "";
   //Validate Data
   validatorResult =
-    await tracerTestValidator.validateForTrfInTaggingTeam.validateAsync(req.query);
+    await tracerTestValidator.validateForTrfInTaggingTeam.validateAsync({fromDate:req.query.fromDate, toDate: req.query.toDate, searchText:req.query.searchText, pCompanyId: req.user.companyId, pUserId : req.user.userId});
+
+    console.log('User data is ', req.user)
   //Service Call
   data = await tracerTestService.downloadTrf(
     validatorResult

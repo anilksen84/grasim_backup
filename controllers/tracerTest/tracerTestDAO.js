@@ -75,9 +75,9 @@ const subsciberEmails = async(values) => {
   const resp = await sequelize.query(` SELECT (case when notify_users_email is not null then notify_users_email 
     else email end) as email
     FROM users WHERE is_deleted=0 and is_active= 1 AND company_key_id IN 
-    (SELECT company_key_id FROM tracer_trf WHERE trf_id IN ($pTrfId))
+    (SELECT company_key_id FROM tracer_trf WHERE trf_id IN ($id))
     UNION 
-    SELECT notify_users_email as email FROM tracer_trf WHERE trf_id IN ($pTrfId)
+    SELECT notify_users_email as email FROM tracer_trf WHERE trf_id IN ($id)
     UNION 
     SELECT email as email FROM users WHERE is_marketing_tracer=1 and is_deleted=0 and is_active= 1 and email not in ('tracer@marketing.com') ;`,
     {
@@ -941,6 +941,75 @@ ORDER BY ttf.trf_id DESC;`,{
 return resp;
 }
 
+// DAO to get the count of the total Download TRFs
+const fetchRecordCountOfDownloadTrf = async(values) => {
+  const count = await sequelize.query(`SELECT COUNT(*) 
+  FROM tracer_trf ttf
+  INNER JOIN vw_companies vwc ON vwc.company_key_id = ttf.company_key_id
+  WHERE ttf.company_key_id IN (SELECT company_key_id FROM vw_companies WHERE is_deleted = 0)
+  AND (
+      $searchText::varchar IS NULL
+      OR vwc.company_name LIKE CONCAT('%', $searchText::varchar, '%')
+      OR ttf.courier_id LIKE CONCAT('%', $searchText::varchar, '%')
+      OR ttf.reference_courier_id LIKE CONCAT('%', $searchText::varchar, '%')
+  )
+  AND (
+      $fromDate::date IS NULL
+      OR (
+          ttf.created_date >= CAST($fromDate::date AS DATE)  
+          AND ttf.created_date < DATE_ADD(CAST($toDate::date AS DATE), INTERVAL '1 DAY')
+      )
+  )
+  AND (
+      CASE 
+          WHEN $pUserId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1) THEN
+              ttf.tracer_region = (SELECT country FROM company WHERE company_id=$pCompanyId)
+          ELSE ttf.tracer_region IS NOT NULL
+      END
+  )
+  AND ttf.is_deleted = 0`,{
+    bind:values,
+    type:QueryTypes.SELECT
+  })
+  return count;
+}
+
+// DAO to get the count of the total records of the TRF in Tagging
+const fetchTotalRecordCountOfTrfInTagging = async(values) => {
+  const resp = await sequelize.query(`
+        SELECT COUNT(*)
+        FROM tracer_trf ttf
+        INNER JOIN vw_companies vwc ON vwc.company_key_id = ttf.company_key_id
+        LEFT JOIN product_type pt ON pt.product_type_id = ttf.product_type_id
+        LEFT JOIN company cc ON cc.company_id = ttf.company_key_id
+        WHERE ttf.company_key_id IN (SELECT company_key_id FROM vw_companies WHERE is_deleted = 0)
+            AND (
+                $searchText::varchar IS NULL 
+                OR vwc.company_name LIKE CONCAT('%', $searchText::varchar, '%')
+                OR ttf.courier_id LIKE CONCAT('%', $searchText::varchar, '%')
+                OR ttf.reference_courier_id LIKE CONCAT('%', $searchText::varchar, '%')
+            )
+            AND (
+                $fromDate::date IS NULL
+                OR (
+                    ttf.created_date >= CAST($fromDate::date AS DATE)  
+                    AND ttf.created_date < DATE_ADD(CAST($toDate::date AS DATE), INTERVAL '1 DAY')
+                ) 
+            )
+            AND (
+                CASE 
+                    WHEN $pUserId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1) THEN
+                        ttf.tracer_region = (SELECT country FROM company WHERE company_id = $pCompanyId)
+                    ELSE ttf.tracer_region IS NOT NULL
+                END
+            )
+    `, {
+        bind: values,
+        type: QueryTypes.SELECT
+    });
+    return resp;
+}
+
 
 /*---------------------------DAO'S FOR CREATE---------------------------*/
 
@@ -1114,5 +1183,7 @@ export default {
   uspGetDownloadTrfVcp,
   fetchRecordCountOfCourierIds,
   fetchRecordCountOfTrfinTagging,
-  downloadTrf
+  downloadTrf,
+  fetchRecordCountOfDownloadTrf,
+  fetchTotalRecordCountOfTrfInTagging
 };

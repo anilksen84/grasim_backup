@@ -53,11 +53,9 @@ const downloadTrfInTaggingTeam = async(values) => {
     values.toDate = null;
   }
 
-  const data1 = await tracerTestDAO.getTrfDetailsInTaggingTeam(values);
-  const recordsCount = data1.length
-  
-  return [recordsCount,data1];
-
+  const data = await tracerTestDAO.getTrfDetailsInTaggingTeam(values);
+    const totalRecords = await tracerTestDAO.fetchTotalRecordCountOfTrfInTagging(values);
+  return [totalRecords,data];
 }
 
 
@@ -117,27 +115,7 @@ const downloadTrf = async(values) => {
     values.toDate = NULL;
 
     const resp = await tracerTestDAO.downloadTrf(values);
-    const recordCount = resp.length;
-    console.log('Length is ', recordCount);
-    const totalRecords = await sequelize.query(`SELECT COUNT(courier_id)
-    FROM tracer_trf ttf
-    INNER JOIN vw_companies vwc ON vwc.company_key_id = ttf.company_key_id
-    WHERE
-        ttf.company_key_id IN (SELECT company_key_id FROM vw_companies WHERE is_deleted = 0)
-        AND ($searchText::varchar IS NULL OR vwc.company_name LIKE CONCAT('%', $searchText::varchar, '%'))
-        AND (
-            $fromDate::date IS NULL
-            OR ttf.created_date >= CAST($fromDate::date AS DATE)  
-            AND ttf.created_date < DATE_ADD(CAST($toDate::date AS DATE), INTERVAL '1 DAY')
-        )
-        AND (
-            $pUserId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1) AND
-            ttf.tracer_region = (SELECT country FROM company WHERE company_id = $pCompanyId)
-            OR ttf.tracer_region IS NOT NULL
-        );`,{
-          bind:values,
-          type:QueryTypes.SELECT
-        })
+    const totalRecords = await tracerTestDAO.fetchRecordCountOfDownloadTrf(values);
     return [totalRecords,resp];
 }
 
