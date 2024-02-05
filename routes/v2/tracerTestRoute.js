@@ -4,6 +4,9 @@ const tracerTests = express.Router();
 
 /*---------------------------GET EndPoints---------------------------*/
 
+// API ENDPOINT TO GET TRF RECORDS
+tracerTests.get("/",tracerTestController.getAllTracerTRF);
+
 /*---------------------------POST EndPoints---------------------------*/
 
 // API ENDPOINT TO CREATE TRF AND TRF DOCUMENTS
@@ -13,6 +16,11 @@ tracerTests.post("/",tracerTestController.createTracerTest);
 
 // API ENDPOINT TO EDIT TRF
 tracerTests.put("/:id",tracerTestController.editTracerTest);
+
+/*---------------------------PATCH EndPoints---------------------------*/
+
+// API ENDPOINT TO UPDATE TRF STATUS
+tracerTests.patch("/:id",tracerTestController.setTracerTestStatus);
 
 /*---------------------------DELETE EndPoints---------------------------*/
 

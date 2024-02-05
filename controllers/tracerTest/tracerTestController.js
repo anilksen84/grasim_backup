@@ -1,47 +1,129 @@
 import { fileURLToPath } from "url";
 import { logger } from "../../config/logger.js";
-import { LoggerMessages, tracerTestMessage } from "../../utils/Messages.js";
 import apiError from "../../utils/api-error.js";
+import httpStatus from "http-status";
+import {
+  LoggerMessages,
+  commonMessage,
+  tracerTestMessage,
+} from "../../utils/Messages.js";
 import tracerTestService from "./tracerTestService.js";
 import tracerTestValidator from "./tracerTestValidator.js";
-import httpStatus from 'http-status';
+import commonStrings from "../../helpers/commonStrings.js";
+import tracerTestDTOMapper from "../../utils/dtoMapper/tracerTestDTOMapper.js";
+import tracerTestEntityMapper from "../../utils/entityMapper/tracerTestEntityMapper.js";
+import tracerTestDocumentEntityMapper from "../../utils/entityMapper/tracerTestDocumentEntityMapper.js";
+
 /*------------------------to fetch file path from where the log is logged and pass it to logger ----------------------------*/
 var errorContext = fileURLToPath(import.meta.url);
 
 /*---------------------------GET CONTROLLERS---------------------------*/
 
+//CONTROLLER for FETCHING TRF Details List
+const getAllTracerTRF = async (req, res) => {
+  logger.info(`${LoggerMessages.infoMessages.entered}getAllTracerTRF`, {
+    errorContext: errorContext,
+  });
+  //Variable Decleration
+  var responseData = '';
+  var data = "";
+  var validatorResult = "";
+  var successMessage = "";
+  var queryType = req.query.type;
+  var variableList = req.query;
+  delete variableList.type;
+  //Switch to call respective service based on Type
+  switch (queryType) {
+    case commonStrings.TRCER_TESTS.ALL_TRF:
+      logger.info("Inside get all TRF list case", {
+        errorContext: errorContext,
+      });
+      variableList.companyKeyId = req.body.companyKeyId;
+      variableList.userId = req.body.userId;
+      //Validate Data
+      validatorResult =
+        await tracerTestValidator.validateForGetAllTRF.validateAsync(
+          variableList
+        );
+      //Service Call
+      responseData = await tracerTestService.getAllTracerTRF(validatorResult);
+      //calling DTO mapper (to convert the keys snake case to camel case)
+      data = responseData.map((tracerTest)=>new tracerTestDTOMapper().map(tracerTest));
+      successMessage = tracerTestMessage.success.fetchedTRFRecords;
+      break;
+    case commonStrings.TRCER_TESTS.ALL_NON_BRAND_COMPANY_TRF:
+      logger.info(
+        "Inside get all TRF list for Non-Brand VCP based on companyKeyID case",
+        { errorContext: errorContext }
+      );
+      //Validate Data
+      validatorResult =
+        await tracerTestValidator.validateForTRFListByCompanyKeyId.validateAsync(
+          variableList
+        );
+      //Service Call
+      responseData = await tracerTestService.getTracerTRFListForNonBrand(
+        validatorResult
+      );
+      //calling DTO mapper (to convert the keys snake case to camel case)
+      data = responseData.map((tracerTest)=>new tracerTestDTOMapper().map(tracerTest));
+      successMessage = tracerTestMessage.success.fetchedTRFRecords;
+      break;
+  }
+  // Send Responce
+  if (data.length > 0) {
+    res.send({
+      error: 0,
+      message: successMessage,
+      data: data,
+      totalRecords: data.length,
+    });
+  } else {
+    res.send({
+      error: 0,
+      message: commonMessage.noRecords,
+      data: data,
+      totalRecords: data.length,
+    });
+  }
+  logger.info(`${LoggerMessages.infoMessages.exited}getAllTracerTRF`, {
+    errorContext: errorContext,
+  });
+};
+
 /*---------------------------POST CONTROLLERS---------------------------*/
 
-//CONTROLLER for Creating TRF Document
-const createTracerTest = async (req, res, next) => {
+//CONTROLLER for Creating TRF
+const createTracerTest = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered}createTracerTest`, {
     errorContext: errorContext,
   });
   //Variable Decleration
+  var requestData = "";
+  var requestDocInfo = "";
   var data = "";
   var validatorResult = "";
-  var successMessgae = "";
+  var successMessage = "";
   //Validate Data
   validatorResult =
-    await tracerTestValidator.validateForCreateTRFDoc.validateAsync(req.body);
-  //Service Call
-  const trfIdExistCount = await tracerTestService.checkExistsTrfDoc(
-    validatorResult
-  ); //check is TRF doc alreday exists
-  if (trfIdExistCount[0].count == 0) {
-    data = await tracerTestService.createTRFDocument(validatorResult); //If TRF doc does not exists
-  } else {
-    throw new apiError.APIError(
-      httpStatus.CONFLICT,
-      tracerTestMessage.error.trfDocExists + req.body.trfId
-    ); //If TRF doc alreday exists
-  }
+    await tracerTestValidator.validateForCreateTRF.validateAsync(req.body);
+  //calling Entity mapper for Tracer Test Entity (to convert the keys camel case to snake case)
+  requestData = new tracerTestEntityMapper().map(validatorResult);
+  //Service Call to create Tracer Test
+  const trfIdData = await tracerTestService.createTRF(requestData);
+  const trfDocData = {trfId:trfIdData,documentName:validatorResult.documentName,documentFileName:validatorResult.documentFileName,userId:validatorResult.userId}
+  //Validate Data
+  const validatorResultDOC = await tracerTestValidator.validateForCreateTRFDoc.validateAsync(trfDocData);
+  //calling Entity mapper for Tracer Test Document Entity (to convert the keys camel case to snake case)
+  requestDocInfo = new tracerTestDocumentEntityMapper().map(validatorResultDOC);
+  //Service Call to create Tracer Test Document
+  data = await tracerTestService.createTRFDocument(requestDocInfo);
   //Setting Success Message
-  successMessgae = tracerTestMessage.success.createdTRFDoc;
+  successMessage = tracerTestMessage.success.createdTRFRecord;
   // Send Responce
   res.send({
     error: 0,
-    message: successMessgae,
+    message: successMessage,
   });
   logger.info(`${LoggerMessages.infoMessages.exited}createTracerTest`, {
     errorContext: errorContext,
@@ -51,15 +133,15 @@ const createTracerTest = async (req, res, next) => {
 /*---------------------------PUT CONTROLLERS---------------------------*/
 
 //CONTROLLER for Editing TRF Document
-const editTracerTest = async (req, res, next) => {
+const editTracerTest = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered}editTracerTest`, {
     errorContext: errorContext,
   });
   //Variable Decleration
-  var data = "";
   var validatorResult = "";
-  var successMessgae = "";
+  var successMessage = "";
   var reqValues = req.body;
+  var data = "";
   reqValues.trfId = req.params.id;
   //Validate Data
   validatorResult = await tracerTestValidator.validateForEditTRF.validateAsync(
@@ -70,7 +152,7 @@ const editTracerTest = async (req, res, next) => {
     validatorResult
   ); //check is TRF doc alreday exists
   if (trfIdExistCount[0].count != 0) {
-    data = await tracerTestService.editTRF(validatorResult); //If TRF exists then the delete service is called
+    data = await tracerTestService.editTRF(validatorResult); //If TRF exists then the edit service is called
   } else {
     throw new apiError.APIError(
       httpStatus.CONFLICT,
@@ -79,13 +161,170 @@ const editTracerTest = async (req, res, next) => {
   }
 
   //Setting Success Message
-  successMessgae = tracerTestMessage.success.editedTRFRecord;
+  successMessage = tracerTestMessage.success.editedTRFRecord;
   // Send Responce
   res.send({
     error: 0,
-    message: successMessgae,
+    message: successMessage,
   });
   logger.info(`${LoggerMessages.infoMessages.exited}editTracerTest`, {
+    errorContext: errorContext,
+  });
+};
+
+/*---------------------------PATCH CONTROLLERS---------------------------*/
+
+//CONTROLLER for Setting Tracer Test Status
+const setTracerTestStatus = async (req, res) => {
+  logger.info(`${LoggerMessages.infoMessages.entered}setTracerTestStatus`, {
+    errorContext: errorContext,
+  });
+
+  //Variable Decleration
+  var validatorResult = "";
+  var successMessage = "";
+  var data = "";
+  const queryType = req.body.type;
+  var trfIdExistCount = 0;
+  var reqValues = { trfId: req.params.id, userId: req.body.userId };
+
+  //Switch to call respective service based on Type
+  switch (queryType) {
+    case commonStrings.TRCER_TESTS.REJECT:
+      logger.info("Inside Reject TRF Case", { errorContext: errorContext });
+      reqValues.rejectReasonText = req.body.rejectReasonText;
+      (reqValues.rejectRemark = req.body.rejectRemark),
+        //Validate Data
+        (validatorResult =
+          await tracerTestValidator.validateForRejectTRF.validateAsync(
+            reqValues
+          ));
+      //Service Call
+      trfIdExistCount = await tracerTestService.checkExistTrf(validatorResult); //check is TRF doc alreday exists
+      if (trfIdExistCount[0].count != 0) {
+        data = await tracerTestService.rejectTracerTRF(validatorResult); //If TRF exists then the reject TRF Service is called
+      } else {
+        throw new apiError.APIError(
+          httpStatus.CONFLICT,
+          tracerTestMessage.error.trfNotExists
+        ); //If TRF does not exists throws error
+      }
+      successMessage = tracerTestMessage.success.rejectedTRFRecord;
+      break;
+    case commonStrings.TRCER_TESTS.SHORTLIST:
+      logger.info("Inside Shortlist TRF Case", { errorContext: errorContext });
+      //Validate Data
+      validatorResult =
+        await tracerTestValidator.validateForUpdateDeleteTRF.validateAsync(
+          reqValues
+        );
+      //Service Call
+      trfIdExistCount = await tracerTestService.checkExistTrf(validatorResult); //check is TRF doc alreday exists
+      if (trfIdExistCount[0].count != 0) {
+        data = await tracerTestService.shortlistTracerTRF(validatorResult); //If TRF exists then the shortlist TRF Service is called
+      } else {
+        throw new apiError.APIError(
+          httpStatus.CONFLICT,
+          tracerTestMessage.error.trfNotExists
+        ); //If TRF does not exists throws error
+      }
+      successMessage = tracerTestMessage.success.shortlistedTRFRecord;
+      break;
+    case commonStrings.TRCER_TESTS.UNSHORTLIST:
+      logger.info("Inside UnShortlist TRF Case", {
+        errorContext: errorContext,
+      });
+      //Validate Data
+      validatorResult =
+        await tracerTestValidator.validateForUpdateDeleteTRF.validateAsync(
+          reqValues
+        );
+      //Service Call
+      trfIdExistCount = await tracerTestService.checkExistTrf(validatorResult); //check is TRF doc alreday exists
+      if (trfIdExistCount[0].count != 0) {
+        data = await tracerTestService.unshortlistTracerTRF(validatorResult); //If TRF exists then the shortlist TRF Service is called
+      } else {
+        throw new apiError.APIError(
+          httpStatus.CONFLICT,
+          tracerTestMessage.error.trfNotExists
+        ); //If TRF does not exists throws error
+      }
+      successMessage = tracerTestMessage.success.unshortlistedTRFRecord;
+      break;
+    case commonStrings.TRCER_TESTS.SUBMIT:
+      logger.info("Inside Submit TRF Case", { errorContext: errorContext });
+      //Validate Data
+      validatorResult =
+        await tracerTestValidator.validateForUpdateDeleteTRF.validateAsync(
+          reqValues
+        );
+      //Service Call
+      trfIdExistCount = await tracerTestService.checkExistTrf(validatorResult); //check is TRF doc alreday exists
+      if (trfIdExistCount[0].count != 0) {
+        data = await tracerTestService.submitTracerTRF(validatorResult); //If TRF exists then the submit TRF Service is called
+      } else {
+        throw new apiError.APIError(
+          httpStatus.CONFLICT,
+          tracerTestMessage.error.trfNotExists
+        ); //If TRF does not exists throws error
+      }
+      successMessage = tracerTestMessage.success.submittedTRFRecord;
+      break;
+    case commonStrings.TRCER_TESTS.UPDATE_REFERNCE_COURIER:
+      logger.info("Inside updated Reference Courier for a TRF Case", {
+        errorContext: errorContext,
+      });
+      (reqValues.referenceCourierId = req.body.referenceCourierId),
+        //Validate Data
+        (validatorResult =
+          await tracerTestValidator.validateForUpdateReferenceCourierId.validateAsync(
+            reqValues
+          ));
+      //Service Call
+      trfIdExistCount = await tracerTestService.checkExistTrf(validatorResult); //check is TRF doc alreday exists
+      if (trfIdExistCount[0].count != 0) {
+        data = await tracerTestService.upadteReferenceCourierId(
+          validatorResult
+        ); //If TRF exists then the reject TRF Service is called
+      } else {
+        throw new apiError.APIError(
+          httpStatus.CONFLICT,
+          tracerTestMessage.error.trfNotExists
+        ); //If TRF does not exists throws error
+      }
+      successMessage = tracerTestMessage.success.updateReferenceCourier;
+      break;
+    case commonStrings.TRCER_TESTS.NOT_VERIFY:
+      logger.info("Inside Not Verify TRF Case", {
+        errorContext: errorContext,
+      });
+      reqValues.companyKeyId = req.body.companyKeyId;
+      reqValues.notVerifiedRemark = req.body.notVerifiedRemark;
+      //Validate Data
+      validatorResult =
+        await tracerTestValidator.validateForNotVerifyTRF.validateAsync(
+          reqValues
+        );
+      //Service Call
+      trfIdExistCount = await tracerTestService.checkExistTrf(validatorResult); //check is TRF doc alreday exists
+      if (trfIdExistCount[0].count != 0) {
+        data = await tracerTestService.notVerifyTracerTRF(validatorResult); //If TRF exists then the submit TRF Service is called
+      } else {
+        throw new apiError.APIError(
+          httpStatus.CONFLICT,
+          tracerTestMessage.error.trfNotExists
+        ); //If TRF does not exists throws error
+      }
+      successMessage = tracerTestMessage.success.notVerifiedTRFRecord;
+      break;
+  }
+  // Send Responce
+  res.send({
+    error: 0,
+    message: successMessage,
+    data: data && data.length > 0 ? data[0] : "",
+  });
+  logger.info(`${LoggerMessages.infoMessages.exited}setTracerTestStatus`, {
     errorContext: errorContext,
   });
 };
@@ -93,20 +332,21 @@ const editTracerTest = async (req, res, next) => {
 /*---------------------------DELETE CONTROLLERS---------------------------*/
 
 //CONTROLLER for Deleting TRF
-const deleteTracerTest = async (req, res, next) => {
+const deleteTracerTest = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered}deleteTracerTest`, {
     errorContext: errorContext,
   });
   //Variable Decleration
   var data = "";
   var validatorResult = "";
-  var successMessgae = "";
+  var successMessage = "";
   const parameters = req.body;
   parameters.trfId = req.params.id;
   //Validate Data
-  validatorResult = await tracerTestValidator.validateForDelteTRF.validateAsync(
-    parameters
-  );
+  validatorResult =
+    await tracerTestValidator.validateForUpdateDeleteTRF.validateAsync(
+      parameters
+    );
   //Service Call
   const trfIdExistCount = await tracerTestService.checkExistTrf(
     validatorResult
@@ -120,11 +360,11 @@ const deleteTracerTest = async (req, res, next) => {
     ); //If TRF does not exists
   }
   //Setting Success Message
-  successMessgae = tracerTestMessage.success.deletedTRF;
+  successMessage = tracerTestMessage.success.deletedTRF;
   // Send Responce
   res.send({
     error: 0,
-    message: successMessgae,
+    message: successMessage,
   });
   logger.info(`${LoggerMessages.infoMessages.exited}deleteTracerTest`, {
     errorContext: errorContext,
@@ -132,7 +372,9 @@ const deleteTracerTest = async (req, res, next) => {
 };
 
 export default {
+  getAllTracerTRF,
   createTracerTest,
   editTracerTest,
+  setTracerTestStatus,
   deleteTracerTest,
 };

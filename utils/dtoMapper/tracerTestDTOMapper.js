@@ -1,0 +1,84 @@
+
+import tracerTestDTO from "../../controllers/tracerTest/tracerTestDTO.js";
+import IDTOMapper from "./IDTOMapper.js";
+
+class tracerTestDTOMapper extends IDTOMapper {
+  constructor() {
+    super();
+  }
+  map(data) {
+    const tracerTest = new tracerTestDTO()
+    tracerTest.trfId = data.trf_id;
+    tracerTest.companyName = data.company_name;
+    tracerTest.companyAddress = data.company_address;
+    tracerTest.referenceCourierId = data.reference_courier_id;
+    tracerTest.invoiceNumber = data.invoice_number;
+    tracerTest.birlaFibre = data.birla_fibre;
+    tracerTest.productTypeId = data.product_type_id;
+    tracerTest.fabricOrderNumber = data.fabric_order_number;
+    tracerTest.brandName = data.brand_name;
+    tracerTest.sampleBatchNumber = data.sample_batch_no;
+    tracerTest.garmenterName = data.garmenter;
+    tracerTest.finishedFabricManufacturerName = data.finished_fabric_manufacturer;
+    tracerTest.greigeFabricManufacturerName = data.greige_fabric_manufacturer;
+    tracerTest.spinnerName = data.spinner;
+    tracerTest.claimedComposition = data.claimed_composition;
+    tracerTest.warpWeft = data.warp_weft;
+    tracerTest.fabricGsm = data.fabric_gsm;
+    tracerTest.courierId = data.courier_id;
+    tracerTest.sampleBatchNumber = data.sample_no;
+    tracerTest.isRejected = data.is_rejected;
+    tracerTest.isShortlisted = data.is_shortlisted;
+    tracerTest.remarks = data.remarks;
+    tracerTest.isDeleted = data.is_deleted;
+    tracerTest.isSubmitted = data.is_submitted;
+    tracerTest.isVerified = data.is_verified;
+    tracerTest.companyKeyId = data.company_key_id;
+    tracerTest.createdDate = data.created_date;
+    tracerTest.createdBy = data.created_by;
+    tracerTest.modifiedDate = data.modified_date;
+    tracerTest.modifiedBy = data.modified_by;
+    tracerTest.testedDate = data.tested_date;
+    tracerTest.testReferenceNumber = data.test_reference_number;
+    tracerTest.productionDate = data.production_date;
+    tracerTest.productDetails = data.product_details;
+    tracerTest.notifyUsersEmail = data.notify_users_email;
+    tracerTest.tracerRegion = data.tracer_region;
+    tracerTest.referenceNumber = data.reference_no;
+    tracerTest.testedBy = data.tested_by;
+    tracerTest.otherBrandName = data.other_brandname;
+    tracerTest.otherGarmenterName = data.other_garmentname;
+    tracerTest.otherFinishedFabricManufacturerName = data.other_ffmname;
+    tracerTest.otherGreigeFabricManufacturerName = data.other_gfmname;
+    tracerTest.otherSpinnerName = data.other_spinnername;
+    tracerTest.shortlistDate = data.shortlist_date;
+    tracerTest.courierDate = data.courier_date;
+    tracerTest.isRejectReason = data.is_reject_reason;
+    tracerTest.rejectReasonText = data.reject_reason_text;
+    tracerTest.rejectRemark = data.reject_remark;
+    tracerTest.notVerifiedReasonText = data.not_verified_reason_text;
+    tracerTest.sanitizedBrandName = data.sanitized_brandame;
+    tracerTest.claimedComposition1 = data.claimed_composition1;
+    tracerTest.claimedComposition2 = data.claimed_composition2;
+    tracerTest.claimedComposition3 = data.claimed_composition3;
+    tracerTest.claimedComposition4 = data.claimed_composition4;
+    tracerTest.claimedCompositionText1 = data.claimed_composition_text1;
+    tracerTest.claimedCompositionText2 = data.claimed_composition_text2;
+    tracerTest.claimedCompositionText3 = data.claimed_composition_text3;
+    tracerTest.claimedCompositionText4 = data.claimed_composition_text4;
+    tracerTest.otherClaimedCompositionText1 = data.other_claimed_composition_text1;
+    tracerTest.otherClaimedCompositionText2 = data.other_claimed_composition_text2;
+    tracerTest.otherClaimedCompositionText3 = data.other_claimed_composition_text3;
+    tracerTest.otherClaimedCompositionText4 = data.other_claimed_composition_text4;
+    tracerTest.warpWeftBlend = data.warp_weft_blend;
+    tracerTest.warpWeftWidth = data.warp_weft_width;
+    tracerTest.warpWeftConstruction = data.warp_weft_c;
+    tracerTest.yarnType = data.yarn_type;
+    tracerTest.fromDate = data.from_date;
+    tracerTest.trfDocumentId = data.trf_document_id;
+    tracerTest.tracerDocument.documentName = data.document_name;
+    tracerTest.tracerDocument.documentFileName = data.document_file_name;
+    return tracerTest;
+  }
+}
+export default tracerTestDTOMapper;
