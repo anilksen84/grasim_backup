@@ -501,6 +501,7 @@ const updateShipmentProductReceQty = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} updateShipmentProductReceQty`, {
     filepath: filePath,
   });
+  //this code to merge
   const {userId} = req.user
   const {shipmentProductId,productReceiveQty,productDescription} = req.body
   const validationData =
