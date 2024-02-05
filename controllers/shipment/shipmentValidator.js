@@ -30,7 +30,7 @@ const addShipmentProduct = Joi.object().keys({
     productQty: Joi.number().required(),
     productUom: Joi.string().required(),
     blendPercentage: Joi.number().required(),
-    userId: Joi.number().required(),
+     userId: Joi.number().required(),
 });
 const deleteShipmentProduct = Joi.object().keys({
     shipmentId: Joi.number().required(),
@@ -128,6 +128,5 @@ const receiveShipmentValidator = Joi.object().keys({
 
 export default {
     getNewShipmentCount, viewShipment, patchShipment, deleteShipment, deleteShipment, linkUnlinkShipment, addShipmentProduct, deleteShipmentProduct
-    , createExtShipment, viewExtShipment, createShipment,
-    getNewShipmentCount, receiveShipmentValidator, receiveMultipleShipmentValidator, downloadShipmentsValidator, getShipmentsValidator, shipmentIdValidator, deleteShipmentProductLotsValidator, generateForestShipmentValidator
+    , createExtShipment, viewExtShipment, createShipment, receiveShipmentValidator, receiveMultipleShipmentValidator, downloadShipmentsValidator, getShipmentsValidator, shipmentIdValidator, deleteShipmentProductLotsValidator, generateForestShipmentValidator
 }

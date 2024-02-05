@@ -18,12 +18,19 @@ shipment.post("/external", shipmentController.addExternalShipmentProduct)
 shipment.patch("/:shipmentId", shipmentController.patchShipmentById)
 
 shipment.get('/:shipmentId', shipmentController.viewShipment)
+
 shipment.patch('/', shipmentController.patchShipment) // it has link,unlink,shipmentRead API // patchShipment
+
 shipment.delete('/', shipmentController.deleteShipment)
+
 shipment.post('/:shipmentId/shipment-product', shipmentController.addShipmentProduct)
+
 shipment.delete('/:shipmentId/shipment-product/:productId', shipmentController.deleteShipmentProduct)
+
 shipment.post('/external-vendor', shipmentController.createExtShipment)
+
 shipment.get('/external-vendor/:productId', shipmentController.viewExtShipment)
+
 shipment.get("/", shipmentController.getShipments)
 // shipment.get('/view-txn-certificate/:id',shipmentController.viewTxnCertificate)
 export default shipment;

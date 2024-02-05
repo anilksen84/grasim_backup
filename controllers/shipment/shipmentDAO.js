@@ -578,7 +578,7 @@ const getSumProductQuantity = async (orderId) => {
 const getExternalVendorShipmentFromShipmentId = async (shipmentId) => {
     return await sequelize.query(`SELECT ext_vendor_shipment_id,
                                     shipment_id,
-                                    Invoice_number,
+                                    invoice_number,
                                     invoice_date,
                                     order_number,
                                     shipment_transport_mode,
@@ -1053,7 +1053,7 @@ INNER JOIN shipment s2 ON s2.shipment_id = sl.shipment_id
 const getExternalShipmentDetails = async (value) => {
     return await sequelize.query(` SELECT ext_vendor_shipment_id,
    shipment_id,
-   Invoice_number,
+   invoice_number,
    invoice_date,
    order_number,
    shipment_transport_mode,
@@ -1195,8 +1195,8 @@ WHERE ext_vendor_shipment_product_id = $shipmentProductId AND evsp.is_deleted=0;
 }
 const checkDuplicateInvoiceShipment = async (value) => {
     return await sequelize.query(`SELECT COUNT(*) FROM shipment 
-    WHERE 	invoice_number = $invoiceNumber and is_deleted=0 and is_cancelled=0
-            AND seller_company_key_id = $sellerCompanyKeyId;`,
+    WHERE 	invoice_number = $invoice_number and is_deleted=0 and is_cancelled=0
+            AND seller_company_key_id = $seller_company_key_id;`,
         {
             bind: value,
             type: QueryTypes.SELECT
@@ -1205,21 +1205,23 @@ const checkDuplicateInvoiceShipment = async (value) => {
 const checkExistCompanyRolesMapping = async (value) => {
     return await sequelize.query(`SELECT COUNT(*) FROM company_roles_mapping crm
     INNER JOIN company_roles cr ON cr.company_role_id = crm.company_role_id
-    WHERE company_key_id = $sellerCompanyKeyId AND cr.company_role_shortname = 'PF';`,
+    WHERE company_key_id = $seller_company_key_id AND cr.company_role_shortname = 'PF';`,
         {
             bind: value,
             type: QueryTypes.SELECT
         });
 }
 const insertIntoShipment = async (value) => {
+    console.log("insertIntoShipment",value)
     return await sequelize.query(` INSERT INTO shipment (shipment_id, invoice_number, invoice_date, shipment_transport_mode, shipment_description,
         seller_company_key_id, buyer_company_key_id, seller_company_bu_id, buyer_company_bu_id, linked_forest_key_id,created_by)
-VALUES ((SELECT MAX(shipment_id) from shipment)+1, $invoiceNumber, $invoiceDate, $shipmentTransportMode, $shipmentDescription
-,$sellerCompanyKeyId,$buyerCompanyKeyId,$sellerCompanyBuId,$buyerCompanyBuId,$forestCompanyKeyId,$userId);`,
+VALUES ((SELECT MAX(shipment_id) from shipment)+1, $invoice_number, $invoice_date, $shipment_transport_mode, $shipment_description
+,$seller_company_key_id,$buyer_company_key_id,$seller_company_bu_id,$buyer_company_bu_id,$linked_forest_key_id,$created_by);`,
         {
             bind: value,
             type: QueryTypes.INSERT
         });
+        
 }
 //  const selectCreatedDate = async (value) => {
 //    return await sequelize.query(`SELECT created_date FROM shipment  WHERE shipment_id = $shipmentId and is_deleted = 0 limit 1;`,

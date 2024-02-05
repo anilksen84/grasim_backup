@@ -5,38 +5,46 @@ import { fileURLToPath } from "url";
 import shipmentServices from './shipmentService.js'
 import shipmentValidator from './shipmentValidator.js'
 import { SHIPMENTS } from "../../helpers/commonStrings.js";
+import ShipmentEntityMapper from "../../utils/entityMapper/ShipmentEntityMapper.js";
+import ShipmentDTOMapper from "../../utils/dtoMapper/ShipmentDTOMapper.js";
+import ExternalVendorShipmentDTOMapper from "../../utils/dtoMapper/ExternalVendorShipmentDTOMapper.js";
+import { getNextIdToInsert, getStatus } from "../../helpers/commonFunctions.js";
 var filePath = fileURLToPath(import.meta.url);
 
 
 const viewShipment = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} viewShipment`, { filepath: filePath })
-  if (req.query.type == SHIPMENTS.PRODUCTLOTS) // TODO in query
+  if (req.query.type == SHIPMENTS.PRODUCT_LOTS) // TODO in query
   {
     const validationData = await shipmentValidator.viewShipment.validateAsync({ shipmentId: req.params.shipmentId });
     const result = await shipmentServices.getShipmentProductLotsByShipmentId(validationData);
     res.status(httpStatus.OK).send({
       error: 0,
-      msg: SHIPMENTS.SHIPMENTPRODUCTS,
+      msg: SHIPMENTS.SHIPMENT_PRODUCTS,
       data: result,
     });
   }
-  else if (req.query.type == SHIPMENTS.EXTERNALSHIPMENT) {
-
+  else if (req.query.type == SHIPMENTS.EXTERNAL_SHIPMENT) {
     const validationData = await shipmentValidator.viewShipment.validateAsync({ shipmentId: req.params.shipmentId });
     const result = await shipmentServices.getExternalShipmentDetails(validationData);
+    // const responseData = new ExternalVendorShipmentDTOMapper().map(result)
+    
     res.status(httpStatus.OK).send({
       error: 0,
-      msg: SHIPMENTS.EXTERNALSHIPMENTDETAILS,
+      msg: SHIPMENTS.EXTERNAL_SHIPMENT_DETAILS,
       data: result,
     });
   }
   else {
     const validationData = await shipmentValidator.viewShipment.validateAsync({ shipmentId: req.params.shipmentId });
-    const result = await shipmentServices.viewShipment(validationData);
+    const data = await shipmentServices.viewShipment(validationData);
+    const responseData = new ShipmentDTOMapper().map(data.shipment[0],data.products)
+    console.log("data.shipment[0]",data.shipment[0],"data.products",data.products)
+    console.log("responseData",responseData)
     res.status(httpStatus.OK).send({
       error: 0,
-      msg: SHIPMENTS.SHIPMENTVIEW,
-      data: result,
+      msg: SHIPMENTS.SHIPMENT_VIEW,
+      data: responseData,
     });
   }
   logger.info(`${LoggerMessages.infoMessages.exited} viewShipment`, { filepath: filePath })
@@ -51,7 +59,7 @@ const getShipments = async (req, res) => {
     const result = await shipmentServices.getNewShipmentCount(validationData);
     res.status(httpStatus.OK).send({
       error: 0,
-      msg: SHIPMENTS.NEWSHIPMENTCOUNT,
+      msg: SHIPMENTS.NEW_SHIPMENT_COUNT,
       data: result,
     });
   }
@@ -60,11 +68,13 @@ const getShipments = async (req, res) => {
       logger.info(`${LoggerMessages.infoMessages.entered} downloadIncomingShipments`, { filepath: filePath })
       const result = await shipmentValidator.downloadShipmentsValidator.validateAsync({ companyId, searchText: action.searchText, shipmentStatus: action.shipmentStatus })
       const data = await shipmentServices.downloadIncomingShipments(result)
+      console.log("data",data)
+      const responseData = data.map(result=>new ShipmentDTOMapper().map(result))
       res.status(httpStatus.OK)
         .send({
           success: true,
           msg: SHIPMENTS.FETCHED_SUCCESS_MESSAGE,
-          data: data
+          data: responseData
         })
       logger.info(`${LoggerMessages.infoMessages.exited} downloadIncomingShipments`, { filepath: filePath })
     }
@@ -72,11 +82,14 @@ const getShipments = async (req, res) => {
       logger.info(`${LoggerMessages.infoMessages.entered} downloadOutgoingShipments`, { filepath: filePath })
       const result = await shipmentValidator.downloadShipmentsValidator.validateAsync({ companyId, searchText: action.searchText, shipmentStatus: action.shipmentStatus })
       const data = await shipmentServices.downloadOutgoingShipments(result)
+      console.log("data",data)
+      const responseData = data.map(result=>new ShipmentDTOMapper().map(result))
+      console.log("responseData",responseData)
       res.status(httpStatus.OK)
         .send({
           success: true,
           msg: SHIPMENTS.FETCHED_SUCCESS_MESSAGE,
-          data: data
+          data: responseData
         })
       logger.info(`${LoggerMessages.infoMessages.exited} downloadOutgoingShipments`, { filepath: filePath })
     }
@@ -86,11 +99,15 @@ const getShipments = async (req, res) => {
       logger.info(`${LoggerMessages.infoMessages.entered} getIncomingShipments`, { filepath: filePath })
       const result = await shipmentValidator.getShipmentsValidator.validateAsync({ companyId, searchText: action.searchText, fromDate: action.fromDate, toDate: action.toDate, pageSize: action.pageSize, pageNumber: action.pageNumber, shipmentStatus: action.shipmentStatus })
       const data = await shipmentServices.getIncomingShipments(result)
+      console.log("getIncomingShipments",data)
+      const responseData = data.filter((result) => getStatus(data.status, result.shipmentStatus)).map((result)=>new ShipmentDTOMapper().map(result))
+  //.filter((shipment) => getStatus(shipment.status, result.shipmentStatus)).map((shipment) => 
+  //new ShipmentDTOMapper().map(shipment))
       res.status(httpStatus.OK)
         .send({
           success: true,
           msg: SHIPMENTS.FETCHED_SUCCESS_MESSAGE,
-          data: data
+          data: responseData
         })
       logger.info(`${LoggerMessages.infoMessages.exited} getIncomingShipments`, { filepath: filePath })
     }
@@ -128,7 +145,7 @@ const deleteShipmentProductLots = async (req, res) => {
 
 const createShipment = async (req, res) => {
   const action = req.body
-  logger.info(`${LoggerMessages.infoMessages.entered} createShipment`, { filepath: filePath })
+  logger.info(`${LoggerMessages.infoMessages.entered} createShipment1`, { filepath: filePath })
   const { companyId, userId } = req.user
   if (action.type == SHIPMENTS.FOREST) {
     logger.info(`${LoggerMessages.infoMessages.entered} generateForestShipment`, { filepath: filePath })
@@ -155,10 +172,12 @@ const createShipment = async (req, res) => {
       invoiceNumber, invoiceDate, shipmentTransportMode, shipmentDescription, buyerCompanyKeyId
       , sellerCompanyKeyId, sellerCompanyTypeName, buyerCompanyBuId, sellerCompanyBuId, forestCompanyKeyId, userId
     });
-    const result = await shipmentServices.createShipment(validationData)
+    const entityData = new ShipmentEntityMapper().map(validationData)
+    console.log("entityData",entityData)
+    const result = await shipmentServices.createShipment(entityData)
     res.status(httpStatus.OK).send({
       error: 0,
-      msg: SHIPMENTS.SHIPMENTCREATED,
+      msg: SHIPMENTS.SHIPMENT_CREATED,
       data: result,
     });
     logger.info(`${LoggerMessages.infoMessages.exited} createShipment`, { filePath: filePath })
@@ -184,11 +203,13 @@ const getExternalVendorShipment = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} getExternalVendorShipment`, { filepath: filePath })
   const result = await shipmentValidator.shipmentIdValidator.validateAsync({ shipmentId: req.query.shipmentId });
   const data = await shipmentServices.getExternalVendorShipmentFromShipmentId(result)
+  console.log("DATA", data)
+  const responseData = new ExternalVendorShipmentDTOMapper().map(data[0])
   res.status(httpStatus.OK)
     .send({
       success: true,
       msg: SHIPMENTS.FETCHED_SUCCESS_MESSAGE,
-      data: data
+      data: responseData
     })
   logger.info(`${LoggerMessages.infoMessages.exited} getExternalVendorShipment`, { filepath: filePath })
 
@@ -212,14 +233,13 @@ const addExternalShipmentProduct = async (req, res) => {
 }
 
 const patchShipment = async (req, res) => {
-  const action = req.query
+ const action = req.query
   const { companyId, userId } = req.user
   logger.info(`${LoggerMessages.infoMessages.entered} patchShipment`, { filepath: filePath })
-
+  console.log("HERE1",req.body)
   if (action.type == SHIPMENTS.BULK && req.body.receive == true) {
     logger.info(`${LoggerMessages.infoMessages.entered} receiveMultipleShipment`, { filepath: filePath })
     const result = await shipmentValidator.receiveMultipleShipmentValidator.validateAsync({ shipmentIds: req.body.shipmentIds, userId })
-
     const data = await shipmentServices.receiveMultipleShipment(result)
     res.send({
       success: true,
@@ -229,21 +249,22 @@ const patchShipment = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.exited} receiveMultipleShipment`, { filepath: filePath })
   }
   else if (req.body.action == SHIPMENTS.LINK) {
-    const validationData = await shipmentValidator.linkUnlinkShipment.validateAsync(req.body);
+    const validationData = await shipmentValidator.linkUnlinkShipment.validateAsync({action,shipmentId: req.body.shipmentId,orderId: req.body.orderId,userId});
     const result = await shipmentServices.linkShipment(validationData);
     res.status(httpStatus.OK).send({
       error: 0,
-      msg: SHIPMENTS.SHIPMENTLINK,
+      msg: SHIPMENTS.SHIPMENT_LINK,
       data: result,
     });
   }
   else if (req.body.action == SHIPMENTS.UNLINK) {
-    const validationData = await shipmentValidator.linkUnlinkShipment.validateAsync(req.body);
+    console.log("HERE",req.body)
+    const validationData = await shipmentValidator.linkUnlinkShipment.validateAsync({action,shipmentId: req.body.shipmentId,orderId: req.body.orderId,userId});
     const result = await shipmentServices.unlinkShipment(validationData);
     res.status(httpStatus.OK).send({
       error: 0,
-      msg: SHIPMENTS.SHIPMENTUNLINK,
-      data: result,
+      msg: SHIPMENTS.SHIPMENT_UNLINK,
+      data: result[0],
     });
   }
   else {
@@ -251,7 +272,7 @@ const patchShipment = async (req, res) => {
     const result = await shipmentServices.patchShipment(validationData);
     res.status(httpStatus.OK).send({
       error: 0,
-      msg: SHIPMENTS.PATCHSHIPMENT,
+      msg: SHIPMENTS.PATCH_SHIPMENT,
       data: result,
     });
   }
@@ -280,11 +301,12 @@ const patchShipmentById = async (req, res) => {
 const deleteShipment = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} deleteShipment`, { filepath: filePath })
   // const shipmentId = req.params.id;
-  const validationData = await shipmentValidator.deleteShipment.validateAsync(req.body);
+  const {userId } = req.user
+  const validationData = await shipmentValidator.deleteShipment.validateAsync({shipmentId:req.body.shipmentId,userId});
   const result = await shipmentServices.deleteShipment(validationData);
   res.status(httpStatus.OK).send({
     error: 0,
-    msg: SHIPMENTS.SHIPMENTDELETED,
+    msg: SHIPMENTS.SHIPMENT_DELETED,
     data: result,
   });
   logger.info(`${LoggerMessages.infoMessages.exited} deleteShipment`, { filepath: filePath })
@@ -292,12 +314,13 @@ const deleteShipment = async (req, res) => {
 const addShipmentProduct = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} addShipmentProduct`, { filepath: filePath })
   const shipmentId = req.params.shipmentId
-  const { productLotNumber, productId, productDescription, productQty, productUom, blendPercentage, userId } = req.body
+   const {userId } = req.user
+  const { productLotNumber, productId, productDescription, productQty, productUom, blendPercentage } = req.body
   const validationData = await shipmentValidator.addShipmentProduct.validateAsync({ shipmentId, productLotNumber, productId, productDescription, productQty, productUom, blendPercentage, userId });
   const result = await shipmentServices.addShipmentProduct(validationData);
   res.status(httpStatus.OK).send({
     error: 0,
-    msg: SHIPMENTS.ADDEDSHIPMENTPRODUCT,
+    msg: SHIPMENTS.ADDED_SHIPMENT_PRODUCT,
     data: result,
   });
   logger.info(`${LoggerMessages.infoMessages.exited} addShipmentProduct`, { filepath: filePath })
@@ -307,27 +330,29 @@ const deleteShipmentProduct = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} deleteShipmentProduct`, { filepath: filePath })
   const shipmentId = req.params.shipmentId;
   const shipmentProductId = req.params.productId
-  const { userId } = req.body
+  const { userId } = req.user
   const validationData = await shipmentValidator.deleteShipmentProduct.validateAsync({ shipmentId, shipmentProductId, userId });
+ // validationData.userId = req.user.userId;
   const result = await shipmentServices.deleteShipmentProduct(validationData);
   res.status(httpStatus.OK).send({
     error: 0,
-    msg: SHIPMENTS.SHIPMENTPRODUCTDELETED,
+    msg: SHIPMENTS.SHIPMENT_PRODUCT_DELETED,
     data: result,
   });
   logger.info(`${LoggerMessages.infoMessages.exited} deleteShipmentProduct`, { filepath: filePath })
 };
 
 const createExtShipment = async (req, res) => {
+  const { userId } = req.user
   logger.info(`${LoggerMessages.infoMessages.entered} createExtShipment`, { filePath: filePath })
-  const { shipmentId, invoiceNumber, invoiceDate, orderNumber, shipmentTransportMode, shipmentDescription, buyerCompanyKeyId, sellerCompanyKeyId, sellerCompanyTypeName, shipmentDate, userId } = req.body;
+  const { shipmentId, invoiceNumber, invoiceDate, orderNumber, shipmentTransportMode, shipmentDescription, buyerCompanyKeyId, sellerCompanyKeyId, sellerCompanyTypeName, shipmentDate } = req.body;
   const validationData = await shipmentValidator.createExtShipment.validateAsync({
     shipmentId, invoiceNumber, invoiceDate, orderNumber, shipmentTransportMode, shipmentDescription, buyerCompanyKeyId, sellerCompanyKeyId, sellerCompanyTypeName, shipmentDate, userId
   });
   const result = await shipmentServices.createExtShipment(validationData);
   res.status(httpStatus.OK).send({
     error: 0,
-    msg: SHIPMENTS.EXTERNALSHIPMENTCREATED,
+    msg: SHIPMENTS.EXTERNAL_SHIPMENT_CREATED,
     data: result,
   });
   logger.info(`${LoggerMessages.infoMessages.exited} createExtShipment`, { filePath: filePath })
@@ -340,7 +365,7 @@ const viewExtShipment = async (req, res) => {
   const result = await shipmentServices.viewExtShipment(validationData)
   res.status(httpStatus.OK).send({
     error: 0,
-    msg: SHIPMENTS.SHIPMENTVIEW,
+    msg: SHIPMENTS.SHIPMENT_VIEW,
     data: result,
   });
   logger.info(`${LoggerMessages.infoMessages.exited} viewExtShipment`, { filePath: filePath })

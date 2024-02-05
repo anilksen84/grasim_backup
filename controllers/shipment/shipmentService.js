@@ -40,8 +40,9 @@ const viewShipment = async (value) => {
   } else {
     data = await shipmentDAO.getProductDetailsByOrderShipment(value);
   }
+  // return res.filter((shipment) =>  new ShipmentDTOMapper().map(shipment: invoices, products: data))
 
-  return { shipment: invoices, products: data };
+ return { shipment: invoices, products: data };
 };
 
 const patchShipment = async (value) => {
@@ -57,6 +58,7 @@ const deleteShipment = async (value) => {
   });
 };
 const unlinkShipment = async (value) => {
+ 
   await shipmentDAO.deleteFromOrderShipment(value);
   await shipmentDAO.deleteFromShipment(value);
   await shipmentDAO.deleteFromShipmentProduct(value);
@@ -66,6 +68,7 @@ const unlinkShipment = async (value) => {
 };
 
 const linkShipment = async (value) => {
+  console.log("VALUE",value)
   const checkExist = await shipmentDAO.CheckExistOrderShipment(value);
   if (checkExist[0].count > 0) {
     const orderShipmentID = await shipmentDAO.OrderShipmentId(value); //restoreOrderShipments
@@ -140,6 +143,7 @@ const viewExtShipment = async (value) => {
   return await shipmentDAO.viewExtShipment(value);
 };
 const createShipment = async (value) => {
+  console.log("createShipment", value)
   const isDuplicate = await shipmentDAO.checkDuplicateInvoiceShipment(value);
   if (isDuplicate[0].count > 0) {
     throw new APIError(httpStatus.CONFLICT, shipmentMessage.error.invoiceExist);
@@ -185,7 +189,9 @@ const downloadIncomingShipments = async (result) => {
     const temp = await shipmentDAO.downloadIncomingShipments(_ids[i], result.searchText)
     res.push(...temp)
   }
-  return res.filter((shipment) => getStatus(shipment.status, result.shipmentStatus)).map((shipment) => new ShipmentDTOMapper().map(shipment))
+
+return res
+ // return res.filter((shipment) => getStatus(shipment.status, result.shipmentStatus)).map((shipment) => new ShipmentDTOMapper().map(shipment))
 }
 
 const getIncomingShipments = async (result) => {
@@ -214,7 +220,8 @@ const getIncomingShipments = async (result) => {
     const temp = await shipmentDAO.getIncomingShipments(_ids[i], result.searchText, result.fromDate, result.toDate, result.pageSize, recordStartCount)
     res.push(...temp)
   }
-  return res.filter((shipment) => getStatus(shipment.status, result.shipmentStatus)).map((shipment) => new ShipmentDTOMapper().map(shipment))
+  return res
+  //.filter((shipment) => getStatus(shipment.status, result.shipmentStatus)).map((shipment) => new ShipmentDTOMapper().map(shipment))
 }
 
 const getOutgoingShipments = async (result) => {
