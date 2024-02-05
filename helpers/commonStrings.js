@@ -103,6 +103,20 @@ const SHIPMENTS = {
     DOWNLOAD: "download",
     INCOMING: "incoming",
     OUTGOING: "outgoing",
+    SHIPMENTCREATED: "Shipment created successfully",
+    SHIPMENTDELETED: "Shipment deleted successfully",
+    EXTERNALSHIPMENTCREATED: "External vendor shipment successfully",
+    SHIPMENTVIEW: "Shipment details fetched successfully",
+    SHIPMENTPRODUCTDELETED: "Deleted the shipment product",
+    SHIPMENTLINK: "Shipment linked successfully",
+    SHIPMENTUNLINK: "Unlinked Shipment successfully",
+    PATCHSHIPMENT: "Shipment status marked read",
+    SHIPMENTPRODUCTDELETED: "Shipment product successfully",
+    ADDEDSHIPMENTPRODUCT: "Added shipment product successfully",
+    EXTERNALSHIPMENTDETAILS: "External shipment details successfully",
+    SHIPMENTPRODUCTS: "Fetched shipment product details successfully",
+    NEWSHIPMENTCOUNT: "New Shipment count extracted successfully",
+    UOM_LIST:"extracted UOM list"
 }
 
 export { ORDERS, USERS, PROCESS_LOSS, PRODUCTS, SHIPMENTS, COMPANIES }

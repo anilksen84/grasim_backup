@@ -1721,6 +1721,21 @@ const receiveMultipleShipment = async (results) => {
   return 1
 }
 
+const getUom = async (value) => {
+  if (value.unitMapType === 0 || value.unitMapType === undefined ) { 
+    const data = await shipmentDAO.getUomWithoutType();
+
+    return data;
+
+  } else {
+    const data = await shipmentDAO.getUomWithType(value)
+
+    return data;
+  }
+        //  const result = data[0].map((uomData) => new UomDTO(uomData).getUomAndId());
+    //    const result = UomDTOMapper.getUomDetails(data[0]);
+        //  return result;
+}
 
 export default {
   getNewShipmentCount, receiveMultipleShipment, receiveShipment,
@@ -1740,6 +1755,8 @@ export default {
   deleteShipmentProduct,
   createExtShipment,
   viewExtShipment,
+  createShipment,
+  getUom,
   createShipment,
   getNewShipmentCount, 
   rejectShipmentDocumentServices, 
