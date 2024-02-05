@@ -14,8 +14,6 @@ var filePath = fileURLToPath(import.meta.url);
 // 1) MESSAGES TO BE SENT FROM A COMMON FILE
 // 2) REMOVE CONSOLE LOGS
 
-var filePath = fileURLToPath(import.meta.url); 
-
 /*const getNewShipmentCount = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} getNewShipmentCount`, { filepath: filePath })
   const validationData = await shipmentValidator.getNewShipmentCount.validateAsync(req.body);
@@ -734,9 +732,9 @@ const createShipment = async (req, res) => {
       invoiceNumber, invoiceDate, shipmentTransportMode, shipmentDescription, buyerCompanyKeyId
       , sellerCompanyKeyId, sellerCompanyTypeName, buyerCompanyBuId, sellerCompanyBuId, forestCompanyKeyId, userId
     });
-    const entityData = new ShipmentEntityMapper().map(validationData)
-    console.log("entityData",entityData)
-    const result = await shipmentServices.createShipment(entityData)
+   // const entityData = new ShipmentEntityMapper().map(validationData)
+   // console.log("entityData",entityData)
+    const result = await shipmentServices.createShipment(validationData)
     res.status(httpStatus.OK).send({
       error: 0,
       msg: SHIPMENTS.SHIPMENT_CREATED,
@@ -957,11 +955,14 @@ const getUom = async (req, res) => {
       .send({ error: 0, msg: SHIPMENTS.UOM_LIST, data: result });
   logger.info(`${LoggerMessages.infoMessages.exited} getUom`,{filepath: filePath})
 };
+
 export default {
   getShipments, viewShipment, patchShipment, deleteShipment, addShipmentProduct, deleteShipmentProduct, createExtShipment,
   viewExtShipment, createShipment, patchShipmentById, getExternalVendorShipment, addExternalShipmentProduct, deleteShipmentProductLots, createShipment, getShipmentProducts
- shipmentLots, shipmentTraceByOrderId, getShipmentIdByInvoiceNumber, checkProductLotsDuplicate, uploadShipmentCsv, 
+ , shipmentTraceByOrderId, getShipmentIdByInvoiceNumber, checkProductLotsDuplicate, uploadShipmentCsv, 
  updateReturnShipmentStock, patchShipmentProductLot, extVendorProductUpdate, extVendorUpdate, getExportDocumentShipmentId, 
  updateReversalReceRejShipment, updateShipmentProductReceQty, validateShipmentLotExistence, getShipmentIdByAssetsId, 
- getShipmentProductsByOrderId,getShipmentById,patchShipment //getNewShipmentCount
+ getShipmentProductsByOrderId,getShipmentById,patchShipment,patchShipmentProduct,updateShipment,addShipmentProductLots
+ ,deleteExtVendorShipment,deleteExtVendorShipmentProduct,getShipmentProductId,shipmentLots,getUom,patchShipmentDocument //getNewShipmentCount shipmentLots
 };
+//deleteExtVendorShipment,deleteExtVendorShipmentProduct,getShipmentProductId,shipmentLots
