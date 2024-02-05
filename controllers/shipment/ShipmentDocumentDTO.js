@@ -9,8 +9,7 @@ class ShipmentDocumentDTO {
     isShipped
     createdDate
     modifyDate
-    //TODO : import orderDTO
-    // order = new OrderDTO() 
+
 }
 
 export default ShipmentDocumentDTO
