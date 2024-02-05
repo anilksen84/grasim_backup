@@ -35,20 +35,13 @@ const COMPANIES = {
     TYPE: 'type',
     PENDING: 'pending',
     BUSINESS_UNIT_ID: 'business_unit_id',
-    COMPANY_TYPE_ID: "type_id",
-    FETCHED_SUCCESS_MESSAGE: "FETCHED SUCCESSFULLY",
-    PENDING_COMPANIES: "pending",
-    UPDATED_SUCCESS_MESSAGE: "UPDATED SUCCESSFULLY",
-    DELETED_SUCCESS_MESSAGE: "DELETED SUCCESSFULLY"
+    COMPANY_TYPE_ID: "type_id"
+
 }
-
-
-
 
 const BUSINESS_UNIT = {
 
 }
-
 
 const BANNERS = {
 
@@ -68,23 +61,56 @@ const SHIPMENTS = {
     BULK: "bulk",
     LINK: "link",
     UNLINK: "unlink",
-    PRODUCTLOTS: "product-lots",
-    EXTERNALSHIPMENT: "external-shipment",
+    PRODUCT_LOTS: "product-lots",
+    EXTERNAL_SHIPMENT: "external-shipment",
     COUNT: "count",
-    SHIPMENTCREATED: "Shipment created successfully",
-    SHIPMENTDELETED: "Shipment deleted successfully",
-    EXTERNALSHIPMENTCREATED: "External vendor shipment successfully",
-    SHIPMENTVIEW: "Shipment details fetched successfully",
-    SHIPMENTPRODUCTDELETED: "Deleted the shipment product",
-    SHIPMENTLINK: "Shipment linked successfully",
-    SHIPMENTUNLINK: "Unlinked Shipment successfully",
-    PATCHSHIPMENT: "Shipment status marked read",
-    SHIPMENTPRODUCTDELETED: "Shipment product successfully",
-    ADDEDSHIPMENTPRODUCT: "Added shipment product successfully",
-    EXTERNALSHIPMENTDETAILS: "External shipment details successfully",
-    SHIPMENTPRODUCTS: "Fetched shipment product details successfully",
-    NEWSHIPMENTCOUNT: "New Shipment count extracted successfully",
-    UOM_LIST:"extracted UOM list"
+    SHIPMENT_CREATED: "Shipment created successfully",
+    SHIPMENT_DELETED: "Shipment deleted successfully",
+    EXTERNAL_SHIPMENT_CREATED: "External vendor shipment successfully",
+    SHIPMENT_VIEW: "Shipment details fetched successfully",
+    SHIPMENT_PRODUCT_DELETED: "Deleted the shipment product",
+    SHIPMENT_LINK: "Shipment linked successfully",
+    SHIPMENT_UNLINK: "Unlinked Shipment successfully",
+    PATCH_SHIPMENT: "Shipment status marked read",
+    SHIPMENT_PRODUCT_DELETED: "Deleted shipment product and lot successfully",
+    ADDED_SHIPMENT_PRODUCT: "Added shipment product successfully",
+    EXTERNAL_SHIPMENT_DETAILS: "External shipment details successfully",
+    SHIPMENT_PRODUCTS: "Fetched shipment product details successfully",
+    NEW_SHIPMENT_COUNT: "New Shipment count extracted successfully",
+    DELETE_DOC: "deleteDoc",
+    DELETE_LINK_DOC: 'deleteLink',
+    APPROVE: "approve",
+    CERTIFICATE:"certificate",
+    DOCUMENT:"document",
+    EMAIL:"email",
+    SHIPMENT_TRACE:"shipmentTrace",
+    CERTIFICATE_TRACE:"certificateTrace",
+    GEO_TRACE:"geoTrace",
+    CHECK_SHIPMENT_LOTS:"checkShipmentLots",
+    GET_PRODUCTS:"getProducts",
+    VALIDATE_STOCK:"validateStock",
+    CANCEL_SHIPMENT:"cancelShipment",
+    REJECT_SHIPMENT:"rejectShipment",
+    PLACE_SHIPMENT:"placeShipment",
+    REVERSAL:"reversal",
+    DOWNLOAD: "download",
+    INCOMING: "incoming",
+    OUTGOING: "outgoing",
+    UPDATED_SUCCESS_MESSAGE:"Updated Successfully"
+    // SHIPMENT_CREATED: "Shipment created successfully",
+    // SHIPMENT_DELETED: "Shipment deleted successfully",
+    // EXTERNAL_SHIPMENT_CREATED: "External vendor shipment successfully",
+    // SHIPMENT_VIEW: "Shipment details fetched successfully",
+    // SHIPMENT_PRODUCT_DELETED: "Deleted the shipment product",
+    // SHIPMENT_LINK: "Shipment linked successfully",
+    // SHIPMENT_UNLINK: "Unlinked Shipment successfully",
+    // PATCH_SHIPMENT: "Shipment status marked read",
+    // SHIPMENT_PRODUCT_DELETED: "Shipment product successfully",
+    // ADDED_SHIPMENT_PRODUCT: "Added shipment product successfully",
+    // EXTERNAL_SHIPMENT_DETAILS: "External shipment details successfully",
+    // SHIPMENT_PRODUCTS: "Fetched shipment product details successfully",
+    // NEW_SHIPMENT_COUNT: "New Shipment count extracted successfully",
+    // UOM_LIST:"extracted UOM list"
 }
 
-export { ORDERS, USERS, PROCESS_LOSS, PRODUCTS, SHIPMENTS, COMPANIES }
+export { ORDERS, USERS, PROCESS_LOSS, PRODUCTS, SHIPMENTS }
