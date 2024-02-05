@@ -2,7 +2,6 @@ import httpStatus from "http-status";
 import { LoggerMessages, orderErrorMessage } from '../../utils/Messages.js'
 import { logger } from "../../config/logger.js";
 import { fileURLToPath } from "url";
-
 import shipmentServices from './shipmentService.js'
 import shipmentValidator from './shipmentValidator.js'
 import { SHIPMENTS } from "../../helpers/commonStrings.js";
@@ -236,60 +235,9 @@ const addExternalShipmentProduct = async (req, res) => {
 const patchShipment = async (req, res) => {
  const action = req.query
   const { companyId, userId } = req.user
-  
-  //const {reason,shipmentId,type} = req.body
-  
   logger.info(`${LoggerMessages.infoMessages.entered} patchShipment`, { filepath: filePath })
-
-  const validationData = await shipmentValidator.cancelShipment.validateAsync({userId,reason,shipmentId,type});
-
-  if(req.body.type == SHIPMENTS.CANCEL_SHIPMENT){
-
-    logger.info(`${LoggerMessages.infoMessages.entered} cancelShipment`, { filepath: filePath })
-
-      const result = await shipmentServices.cancelShipmentServices(validationData);
-      res.status(httpStatus.OK).send({
-        error: 0,
-        msg: SHIPMENTS.UPDATED_SUCCESS_MESSAGE,
-        data: result,
-      });
-
-    }
-    else if(req.body.action == SHIPMENTS.REJECT_SHIPMENT){
-      logger.info(`${LoggerMessages.infoMessages.entered} rejectShipment`, { filepath: filePath })
-      const result = await shipmentServices.rejectShipmentServices(validationData)
-      res.status(httpStatus.OK).send({
-        error: 0,
-        msg: SHIPMENTS.UPDATED_SUCCESS_MESSAGE,
-        data: result,
-      });  
-
-    }
-
-    else if(req.body.action == SHIPMENTS.PLACE_SHIPMENT){
-      logger.info(`${LoggerMessages.infoMessages.entered} placeShipment`, { filepath: filePath })
-      const result = await shipmentServices.placeShipmentServices(validationData)
-      res.status(httpStatus.OK).send({
-        error: 0,
-        msg: SHIPMENTS.ADDED_SUCCESS_MESSAGE,
-        data: result,
-      });
-    }
-    else if(req.body.action == SHIPMENTS.REVERSAL){
-
-      logger.info(`${LoggerMessages.infoMessages.entered} reversalShipment`, { filepath: filePath })
-  
-        const result = await shipmentServices.updateReversalReceRejShipmentServices(validationData);
-        res.status(httpStatus.OK).send({
-          error: 0,
-          msg: SHIPMENTS.UPDATED_SUCCESS_MESSAGE,
-          data: result,
-        });
-  
-      }
-
-
-  else if (action.type == SHIPMENTS.BULK && req.body.receive == true) {
+  console.log("HERE1",req.body)
+  if (action.type == SHIPMENTS.BULK && req.body.receive == true) {
     logger.info(`${LoggerMessages.infoMessages.entered} receiveMultipleShipment`, { filepath: filePath })
     const result = await shipmentValidator.receiveMultipleShipmentValidator.validateAsync({ shipmentIds: req.body.shipmentIds, userId })
     const data = await shipmentServices.receiveMultipleShipment(result)
@@ -394,7 +342,6 @@ const deleteShipmentProduct = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.exited} deleteShipmentProduct`, { filepath: filePath })
 };
 
-// TODO : CREATE A EXTERNAL SHIPMENT ENTITY
 const createExtShipment = async (req, res) => {
   const { userId } = req.user
   logger.info(`${LoggerMessages.infoMessages.entered} createExtShipment`, { filePath: filePath })
@@ -402,7 +349,6 @@ const createExtShipment = async (req, res) => {
   const validationData = await shipmentValidator.createExtShipment.validateAsync({
     shipmentId, invoiceNumber, invoiceDate, orderNumber, shipmentTransportMode, shipmentDescription, buyerCompanyKeyId, sellerCompanyKeyId, sellerCompanyTypeName, shipmentDate, userId
   });
-
   const result = await shipmentServices.createExtShipment(validationData);
   res.status(httpStatus.OK).send({
     error: 0,
@@ -412,7 +358,6 @@ const createExtShipment = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.exited} createExtShipment`, { filePath: filePath })
 };
 
-// TODO : CREATE EXTERNAL SHIPMENT DAO
 const viewExtShipment = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} viewExtShipment`, { filePath: filePath })
   const shipmentProductId = req.params.productId;

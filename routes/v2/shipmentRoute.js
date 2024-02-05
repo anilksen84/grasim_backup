@@ -56,7 +56,6 @@ shipment.patch("/:shipmentId", shipmentController.patchShipmentById)
 
 shipment.get('/:shipmentId', shipmentController.viewShipment)
 
-//shipment.get('/:shipmentId', shipmentController.viewShipment)
 shipment.patch('/', shipmentController.patchShipment) // it has link,unlink,shipmentRead API // patchShipment
 
 shipment.delete('/', shipmentController.deleteShipment)

@@ -1,6 +1,6 @@
-import express from 'express';
+import express from 'express'
+
+const order = express.Router()
 
 
-
-const orders = express.Router();
-export default orders;
+export default order
