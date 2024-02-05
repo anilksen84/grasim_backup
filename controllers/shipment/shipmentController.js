@@ -12,7 +12,7 @@ import {SHIPMENTS} from "../../helpers/commonStrings.js"
 
 var filePath = fileURLToPath(import.meta.url); 
 
-const getNewShipmentCount = async (req, res) => {
+/*const getNewShipmentCount = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} getNewShipmentCount`, { filepath: filePath })
   const validationData = await shipmentValidator.getNewShipmentCount.validateAsync(req.body);
   const result = await shipmentServices.getNewShipmentCount(validationData);
@@ -23,7 +23,7 @@ const getNewShipmentCount = async (req, res) => {
   });
   logger.info(`${LoggerMessages.infoMessages.exited} getNewShipmentCount`, { filepath: filePath })
 };
-
+*/
 
 
 const patchShipmentProduct = async (req, res) => {
@@ -608,13 +608,13 @@ const getShipments = async (req, res) => {
   const { companyId, userId } = req.user
   logger.info(`${LoggerMessages.infoMessages.entered} getShipments`, { filepath: filePath })
   if (action.type == SHIPMENTS.COUNT) {
-    const validationData = await shipmentValidator.getNewShipmentCount.validateAsync(req.query);
-    const result = await shipmentServices.getNewShipmentCount(validationData);
-    res.status(httpStatus.OK).send({
-      error: 0,
-      msg: SHIPMENTS.NEWSHIPMENTCOUNT,
-      data: result,
-    });
+    //const validationData = await shipmentValidator.getNewShipmentCount.validateAsync(req.query);
+    //const result = await shipmentServices.getNewShipmentCount(validationData);
+   // res.status(httpStatus.OK).send({
+    //  error: 0,
+    //  msg: SHIPMENTS.NEWSHIPMENTCOUNT,
+    //  data: result,
+  //  });
   }
   else if (action.action == SHIPMENTS.DOWNLOAD) {
     if (action.type == SHIPMENTS.INCOMING) {
@@ -773,16 +773,16 @@ const addExternalShipmentProduct = async (req, res) => {
 }
 
 const patchShipment = async (req, res) => {
-  var action = req.query
+  const action = req.query
   const { companyId, userId } = req.user
   
-  const {reason,shipmentId,action} = req.body
+  //const {reason,shipmentId,type} = req.body
   
   logger.info(`${LoggerMessages.infoMessages.entered} patchShipment`, { filepath: filePath })
 
-  const validationData = await shipmentValidator.cancelShipment.validateAsync({userId,reason,shipmentId,action});
+  const validationData = await shipmentValidator.cancelShipment.validateAsync({userId,reason,shipmentId,type});
 
-  if(req.body.action == SHIPMENTS.CANCEL_SHIPMENT){
+  if(req.body.type == SHIPMENTS.CANCEL_SHIPMENT){
 
     logger.info(`${LoggerMessages.infoMessages.entered} cancelShipment`, { filepath: filePath })
 
@@ -976,6 +976,6 @@ const viewExtShipment = async (req, res) => {
 // }
 export default {
   getShipments, viewShipment, patchShipment, deleteShipment, addShipmentProduct, deleteShipmentProduct, createExtShipment,
-  viewExtShipment, createShipment, patchShipmentById, getExternalVendorShipment, addExternalShipmentProduct, deleteShipmentProductLots, createShipment, getShipmentProducts, patchShipmentDocument, getNewShipmentCount, patchShipmentProduct, updateShipment, addShipmentProductLots, deleteExtVendorShipment, deleteExtVendorShipmentProduct, getShipmentProductId,
-  shipmentLots, shipmentTraceByOrderId, getShipmentIdByInvoiceNumber, checkProductLotsDuplicate, uploadShipmentCsv, updateReturnShipmentStock, patchShipmentProductLot, extVendorProductUpdate, extVendorUpdate, getExportDocumentShipmentId, updateReversalReceRejShipment, updateShipmentProductReceQty, validateShipmentLotExistence, getShipmentIdByAssetsId, getShipmentProductsByOrderId,getShipmentById,patchShipment
+  viewExtShipment, createShipment, patchShipmentById, getExternalVendorShipment, addExternalShipmentProduct, deleteShipmentProductLots, createShipment, getShipmentProducts, patchShipmentDocument, patchShipmentProduct, updateShipment, addShipmentProductLots, deleteExtVendorShipment, deleteExtVendorShipmentProduct, getShipmentProductId,
+  shipmentLots, shipmentTraceByOrderId, getShipmentIdByInvoiceNumber, checkProductLotsDuplicate, uploadShipmentCsv, updateReturnShipmentStock, patchShipmentProductLot, extVendorProductUpdate, extVendorUpdate, getExportDocumentShipmentId, updateReversalReceRejShipment, updateShipmentProductReceQty, validateShipmentLotExistence, getShipmentIdByAssetsId, getShipmentProductsByOrderId,getShipmentById,patchShipment //getNewShipmentCount
 };
