@@ -368,17 +368,24 @@ const validateFields = (headers, row) => {
     //column = column + 1;
 }
 
-const createError = (row, column, text) => {
-    var error = {};
-    error.rowNum = row;
-    error.columnNum = column;
-    error.cell = calculateCell(row, column);
-    error.message = text;
-    console.log("error: ", error);
+const createError = (index, columnNumber, message) => {
+    let row = index + 2
+    let cellNumber = columnNumber + row
+    if (columnNumber == '@') {
+        columnNumber = 'NA-'
+        cellNumber = columnNumber
+    }
+    const error = {
+        rowNumber: row,
+        msg: message,
+        columnNumber: columnNumber,
+        cellNumber: cellNumber
+    }
     return error;
 }
 
 export default {
     uploadFile,
-    validateFields
+    validateFields,
+    createError
 }

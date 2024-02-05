@@ -15,6 +15,7 @@ import * as cpexcel from 'xlsx/dist/cpexcel.full.mjs';
 import { APIError } from '../../utils/api-error.js';
 import uploadService from './uploadService.js';
 import uploadValidator from './uploadValidator.js';
+import { getColumnNumber } from '../../helpers/commonFunctions.js';
 XLSX.set_cptable(cpexcel);
 
 const uploadFile = async (req, res) => {
@@ -22,12 +23,24 @@ const uploadFile = async (req, res) => {
     const validationErrors = []
     const rows = []
     const headers = []
+
+    // // Create a new workbook
+    // const errorWorkBook = XLSX.createWorkbook();
+
+    // // Add a worksheet to the workbook
+    // const worksheet = errorWorkBook.addWorksheet('Error');
+
+    // // Write some data to the worksheet
+    // worksheet.cell(0, 0).value = 'Hello world!';
+
+
     if (!req.files.uploadFile) {
         res.status(400).send({
             success: false,
             msg: "File not uploaded"
         })
     }
+    const { type } = req.body
     var file = req.files.uploadFile
     var name = file.name
     var uploadPath = path.join('../grasim/uploadFolder/') + name + "_USER_" + userId + "_COMPANY_" + companyId + "_" + Date.now() + ".csv";
@@ -45,14 +58,13 @@ const uploadFile = async (req, res) => {
     // uploadService.validateFields(headers, rows[0])
 
     rows.map((row, index) => {
+        // if(type == 'Order')
+        // CHECK THE TYPE OF THE UPLOADER FIRST AND THEN CALL THE REQUIRED VALIDATOR
         const data = uploadValidator.FFMOrderValidator.validate(row)
         if (data.error) {
             data.error.details.map((err) => {
-                console.log(err)
-                const error = {
-                    rowNumber: index,
-                    msg: err.message
-                }
+                let columnNumber = getColumnNumber(headers.indexOf(err.path[0]))
+                const error = uploadService.createError(index, columnNumber, err.message)
                 validationErrors.push(error)
             })
         }

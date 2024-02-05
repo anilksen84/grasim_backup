@@ -25,3 +25,7 @@ export const getPrefixNameFromPrefixId = async (id) => {
             return null
     }
 }
+
+export const getColumnNumber = (number) => {
+    return String.fromCharCode(65 + number)
+}

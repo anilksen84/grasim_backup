@@ -9,15 +9,15 @@ const Joi = JoiBase.extend(JoiDate)
 const FFMOrderValidator = Joi.object().keys({
     'purchase_order*': Joi.string().alphanum().required(),
     'order_date*': Joi.date().format(['DD/MM/YYYY', 'DD-MM-YYYY', 'D-M-YYYY']).raw().required(),
-    'order_expected_date': Joi.date().format(['DD/MM/YYYY', 'DD-MM-YYYY', 'D-M-YYYY']).raw().allow(""),
+    'order_expected_date': Joi.date().format(['DD/MM/YYYY', 'DD-MM-YYYY', 'D-M-YYYY']).raw().allow("").required(),
     'supplier_company_name*': Joi.string().required(),
-    'order_description': Joi.string().allow(""),
+    'order_description': Joi.string().allow("").required(),
     'product*': Joi.string().required(),
-    'product_description': Joi.string().allow(""),
+    'product_description': Joi.string().allow("").required(),
     'quantity*': Joi.number().required(),
-    'product_unit*': Joi.string().alphanum().required(),
-    'blend_percentage*': Joi.number().required(),
-    'link_purchase_order': Joi.string().alphanum().allow("")
+    'product_unit*': Joi.string().required(),
+    'blend_percentage*': Joi.number().required().min(1).max(100),
+    'link_purchase_order': Joi.string().alphanum().allow("").required()
 
 }).options({ abortEarly: false })
 
