@@ -17,86 +17,80 @@ const checkExistsTrfDoc = async (values) => {
 };
 
 //Service to get the Emails of the Subscribers
-const tracerSubscribersEmails = async(values) => {
-  const emails = await tracerTestDAO.subsciberEmails(values);
+const tracerSubscribersEmails = async (values) => {
+  const emails = await tracerTestDAO.subscriberEmails(values);
   return emails[0];
 }
 
-//Service to get the Emails of the MArketing
-const tracerMarketingEmails = async(values) => {
+//Service to get the Emails of the Marketing
+const tracerMarketingEmails = async (values) => {
   const emails = await tracerTestDAO.marketingEmails(values);
   return emails[0];
 }
 
-//
-const rejectedLabUsersEmails = async(values) => {
-  const emails = await tracerTestDAO.rejecteLabEmails(values);
+//Service to get the Emails of the Rejected Lab Users
+const rejectedLabUsersEmails = async (values) => {
+  const emails = await tracerTestDAO.rejectedLabEmails(values);
   return emails;
 }
 
-//
-const labUsersEmails = async(values) => {
+//Service to get the Emails of the Lab Users
+const labUsersEmails = async (values) => {
   const emails = await tracerTestDAO.labEmails(values);
   return emails;
 }
 
 // this code is not working, needs to check this with anil sir
-const downloadTrfInTaggingTeam = async(values) => {
+const downloadTrfInTaggingTeam = async (values) => {
   var companyid;
-  if(values.searchText == ''){
+  if (values.searchText == '') {
     values.searchText = null;
   }
-  if(values.fromDate == ''){
+  if (values.fromDate == '') {
     values.fromDate = null;
   }
-  if(values.toDate == ''){
+  if (values.toDate == '') {
     values.toDate = null;
   }
 
   const data = await tracerTestDAO.getTrfDetailsInTaggingTeam(values);
-    const totalRecords = await tracerTestDAO.fetchTotalRecordCountOfTrfInTagging(values);
-  return [totalRecords,data];
+  const totalRecords = await tracerTestDAO.fetchTotalRecordCountOfTrfInTagging(values);
+  return [totalRecords, data];
 }
 
 
-//
-const trfDocuments = async(values) => {
+//Service to get Trf Documents
+const trfDocuments = async (values) => {
   const resp = tracerTestDAO.fetchTrfDocuments(values);
   return resp;
 }
 
-//To get TRF by courier id
-const trfByCourierId = async(values) => {
+//Service to get TRF by courier id
+const trfByCourierId = async (values) => {
   const resp = tracerTestDAO.getTrfByCourierId(values);
   return resp;
 }
-  
-//To get TRF by tracer id
-const trfByTracerId = async(values) => {
+
+//Service to get TRF by tracer id
+const trfByTracerId = async (values) => {
   const resp = tracerTestDAO.getTrfByTracerId(values);
   return resp;
 }
 
-// To get tracer trf courier
-const getTrfCourierIds = async(values) => {
-  let recordStartCount;
-  let recordEndCount;
-  recordEndCount = values.pageNo * values.pageSize;
-  recordStartCount = recordEndCount - values.pageSize + 1;
-
+//Service to get tracer trf courier
+const getTrfCourierIds = async (values) => {
   const fetchRecordCountOfCourierIds = await tracerTestDAO.fetchRecordCountOfCourierIds(values);
   const resp = await tracerTestDAO.getTrfCourier(values);  // needs to cheeck
   return [fetchRecordCountOfCourierIds, resp];
-  // return resp;
 }
 
-// To download TRF VCP
-const downloadTrfVcp = async(values) => {
-  if(values.searchText == '') 
+//Service to download TRF VCP
+const downloadTrfVcp = async (values) => {
+  if (values.searchText == '')
     values.searchText = NULL;
-  if(values.fromDate == '')
+  if (values.fromDate == '')
     values.fromDate = NULL;
-  if(values.toDate == '')
+  if (values.toDate == '')
     values.toDate = NULL;
 
   const fetchTotalRecordCount = await tracerTestDAO.fetchTotalRecordCount(values);
@@ -105,18 +99,27 @@ const downloadTrfVcp = async(values) => {
   return [fetchTotalRecordCount, resp];
 }
 
-// To Download TRF
-const downloadTrf = async(values) => {
-  if(values.searchText == '') 
+//Sevice to Download TRF
+const downloadTrf = async (values) => {
+  let limitQuery = "";
+  // Calculating pagination parameters
+  let recordEndCount = values.pageNo * values.pageSize;
+  let recordStartCount = recordEndCount - values.pageSize + 1;
+  limitQuery = await tracerTestDAO.recordPagination(values.pageSize, recordStartCount);
+  //Adding Limit Query as a key to the value object
+  values.limitQuery = limitQuery;
+  if (values.searchText == '')
     values.searchText = NULL;
-  if(values.fromDate == '')
+  if (values.fromDate == '')
     values.fromDate = NULL;
-  if(values.toDate == '')
+  if (values.toDate == '')
     values.toDate = NULL;
 
-    const resp = await tracerTestDAO.downloadTrf(values);
-    const totalRecords = await tracerTestDAO.fetchRecordCountOfDownloadTrf(values);
-    return [totalRecords,resp];
+  // Getting Download Data for TRF
+  const resp = await tracerTestDAO.downloadTrf(values);
+  // Fetching Total Record Count
+  const totalRecords = await tracerTestDAO.fetchRecordCountOfDownloadTrf(values);
+  return [totalRecords, resp];
 }
 
 /*---------------------------POST SERVICES---------------------------*/
@@ -181,7 +184,7 @@ const editTRF = async (values) => {
 
   values.sanitizedBrandName = updatedSanitizedBrandName;
   await tracerTestDAO.editTRF(values);
-  await tracerTestDAO.editTRFDocument({documentName:values.documentName,documentFileName:values.documentFileName,userId:values.userId,trfId:values.trfId});
+  await tracerTestDAO.editTRFDocument({ documentName: values.documentName, documentFileName: values.documentFileName, userId: values.userId, trfId: values.trfId });
 };
 /*---------------------------DELETE SERVICES---------------------------*/
 
@@ -192,22 +195,21 @@ const deleteTRF = async (values) => {
 
 /*----------------------------PATCH SERVICES---------------------------*/
 // Service to update Tracer Test Report Number
-const updateTracerReportNumber = async(values) =>{ 
+const updateTracerReportNumber = async (values) => {
   const resp = await tracerTestDAO.updateReportNumber(values);
   return resp;
 }
 
 // Service to verify TRF
-const verifyTrf = async(values) => {
+const verifyTrf = async (values) => {
   const resp = await tracerTestDAO.verifyTrf(values);
   return resp;
 }
 
 // Service to update the Tracer Certificate name in the tagging table
-const updateTracerCertificateName = async(values) => {
-  console.log('Inside services')
+const updateTracerCertificateName = async (values) => {
   const resp = await tracerTestDAO.updateTracerCertificateName(values);
-  return values.tagId; // needs to confirm this with Anil sir, whether to return tagId or not
+  return resp;
 }
 
 export default {

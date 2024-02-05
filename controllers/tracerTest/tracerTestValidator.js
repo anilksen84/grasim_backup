@@ -66,37 +66,39 @@ const validateForDelteTRF = Joi.object().keys({
   userId: Joi.number().required()
 });
 
-//VALIDATOR FOR getTracerSubscribersEmails CONTROLLER FOR tracerSubscribers SERVICE
+//VALIDATOR FOR tracerSubscribers, tracerMarketingEmails, rejectedLabUsersEmails, labUsersEmails SERVICES
 const validateForSubscribersEmails = Joi.object().keys({
   id: Joi.string().required() 
 })
 
-//VALIDATOR FOR getTrfTagging CONTROLLER FOR TrfTagging SERVICE
+//VALIDATOR FOR downloadTrfInTaggingTeam, downloadTrf SERVICE
  const validateForTrfInTaggingTeam = Joi.object().keys({
   fromDate: Joi.date().format("YYYY-MM-DD").raw().required(),
   toDate: Joi.date().format("YYYY-MM-DD").raw().required(),
   searchText: Joi.string().default("").allow(),
   pCompanyId: Joi.number().required(),
-  pUserId: Joi.number().required()
+  pUserId: Joi.number().required(),
+  pageSize:Joi.number().required(),
+  pageNo: Joi.number().required()
  })
 
- //VALIDATOR FOR getTrfDocuments CONTROLLER FOR TrfDocuments Service
+ //VALIDATOR FOR trfDocuments, trfByTracerId Service
  const validateForTrfId = Joi.object().keys({
   trfId : Joi.number().required()
  })
 
- // 
+ //VALIDATOR FOR updateTracerReportNumber Service
  const validateForUpdateReportNumber = Joi.object().keys({
   trfId: Joi.number().required(),
   testReportNumber : Joi.number().required()
  })
 
- //
+ // VALIDATOR FOR trfByCourierId Service
  const validateForTrfCourierId = Joi.object().keys({
   courierId: Joi.string().required()
  })
 
-// VALIDATE FOR VERIFY TRF
+// VALIDATOR FOR verifyTrf Service
 const validateForTrfVerification = Joi.object().keys({
   trfId: Joi.number().required(),
   sampleNo: Joi.string().required(),
@@ -104,13 +106,13 @@ const validateForTrfVerification = Joi.object().keys({
   userId: Joi.number().required()
 })
 
-// VLIDATE FOR UPDATE TRACER CERTIFICATE NAME IN THE TAGGING TABLE
+// VLIDATOR FOR updateTracerCertificateName Service
 const validateForTracerCertificateName = Joi.object().keys({
   tagId:Joi.number().required(),
   tracerCertificateName: Joi.string().required()
 })
 
-// VALIDATOR FOR VCP
+// VALIDATOR FOR downloadTrfVcp Service
 const validateForDownloadTrfVcp = Joi.object().keys({
   companyKeyId : Joi.number().required(),
   fromDate : Joi.string().required(),
@@ -118,7 +120,7 @@ const validateForDownloadTrfVcp = Joi.object().keys({
   searchText : Joi.string().required()
 })
 
-// VALIDATE FOR getTrfCourierIds CONTROLLER
+// VALIDATOR FOR getTrfCourierIds Service
 const validateForGetTrfCourierIds = Joi.object().keys({
   fromDate : Joi.string().required(),
   toDate : Joi.string().required(),

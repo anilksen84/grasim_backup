@@ -33,10 +33,10 @@ tracerTests.get("/:trfId/trf", tracerTestController.getTrfByTracerId);
 tracerTests.get("/courier", tracerTestController.getTrfCourierIds);
 
 // API ENDPOINT TO DOWNLOAD ALL TRACER RECORDS FOR A PARTCULAR VCP usp_get_download_trf_vcp
-tracerTests.get("/vcp", tracerTestController.getDownloadTrfVcp);
+tracerTests.get("/vcp", tracerTestController.getDownloadTrfVcp);    
 
 // API ENDPOINT TO DOWNLOAD THE TRF usp_get_download_trf
-tracerTests.get("/download", tracerTestController.getDownloadTrf);
+tracerTests.get("/download", tracerTestController.getDownloadTrf);   
 
 /*---------------------------POST EndPoints---------------------------*/
 
@@ -50,8 +50,10 @@ tracerTests.put("/:id",tracerTestController.editTracerTest);
 
 /*---------------------------PATCH EndPoints---------------------------*/
 tracerTests.patch("/report-number", tracerTestController.updateReportNumber);  //not in use
+
 // API ENDPOINT TO VERIFY TRF usp_verify_trf
 tracerTests.patch("/verify", tracerTestController.verifyTrf);
+
 // API ENDPOINT TO UPDATE TRACER CERTIFICATE NAME usp_update_tagging_tracer_certifcate_name
 tracerTests.patch("/certificate-name", tracerTestController.updateCertificateName);
 

@@ -3,7 +3,7 @@ import sequelize from "../../config/config.js";
 
 /*---------------------------DAO'S FOR FETCH---------------------------*/
 
-//DAO to check if the document alreday exixts for a particular trf_id
+// DAO to check if the document already exists for a particular trf_id
 const checkExistsTrfDoc = async (values) => {
   const idCount = await sequelize.query(
     `SELECT COUNT(*) FROM trf_image WHERE trf_id = $trfId AND document_name = $documentName AND is_deleted=0;`,
@@ -15,7 +15,7 @@ const checkExistsTrfDoc = async (values) => {
   return idCount;
 };
 
-//DAO to check if the TRF exixts
+// DAO to check if the TRF exists
 const checkExistTrf = async (values) => {
   const idCount = await sequelize.query(
     `SELECT COUNT(*) FROM tracer_trf WHERE trf_id = $trfId AND is_deleted=0;`,
@@ -27,51 +27,50 @@ const checkExistTrf = async (values) => {
   return idCount;
 };
 
-//DAO to check if the Brand Name exists
+// DAO to check if the Brand Name exists
 const checkExistsBrandName = async (values) => {
-  const exisitCount = await sequelize.query(`SELECT COUNT(*) FROM tracer_trf 
+  const existCount = await sequelize.query(`SELECT COUNT(*) FROM tracer_trf 
   WHERE brand_name LIKE CONCAT('%', $brandName :: varchar , '%') and brand_name not LIKE CONCAT('%', 'Others' , '%'); `,
-  {
-    type:QueryTypes.SELECT,
-    bind:values
-  })
-  return exisitCount;
+    {
+      type: QueryTypes.SELECT,
+      bind: values
+    })
+  return existCount;
 };
 
-//DAO to check if the Other-Brand Name exists
+// DAO to check if the Other-Brand Name exists
 const checkExistsOtherBrandName = async (values) => {
-  const exisitCount = await sequelize.query(`SELECT COUNT(*) FROM tracer_trf 
+  const existCount = await sequelize.query(`SELECT COUNT(*) FROM tracer_trf 
   WHERE other_brandname LIKE CONCAT('%', otherBrandName :: varchar, '%') and other_brandname is not null; `,
-  {
-    type:QueryTypes.SELECT,
-    bind:values
-  })
-  return exisitCount;
+    {
+      type: QueryTypes.SELECT,
+      bind: values
+    })
+  return existCount;
 };
 
-//DAO to get Sanitized Brand Name for a particular Brand Name
-const getSanitizedBrandName =  async (values) => {
+// DAO to get Sanitized Brand Name for a particular Brand Name
+const getSanitizedBrandName = async (values) => {
   const sanitizedBrandName = await sequelize.query(`SELECT sanitized_brandame from tracer_trf where brand_name LIKE CONCAT('%', $brandName :: varchar, '%') limit 1 `,
-  {
-    type:QueryTypes.SELECT,
-    bind:values
-  })
+    {
+      type: QueryTypes.SELECT,
+      bind: values
+    })
   return sanitizedBrandName;
 };
 
-//DAO to get Sanitized Brand Name for a Other-Brand Name
+// DAO to get Sanitized Brand Name for an Other-Brand Name
 const getSanitizedOtherBrandName = async (values) => {
   const sanitizedOtherBrandName = await sequelize.query(`SELECT sanitized_brandame from tracer_trf where other_brandname LIKE CONCAT('%', $otherBrandName :: varchar , '%') limit 1`,
-  {
-    type:QueryTypes.SELECT,
-    bind:values
-  })
+    {
+      type: QueryTypes.SELECT,
+      bind: values
+    })
   return sanitizedOtherBrandName;
 }
 
-//DAO to get the emails of the subscribers
-
-const subsciberEmails = async(values) => {
+// DAO to get the emails of the subscribers
+const subscriberEmails = async (values) => {
   const resp = await sequelize.query(` SELECT (case when notify_users_email is not null then notify_users_email 
     else email end) as email
     FROM users WHERE is_deleted=0 and is_active= 1 AND company_key_id IN 
@@ -81,250 +80,69 @@ const subsciberEmails = async(values) => {
     UNION 
     SELECT email as email FROM users WHERE is_marketing_tracer=1 and is_deleted=0 and is_active= 1 and email not in ('tracer@marketing.com') ;`,
     {
-      type:QueryTypes.SELECT,
-      bind:values
+      type: QueryTypes.SELECT,
+      bind: values
     })
-    return resp;
+  return resp;
 }
 
-//DAO to get the emails of the marketing
-
-const marketingEmails = async(values) => {
+// DAO to get the emails of the marketing
+const marketingEmails = async (values) => {
   const resp = await sequelize.query(`SELECT email FROM users WHERE is_marketing_tracer=1 and is_active= 1 and email not in ('tracer@marketing.com')
   UNION 
   SELECT email FROM users WHERE is_marketing_lab=1 and is_active= 1 and email not in ('labindia@marketing.com','labchina@marketing.com','vinaya.ghodake@adityabirla.com')
   ;`,
-  {
-    type:QueryTypes.SELECT,
-    bind:{}
-  })
-  return resp;
-}
-
-//
-
-const rejecteLabEmails = async(values) => {
-  const resp = await sequelize.query(`SELECT (case when notify_users_email is not null then concat(email, ',', notify_users_email) 
-  else email end) as email
-  FROM users WHERE is_deleted=0 and is_active= 1 AND company_key_id IN 
-  (SELECT company_key_id FROM tracer_trf WHERE trf_id=$pTrfId)
-  UNION 
-  SELECT notify_users_email as email FROM tracer_trf WHERE trf_id=$pTrfId
-  UNION 
-  SELECT email FROM users WHERE is_marketing_tracer=1 and is_deleted=0 and is_active= 1 and email not in ('tracer@marketing.com','shweta.tandyekkal@adityabirla.com','jiang.fang@adityabirla.com')
-  UNION 
-  SELECT email FROM users WHERE is_marketing_lab=1 and is_deleted=0 and is_active= 1 and email not in ('labindia@marketing.com','labchina@marketing.com','vinaya.ghodake@adityabirla.com','shweta.tandyekkal@adityabirla.com','jiang.fang@adityabirla.com')
-  ;`,
-  {
-    type: QueryTypes.SELECT,
-    bind: values
-  })
-  return resp;
-}
-
-//
-const labEmails = async(values) => {
-  const resp = await sequelize.query(`SELECT (case when notify_users_email is not null then concat(email, ',', notify_users_email) 
-  else email end) as email
-  FROM users WHERE is_deleted=0 and is_active= 1 AND company_key_id IN 
-  (SELECT company_key_id FROM tracer_trf WHERE trf_id=$pTrfId)
-  UNION 
-  SELECT notify_users_email as email FROM tracer_trf WHERE trf_id=$pTrfId
-  UNION 
-  SELECT email FROM users WHERE is_marketing_tracer=1 and is_deleted=0 and is_active= 1 and email not in ('tracer@marketing.com','shweta.tandyekkal@adityabirla.com','jiang.fang@adityabirla.com')
-  UNION 
-  SELECT email FROM users WHERE is_marketing_lab=1 and is_deleted=0 and is_active= 1 and email not in ('labindia@marketing.com','labchina@marketing.com','vinaya.ghodake@adityabirla.com','shweta.tandyekkal@adityabirla.com','jiang.fang@adityabirla.com')
-  ;`,
-  {
-    bind: values,
-    type: QueryTypes.SELECT
-  })
-  return resp;
-}
-
-//
-const createTempSellerTable = async() => {
-  const resp = await sequelize.query(`SELECT company_key_id FROM vw_companies WHERE is_deleted=0;`,
     {
-      bind:{},
-      type:QueryTypes.SELECT
-    })
-    return resp;
-}
-
-//
-
-
-//
-const createTempTracerStatusTable = async() => {
-  const resp = await sequelize.query(`SELECT 
-    courier_id,
-            trf_id,
-    (CASE 
-      WHEN (is_shortlisted = 1 AND is_verified = 0 AND is_rejected = 0 AND is_reject_reason = 0) THEN 1 
-      WHEN (is_shortlisted = 1 AND is_verified = 1 AND is_rejected = 0 AND is_reject_reason = 0) THEN 2 
-      WHEN (is_shortlisted = 1 AND is_verified = 0 AND is_rejected = 1 AND is_reject_reason = 0) THEN 3 
-                WHEN (is_submitted = 1   AND is_shortlisted = 0 AND is_verified = 0 AND is_rejected = 0 AND is_reject_reason = 0) THEN 4 
-      WHEN (is_submitted = 1 AND is_reject_reason = 1) THEN 5
-    END) AS status
-FROM tracer_trf
-WHERE courier_id is not null
-GROUP BY trf_id,courier_id`,
-{
-  bind:{},
-  type:QueryTypes.SELECT
-}) 
-return resp;
-}
-
-//
-
-
-//
-const createTempTracerTable = async (values) => {
-  console.log('Values is ', values);
-
-  const resp = await sequelize.query(
-    `
-    SELECT 	  
-      tracer_trf.trf_id,
-      tracer_trf.courier_id,
-      tracer_trf.company_name,
-      tracer_trf.invoice_number,
-      tracer_trf.birla_fibre,
-      tracer_trf.reference_courier_id,
-      MAX(tracer_trf.created_date) as created_date
-    FROM tracer_trf 
-    INNER JOIN vw_companies vwc ON vwc.company_key_id = tracer_trf.company_key_id 
-    WHERE tracer_trf.company_key_id IN (SELECT company_key_id FROM t_sellercompanykeyids)
-      AND (
-        vwc.company_name LIKE CONCAT('%', :searchText, '%')
-        OR tracer_trf.courier_id LIKE CONCAT('%', :searchText, '%')
-        OR tracer_trf.reference_courier_id LIKE CONCAT('%', :searchText, '%')
-      )
-      AND (
-        tracer_trf.created_date >= CAST(:fromDate AS DATE) AND tracer_trf.created_date < DATE_ADD(CAST(:toDate AS DATE), INTERVAL '1 DAY')
-      )
-      AND (
-        CASE 
-          WHEN :pUserId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1) THEN
-            tracer_trf.tracer_region = (SELECT country FROM company WHERE company_id = :pCompanyId)
-          ELSE
-            tracer_trf.tracer_region IS NOT NULL
-        END
-      )
-    GROUP BY tracer_trf.courier_id, tracer_trf.company_name, tracer_trf.trf_id, tracer_trf.reference_courier_id;
-    `,
-    {
-      replacements: values,
       type: QueryTypes.SELECT,
-    }
-  );
-
-  return resp;
-};
-
-
-//
-
-
-// 
-const createSecondTempTracerTable = async() => {
-  const resp = await sequelize.query(` 
-    SELECT  
-   -- SELECT DISTINCT
-		tts.courier_id,
-		tt.company_name,
-        ttf.invoice_number,
-        ttf.birla_fibre,
-	ttf.trf_id,
-    ttf.company_address,
-    ttf.product_type_id,
-    ttf.fabric_order_number,
-    ttf.brand_name,
-    ttf.other_brandname,
-    ttf.sample_batch_no,
-    ttf.garmenter,
-    ttf.other_garmentname,
-    ttf.finished_fabric_manufacturer,
-    ttf.other_ffmname,
-    ttf.greige_fabric_manufacturer,
-    ttf.other_gfmname,
-    ttf.spinner,
-    ttf.other_spinnername,
-    ttf.claimed_composition,
-    ttf.warp_weft,
-    ttf.fabric_gsm,
-    ttf.is_verified,
-    ttf.is_shortlisted,
-    ttf.is_rejected,
-    ttf.remarks,
-    ttf.is_deleted,
-	ttf.is_submitted,
-    ttf.company_key_id,
-    ttf.created_by,
-    -- ttf.modified_date,
-    ttf.modified_by,
-	-- ttf.shortlist_date,
-    -- ttf.tested_date,
-    ttf.tested_by,
-    ttf.test_reference_number,
-   -- ttf.production_date,
-    ttf.notify_users_email,
-    ttf.tracer_region,
-    ttf.reference_courier_id,
-    tts.status,
-    pt.product_type_name,
-    ttf.is_reject_reason,
-    ttf.reject_reason_text,
-    ttf.reject_remark,
-   cc.country,
-   	ttf.warp_weft_blend,
-   ttf.warp_weft_c,
-   ttf.warp_weft_width,
-   ttf.product_details,
- ttf.yarn_type, -- Shivani
-    ttf.sanitized_brandame,
-    ttf.created_date as created_date,
-	ttf.shortlist_date as shortlist_date,
-    ttf.tested_date as tested_date,
-    ttf.modified_date as modified_date,
-	ttf.production_date as production_date,
-	
-		(CASE
-             WHEN status = 1 THEN 'Under Testing'
-             WHEN status = 2 THEN 'Verified'
-			 WHEN status = 3 THEN 'Not Verified'
-		     WHEN status = 4 THEN 'Submitted'
-             WHEN status = 5 THEN 'Rejected'
-		END) as common_status
-      --  tt.created_date
-    FROM tracer_temp tt -- ,tracer_temp_status tts , tracer_trf ttf
-	--  WHERE tts.trf_id=tt.trf_id AND tt.trf_id=ttf.trf_id
-    Inner Join tracer_temp_status tts
-    on tt.courier_id=tts.courier_id AND
-       tt.trf_id=tts.trf_id
-	Inner join tracer_trf ttf
-    on tts.trf_id=ttf.trf_id AND
-       tts.courier_id=ttf.courier_id 
-	join product_type pt ON pt.product_type_id= ttf.product_type_id 
-    join company cc ON cc.company_id= ttf.company_key_id
-	-- GROUP BY tt.created_date,tts.courier_id
-	 ORDER BY trf_id desc ; -- limit record_start_count,record_end_count;
-`,
-  {
-    bind:{},
-    type:QueryTypes.SELECT
-  })
+      bind: {}
+    })
   return resp;
 }
 
-//
+// DAO for emails of rejected labs
+const rejectedLabEmails = async (values) => {
+  const resp = await sequelize.query(`SELECT (case when notify_users_email is not null then concat(email, ',', notify_users_email) 
+  else email end) as email
+  FROM users WHERE is_deleted=0 and is_active= 1 AND company_key_id IN 
+  (SELECT company_key_id FROM tracer_trf WHERE trf_id=$pTrfId)
+  UNION 
+  SELECT notify_users_email as email FROM tracer_trf WHERE trf_id=$pTrfId
+  UNION 
+  SELECT email FROM users WHERE is_marketing_tracer=1 and is_deleted=0 and is_active= 1 and email not in ('tracer@marketing.com','shweta.tandyekkal@adityabirla.com','jiang.fang@adityabirla.com')
+  UNION 
+  SELECT email FROM users WHERE is_marketing_lab=1 and is_deleted=0 and is_active= 1 and email not in ('labindia@marketing.com','labchina@marketing.com','vinaya.ghodake@adityabirla.com','shweta.tandyekkal@adityabirla.com','jiang.fang@adityabirla.com')
+  ;`,
+    {
+      type: QueryTypes.SELECT,
+      bind: values
+    })
+  return resp;
+}
 
-//
-const fetchTotalRecordCount = async(values) => {
- const resp = await sequelize.query(`(
-    SELECT COUNT(trf_id)
+// DAO for lab emails
+const labEmails = async (values) => {
+  const resp = await sequelize.query(`SELECT (case when notify_users_email is not null then concat(email, ',', notify_users_email) 
+  else email end) as email
+  FROM users WHERE is_deleted=0 and is_active= 1 AND company_key_id IN 
+  (SELECT company_key_id FROM tracer_trf WHERE trf_id=$pTrfId)
+  UNION 
+  SELECT notify_users_email as email FROM tracer_trf WHERE trf_id=$pTrfId
+  UNION 
+  SELECT email FROM users WHERE is_marketing_tracer=1 and is_deleted=0 and is_active= 1 and email not in ('tracer@marketing.com','shweta.tandyekkal@adityabirla.com','jiang.fang@adityabirla.com')
+  UNION 
+  SELECT email FROM users WHERE is_marketing_lab=1 and is_deleted=0 and is_active= 1 and email not in ('labindia@marketing.com','labchina@marketing.com','vinaya.ghodake@adityabirla.com','shweta.tandyekkal@adityabirla.com','jiang.fang@adityabirla.com')
+  ;`,
+    {
+      bind: values,
+      type: QueryTypes.SELECT
+    })
+  return resp;
+}
+
+// DAO to fetch total record count
+const fetchTotalRecordCount = async (values) => {
+  const resp = await sequelize.query(`(
+    SELECT COUNT(*)
     FROM tracer_trf 
     INNER JOIN vw_companies vwc ON vwc.company_key_id = tracer_trf.company_key_id
     INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = tracer_trf.company_key_id
@@ -352,25 +170,15 @@ const fetchTotalRecordCount = async(values) => {
                     AND tracer_trf.created_date < DATE_ADD(CAST($toDate::date AS DATE), INTERVAL '1 DAY')
                 )                
             )
-)`,{
-  bind: values,
-  type:QueryTypes.SELECT
-})
-return resp.count;
-}
-
-//
-const fetchAllRecordsFromSecondTempTracerTable = async() => {
-  const resp = await sequelize.query(`SELECT * FROM tracer_temp_2`,
-  {
-    bind:{},
-    type:QueryTypes.RAW
+)`, {
+    bind: values,
+    type: QueryTypes.SELECT
   })
-  return resp[0];
+  return resp[0].count;
 }
 
-//
-const fetchTrfDocuments = async(values) => {
+// DAO to fetch TRF documents
+const fetchTrfDocuments = async (values) => {
   const resp = await sequelize.query(`SELECT
   td.document_name,
   td.document_file_name,
@@ -384,15 +192,15 @@ FROM
 WHERE
   td.trf_id = $trfId
   AND td.is_deleted = 0;`,
-  {
-    bind:values,
-    type:QueryTypes.SELECT
-  })
+    {
+      bind: values,
+      type: QueryTypes.SELECT
+    })
   return resp;
 }
 
-//
-const getTrfByCourierId = async(values) => {
+// DAO to get TRF by Courier Id
+const getTrfByCourierId = async (values) => {
   const resp = await sequelize.query(`SELECT  DISTINCT tracer_trf.trf_id,
   tracer_trf.company_name,
   tracer_trf.company_address,
@@ -433,15 +241,15 @@ FROM tracer_trf,product_type , company
       company.company_id = tracer_trf.company_key_id
       AND tracer_trf.product_type_id = product_type.product_type_id
       AND tracer_trf.is_deleted=0;`,
-  {
-    bind:values,
-    type:QueryTypes.UPDATE
-  })
+    {
+      bind: values,
+      type: QueryTypes.UPDATE
+    })
   return resp;
 }
 
-//get trf by tracer id
-const getTrfByTracerId = async(values) => {
+// DAO to get TRF by Tracer Id
+const getTrfByTracerId = async (values) => {
   const resp = await sequelize.query(`SELECT  tracer_trf.trf_id,
   tracer_trf.company_name, 
   tracer_trf.company_address,
@@ -493,16 +301,16 @@ const getTrfByTracerId = async(values) => {
 FROM tracer_trf
 inner join company_roles_mapping crm ON crm.company_key_id=tracer_trf.company_key_id
 left join product_type pt ON pt.product_type_id= tracer_trf.product_type_id 
-WHERE tracer_trf.trf_id = $trfId and tracer_trf.is_deleted=0;`,{
-  bind:values,
-  type:QueryTypes.SELECT
-})
+WHERE tracer_trf.trf_id = $trfId and tracer_trf.is_deleted=0;`, {
+    bind: values,
+    type: QueryTypes.SELECT
+  })
 
-return resp;
+  return resp;
 }
 
 // DAO for Download TRF in Tagging Team
-const getTrfDetailsInTaggingTeam = async(values) => {
+const getTrfDetailsInTaggingTeam = async (values) => {
   const resp = await sequelize.query(`SELECT  
         ttf.courier_id,
         ttf.company_name,
@@ -591,15 +399,15 @@ const getTrfDetailsInTaggingTeam = async(values) => {
     GROUP BY ttf.courier_id, ttf.company_name, ttf.trf_id, ttf.reference_courier_id, ttf.is_shortlisted, ttf.is_verified, ttf.is_rejected, ttf.is_reject_reason, pt.product_type_id, cc.country
     ORDER BY ttf.trf_id DESC;
 
-`,{
-  bind:values,
-  type:QueryTypes.SELECT
-})
-return resp;
+`, {
+    bind: values,
+    type: QueryTypes.SELECT
+  })
+  return resp;
 }
 
-//Get TRF courier
-const getTrfCourier = async(values) => {
+//DAO for Get TRF courier
+const getTrfCourier = async (values) => {
   const resp = await sequelize.query(`SELECT 
   tracer_trf.courier_id,
   tracer_trf.company_name,
@@ -635,14 +443,15 @@ INNER JOIN vw_companies vwc ON vwc.company_key_id = tracer_trf.company_key_id
       END)
   AND tracer_trf.courier_id is not null   
   GROUP BY tracer_trf.created_date,tracer_trf.company_name, tracer_trf.courier_id, tracer_trf.is_shortlisted, tracer_trf.is_verified, tracer_trf.is_rejected -- tracer_trf.is_verified
-  ORDER BY tracer_trf.created_date DESC -- limit 10;`,{
-    bind:values,
-    type:QueryTypes.SELECT
+  ORDER BY tracer_trf.created_date DESC -- limit 10;`, {
+    bind: values,
+    type: QueryTypes.SELECT
   })
   return resp;
 }
 
-const fetchRecordCountOfCourierIds = async(values) => {
+//DAO to Fetch Total Record Counts of the Courier Ids
+const fetchRecordCountOfCourierIds = async (values) => {
   const resp = await sequelize.query(`SELECT COUNT(*)
       FROM tracer_trf 
 INNER JOIN vw_companies vwc ON vwc.company_key_id = tracer_trf.company_key_id    
@@ -676,8 +485,8 @@ INNER JOIN vw_companies vwc ON vwc.company_key_id = tracer_trf.company_key_id
   return resp[0].count; // Access the count from the first result
 }
 
-// Fetch Total Records of Trf in Tagging Team
-const fetchRecordCountOfTrfinTagging = async() => {
+//DAO to Fetch Total Records of Trf in Tagging Team
+const fetchRecordCountOfTrfinTagging = async () => {
   const resp = await sequelize.query(` SELECT
   COUNT(*) OVER
   ttf.courier_id,
@@ -765,18 +574,15 @@ WHERE ttf.company_key_id IN (SELECT company_key_id FROM vw_companies WHERE is_de
     END
   )
 GROUP BY ttf.courier_id, ttf.company_name, ttf.trf_id, ttf.reference_courier_id, ttf.is_shortlisted, ttf.is_verified, ttf.is_rejected, ttf.is_reject_reason, pt.product_type_id, cc.country
-ORDER BY ttf.trf_id DESC;`,{
-    bind:values,
-    type:QueryTypes.SELECT
+ORDER BY ttf.trf_id DESC;`, {
+    bind: values,
+    type: QueryTypes.SELECT
   })
   return resp;
 }
 
-
-
-// VCP
-const uspGetDownloadTrfVcp = async(values) => {
-  console.log('values inside dao is', values)
+// DAO to Download TRF for VCP
+const uspGetDownloadTrfVcp = async (values) => {
   const resp = await sequelize.query(`SELECT 
         tracer_trf.trf_id,
         tracer_trf.company_name,
@@ -853,15 +659,15 @@ const uspGetDownloadTrfVcp = async(values) => {
                     AND tracer_trf.created_date < DATE_ADD(CAST($toDate::date AS DATE), INTERVAL '1 DAY')
                 )                
             )
-    ORDER BY tracer_trf.trf_id DESC`,{
-      bind:values,
-      type:QueryTypes.SELECT
-    })
-    return resp;
+    ORDER BY tracer_trf.trf_id DESC`, {
+    bind: values,
+    type: QueryTypes.SELECT
+  })
+  return resp;
 }
 
 // DAO for Download TRF
-const downloadTrf = async(values) => {
+const downloadTrf = async (values) => {
   const resp = await sequelize.query(`SELECT
   ttf.courier_id,
   ttf.company_name,
@@ -934,48 +740,41 @@ WHERE
       ttf.tracer_region = (SELECT country FROM company WHERE company_id = $pCompanyId)
       OR ttf.tracer_region IS NOT NULL
   )
-ORDER BY ttf.trf_id DESC;`,{
-  bind:values,
-  type:QueryTypes.SELECT
-})
-return resp;
+ORDER BY ttf.trf_id DESC ${values.limitQuery};`, {
+    bind: values,
+    type: QueryTypes.SELECT
+  })
+  return resp;
 }
 
 // DAO to get the count of the total Download TRFs
-const fetchRecordCountOfDownloadTrf = async(values) => {
-  const count = await sequelize.query(`SELECT COUNT(*) 
+const fetchRecordCountOfDownloadTrf = async (values) => {
+  const count = await sequelize.query(`SELECT COUNT(*)
   FROM tracer_trf ttf
   INNER JOIN vw_companies vwc ON vwc.company_key_id = ttf.company_key_id
-  WHERE ttf.company_key_id IN (SELECT company_key_id FROM vw_companies WHERE is_deleted = 0)
-  AND (
-      $searchText::varchar IS NULL
-      OR vwc.company_name LIKE CONCAT('%', $searchText::varchar, '%')
-      OR ttf.courier_id LIKE CONCAT('%', $searchText::varchar, '%')
-      OR ttf.reference_courier_id LIKE CONCAT('%', $searchText::varchar, '%')
-  )
-  AND (
-      $fromDate::date IS NULL
-      OR (
-          ttf.created_date >= CAST($fromDate::date AS DATE)  
-          AND ttf.created_date < DATE_ADD(CAST($toDate::date AS DATE), INTERVAL '1 DAY')
-      )
-  )
-  AND (
-      CASE 
-          WHEN $pUserId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1) THEN
-              ttf.tracer_region = (SELECT country FROM company WHERE company_id=$pCompanyId)
-          ELSE ttf.tracer_region IS NOT NULL
-      END
-  )
-  AND ttf.is_deleted = 0`,{
-    bind:values,
-    type:QueryTypes.SELECT
+  LEFT JOIN product_type pt ON pt.product_type_id = ttf.product_type_id
+  LEFT JOIN company cc ON cc.company_id = ttf.company_key_id
+  WHERE
+    ttf.company_key_id IN (SELECT company_key_id FROM vw_companies WHERE is_deleted = 0)
+    AND ($searchText::varchar IS NULL OR vwc.company_name LIKE CONCAT('%', $searchText::varchar, '%'))
+    AND (
+        $fromDate::date IS NULL
+        OR ttf.created_date >= CAST($fromDate::date AS DATE)  
+        AND ttf.created_date < DATE_ADD(CAST($toDate::date AS DATE), INTERVAL '1 DAY')
+    )
+    AND (
+        2 IN (SELECT user_id FROM users WHERE is_marketing_lab = 1) AND
+        ttf.tracer_region = (SELECT country FROM company WHERE company_id = 234)
+        OR ttf.tracer_region IS NOT NULL
+    )`, {
+    bind: values,
+    type: QueryTypes.SELECT
   })
   return count;
 }
 
 // DAO to get the count of the total records of the TRF in Tagging
-const fetchTotalRecordCountOfTrfInTagging = async(values) => {
+const fetchTotalRecordCountOfTrfInTagging = async (values) => {
   const resp = await sequelize.query(`
         SELECT COUNT(*)
         FROM tracer_trf ttf
@@ -1004,10 +803,15 @@ const fetchTotalRecordCountOfTrfInTagging = async(values) => {
                 END
             )
     `, {
-        bind: values,
-        type: QueryTypes.SELECT
-    });
-    return resp;
+    bind: values,
+    type: QueryTypes.SELECT
+  });
+  return resp;
+}
+
+//DAO for Pagination - for adding limit Query
+const recordPagination = async (pageSize, recordStartCount) => {
+  return ` LIMIT ${pageSize} OFFSET ${recordStartCount}`
 }
 
 
@@ -1110,22 +914,23 @@ const deleteTRF = async (values) => {
 
 
 /*---------------------------DAO'S FOR PATCH-----------------------------*/
-const updateReportNumber = async(values) => {
-  console.log('Values inside DAO is ', values)
+
+//DAO to Update Rrport Number
+const updateReportNumber = async (values) => {
   // Needs to check with anil sir, test_report_number column doesnot exist in the table tracer_trf
   const resp = await sequelize.query(`
 	UPDATE tracer_trf
 		SET test_report_number = $testReportNumber
 		WHERE trf_id = $trfId;`,
     {
-      bind:values,
-      type:QueryTypes.UPDATE
+      bind: values,
+      type: QueryTypes.UPDATE
     })
-    return resp;
+  return resp;
 }
 
 // DAO for verify TRF
-const verifyTrf = async(values) => {
+const verifyTrf = async (values) => {
   const resp = await sequelize.query(`UPDATE tracer_trf 
   SET is_verified = 1,
     modified_date = now(),
@@ -1133,19 +938,19 @@ const verifyTrf = async(values) => {
           sample_no = $sampleNo,
           reference_no = $referenceNo
   WHERE trf_id = $trfId and is_deleted = 0;`,
-  {
-    bind:values,
-    type:QueryTypes.UPDATE
-  })
+    {
+      bind: values,
+      type: QueryTypes.UPDATE
+    })
   return resp;
 }
 
 // DAo to update the Tracer certificate name in the tagging table
-const updateTracerCertificateName = async(values) => {
+const updateTracerCertificateName = async (values) => {
   const resp = await sequelize.query(`UPDATE tagging_request 
   SET tracer_certifcate_name = $tracerCertificateName
-  WHERE tag_id= $tagId`,{
-    bind:values,
+  WHERE tag_id= $tagId`, {
+    bind: values,
     type: QueryTypes.UPDATE
   })
   return resp;
@@ -1162,16 +967,11 @@ export default {
   editTRF,
   editTRFDocument,
   deleteTRF,
-  subsciberEmails,
+  subscriberEmails,
   marketingEmails,
-  rejecteLabEmails,
+  rejectedLabEmails,
   labEmails,
-  createTempSellerTable,
-  createTempTracerStatusTable,
-  createTempTracerTable,
-  createSecondTempTracerTable,
   fetchTotalRecordCount,
-  fetchAllRecordsFromSecondTempTracerTable,
   fetchTrfDocuments,
   updateReportNumber,
   getTrfByCourierId,
@@ -1185,5 +985,6 @@ export default {
   fetchRecordCountOfTrfinTagging,
   downloadTrf,
   fetchRecordCountOfDownloadTrf,
-  fetchTotalRecordCountOfTrfInTagging
+  fetchTotalRecordCountOfTrfInTagging,
+  recordPagination
 };
