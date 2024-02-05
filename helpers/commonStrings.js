@@ -35,13 +35,20 @@ const COMPANIES = {
     TYPE: 'type',
     PENDING: 'pending',
     BUSINESS_UNIT_ID: 'business_unit_id',
-    COMPANY_TYPE_ID: "type_id"
-
+    COMPANY_TYPE_ID: "type_id",
+    FETCHED_SUCCESS_MESSAGE: "FETCHED SUCCESSFULLY",
+    PENDING_COMPANIES: "pending",
+    UPDATED_SUCCESS_MESSAGE: "UPDATED SUCCESSFULLY",
+    DELETED_SUCCESS_MESSAGE: "DELETED SUCCESSFULLY"
 }
+
+
+
 
 const BUSINESS_UNIT = {
 
 }
+
 
 const BANNERS = {
 
@@ -76,7 +83,26 @@ const SHIPMENTS = {
     ADDED_SHIPMENT_PRODUCT: "Added shipment product successfully",
     EXTERNAL_SHIPMENT_DETAILS: "External shipment details successfully",
     SHIPMENT_PRODUCTS: "Fetched shipment product details successfully",
-    NEW_SHIPMENT_COUNT: "New Shipment count extracted successfully"
+    NEW_SHIPMENT_COUNT: "New Shipment count extracted successfully",
+    DELETE_DOC: "deleteDoc",
+    DELETE_LINK_DOC: 'deleteLink',
+    APPROVE: "approve",
+    CERTIFICATE:"certificate",
+    DOCUMENT:"document",
+    EMAIL:"email",
+    SHIPMENT_TRACE:"shipmentTrace",
+    CERTIFICATE_TRACE:"certificateTrace",
+    GEO_TRACE:"geoTrace",
+    CHECK_SHIPMENT_LOTS:"checkShipmentLots",
+    GET_PRODUCTS:"getProducts",
+    VALIDATE_STOCK:"validateStock",
+    CANCEL_SHIPMENT:"cancelShipment",
+    REJECT_SHIPMENT:"rejectShipment",
+    PLACE_SHIPMENT:"placeShipment",
+    REVERSAL:"reversal",
+    DOWNLOAD: "download",
+    INCOMING: "incoming",
+    OUTGOING: "outgoing",
 }
 
-export { ORDERS, USERS, PROCESS_LOSS, PRODUCTS, SHIPMENTS }
+export { ORDERS, USERS, PROCESS_LOSS, PRODUCTS, SHIPMENTS, COMPANIES }

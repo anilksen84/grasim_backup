@@ -2,8 +2,21 @@ class CompanyDTO {
     companyKeyId
     companyId
     companyName
+    companyName
     companyTypeId
     companyTypeName
+    address
+    parentCompanyName
+    url
+    description
+    gst
+    zip
+    emailAddress
+    isdCode
+    additionalIsdCode
+    phoneNumber
+    createdDate
+    modifiedDate
     address
     parentCompanyName
     url
@@ -39,8 +52,15 @@ class CompanyDTO {
     additionalEmail
     companyBuName
     companyBuId
-    // TODO : ADD userDTO IMPORT
     // user = new UserDTO()
+    // TODO : TO MAKE CHANGES TO THIS OBJECT 
+    user = {
+        firstName: '',
+        lastName: '',
+        additionalPhone: '',
+        prefix: '',
+        prefixName: ''
+    }
 }
 
 export default CompanyDTO
