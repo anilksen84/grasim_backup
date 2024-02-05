@@ -9,9 +9,6 @@ const { APIError } = errors.default;
 export default async (err, req, res, next) => {
   let { status } = err;
   const { message } = err;
-
-  console.log(err)
-
   let error = {};
   let msg;
 

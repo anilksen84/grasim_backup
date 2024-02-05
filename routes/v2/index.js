@@ -20,6 +20,4 @@ router.use("/business-units", businessUnitRoute)
 router.use("/process-loss", processLossRoute)
 router.use("/products", productRoute)
 router.use('/shipments', shipmentRoute)
-router.use("/users", userRoute)
-
 export default router;

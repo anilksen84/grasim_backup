@@ -3,8 +3,8 @@ class ShipmentProductDTO {
     shipmentId
     shipmentProductLotNo
     productId
-    productName
-    productTypeName
+    productName // these 2 are not present 
+    productTypeName  // these 2 are not present 
     productDescription
     productQty
     productUOM

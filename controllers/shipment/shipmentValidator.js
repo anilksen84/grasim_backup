@@ -30,7 +30,7 @@ const addShipmentProduct = Joi.object().keys({
     productQty: Joi.number().required(),
     productUom: Joi.string().required(),
     blendPercentage: Joi.number().required(),
-    userId: Joi.number().required(),
+     userId: Joi.number().required(),
 });
 const deleteShipmentProduct = Joi.object().keys({
     shipmentId: Joi.number().required(),
@@ -80,12 +80,51 @@ const createShipment = Joi.object().keys({
     userId: Joi.number().required(),
 }).options({ abortEarly: false });
 
-const rejectShipmentDocument = Joi.object().keys({
-    reason: Joi.string().default('').allow(''),
-    userId: Joi.number().required(),
-    documentId: Joi.number().required(),
-    action: Joi.string().required()
-});
+const downloadShipmentsValidator = Joi.object().keys({
+    companyId: Joi.number().required(), // TODO : TO REMOVE THIS VALIDATION AND GET COMPANY ID FROM LOGIN INFO 
+    searchText: Joi.string().allow("").required(),
+    shipmentStatus: Joi.string().allow("").required()
+}).options({ abortEarly: false });
+
+const getShipmentsValidator = Joi.object().keys({
+    companyId: Joi.number().required(), // TODO : TO REMOVE THIS VALIDATION AND GET COMPANY ID FROM LOGIN INFO 
+    searchText: Joi.string().allow("").required(),
+    pageSize: Joi.number().required(),
+    pageNumber: Joi.number().required(),
+    searchText: Joi.string().required().allow("").default(""),
+    fromDate: Joi.date().format('YYYY-MM-DD').raw().allow(""),
+    toDate: Joi.date().format('YYYY-MM-DD').raw().allow(""),
+    shipmentStatus: Joi.string().allow("").required()
+}).options({ abortEarly: false });
+
+const deleteShipmentProductLotsValidator = Joi.object().keys({
+    productLotId: Joi.number().required(),
+    shipmentId: Joi.number().required(),
+    userId: Joi.number().required()
+}).options({ abortEarly: false });
+
+const generateForestShipmentValidator = Joi.object().keys({
+    shipmentId: Joi.number().required(),
+    forestId: Joi.number().required(),
+    companyId: Joi.number().required(), // TODO : FETCH COMPANY KEY ID FROM LOGIN DETAILS
+    userId: Joi.number().required(),// TODO : FETCH USER ID FROM LOGIN DETAILS
+})
+
+const shipmentIdValidator = Joi.object().keys({
+    shipmentId: Joi.number().required(),
+}).options({ abortEarly: false });
+
+// TODO : ADD A VALIDATOR FOR ADD EXTERNAL SHIPMENT
+
+const receiveMultipleShipmentValidator = Joi.object().keys({
+    shipmentIds: Joi.array().items(Joi.number()).required(),
+    userId: Joi.number().required() // TODO : TO REMOVE THIS VALIDATION AND GET IT FROM LOGIN INFO
+}).options({ abortEarly: false });
+
+const receiveShipmentValidator = Joi.object().keys({
+    shipmentId: Joi.number().required(),
+    userId: Joi.number().required() // TODO : TO REMOVE THIS VALIDATION AND GET IT FROM LOGIN INFO
+}).options({ abortEarly: false });
 
 const updateShipmentProduct = Joi.object().keys({
     productLotNumber: Joi.string().default('').allow(''),
@@ -173,108 +212,67 @@ const deleteExtVendorShipment = Joi.object().keys({
 });
 
 const updateShipmentProductLot = Joi.object().keys({
-   shipmentProductlotId: Joi.number().required(),
-   consumeProductQty: Joi.number().required(),
-   userId: Joi.number().required()
-});
-
-const getShipmentCertificate = Joi.object().keys({
-   shipmentId: Joi.number().required(),
-});
-
-const shipmentById = Joi.object().keys({
-   shipmentId: Joi.number().required(),
-   type: Joi.string().required()
-});
-
-const extVendorUpdate = Joi.object().keys({
-   extVendorShipmentId: Joi.number().required(),
-   shipmentId: Joi.number().required(),
-   invoiceNumber: Joi.string().required(),
-   invoiceDate: Joi.string().required(),
-   orderNumber: Joi.string().default('').allow(''),
-   shipmentTransportMode: Joi.string().required(),
-   shipmentDescription: Joi.string().default('').allow(''),
-   sellerCompanyKeyId: Joi.number().required(),
-   sellerCompanyTypeName: Joi.string().required(),
-   shipmentDate: Joi.string().required(),
-   userId: Joi.number().required(),
- });
-
- const extVendorProductUpdate = Joi.object().keys({
-   extVendorShipmentProductId: Joi.number().required(),
-   productId: Joi.number().required(),
-   productQty: Joi.number().required(),
-   productUom: Joi.string().required(),
-   productDescription: Joi.string().default('').allow(''),
-   blendPercentage: Joi.number().required(),
-   userId: Joi.number().required(),
- });
-
- const getExportDocumentShipmentId = Joi.object().keys({
-   shipmentId: Joi.number().required(),
-});
-
-const ShipmentProductsByOrderId = Joi.object().keys({
-   shipmentId: Joi.number().required(),
-   orderId: Joi.number().required()
-});
-
-const updateShipmentProductReceQty = Joi.object().keys({
-   shipmentProductId: Joi.number().required(),
-   productReceiveQty: Joi.number().required(),
-   productDescription: Joi.string().default('').allow(''),
-   userId: Joi.number().required()
-});
-
-const downloadShipmentsValidator = Joi.object().keys({
-    companyId: Joi.number().required(), // TODO : TO REMOVE THIS VALIDATION AND GET COMPANY ID FROM LOGIN INFO 
-    searchText: Joi.string().allow("").required(),
-    shipmentStatus: Joi.string().allow("").required()
-}).options({ abortEarly: false });
-
-const getShipmentsValidator = Joi.object().keys({
-    companyId: Joi.number().required(), // TODO : TO REMOVE THIS VALIDATION AND GET COMPANY ID FROM LOGIN INFO 
-    searchText: Joi.string().allow("").required(),
-    pageSize: Joi.number().required(),
-    pageNumber: Joi.number().required(),
-    searchText: Joi.string().required().allow("").default(""),
-    fromDate: Joi.date().format('YYYY-MM-DD').raw().allow(""),
-    toDate: Joi.date().format('YYYY-MM-DD').raw().allow(""),
-    shipmentStatus: Joi.string().allow("").required()
-}).options({ abortEarly: false });
-
-const deleteShipmentProductLotsValidator = Joi.object().keys({
-    productLotId: Joi.number().required(),
-    shipmentId: Joi.number().required(),
+    shipmentProductlotId: Joi.number().required(),
+    consumeProductQty: Joi.number().required(),
     userId: Joi.number().required()
-}).options({ abortEarly: false });
-
-const generateForestShipmentValidator = Joi.object().keys({
+ });
+ 
+ const getShipmentCertificate = Joi.object().keys({
     shipmentId: Joi.number().required(),
-    forestId: Joi.number().required(),
-    companyId: Joi.number().required(), // TODO : FETCH COMPANY KEY ID FROM LOGIN DETAILS
-    userId: Joi.number().required(),// TODO : FETCH USER ID FROM LOGIN DETAILS
-})
-
-const shipmentIdValidator = Joi.object().keys({
+ });
+ 
+ const shipmentById = Joi.object().keys({
     shipmentId: Joi.number().required(),
-}).options({ abortEarly: false });
-
-// TODO : ADD A VALIDATOR FOR ADD EXTERNAL SHIPMENT
-
-const receiveMultipleShipmentValidator = Joi.object().keys({
-    shipmentIds: Joi.array().items(Joi.number()).required(),
-    userId: Joi.number().required() // TODO : TO REMOVE THIS VALIDATION AND GET IT FROM LOGIN INFO
-}).options({ abortEarly: false });
-
-const receiveShipmentValidator = Joi.object().keys({
+    type: Joi.string().required()
+ });
+ 
+ const extVendorUpdate = Joi.object().keys({
+    extVendorShipmentId: Joi.number().required(),
     shipmentId: Joi.number().required(),
-    userId: Joi.number().required() // TODO : TO REMOVE THIS VALIDATION AND GET IT FROM LOGIN INFO
-}).options({ abortEarly: false });
-
+    invoiceNumber: Joi.string().required(),
+    invoiceDate: Joi.string().required(),
+    orderNumber: Joi.string().default('').allow(''),
+    shipmentTransportMode: Joi.string().required(),
+    shipmentDescription: Joi.string().default('').allow(''),
+    sellerCompanyKeyId: Joi.number().required(),
+    sellerCompanyTypeName: Joi.string().required(),
+    shipmentDate: Joi.string().required(),
+    userId: Joi.number().required(),
+  });
+ 
+  const extVendorProductUpdate = Joi.object().keys({
+    extVendorShipmentProductId: Joi.number().required(),
+    productId: Joi.number().required(),
+    productQty: Joi.number().required(),
+    productUom: Joi.string().required(),
+    productDescription: Joi.string().default('').allow(''),
+    blendPercentage: Joi.number().required(),
+    userId: Joi.number().required(),
+  });
+ 
+  const getExportDocumentShipmentId = Joi.object().keys({
+    shipmentId: Joi.number().required(),
+ });
+ const ShipmentProductsByOrderId = Joi.object().keys({
+    shipmentId: Joi.number().required(),
+    orderId: Joi.number().required()
+ });
+ 
+ const updateShipmentProductReceQty = Joi.object().keys({
+    shipmentProductId: Joi.number().required(),
+    productReceiveQty: Joi.number().required(),
+    productDescription: Joi.string().default('').allow(''),
+    userId: Joi.number().required()
+ });
+ const rejectShipmentDocument = Joi.object().keys({
+    reason: Joi.string().default('').allow(''),
+    userId: Joi.number().required(),
+    documentId: Joi.number().required(),
+    action: Joi.string().required()
+});
 export default {
-    getNewShipmentCount, viewShipment, patchShipment, deleteShipment, deleteShipment, linkUnlinkShipment, addShipmentProduct, deleteShipmentProduct
+     viewShipment, patchShipment, deleteShipment, linkUnlinkShipment, addShipmentProduct, deleteShipmentProduct
     , createExtShipment, viewExtShipment, createShipment,
-    getNewShipmentCount, receiveShipmentValidator, receiveMultipleShipmentValidator, downloadShipmentsValidator, getShipmentsValidator, shipmentIdValidator, deleteShipmentProductLotsValidator, generateForestShipmentValidator,getNewShipmentCount,rejectShipmentDocument,updateShipmentProduct,updateShipment,cancelShipment,addShipmentProductLots,deleteExtVendorShipment, deleteExtVendorShipmentProduct, getShipmentProductId,getShipmentIdByInvoiceNumber,checkProductLotsDuplicate,uploadShipmentCsv,updateShipmentDocument,updateReturnShipmentStock,updateShipmentProductLot,getShipmentCertificate,extVendorProductUpdate,extVendorUpdate,getExportDocumentShipmentId,shipmentById,ShipmentProductsByOrderId,updateShipmentProductReceQty
+     receiveShipmentValidator, receiveMultipleShipmentValidator, downloadShipmentsValidator, getShipmentsValidator, shipmentIdValidator, deleteShipmentProductLotsValidator, generateForestShipmentValidator,getNewShipmentCount,rejectShipmentDocument,updateShipmentProduct,updateShipment,cancelShipment,addShipmentProductLots,deleteExtVendorShipment, deleteExtVendorShipmentProduct, getShipmentProductId,getShipmentIdByInvoiceNumber,checkProductLotsDuplicate,uploadShipmentCsv,updateShipmentDocument,updateReturnShipmentStock,updateShipmentProductLot,getShipmentCertificate,extVendorProductUpdate,extVendorUpdate,getExportDocumentShipmentId,shipmentById,ShipmentProductsByOrderId,updateShipmentProductReceQty
+
 }

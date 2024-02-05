@@ -5,7 +5,7 @@ import authHandler from '../../middlewares/authHandler.js'
 const shipment = express.Router();
 shipment.use(authHandler.checkTokenValidation)
 
-shipment.get('/:shipmentId', shipmentController.getShipmentById) // no need session
+ shipment.get('/:shipmentId', shipmentController.getShipmentById) // no need session
 
 shipment.get('/:shipmentId/products', shipmentController.getShipmentProductsByOrderId) // no need session
 
@@ -25,21 +25,21 @@ shipment.patch("/:shipmentId/return-shipment-stock", shipmentController.updateRe
 
 shipment.patch("/productLot", shipmentController.patchShipmentProductLot) // session done
 
-shipment.patch("/", shipmentController.patchShipment) // session done
+ shipment.patch("/", shipmentController.patchShipment) // session done
 
 shipment.patch("/external-vendor-shipments", shipmentController.extVendorUpdate) // session done
 
 shipment.patch("/external-vendor-shipments-product", shipmentController.extVendorProductUpdate) // session done
 
-shipment.post("/shipmentProductLots", shipmentController.addShipmentProductLots) // session done
+ shipment.post("/shipmentProductLots", shipmentController.addShipmentProductLots) // session done
 
-shipment.delete("/extVendorShipment", shipmentController.deleteExtVendorShipment) // session done
+ shipment.delete("/extVendorShipment", shipmentController.deleteExtVendorShipment) // session done
 
-shipment.delete("/extVendorShipmentProduct", shipmentController.deleteExtVendorShipmentProduct) // session done
+ shipment.delete("/extVendorShipmentProduct", shipmentController.deleteExtVendorShipmentProduct) // session done
 
-shipment.get('/:orderId/shipment-trace-orderId', shipmentController.shipmentTraceByOrderId) //testing pending
-// SHOULD PASS BULK IN THE PARAMETER FOR CSV UPLOAD
-shipment.post('/upload', shipmentController.uploadShipmentCsv)
+ shipment.get('/:orderId/shipment-trace-orderId', shipmentController.shipmentTraceByOrderId) //testing pending
+// // // SHOULD PASS BULK IN THE PARAMETER FOR CSV UPLOAD
+// // shipment.post('/upload', shipmentController.uploadShipmentCsv)
 
 
 shipment.delete("/:shipmentId/product-lots/:productLotId", shipmentController.deleteShipmentProductLots)
@@ -54,13 +54,21 @@ shipment.post("/external", shipmentController.addExternalShipmentProduct)
 
 shipment.patch("/:shipmentId", shipmentController.patchShipmentById)
 
-//shipment.get('/:shipmentId', shipmentController.viewShipment)
+shipment.get('/:shipmentId', shipmentController.viewShipment)
+
 shipment.patch('/', shipmentController.patchShipment) // it has link,unlink,shipmentRead API // patchShipment
+
 shipment.delete('/', shipmentController.deleteShipment)
+
 shipment.post('/:shipmentId/shipment-product', shipmentController.addShipmentProduct)
+
 shipment.delete('/:shipmentId/shipment-product/:productId', shipmentController.deleteShipmentProduct)
+
 shipment.post('/external-vendor', shipmentController.createExtShipment)
+
 shipment.get('/external-vendor/:productId', shipmentController.viewExtShipment)
+
 shipment.get("/", shipmentController.getShipments)
+shipment.get('/uom/:id', shipmentController.getUom)
 // shipment.get('/view-txn-certificate/:id',shipmentController.viewTxnCertificate)
 export default shipment;
