@@ -99,6 +99,7 @@ const getProductsByProductTypeId = async (req, res) => {
 
 // CONTROLLER TO UPDATE PRODUCT
 const updateProduct = async (req, res) => {
+    const { userId } = req.user
     logger.info(`${LoggerMessages.infoMessages.entered} updateProduct`, { filepath: filePath })
     const result = await productValidator.updateProductValidator.validateAsync({
         productId: req.params.productId,
@@ -120,6 +121,7 @@ const updateProduct = async (req, res) => {
 
 // CONTROLLER TO ADD A NEW PRODUCT
 const addProduct = async (req, res) => {
+    const { userId } = req.user
     logger.info(`${LoggerMessages.infoMessages.entered} addProduct`, { filepath: filePath })
     const result = await productValidator.addProductValidator.validateAsync({
         productTypeId: req.body.productTypeId,
