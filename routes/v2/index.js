@@ -19,6 +19,7 @@ router.use("/banners", bannerRoute)
 router.use("/business-units", businessUnitRoute)
 router.use("/process-loss", processLossRoute)
 router.use("/products", productRoute)
+router.use("/users", userRoute)
 
 router.use('/tracer-tests',tracerTestRoute);
 export default router;
