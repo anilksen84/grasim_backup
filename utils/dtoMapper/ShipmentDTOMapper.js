@@ -10,8 +10,6 @@ class ShipmentDTOMapper extends IDTOMapper {
 
     map(shipmentData,productData) {
         const shipment = new ShipmentDTO()
-        console.log("Shipment",shipmentData)
-        console.log("productData",productData)
         shipment.shipmentId = shipmentData.shipment_id
         shipment.invoiceNumber = shipmentData.invoice_number
         shipment.invoiceDate = shipmentData.invoice_date
@@ -41,14 +39,14 @@ class ShipmentDTOMapper extends IDTOMapper {
         if(productData != undefined){ // this condition is executed in the case of view Shipment
             shipment.shipmentProducts = productData.map((product) => new ShipmentProductDTOMapper().map(product))
         } else if(shipmentData.product_name != undefined){// this condition is executed in the case of download Shipment
-            console.log("Shipment2",shipmentData)
+            
                 const productArray = [ {shipment_product_lot_no:shipmentData.shipment_product_lot_no, 
                     product_name:shipmentData.product_name, 
                     product_qty:shipmentData.product_qty,product_uom:shipmentData.product_uom,product_description:shipmentData.product_description,
                     blend_percentage:shipmentData.blend_percentage,product_qty_received:shipmentData.product_qty_received,product_received_description:shipmentData.product_received_description}]
                shipment.shipmentProducts = productArray.map((product) => new ShipmentProductDTOMapper().map(product))
             } else { // this condition is executed in the case of Incoming Shipment
-                console.log("Shipment3",shipmentData)
+
                 shipment.shipmentProducts = []
             }
 

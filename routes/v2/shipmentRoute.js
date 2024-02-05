@@ -4,7 +4,8 @@ import authHandler from '../../middlewares/authHandler.js'
 
 const shipment = express.Router();
 shipment.use(authHandler.checkTokenValidation)
-
+shipment.get("/products", shipmentController.getShipmentProducts)
+shipment.get("/external", shipmentController.getExternalVendorShipment)
  shipment.get('/:shipmentId', shipmentController.getShipmentById) // no need session
 
 shipment.get('/:shipmentId/products', shipmentController.getShipmentProductsByOrderId) // no need session
@@ -48,13 +49,13 @@ shipment.post("/", shipmentController.createShipment)
 
 shipment.get("/products", shipmentController.getShipmentProducts)
 
-shipment.get("/external", shipmentController.getExternalVendorShipment)
+
 
 shipment.post("/external", shipmentController.addExternalShipmentProduct)
 
 shipment.patch("/:shipmentId", shipmentController.patchShipmentById)
 
-shipment.get('/:shipmentId', shipmentController.viewShipment)
+// shipment.get('/:shipmentId', shipmentController.viewShipment)
 
 shipment.patch('/', shipmentController.patchShipment) // it has link,unlink,shipmentRead API // patchShipment
 
