@@ -1,5 +1,5 @@
 import express from "express"
 
-const bannerRoute = express.Router()
+const banner = express.Router()
 
-export default bannerRoute;
+export default banner;

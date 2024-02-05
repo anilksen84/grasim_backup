@@ -130,7 +130,7 @@ const updateProduct = async (product) => {
         product_type_id = $product_type_id,
         product_uom = $product_uom,
         modified_date = now(),
-        modified_by = $user_id
+        modified_by = $created_by
 
     WHERE product_id = $product_id
     `, {

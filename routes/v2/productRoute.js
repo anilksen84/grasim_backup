@@ -1,9 +1,9 @@
 import express from 'express';
 import productController from '../../controllers/product/productController.js';
-
+import authHandler from '../../middlewares/authHandler.js'
 
 const product = express.Router()
-
+product.use(authHandler.checkTokenValidation)
 // TO GET PRODUCT BY ID
 product.get("/:productId", productController.getProductByID)
 
