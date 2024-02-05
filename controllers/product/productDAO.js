@@ -125,14 +125,14 @@ const isProductNameDuplicate = async (productName, productId) => {
 //UPDATE PRODUCT
 const updateProduct = async (product) => {
     return await sequelize.query(` UPDATE product     
-    SET product_name = $productName,
-        product_description = $productDescription,
-        product_type_id = $productTypeId,
-        product_uom = $productUom,
+    SET product_name = $product_name,
+        product_description = $product_description,
+        product_type_id = $product_type_id,
+        product_uom = $product_uom,
         modified_date = now(),
-        modified_by = $userId
+        modified_by = $user_id
 
-    WHERE product_id = $productId
+    WHERE product_id = $product_id
     `, {
         bind: product,
         type: QueryTypes.UPDATE
@@ -144,8 +144,8 @@ const updateProduct = async (product) => {
 const addProduct = async (result) => {
     return await sequelize.query(`INSERT INTO product (product_id, product_name, product_description, product_type_id, 
                                         product_uom, created_by)
-                                        VALUES ($id ,$productName, $productDescription, $productTypeId,
-                                        $productUom, $userId);`, {
+                                        VALUES ($product_id ,$product_name, $product_description, $product_type_id,
+                                        $product_uom, $created_by);`, {
         bind: result,
         type: QueryTypes.INSERT
     })

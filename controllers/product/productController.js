@@ -4,6 +4,7 @@ import httpStatus from 'http-status'
 import { logger } from "../../config/logger.js";
 import { LoggerMessages } from "../../utils/Messages.js";
 import { fileURLToPath } from "url"; import { PRODUCTS } from "../../helpers/commonStrings.js";
+import ProductEntityMapper from "../../utils/entityMapper.js/ProductEntityMapper.js";
 ;
 const filePath = fileURLToPath(import.meta.url);
 
