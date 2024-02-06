@@ -20,6 +20,7 @@ class CompanyDTO {
     modifiedDate
     companyTypeShortname
     companyRoles
+    companyRoleId
     companyName
     isDeleted
     parentCompanyId

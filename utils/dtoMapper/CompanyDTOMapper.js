@@ -26,6 +26,7 @@ class CompanyDTOMapper extends IDTOMapper {
         company.modifiedDate = data.modified_date
         company.companyTypeShortname = data.company_type_short_name
         company.companyRoles = data.company_roles
+        company.companyRoleId = data.company_role_id
         company.isDeleted = data.is_deleted
         company.parentCompanyId = data.parent_company_id
         company.longitude = data.longitude
