@@ -1020,6 +1020,6 @@ export default {
  updateReturnShipmentStock, patchShipmentProductLot, extVendorProductUpdate, extVendorUpdate, getExportDocumentShipmentId, 
  updateReversalReceRejShipment, updateShipmentProductReceQty, validateShipmentLotExistence, getShipmentIdByAssetsId, 
  getShipmentProductsByOrderId,getShipmentById,patchShipment,patchShipmentProduct,updateShipment,addShipmentProductLots
- ,deleteExtVendorShipment,deleteExtVendorShipmentProduct,getShipmentProductId,shipmentLots,getUom,patchShipmentDocument,,getBuyerCompanies,getCompanyBu//getNewShipmentCount shipmentLots
+ ,deleteExtVendorShipment,deleteExtVendorShipmentProduct,getShipmentProductId,shipmentLots,getUom,patchShipmentDocument,getBuyerCompanies,getCompanyBu//getNewShipmentCount shipmentLots
 };
 //deleteExtVendorShipment,deleteExtVendorShipmentProduct,getShipmentProductId,shipmentLots
