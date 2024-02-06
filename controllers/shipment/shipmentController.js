@@ -714,11 +714,12 @@ const getShipments = async (req, res) => {
       logger.info(`${LoggerMessages.infoMessages.entered} getOutgoingShipments`, { filepath: filePath })
       const result = await shipmentValidator.getShipmentsValidator.validateAsync({ companyId, searchText: action.searchText, fromDate: action.fromDate, toDate: action.toDate, pageSize: action.pageSize, pageNumber: action.pageNumber, shipmentStatus: action.shipmentStatus })
       const data = await shipmentServices.getOutgoingShipments(result)
+      const responseData = data.filter((result) => getStatus(data.status, result.shipmentStatus)).map((result)=>new ShipmentDTOMapper().map(result)) 
       res.status(httpStatus.OK)
         .send({
           success: true,
           msg: SHIPMENTS.FETCHED_SUCCESS_MESSAGE,
-          data: data
+          data: responseData
         })
       logger.info(`${LoggerMessages.infoMessages.exited} getOutgoingShipments`, { filepath: filePath })
     }
