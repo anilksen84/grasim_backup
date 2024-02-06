@@ -26,7 +26,8 @@ class ShipmentDTO {
     isRead
     sellerCompany = new CompanyDTO()
     buyerCompany = new CompanyDTO()
-    shipmentProduct = new ShipmentProductDTO()
+   // shipmentProduct = new ShipmentProductDTO()
+    shipmentProducts = []
     //TODO : import orderDTO
     // order = new OrderDTO() 
 }

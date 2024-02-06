@@ -30,3 +30,4 @@ class ShipmentEntity {
     is_csv
     added_from
 }
+export default ShipmentEntity

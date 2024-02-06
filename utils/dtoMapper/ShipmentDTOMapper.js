@@ -1,50 +1,125 @@
 import ShipmentDTO from "../../controllers/shipment/ShipmentDTO.js";
+import ShipmentProductDTO from "../../controllers/shipment/ShipmentProductDTO.js";
 import IDTOMapper from "./IDTOMapper.js";
+import ShipmentProductDTOMapper from "./ShipmentProductDTOMapper.js";
 
 class ShipmentDTOMapper extends IDTOMapper {
     constructor() {
         super()
     }
 
-    map(data) {
+    map(shipmentData,productData) {
         const shipment = new ShipmentDTO()
-        shipment.shipmentId = data.shipment_id
-        shipment.invoiceNumber = data.invoice_number
-        shipment.invoiceDate = data.invoice_date
-        shipment.shipmentTransportMode = data.shipment_transport_mode
-        shipment.sellerCompany.companyName = data.seller_company_name != undefined ? data.seller_company_name : null
-        shipment.sellerCompany.companyId = data.seller_company_key_id != undefined ? data.seller_company_key_id : null
-        shipment.buyerCompany.companyName = data.buyer_company_name != undefined ? data.buyer_company_name : null
-        shipment.buyerCompany.parentCompanyId = data.buyer_parent_company_id != undefined ? data.buyer_parent_company_id : null
-        shipment.buyerCompany.parentCompanyName = data.buyer_parent_company_name != undefined ? data.buyer_parent_company_name : null
-        shipment.buyerCompany.companyId = data.buyer_company_key_id != undefined ? data.buyer_company_key_id : null
-        shipment.sellerCompany.companyBuId = data.seller_company_bu_id != undefined ? data.seller_company_bu_id : null
-        shipment.buyerCompany.companyBuId = data.buyer_company_bu_id != undefined ? data.buyer_company_bu_id : null
-        shipment.isLinked = data.is_linked
-        shipment.assetId = data.asset_id != undefined ? data.seller_company_name : null
-        shipment.status = data.status
-        shipment.isShipped = data.is_shipped
-        shipment.shipmentDate = data.shipment_date
-        shipment.isReceived = data.is_received
-        shipment.receivedDate = data.received_date
-        shipment.isCancelled = data.is_cancelled
-        shipment.cancellationDate = data.cancellation_date
-        shipment.createdDate = data.created_date
-        shipment.isRejected = data.is_rejected
-        shipment.rejectedDate = data.rejected_date
-        shipment.rejectedReason = data.rejected_reason
-        shipment.isRead = data.is_read
-        shipment.shipmentProduct.productName = data.product_name
-        shipment.shipmentProduct.productDescription = data.product_description
-        shipment.shipmentProduct.productQty = data.product_qty
-        shipment.shipmentProduct.productUOM = data.product_uom
-        shipment.shipmentProduct.productQtReceived = data.product_qty_received
-        shipment.shipmentProduct.productDescription = data.product_received_description
+        shipment.shipmentId = shipmentData.shipment_id
+        shipment.invoiceNumber = shipmentData.invoice_number
+        shipment.invoiceDate = shipmentData.invoice_date
+        shipment.shipmentTransportMode = shipmentData.shipment_transport_mode
+        shipment.sellerCompany.companyName = shipmentData.seller_company_name != undefined ? shipmentData.seller_company_name : null
+        shipment.sellerCompany.companyId = shipmentData.seller_company_key_id != undefined ? shipmentData.seller_company_key_id : null
+        shipment.buyerCompany.companyName = shipmentData.buyer_company_name != undefined ? shipmentData.buyer_company_name : null
+        shipment.buyerCompany.parentCompanyId = shipmentData.buyer_parent_company_id != undefined ? shipmentData.buyer_parent_company_id : null
+        shipment.buyerCompany.parentCompanyName = shipmentData.buyer_parent_company_name != undefined ? shipmentData.buyer_parent_company_name : null
+        shipment.buyerCompany.companyId = shipmentData.buyer_company_key_id != undefined ? shipmentData.buyer_company_key_id : null
+        shipment.sellerCompany.companyBuId = shipmentData.seller_company_bu_id != undefined ? shipmentData.seller_company_bu_id : null
+        shipment.buyerCompany.companyBuId = shipmentData.buyer_company_bu_id != undefined ? shipmentData.buyer_company_bu_id : null
+        shipment.isLinked = shipmentData.is_linked
+        shipment.assetId = shipmentData.asset_id != undefined ? shipmentData.seller_company_name : null
+        shipment.status = shipmentData.status
+        shipment.isShipped = shipmentData.is_shipped
+        shipment.shipmentDate = shipmentData.shipment_date
+        shipment.isReceived = shipmentData.is_received
+        shipment.receivedDate = shipmentData.received_date
+        shipment.isCancelled = shipmentData.is_cancelled
+        shipment.cancellationDate = shipmentData.cancellation_date
+        shipment.createdDate = shipmentData.created_date
+        shipment.isRejected = shipmentData.is_rejected
+        shipment.rejectedDate = shipmentData.rejected_date
+        shipment.rejectedReason = shipmentData.rejected_reason
+        shipment.isRead = shipmentData.is_read
+        if(productData != undefined){ // this condition is executed in the case of view Shipment
+            shipment.shipmentProducts = productData.map((product) => new ShipmentProductDTOMapper().map(product))
+        } else if(shipmentData.product_name != undefined){// this condition is executed in the case of download Shipment
+            
+                const productArray = [ {shipment_product_lot_no:shipmentData.shipment_product_lot_no, 
+                    product_name:shipmentData.product_name, 
+                    product_qty:shipmentData.product_qty,product_uom:shipmentData.product_uom,product_description:shipmentData.product_description,
+                    blend_percentage:shipmentData.blend_percentage,product_qty_received:shipmentData.product_qty_received,product_received_description:shipmentData.product_received_description}]
+               shipment.shipmentProducts = productArray.map((product) => new ShipmentProductDTOMapper().map(product))
+            } else { // this condition is executed in the case of Incoming Shipment
+
+                shipment.shipmentProducts = []
+            }
+
+        // shipment.shipmentProduct.productName = shipmentData.product_name
+        // shipment.shipmentProduct.productDescription = shipmentData.product_description
+        // shipment.shipmentProduct.productQty = shipmentData.product_qty
+        // shipment.shipmentProduct.productUOM = shipmentData.product_uom
+        // shipment.shipmentProduct.productQtReceived = shipmentData.product_qty_received
+        // shipment.shipmentProduct.productDescription = shipmentData.product_received_description
         //TODO : ADD FOR ORDER
-        //shipment.order.orderId = data.order_id
-        //shipment.order.linkedPO = data.linked_po
+        //shipment.order.orderId = shipmentData.order_id
+        //shipment.order.linkedPO = shipmentData.linked_po
         return shipment
     }
+
+
+    // mapShipmentDownload(shipmentData) {
+    //     const shipment = new ShipmentDTO()
+    //     shipment.shipmentId = shipmentData.shipment_id
+    //     shipment.invoiceNumber = shipmentData.invoice_number
+    //     shipment.invoiceDate = shipmentData.invoice_date
+    //     shipment.shipmentTransportMode = shipmentData.shipment_transport_mode
+    //     shipment.sellerCompany.companyName = shipmentData.seller_company_name != undefined ? shipmentData.seller_company_name : null
+    //     shipment.sellerCompany.companyId = shipmentData.seller_company_key_id != undefined ? shipmentData.seller_company_key_id : null
+    //     shipment.buyerCompany.companyName = shipmentData.buyer_company_name != undefined ? shipmentData.buyer_company_name : null
+    //     shipment.buyerCompany.parentCompanyId = shipmentData.buyer_parent_company_id != undefined ? shipmentData.buyer_parent_company_id : null
+    //     shipment.buyerCompany.parentCompanyName = shipmentData.buyer_parent_company_name != undefined ? shipmentData.buyer_parent_company_name : null
+    //     shipment.buyerCompany.companyId = shipmentData.buyer_company_key_id != undefined ? shipmentData.buyer_company_key_id : null
+    //     shipment.sellerCompany.companyBuId = shipmentData.seller_company_bu_id != undefined ? shipmentData.seller_company_bu_id : null
+    //     shipment.buyerCompany.companyBuId = shipmentData.buyer_company_bu_id != undefined ? shipmentData.buyer_company_bu_id : null
+    //     shipment.isLinked = shipmentData.is_linked
+    //     shipment.assetId = shipmentData.asset_id != undefined ? shipmentData.seller_company_name : null
+    //     shipment.status = shipmentData.status
+    //     shipment.isShipped = shipmentData.is_shipped
+    //     shipment.shipmentDate = shipmentData.shipment_date
+    //     shipment.isReceived = shipmentData.is_received
+    //     shipment.receivedDate = shipmentData.received_date
+    //     shipment.isCancelled = shipmentData.is_cancelled
+    //     shipment.cancellationDate = shipmentData.cancellation_date
+    //     shipment.createdDate = shipmentData.created_date
+    //     shipment.isRejected = shipmentData.is_rejected
+    //     shipment.rejectedDate = shipmentData.rejected_date
+    //     shipment.rejectedReason = shipmentData.rejected_reason
+    //     shipment.isRead = shipmentData.is_read
+    //             const productArray = [ {shipment_product_lot_no:shipmentData.shipment_product_lot_no, 
+    //                 product_name:shipmentData.product_name, 
+    //                 product_qty:orderData.product_qty, 
+    //            product_uom:orderData.product_uom, glm:orderData.glm, mpg:orderData.mpg,gpg:orderData.gpg}]
+    //            shipment.shipmentProducts = productArray.map((product) => new ShipmentProductDTO().map(product))
+           
+            
+
+
+
+
+
+
+    //     // shipment.shipmentProduct.productName = shipmentData.product_name
+    //     // shipment.shipmentProduct.productDescription = shipmentData.product_description
+    //     // shipment.shipmentProduct.productQty = shipmentData.product_qty
+    //     // shipment.shipmentProduct.productUOM = shipmentData.product_uom
+    //     // shipment.shipmentProduct.productQtReceived = shipmentData.product_qty_received
+    //     // shipment.shipmentProduct.productDescription = shipmentData.product_received_description
+    //     //TODO : ADD FOR ORDER
+    //     //shipment.order.orderId = shipmentData.order_id
+    //     //shipment.order.linkedPO = shipmentData.linked_po
+    //     return shipment
+    // }
+
+
+
+
+
 }
 
 export default ShipmentDTOMapper

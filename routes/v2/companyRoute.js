@@ -1,18 +1,6 @@
-import express from 'express';
-import companyController from "../../controllers/company/companyController.js"
-import authHandler from '../../middlewares/authHandler.js';
+import express from 'express'
 
-const company = express.Router();
-company.use(authHandler.checkTokenValidation)
-
-company.get("/:companyId", companyController.getCompanyById)
-
-company.get("/type/:companyTypeId", companyController.getCompaniesByTypeId)
-
-company.delete("/:companyId", companyController.deleteCompany)
-
-company.put("/:companyId", companyController.updateCompany)
-
+const company = express.Router()
 
 
 export default company

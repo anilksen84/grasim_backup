@@ -14,18 +14,18 @@ class ShipmentProductDTOMapper extends IDTOMapper {
         shipmentProduct.productId = data.product_id
         shipmentProduct.productName = data.product_name
         shipmentProduct.productTypeName = data.product_type_name
-        shipmentProduct.productDescription
-        shipmentProduct.productQty
-        shipmentProduct.productUOM
-        shipmentProduct.blendPercentage
-        shipmentProduct.productQtReceived
-        shipmentProduct.productReceivedDescription
-        shipmentProduct.isDeleted
-        shipmentProduct.createdDate
-        shipmentProduct.createdBy
-        shipmentProduct.modifiedDate
-        shipmentProduct.modifiedBy
-        shipmentProduct.orderId
+        shipmentProduct.productDescription = data.product_description
+        shipmentProduct.productQty = data.product_qty
+        shipmentProduct.productUOM = data.product_uom
+        shipmentProduct.blendPercentage = data.blend_percentage
+        shipmentProduct.productQtReceived = data.product_qty_received
+        shipmentProduct.productReceivedDescription = data.product_received_description
+        shipmentProduct.isDeleted = data.is_deleted
+        shipmentProduct.createdDate = data.created_date
+        shipmentProduct.createdBy = data.created_by
+        shipmentProduct.modifiedDate = data.modified_date
+        shipmentProduct.modifiedBy = data.modified_by
+        shipmentProduct.orderId = data.order_id
         return shipmentProduct
     }
 }
