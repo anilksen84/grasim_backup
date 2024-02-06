@@ -1041,6 +1041,7 @@ const isOrderShipmentStarted = async (orderid) => {
 
 // SERVICE TO GET ALL LINKING ORDERS WITH PAGINATION AND SEARCH TEXT FEATURE
 const getLinkingOrders = async (companykey_id, from_date, to_date, search_text, page_size, page_number) => {
+console.log("getLinkingOrders",companykey_id)
   var totalRecords = 0
   var limitQuery = "";
   var searchQuery = "";
@@ -1072,7 +1073,7 @@ const getLinkingOrders = async (companykey_id, from_date, to_date, search_text, 
           ${searchQuery} ${dateQuery}
            `)
 
-  totalRecords = totalRecords1[0][0].count
+  totalRecords = totalRecords1[0][0]
 
 
   const result = await sequelize.query(`SELECT ROW_NUMBER() OVER (ORDER BY 0) - 1 AS id ,

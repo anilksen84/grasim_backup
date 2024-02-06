@@ -173,7 +173,7 @@ const getOrderProduct = Joi.object().keys({
   });
 
   const validateLinkingOrders = Joi.object().keys({
-    companyKeyId: Joi.number().required(),
+   // companyKeyId: Joi.number().required(),
     fromDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default(""),
     toDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default(""),
     searchText: Joi.string().allow(""),

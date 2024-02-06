@@ -362,10 +362,12 @@ const uploadOrder = async (req, res) => {
   };
   
   const getLinkingOrders = async (req, res) => {
+    const {companyId} = req.user
+    console.log("req.user",companyId)
     logger.info(`${LoggerMessages.infoMessages.entered} getLinkingOrders`,{filepath: filePath})
       const validationData = await orderValidator.validateLinkingOrders.validateAsync(req.query);
       const {
-        companyKeyId,
+
         fromDate,
         toDate,
         searchText,
@@ -373,14 +375,13 @@ const uploadOrder = async (req, res) => {
         pageNumber,
       } = validationData;
         const result = await orderServices.getLinkingOrders(
-          companyKeyId,
+          companyId,
           fromDate,
           toDate,
           searchText,
           pageSize,
           pageNumber,
       );
-      
       res
         .status(httpStatus.OK)
         .send({ error: 0, msg: "Linking Orders extracted successfully", data: result });
