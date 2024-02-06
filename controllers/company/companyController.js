@@ -80,7 +80,7 @@ const patchCompany = async (req, res) => {
     switch (action) {
         // To import from the string array
         case COMPANIES.LINK_PARENT:   //Linking Parent Company
-            var toValidate = { companyKeyId: req.user.companyId, parentCompanyId: req.body.parentCompanyId };
+            var toValidate = { companyKeyId: req.query.companyId, parentCompanyId: req.body.parentCompanyId };
             const result = await companyValidator.linkParentCompanyValidator.validateAsync(toValidate);
             const data = await companyService.linkParentCompanyService(result);
 
@@ -95,7 +95,7 @@ const patchCompany = async (req, res) => {
 
                 // To import from the string array
         case COMPANIES.UPDATE_TO_NORMAL:  //Updating External Company To Normal
-            var toValidate = { companyKeyId: req.user.companyId, userId: req.user.userId };
+            var toValidate = { companyKeyId: req.query.companyId, userId: req.user.userId };
             const result1 = await companyValidator.updateExternalCompanyToNormalValidator.validateAsync(toValidate);
             const data1 = await companyService.updateExternalCompanyToNormalService(result1);
 
@@ -144,22 +144,22 @@ const getCompanyDetail = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.exited} getCompanyDetails`, { filepath: filePath })
 };
 
-// Controller to get VCP partner company types
-const getVcpPartnerCompanyTypes = async (req, res) => {
-    logger.info(`${LoggerMessages.infoMessages.entered} getVcpPartnerCompanyTypes`, { filepath: filePath })
-    // Validate the request parameter
-    const result = await companyValidator.getVcpPartnerCompanyTypesValidator.validateAsync({inCompanyKeyId : req.user.companyId});
-    const data = await companyService.getVcpPartnerCompanyTypesService(result);
-    const responseData = data.map((company) => new CompanyDTOMapper().map(company))
+// Controller to get VCP partner company types - MERGED IN THE GETCOMPANY CONTROLLER
+// const getVcpPartnerCompanyTypes = async (req, res) => {
+//     logger.info(`${LoggerMessages.infoMessages.entered} getVcpPartnerCompanyTypes`, { filepath: filePath })
+//     // Validate the request parameter
+//     const result = await companyValidator.getVcpPartnerCompanyTypesValidator.validateAsync({inCompanyKeyId : req.user.companyId});
+//     const data = await companyService.getVcpPartnerCompanyTypesService(result);
+//     const responseData = data.map((company) => new CompanyDTOMapper().map(company))
 
-    // Sending the response with the fetched data and appropriate status
-    res.status(httpStatus.OK).send({
-        error: 0,
-        msg: COMPANIES.SUCCESS_MESSAGE,
-        data: responseData
-    });
-    logger.info(`${LoggerMessages.infoMessages.exited} getVcpPartnerCompanyTypes`, { filepath: filePath })
-};
+//     // Sending the response with the fetched data and appropriate status
+//     res.status(httpStatus.OK).send({
+//         error: 0,
+//         msg: COMPANIES.SUCCESS_MESSAGE,
+//         data: responseData
+//     });
+//     logger.info(`${LoggerMessages.infoMessages.exited} getVcpPartnerCompanyTypes`, { filepath: filePath })
+// };
 
 // Controller to get company history
 const getCompanyHistory = async (req, res) => {
@@ -227,23 +227,23 @@ const getCompanyListingBasedOnVCP = async (req, res) => {
         logger.info(`${LoggerMessages.infoMessages.exited} getCompanyListingBasedOnVCP`, { filepath: filePath })
 }
 
-// Controller to get buyer companies
-const getBuyerCompanies = async (req, res) => {
+// // Controller to get buyer companies - MERGED IN THE GETCOMPANY CONTROLLER.
+// const getBuyerCompanies = async (req, res) => {
     
-    logger.info(`${LoggerMessages.infoMessages.entered} getBuyerCompanies`, { filepath: filePath })
-    const result = await companyValidator.getCompanyDetailValidator.validateAsync(req.query);
-    const data = await companyService.getBuyerCompaniesService(result);
-    const responseData = data.map((company) => new CompanyDTOMapper().map(company))
+//     logger.info(`${LoggerMessages.infoMessages.entered} getBuyerCompanies`, { filepath: filePath })
+//     const result = await companyValidator.getCompanyDetailValidator.validateAsync(req.user.companyId);
+//     const data = await companyService.getBuyerCompaniesService(result);
+//     const responseData = data.map((company) => new CompanyDTOMapper().map(company))
 
-    // Sending the response with the fetched data and appropriate status
-    res.status(httpStatus.OK).
-        send({
-            error: 0,
-            msg: COMPANIES.SUCCESS_MESSAGE,
-            data: responseData
-        });
-        logger.info(`${LoggerMessages.infoMessages.exited} getBuyerCompanies`, { filepath: filePath })
-}
+//     // Sending the response with the fetched data and appropriate status
+//     res.status(httpStatus.OK).
+//         send({
+//             error: 0,
+//             msg: COMPANIES.SUCCESS_MESSAGE,
+//             data: responseData
+//         });
+//         logger.info(`${LoggerMessages.infoMessages.exited} getBuyerCompanies`, { filepath: filePath })
+// }
 
 const updateCompany = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} updateCompany`, { filepath: filePath })
@@ -272,6 +272,43 @@ const deleteCompany = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.exited} deleteCompany`, { filepath: filePath })
 }
 
+// CONTROLLER FOR BUYER COMPANIES, PARTNER ROLES
+const getCompany = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} getCompany`, { filepath: filePath })
+    //Extracting action provided in the request body
+    const type = req.query.type; // type can be buyer-companies
+    switch (type) {
+        // imported from the string array
+        case COMPANIES.BUYER_COMPANIES:   //Linking Parent Company
+            const result = await companyValidator.getCompanyDetailValidator.validateAsync({companyKeyId:req.user.companyId});
+            const data = await companyService.getBuyerCompaniesService(result);
+            const responseData = data.map((company) => new CompanyDTOMapper().map(company))
+        
+            // Sending the response with the fetched data and appropriate status
+            res.status(httpStatus.OK).
+                send({
+                    error: 0,
+                    msg: COMPANIES.SUCCESS_MESSAGE,
+                    data: responseData
+                });
+            break;
+
+                // imported from the string array
+        case COMPANIES.PARTNER_ROLES:  //Updating External Company To Normal
+            const result1 = await companyValidator.getVcpPartnerCompanyTypesValidator.validateAsync({inCompanyKeyId : req.user.companyId});
+            const data1 = await companyService.getVcpPartnerCompanyTypesService(result1);
+            const responseData1 = data1.map((company) => new CompanyDTOMapper().map(company))
+        
+            // Sending the response with the fetched data and appropriate status
+            res.status(httpStatus.OK).send({
+                error: 0,
+                msg: COMPANIES.SUCCESS_MESSAGE,
+                data: responseData1
+            });
+            break;
+    }
+    logger.info(`${LoggerMessages.infoMessages.exited} getCompany`, { filepath: filePath })
+}
 
 
 export default {
@@ -283,10 +320,9 @@ export default {
     patchCompany,
     getCompanyListingBasedOnVCPForAdmin,
     getCompanyDetail,
-    getVcpPartnerCompanyTypes,
     getCompanyHistory,
     getCompanyListingForBrand,
     getCompanyByRole,
     getCompanyListingBasedOnVCP,
-    getBuyerCompanies
+    getCompany
 };

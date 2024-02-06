@@ -41,7 +41,9 @@ const COMPANIES = {
     UPDATED_SUCCESS_MESSAGE: "UPDATED SUCCESSFULLY",
     DELETED_SUCCESS_MESSAGE: "DELETED SUCCESSFULLY",
     LINK_PARENT : "link",
-    UPDATE_TO_NORMAL: "update-to-normal"
+    UPDATE_TO_NORMAL: "update-to-normal",
+    BUYER_COMPANIES: "buyer",
+    PARTNER_ROLES: "partner"
 }
 
 
