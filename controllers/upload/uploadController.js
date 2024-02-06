@@ -33,18 +33,31 @@ const uploadFile = async (req, res) => {
     // // Write some data to the worksheet
     // worksheet.cell(0, 0).value = 'Hello world!';
 
-
+    // UNABLE TO UPLOAD FILE
     if (!req.files.uploadFile) {
-        res.status(400).send({
+        res.status(httpStatus.NOT_ACCEPTABLE).send({
             success: false,
-            msg: "File not uploaded"
+            msg: "FILE CANNOT BE UPLOADED"
         })
+        return
     }
     const { type } = req.body
     var file = req.files.uploadFile
     var name = file.name
+
+    // CHECK FOR UNSUPPORTED FILE TYPE
+    if (name.slice(name.length - 3, name.length) !== 'csv') {
+        res.status(httpStatus.UNSUPPORTED_MEDIA_TYPE)
+            .send({
+                success: false,
+                msg: "INVALID FILE TYPE"
+            })
+        return
+    }
+
     var uploadPath = path.join('../grasim/uploadFolder/') + name + "_USER_" + userId + "_COMPANY_" + companyId + "_" + Date.now() + ".csv";
 
+    // UPLOADING FILE TO THE LOCAL FOLDER
     await uploadService.uploadFile(file, uploadPath)
 
     const workbook = XLSX.readFile(uploadPath);
@@ -55,12 +68,13 @@ const uploadFile = async (req, res) => {
         rows.push(...temp)
         headers.push(...header)
     })
-    // uploadService.validateFields(headers, rows[0])
 
     rows.map((row, index) => {
         // if(type == 'Order')
         // CHECK THE TYPE OF THE UPLOADER FIRST AND THEN CALL THE REQUIRED VALIDATOR
         const data = uploadValidator.FFMOrderValidator.validate(row)
+        console.log(row)
+        // console.log(data)
         if (data.error) {
             data.error.details.map((err) => {
                 let columnNumber = getColumnNumber(headers.indexOf(err.path[0]))
