@@ -373,7 +373,25 @@ const getUom = async (req, res) => {
       .send({ error: 0, msg: SHIPMENTS.UOM_LIST, data: result });
   logger.info(`${LoggerMessages.infoMessages.exited} getUom`,{filepath: filePath})
 };
+const getBuyerCompanies = async (req, res) => {
+  const companyKeyId = req.user.companyId
+   logger.info(`${LoggerMessages.infoMessages.entered} getBuyerCompanies`,{filepath: filePath})
+     const result = await shipmentServices.getBuyerCompanies({companyKeyId});
+     res
+       .status(httpStatus.OK)
+       .send({ error: 0, msg: SHIPMENTS.GET_BUYER, data: result });
+   logger.info(`${LoggerMessages.infoMessages.exited} getBuyerCompanies`,{filepath: filePath})
+ };
+ const getCompanyBu = async (req, res) => {
+  const companyKeyId = req.user.companyId
+   logger.info(`${LoggerMessages.infoMessages.entered} getCompanyBu`,{filepath: filePath})
+     const result = await shipmentServices.getCompanyBu({companyKeyId});
+     res
+       .status(httpStatus.OK)
+       .send({ error: 0, msg: SHIPMENTS.GET_COMPANY_BU, data: result });
+   logger.info(`${LoggerMessages.infoMessages.exited} getCompanyBu`,{filepath: filePath})
+ };
 export default {
   getShipments, viewShipment, patchShipment, deleteShipment, addShipmentProduct, deleteShipmentProduct, createExtShipment,
   viewExtShipment, createShipment, patchShipmentById, getExternalVendorShipment, addExternalShipmentProduct, deleteShipmentProductLots, createShipment, getShipmentProducts,
-getUom};
+getUom,getBuyerCompanies,getCompanyBu};

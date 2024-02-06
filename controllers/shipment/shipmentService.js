@@ -538,7 +538,12 @@ const getUom = async (value) => {
     //    const result = UomDTOMapper.getUomDetails(data[0]);
         //  return result;
 }
-
+const getBuyerCompanies = async (value) => {
+  return await shipmentDAO.getBuyerCompanies(value)
+}
+const getCompanyBu = async (value) => {
+  return await shipmentDAO.getCompanyBu(value)
+}
 export default {
   getNewShipmentCount, receiveMultipleShipment, receiveShipment,
   getShipmentProducts, addExternalShipmentProduct, getExternalVendorShipmentFromShipmentId,
@@ -559,4 +564,6 @@ export default {
   viewExtShipment,
   createShipment,
   getUom,
+  getBuyerCompanies,
+  getCompanyBu
 }

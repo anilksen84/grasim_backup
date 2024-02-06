@@ -1320,6 +1320,55 @@ const getUomWithoutType = async (value) => {
     
         return res;
     }
+    const getBuyerCompanies = async (value) => {
+        const res = await sequelize.query(`	SELECT DISTINCT vwc.company_key_id,vwc.company_name,vwc.company_type_shortname , vwc.company_type_name 
+		FROM vw_companies vwc 
+		INNER JOIN company_roles_mapping crm ON crm.company_key_id = vwc.company_key_id
+        INNER JOIN company c ON c.company_id = vwc.company_key_id
+		WHERE crm.company_role_id IN (
+							
+							SELECT company_type_id FROM company_type_access_map 
+								WHERE access_company_type_id IN (
+									
+									SELECT company_role_id FROM company_roles_mapping 
+										WHERE company_key_id=$companyKeyId)
+						) AND vwc.is_external = 0 AND vwc.company_key_id <> $companyKeyId
+                        AND  c.is_active = 1 AND vwc.company_key_id <> 1636
+                        UNION
+	SELECT vwc1.company_key_id, vwc1.company_name, vwc1.company_type_shortname , vwc1.company_type_name 
+		FROM vw_companies vwc1
+        INNER JOIN company_vendor_mapping cvm ON vwc1.company_key_id = cvm.vendor_company_key_id
+        AND vwc1.is_external = 1 AND cvm.company_key_id=$companyKeyId
+        AND vwc1.company_key_id <> $companyKeyId ;`,
+        {
+             bind: value,
+             type: QueryTypes.SELECT
+        });
+    
+        return res;
+    }
+    const getCompanyBu = async (value) => {
+        const res = await sequelize.query(`SELECT cb.company_bu_id,
+        cb.company_bu_name,
+        cb.company_bu_address,
+        cb.country,
+        cb.state,
+        cb.city,
+        cb.zip,
+        cb.phone_number,
+        cb.email_address,
+        cb.created_date,
+        cb.created_by
+FROM company_bu cb
+INNER JOIN company_type_map ctm ON ctm.company_id = cb.company_id
+WHERE cb.is_deleted = 0 AND ctm.company_key_id = $companyKeyId ;;`,
+        {
+             bind: value,
+             type: QueryTypes.SELECT
+        });
+    
+        return res;
+    }
 export default {
     getCompanyTypeShortNameFromCompanyId,
     checkIfShipmentExists, getStockLotIdFromShipmentId,
@@ -1334,5 +1383,5 @@ export default {
     deleteFromShipmentProduct, getShipmentProductId, deleteFromShipmentProductLots, CheckExistOrderShipment, OrderShipmentId, restoreOrderShipments, insertIntoOrderShipments, selectMaxValue, selectAssetID, linkedShipment
     , CheckExistShipmentProduct, insertIntoShipmentProduct, getShipmentProductLotsByShipmentId, getExternalShipmentDetails, getShipmentProductIdByProduct, insertIntoShipmentProductShipment
     , selectIsReceived, deleteShipmentProductLots, selectProductId, insertIntoTempRec, selectOrderId, insertIntoExtShipment, viewExtShipment, insertIntoShipment, checkDuplicateInvoiceShipment
-    , checkExistCompanyRolesMapping,getUomWithoutType,getUomWithType//,selectCreatedDate,getShipmentsProductByOrderId
+    , checkExistCompanyRolesMapping,getUomWithoutType,getUomWithType,getBuyerCompanies,getCompanyBu//,selectCreatedDate,getShipmentsProductByOrderId
 };
