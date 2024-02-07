@@ -1,9 +1,10 @@
 import { getNextIdToInsert } from '../../helpers/commonFunctions.js'
+import { COMPANIES } from '../../helpers/commonStrings.js'
 import CompanyDTOMapper from '../../utils/dtoMapper/CompanyDTOMapper.js'
 import companyDAO from './companyDAO.js'
 import { APIError } from "../../utils/api-error.js";
 import httpStatus from 'http-status'
-import { COMPANIES } from '../../helpers/commonStrings.js';
+
 
 // TODO : USE ENTITY AND DTO
 
@@ -36,12 +37,12 @@ const createCompanyHistory = async (companyId) => {
     // GETTING COMPANY TYPE ID FROM COMPANY ID
     const companyTypeId = await companyDAO.getCompanyTypeIdFromCompanyId(companyId)
     if (companyTypeId == null) {
-        throw new APIError(httpStatus.NOT_FOUND, 'COMPANY TYPE NOT FOUND')
+        throw new APIError(httpStatus.NOT_FOUND, COMPANIES.TYPE_NOT_FOUND)
     }
     // GETTING COMPANY NAME FROM COMPANY TYPE ID
     const companyTypeName = await companyDAO.getCompanyTypeNameFromCompanyTypeId(companyTypeId)
     if (companyTypeName == null) {
-        throw new APIError(httpStatus.NOT_FOUND, 'COMPANY NAME NOT FOUND')
+        throw new APIError(httpStatus.NOT_FOUND, COMPANIES.NAME_NOT_FOUND)
     }
     const id = await getNextIdToInsert("company_history_id", "company_history")
 
