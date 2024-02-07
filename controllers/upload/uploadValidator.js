@@ -18,7 +18,7 @@ const FFMOrderValidator = Joi.object().keys({
     }),
     'order_date*': Joi.date().format(['DD/MM/YYYY', 'DD-MM-YYYY', 'D-M-YYYY']).raw().min('01-01-2020').required(),
     'order_expected_date': Joi.date().format(['DD/MM/YYYY', 'DD-MM-YYYY', 'D-M-YYYY']).raw().min('01-01-2020'),
-    'supplier_company_name*': Joi.string().regex(/^[+=@-].*/, { invert: true }).required().error(errors => {
+    'supplier_company_name*': Joi.string().regex(/^[+=#@-].*/, { invert: true }).required().error(errors => {
         errors.forEach(err => {
             switch (err.code) {
                 case "string.pattern.invert.base":
@@ -30,8 +30,8 @@ const FFMOrderValidator = Joi.object().keys({
         });
         return errors;
     }),
-    'order_description': Joi.string().regex(/^[+=@-].*/, { invert: true }).allow("").required(),
-    'product*': Joi.string().regex(/^[+=@-].*/, { invert: true }).required().error(errors => {
+    'order_description': Joi.string().regex(/^[+=#@-].*/, { invert: true }).allow("").required(),
+    'product*': Joi.string().regex(/^[+=#@-].*/, { invert: true }).required().error(errors => {
         errors.forEach(err => {
             switch (err.code) {
                 case "string.pattern.invert.base":
@@ -43,7 +43,7 @@ const FFMOrderValidator = Joi.object().keys({
         });
         return errors;
     }),
-    'product_description': Joi.string().regex(/^[+=@-].*/, { invert: true }).allow("").required().error(errors => {
+    'product_description': Joi.string().regex(/^[+=#@-].*/, { invert: true }).allow("").required().error(errors => {
         errors.forEach(err => {
             switch (err.code) {
                 case "string.pattern.invert.base":
@@ -56,7 +56,7 @@ const FFMOrderValidator = Joi.object().keys({
         return errors;
     }),
     'quantity*': Joi.number().required(),
-    'product_unit*': Joi.string().regex(/^[+=@-].*/, { invert: true }).required().error(errors => {
+    'product_unit*': Joi.string().regex(/^[+=#@-].*/, { invert: true }).required().error(errors => {
         errors.forEach(err => {
             switch (err.code) {
                 case "string.pattern.invert.base":
@@ -69,7 +69,7 @@ const FFMOrderValidator = Joi.object().keys({
         return errors;
     }),
     'blend_percentage*': Joi.number().required().min(1).max(100),
-    'link_purchase_order': Joi.string().regex(/^[+=@-].*/, { invert: true }).allow("").required().error(errors => {
+    'link_purchase_order': Joi.string().regex(/^[+=#@-].*/, { invert: true }).allow("").required().error(errors => {
         errors.forEach(err => {
             switch (err.code) {
                 case "string.pattern.invert.base":
@@ -82,7 +82,88 @@ const FFMOrderValidator = Joi.object().keys({
         return errors;
     })
 }).options({ abortEarly: false })
+// 13	"Yarn Dyeing"
 
+// 12	"Flatknitter"
+
+// 1	"Birla Cellulose"
+
+// 2	"Spinner"
+
+// 11	"Forest"
+
+// 4	"Finish Fabric Manufacturer"
+
+// 3	"Grey Fabric Manufacturer"
+
+// 6	"Brand"
+
+// 5	"Garment Manufacturer"
+
+// 9	"Integrated Player"
+
+// 7	"Trader"
+
+// 10	"Pulp"
+
+// 8	"Buying House"
+//  else if (this.props.owner === 'Order') {
+//     if (this.props.role === 'Birla Cellulose') { TYPE_ID : 1
+//         // birla
+//         data = 'purchase_order*,order_date*,order_expected_date,supplier_company_name*,order_description,product*,product_description,quantity*,product_unit*,blend_percentage*,link_purchase_order\n';
+//         data += 'Sample PO-100,20-02-2019,22-02-2019, Sample Supplier ,Sample description ,Sample Product, Sample Product description,100 ,kg/admt, 100, Sample Link Purchase Order,'
+//     }
+//     // Creating Order Template based on role
+//     else if (this.props.role === 'Garment Manufacturer') { TYPE_ID : 5
+//         data = 'purchase_order*,order_date*,order_expected_date,supplier_company_name*,order_description,product*,product_description,quantity*,product_unit*,mpg*,glm*,blend_percentage*,link_purchase_order\n';
+//         data += 'Sample PO-100,20-02-2019,22-02-2019, Sample Supplier ,Sample description ,Sample Product, Sample Product description, 100 ,Meter/kg,10 , 10, 100, Sample Link Purchase Order,'
+//     } else if (this.props.role === 'Flatknitter') { TYPE_ID : 12
+//         data = 'purchase_order*,order_date*,order_expected_date,supplier_company_name*,order_description,product*,product_description,quantity*,product_unit*,gpg*,blend_percentage*,link_purchase_order\n';
+//         data += 'Sample PO-100,20-02-2019,22-02-2019, Sample Supplier ,Sample description ,Sample Product, Sample Product description, 100 ,Metric Ton/kg,10 , 100,Sample Link Purchase Order ,'
+//     } else if (this.props.role === 'Spinner') { TYPE_ID : 2
+//         data = 'purchase_order*,order_date*,order_expected_date,supplier_company_name*,order_description,product*,product_description,quantity*,product_unit*,blend_percentage*,link_purchase_order\n';
+//         data += 'Sample PO-100,20-02-2019,22-02-2019, Sample Supplier ,Sample description ,Sample Product, Sample Product description, 100, kg, 100, Sample Link Purchase Order ,'
+//     } else if (this.props.role === 'Buying House') { TYPE_ID : 8
+//         data = 'purchase_order*,order_date*,order_expected_date,supplier_company_name*,order_description,product*,product_description,quantity*,product_unit*,blend_percentage*,link_purchase_order\n';
+//         data += 'Sample PO-100,20-02-2019,22-02-2019, Sample Supplier ,Sample description ,Sample Product, Sample Product description, 100,Pieces, 100, Sample Link Purchase Order,'
+//     }
+//     else if (this.props.role === 'Brand') { TYPE_ID : 6
+//         data = 'purchase_order*,order_date*,order_expected_date,supplier_company_name*,order_description,product*,product_description,quantity*,product_unit*,blend_percentage*\n';
+//         data += 'Sample PO-100,20-02-2019,22-02-2019, Sample Supplier ,Sample description ,Sample Product, Sample Product description,100 ,Pieces, 100,'
+
+//     }
+//     else if (this.props.role === 'Grey Fabric Manufacturer') { TYPE_ID : 3
+//         data = 'purchase_order*,order_date*,order_expected_date,supplier_company_name*,order_description,product*,product_description,quantity*,product_unit*,blend_percentage*,link_purchase_order\n';
+//         data += 'Sample PO-100,20-02-2019,22-02-2019, Sample Supplier ,Sample description ,Sample Product, Sample Product description,100 ,kg, 100, Sample Link Purchase Order,'
+
+//     }
+//     else if (this.props.role === 'Finish Fabric Manufacturer') { TYPE_ID : 4
+//         data = 'purchase_order*,order_date*,order_expected_date,supplier_company_name*,order_description,product*,product_description,quantity*,product_unit*,blend_percentage*,link_purchase_order\n';
+//         data += 'Sample PO-100,20-02-2019,22-02-2019, Sample Supplier ,Sample description ,Sample Product, Sample Product description,100 ,Meter/kg, 100, Sample Link Purchase Order,'
+
+//     }
+//     else if (this.props.role === 'Trader') { TYPE_ID : 7
+//         data = 'purchase_order*,order_date*,order_expected_date,supplier_company_name*,order_description,product*,product_description,quantity*,product_unit*,blend_percentage*,link_purchase_order\n';
+//         data += 'Sample PO-100,20-02-2019,22-02-2019, Sample Supplier ,Sample description ,Sample Product, Sample Product description,100 ,Meter/kg, 100, Sample Link Purchase Order,'
+
+//     }
+//     // else if (this.props.role === 'Integrated Player') { TYPE_ID : 9
+//     //   data = 'purchase_order*,order_date*,order_expected_date,supplier_company_name*,order_description,product*,product_description,quantity*,unit*,blend_percentage*,link_purchase_order\n';
+//     //   data += 'Sample PO-100,20-02-2019,22-02-2019, Sample Supplier ,Sample description ,Sample Product, Sample Product description,100 ,kg/Metric Ton/Meter, 100, Sample Link Purchase Order,'
+
+//     // }
+
+//     //  else if(this.props.role === 'Integrated Player') {
+//     //   // birla
+//     //   data = 'purchase_order*,supplier_type*,order_date*,order_expected_date,supplier_company_name*,order_description,product*,product_description,quantity*,unit*,blend_percentage*,link_purchase_order\n';
+//     //   data += 'Sample PO-100,sample supplier,20-02-2019,22-02-2019, Sample Supplier ,Sample description ,Sample Product, Sample Product description,100 ,kg/Meter, 100, Sample Link Purchase Order,'
+//     // }
+//     else {
+//         // birla
+//         data = 'purchase_order*,order_date*,order_expected_date,supplier_company_name*,order_description,product*,product_description,quantity*,product_unit*,blend_percentage*,link_purchase_order\n';
+//         data += 'Sample PO-100,20-02-2019,22-02-2019, Sample Supplier ,Sample description ,Sample Product, Sample Product description,100 ,kg, 100, Sample Link Purchase Order,'
+//     }
+// }
 
 export default {
     FFMOrderValidator

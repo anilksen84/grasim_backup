@@ -24,15 +24,6 @@ const uploadFile = async (req, res) => {
     const rows = []
     const headers = []
 
-    // // Create a new workbook
-    // const errorWorkBook = XLSX.createWorkbook();
-
-    // // Add a worksheet to the workbook
-    // const worksheet = errorWorkBook.addWorksheet('Error');
-
-    // // Write some data to the worksheet
-    // worksheet.cell(0, 0).value = 'Hello world!';
-
     // UNABLE TO UPLOAD FILE
     if (!req.files.uploadFile) {
         res.status(httpStatus.NOT_ACCEPTABLE).send({
@@ -55,7 +46,7 @@ const uploadFile = async (req, res) => {
         return
     }
 
-    var uploadPath = path.join('../grasim/uploadFolder/') + name + "_USER_" + userId + "_COMPANY_" + companyId + "_" + Date.now() + ".csv";
+    var uploadPath = path.join('../grasim/uploadFolder/') + type + "_USER_" + userId + "_COMPANY_" + companyId + "_" + Date.now() + ".csv";
 
     // UPLOADING FILE TO THE LOCAL FOLDER
     await uploadService.uploadFile(file, uploadPath)
@@ -73,8 +64,6 @@ const uploadFile = async (req, res) => {
         // if(type == 'Order')
         // CHECK THE TYPE OF THE UPLOADER FIRST AND THEN CALL THE REQUIRED VALIDATOR
         const data = uploadValidator.FFMOrderValidator.validate(row)
-        console.log(row)
-        // console.log(data)
         if (data.error) {
             data.error.details.map((err) => {
                 let columnNumber = getColumnNumber(headers.indexOf(err.path[0]))
@@ -83,8 +72,13 @@ const uploadFile = async (req, res) => {
             })
         }
     })
-
-    console.log(validationErrors)
+    if (validationErrors.length > 0) {
+        res.send({
+            success: false,
+            errors: [...validationErrors]
+        })
+        return
+    }
     res.send({
         headers,
         rows
