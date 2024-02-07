@@ -96,7 +96,8 @@ const SHIPMENTS = {
     DOWNLOAD: "download",
     INCOMING: "incoming",
     OUTGOING: "outgoing",
-    UPDATED_SUCCESS_MESSAGE:"Updated Successfully"
+    UPDATED_SUCCESS_MESSAGE:"Updated Successfully",
+    TRUE:"true"
     // SHIPMENT_CREATED: "Shipment created successfully",
     // SHIPMENT_DELETED: "Shipment deleted successfully",
     // EXTERNAL_SHIPMENT_CREATED: "External vendor shipment successfully",

@@ -9,6 +9,7 @@ class ExternalVendorShipmentEntityMapper extends IEntityMapper {
 
     map(data) {
         const externalVendorShipmentEntity = new ExternalVendorShipmentEntity()
+        externalVendorShipmentEntity.external_vendor_shipment_id = data.externalVendorShipmentId
         externalVendorShipmentEntity.shipment_id = data.shipmentId
         externalVendorShipmentEntity.invoice_number = data.invoiceNumber
         externalVendorShipmentEntity.invoice_date = data.invoiceDate
