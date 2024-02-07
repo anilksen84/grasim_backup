@@ -272,7 +272,7 @@ const getCompany = async (req, res) => {
     switch (type) {
         // imported from the string array
         case COMPANIES.BUYER_COMPANIES:   //Linking Parent Company
-            const result = await companyValidator.getCompanyDetailValidator.validateAsync({ companyKeyId: req.user.companyId });
+            const result = await companyValidator.getCompanyDetailValidator.validateAsync({ companyId: req.user.companyId });
             const data = await companyService.getBuyerCompaniesService(result);
             const responseData = data.map((company) => new CompanyDTOMapper().map(company))
 
