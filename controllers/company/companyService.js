@@ -2,6 +2,9 @@ import { getNextIdToInsert } from '../../helpers/commonFunctions.js'
 import { COMPANIES } from '../../helpers/commonStrings.js'
 import CompanyDTOMapper from '../../utils/dtoMapper/CompanyDTOMapper.js'
 import companyDAO from './companyDAO.js'
+import { APIError } from "../../utils/api-error.js";
+import httpStatus from 'http-status'
+
 
 // TODO : USE ENTITY AND DTO
 
@@ -86,11 +89,200 @@ const updateCompany = async (results) => {
     return await companyDAO.updateCompany(results)
 }
 
+// Service to update external company to normal
+const updateExternalCompanyToNormalService = async (values) => {
+
+    // Calling the DAO function to get companyId by company key ID
+    let companyId = await companyDAO.getCompanyIdByCompanyKeyId(values);
+
+    if (!companyId) {
+        companyId = values.companyKeyId;
+    }
+
+    // Calling the DAO function to update company to normal
+    await companyDAO.updateCompanyToNormal(values);
+
+    return values.companyKeyId;
+};
+
+// Service to get company role IDs
+const getCompanyRoleIdsService = async (values) => {
+    // Calling the DAO function to get company role IDs
+    const resp = await companyDAO.getCompanyRoleIdFromCompanyRolesMapping(values);
+    return resp;
+
+}
+
+// Service to link parent company
+const linkParentCompanyService = async (values) => {
+    // Initializing variables
+    let bResult;
+    let errMesssage = '';
+    let updateQuery = '';
+
+    // Calling the DAO function to get company details by company key ID
+    const companyId = await companyDAO.getCompanyIdFromViewCompanies(values);
+
+    if (!companyId) {
+        // Handling not found error
+        throw new APIError(httpStatus.NOT_FOUND, COMPANIES.ERROR_MESSAGE);
+    }
+
+    bResult = 1;
+    values.companyId = companyId;
+
+    if (values.parentCompanyId === 0) {
+        values.parentCompanyId = null;
+        // Calling the DAO function to update parent company ID
+        updateQuery = await companyDAO.updateParentCompanyId(values);
+        bResult = 2;
+    }
+    else {
+        // Calling the DAO function to update parent company ID
+        updateQuery = await companyDAO.updateParentCompanyId(values);
+        bResult = 0;
+    }
+
+    return { bResult, errMesssage }
+};
+
+// Service to get company listing based on VCP for admin
+const getCompanyListingBasedOnVCPForAdminService = async (values) => {
+    // Initializing variables
+    let rownumber;
+    let recordStartCount;
+    let recordEndCount;
+    let rest_of_world = "";
+    let limitQuery;
+
+    // Calculating pagination parameters
+    recordEndCount = values.pageNo * values.pageSize - 1;
+    recordStartCount = recordEndCount - values.pageSize + 1;
+    limitQuery = await companyDAO.recordPagination(values.pageSize, recordStartCount);
+    rownumber = 0;
+
+    // Handling empty search text
+    if (values.searchText == '') {
+        values.searchText = null;
+    }
+
+    // Handling 'Rest of World' in country parameter
+    if (values.inCountry !== null && values.inCountry !== "" && values.inCountry.includes('Rest of World')) {
+        rest_of_world = await companyDAO.countryDataRetrieval();
+        if (values.inCountry.includes(',')) {
+            values.inCountry = companyDAO.stringAggregation(values.inCountry, rest_of_world);
+        } else {
+            values.inCountry = rest_of_world;
+        }
+    }
+    const totalRecordCount = await companyDAO.fetchCompanyRecordsForVCPInAdmin(values);
+    const data = await companyDAO.getCompanyListingBasedOnVCPForAdmin(values, limitQuery);
+    return [totalRecordCount, data];
+
+};
+
+// Service to get company details by company key ID
+const getCompanyDetailService = async (values) => {
+    // Calling the DAO function to get company details by company key ID
+    return await companyDAO.getCompanyDetailsById(values);
+};
+
+// Service to get VCP partner company types
+const getVcpPartnerCompanyTypesService = async (values) => {
+    // Calling the DAO function to get VCP partner company types
+    return await companyDAO.partnerRoleType(values);
+}
+
+// Service to get company history
+const getCompanyHistoryService = async () => {
+    // Fetching company history using companyHistory function from the DAO
+    let get_result = await companyDAO.companyHistory();
+    return get_result;
+}
+
+// Service to get company listing for brand
+const getCompanyListingForBrandService = async (values) => {
+    // Initializing variables
+    let recordStartCount;
+    let recordEndCount;
+    var limitQuery = "";
+    recordEndCount = values.pageNo * values.pageSize - 1;
+    recordStartCount = recordEndCount - values.pageSize + 1;
+    limitQuery = await companyDAO.recordPagination(values.pageSize, recordStartCount);
+    const totalRecordCount = await companyDAO.fetchTotalCompanyCountForBrand(values);
+    const data = await companyDAO.getCompanyListingForBrand(values, limitQuery);
+    return [totalRecordCount, data];
+
+}
+
+// Service to get companies by role
+const getCompanyByRoleService = async (values) => {
+    // Checking company type ID
+    if (values.companyTypeId == 6) {
+        // Calling the DAO function to get companies with Inditex role
+        return companyDAO.companyRoleWithInditex(values);
+    } else {
+        // Calling the DAO function to get companies without Inditex role
+        return companyDAO.companyRoleWithoutInditex(values);
+    }
+}
+
+// Service to get company listing based on VCP - To take query from Anil sir
+const getCompanyListingBasedOnVCPService = async (values) => {
+    // Initializing variables
+    let rownumber;
+    let recordStartCount;
+    let recordEndCount;
+    let rest_of_world = "";
+    let limitQuery;
+
+    // Calculating pagination parameters
+    recordEndCount = values.pageNo * values.pageSize - 1;
+    recordStartCount = recordEndCount - values.pageSize + 1;
+    limitQuery = await companyDAO.recordPagination(values.pageSize, recordStartCount);
+    rownumber = 0;
+
+    // Handling empty search text
+    if (values.searchText == '') {
+        values.searchText = null;
+    }
+
+    // Handling 'Rest of World' in country parameter
+    if (values.inCountry !== null && values.inCountry !== "" && values.inCountry.includes('Rest of World')) {
+        rest_of_world = await companyDAO.countryDataRetrieval();
+        if (values.inCountry.includes(',')) {
+            values.inCountry = companyDAO.stringAggregation(values.inCountry, rest_of_world);
+        } else {
+            values.inCountry = rest_of_world;
+        }
+    }
+    const totalRecordCount = await companyDAO.fetchCompanyRecordsForVCP(values);
+    const data = await companyDAO.getCompanyListingBasedOnVCP(values, limitQuery);
+    return [totalRecordCount, data];
+}
+
+// Service to get buyer companies
+const getBuyerCompaniesService = async (values) => {
+    // Calling the DAO function to fetch all buyer companies
+    return await companyDAO.fetchAllBuyerCompanies(values);
+}
+
 
 export default {
     getPendingCompanies,
     getCompaniesByCompanyTypeId,
     createCompanyHistory,
     deleteCompany,
-    updateCompany
+    updateCompany,
+    updateExternalCompanyToNormalService,
+    getCompanyRoleIdsService,
+    linkParentCompanyService,
+    getCompanyListingBasedOnVCPForAdminService,
+    getCompanyDetailService,
+    getVcpPartnerCompanyTypesService,
+    getCompanyHistoryService,
+    getCompanyListingForBrandService,
+    getCompanyByRoleService,
+    getCompanyListingBasedOnVCPService,
+    getBuyerCompaniesService
 }

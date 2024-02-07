@@ -31,9 +31,73 @@ const updateCompanyValidator = Joi.object().keys({
     userId: Joi.number().required()
 }).options({ abortEarly: false })
 
+
+// VALIDATOR FOR updateExternalCompanyToNormal CONTROLLER
+const updateExternalCompanyToNormalValidator = Joi.object().keys({
+    companyKeyId : Joi.number().required(), // Validation for company key ID as a required number
+    userId : Joi.number().required() // Validation for user ID as a required number
+})
+
+// Validator for retrieving company role IDs
+const getCompanyRoleIdsValidator = Joi.object().keys({
+    companyKeyId : Joi.number().required() // Validation for company key ID as a required number
+})
+
+// Validator for processing calendar template
+const processCalTempValidator = Joi.object().keys({
+    orderId : Joi.number().required() // Validation for order ID as a required number
+})
+
+// VALIDATOR FOR Link Parent Company
+const linkParentCompanyValidator = Joi.object().keys({
+    companyKeyId : Joi.number().required(), // Validation for company key ID as a required number
+    parentCompanyId : Joi.number().required() // Validation for parent company ID as a required number
+})
+
+// Validator for getting company listing based on VCP for admin
+const getCompanyListingBasedOnVCPForAdminValidator = Joi.object().keys({
+    searchText: Joi.string().default("").allow(''), // Allowing an empty string for search_text with a default value of ''
+    inCompanyType : Joi.string().required(), // Validation for company type as a required string
+    inCountry : Joi.string().required(), // Validation for country as a required string
+    pageSize : Joi.number().required(), // Validation for page size as a required number
+    pageNo : Joi.number().required(), // Validation for page number as a required number
+    inCompanyKeyId : Joi.number().required() // Validation for company key ID as a required number
+})
+
+// VALIDATOR FOR GET COMPANY DETAIL
+const getCompanyDetailValidator = Joi.object().keys({
+    companyKeyId : Joi.number().required() // Validation for company key ID as a required number
+})
+
+// Validator for getting VCP partner company types
+const getVcpPartnerCompanyTypesValidator = Joi.object().keys({
+    inCompanyKeyId : Joi.number().required() // Validation for company key ID as a required number
+})
+
+// Validator for getting company listing for brand
+const getCompanyListingForBrandValidator = Joi.object().keys({
+    searchText: Joi.string().default("").allow(''), // Allowing an empty string for search_text with a default value of ''
+    pageSize : Joi.number().required(), // Validation for page size as a required number
+    pageNo : Joi.number().required() // Validation for page number as a required number
+})
+
+// Validator for getting company by role
+const getCompanyByRoleValidator = Joi.object().keys({
+    companyTypeId : Joi.number().required() // Validation for company type ID as a required number
+})
+
 export default {
     companyIDvalidator,
     deleteCompanyValidator,
     updateCompanyValidator,
-    companyTypeIDvalidator
+    companyTypeIDvalidator,
+    updateExternalCompanyToNormalValidator,
+    getCompanyRoleIdsValidator,
+    processCalTempValidator,
+    linkParentCompanyValidator,
+    getCompanyListingBasedOnVCPForAdminValidator,
+    getCompanyDetailValidator,
+    getVcpPartnerCompanyTypesValidator,
+    getCompanyListingForBrandValidator,
+    getCompanyByRoleValidator
 }

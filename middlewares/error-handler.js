@@ -1,5 +1,4 @@
 import httpStatus from 'http-status';
-import { ValidationError } from 'express-json-validator-middleware';
 
 import * as errors from '../utils/api-error.js';
 
@@ -9,7 +8,6 @@ export default async (err, req, res, next) => {
   let { status } = err;
   const { message } = err;
 
-  console.log(err)
 
   let error = {};
   let msg;
