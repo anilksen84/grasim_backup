@@ -552,13 +552,13 @@ const getCompanyDetailsById = async (values) => {
             WHERE forest_company_key_id = (
                 SELECT company_key_id 
                 FROM company_type_map  
-                WHERE company_key_id = $companyKeyId
+                WHERE company_key_id = $companyId
             )
         )
-        LEFT JOIN pulp_conversion_factor conversionfactor ON conversionfactor.company_key_id = $companyKeyId AND conversionfactor.is_deleted = 0
+        LEFT JOIN pulp_conversion_factor conversionfactor ON conversionfactor.company_key_id = $companyId AND conversionfactor.is_deleted = 0
         
     WHERE   
-        ctm.company_key_id = $companyKeyId
+        ctm.company_key_id = $companyId
         AND c.is_active = 1 
         AND c.is_deleted = 0;
     `, {
