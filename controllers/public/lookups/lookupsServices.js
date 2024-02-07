@@ -19,9 +19,14 @@ const birlaFibre = async () => {
   }
 
 
+const getAllTracerMarketingRegion = async () => {
+    const tracerMarketingRegion = await lookupsDAO.getAllTracerMarketingRegion();
+    return tracerMarketingRegion;
+}
 
 export default {
-    birlaFibre,
-    inditexBrands,
-    trfProductTypes
-  };
+  getAllTracerMarketingRegion,
+  birlaFibre,
+  inditexBrands,
+  trfProductTypes
+};

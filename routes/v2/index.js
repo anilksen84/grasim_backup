@@ -9,6 +9,7 @@ import productRoute from './productRoute.js';
 import bannerRoute from './bannerRoute.js';
 import businessUnitRoute from './businessUnitRoute.js';
 import orderRoute from './orderRoute.js';
+import tracerTestRoute from './tracerTestRoute.js';
 
 
 const router = express.Router();
@@ -22,7 +23,6 @@ router.use("/process-loss", processLossRoute)
 router.use("/products", productRoute)
 router.use("/users", userRoute)
 router.use('/tracer-tests',tracerTestRoute);
-
 export default router;
 
 

@@ -38,6 +38,9 @@ tracerTests.get("/vcp", tracerTestController.getDownloadTrfVcp);
 // API ENDPOINT TO DOWNLOAD THE TRF usp_get_download_trf
 tracerTests.get("/download", tracerTestController.getDownloadTrf);   
 
+// API ENDPOINT TO GET TRF RECORDS
+tracerTests.get("/",tracerTestController.getAllTracerTRF);
+
 /*---------------------------POST EndPoints---------------------------*/
 
 // API ENDPOINT TO CREATE TRF AND TRF DOCUMENTS
@@ -56,6 +59,9 @@ tracerTests.patch("/verify", tracerTestController.verifyTrf);
 
 // API ENDPOINT TO UPDATE TRACER CERTIFICATE NAME usp_update_tagging_tracer_certifcate_name
 tracerTests.patch("/certificate-name", tracerTestController.updateCertificateName);
+
+// API ENDPOINT TO UPDATE TRF STATUS
+tracerTests.patch("/:id",tracerTestController.setTracerTestStatus);
 
 /*---------------------------DELETE EndPoints---------------------------*/
 
