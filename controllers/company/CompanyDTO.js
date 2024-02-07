@@ -18,6 +18,7 @@ class CompanyDTO {
     modifiedDate
     companyTypeShortname
     companyRoles
+    companyRoleId
     companyName
     isDeleted
     parentCompanyId
@@ -39,8 +40,15 @@ class CompanyDTO {
     additionalEmail
     companyBuName
     companyBuId
-    // TODO : ADD userDTO IMPORT
     // user = new UserDTO()
+    // TODO : TO MAKE CHANGES TO THIS OBJECT 
+    user = {
+        firstName: '',
+        lastName: '',
+        additionalPhone: '',
+        prefix: '',
+        prefixName: ''
+    }
 }
 
 export default CompanyDTO
