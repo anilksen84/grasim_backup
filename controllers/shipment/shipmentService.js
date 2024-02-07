@@ -483,22 +483,7 @@ const receiveShipment = async (results) => {
 
 // TODO : IMPLEMENT THIS SERVICE IN PRODUCTS MODULE BY PASSING COMPANY ID
 const getShipmentProducts = async (results) => {
-  // console.log("getCompanyTypeFromCompanyId",results)
-  // TODO : getCompanyTypeIdFromCompanyId PRESENT IN COMPANY DAO WHICH IS TO BE USED HERE
-  var companyTypeId
-  var companyShortName
-  const _companyTypeId = await shipmentDAO.getCompanyTypeFromCompanyId(results.companyId)
-  if (_companyTypeId.length == 0) {
-    throw new APIError(httpStatus.NOT_FOUND, "COMPANY TYPE ID NOT FOUND FOR THE GIVEN COMPANY KEY ID")
-  }
-  companyTypeId = _companyTypeId[0].company_type_id
-  const _companyShortName = await shipmentDAO.getCompanyTypeShortNameFromCompanyId(results.companyId)
-  if (_companyShortName.length == 0) {
-    throw new APIError(httpStatus.NOT_FOUND, "COMPANY TYPE ID NOT FOUND FOR THE GIVEN COMPANY KEY ID")
-  }
-  companyShortName = _companyShortName[0].company_type_shortname
-
-  const products = await shipmentDAO.getShipmentProducts(results.companyId, companyTypeId)
+  const products = await shipmentDAO.getShipmentProducts(results.companyId)
   return products.map((product) => new ShipmentProductDTOMapper().map(product))
 
 }

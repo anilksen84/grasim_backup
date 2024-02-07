@@ -2606,22 +2606,21 @@ const getSumOfProductQuantityFromOrderProductByOrderId = async (orderId) => {
 }
 
 // TODO : MOVE TO PRODUCT MODULE
-const getShipmentProducts = async (companyId, companyTypeId) => {
-    return await sequelize.query(`SELECT DISTINCT p.product_name, pt.product_type_name 
-                                FROM product p , product_type pt
-                                WHERE p.product_type_id IN (
-                                                                        SELECT DISTINCT product_type_id FROM product_access_map 
-                                                                            WHERE $2 IN (
-                                                                                    SELECT company_role_id FROM company_roles_mapping 
-                                                                                        WHERE company_key_id=$1
-                                                                            ) 
-                                                                            AND map_type= 'SHP'
-                                                                    )
-                                                                    
-                                                    AND p.is_deleted=0 
-                                                    
-                                                    and p.product_type_id = pt.product_type_id order by pt.product_type_name Desc;`, {
-        bind: [companyId, companyTypeId],
+const getShipmentProducts = async (companyId) => {
+    return await sequelize.query(`SELECT DISTINCT * from product
+                                    WHERE product_type_id IN (
+                                                                SELECT product_type_id FROM product_access_map 
+                                                                    WHERE company_type_id IN (
+                                                                            SELECT company_role_id FROM company_roles_mapping 
+                                                                                WHERE company_key_id=$1
+                                                                    ) 
+                                                                    AND map_type='SHP'
+                                                            )
+                                            AND is_deleted=0
+                                            -- AND (v_companytype = 'GM' OR v_companytype = 'BH' OR v_companytype = 'IP' OR company_key_id is NULL) 
+                                UNION			
+                                SELECT * from product WHERE company_key_id = $1 AND is_deleted=0;`, {
+        bind: [companyId],
         type: QueryTypes.SELECT
     })
 }
