@@ -46,11 +46,19 @@ const getCompanyById = async (req, res) => {
         logger.info(`${LoggerMessages.infoMessages.exited} getPendingCompanies`, { filepath: filePath })
 
     } else {
-        // TODO : TO ADD OTHER GET BY ID ROUTES
-        res.send({
-            success: true,
-            msg: "TBD"
-        })
+        logger.info(`${LoggerMessages.infoMessages.entered} getCompanyDetails`, { filepath: filePath })
+        // Validate the request parameter
+        const result = await companyValidator.getCompanyDetailValidator.validateAsync(req.params);
+        const data = await companyService.getCompanyDetailService(result);
+        const responseData = data.map((company) => new CompanyDTOMapper().map(company))
+
+        // Sending the response with the fetched data and appropriate status
+        res.status(httpStatus.OK).send({
+            error: 0,
+            msg: COMPANIES.FETCHED_SUCCESS_MESSAGE,
+            data: responseData
+        });
+        logger.info(`${LoggerMessages.infoMessages.exited} getCompanyDetails`, { filepath: filePath })
     }
     logger.info(`${LoggerMessages.infoMessages.exited} getCompanyById`, { filepath: filePath })
 }
@@ -127,22 +135,6 @@ const getCompanyListingBasedOnVCPForAdmin = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.exited} getCompanyListingBasedOnVCPForAdmin`, { filepath: filePath })
 }
 
-// Controller to get company detail
-const getCompanyDetail = async (req, res) => {
-    logger.info(`${LoggerMessages.infoMessages.entered} getCompanyDetails`, { filepath: filePath })
-    // Validate the request parameter
-    const result = await companyValidator.getCompanyDetailValidator.validateAsync(req.params);
-    const data = await companyService.getCompanyDetailService(result);
-    const responseData = data.map((company) => new CompanyDTOMapper().map(company))
-
-    // Sending the response with the fetched data and appropriate status
-    res.status(httpStatus.OK).send({
-        error: 0,
-        msg: COMPANIES.FETCHED_SUCCESS_MESSAGE,
-        data: responseData
-    });
-    logger.info(`${LoggerMessages.infoMessages.exited} getCompanyDetails`, { filepath: filePath })
-};
 
 // Controller to get VCP partner company types - MERGED IN THE GETCOMPANY CONTROLLER
 // const getVcpPartnerCompanyTypes = async (req, res) => {
@@ -280,7 +272,7 @@ const getCompany = async (req, res) => {
     switch (type) {
         // imported from the string array
         case COMPANIES.BUYER_COMPANIES:   //Linking Parent Company
-            const result = await companyValidator.getCompanyDetailValidator.validateAsync({ companyKeyId: req.user.companyId });
+            const result = await companyValidator.getCompanyDetailValidator.validateAsync({ companyId: req.user.companyId });
             const data = await companyService.getBuyerCompaniesService(result);
             const responseData = data.map((company) => new CompanyDTOMapper().map(company))
 
@@ -319,7 +311,6 @@ export default {
     getCompanyRoleIds,
     patchCompany,
     getCompanyListingBasedOnVCPForAdmin,
-    getCompanyDetail,
     getCompanyHistory,
     getCompanyListingForBrand,
     getCompanyByRole,

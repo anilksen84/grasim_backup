@@ -552,13 +552,13 @@ const getCompanyDetailsById = async (values) => {
             WHERE forest_company_key_id = (
                 SELECT company_key_id 
                 FROM company_type_map  
-                WHERE company_key_id = $companyKeyId
+                WHERE company_key_id = $companyId
             )
         )
-        LEFT JOIN pulp_conversion_factor conversionfactor ON conversionfactor.company_key_id = $companyKeyId AND conversionfactor.is_deleted = 0
+        LEFT JOIN pulp_conversion_factor conversionfactor ON conversionfactor.company_key_id = $companyId AND conversionfactor.is_deleted = 0
         
     WHERE   
-        ctm.company_key_id = $companyKeyId
+        ctm.company_key_id = $companyId
         AND c.is_active = 1 
         AND c.is_deleted = 0;
     `, {
@@ -846,8 +846,8 @@ const fetchAllBuyerCompanies = async (values) => {
             SELECT company_type_id FROM company_type_access_map 
             WHERE access_company_type_id IN (
                 SELECT company_role_id FROM company_roles_mapping 
-                WHERE company_key_id = $companyKeyId)
-        ) AND vwc.is_external = 0 AND vwc.company_key_id <> $companyKeyId
+                WHERE company_key_id = $companyId)
+        ) AND vwc.is_external = 0 AND vwc.company_key_id <> $companyId
         AND c.is_active = 1 AND vwc.company_key_id <> 1636 
                         
         UNION
@@ -855,8 +855,8 @@ const fetchAllBuyerCompanies = async (values) => {
         SELECT vwc1.company_key_id, vwc1.company_name, vwc1.company_type_shortname, vwc1.company_type_name 
         FROM vw_companies vwc1
         INNER JOIN company_vendor_mapping cvm ON vwc1.company_key_id = cvm.vendor_company_key_id
-        WHERE vwc1.is_external = 1 AND cvm.company_key_id = $companyKeyId
-        AND vwc1.company_key_id <> $companyKeyId
+        WHERE vwc1.is_external = 1 AND cvm.company_key_id = $companyId
+        AND vwc1.company_key_id <> $companyId
         ORDER BY company_name;
     `, {
         bind: values,

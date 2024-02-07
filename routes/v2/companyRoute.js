@@ -38,7 +38,6 @@ company.get("/brand", companyController.getCompanyListingForBrand)
 
 company.get("/role/:companyTypeId", companyController.getCompanyByRole)
 
-company.get("/:companyKeyId", companyController.getCompanyDetail)
 
 // Routes for Buyer, Partner
 company.get("/", companyController.getCompany);
