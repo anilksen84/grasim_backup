@@ -267,6 +267,881 @@ const updateCompany = async (results) => {
     })
 }
 
+// Function to get company ID by company key ID
+const getCompanyIdByCompanyKeyId = async (values) => {
+    const resp = await sequelize.query(
+        'SELECT company_id FROM vw_companies WHERE company_key_id = $companyKeyId',
+        {
+            bind: values, // Binding the parameter 'companyKeyId'
+            type: sequelize.QueryTypes.SELECT
+        }
+    );
+    return resp[0]?.company_id;
+};
+
+// Function to update company to normal state
+const updateCompanyToNormal = async (values) => {
+    await sequelize.query(
+        `
+            UPDATE company
+            SET is_external = 0, 
+            modified_by = $userId
+            WHERE company_id = $companyKeyId
+            `,
+        {
+            bind: values,
+            type: sequelize.QueryTypes.UPDATE
+        }
+    );
+};
+
+// Function to get company role ID from company roles mapping
+const getCompanyRoleIdFromCompanyRolesMapping = async (values) => {
+    return await sequelize.query(
+        `
+        SELECT company_role_id 
+        FROM company_roles_mapping
+        WHERE company_key_id = $companyKeyId 
+        AND is_deleted = 0;
+        `,
+        {
+            bind: values, // Using $keyname format for named parameters in the bind object
+            type: sequelize.QueryTypes.SELECT
+        }
+    );
+}
+
+// Function to fetch a LIMIT-OFFSET query for pagination
+const limitQueryFetch = async (page_size, record_start_count) => {
+    return (` LIMIT ${page_size} OFFSET ${record_start_count}`);
+}
+
+// Function to retrieve distinct country data
+const countryDataRetrieval = async () => {
+    return await sequelize.query(`
+        SELECT string_agg(DISTINCT (country)) 
+        FROM company 
+        WHERE country IS NOT NULL 
+            AND country <> '' 
+            AND country <> '.' 
+            AND country <> '{{7*7}}'
+            AND country NOT IN ('India', 'China', 'Turkey', 'Bangladesh', 'United Kingdom', 'Indonesia', 'Vietnam', 'Sri Lanka', 'Korea');
+    `, {
+        type: sequelize.QueryTypes.SELECT,
+    });
+};
+
+// Function for string aggregation (missing parameters)
+const stringAggregation = async (in_country, rest_of_world) => {
+    return await sequelize.query(`string_agg(${in_country},',',${rest_of_world}`);
+}
+
+// Function to drop a temporary company table
+const dropTempCompanyTable = async () => {
+    return await sequelize.query(`DROP TABLE IF EXISTS temp_company_list;`);
+}
+
+// Function to construct a search query for filtering company data
+const searchQuery = async (search_text) => {
+    const query = `
+        AND (
+          '${search_text}' is null 
+          OR c.company_name like concat('%', '${search_text}', '%')
+          OR pc.company_name like concat('%', '${search_text}', '%')
+          OR c.state like concat('%', '${search_text}', '%')
+          OR c.city like concat('%', '${search_text}', '%')   
+          OR c.email_address like concat('%', '${search_text}', '%') 
+          OR c.country like concat('%', '${search_text}', '%') 
+          OR ct.company_type_name like concat('%', '${search_text}', '%') 
+        )
+      `;
+    return query;
+}
+
+// Function to create a temporary company table for admin
+const createTempCompanyTableForAdmin = async (rownumber, in_company_type, in_country, limitQuery, search_text) => {
+    const search = await searchQuery(search_text);
+
+    return await sequelize.query(`
+        CREATE TEMPORARY TABLE temp_company_list AS
+        SELECT
+          ($rownumber + 1) as ID,
+          ctm.company_key_id,
+          c.company_id,
+          c.company_name,
+          ct.company_type_id,
+          ct.company_type_name,
+          c.parent_company_id,
+          pc.company_name as parent_company_name,
+          c.company_address,
+          c.country,
+          c.state,
+          c.city,
+          c.zip,
+          c.email_address,
+          c.phone_number,
+          c.latitude,
+          c.longitude,
+          c.created_date,
+          c.modified_date,
+          c.is_active
+        FROM company c
+        INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
+        INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
+        LEFT JOIN company pc ON pc.company_id = c.parent_company_id
+        WHERE c.is_deleted = 0 AND c.is_active = 1 
+          ${search}
+          AND ($in_company_type::text IS NULL OR $in_company_type::text = '' OR ct.company_type_name = ANY (string_to_array($in_company_type::text, ',')))
+            AND ($in_country::text IS NULL OR $in_country::text = '' OR c.country = ANY (string_to_array($in_country::text, ',')))
+        ORDER BY c.company_name
+        ${limitQuery};
+    `, {
+        bind: {
+            rownumber: rownumber,
+            in_company_type: in_company_type,
+            in_country: in_country,
+        },
+        type: sequelize.QueryTypes.RAW,
+    });
+};
+
+
+// Function to get the count of distinct company names in the temporary company list
+const tempCompanyNameCount = async () => {
+    const result = await sequelize.query('SELECT COUNT(company_name) FROM temp_company_list;', {
+        type: sequelize.QueryTypes.SELECT,
+    });
+    return result[0].count;
+};
+
+// Function to get the count of all records in the temporary company list
+const tempCompanyCount = async () => {
+    return await sequelize.query(`SELECT COUNT(*)
+    FROM company c
+    INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
+    INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
+    LEFT JOIN company pc ON pc.company_id = c.parent_company_id
+    WHERE c.is_deleted = 0 
+        AND c.is_active = 1 
+        AND (
+            $searchText::varchar IS NULL 
+            OR c.company_name LIKE CONCAT('%', $searchText, '%')
+            OR pc.company_name LIKE CONCAT('%', #searchText , '%')
+            OR c.state LIKE CONCAT('%', #searchText , '%')
+            OR c.city LIKE CONCAT('%', #searchText , '%')   
+            OR c.email_address LIKE CONCAT('%', #searchText , '%') 
+            OR c.country LIKE CONCAT('%', #searchText , '%') 
+            OR ct.company_type_name LIKE CONCAT('%', #searchText , '%') 
+        )
+        AND (in_company_type IS NULL OR in_company_type = '' OR FIND_IN_SET(ct.company_type_name, in_company_type))
+        AND (in_country IS NULL OR in_country = '' OR FIND_IN_SET(c.country, in_country));
+`, {
+        type: sequelize.QueryTypes.SELECT,
+    });
+};
+
+// Function to fetch all records for Admin
+const fetchCompanyRecordsForAdmin = async () => {
+    const data = await sequelize.query(`SELECT  (@rownumber := @rownumber + 1) as ID,
+            ctm.company_key_id,
+            c.company_id,
+            c.company_name,
+            ct.company_type_id,
+            ct.company_type_name,    
+            c.parent_company_id,
+            pc.company_name as parent_company_name,
+            c.company_address,            
+            c.country,
+            c.state,
+            c.city,
+            c.zip,
+            c.email_address,
+            c.phone_number,
+            c.latitude,
+            c.longitude,
+            c.created_date,
+            c.modified_date,
+            c.is_active
+    FROM company c
+    INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
+    INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
+    LEFT JOIN company pc ON pc.company_id = c.parent_company_id
+    WHERE c.is_deleted = 0 
+        AND c.is_active = 1 
+        AND (
+            $searchText IS NULL 
+            OR c.company_name LIKE CONCAT('%', $searchText, '%')
+            OR pc.company_name LIKE CONCAT('%', $searchText, '%')
+            OR c.state LIKE CONCAT('%', $searchText, '%')
+            OR c.city LIKE CONCAT('%',$searchText, '%')   
+            OR c.email_address LIKE CONCAT('%', $searchText, '%') 
+            OR c.country LIKE CONCAT('%', $searchText, '%') 
+            OR ct.company_type_name LIKE CONCAT('%', $searchText, '%') 
+        )
+        AND ($in_company_type IS NULL OR $in_company_type = '' OR FIND_IN_SET(ct.company_type_name, in_company_type))
+        AND ($in_country IS NULL OR $in_country = '' OR FIND_IN_SET(c.country, $in_country))
+    ORDER BY c.company_name
+    LIMIT record_start_count, $page_size`, {
+        type: sequelize.QueryTypes.SELECT,
+    });
+    return data;
+};
+
+// Function to drop a temporary table used for partner company types
+const dropPartnerCompanyTypeTable = async () => {
+    return await sequelize.query('DROP TABLE IF EXISTS tbl_partner_company_type_ids;');
+}
+
+// Function to construct a LIMIT-OFFSET query for pagination
+const recordPagination = async (pageSize, recordStartCount) => {
+    return ` LIMIT ${pageSize} OFFSET ${recordStartCount}`
+}
+
+// Function to get company details by company key ID
+const getCompanyDetailsById = async (values) => {
+    return await sequelize.query(`
+    SELECT  
+        ctm.company_key_id,
+        c.company_name,
+        ct.company_type_id,
+        ct.company_type_name,    
+        c.company_address,
+        c.parent_company_id,
+        parentcompany.company_name as parent_company_name,
+        linkedproduct.product_name as forest_product_name,
+        conversionfactor.conversion_factor as conversion_factor,
+        c.country,
+        c.state,
+        c.city,
+        c.zip,
+        c.email_address,
+        c.isd_code, 
+        c.additional_isd_code, 
+        c.phone_number,
+        c.latitude,
+        c.longitude,
+        c.created_date,
+        c.modified_date,
+        c.is_external,
+        c.is_export,
+        c.company_url,
+        c.company_desc,
+        c.company_logo,
+        c.awards,
+        c.company_gst,
+        c.rejected_reason,
+        c.rejected_date,
+        c.is_active,
+        c.additional_phone,
+        c.additional_email,
+        c.referred_name,
+        c.referred_company_name,
+        c.referred_email,
+        c.referred_phone,
+        cb.company_bu_name
+        
+    FROM company c
+        INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
+        INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
+        LEFT JOIN company parentcompany ON parentcompany.company_id = c.parent_company_id
+        LEFT JOIN company_bu cb ON cb.company_bu_id = c.company_id
+        
+        LEFT JOIN product linkedproduct ON linkedproduct.product_id = (
+            SELECT product_id 
+            FROM forest_product_mapping  
+            WHERE forest_company_key_id = (
+                SELECT company_key_id 
+                FROM company_type_map  
+                WHERE company_key_id = $companyId
+            )
+        )
+        LEFT JOIN pulp_conversion_factor conversionfactor ON conversionfactor.company_key_id = $companyId AND conversionfactor.is_deleted = 0
+        
+    WHERE   
+        ctm.company_key_id = $companyId
+        AND c.is_active = 1 
+        AND c.is_deleted = 0;
+    `, {
+        bind: values,
+        type: sequelize.QueryTypes.SELECT,
+    });
+}
+
+// Function to get company ID from the view companies based on company key ID
+const getCompanyIdFromViewCompanies = async (values) => {
+    const resp = await sequelize.query(
+        'SELECT company_id FROM vw_companies WHERE company_key_id = $companyKeyId', {
+        bind: values,
+        type: sequelize.QueryTypes.SELECT
+    });
+    return resp.length > 0 ? resp[0].company_id : null;
+}
+
+// Function to update parent company ID in the company table
+const updateParentCompanyId = async (values) => {
+    const resp = await sequelize.query(
+        'UPDATE company SET parent_company_id = $parentCompanyId WHERE company_id = $companyId', {
+        bind: values,
+        type: sequelize.QueryTypes.UPDATE
+    });
+    return resp;
+}
+
+// Function to fetch company history with user emails
+const companyHistory = async () => {
+    return await sequelize.query(`
+    SELECT ch.*, u1.email AS created_by_email, u2.email AS modified_by_email
+    FROM company_history ch
+    LEFT JOIN users u1 ON u1.user_id = ch.created_by
+    LEFT JOIN users u2 ON u2.user_id = ch.modified_by;
+`, {
+        type: sequelize.QueryTypes.SELECT,
+        bind: {}
+    });
+}
+
+// Function to retrieve company roles with Inditex and other miscellaneous roles
+const companyRoleWithInditex = async (values) => {
+    return await sequelize.query(`
+        SELECT crm.company_key_id, c.company_name
+        FROM company_roles_mapping crm
+        INNER JOIN company c ON c.company_id = crm.company_key_id
+        WHERE crm.company_role_id = $companyTypeId 
+            AND c.company_name IS NOT NULL 
+            AND c.is_deleted = 0 
+            AND c.is_active = 1 
+            AND crm.company_key_id <> 1636 
+            AND c.company_id NOT IN (SELECT company_key_id FROM users WHERE is_dummy = 'Yes')
+        UNION
+        SELECT inditex_id, inditex_name FROM inditex_brands WHERE is_deleted = 0 
+        UNION 
+        SELECT '0', 'Others'
+        UNION
+        SELECT '0', 'Others - Unknown'
+    `, {
+        bind: values,
+        type: sequelize.QueryTypes.SELECT
+    });
+};
+
+// Function to retrieve company roles without Inditex and other miscellaneous roles
+const companyRoleWithoutInditex = async (values) => {
+    return await sequelize.query(`
+        SELECT crm.company_key_id, c.company_name
+        FROM company_roles_mapping crm
+        INNER JOIN company c ON c.company_id = crm.company_key_id
+        WHERE crm.company_role_id = $companyTypeId 
+            AND c.company_name IS NOT NULL 
+            AND c.is_deleted = 0 
+            AND c.is_active = 1 
+            AND c.company_id NOT IN (SELECT company_key_id FROM users WHERE is_dummy = 'Yes')
+        UNION 
+        SELECT '0', 'Others'
+        UNION
+        SELECT '0', 'Others - Unknown'
+    `, {
+        bind: values,
+        type: sequelize.QueryTypes.SELECT
+    });
+};
+
+// Function to create a temporary company table for brand with search criteria
+const createTempCompanyTableForBrand = async (rownumber, limitQuery, search_text) => {
+    const search = await searchQuery(search_text);
+    return await sequelize.query(`
+    CREATE TEMPORARY TABLE temp_company_list
+    AS
+    SELECT ($rownumber + 1) as ID,
+        ctm.company_key_id,
+        c.company_id,
+        c.company_name,
+        ct.company_type_id,
+        ct.company_type_name,
+        c.parent_company_id,
+        pc.company_name as parent_company_name,
+        c.company_address,
+        c.country,
+        c.state,
+        c.city,
+        c.zip,
+        c.email_address,
+        c.phone_number,
+        c.latitude,
+        c.longitude,
+        c.created_date,
+        c.modified_date,
+        c.is_active
+    FROM company c
+    INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
+    INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
+    LEFT JOIN company pc ON pc.company_id = c.parent_company_id
+    WHERE c.is_deleted = 0
+    AND c.is_active = 1
+    AND ct.company_type_id <> 6
+    ${search}
+    ORDER BY c.company_name ${limitQuery};
+    `, {
+        bind: {
+            rownumber: rownumber,
+            limitQuery: sequelize.literal(limitQuery),
+        },
+        type: sequelize.QueryTypes.SELECT,
+    });
+}
+
+// Function to create a temporary company table for brand without search criteria
+const createTempCompanyTableForBrandWithNoSearch = async (rownumber, limitQuery) => {
+    return await sequelize.query(`
+        CREATE TEMPORARY TABLE temp_company_list
+        AS
+        SELECT ($rownumber + 1) as ID,
+            ctm.company_key_id,
+            c.company_id,
+            c.company_name,
+            ct.company_type_id,
+            ct.company_type_name,
+            c.parent_company_id,
+            pc.company_name as parent_company_name,
+            c.company_address,
+            c.country,
+            c.state,
+            c.city,
+            c.zip,
+            c.email_address,
+            c.phone_number,
+            c.latitude,
+            c.longitude,
+            c.created_date,
+            c.modified_date,
+            c.is_active
+        FROM company c
+        INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
+        INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
+        LEFT JOIN company pc ON pc.company_id = c.parent_company_id
+        WHERE c.is_deleted = 0
+        AND c.is_active = 1
+        AND ct.company_type_id <> 6
+        ORDER BY c.company_name ${limitQuery};
+    `, {
+        bind: {
+            rownumber: rownumber,
+            limitQuery: sequelize.literal(limitQuery),
+        },
+    });
+};
+
+
+// Function to create a temporary table for partner company types
+const createPartnerCompanyTypeTable = async () => {
+    return await sequelize.query(`
+        CREATE TEMPORARY TABLE tbl_partner_company_type_ids (
+            partner_type_id INT,
+            partner_role_id INT
+        );
+    `, {
+        type: sequelize.QueryTypes.RAW,
+    });
+}
+
+// Function to insert data into the temporary table for partner company types
+const insertIntoPartnerCompanyTypeTable = async (in_company_key_id) => {
+    return await sequelize.query(`
+        INSERT INTO tbl_partner_company_type_ids (partner_type_id, partner_role_id)
+        SELECT partner_company_type_id, partner_role_id
+        FROM vcp_partner_role_type_mapping
+        WHERE company_role_id IN (
+            SELECT company_role_id 
+            FROM company_roles_mapping 
+            WHERE company_key_id = $in_company_key_id AND is_deleted = 0
+        );
+    `, {
+        bind: {
+            in_company_key_id: in_company_key_id,
+        },
+        type: sequelize.QueryTypes.RAW,
+    });
+}
+
+// Function to create a temporary table for VCP companies
+const createTempCompanyTableForVCP = async (rownumber, in_company_type, in_country, search_text, limitQuery) => {
+    const search = await searchQuery(search_text);
+
+    await sequelize.query(`
+        CREATE TEMPORARY TABLE temp_company_list
+        AS
+        SELECT
+            ($rownumber + 1) as ID,
+            ctm.company_key_id,
+            c.company_id,
+            c.company_name,
+            ct.company_type_id,
+            ct.company_type_name,
+            c.parent_company_id,
+            pc.company_name as parent_company_name,
+            c.company_address,
+            c.country,
+            c.state,
+            c.city,
+            c.zip,
+            c.email_address,
+            CASE 
+                WHEN c.country = 'TURKEY' THEN null
+                ELSE c.phone_number 
+            END AS phone_number,
+            c.latitude,
+            c.longitude,
+            c.created_date,
+            c.modified_date,
+            c.is_active
+        FROM company c
+        INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
+        INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
+        INNER JOIN company_roles_mapping crm ON crm.company_key_id = c.company_id
+        LEFT JOIN company pc ON pc.company_id = c.parent_company_id
+        WHERE c.is_deleted = 0 AND c.is_active = 1 
+            AND crm.company_role_id IN (SELECT partner_type_id FROM tbl_partner_company_type_ids)
+            ${search}
+            AND ($in_company_type::text IS NULL OR $in_company_type::text = '' OR ct.company_type_name = ANY (string_to_array($in_company_type::text, ',')))
+            AND ($in_country::text IS NULL OR $in_country::text = '' OR c.country = ANY (string_to_array($in_country::text, ',')))
+        ORDER BY c.company_name
+        ${limitQuery};
+    `, {
+        bind: {
+            rownumber: rownumber,
+            in_company_type: in_company_type,
+            in_country: in_country,
+        },
+        type: sequelize.QueryTypes.RAW,
+    });
+}
+
+
+// Function to fetch partner role types based on company key ID
+const partnerRoleType = async (values) => {
+    return await sequelize.query(`
+        SELECT DISTINCT vprtm.partner_company_type_id, vprtm.partner_role_id, ct.company_type_name
+        FROM vcp_partner_role_type_mapping vprtm, company_type ct
+        WHERE vprtm.partner_company_type_id = ct.company_type_id
+        AND vprtm.is_deleted = 0
+        AND vprtm.company_role_id IN (
+            SELECT company_role_id
+            FROM company_roles_mapping
+            WHERE company_key_id = $inCompanyKeyId
+            AND is_deleted = 0
+        );
+    `, {
+        bind: values,
+        type: sequelize.QueryTypes.SELECT,
+    })
+}
+
+// Function to fetch all buyer companies based on company key ID
+const fetchAllBuyerCompanies = async (values) => {
+    return await sequelize.query(`
+        SELECT DISTINCT vwc.company_key_id, vwc.company_name, vwc.company_type_shortname, vwc.company_type_name 
+        FROM vw_companies vwc 
+        INNER JOIN company_roles_mapping crm ON crm.company_key_id = vwc.company_key_id
+        INNER JOIN company c ON c.company_id = vwc.company_key_id
+        WHERE crm.company_role_id IN (
+            SELECT company_type_id FROM company_type_access_map 
+            WHERE access_company_type_id IN (
+                SELECT company_role_id FROM company_roles_mapping 
+                WHERE company_key_id = $companyId)
+        ) AND vwc.is_external = 0 AND vwc.company_key_id <> $companyId
+        AND c.is_active = 1 AND vwc.company_key_id <> 1636 
+                        
+        UNION
+        
+        SELECT vwc1.company_key_id, vwc1.company_name, vwc1.company_type_shortname, vwc1.company_type_name 
+        FROM vw_companies vwc1
+        INNER JOIN company_vendor_mapping cvm ON vwc1.company_key_id = cvm.vendor_company_key_id
+        WHERE vwc1.is_external = 1 AND cvm.company_key_id = $companyId
+        AND vwc1.company_key_id <> $companyId
+        ORDER BY company_name;
+    `, {
+        bind: values,
+        type: sequelize.QueryTypes.SELECT,
+    })
+}
+
+// DAO To Get Company Listing for Brand
+
+const getCompanyListingForBrand = async (values, limitQuery) => {
+    const resp = await sequelize.query(`SELECT
+    ROW_NUMBER() OVER (ORDER BY c.company_name) AS ID,
+    ctm.company_key_id,
+    c.company_id,
+    c.company_name,
+    ct.company_type_id,
+    ct.company_type_name,
+    c.parent_company_id,
+    pc.company_name AS parent_company_name,
+    c.company_address,
+    c.country,
+    c.state,
+    c.city,
+    c.zip,
+    c.email_address,
+    c.phone_number,
+    c.latitude,
+    c.longitude,
+    c.created_date,
+    c.modified_date,
+    c.is_active
+FROM company c
+INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
+INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
+LEFT JOIN company pc ON pc.company_id = c.parent_company_id
+WHERE c.is_deleted = 0 AND c.is_active = 1 AND ct.company_type_id <> 6
+AND (
+    $searchText::varchar IS NULL
+    OR c.company_name LIKE CONCAT('%', $searchText::varchar, '%')
+    OR pc.company_name LIKE CONCAT('%', $searchText::varchar, '%')
+    OR c.state LIKE CONCAT('%', $searchText::varchar, '%')
+    OR c.city LIKE CONCAT('%', $searchText::varchar, '%')
+    OR c.email_address LIKE CONCAT('%', $searchText::varchar, '%')
+    OR c.country LIKE CONCAT('%', $searchText::varchar, '%')
+    OR ct.company_type_name LIKE CONCAT('%', $searchText::varchar, '%')
+)
+ORDER BY c.company_name ${limitQuery};`, {
+        bind: values,
+        type: QueryTypes.SELECT
+    })
+    return resp;
+}
+
+// Fetch Total Record Count of Company Listing For Brand
+const fetchTotalCompanyCountForBrand = async (values) => {
+    const resp = await sequelize.query(`SELECT COUNT(*)
+    FROM company c
+    INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
+    INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
+    LEFT JOIN company pc ON pc.company_id = c.parent_company_id
+    WHERE c.is_deleted = 0 AND c.is_active = 1 AND ct.company_type_id <> 6
+    AND (
+        $searchText::varchar IS NULL 
+        OR c.company_name LIKE CONCAT('%', $searchText::varchar, '%')
+        OR pc.company_name LIKE CONCAT('%', $searchText::varchar, '%')
+        OR c.state LIKE CONCAT('%', $searchText::varchar, '%')
+        OR c.city LIKE CONCAT('%', $searchText::varchar, '%')
+        OR c.email_address LIKE CONCAT('%', $searchText::varchar, '%')
+        OR c.country LIKE CONCAT('%', $searchText::varchar, '%')
+        OR ct.company_type_name LIKE CONCAT('%', $searchText::varchar, '%')
+    )`, {
+        bind: values,
+        type: QueryTypes.SELECT
+    })
+    return resp;
+}
+
+// DAO to get company listing based on VCP
+const getCompanyListingBasedOnVCP = async (values, limitQuery) => {
+    const data = await sequelize.query(`SELECT  
+    ROW_NUMBER() OVER (ORDER BY c.company_name) AS ID,
+    ctm.company_key_id,
+    c.company_id,
+    c.company_name,
+    ct.company_type_id,
+    ct.company_type_name,    
+    c.parent_company_id,
+    pc.company_name as parent_company_name,
+    c.company_address,            
+    c.country,
+    c.state,
+    c.city,
+    c.zip,
+    c.email_address,
+    CASE 
+        WHEN c.country = 'TURKEY' THEN null
+        ELSE c.phone_number 
+    END AS  phone_number,
+    c.latitude,
+    c.longitude,
+    c.created_date,
+    c.modified_date,
+    c.is_active
+FROM company c
+INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
+INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
+INNER JOIN company_roles_mapping crm ON crm.company_key_id = c.company_id
+LEFT JOIN company pc ON pc.company_id = c.parent_company_id
+WHERE 
+    c.is_deleted = 0 
+    AND c.is_active = 1  
+    AND crm.company_role_id IN (
+        SELECT partner_company_type_id 
+        FROM vcp_partner_role_type_mapping 
+        WHERE company_role_id IN (
+            SELECT company_role_id 
+            FROM company_roles_mapping 
+            WHERE company_key_id = $inCompanyKeyId AND is_deleted = 0
+        )
+    )
+    AND (
+        $searchText::varchar IS NULL 
+        OR c.company_name LIKE CONCAT('%', $searchText::varchar, '%')
+        OR pc.company_name LIKE CONCAT('%', $searchText::varchar, '%')
+        OR c.state LIKE CONCAT('%', $searchText::varchar, '%')
+        OR c.city LIKE CONCAT('%', $searchText::varchar, '%')   
+        OR c.email_address LIKE CONCAT('%', $searchText::varchar, '%') 
+        OR c.country LIKE CONCAT('%', $searchText::varchar, '%') 
+        OR ct.company_type_name LIKE CONCAT('%', $searchText::varchar, '%') 
+    )
+    AND ($inCompanyType::varchar IS NULL OR $inCompanyType::varchar = '' OR ct.company_type_name = ANY(string_to_array($inCompanyType, ',')))
+    AND ($inCountry::varchar IS NULL OR $inCountry::varchar = '' OR c.country = ANY(string_to_array($inCountry, ',')))
+    ORDER BY c.company_name ${limitQuery};
+ `, {
+        bind: values,
+        type: QueryTypes.SELECT
+    })
+    return data;
+}
+
+// Fetch Total Record Count of the List of Companies Based on VCP
+const fetchCompanyRecordsForVCP = async (values) => {
+    const resp = await sequelize.query(`
+        SELECT 
+            COUNT(*)
+        FROM company c
+        INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
+        INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
+        INNER JOIN company_roles_mapping crm ON crm.company_key_id = c.company_id
+        LEFT JOIN company pc ON pc.company_id = c.parent_company_id
+        WHERE 
+            c.is_deleted = 0 
+            AND c.is_active = 1  
+            AND crm.company_role_id IN (
+                SELECT partner_company_type_id 
+                FROM vcp_partner_role_type_mapping 
+                WHERE company_role_id IN (
+                    SELECT company_role_id 
+                    FROM company_roles_mapping 
+                    WHERE company_key_id = $inCompanyKeyId AND is_deleted = 0
+                )
+            )
+            AND (
+                $searchText::varchar IS NULL 
+                OR c.company_name LIKE CONCAT('%', $searchText::varchar, '%')
+                OR pc.company_name LIKE CONCAT('%', $searchText::varchar, '%')
+                OR c.state LIKE CONCAT('%', $searchText::varchar, '%')
+                OR c.city LIKE CONCAT('%', $searchText::varchar, '%')   
+                OR c.email_address LIKE CONCAT('%', $searchText::varchar, '%') 
+                OR c.country LIKE CONCAT('%', $searchText::varchar, '%') 
+                OR ct.company_type_name LIKE CONCAT('%', $searchText::varchar, '%') 
+            )
+            AND ($inCompanyType::varchar IS NULL OR $inCompanyType::varchar = '' OR ct.company_type_name = ANY(string_to_array($inCompanyType, ',')))
+            AND ($inCountry::varchar IS NULL OR $inCountry::varchar = '' OR c.country = ANY(string_to_array($inCountry, ',')))
+    `, {
+        bind: values,
+        type: QueryTypes.SELECT
+    });
+    return resp[0];
+}
+
+// DAO to get Company Listing Based on VCP for Admin
+const getCompanyListingBasedOnVCPForAdmin = async (values, limitQuery) => {
+    const resp = await sequelize.query(`SELECT 
+    ROW_NUMBER() OVER (ORDER BY c.company_name) AS ID,
+    ctm.company_key_id,
+    c.company_id,
+    c.company_name,
+    ct.company_type_id,
+    ct.company_type_name,    
+    c.parent_company_id,
+    pc.company_name as parent_company_name,
+    c.company_address,            
+    c.country,
+    c.state,
+    c.city,
+    c.zip,
+    c.email_address,
+    c.phone_number,
+    c.latitude,
+    c.longitude,
+    c.created_date,
+    c.modified_date,
+    c.is_active
+FROM 
+    company c
+INNER JOIN 
+    company_type_map ctm ON ctm.company_id = c.company_id
+INNER JOIN 
+    company_type ct ON ct.company_type_id = ctm.company_type_id
+LEFT JOIN 
+    company pc ON pc.company_id = c.parent_company_id
+WHERE 
+    c.is_deleted = 0 
+    AND c.is_active = 1 
+    AND (
+        $searchText::varchar IS NULL 
+        OR c.company_name LIKE '%' || $searchText::varchar || '%'
+        OR pc.company_name LIKE '%' || $searchText::varchar || '%'
+        OR c.state LIKE '%' || $searchText::varchar || '%' 
+        OR c.city LIKE '%' || $searchText::varchar || '%'   
+        OR c.email_address LIKE '%' || $searchText::varchar || '%' 
+        OR c.country LIKE '%' || $searchText::varchar || '%' 
+        OR ct.company_type_name LIKE '%' || $searchText::varchar || '%' 
+    )
+    AND (
+        $inCompanyType::varchar IS NULL 
+        OR $inCompanyType::varchar = '' 
+        OR ct.company_type_name = ANY (string_to_array($inCompanyType, ','))
+    )
+    AND (
+        $inCountry::varchar IS NULL 
+        OR $inCountry::varchar = '' 
+        OR c.country = ANY (string_to_array($inCountry::varchar, ','))
+    )
+ORDER BY 
+    c.company_name ${limitQuery};
+`, {
+        bind: values,
+        type: QueryTypes.SELECT
+    })
+    return resp;
+}
+
+//DAO to Fetch Total REcord Count of the List of Companies Based on VCP for ADMIN
+const fetchCompanyRecordsForVCPInAdmin = async (values) => {
+    const resp = await sequelize.query(`SELECT COUNT(*)
+FROM 
+    company c
+INNER JOIN 
+    company_type_map ctm ON ctm.company_id = c.company_id
+INNER JOIN 
+    company_type ct ON ct.company_type_id = ctm.company_type_id
+LEFT JOIN 
+    company pc ON pc.company_id = c.parent_company_id
+WHERE 
+    c.is_deleted = 0 
+    AND c.is_active = 1 
+    AND (
+        $searchText::varchar IS NULL 
+        OR c.company_name LIKE '%' || $searchText::varchar || '%'
+        OR pc.company_name LIKE '%' || $searchText::varchar || '%'
+        OR c.state LIKE '%' || $searchText::varchar || '%' 
+        OR c.city LIKE '%' || $searchText::varchar || '%'   
+        OR c.email_address LIKE '%' || $searchText::varchar || '%' 
+        OR c.country LIKE '%' || $searchText::varchar || '%' 
+        OR ct.company_type_name LIKE '%' || $searchText::varchar || '%' 
+    )
+    AND (
+        $inCompanyType::varchar IS NULL 
+        OR $inCompanyType::varchar = '' 
+        OR ct.company_type_name = ANY (string_to_array($inCompanyType, ','))
+    )
+    AND (
+        $inCountry::varchar IS NULL 
+        OR $inCountry::varchar = '' 
+        OR c.country = ANY (string_to_array($inCountry::varchar, ','))
+    );`, {
+        bind: values,
+        type: QueryTypes.SELECT
+    })
+    return resp[0];
+}
+
+
 export default {
     getPendingCompanies,
     getCompaniesByCompanyTypeId,
@@ -276,5 +1151,38 @@ export default {
     updateCompanyHistoryService,
     checkCertExists,
     deleteCompany,
-    updateCompany
+    updateCompany,
+    getCompanyIdByCompanyKeyId,
+    updateCompanyToNormal,
+    getCompanyRoleIdFromCompanyRolesMapping,
+    countryDataRetrieval,
+    stringAggregation,
+    dropTempCompanyTable,
+    createTempCompanyTableForAdmin,
+    searchQuery,
+    tempCompanyNameCount,
+    tempCompanyCount,
+    fetchCompanyRecordsForAdmin,
+    dropPartnerCompanyTypeTable,
+    recordPagination,
+    getCompanyDetailsById,
+    getCompanyIdFromViewCompanies,
+    updateParentCompanyId,
+    companyHistory,
+    companyRoleWithInditex,
+    companyRoleWithoutInditex,
+    createTempCompanyTableForBrand,
+    createTempCompanyTableForBrandWithNoSearch,
+    createPartnerCompanyTypeTable,
+    insertIntoPartnerCompanyTypeTable,
+    createTempCompanyTableForVCP,
+    limitQueryFetch,
+    partnerRoleType,
+    fetchAllBuyerCompanies,
+    getCompanyListingForBrand,
+    fetchTotalCompanyCountForBrand,
+    getCompanyListingBasedOnVCP,
+    fetchCompanyRecordsForVCP,
+    getCompanyListingBasedOnVCPForAdmin,
+    fetchCompanyRecordsForVCPInAdmin
 }

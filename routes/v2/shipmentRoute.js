@@ -4,7 +4,8 @@ import authHandler from '../../middlewares/authHandler.js'
 
 const shipment = express.Router();
 shipment.use(authHandler.checkTokenValidation)
-
+shipment.get('/company-bu',shipmentController.getCompanyBu) // TODO to be moved to company module
+shipment.get('/buyer-companies',shipmentController.getBuyerCompanies) // TODO to be moved to company module
 shipment.get("/products", shipmentController.getShipmentProducts)
 
 shipment.get("/external", shipmentController.getExternalVendorShipment)
@@ -72,5 +73,7 @@ shipment.get('/external-vendor/:productId', shipmentController.viewExtShipment)
 shipment.get("/", shipmentController.getShipments)
 
 shipment.get('/uom/:id', shipmentController.getUom)
+shipment.patch("/:shipmentId", shipmentController.patchShipmentById)
+ 
 // shipment.get('/view-txn-certificate/:id',shipmentController.viewTxnCertificate)
 export default shipment;
