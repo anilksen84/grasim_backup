@@ -36,7 +36,7 @@ class tracerTestEntityMapper extends IEntityMapper {
     tracerTestEntity.created_date = data.createdDate;
     tracerTestEntity.created_by = data.userId;
     tracerTestEntity.modified_date = data.modifiedDate;
-    tracerTestEntity.modified_by = data.modifiedBy;
+    tracerTestEntity.modified_by = data.userId;
     tracerTestEntity.tested_date = data.testedDate;
     tracerTestEntity.test_reference_number = data.testReferenceNumber;
     tracerTestEntity.production_date = data.productionDate;

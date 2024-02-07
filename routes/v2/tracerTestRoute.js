@@ -1,6 +1,10 @@
 import express from 'express';
 import tracerTestController from '../../controllers/tracerTest/tracerTestController.js';
+import authHandler from '../../middlewares/authHandler.js';
+
 const tracerTests = express.Router();
+
+tracerTests.use(authHandler.checkTokenValidation)
 
 /*---------------------------GET EndPoints---------------------------*/
 

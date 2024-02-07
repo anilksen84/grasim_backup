@@ -9,7 +9,7 @@ import {
 } from "../../utils/Messages.js";
 import tracerTestService from "./tracerTestService.js";
 import tracerTestValidator from "./tracerTestValidator.js";
-import commonStrings from "../../helpers/commonStrings.js";
+import { TRCER_TESTS } from "../../helpers/commonStrings.js";
 import tracerTestDTOMapper from "../../utils/dtoMapper/tracerTestDTOMapper.js";
 import tracerTestEntityMapper from "../../utils/entityMapper/tracerTestEntityMapper.js";
 import tracerTestDocumentEntityMapper from "../../utils/entityMapper/tracerTestDocumentEntityMapper.js";
@@ -25,7 +25,7 @@ const getAllTracerTRF = async (req, res) => {
     errorContext: errorContext,
   });
   //Variable Decleration
-  var responseData = '';
+  var responseData = "";
   var data = "";
   var validatorResult = "";
   var successMessage = "";
@@ -34,12 +34,13 @@ const getAllTracerTRF = async (req, res) => {
   delete variableList.type;
   //Switch to call respective service based on Type
   switch (queryType) {
-    case commonStrings.TRCER_TESTS.ALL_TRF:
+    case TRCER_TESTS.ALL_TRF:
       logger.info("Inside get all TRF list case", {
         errorContext: errorContext,
       });
-      variableList.companyKeyId = req.body.companyKeyId;
-      variableList.userId = req.body.userId;
+      //append companyKeyID and userID from session
+      variableList.companyKeyId = req.user.companyId;
+      variableList.userId = req.user.userId;
       //Validate Data
       validatorResult =
         await tracerTestValidator.validateForGetAllTRF.validateAsync(
@@ -48,14 +49,18 @@ const getAllTracerTRF = async (req, res) => {
       //Service Call
       responseData = await tracerTestService.getAllTracerTRF(validatorResult);
       //calling DTO mapper (to convert the keys snake case to camel case)
-      data = responseData.map((tracerTest)=>new tracerTestDTOMapper().map(tracerTest));
+      data = responseData.map((tracerTest) =>
+        new tracerTestDTOMapper().map(tracerTest)
+      );
       successMessage = tracerTestMessage.success.fetchedTRFRecords;
       break;
-    case commonStrings.TRCER_TESTS.ALL_NON_BRAND_COMPANY_TRF:
+    case TRCER_TESTS.ALL_NON_BRAND_COMPANY_TRF:
       logger.info(
         "Inside get all TRF list for Non-Brand VCP based on companyKeyID case",
         { errorContext: errorContext }
       );
+      //append companyKeyID from session
+      variableList.companyKeyId = req.user.companyId;
       //Validate Data
       validatorResult =
         await tracerTestValidator.validateForTRFListByCompanyKeyId.validateAsync(
@@ -66,7 +71,9 @@ const getAllTracerTRF = async (req, res) => {
         validatorResult
       );
       //calling DTO mapper (to convert the keys snake case to camel case)
-      data = responseData.map((tracerTest)=>new tracerTestDTOMapper().map(tracerTest));
+      data = responseData.map((tracerTest) =>
+        new tracerTestDTOMapper().map(tracerTest)
+      );
       successMessage = tracerTestMessage.success.fetchedTRFRecords;
       break;
   }
@@ -104,16 +111,26 @@ const createTracerTest = async (req, res) => {
   var data = "";
   var validatorResult = "";
   var successMessage = "";
+  var reqValues = req.body;
+  //append companyKeyID and userID from session
+  reqValues.userId = req.user.userId;
+  reqValues.companyKeyId = req.user.companyId;
   //Validate Data
   validatorResult =
-    await tracerTestValidator.validateForCreateTRF.validateAsync(req.body);
+    await tracerTestValidator.validateForCreateTRF.validateAsync(reqValues);
   //calling Entity mapper for Tracer Test Entity (to convert the keys camel case to snake case)
   requestData = new tracerTestEntityMapper().map(validatorResult);
   //Service Call to create Tracer Test
   const trfIdData = await tracerTestService.createTRF(requestData);
-  const trfDocData = {trfId:trfIdData,documentName:validatorResult.documentName,documentFileName:validatorResult.documentFileName,userId:validatorResult.userId}
+  const trfDocData = {
+    trfId: trfIdData,
+    documentName: validatorResult.documentName,
+    documentFileName: validatorResult.documentFileName,
+    userId: validatorResult.userId,
+  };
   //Validate Data
-  const validatorResultDOC = await tracerTestValidator.validateForCreateTRFDoc.validateAsync(trfDocData);
+  const validatorResultDOC =
+    await tracerTestValidator.validateForCreateTRFDoc.validateAsync(trfDocData);
   //calling Entity mapper for Tracer Test Document Entity (to convert the keys camel case to snake case)
   requestDocInfo = new tracerTestDocumentEntityMapper().map(validatorResultDOC);
   //Service Call to create Tracer Test Document
@@ -138,21 +155,47 @@ const editTracerTest = async (req, res) => {
     errorContext: errorContext,
   });
   //Variable Decleration
+  var requestData = "";
+  var requestDocInfo = "";
   var validatorResult = "";
   var successMessage = "";
   var reqValues = req.body;
   var data = "";
+  //append trfId from url Parameter
   reqValues.trfId = req.params.id;
+  //append companyKeyID and userID from session
+  reqValues.userId = req.user.userId;
+  reqValues.companyKeyId = req.user.companyId;
   //Validate Data
   validatorResult = await tracerTestValidator.validateForEditTRF.validateAsync(
     reqValues
   );
+  //calling Entity mapper for Tracer Test Entity (to convert the keys camel case to snake case)
+  requestData = new tracerTestEntityMapper().map(validatorResult);
   //Service Call
-  const trfIdExistCount = await tracerTestService.checkExistTrf(
-    validatorResult
-  ); //check is TRF doc alreday exists
+  const trfIdExistCount = await tracerTestService.checkExistTrf(requestData); //check is TRF doc alreday exists
   if (trfIdExistCount[0].count != 0) {
-    data = await tracerTestService.editTRF(validatorResult); //If TRF exists then the edit service is called
+    const trfSubmitted = await tracerTestService.checkTrfSubmitted(requestData); //If TRF exists then check is TRF submitted
+    if (trfSubmitted[0].is_submitted == 0) {
+      data = await tracerTestService.editTRF(requestData); //If TRF is not submitted then the edit service is called
+      const trfDocData = {
+        trfId: validatorResult.trfId,
+        documentName: validatorResult.documentName,
+        documentFileName: validatorResult.documentFileName,
+        userId: validatorResult.userId,
+      };
+      //Validate Data
+      const validatorResultDOC =
+        await tracerTestValidator.validateForCreateTRFDoc.validateAsync(
+          trfDocData
+        );
+      //calling Entity mapper for Tracer Test Document Entity (to convert the keys camel case to snake case)
+      requestDocInfo = new tracerTestDocumentEntityMapper().map(
+        validatorResultDOC
+      );
+      //Service Call to create Tracer Test Document
+      data = await tracerTestService.editTRFDocument(requestDocInfo);
+    }
   } else {
     throw new apiError.APIError(
       httpStatus.CONFLICT,
@@ -186,11 +229,11 @@ const setTracerTestStatus = async (req, res) => {
   var data = "";
   const queryType = req.body.type;
   var trfIdExistCount = 0;
-  var reqValues = { trfId: req.params.id, userId: req.body.userId };
+  var reqValues = { trfId: req.params.id, userId: req.user.userId };
 
   //Switch to call respective service based on Type
   switch (queryType) {
-    case commonStrings.TRCER_TESTS.REJECT:
+    case TRCER_TESTS.REJECT:
       logger.info("Inside Reject TRF Case", { errorContext: errorContext });
       reqValues.rejectReasonText = req.body.rejectReasonText;
       (reqValues.rejectRemark = req.body.rejectRemark),
@@ -211,7 +254,7 @@ const setTracerTestStatus = async (req, res) => {
       }
       successMessage = tracerTestMessage.success.rejectedTRFRecord;
       break;
-    case commonStrings.TRCER_TESTS.SHORTLIST:
+    case TRCER_TESTS.SHORTLIST:
       logger.info("Inside Shortlist TRF Case", { errorContext: errorContext });
       //Validate Data
       validatorResult =
@@ -230,7 +273,7 @@ const setTracerTestStatus = async (req, res) => {
       }
       successMessage = tracerTestMessage.success.shortlistedTRFRecord;
       break;
-    case commonStrings.TRCER_TESTS.UNSHORTLIST:
+    case TRCER_TESTS.UNSHORTLIST:
       logger.info("Inside UnShortlist TRF Case", {
         errorContext: errorContext,
       });
@@ -251,7 +294,7 @@ const setTracerTestStatus = async (req, res) => {
       }
       successMessage = tracerTestMessage.success.unshortlistedTRFRecord;
       break;
-    case commonStrings.TRCER_TESTS.SUBMIT:
+    case TRCER_TESTS.SUBMIT:
       logger.info("Inside Submit TRF Case", { errorContext: errorContext });
       //Validate Data
       validatorResult =
@@ -270,7 +313,7 @@ const setTracerTestStatus = async (req, res) => {
       }
       successMessage = tracerTestMessage.success.submittedTRFRecord;
       break;
-    case commonStrings.TRCER_TESTS.UPDATE_REFERNCE_COURIER:
+    case TRCER_TESTS.UPDATE_REFERNCE_COURIER:
       logger.info("Inside updated Reference Courier for a TRF Case", {
         errorContext: errorContext,
       });
@@ -294,11 +337,12 @@ const setTracerTestStatus = async (req, res) => {
       }
       successMessage = tracerTestMessage.success.updateReferenceCourier;
       break;
-    case commonStrings.TRCER_TESTS.NOT_VERIFY:
+    case TRCER_TESTS.NOT_VERIFY:
       logger.info("Inside Not Verify TRF Case", {
         errorContext: errorContext,
       });
-      reqValues.companyKeyId = req.body.companyKeyId;
+      //append companyKeyID and userID from session
+      reqValues.companyKeyId = req.user.companyId;
       reqValues.notVerifiedRemark = req.body.notVerifiedRemark;
       //Validate Data
       validatorResult =
@@ -340,12 +384,13 @@ const deleteTracerTest = async (req, res) => {
   var data = "";
   var validatorResult = "";
   var successMessage = "";
-  const parameters = req.body;
-  parameters.trfId = req.params.id;
+  const reqValues = req.body;
+  reqValues.trfId = req.params.id;
+  reqValues.userId = req.user.userId;
   //Validate Data
   validatorResult =
     await tracerTestValidator.validateForUpdateDeleteTRF.validateAsync(
-      parameters
+      reqValues
     );
   //Service Call
   const trfIdExistCount = await tracerTestService.checkExistTrf(

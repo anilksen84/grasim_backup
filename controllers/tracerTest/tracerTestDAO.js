@@ -6,7 +6,7 @@ import sequelize from "../../config/config.js";
 //DAO to check if the document alreday exixts for a particular trf_id
 const checkExistsTrfDoc = async (values) => {
   const idCount = await sequelize.query(
-    `SELECT COUNT(*) FROM trf_image WHERE trf_id = $trfId AND document_name = $documentName AND is_deleted=0;`,
+    `SELECT COUNT(*) FROM trf_image WHERE trf_id = $trf_id AND document_name = $document_name AND is_deleted=0;`,
     {
       type: QueryTypes.SELECT,
       bind: values,
@@ -18,13 +18,25 @@ const checkExistsTrfDoc = async (values) => {
 //DAO to check if the TRF exixts
 const checkExistTrf = async (values) => {
   const idCount = await sequelize.query(
-    `SELECT COUNT(*) FROM tracer_trf WHERE trf_id = $trfId AND is_deleted=0;`,
+    `SELECT COUNT(*) FROM tracer_trf WHERE trf_id = $trf_id AND is_deleted=0;`,
     {
       type: QueryTypes.SELECT,
       bind: values,
     }
   );
   return idCount;
+};
+
+//DAO to check if the TRF is submitted
+const checkTrfSubmitted = async (values) => {
+  const isTrfIdSubmitted = await sequelize.query(
+    `SELECT is_submitted FROM tracer_trf WHERE trf_id = $trf_id AND is_deleted=0;`,
+    {
+      type: QueryTypes.SELECT,
+      bind: values,
+    }
+  );
+  return isTrfIdSubmitted;
 };
 
 //DAO to check if the Brand Name exists
@@ -339,7 +351,7 @@ const createTRF = async (values) => {
     greige_fabric_manufacturer,other_gfmname, spinner,other_spinnername, claimed_composition, warp_weft, fabric_gsm , courier_id,  company_key_id,created_by,tracer_region, production_date, product_details,notify_users_email,reference_no,claimed_composition1,
     claimed_composition2,claimed_composition3,claimed_composition4,claimed_composition_text1,claimed_composition_text2,claimed_composition_text3,claimed_composition_text4,other_claimed_composition_text1,other_claimed_composition_text2,other_claimed_composition_text3,
     other_claimed_composition_text4,warp_weft_blend,warp_weft_c,warp_weft_width,yarn_type,from_date)
-  VALUES ($trf_id, $invoice_number, $company_name,  COALESCE($company_address,(SELECT company_address from company where company_id = $company_key_id)), $birla_fibre, $product_type_id , $fabric_order_number , $brand_name ,$sanitized_brand_name, $other_brandname ,
+  VALUES ($trf_id, $invoice_number, $company_name,  COALESCE($company_address,(SELECT company_address from company where company_id = $company_key_id)), $birla_fibre, $product_type_id , $fabric_order_number , $brand_name ,$sanitized_brandame, $other_brandname ,
     $sample_batch_no, $garmenter , $other_garmentname,$finished_fabric_manufacturer,$other_ffmname, $greige_fabric_manufacturer, $other_gfmname, $spinner ,$other_spinnername , $claimed_composition , $warp_weft , $fabric_gsm , $courier_id , $company_key_id, $created_by,$tracer_region,$production_date,$product_details,$notify_users_email,$reference_no,
     $claimed_composition1,$claimed_composition2,$claimed_composition3,$claimed_composition4,$claimed_composition_text1,$claimed_composition_text2,$claimed_composition_text3,$claimed_composition_text4,
     $other_claimed_composition_text1,$other_claimed_composition_text2,$other_claimed_composition_text3,$other_claimed_composition_text4,$warp_weft_blend,$warp_weft_c,$warp_weft_width,$yarn_type,$from_date);`,
@@ -366,49 +378,50 @@ const createTRFDocument = async (values) => {
 const editTRF = async (values) => {
   await sequelize.query(
     `UPDATE tracer_trf SET 
-      invoice_number = $invoiceNumber,
-      birla_fibre = $birlaFibre,
-      company_address = $companyAddress,
-      product_type_id = $productTypeId,
-      fabric_order_number = $fabricOrderNumber,
-      brand_name = $brandName,
-      other_brandname = $otherBrandName,
-      sample_batch_no = $sampleBatchNumber,
-      garmenter = $garmenterName,
-      other_garmentname = $otherGarmenterName,	
-      finished_fabric_manufacturer = $finishedFabricManufacturerName,
-      other_ffmname = $otherFinishedFabricManufacturerName,
-      greige_fabric_manufacturer = $greigeFabricManufacturerName,
-      other_gfmname = $otherGreigeFabricManufacturerName,
-      spinner = $spinnerName,
-      other_spinnername = $otherSpinnerName,
-      claimed_composition = $claimedComposition,
-      warp_weft = $warpWeft,
-      warp_weft_blend = $warpWeftBlend,
-      warp_weft_c= $warpWeftConstruction,        
-      warp_weft_width = $warpWeftWidth,
-      fabric_gsm = $fabricGsm,
-      company_key_id = $companyKeyId,
-      tracer_region = $tracerRegion,
-      production_date = $productionDate,
-      notify_users_email = $notifyUsersEmail,
-      claimed_composition1 = $claimedComposition1,
-      claimed_composition2 = $claimedComposition2,
-      claimed_composition3 = $claimedComposition3,
-      claimed_composition4 = $claimedComposition4,
-      claimed_composition_text1 = $claimedCompositionText1,
-      claimed_composition_text2 = $claimedCompositionText2,
-      claimed_composition_text3 = $claimedCompositionText3,
-      claimed_composition_text4 = $claimedCompositionText4,
-      other_claimed_composition_text1 = $otherClaimedCompositionText1,
-      other_claimed_composition_text2 = $otherClaimedCompositionText2,
-      other_claimed_composition_text3 = $otherClaimedCompositionText3,
-      other_claimed_composition_text4 = $otherClaimedCompositionText4,
-      product_details = $productDetails, -- Add Product Details in case of Select Prod_Type = Fiber Product
-      yarn_type = $yarnType,
-      from_date = $fromDate,
-      sanitized_brandame = $sanitizedBrandName
-    WHERE trf_id = $trfId;`,
+      invoice_number = $invoice_number,
+      birla_fibre = $birla_fibre,
+      company_address = $company_address,
+      product_type_id = $product_type_id,
+      fabric_order_number = $fabric_order_number,
+      brand_name = $brand_name,
+      other_brandname = $other_brandname,
+      sample_batch_no = $sample_batch_no,
+      garmenter = $garmenter,
+      other_garmentname = $other_garmentname,	
+      finished_fabric_manufacturer = $finished_fabric_manufacturer,
+      other_ffmname = $other_ffmname,
+      greige_fabric_manufacturer = $greige_fabric_manufacturer,
+      other_gfmname = $other_gfmname,
+      spinner = $spinner,
+      other_spinnername = $other_spinnername,
+      claimed_composition = $claimed_composition,
+      warp_weft = $warp_weft,
+      warp_weft_blend = $warp_weft_blend,
+      warp_weft_c= $warp_weft_c,        
+      warp_weft_width = $warp_weft_width,
+      fabric_gsm = $fabric_gsm,
+      company_key_id = $company_key_id,
+      tracer_region = $tracer_region,
+      production_date = $production_date,
+      notify_users_email = $notify_users_email,
+      claimed_composition1 = $claimed_composition1,
+      claimed_composition2 = $claimed_composition2,
+      claimed_composition3 = $claimed_composition3,
+      claimed_composition4 = $claimed_composition4,
+      claimed_composition_text1 = $claimed_composition_text1,
+      claimed_composition_text2 = $claimed_composition_text2,
+      claimed_composition_text3 = $claimed_composition_text3,
+      claimed_composition_text4 = $claimed_composition_text4,
+      other_claimed_composition_text1 = $other_claimed_composition_text1,
+      other_claimed_composition_text2 = $other_claimed_composition_text2,
+      other_claimed_composition_text3 = $other_claimed_composition_text3,
+      other_claimed_composition_text4 = $other_claimed_composition_text4,
+      product_details = $product_details, -- Add Product Details in case of Select Prod_Type = Fiber Product
+      yarn_type = $yarn_type,
+      from_date = $from_date,
+      modified_date = now(),
+      sanitized_brandame = $sanitized_brandame
+    WHERE trf_id = $trf_id;`,
     {
       type: QueryTypes.UPDATE,
       bind: values,
@@ -422,7 +435,7 @@ const editTRFDocument = async (values) => {
     `UPDATE trf_image
     SET document_name = $document_name,
       document_file_name = $document_file_name,
-      modified_by = $user_id
+      modified_by = $modified_by
     WHERE trf_id = $trf_id;`,
     {
       type: QueryTypes.UPDATE,
@@ -511,7 +524,6 @@ const upadteReferenceCourierId = async (values) => {
 
 //DAO for Marking TRF as Not Verified (Done by Lab Team)
 const notVerifyTracerTRF = async (values) => {
-  console.log("values: ", values);
   await sequelize.query(
     `UPDATE tracer_trf
 	  SET is_rejected = 1,
@@ -546,6 +558,7 @@ const deleteTRF = async (values) => {
 export default {
   checkExistsTrfDoc,
   checkExistTrf,
+  checkTrfSubmitted,
   checkExistsBrandName,
   checkExistsOtherBrandName,
   checkExistsTRFCourierId,

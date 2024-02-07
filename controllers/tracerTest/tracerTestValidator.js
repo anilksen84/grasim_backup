@@ -142,7 +142,7 @@ const validateForUpdateReferenceCourierId = Joi.object().keys({
   userId: Joi.number().required(),
 });
 
-// VALIDATOR FOR setTracerTestStatus CONTROLLER FOR getTracerTRFListForNonBrand SERVICE
+// VALIDATOR FOR getAllTracerTRF CONTROLLER FOR getTracerTRFListForNonBrand SERVICE
 const validateForTRFListByCompanyKeyId = Joi.object().keys({
   companyKeyId:Joi.number().required(),
   searchText:Joi.string().allow(''),
