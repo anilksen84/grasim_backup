@@ -1004,12 +1004,13 @@ const linkOrder = async (orderId, orderCompanyKeyId, linkedOrderId, linkedCompan
     await orderDAO.updateOrderLinking({ linkedOrderId, linkedCompanyKeyId, userId, orderLinkingId })
   } else {
     orderLinkingId = await getNextIdToInsert('order_linking_id', "order_linking")
+    console.log("getNextIdToInsert",orderLinkingId)
     await orderDAO.insertOrderLinking({ orderLinkingId, orderId, orderCompanyKeyId, linkedOrderId, linkedCompanyKeyId, userId });
   }
 
   if (orderLinkingId > 0) {
     let linkedOrderAssetId = await orderDAO.getAssetIdByLinkedId({ linkedOrderId });
-    linkedOrderAssetId = linkedOrderAssetId != null ? linkedOrderAssetId : 'ab';
+    linkedOrderAssetId = linkedOrderAssetId != null ? linkedOrderAssetId : null;
     await orderDAO.updateOrderForLinkOrder({ linkedOrderAssetId, userId, orderId });
     b_result = 1;
   } else {

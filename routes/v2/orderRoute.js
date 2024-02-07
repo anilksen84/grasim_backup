@@ -10,7 +10,7 @@ orders.put("/:orderId/products/:orderProductId", orderController.updateOrderProd
 orders.patch("/:orderId", orderController.patchOrder) // API endpoint to unlink the order
 orders.delete("/:orderId", orderController.deleteOrder) // API endpoint to delete the order orders/orderid
 orders.delete("/:orderId/products/:productId", orderController.deleteOrderProduct) // API endpoint to delete the product in an order
-orders.get('/uom/:id', orderController.getUom) // to get UOM
+orders.get('/uom', orderController.getUom) // to get UOM
 orders.post('/:orderId/products', orderController.addOrderProduct) // to get UOM
 orders.post('/', orderController.createOrder)
 orders.get('/is_order_no_duplicate', orderController.checkOrderNoDuplicate)

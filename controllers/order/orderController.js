@@ -34,9 +34,10 @@ const viewOrder = async (req, res) => {
 };
 
 const getUom = async (req, res) => {
+  const {companyTypeId} = req.user
   logger.info(`${LoggerMessages.infoMessages.entered} getUom`,{filepath: filePath})
     const result = await orderServices.getUom(
-      req.params.id,
+      companyTypeId,
       req.query.type
     );
     res
