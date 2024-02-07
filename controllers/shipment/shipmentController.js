@@ -9,6 +9,7 @@ import ShipmentEntityMapper from "../../utils/entityMapper/ShipmentEntityMapper.
 import ShipmentDTOMapper from "../../utils/dtoMapper/ShipmentDTOMapper.js";
 import ExternalVendorShipmentDTOMapper from "../../utils/dtoMapper/ExternalVendorShipmentDTOMapper.js";
 import { getNextIdToInsert, getStatus } from "../../helpers/commonFunctions.js";
+import ExternalVendorShipmentProductEntityMapper from "../../utils/entityMapper/ExternalVendorShipmentProductEntityMapper.js";
 var filePath = fileURLToPath(import.meta.url);
 
 // 1) MESSAGES TO BE SENT FROM A COMMON FILE
@@ -425,7 +426,6 @@ const getShipmentById = async (req, res) => {
   }
   if (req.query.type == SHIPMENTS.PRODUCT_LOTS) // TODO in query
   {
-    //console.log("KHANS12")
     const validationData = await shipmentValidator.viewShipment.validateAsync({ shipmentId: req.params.shipmentId });
     const result = await shipmentServices.getShipmentProductLotsByShipmentId(validationData);
     res.status(httpStatus.OK).send({
@@ -435,11 +435,8 @@ const getShipmentById = async (req, res) => {
     });
   }
   if (req.query.type == SHIPMENTS.EXTERNAL_SHIPMENT) {
-    //console.log("KHANS123")
     const validationData = await shipmentValidator.viewShipment.validateAsync({ shipmentId: req.params.shipmentId });
     const result = await shipmentServices.getExternalShipmentDetails(validationData);
-    // const responseData = new ExternalVendorShipmentDTOMapper().map(result)
-
     res.status(httpStatus.OK).send({
       error: 0,
       msg: SHIPMENTS.EXTERNAL_SHIPMENT_DETAILS,
@@ -739,8 +736,8 @@ const createShipment = async (req, res) => {
     const result = await shipmentValidator.generateForestShipmentValidator.validateAsync({
       shipmentId: req.body.shipmentId,
       forestId: req.body.forestId,
-      companyId,// TODO : TO EXTRACT COMPANY ID FROM LOGIN DETAILS
-      userId// TODO : TO EXTRACT USER ID FROM LOGIN DETAILS
+      companyId,
+      userId
     });
     await shipmentServices.createForestShipment(result)
     res.status(httpStatus.OK)
@@ -773,9 +770,6 @@ const createShipment = async (req, res) => {
 }
 
 const getShipmentProducts = async (req, res) => {
-  // TODO : GET COMPANY ID FROM LOGIN INFO
-  //  Validator not required as company_key_id will be extracted from login info
-
   logger.info(`${LoggerMessages.infoMessages.entered} getShipmentProducts`, { filepath: filePath })
   const data = await shipmentServices.getShipmentProducts(req.user)
   res.status(httpStatus.OK)
@@ -802,13 +796,23 @@ const getExternalVendorShipment = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.exited} getExternalVendorShipment`, { filepath: filePath })
 
 }
-// Need to confirm on this
+
 const addExternalShipmentProduct = async (req, res) => {
-  // TODO : ADD VALIDATOR FUNCTION AFTER IMPLEMENTING ENTITY AND DTO
   const { companyId, userId } = req.user
-  req.body.created_by = userId
+  const result = await shipmentValidator.addExternalShipmentProductValidator.validateAsync({
+    extVendorShipmentId: req.body.extVendorShipmentId,
+    shipmentId: req.body.shipmentId,
+    blendPercentage: req.body.blendPercentage,
+    productId: req.body.productId,
+    productDescription: req.body.productDescription,
+    productQty: req.body.productQty,
+    productUom: req.body.productUom,
+    createdBy: userId
+
+  })
+  const externalShipmentProduct = new ExternalVendorShipmentProductEntityMapper().map(result)
   logger.info(`${LoggerMessages.infoMessages.entered} addExternalShipmentProduct`, { filepath: filePath })
-  const id = await shipmentServices.addExternalShipmentProduct(req.body)
+  const id = await shipmentServices.addExternalShipmentProduct(externalShipmentProduct)
   res.status(httpStatus.OK)
     .send({
       success: true,
