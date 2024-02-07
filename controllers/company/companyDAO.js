@@ -574,12 +574,11 @@ const getCompanyIdFromViewCompanies = async (values) => {
         bind: values,
         type: sequelize.QueryTypes.SELECT
     });
-    return resp[0].company_id;
+    return resp.length > 0 ? resp[0].company_id : null;
 }
 
 // Function to update parent company ID in the company table
 const updateParentCompanyId = async (values) => {
-    console.log('values hu main ', values);
     const resp = await sequelize.query(
         'UPDATE company SET parent_company_id = $parentCompanyId WHERE company_id = $companyId', {
         bind: values,
@@ -937,7 +936,6 @@ const fetchTotalCompanyCountForBrand = async (values) => {
 
 // DAO to get company listing based on VCP
 const getCompanyListingBasedOnVCP = async (values, limitQuery) => {
-    console.log('values inside the dao is ', limitQuery)
     const data = await sequelize.query(`SELECT  
     ROW_NUMBER() OVER (ORDER BY c.company_name) AS ID,
     ctm.company_key_id,
@@ -1037,12 +1035,11 @@ const fetchCompanyRecordsForVCP = async (values) => {
         bind: values,
         type: QueryTypes.SELECT
     });
-    console.log('count query is giving', resp);
     return resp[0];
 }
 
 // DAO to get Company Listing Based on VCP for Admin
-const getCompanyListingBasedOnVCPForAdmin = async(values, limitQuery) => {
+const getCompanyListingBasedOnVCPForAdmin = async (values, limitQuery) => {
     const resp = await sequelize.query(`SELECT 
     ROW_NUMBER() OVER (ORDER BY c.company_name) AS ID,
     ctm.company_key_id,
@@ -1097,15 +1094,15 @@ WHERE
     )
 ORDER BY 
     c.company_name ${limitQuery};
-`,{
-    bind:values,
-    type:QueryTypes.SELECT
-})
-return resp;
+`, {
+        bind: values,
+        type: QueryTypes.SELECT
+    })
+    return resp;
 }
 
 //DAO to Fetch Total REcord Count of the List of Companies Based on VCP for ADMIN
-const fetchCompanyRecordsForVCPInAdmin = async(values) => {
+const fetchCompanyRecordsForVCPInAdmin = async (values) => {
     const resp = await sequelize.query(`SELECT COUNT(*)
 FROM 
     company c
@@ -1137,9 +1134,9 @@ WHERE
         $inCountry::varchar IS NULL 
         OR $inCountry::varchar = '' 
         OR c.country = ANY (string_to_array($inCountry::varchar, ','))
-    );`,{
-        bind:values,
-        type:QueryTypes.SELECT
+    );`, {
+        bind: values,
+        type: QueryTypes.SELECT
     })
     return resp[0];
 }

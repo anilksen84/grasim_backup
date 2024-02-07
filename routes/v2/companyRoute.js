@@ -5,9 +5,6 @@ import authHandler from '../../middlewares/authHandler.js';
 const company = express.Router();
 company.use(authHandler.checkTokenValidation)
 
-
-company.get("/:companyId", companyController.getCompanyById)
-
 company.get("/type/:companyTypeId", companyController.getCompaniesByTypeId)
 
 company.delete("/:companyId", companyController.deleteCompany)
@@ -16,10 +13,8 @@ company.put("/:companyId", companyController.updateCompany)
 
 // --------------------------------------------------------------------
 
-// Routes for Buyer, Partner
-company.get("/",companyController.getCompany);
 // Routes for Link Parent Company, Update External to Normal Company
-company.patch("/", companyController.patchCompany) 
+company.patch("/:companyId", companyController.patchCompany)
 
 // TODO : TO CHECK IF IT IS CALLED EXTERNALLY IN FUTURE
 // CALLED IN /vcp_company_detail
@@ -45,8 +40,11 @@ company.get("/role/:companyTypeId", companyController.getCompanyByRole)
 
 company.get("/:companyKeyId", companyController.getCompanyDetail)
 
+// Routes for Buyer, Partner
+company.get("/", companyController.getCompany);
 
 
+company.get("/:companyId", companyController.getCompanyById)
 
 
 export default company

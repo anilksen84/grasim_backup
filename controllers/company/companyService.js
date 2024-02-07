@@ -1,6 +1,9 @@
 import { getNextIdToInsert } from '../../helpers/commonFunctions.js'
 import CompanyDTOMapper from '../../utils/dtoMapper/CompanyDTOMapper.js'
 import companyDAO from './companyDAO.js'
+import { APIError } from "../../utils/api-error.js";
+import httpStatus from 'http-status'
+import { COMPANIES } from '../../helpers/commonStrings.js';
 
 // TODO : USE ENTITY AND DTO
 
@@ -87,7 +90,6 @@ const updateCompany = async (results) => {
 
 // Service to update external company to normal
 const updateExternalCompanyToNormalService = async (values) => {
-    console.log('inside service ', values)
 
     // Calling the DAO function to get companyId by company key ID
     let companyId = await companyDAO.getCompanyIdByCompanyKeyId(values);
@@ -107,7 +109,7 @@ const getCompanyRoleIdsService = async (values) => {
     // Calling the DAO function to get company role IDs
     const resp = await companyDAO.getCompanyRoleIdFromCompanyRolesMapping(values);
     return resp;
-    
+
 }
 
 // Service to link parent company
@@ -133,7 +135,7 @@ const linkParentCompanyService = async (values) => {
         // Calling the DAO function to update parent company ID
         updateQuery = await companyDAO.updateParentCompanyId(values);
         bResult = 2;
-    } 
+    }
     else {
         // Calling the DAO function to update parent company ID
         updateQuery = await companyDAO.updateParentCompanyId(values);
@@ -145,7 +147,7 @@ const linkParentCompanyService = async (values) => {
 
 // Service to get company listing based on VCP for admin
 const getCompanyListingBasedOnVCPForAdminService = async (values) => {
-     // Initializing variables
+    // Initializing variables
     let rownumber;
     let recordStartCount;
     let recordEndCount;
@@ -174,7 +176,7 @@ const getCompanyListingBasedOnVCPForAdminService = async (values) => {
     }
     const totalRecordCount = await companyDAO.fetchCompanyRecordsForVCPInAdmin(values);
     const data = await companyDAO.getCompanyListingBasedOnVCPForAdmin(values, limitQuery);
-    return [totalRecordCount,data];
+    return [totalRecordCount, data];
 
 };
 
@@ -255,7 +257,7 @@ const getCompanyListingBasedOnVCPService = async (values) => {
     }
     const totalRecordCount = await companyDAO.fetchCompanyRecordsForVCP(values);
     const data = await companyDAO.getCompanyListingBasedOnVCP(values, limitQuery);
-    return [totalRecordCount,data];
+    return [totalRecordCount, data];
 }
 
 // Service to get buyer companies

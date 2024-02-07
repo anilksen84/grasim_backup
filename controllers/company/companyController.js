@@ -80,7 +80,7 @@ const patchCompany = async (req, res) => {
     switch (action) {
         // To import from the string array
         case COMPANIES.LINK_PARENT:   //Linking Parent Company
-            var toValidate = { companyKeyId: req.query.companyId, parentCompanyId: req.body.parentCompanyId };
+            var toValidate = { companyKeyId: req.params.companyId, parentCompanyId: req.body.parentCompanyId };
             const result = await companyValidator.linkParentCompanyValidator.validateAsync(toValidate);
             const data = await companyService.linkParentCompanyService(result);
 
@@ -88,21 +88,21 @@ const patchCompany = async (req, res) => {
             res.status(httpStatus.OK).
                 send({
                     error: 0,
-                    msg: COMPANIES.FETCHED_SUCCESS_MESSAGE,
+                    msg: COMPANIES.UPDATED_SUCCESS_MESSAGE,
                     data: data
                 });
             break;
 
-                // To import from the string array
+        // To import from the string array
         case COMPANIES.UPDATE_TO_NORMAL:  //Updating External Company To Normal
-            var toValidate = { companyKeyId: req.query.companyId, userId: req.user.userId };
+            var toValidate = { companyKeyId: req.params.companyId, userId: req.user.userId };
             const result1 = await companyValidator.updateExternalCompanyToNormalValidator.validateAsync(toValidate);
             const data1 = await companyService.updateExternalCompanyToNormalService(result1);
 
             // Sending the response with the updated external company data and appropriate status
             res.send({
                 error: 0,
-                msg: COMPANIES.FETCHED_SUCCESS_MESSAGE,
+                msg: COMPANIES.UPDATED_SUCCESS_MESSAGE,
                 data: data1
             });
             break;
@@ -122,9 +122,9 @@ const getCompanyListingBasedOnVCPForAdmin = async (req, res) => {
         send({
             error: 0,
             msg: COMPANIES.SUCCESS_MESSAGE,
-            data: [data[0],responseData]
+            data: [data[0], responseData]
         });
-        logger.info(`${LoggerMessages.infoMessages.exited} getCompanyListingBasedOnVCPForAdmin`, { filepath: filePath })
+    logger.info(`${LoggerMessages.infoMessages.exited} getCompanyListingBasedOnVCPForAdmin`, { filepath: filePath })
 }
 
 // Controller to get company detail
@@ -173,7 +173,7 @@ const getCompanyHistory = async (req, res) => {
             msg: COMPANIES.SUCCESS_MESSAGE,
             data: responseData
         });
-        logger.info(`${LoggerMessages.infoMessages.exited} getCompanyHistory`, { filepath: filePath })
+    logger.info(`${LoggerMessages.infoMessages.exited} getCompanyHistory`, { filepath: filePath })
 }
 
 // Controller to get company listing for brand
@@ -188,9 +188,9 @@ const getCompanyListingForBrand = async (req, res) => {
         send({
             error: 0,
             msg: COMPANIES.SUCCESS_MESSAGE,
-            data: [data[0],responseData]
+            data: [data[0], responseData]
         });
-        logger.info(`${LoggerMessages.infoMessages.exited} getCompanyListingForBrand`, { filepath: filePath })
+    logger.info(`${LoggerMessages.infoMessages.exited} getCompanyListingForBrand`, { filepath: filePath })
 }
 
 // Controller to get company by role
@@ -207,7 +207,7 @@ const getCompanyByRole = async (req, res) => {
             msg: COMPANIES.SUCCESS_MESSAGE,
             data: responseData
         });
-        logger.info(`${LoggerMessages.infoMessages.exited} getCompanyByRole`, { filepath: filePath })
+    logger.info(`${LoggerMessages.infoMessages.exited} getCompanyByRole`, { filepath: filePath })
 }
 
 
@@ -222,14 +222,14 @@ const getCompanyListingBasedOnVCP = async (req, res) => {
         send({
             error: 0,
             msg: COMPANIES.SUCCESS_MESSAGE,
-            data: [data[0],responseData]
+            data: [data[0], responseData]
         });
-        logger.info(`${LoggerMessages.infoMessages.exited} getCompanyListingBasedOnVCP`, { filepath: filePath })
+    logger.info(`${LoggerMessages.infoMessages.exited} getCompanyListingBasedOnVCP`, { filepath: filePath })
 }
 
 // // Controller to get buyer companies - MERGED IN THE GETCOMPANY CONTROLLER.
 // const getBuyerCompanies = async (req, res) => {
-    
+
 //     logger.info(`${LoggerMessages.infoMessages.entered} getBuyerCompanies`, { filepath: filePath })
 //     const result = await companyValidator.getCompanyDetailValidator.validateAsync(req.user.companyId);
 //     const data = await companyService.getBuyerCompaniesService(result);
@@ -280,10 +280,10 @@ const getCompany = async (req, res) => {
     switch (type) {
         // imported from the string array
         case COMPANIES.BUYER_COMPANIES:   //Linking Parent Company
-            const result = await companyValidator.getCompanyDetailValidator.validateAsync({companyKeyId:req.user.companyId});
+            const result = await companyValidator.getCompanyDetailValidator.validateAsync({ companyKeyId: req.user.companyId });
             const data = await companyService.getBuyerCompaniesService(result);
             const responseData = data.map((company) => new CompanyDTOMapper().map(company))
-        
+
             // Sending the response with the fetched data and appropriate status
             res.status(httpStatus.OK).
                 send({
@@ -293,12 +293,12 @@ const getCompany = async (req, res) => {
                 });
             break;
 
-                // imported from the string array
+        // imported from the string array
         case COMPANIES.PARTNER_ROLES:  //Updating External Company To Normal
-            const result1 = await companyValidator.getVcpPartnerCompanyTypesValidator.validateAsync({inCompanyKeyId : req.user.companyId});
+            const result1 = await companyValidator.getVcpPartnerCompanyTypesValidator.validateAsync({ inCompanyKeyId: req.user.companyId });
             const data1 = await companyService.getVcpPartnerCompanyTypesService(result1);
             const responseData1 = data1.map((company) => new CompanyDTOMapper().map(company))
-        
+
             // Sending the response with the fetched data and appropriate status
             res.status(httpStatus.OK).send({
                 error: 0,
