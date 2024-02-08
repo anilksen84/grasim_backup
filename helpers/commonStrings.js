@@ -4,9 +4,22 @@ const TRCER_TESTS = {
     UNSHORTLIST: "unshortlist",
     SUBMIT:"submit",
     NOT_VERIFY:"not-verify",
+    VERIFY: "verify",
     UPDATE_REFERNCE_COURIER: "refernce-courier",
     ALL_TRF:"all-trf",
     ALL_NON_BRAND_COMPANY_TRF: "non-brand-company",
+    SUBSCRIBERS_EMAILS: "subscribers-emails",
+    MARKETING_EMAILS: "marketing-emails",
+    DOCUMENTS: "documents",
+    REJECTED_LAB_USERS_EMAILS:"rejected-lab-users-emails",
+    LAB_USERS_EMAILS: "lab-users-emails",
+    TAGGING_DOWNLOADS: "tagging-downloads",
+    COURIER: "courier",
+    VCP_DOWNLOAD: "vcp-downloads",
+    LAB_MARKET_DOWNLOAD: "lab-market-downloads",
+    TRF_ID: "trf-id"
+
+
 }
 
 const ORDERS = {

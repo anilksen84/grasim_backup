@@ -366,7 +366,7 @@ const marketingEmails = async (values) => {
   ;`,
     {
       type: QueryTypes.SELECT,
-      bind: {}
+      bind: values
     })
   return resp;
 }
@@ -376,9 +376,9 @@ const rejectedLabEmails = async (values) => {
   const resp = await sequelize.query(`SELECT (case when notify_users_email is not null then concat(email, ',', notify_users_email) 
   else email end) as email
   FROM users WHERE is_deleted=0 and is_active= 1 AND company_key_id IN 
-  (SELECT company_key_id FROM tracer_trf WHERE trf_id=$pTrfId)
+  (SELECT company_key_id FROM tracer_trf WHERE trf_id=$id)
   UNION 
-  SELECT notify_users_email as email FROM tracer_trf WHERE trf_id=$pTrfId
+  SELECT notify_users_email as email FROM tracer_trf WHERE trf_id=$id
   UNION 
   SELECT email FROM users WHERE is_marketing_tracer=1 and is_deleted=0 and is_active= 1 and email not in ('tracer@marketing.com','shweta.tandyekkal@adityabirla.com','jiang.fang@adityabirla.com')
   UNION 
@@ -396,9 +396,9 @@ const labEmails = async (values) => {
   const resp = await sequelize.query(`SELECT (case when notify_users_email is not null then concat(email, ',', notify_users_email) 
   else email end) as email
   FROM users WHERE is_deleted=0 and is_active= 1 AND company_key_id IN 
-  (SELECT company_key_id FROM tracer_trf WHERE trf_id=$pTrfId)
+  (SELECT company_key_id FROM tracer_trf WHERE trf_id=$id)
   UNION 
-  SELECT notify_users_email as email FROM tracer_trf WHERE trf_id=$pTrfId
+  SELECT notify_users_email as email FROM tracer_trf WHERE trf_id=$id
   UNION 
   SELECT email FROM users WHERE is_marketing_tracer=1 and is_deleted=0 and is_active= 1 and email not in ('tracer@marketing.com','shweta.tandyekkal@adityabirla.com','jiang.fang@adityabirla.com')
   UNION 
@@ -446,7 +446,7 @@ const fetchTotalRecordCount = async (values) => {
     bind: values,
     type: QueryTypes.SELECT
   })
-  return resp[0].count;
+  return resp[0];
 }
 
 // DAO to fetch TRF documents
@@ -462,7 +462,7 @@ FROM
   INNER JOIN tracer_trf tf ON tf.trf_id = td.trf_id
   AND tf.is_deleted = 0
 WHERE
-  td.trf_id = $trfId
+  td.trf_id = $id
   AND td.is_deleted = 0;`,
     {
       bind: values,
@@ -567,13 +567,13 @@ const getTrfByTracerId = async (values) => {
   tracer_trf.warp_weft_c, 
   tracer_trf.warp_weft_width,
   tracer_trf.product_details,
-  tracer_trf.yarn_type, -- Shivani
-  tracer_trf.from_date, -- Shivani
+  tracer_trf.yarn_type,
+  tracer_trf.from_date, 
   crm.company_role_id
 FROM tracer_trf
 inner join company_roles_mapping crm ON crm.company_key_id=tracer_trf.company_key_id
 left join product_type pt ON pt.product_type_id= tracer_trf.product_type_id 
-WHERE tracer_trf.trf_id = $trfId and tracer_trf.is_deleted=0;`, {
+WHERE tracer_trf.trf_id = $id and tracer_trf.is_deleted=0;`, {
     bind: values,
     type: QueryTypes.SELECT
   })
@@ -663,8 +663,8 @@ const getTrfDetailsInTaggingTeam = async (values) => {
         )
         AND (
             CASE 
-                WHEN $pUserId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1) THEN
-                    ttf.tracer_region = (SELECT country FROM company WHERE company_id = $pCompanyId)
+                WHEN $userId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1) THEN
+                    ttf.tracer_region = (SELECT country FROM company WHERE company_id = $companyKeyId)
                 ELSE ttf.tracer_region IS NOT NULL
             END
         )
@@ -1008,8 +1008,8 @@ WHERE
       AND ttf.created_date < DATE_ADD(CAST($toDate::date AS DATE), INTERVAL '1 DAY')
   )
   AND (
-      $pUserId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1) AND
-      ttf.tracer_region = (SELECT country FROM company WHERE company_id = $pCompanyId)
+      $userId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1) AND
+      ttf.tracer_region = (SELECT country FROM company WHERE company_id = $companyKeyId)
       OR ttf.tracer_region IS NOT NULL
   )
 ORDER BY ttf.trf_id DESC ${values.limitQuery};`, {
@@ -1021,7 +1021,7 @@ ORDER BY ttf.trf_id DESC ${values.limitQuery};`, {
 
 // DAO to get the count of the total Download TRFs
 const fetchRecordCountOfDownloadTrf = async (values) => {
-  const count = await sequelize.query(`SELECT COUNT(*)
+  const totalCount = await sequelize.query(`SELECT COUNT(*)
   FROM tracer_trf ttf
   INNER JOIN vw_companies vwc ON vwc.company_key_id = ttf.company_key_id
   LEFT JOIN product_type pt ON pt.product_type_id = ttf.product_type_id
@@ -1035,14 +1035,14 @@ const fetchRecordCountOfDownloadTrf = async (values) => {
         AND ttf.created_date < DATE_ADD(CAST($toDate::date AS DATE), INTERVAL '1 DAY')
     )
     AND (
-        2 IN (SELECT user_id FROM users WHERE is_marketing_lab = 1) AND
-        ttf.tracer_region = (SELECT country FROM company WHERE company_id = 234)
+        $userId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1) AND
+        ttf.tracer_region = (SELECT country FROM company WHERE company_id = $companyKeyId)
         OR ttf.tracer_region IS NOT NULL
     )`, {
     bind: values,
     type: QueryTypes.SELECT
   })
-  return count;
+  return totalCount;
 }
 
 // DAO to get the count of the total records of the TRF in Tagging
@@ -1069,8 +1069,8 @@ const fetchTotalRecordCountOfTrfInTagging = async (values) => {
             )
             AND (
                 CASE 
-                    WHEN $pUserId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1) THEN
-                        ttf.tracer_region = (SELECT country FROM company WHERE company_id = $pCompanyId)
+                    WHEN $userId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1) THEN
+                        ttf.tracer_region = (SELECT country FROM company WHERE company_id = $companyKeyId)
                     ELSE ttf.tracer_region IS NOT NULL
                 END
             )
@@ -1304,19 +1304,7 @@ const deleteTRF = async (values) => {
 
 /*---------------------------DAO'S FOR PATCH-----------------------------*/
 
-//DAO to Update Rrport Number
-const updateReportNumber = async (values) => {
-  // Needs to check with anil sir, test_report_number column doesnot exist in the table tracer_trf
-  const resp = await sequelize.query(`
-	UPDATE tracer_trf
-		SET test_report_number = $testReportNumber
-		WHERE trf_id = $trfId;`,
-    {
-      bind: values,
-      type: QueryTypes.UPDATE
-    })
-  return resp;
-}
+
 
 // DAO for verify TRF
 const verifyTrf = async (values) => {
@@ -1334,16 +1322,6 @@ const verifyTrf = async (values) => {
   return resp;
 }
 
-// DAo to update the Tracer certificate name in the tagging table
-const updateTracerCertificateName = async (values) => {
-  const resp = await sequelize.query(`UPDATE tagging_request 
-  SET tracer_certifcate_name = $tracerCertificateName
-  WHERE tag_id= $tagId`, {
-    bind: values,
-    type: QueryTypes.UPDATE
-  })
-  return resp;
-}
 
 export default {
   checkExistsTrfDoc,
@@ -1376,11 +1354,9 @@ export default {
   labEmails,
   fetchTotalRecordCount,
   fetchTrfDocuments,
-  updateReportNumber,
   getTrfByCourierId,
   getTrfByTracerId,
   verifyTrf,
-  updateTracerCertificateName,
   getTrfDetailsInTaggingTeam,
   getTrfCourier,
   uspGetDownloadTrfVcp,

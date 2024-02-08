@@ -53,6 +53,7 @@ const tracerTestMessage = {
     updateReferenceCourier: "Updated Reference Courier Successfully",
     deletedTRF: "Deleted the TRF Successfully!",
     notVerifiedTRFRecord: "Marked TRF as Not Verified!",
+    verifiedTRF: "TRF Verified Successfully"
   },
   error: {
     trfNotExists: "TRF Does Not Exist",

@@ -88,9 +88,9 @@ const validateForEditTRF = Joi.object().keys({
   tracerRegion: Joi.string().required(),
   productionDate: Joi.date().format("YYYY-MM-DD").raw().required(),
   notifyUsersEmail: Joi.string().required(),
-  claimedComposition1: Joi.alternatives().conditional('claimedComposition', { is: 100, then:Joi.number().allow("").default(""), otherwise: Joi.number().required() }),
+  claimedComposition1: Joi.alternatives().conditional('claimedComposition', { is: 100, then: Joi.number().allow("").default(""), otherwise: Joi.number().required() }),
   // Joi.string().allow("").default(""),
-  claimedComposition2:Joi.number().allow("").default(""),
+  claimedComposition2: Joi.number().allow("").default(""),
   claimedComposition3: Joi.number().allow("").default(""),
   claimedComposition4: Joi.number().allow("").default(""),
   claimedCompositionText1: Joi.string().allow("").default(""),
@@ -117,35 +117,30 @@ const validateForUpdateDeleteTRF = Joi.object().keys({
 
 //VALIDATOR FOR tracerSubscribers, tracerMarketingEmails, rejectedLabUsersEmails, labUsersEmails SERVICES
 const validateForSubscribersEmails = Joi.object().keys({
-  id: Joi.string().required() 
+  id: Joi.string().required()
 })
 
 //VALIDATOR FOR downloadTrfInTaggingTeam, downloadTrf SERVICE
- const validateForTrfInTaggingTeam = Joi.object().keys({
+const validateForTrfInTaggingTeam = Joi.object().keys({
   fromDate: Joi.date().format("YYYY-MM-DD").raw().required(),
   toDate: Joi.date().format("YYYY-MM-DD").raw().required(),
   searchText: Joi.string().default("").allow(),
-  pCompanyId: Joi.number().required(),
-  pUserId: Joi.number().required(),
-  pageSize:Joi.number().required(),
+  companyKeyId: Joi.number().required(),
+  userId: Joi.number().required(),
+  pageSize: Joi.number().required(),
   pageNo: Joi.number().required()
- })
+})
 
- //VALIDATOR FOR trfDocuments, trfByTracerId Service
- const validateForTrfId = Joi.object().keys({
-  trfId : Joi.number().required()
- })
+//VALIDATOR FOR trfDocuments, trfByTracerId Service
+const validateForTrfId = Joi.object().keys({
+  id: Joi.number().required()
+})
 
- //VALIDATOR FOR updateTracerReportNumber Service
- const validateForUpdateReportNumber = Joi.object().keys({
-  trfId: Joi.number().required(),
-  testReportNumber : Joi.number().required()
- })
 
- // VALIDATOR FOR trfByCourierId Service
- const validateForTrfCourierId = Joi.object().keys({
+// VALIDATOR FOR trfByCourierId Service
+const validateForTrfCourierId = Joi.object().keys({
   courierId: Joi.string().required()
- })
+})
 
 // VALIDATOR FOR verifyTrf Service
 const validateForTrfVerification = Joi.object().keys({
@@ -155,38 +150,33 @@ const validateForTrfVerification = Joi.object().keys({
   userId: Joi.number().required()
 })
 
-// VLIDATOR FOR updateTracerCertificateName Service
-const validateForTracerCertificateName = Joi.object().keys({
-  tagId:Joi.number().required(),
-  tracerCertificateName: Joi.string().required()
-})
 
 // VALIDATOR FOR downloadTrfVcp Service
 const validateForDownloadTrfVcp = Joi.object().keys({
-  companyKeyId : Joi.number().required(),
-  fromDate : Joi.string().required(),
-  toDate : Joi.string().required(),
-  searchText : Joi.string().required()
+  companyKeyId: Joi.number().required(),
+  fromDate: Joi.string().required(),
+  toDate: Joi.string().required(),
+  searchText: Joi.string().required()
 })
 
 // VALIDATOR FOR getTrfCourierIds Service
 const validateForGetTrfCourierIds = Joi.object().keys({
-  fromDate : Joi.string().required(),
-  toDate : Joi.string().required(),
-  searchText : Joi.string().required(),
-  pageSize : Joi.number().required(),
-  pageNo : Joi.number().required(),
-  pCompanyId : Joi.number().required(),
-  pUserId : Joi.number().required()
+  fromDate: Joi.string().required(),
+  toDate: Joi.string().required(),
+  searchText: Joi.string().required(),
+  pageSize: Joi.number().required(),
+  pageNo: Joi.number().required(),
+  pCompanyId: Joi.number().required(),
+  pUserId: Joi.number().required()
 })
 // VALIDATOR FOR getAllTracerTRF CONTROLLER FOR getAllTracerTRF SERVICE
 const validateForGetAllTRF = Joi.object().keys({
-  searchText:Joi.string().allow(''),
-  pageSize:Joi.number().required(),
-  pageNumber:Joi.number().required(),
+  searchText: Joi.string().allow(''),
+  pageSize: Joi.number().required(),
+  pageNumber: Joi.number().required(),
   fromDate: Joi.date().format("YYYY-MM-DD").raw().allow(''),
   toDate: Joi.date().format("YYYY-MM-DD").raw().allow(''),
-  companyKeyId:Joi.number().required(),
+  companyKeyId: Joi.number().required(),
   userId: Joi.number().required(),
   trfStatus: Joi.string().allow(''),
 });
@@ -208,10 +198,10 @@ const validateForUpdateReferenceCourierId = Joi.object().keys({
 
 // VALIDATOR FOR getAllTracerTRF CONTROLLER FOR getTracerTRFListForNonBrand SERVICE
 const validateForTRFListByCompanyKeyId = Joi.object().keys({
-  companyKeyId:Joi.number().required(),
-  searchText:Joi.string().allow(''),
-  pageSize:Joi.number().required(),
-  pageNumber:Joi.number().required(),
+  companyKeyId: Joi.number().required(),
+  searchText: Joi.string().allow(''),
+  pageSize: Joi.number().required(),
+  pageNumber: Joi.number().required(),
   fromDate: Joi.date().format("YYYY-MM-DD").raw().allow(''),
   toDate: Joi.date().format("YYYY-MM-DD").raw().allow(''),
   trfStatus: Joi.string().allow(''),
@@ -220,9 +210,16 @@ const validateForTRFListByCompanyKeyId = Joi.object().keys({
 // VALIDATOR FOR setTracerTestStatus CONTROLLER FOR notVerifyTracerTRF SERVICE
 const validateForNotVerifyTRF = Joi.object().keys({
   trfId: Joi.number().required(),
-  companyKeyId:Joi.number().required(),
+  companyKeyId: Joi.number().required(),
   notVerifiedRemark: Joi.string().required(),
   userId: Joi.number().required(),
+});
+
+//
+// VALIDATOR FOR deleteTracerTest CONTROLLER FOR deleteTRF SERVICE
+const validateForDelteTRF = Joi.object().keys({
+  trfId: Joi.number().required(),
+  userId: Joi.number().required()
 });
 
 export default {
@@ -233,10 +230,8 @@ export default {
   validateForSubscribersEmails,
   validateForTrfInTaggingTeam,
   validateForTrfId,
-  validateForUpdateReportNumber,
   validateForTrfCourierId,
   validateForTrfVerification,
-  validateForTracerCertificateName,
   validateForDownloadTrfVcp,
   validateForGetTrfCourierIds,
   validateForUpdateDeleteTRF,
