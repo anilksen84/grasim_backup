@@ -46,7 +46,7 @@ INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = o.supplier_company_key_id
 
 LEFT OUTER JOIN order_linking ol on ol.order_id = o.order_id AND ol.is_deleted=0
 LEFT OUTER JOIN orders o2 on o2.order_id = ol.linked_order_id
-WHERE o.order_id = $id
+WHERE o.order_id = $orderId
     AND o.is_deleted=0;`,
 {
     bind: value,
@@ -56,7 +56,7 @@ WHERE o.order_id = $id
 
 const getOrderProduct = async (value) => {
     const result =  await sequelize.query(`SELECT op.order_product_id, p.product_id,p.product_name, op.product_description, p.product_type_id, op.product_uom,op.product_qty, op.GLM, op.MPG, op.blend_percentage, op.GPG
-  FROM order_product op INNER JOIN product p ON p.product_id= op.product_id WHERE op.order_id = $id AND op.is_deleted = 0;`,
+  FROM order_product op INNER JOIN product p ON p.product_id= op.product_id WHERE op.order_id = $orderId AND op.is_deleted = 0;`,
   {
     bind: value,
     type: QueryTypes.SELECT
@@ -200,7 +200,7 @@ const checkIsGarmenter = async(value) => {
     return await sequelize.query(`SELECT COUNT(*)
     FROM company_roles_mapping crm
     INNER JOIN company_roles cr ON cr.company_role_id = crm.company_role_id
-    WHERE company_key_id = $companyKeyId AND cr.company_role_shortname = 'GM'`,
+    WHERE company_key_id = $company_key_id AND cr.company_role_shortname = 'GM'`,
         {
             bind: value,
             type: QueryTypes.SELECT
@@ -211,7 +211,7 @@ const checkIsFlatknitterOrYarnDyeing = async(value) => {
     return await sequelize.query(`SELECT COUNT(*)
     FROM company_roles_mapping crm
     INNER JOIN company_roles cr ON cr.company_role_id = crm.company_role_id
-    WHERE company_key_id = $companyKeyId AND cr.company_role_shortname in ('FK','YD')`,
+    WHERE company_key_id = $company_key_id AND cr.company_role_shortname in ('FK','YD')`,
         {
             bind: value,
             type: QueryTypes.SELECT
@@ -231,7 +231,7 @@ const updateOrderProduct = async(value) => {
             blend_percentage = $blend_percentage,
             modified_by = $modified_by,
             modified_date = now()
-        WHERE order_product_id = $order_product_id`,
+        WHERE order_product_id = $order_product_id and order_id=$order_id`,
             {
                 bind: value,
                 type: QueryTypes.UPDATE
@@ -253,7 +253,6 @@ const getOrderLinkingId = async(value) => {
 }
 
 const checkOrderNumberDuplicate = async(value) => {
-    
     const res = await sequelize.query(`SELECT COUNT(*) FROM orders 
     WHERE 	order_number = $orderNo AND is_deleted =0 AND is_cancelled = 0
     AND order_company_key_id = $companyKeyId`,
@@ -262,7 +261,7 @@ const checkOrderNumberDuplicate = async(value) => {
             type: QueryTypes.SELECT
         }
     );
-    return res[0].count
+    return res
 }
 
 const updateOrderLinking = async(value) => {
@@ -361,29 +360,30 @@ const insertOrder = async(value) => {
 
 const checkCompanyTypeMapping = async(value) => {
     
-        return await sequelize.query(`SELECT COUNT(*) as total 
-        FROM company_roles_mapping crm
-        INNER JOIN company_roles cr ON cr.company_role_id = crm.company_role_id
-        WHERE company_key_id = $companykeyId AND cr.company_role_shortname = 'GM'`,
-        {
-            bind: value,
-            type: QueryTypes.SELECT
-        }
-    );
+    console.log("VALUE",value)
+    return await sequelize.query(`SELECT COUNT(*) as total 
+    FROM company_roles_mapping crm
+    INNER JOIN company_roles cr ON cr.company_role_id = crm.company_role_id
+    WHERE company_key_id = $company_key_id AND cr.company_role_shortname = 'GM'`,
+    {
+        bind: value,
+        type: QueryTypes.SELECT
+    }
+);
 }
 
 const checkCompanyTypeMappingFkYd = async(value) => {
-    
-        return await sequelize.query(`SELECT COUNT(*) as total 
-        FROM company_roles_mapping crm
-        INNER JOIN company_roles cr ON cr.company_role_id = crm.company_role_id
-        WHERE company_key_id = $companykeyId AND cr.company_role_shortname in ('FK','YD')`,
+console.log("VALUE",value)
+    return await sequelize.query(`SELECT COUNT(*) as total 
+    FROM company_roles_mapping crm
+    INNER JOIN company_roles cr ON cr.company_role_id = crm.company_role_id
+    WHERE company_key_id = $company_key_id AND cr.company_role_shortname in ('FK','YD')`,
 
-        {
-            bind: value,
-            type: QueryTypes.SELECT
-        });
-    }      
+    {
+        bind: value,
+        type: QueryTypes.SELECT
+    });
+}     
 
 const getOrderCompanyKeyId = async(value) => {
     const orderCompanyKeyIdArray = await sequelize.query(
@@ -476,7 +476,36 @@ LIMIT $pageSize OFFSET $recordStartCount`,
       );
     return result;
 }
+const getIncomingOrdersCount = async (value) => {
+    const result = await sequelize.query(
+        ` SELECT count(*) FROM orders
 
+INNER JOIN vw_companies vwc ON vwc.company_key_id = orders.order_company_key_id
+INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = orders.supplier_company_key_id
+LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id    
+left outer join order_linking ol on orders.order_id=ol.order_id AND ol.is_deleted=0
+left outer join orders o on o.order_id=ol.order_id
+
+WHERE 
+orders.supplier_company_key_id = ANY($orderCompanyKeyIds::int[])
+    AND orders.is_deleted = 0 
+    AND (orders.order_status != 'Open') 
+    AND (	$searchText :: varchar is NULL 
+            OR vwc.company_name like concat('%', $searchText :: varchar, '%')
+            OR orders.order_number like concat('%', $searchText :: varchar, '%')
+            OR orders.order_description like concat('%', $searchText :: varchar, '%')                
+        )
+            AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+            OR (orders.order_date >= CAST($fromDate::DATE AS DATE)  
+            AND orders.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+        )`,
+        {
+            bind: value,
+            type: QueryTypes.SELECT
+        }
+      );
+    return result;
+}
 const downloadIncomingOrders = async (value) => {
     // AND    //why are we using dbParamText? Below code not included in the API for now need to confirm with Anil sir
     // (		$dbParamText IS NULL 
@@ -636,7 +665,76 @@ const getOutgoingOrders = async (value) => {
       );
     return result;
 }
-
+const getOutgoingOrdersCount = async (value) => {
+    // AND    //why are we using dbParamText? Need to confirm with Anil sir about its functionality.
+    const result = await sequelize.query(
+        `SELECT *
+        FROM (
+            SELECT
+                orders.order_id,
+                orders.order_number,
+                orders.supplier_company_key_id as receiver_company_key_id,
+                orders.order_company_key_id as sender_company_key_id,
+                vwc.company_name as receiver_company_name,
+                vwc1.company_name as sender_company_name,
+                vwc1.parent_company_id as sender_parent_company_id,
+                pc.company_name as sender_parent_company_name,
+                orders.order_date,
+                orders.order_expected_date,
+                orders.order_description,
+                orders.order_status,
+                (CASE
+                    WHEN order_status = 'Fulfilled' THEN 'Completed'
+                    WHEN order_status = 'Cancelled' THEN 'Cancelled'
+                    WHEN (
+                        SELECT COUNT(shipment_id)
+                        FROM shipment
+                        WHERE asset_id = orders.asset_id
+                            AND is_shipped = 1 AND is_deleted = 0 AND is_cancelled = 0
+                    ) > 0 THEN 'In Progress'
+                    ELSE 'Not Linked'
+                END) AS shipment_status,
+                orders.is_order_placed,
+                orders.is_linked,
+                orders.is_deleted,
+                orders.is_cancelled,
+                orders.is_fulfilled,
+                orders.asset_id,
+                orders.is_fulfilled_enabled,
+                orders.created_date,
+                orders.created_by,
+                orders.modified_date,
+                orders.modified_by,
+                is_read
+            FROM orders
+            INNER JOIN vw_companies vwc ON vwc.company_key_id = orders.supplier_company_key_id
+            INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = orders.order_company_key_id
+            LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id
+            WHERE
+                orders.order_company_key_id = ANY($orderCompanyKeyIds)
+                AND orders.is_deleted = 0
+                AND (
+                    $searchText::varchar = ''
+                    OR vwc.company_name LIKE concat('%', $searchText::varchar, '%')
+                    OR orders.order_number LIKE concat('%', $searchText::varchar, '%')
+                    OR orders.order_description LIKE concat('%', $searchText::varchar, '%')
+                )
+                AND (
+                    $fromDate::VARCHAR = '' OR $toDate::VARCHAR = ''
+                        OR (orders.order_date >= CAST($fromDate::DATE AS DATE)  
+                         AND orders.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+                )
+        ) AS subquery
+        WHERE
+            $dbParamText::VARCHAR = '' OR shipment_status = $dbParamText;
+        `,
+        {
+            bind: value,
+            type: QueryTypes.SELECT
+        }
+      );
+    return result;
+}
 const downloadOutgoingOrders = async (value) => {
    //why are we using dbParamText? dbParamText code not included in the API for now need to confirm with Anil sir
     const result = await sequelize.query(
@@ -734,9 +832,7 @@ const placeOrder = async(value) => {
            });
 }
 
-// const getCompanyTypeShortNameFromCom = async (value) =>{
-
-// }
+// TODO to be shifted to company module 
 const getCompanyTypeShortNameFromCompanyKeyID = async(value) => {
     
     return await sequelize.query(`SELECT company_type_shortname FROM vw_companies WHERE company_key_id=$orderCompanyKeyId`,
@@ -747,6 +843,7 @@ const getCompanyTypeShortNameFromCompanyKeyID = async(value) => {
     }
 );
 }
+
 const getOrderStdQtyMeter = async (value)=>{
 return await sequelize.query(`SELECT (CASE WHEN product_uom = 'Meter' THEN SUM(product_qty)
 WHEN product_uom = 'kg' THEN SUM((product_qty*1000)/GLM)
@@ -814,7 +911,7 @@ const getOrderStdQtyKg = async (value)=>{
 const checkOrderProductCount = async(value) => {
     
     return await sequelize.query(`SELECT COUNT(*) as total FROM order_product 
-    WHERE product_id = $productId AND order_id= $orderId AND is_deleted = 0;`,
+    WHERE product_id = $product_id AND order_id= $order_id AND is_deleted = 0;`,
 
     {
         bind: value,
@@ -824,7 +921,7 @@ const checkOrderProductCount = async(value) => {
 }
 
 const insertDataOrderProduct = async(value) => {
-    
+    console.log("DAO VALUE", value)
     return await sequelize.query(`INSERT INTO order_product (order_product_id, order_id, product_id,product_description,product_qty, product_uom,GLM, MPG, GPG, blend_percentage,created_by)
      VALUES ((select max(order_product_id) from order_product) + 1, $order_id, $product_id, $product_description, $product_qty, $product_uom, 
         $GLM, $MPG, $GPG, $blend_percentage, $created_by)`,
@@ -837,8 +934,7 @@ const insertDataOrderProduct = async(value) => {
 }
 
 const getCompanyTypeShortName = async(value) => {
-    console.log('code here',value)
-    return await sequelize.query(`SELECT company_type_shortname FROM vw_companies WHERE company_key_id=$companykeyId`,
+    return await sequelize.query(`SELECT company_type_shortname FROM vw_companies WHERE company_key_id=$company_key_id`,
 
     {
         bind: value,
@@ -853,7 +949,7 @@ const saveProductTypeIds = async(value) => {
      return await sequelize.query(`SELECT pam.product_type_id FROM company_type_map ctm
                             INNER JOIN product_access_map pam 
                                 ON pam.company_type_id = ctm.company_type_id AND pam.map_type='ORP'
-                            WHERE ctm.company_key_id=$companykeyId`,
+                            WHERE ctm.company_key_id=$company_key_id`,
 
     {
         bind: value,
@@ -862,28 +958,15 @@ const saveProductTypeIds = async(value) => {
 );
 
 }
-
-const dropTempids = async() => {
-
-    return await sequelize.query(`DROP TABLE IF EXISTS t_product_type_ids;`,
-
-    {
-        type: QueryTypes.DELETE
-    }
-);
-
-}
-
-
 const getCountProductByProductName = async(value) => {
 
     return await sequelize.query(`SELECT COUNT(*) as total FROM product 
-    WHERE product_name = $productName
-        AND company_key_id = $companykeyId
+    WHERE product_name = $product_name
+        AND company_key_id = $company_key_id
         AND product_type_id IN (SELECT pam.product_type_id FROM company_type_map ctm
             INNER JOIN product_access_map pam 
                 ON pam.company_type_id = ctm.company_type_id AND pam.map_type='ORP'
-            WHERE ctm.company_key_id=$companykeyId)
+            WHERE ctm.company_key_id=$company_key_id)
         AND is_deleted = 0`,
 
     {
@@ -898,12 +981,12 @@ const getCountProductByProductName = async(value) => {
 const getProductIdByProductName = async(value) => {
 
     return await sequelize.query(`SELECT product_id FROM product 
-    WHERE product_name = $productName
-    AND company_key_id = $companykeyId
+    WHERE product_name = $product_name
+    AND company_key_id = $company_key_id
     AND product_type_id IN (SELECT pam.product_type_id FROM company_type_map ctm
         INNER JOIN product_access_map pam 
             ON pam.company_type_id = ctm.company_type_id AND pam.map_type='ORP'
-        WHERE ctm.company_key_id=$companykeyId)    
+        WHERE ctm.company_key_id=$company_key_id)    
     AND is_deleted = 0
     limit 1`,
 
@@ -918,7 +1001,7 @@ const getProductIdByProductName = async(value) => {
 const insertProductByProductName = async(value) => {
 
     return await sequelize.query(`INSERT INTO product (product_id,product_name, product_description,  product_type_id, product_uom, company_key_id, created_by)
-    VALUES ((select max(product_id) from product) + 1, $productName, $productDescription,  $vProductTypeId, $productUom,$companykeyId, $userId)`,
+    VALUES ((select max(product_id) from product) + 1, $product_name, $product_description,  $vProductTypeId, $productUom,$companykeyId, $userId)`,
 
     {
         bind: value,
@@ -934,7 +1017,7 @@ const getNewIncomingOrdersCount = async (value) => {
           AND is_read = 0 AND (orders.order_status != 'Open');`,
           {
             bind: value,
-            type: QueryTypes.INSERT
+            type: QueryTypes.SELECT
         });
     return data[0][0];
   };
@@ -1005,306 +1088,26 @@ const getNewIncomingOrdersCount = async (value) => {
         
     })
   };
-
-  const getOrderLinkingCount = async(value) => {
-
-    return await sequelize.query(`SELECT count(*) FROM orders
-    INNER JOIN company_type_map ctm ON ctm.company_key_id = orders.order_company_key_id
-    INNER JOIN company c ON c.company_id=ctm.company_id
-    WHERE supplier_company_key_id = $companyKeyId AND orders.is_deleted = 0 AND is_fulfilled = 0
-        AND (orders.order_status = 'Placed')                                               
-        AND (	$searchText::varchar is null 
-            OR c.company_name like concat('%', $searchText::varchar, '%')
-            OR order.order_number like concat('%', $searchText::varchar, '%')
-            OR order.order_description like concat('%', $searchText::varchar, '%')                
-        )
-        AND (
-            $fromDate::DATE is null
-            OR (
-                    order.order >= CAST($fromDate::DATE AS DATE)  
-                    AND order.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY')
-                )	
-            )`,
-
+  const getSupplierCompanies = async(value)=>{
+    const supplierCompaniesData =await sequelize.query(`SELECT DISTINCT vwc.company_key_id,vwc.company_name, vwc.company_type_shortname , vwc.company_type_name 
+        FROM vw_companies vwc 
+        INNER JOIN company_roles_mapping crm ON crm.company_key_id = vwc.company_key_id
+        INNER JOIN company c ON c.company_id = vwc.company_key_id
+        WHERE crm.company_role_id IN (SELECT access_company_type_id FROM company_type_access_map 
+                                WHERE company_type_id IN (
+                                    SELECT company_role_id FROM company_roles_mapping 
+                                        WHERE company_key_id=$companyKeyId)) 
+                AND vwc.company_name is not null 
+                AND  c.is_active = 1
+            ORDER BY company_name;    `,
     {
         bind: value,
-        type: QueryTypes.SELECT
-    }
-);
-
-}
-
-const getLinkingOrdersList = async(value) => {
-
-    return await sequelize.query(`SELECT ROW_NUMBER() OVER (ORDER BY 0) - 1 AS id ,
-    orders.order_id, 
-    orders.order_number, 
-    orders.supplier_company_key_id as receiver_company_key_id,
-    orders.order_company_key_id as sender_company_key_id, 
-    c.company_name as sender_company_name,
-    orders.order_date, 
-    orders.order_description, 
-    orders.order_status, 
-    orders.is_order_placed,
-    orders.is_linked, 
-    orders.is_deleted, 
-    orders.is_cancelled, 
-    orders.asset_id,
-    orders.created_date, 
-    orders.created_by, 
-    orders.modified_date, 
-    orders.modified_by
-
-    FROM orders
-
-    INNER JOIN company_type_map ctm ON ctm.company_key_id = orders.order_company_key_id
-    INNER JOIN company c ON c.company_id=ctm.company_id
-    WHERE supplier_company_key_id = $companyKeyId AND orders.is_deleted = 0 AND is_fulfilled = 0
-        AND (orders.order_status = 'Placed')                                               
-        AND (	$searchText::varchar is null 
-            OR c.company_name like concat('%', $searchText::varchar, '%')
-            OR order.order_number like concat('%', $searchText::varchar, '%')
-            OR order.order_description like concat('%', $searchText::varchar, '%')                
-        )
-        AND (
-            $fromDate::DATE is null
-            OR (
-                    order.order >= CAST($fromDate::DATE AS DATE)  
-                    AND order.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY')
-                )	
-            )
-        ORDER BY orders.created_date DESC 
-        LIMIT $recordStartCount OFFSET $recordStartCount`,
-
-    {
-        bind: value,
-        type: QueryTypes.SELECT
-    });
-
-}
-
-/// orders upload
-
-const deleteCsvData = async (value) => {
-    
-    const res = await sequelize.query(`delete from csv_errors where user_id = $userId`,
-    {
-         bind: value,
-         type: QueryTypes.DELETE
-    });
-
-    return 1;
-}
-
-const getOrderUploadData = async (value) => {
-    
-    const res = await sequelize.query(`SELECT purchase_order,
-                                        order_date,
-                                        order_expected_date,
-                                        supplier_company_name,
-                                        order_description,
-                                        product,  
-                                        product_description,
-                                        quantity,
-                                        product_unit,
-                                        mpg,
-                                        glm,
-                                        gpg,
-                                        blend_percentage,
-                                        link_purchase_order
-                                        FROM order_upload WHERE created_by = $userId`,
-    {
-         bind: value,
-         type: QueryTypes.SELECT
-    });
-
-    return res;
-}
-
-const getCompanyKeyIdForOrderUpload = async (value) => {
-    
-    const res = await sequelize.query(`SELECT company_key_id FROM vw_companies WHERE company_name=$supplierCompanyName`,
-    {
-         bind: value,
-         type: QueryTypes.SELECT
-    });
-
-    return res[0].company_key_id;
-}
-
-const getProductUomCount = async (value) => {
-    
-    const res = await sequelize.query(`SELECT Count(*)
-                                        FROM uom u
-                                            INNER JOIN uom_access_map uam ON uam.uom_id = u.uom_id
-                                                WHERE uam.product_type_id IN (
-                                                                            SELECT product_type_id FROM product_access_map 
-                                                                                WHERE company_type_id IN (
-                                                                                        SELECT company_role_id FROM company_roles_mapping 
-                                                                                            WHERE company_key_id=$companyKeyId
-                                                                                ) 
-                                                                                AND map_type='ORP'
-                                                                        )
-                                                        AND u.is_deleted=0
-                                                        AND u.uom = $productUnit`,
-    {
-         bind: value,
-         type: QueryTypes.SELECT
-    });
-
-    return res[0].count;
-}
-
-const getOrderCountWithOrderNumber = async (value) => {
-    
-    const res = await sequelize.query(`SELECT COUNT(*) FROM orders
-    WHERE order_number = $purchaseOrder and order_company_key_id  =  $companyKeyId and is_deleted=0`,
-    {
-         bind: value,
-         type: QueryTypes.SELECT
-    });
-
-    return res[0].count;
-}
-
-const getOrderUploadCountWithOrderNumber = async (value) => {
-    
-    const res = await sequelize.query(`SELECT COUNT(*) FROM order_upload 
-                                        WHERE 	purchase_order = $purchaseOrder'
-                                        AND supplier_company_name != $supplierCompanyName`,
-    {
-         bind: value,
-         type: QueryTypes.SELECT
-    });
-
-    return res[0].count;
-}
-
-const getOrderUploadCountWithProduct = async (value) => {
-    
-    const res = await sequelize.query(`SELECT COUNT(*) INTO checkExists14 FROM order_upload 
-                                        WHERE purchase_order = $purchaseOrder
-                                        AND supplier_company_name != $supplierCompanyName and product = $product`,
-    {
-         bind: value,
-         type: QueryTypes.SELECT
-    });
-
-    return res[0].count;
-}
-
-const getQtyOrderUpload = async (value) => {
-    
-    const res = await sequelize.query(`SELECT sum(quantity) as total FROM order_upload 
-                                        WHERE purchase_order = $purchaseOrder
-                                        AND supplier_company_name != $supplierCompanyName} and product = $product group by purchase_order , supplier_company_name , product`,
-    {
-         bind: value,
-         type: QueryTypes.SELECT
-    });
-
-    return res[0].total;
-}
-
-const getMinId = async (value) => {
-    
-    const res = await sequelize.query(`SELECT MIN(id) as min_id FROM order_upload 
-                                        WHERE purchase_order = $purchaseOrder
-                                        AND supplier_company_name != $supplierCompanyName} and product = $product 
-                                        group by purchase_order , supplier_company_name , product`,
-    {
-         bind: value,
-         type: QueryTypes.SELECT
-    });
-
-    return res[0].total;
-}
-
-const updateQtyByMinId = async (value) => {
-    
-    const res = await sequelize.query(`update order_upload SET quantity = $totalQty WHERE id = $minId`,
-    {
-         bind: value,
-         type: QueryTypes.UPDATE
-    });
-
-    return 1;
-}
-
-const deleteIdsByMinId = async (value) => {
-    
-    const res = await sequelize.query(`DELETE FROM order_upload WHERE id NOT IN (min_id) and purchase_order =       $purchaseOrder
-    AND supplier_company_name != $supplierCompanyName} and product = $product`,
-    {
-         bind: value,
-         type: QueryTypes.DELETE
-    });
-
-    return 1;
-}
-
-
-const updateCsv = async (value) => {
-    
-    const res = await sequelize.query(`UPDATE orders SET is_csv = 1 where order_id = $orderId`,
-    {
-         bind: value,
-         type: QueryTypes.UPDATE
-    });
-
-    return 1;
-}
-
-const getCountOrderByOrderNumber = async (value) => {
-    
-    const res = await sequelize.query(`SELECT COUNT(*) from orders 
-                                        WHERE order_number = $linkPurchaseOrder}'
-                                        AND supplier_company_key_id=$companyKeyId} and is_deleted =0`,
-    {
-         bind: value,
-         type: QueryTypes.SELECT
-    });
-
-    return res[0].count;
-}
-
-const getOrderIdByLinkedOrderNumber = async (value) => {
-    
-    const res = await sequelize.query(`SELECT order_id FROM orders
-                                        WHERE order_number = $linkPurchaseOrder
-                                        AND supplier_company_key_id=$companyKeyId and is_deleted =0 limit 1`,
-    {
-         bind: value,
-         type: QueryTypes.SELECT
-    });
-
-    return res[0].order_id;
-}
-
-const getOrderCompanyIdBylinkedNumber = async (value) => {
-    
-    const res = await sequelize.query(`SELECT order_company_key_id FROM orders
-                                        WHERE order_id=$linkedOrderId and is_deleted =0 limit 1`,
-    {
-         bind: value,
-         type: QueryTypes.SELECT
-    });
-
-    return res[0].order_company_key_id;
-}
-
-const getCsvCount = async (value) => {
-    
-    const res = await sequelize.query(`select count(*) as total from csv_errors where user_id = $userId`,
-    {
-         bind: value,
-         type: QueryTypes.SELECT
-    });
-
-    return res[0].count;
-}
-
-const getUomWithType = async (value) => {
+        type: QueryTypes.SELECT,
+  
+    })
+    return supplierCompaniesData;
+  }
+  const getUomWithType = async (value) => {
     
     const res = await sequelize.query(`SELECT distinct u.uom_id, u.uom 
     FROM uom u
@@ -1326,7 +1129,6 @@ const getUomWithType = async (value) => {
 }
 
 const getUomWithoutType = async (value) => {
-
 const res = await sequelize.query(`SELECT distinct u.uom_id, u.uom  FROM uom u`,
 {
      bind: value,
@@ -1335,10 +1137,25 @@ const res = await sequelize.query(`SELECT distinct u.uom_id, u.uom  FROM uom u`,
 
 return res;
 }
-
-
-
-
+  const getSupplierType = async(value)=>{
+    const supplierCompaniesData =await sequelize.query(`SELECT DISTINCT  vwc.company_type_name , vwc.company_type_id
+    FROM vw_companies vwc 
+    INNER JOIN company_roles_mapping crm ON crm.company_key_id = vwc.company_key_id
+    WHERE crm.company_role_id IN (
+                        -- what all company types can be accessed by company (as per defined company roles)
+                        SELECT access_company_type_id FROM company_type_access_map 
+                            WHERE company_type_id IN (
+                                -- get defined company roles from table company_roles_mapping
+                                SELECT company_role_id FROM company_roles_mapping 
+                                    WHERE company_key_id=$companyKeyId)
+                    ) ; `,
+    {
+        bind: value,
+        type: QueryTypes.SELECT,
+  
+    })
+    return supplierCompaniesData;
+  }
 export default { getOrderEmailUsers, getOrderProduct,  viewOrder, checkIsOrderExists, checkOrderPlaced, getOrderIdByOrderNumber, 
     updateOrder, unlinkOrder, deleteOrder, deleteOrderProduct, checkIsGarmenter, checkIsFlatknitterOrYarnDyeing, updateOrderProduct, 
     checkOrderNumberDuplicate, getCompanyKeyId,insertOrder,checkCompanyTypeMapping,checkCompanyTypeMappingFkYd,checkOrderProductCount,
@@ -1347,5 +1164,5 @@ export default { getOrderEmailUsers, getOrderProduct,  viewOrder, checkIsOrderEx
     getIncomingOrders, getOutgoingOrders, cancelOrder, placeOrder, getAssetIdByLinkedId, updateOrderForLinkOrder, checkOrderExists,
     getCompanyTypeShortNameFromCompanyKeyID,getOrderStdQtyMeter,getOrderStdQtyKg,getOrderStdQtyPieces,getSupplierCompanyKeyIdFromOrderID,
     getLinkedOrderIDByOrderId,getOrderProcessFlowByOrderID, getNewIncomingOrdersCount,updateOrderRead, generateOrder, downloadIncomingOrders, 
-    downloadOutgoingOrders,getOrderLinkingCount,getLinkingOrdersList,deleteCsvData,getOrderUploadData,getCompanyKeyIdForOrderUpload,getProductUomCount,getOrderCountWithOrderNumber,getOrderUploadCountWithOrderNumber,getOrderUploadCountWithProduct,getQtyOrderUpload,getQtyOrderUpload,getMinId,updateQtyByMinId,deleteIdsByMinId,updateCsv,getCountOrderByOrderNumber,getOrderIdByLinkedOrderNumber,getOrderCompanyIdBylinkedNumber,getCsvCount,getUomWithType,getUomWithoutType,dropTempids
+    downloadOutgoingOrders,getSupplierCompanies,getSupplierType,getUomWithoutType,getUomWithType,getIncomingOrdersCount,getOutgoingOrdersCount
 };

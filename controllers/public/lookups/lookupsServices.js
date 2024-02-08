@@ -3,14 +3,14 @@ import sequelize from "../../../config/config.js"
 import lookupsDAO from "./lookupsDAO.js"
 
 const getAllGarmentTypes = async () => {
-    return lookupsDAO.getAllGarmentTypes()
-  };
-  const getAllLabels = async () => {
-    return lookupsDAO.getAllLabels()
-  };
+  return lookupsDAO.getAllGarmentTypes()
+};
+const getAllLabels = async () => {
+  return lookupsDAO.getAllLabels()
+};
 
-  const getProductTypes = async () => {
-    return lookupsDAO.getProductTypes()
-  };
-  
-export default {getAllGarmentTypes,getAllLabels,getProductTypes};
+const getProductTypes = async () => {
+  return lookupsDAO.getProductTypes()
+};
+
+export default { getAllGarmentTypes, getAllLabels, getProductTypes };

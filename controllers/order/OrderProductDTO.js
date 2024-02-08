@@ -9,9 +9,9 @@ class OrderProductDTO{
     productDescription
     productQty
     productUom
-    GLM
-    MPG
-    GPG
+    glm
+    mpg
+    gpg
     blendPercentage
     isDeleted
     createdDate  

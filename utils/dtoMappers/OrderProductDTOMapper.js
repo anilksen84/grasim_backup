@@ -7,7 +7,6 @@ class  OrderProductDTOMapper extends IDTOMapper{
     }
  
     map(data) {
-        console.log("DATAAAAA", data)
         const orderProductDto = new OrderProductDTO()
         orderProductDto.orderProductId = data.order_product_id
         orderProductDto.productId = data.product_id
@@ -16,9 +15,9 @@ class  OrderProductDTOMapper extends IDTOMapper{
         orderProductDto.productDescription = data.product_description
         orderProductDto.productQty = data.product_qty
         orderProductDto.productUom = data.product_uom
-        orderProductDto.GLM = data.glm
-        orderProductDto.MPG = data.mpg
-        orderProductDto.GPG = data.gpg
+        orderProductDto.glm = data.glm
+        orderProductDto.mpg = data.mpg
+        orderProductDto.gpg = data.gpg
         orderProductDto.blendPercentage
         return orderProductDto
     }

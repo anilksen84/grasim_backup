@@ -6,40 +6,6 @@ class  OrderDTOMapper extends IDTOMapper{
     constructor() {
         super()
     }
- 
-//     map(data) {
-//         const orderDto = new OrderDTO()
-//         orderDto.orderId = data.order_id;
-//         orderDto.assetId = data.asset_id;
-//         orderDto.orderNumber = data.order_number;
-//         orderDto.linkedOrderId = data.linked_order_id;
-//         orderDto.linkedOrderNumber = data.linked_order_number;
-//         // orderDto.supplierCompany.companyId = data.receiver_company_key_id || data.supplier_company_key_id;
-//         // orderDto.orderCompanyKeyId = data.sender_company_key_id;
-//         orderDto.buyerCompany.companyName = data.sender_company_name || data.ordercompanyname;
-//         orderDto.buyerCompany.companyKeyId = data.order_company_key_id || data.sender_company_key_id;
-//         orderDto.buyerCompany.companyTypeName = data.sender_company_type;
-//         orderDto.supplierCompany.parentCompanyId = data.receiver_parent_company_id;
-//         orderDto.supplierCompany.companyKeyId = data.receiver_company_key_id || data.supplier_company_key_id;
-//         orderDto.supplierCompany.companyName = data.receiver_parent_company_name || data.supplier_company_name;
-//         orderDto.orderDate = data.order_date;
-//         orderDto.orderDescription = data.order_description;
-//         orderDto.orderStatus = data.order_status;
-//         orderDto.orderStage = data.order_stage;
-//         orderDto.isOrderPlaced = data.is_order_placed;
-//         orderDto.isLinked = data.is_linked;
-//         orderDto.isDeleted = data.is_deleted;
-//         orderDto.isCancelled = data.is_cancelled;
-//         orderDto.createdDate = data.created_date;
-//         orderDto.createdBy = data.created_by;
-//         orderDto.modifiedDate = data.modified_date;
-//         orderDto.modifiedBy = data.modified_by;
-//         orderDto.isRead = data.is_read;
-//         orderDto.orderExpectedDate = data.order_expected_date;
-//         orderDto.cancellationReason = data.cancellation_reason;
-//         orderDto.cancellationDate = data.cancellation_date;
-//         return orderDto
-//     }
 
     map(orderData, productData){
         const orderDto = new OrderDTO()
@@ -75,9 +41,12 @@ class  OrderDTOMapper extends IDTOMapper{
         orderDto.cancellationDate = orderData.cancellation_date;
         if(productData != undefined){
             orderDto.orderProducts = productData.map((product) => new OrderProductDTOMapper().map(product))
-        } else {
-            orderDto.orderProducts = new OrderProductDTOMapper().map(orderData)
-        }
+        } else if(orderData.product_name != undefined){
+                const productArray = [ {product_name:orderData.product_name, product_description:orderData.product_description, product_qty:orderData.product_qty, product_uom:orderData.product_uom, glm:orderData.glm, mpg:orderData.mpg,gpg:orderData.gpg}]
+                orderDto.orderProducts = productArray.map((product) => new OrderProductDTOMapper().map(product))
+            } else {
+                orderDto.orderProducts = []
+            }
         return orderDto;
     }
     

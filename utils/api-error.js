@@ -3,7 +3,7 @@
 /* eslint no-param-reassign: ["error", { "props": false }] */
 import httpStatus from 'http-status';
 
-  export class APIError extends Error {
+export class APIError extends Error {
   /**
    *
    * @constructor

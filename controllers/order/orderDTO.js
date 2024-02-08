@@ -42,7 +42,7 @@ import OrderProductDTO from "./OrderProductDTO.js";
   isFulfilledEnabled
   isCsv
   orderStage
-  orderProducts 
+  orderProducts = []
 }
 export default OrderDTO
 
