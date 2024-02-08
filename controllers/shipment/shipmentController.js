@@ -871,12 +871,13 @@ const addExternalShipmentProduct = async (req, res) => {
 }
 
 const patchShipment = async (req, res) => {
-  const action = req.query
+  const actionQuery = req.query
+  const action = req.body.action
   const { companyId, userId } = req.user
   const {reason,shipmentId,type} = req.body
   logger.info(`${LoggerMessages.infoMessages.entered} patchShipment`, { filepath: filePath })
 
-  const validationData = await shipmentValidator.cancelShipment.validateAsync({userId,reason,shipmentId,type});
+  const validationData = await shipmentValidator.cancelShipment.validateAsync({userId,reason,shipmentId,action});
 
   if(req.body.type == SHIPMENTS.CANCEL_SHIPMENT){
 
@@ -924,7 +925,7 @@ const patchShipment = async (req, res) => {
     }
 
   
-  if (action.type == SHIPMENTS.BULK && req.body.receive == true) {
+  if (actionQuery.type == SHIPMENTS.BULK && req.body.receive == true) {
     logger.info(`${LoggerMessages.infoMessages.entered} receiveMultipleShipment`, { filepath: filePath })
     const result = await shipmentValidator.receiveMultipleShipmentValidator.validateAsync({ shipmentIds: req.body.shipmentIds, userId })
     const data = await shipmentServices.receiveMultipleShipment(result)
