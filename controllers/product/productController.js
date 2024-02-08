@@ -26,14 +26,15 @@ const getProductByID = async (req, res) => {
 // CONTROLLER TO GET PRODUCTS
 const getProducts = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} getProducts`, { filepath: filePath })
-    const type = req.query.type
-    const { companyId, companyTypeId } = req.user
+    const { type } = req.query
     var result
+    console.log(type)
     // API CALLED WHEN COMPANY_ROLE_ID & COMPANY_ID PASSED AS A QUERY PARAMETER
     if (PRODUCTS.COMPANY_ROLE == type) {
         logger.info(`${LoggerMessages.infoMessages.entered} getProductsByRoleIdValidator`, { filepath: filePath })
         // TODO : COMPANY ID TO BE FETCHED FROM LOGIN DETAILS
-        const products = await productService.getProductsByCompanyRoleId({ companyId, companyTypeId });
+        const result = await productValidator.getProductsByCompanyRoleIdValidator.validateAsync({ companyId: req.user.companyId, companyRoleId: req.user.companyTypeId })
+        const products = await productService.getProductsByCompanyRoleId(result);
         res.status(httpStatus.OK).
             send(
                 {
@@ -46,10 +47,11 @@ const getProducts = async (req, res) => {
     }
     // API CALLED TO GET PRODUCTS FOR A COMPANY ID
     // TODO TO CHANGE THE ROUTE ACCORDING TO THE ROLE
+
     else if (PRODUCTS.COMPANY == type) {
         logger.info(`${LoggerMessages.infoMessages.entered} getProductsByCompanyID`, { filepath: filePath })
         // TODO : GET COMPANY ID FROM LOGIN DETAILS
-        const products = await productService.getProductsByCompanyID({ companyId })
+        const products = await productService.getProductsByCompanyID(req.user)
         res.status(httpStatus.OK).
             send(
                 {
@@ -105,7 +107,7 @@ const updateProduct = async (req, res) => {
         productName: req.body.productName,
         productDescription: req.body.productDescription,
         productUom: req.body.productUom,
-        userId: userId
+        userId: req.user.userId
     })
     await productService.updateProduct(result)
     res.send({
@@ -126,15 +128,15 @@ const addProduct = async (req, res) => {
         productName: req.body.productName,
         productDescription: req.body.productDescription,
         productUom: req.body.productUom,
-        userId: userId
+        userId: req.user.userId
     })
-    const id = await productService.addProduct(result);
+    const productId = await productService.addProduct(result);
     res.send(
         {
             success: true,
             msg: PRODUCTS.CREATED_SUCCESS_MESSAGE,
             data: {
-                productId: id
+                productId: productId
             },
         }
     )
@@ -152,7 +154,7 @@ const deleteProduct = async (req, res) => {
         {
             success: true,
             msg: PRODUCTS.DELETED_SUCCESS_MSG,
-            data: PRODUCTS.DELETED_CODE,
+            data: result.productId,
         }
     )
     logger.info("Product deleted with id : " + result.id)
