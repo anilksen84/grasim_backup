@@ -9,6 +9,7 @@ import ShipmentEntityMapper from "../../utils/entityMapper/ShipmentEntityMapper.
 import ShipmentDTOMapper from "../../utils/dtoMapper/ShipmentDTOMapper.js";
 import ExternalVendorShipmentDTOMapper from "../../utils/dtoMapper/ExternalVendorShipmentDTOMapper.js";
 import { getNextIdToInsert, getStatus } from "../../helpers/commonFunctions.js";
+import ExternalVendorShipmentEntityMapper from "../../utils/entityMapper/ExternalVendorShipmentEntityMapper.js";
 import ExternalVendorShipmentProductEntityMapper from "../../utils/entityMapper/ExternalVendorShipmentProductEntityMapper.js";
 var filePath = fileURLToPath(import.meta.url);
 
@@ -78,8 +79,8 @@ const addShipmentProductLots = async (req, res) => {
   const { companyId: companyKeyId } = req.user
   const { shipmentProductId, stockLotId, consumeProductQty } = req.body
   const validationData =
-    await shipmentValidator.addShipmentProductLots.validateAsync({ shipmentProductId, stockLotId, consumeProductQty, companyKeyId, userId });
-
+    await shipmentValidator.addShipmentProductLots.validateAsync({shipmentProductId,stockLotId,consumeProductQty,companyKeyId,userId});
+   // const entityData = new ShipmentProductEntityMapper
   const result = await shipmentServices.addShipmentProductLotsServices(validationData);
   res.status(httpStatus.OK).send({
     error: 0,
@@ -759,6 +760,11 @@ const createShipment = async (req, res) => {
     const entityData = new ShipmentEntityMapper().map(validationData)
     //console.log("entityData",entityData)
     const result = await shipmentServices.createShipment(entityData)
+    result.order_id=req.body.orderId
+    result.created_by=req.user.userId
+    if(req.body.isLinked ==1){
+       await shipmentServices.linkShipment(result)
+    }
     res.status(httpStatus.OK).send({
       error: 0,
       msg: SHIPMENTS.SHIPMENT_CREATED,
@@ -840,43 +846,71 @@ const patchShipment = async (req, res) => {
     })
     logger.info(`${LoggerMessages.infoMessages.exited} receiveMultipleShipment`, { filepath: filePath })
   }
-  else if (req.body.action == SHIPMENTS.LINK) {
-    const validationData = await shipmentValidator.linkUnlinkShipment.validateAsync({ action, shipmentId: req.body.shipmentId, orderId: req.body.orderId, userId });
+  // else if (req.body.action == SHIPMENTS.LINK) {
+  //   const validationData = await shipmentValidator.linkUnlinkShipment.validateAsync({action,shipmentId: req.params.shipmentId,orderId: req.params.orderId,userId});
+  //   const result = await shipmentServices.linkShipment(validationData);
+  //   res.status(httpStatus.OK).send({
+  //     error: 0,
+  //     msg: SHIPMENTS.SHIPMENT_LINK,
+  //     data: result,
+  //   });
+  // }
+  // else if (req.body.action == SHIPMENTS.UNLINK) {
+  //   //console.log("HERE",req.body)
+  //   const validationData = await shipmentValidator.linkUnlinkShipment.validateAsync({action,shipmentId: req.params.shipmentId,orderId: req.params.orderId,userId});
+  //   const result = await shipmentServices.unlinkShipment(validationData);
+  //   res.status(httpStatus.OK).send({
+  //     error: 0,
+  //     msg: SHIPMENTS.SHIPMENT_UNLINK,
+  //     data: result[0],
+  //   });
+  // }
+  // else {
+  //   const validationData = await shipmentValidator.patchShipment.validateAsync(req.body);
+  //   const result = await shipmentServices.patchShipment(validationData);
+  //   res.status(httpStatus.OK).send({
+  //     error: 0,
+  //     msg: SHIPMENTS.PATCH_SHIPMENT,
+  //     data: result,
+  //   });
+  // }
+
+  logger.info(`${LoggerMessages.infoMessages.exited} patchShipment`, { filepath: filePath })
+}
+
+const patchShipmentById = async (req, res) => {
+  const action = req.body
+  const receive = req.body
+  const { companyId, userId } = req.user
+  console.log("linkShipment",req.params)
+  console.log("linkShipment",req.body)
+  if (req.body.action == SHIPMENTS.LINK) {
+    logger.info(`${LoggerMessages.infoMessages.entered} linkShipment`, { filepath: filePath })
+    const validationData = await shipmentValidator.linkUnlinkShipment.validateAsync({action,shipmentId: req.params.shipmentId,orderId: req.body.orderId,userId});
     const result = await shipmentServices.linkShipment(validationData);
     res.status(httpStatus.OK).send({
       error: 0,
       msg: SHIPMENTS.SHIPMENT_LINK,
       data: result,
     });
+    logger.info(`${LoggerMessages.infoMessages.exited} linkShipment`, { filepath: filePath })
   }
   else if (req.body.action == SHIPMENTS.UNLINK) {
+    logger.info(`${LoggerMessages.infoMessages.entered} unLinkShipment`, { filepath: filePath })
     //console.log("HERE",req.body)
-    const validationData = await shipmentValidator.linkUnlinkShipment.validateAsync({ action, shipmentId: req.body.shipmentId, orderId: req.body.orderId, userId });
+    const validationData = await shipmentValidator.linkUnlinkShipment.validateAsync({ action, shipmentId: req.params.shipmentId, orderId: req.body.orderId, userId });
     const result = await shipmentServices.unlinkShipment(validationData);
     res.status(httpStatus.OK).send({
       error: 0,
       msg: SHIPMENTS.SHIPMENT_UNLINK,
       data: result[0],
     });
+    logger.info(`${LoggerMessages.infoMessages.exited} unLinkShipment`, { filepath: filePath })
   }
-  else {
-    const validationData = await shipmentValidator.patchShipment.validateAsync(req.body);
-    const result = await shipmentServices.patchShipment(validationData);
-    res.status(httpStatus.OK).send({
-      error: 0,
-      msg: SHIPMENTS.PATCH_SHIPMENT,
-      data: result,
-    });
-  }
-
-  logger.info(`${LoggerMessages.infoMessages.exited} patchShipment`, { filepath: filePath })
-}
-
-const patchShipmentById = async (req, res) => {
-  const { companyId, userId } = req.user
-  logger.info(`${LoggerMessages.infoMessages.entered} patchShipmentById`, { filepath: filePath })
+ else if (req.body.receive == SHIPMENTS.TRUE) {
+    console.log("HERE",receive)
   logger.info(`${LoggerMessages.infoMessages.entered} receiveShipment`, { filepath: filePath })
-  const result = await shipmentValidator.receiveShipmentValidator.validateAsync({ shipmentId: req.params.shipmentId, userId })
+  const result = await shipmentValidator.receiveShipmentValidator.validateAsync({receive:req.body.receive, shipmentId: req.params.shipmentId,userId })
   const data = await shipmentServices.receiveShipment(result)
   res.status(httpStatus.OK)
     .send({
@@ -885,6 +919,18 @@ const patchShipmentById = async (req, res) => {
       data: data
     })
   logger.info(`${LoggerMessages.infoMessages.exited} receiveShipment`, { filepath: filePath })
+  }
+   else {
+    logger.info(`${LoggerMessages.infoMessages.entered} readShipment`, { filepath: filePath })
+    const validationData = await shipmentValidator.patchShipment.validateAsync({shipmentId: req.params.shipmentId,});
+    const result = await shipmentServices.patchShipment(validationData);
+    res.status(httpStatus.OK).send({
+      error: 0,
+      msg: SHIPMENTS.PATCH_SHIPMENT,
+      data: result,
+    });
+    logger.info(`${LoggerMessages.infoMessages.exited} readShipment`, { filepath: filePath })
+  }
   logger.info(`${LoggerMessages.infoMessages.exited} patchShipmentById`, { filepath: filePath })
 }
 
@@ -892,9 +938,9 @@ const patchShipmentById = async (req, res) => {
 
 const deleteShipment = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} deleteShipment`, { filepath: filePath })
-  // const shipmentId = req.params.id;
-  const { userId } = req.user
-  const validationData = await shipmentValidator.deleteShipment.validateAsync({ shipmentId: req.body.shipmentId, userId });
+  const shipmentId = req.params.shipmentId;
+  const {userId } = req.user
+  const validationData = await shipmentValidator.deleteShipment.validateAsync({shipmentId,userId});
   const result = await shipmentServices.deleteShipment(validationData);
   res.status(httpStatus.OK).send({
     error: 0,
@@ -936,12 +982,14 @@ const deleteShipmentProduct = async (req, res) => {
 
 const createExtShipment = async (req, res) => {
   const { userId } = req.user
+  const {companyKeyId} = req.user.companyId
   logger.info(`${LoggerMessages.infoMessages.entered} createExtShipment`, { filePath: filePath })
-  const { shipmentId, invoiceNumber, invoiceDate, orderNumber, shipmentTransportMode, shipmentDescription, buyerCompanyKeyId, sellerCompanyKeyId, sellerCompanyTypeName, shipmentDate } = req.body;
+  const { shipmentId, invoiceNumber, invoiceDate, orderNumber, shipmentTransportMode, shipmentDescription, sellerCompanyKeyId, sellerCompanyTypeName, shipmentDate } = req.body;
   const validationData = await shipmentValidator.createExtShipment.validateAsync({
-    shipmentId, invoiceNumber, invoiceDate, orderNumber, shipmentTransportMode, shipmentDescription, buyerCompanyKeyId, sellerCompanyKeyId, sellerCompanyTypeName, shipmentDate, userId
+    shipmentId, invoiceNumber, invoiceDate, orderNumber, shipmentTransportMode, shipmentDescription, companyKeyId, sellerCompanyKeyId, sellerCompanyTypeName, shipmentDate, userId
   });
-  const result = await shipmentServices.createExtShipment(validationData);
+  const entityData = new ExternalVendorShipmentEntityMapper().map(validationData)
+  const result = await shipmentServices.createExtShipment(entityData);
   res.status(httpStatus.OK).send({
     error: 0,
     msg: SHIPMENTS.EXTERNAL_SHIPMENT_CREATED,

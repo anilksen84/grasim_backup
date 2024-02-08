@@ -27,6 +27,10 @@ const viewShipment = async (value) => {
   invoices[0].r_invoice_number = receivedShipmentIds.length > 0 ? receivedShipmentIds : null;
   value.shipmentId = invoices[0].shipment_id;
   const OrderIdObj = await shipmentDAO.getShipmentOrderIDShip(value);
+  console.log("OrderIdObj",OrderIdObj)
+  if (OrderIdObj.length == 0) {
+    throw new APIError(httpStatus.NOT_FOUND, "ORDER ID NOT FOUND");
+  }
   value.orderId = OrderIdObj[0].order_id;
   const checkShipmentExist = await shipmentDAO.getShipmentCheckExist(value);
   if (value.orderId != "" && checkShipmentExist[0].count > 0) {
@@ -68,7 +72,6 @@ const unlinkShipment = async (value) => {
 };
 
 const linkShipment = async (value) => {
-  // console.log("VALUE",value)
   const checkExist = await shipmentDAO.CheckExistOrderShipment(value);
   if (checkExist[0].count > 0) {
     const orderShipmentID = await shipmentDAO.OrderShipmentId(value); //restoreOrderShipments
@@ -137,6 +140,8 @@ const createExtShipment = async (value) => {
   const createdDate = await shipmentDAO.selectOrderId(value);
   value.createdDate = createdDate[0].created_date;
   value.modifiedDate = createdDate[0].created_date;
+  ext_vendor_shipment_id1 = await shipmentDAO.getNextIdToInsertExtVendorShipmentId(value);
+  value.ext_vendor_shipment_id = ext_vendor_shipment_id1
   await shipmentDAO.insertIntoExtShipment(value);
 };
 const viewExtShipment = async (value) => {
@@ -165,11 +170,11 @@ const createShipment = async (value) => {
     shipment_id1 = await shipmentDAO.getNextIdToInsertShipmentId(value);
     // console.log("shipment_id", shipment_id1)
     value.shipment_id = shipment_id1
-    // console.log("shipment_id values appended", value)
-    await shipmentDAO.insertIntoShipment(value);
-
+    console.log("shipment_id values appended", value)
+   await shipmentDAO.insertIntoShipment(value);
+   
   }
-  return { shipmentId: shipment_id1 }
+  return {shipment_id: shipment_id1}
 };
 // const viewTxnCertificate = async (value) =>{
 //   const createdDate = await shipmentDAO.selectCreatedDate(value);

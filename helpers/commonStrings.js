@@ -111,7 +111,8 @@ const SHIPMENTS = {
     UPDATED_SUCCESS_MESSAGE: "Updated Successfully",
     UOM_LIST: "extracted UOM list",
     GET_BUYER: "Buyer companies list extracted successfully",
-    GET_COMPANY_BU: "Company BU list extracted successfully"
+    GET_COMPANY_BU: "Company BU list extracted successfully",
+    TRUE:"true"
     // SHIPMENT_CREATED: "Shipment created successfully",
     // SHIPMENT_DELETED: "Shipment deleted successfully",
     // EXTERNAL_SHIPMENT_CREATED: "External vendor shipment successfully",

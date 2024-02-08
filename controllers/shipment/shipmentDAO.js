@@ -3034,7 +3034,7 @@ const deleteFromShipmentProductLots = async (value) => {
 }
 const CheckExistOrderShipment = async (value) => {
     const orderShipment = await sequelize.query(` SELECT COUNT(*) FROM order_shipments 
-   WHERE order_id = $orderId AND shipment_id = $shipmentId;`,
+   WHERE order_id = $order_id AND shipment_id = $shipment_id;`,
         {
             bind: value,
             type: QueryTypes.SELECT
@@ -3044,7 +3044,7 @@ const CheckExistOrderShipment = async (value) => {
 }
 const OrderShipmentId = async (value) => {
     const OrderShipmentId = await sequelize.query(`SELECT order_shipment_id FROM order_shipments 
-   WHERE order_id = $orderId AND shipment_id = $shipmentId;`,
+   WHERE order_id = $order_id AND shipment_id = $shipment_id;`,
         {
             bind: value,
             type: QueryTypes.SELECT
@@ -3056,7 +3056,7 @@ const restoreOrderShipments = async (value) => {
     return await sequelize.query(`UPDATE order_shipments
     SET is_deleted = 0,
         modified_date = now(),
-        modified_by = $userId
+        modified_by = $created_by
     WHERE 	order_shipment_id = $orderShipmentId;`,
         {
             bind: value,
@@ -3075,7 +3075,7 @@ const selectMaxValue = async (value) => {
 }
 const insertIntoOrderShipments = async (value) => {
     return await sequelize.query(`INSERT INTO order_shipments (order_shipment_id, order_id, shipment_id, created_by)
-    VALUES ($incrementedOrderShipmentID,$orderId, $shipmentId, $userId);`,
+    VALUES ($incrementedOrderShipmentID,$order_id, $shipment_id, $created_by);`,
         {
             bind: value,
             type: QueryTypes.INSERT
@@ -3258,11 +3258,20 @@ const insertIntoTempRec = async (value) => {
         }
     );
 }
+const getNextIdToInsertExtVendorShipmentId = async (value) => {
+    const id = await sequelize.query(`SELECT MAX(ext_vendor_shipment_id) from ext_vendor_shipment;`,
+    {
+        bind: value,
+        type: QueryTypes.SELECT
+    });
+    return id[0].max + 1
+}
 const insertIntoExtShipment = async (value) => {
+    console.log("insertIntoExtShipment",value)
     return await sequelize.query(`INSERT INTO ext_vendor_shipment (ext_vendor_shipment_id,shipment_id, invoice_number, invoice_date, order_number, 
 shipment_transport_mode, shipment_description,buyer_company_key_id, seller_company_key_id, seller_company_type_name,shipment_date, created_by, created_date, modified_date)
-VALUES ((SELECT MAX(ext_vendor_shipment_id) from ext_vendor_shipment)+1,$shipmentId, $invoiceNumber, $invoiceDate, $orderNumber, 
-$shipmentTransportMode, $shipmentDescription,$buyerCompanyKeyId,$sellerCompanyKeyId, $sellerCompanyTypeName,$shipmentDate,$userId,$createdDate,$modifiedDate);`,
+VALUES ($ext_vendor_shipment_id1,$shipment_id, $invoice_number, $invoice_date, $order_number, 
+$shipment_transport_mode, $shipment_description,$buyer_company_key_id,$sellerCompanyKeyId, $sellerCompanyTypeName,$shipmentDate,$userId,$createdDate,$modifiedDate);`,
         {
             bind: value,
             type: QueryTypes.INSERT
@@ -3495,6 +3504,6 @@ export default {
     deleteFromShipmentProduct, getShipmentProductId, deleteFromShipmentProductLots, CheckExistOrderShipment, OrderShipmentId, restoreOrderShipments, insertIntoOrderShipments, selectMaxValue, selectAssetID, linkedShipment
     , CheckExistShipmentProduct, insertIntoShipmentProduct, getShipmentProductLotsByShipmentId, getExternalShipmentDetails, getShipmentProductIdByProduct, insertIntoShipmentProductShipment
     , selectIsReceived, deleteShipmentProductLots, selectProductId, insertIntoTempRec, selectOrderId, insertIntoExtShipment, viewExtShipment, insertIntoShipment, checkDuplicateInvoiceShipment
-    , checkExistCompanyRolesMapping, getUomWithoutType, getUomWithType, getNextIdToInsertShipmentId, getNextIdToInsertExternal, getBuyerCompanies, getCompanyBu,//,selectCreatedDate,getShipmentsProductByOrderId
+    , checkExistCompanyRolesMapping,getUomWithoutType,getUomWithType,getNextIdToInsertShipmentId,getNextIdToInsertExternal,getNextIdToInsertExtVendorShipmentId, getBuyerCompanies, getCompanyBu,//,selectCreatedDate,getShipmentsProductByOrderId
     //getNewShipmentCount
 };
