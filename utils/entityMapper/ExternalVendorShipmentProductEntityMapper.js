@@ -18,7 +18,7 @@ class ExternalVendorShipmentProductEntityMapper extends IEntityMapper {
         externalVendorShipmentProductEntity.blend_percentage = data.blendPercentage
         externalVendorShipmentProductEntity.is_deleted = data.isDeleted
         externalVendorShipmentProductEntity.created_date = data.createdDate
-        externalVendorShipmentProductEntity.created_by = data.createdBy
+        externalVendorShipmentProductEntity.created_by = data.userId
         externalVendorShipmentProductEntity.modified_date = data.modifiedDate
         externalVendorShipmentProductEntity.modified_by = data.modifiedBy  
         return externalVendorShipmentProductEntity

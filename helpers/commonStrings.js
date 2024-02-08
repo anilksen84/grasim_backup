@@ -47,6 +47,11 @@ const BANNERS = {
 
 }
 
+const AUDIT = {
+
+    FETCHED_SUCCESS_MESSAGE: "FETCHED SUCCESSFULLY",
+}
+
 
 
 const SHIPMENTS = {
@@ -113,4 +118,4 @@ const SHIPMENTS = {
     // UOM_LIST:"extracted UOM list"
 }
 
-export { ORDERS, USERS, PROCESS_LOSS, PRODUCTS, SHIPMENTS }
+export { ORDERS, USERS, PROCESS_LOSS, PRODUCTS, SHIPMENTS, AUDIT }

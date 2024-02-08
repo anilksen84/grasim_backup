@@ -9,6 +9,7 @@ class ExternalVendorShipmentEntityMapper extends IEntityMapper {
 
     map(data) {
         const externalVendorShipmentEntity = new ExternalVendorShipmentEntity()
+        externalVendorShipmentEntity.ext_vendor_shipment_id = data.extVendorShipmentId
         externalVendorShipmentEntity.shipment_id = data.shipmentId
         externalVendorShipmentEntity.invoice_number = data.invoiceNumber
         externalVendorShipmentEntity.invoice_date = data.invoiceDate
@@ -21,7 +22,7 @@ class ExternalVendorShipmentEntityMapper extends IEntityMapper {
         externalVendorShipmentEntity.shipment_date = data.shipmentDate
         externalVendorShipmentEntity.is_deleted = data.isDeleted
         externalVendorShipmentEntity.created_date = data.createdDate
-        externalVendorShipmentEntity.created_by = data.createdBy
+        externalVendorShipmentEntity.created_by = data.userId
         externalVendorShipmentEntity.modified_date = data.modifiedDate
         externalVendorShipmentEntity.modified_by = data.modifiedBy
         return externalVendorShipmentEntity

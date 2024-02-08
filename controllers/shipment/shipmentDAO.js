@@ -1460,18 +1460,18 @@ const getShipmentCreateDate = async (value) => {
 const extVendorUpdate = async (value) => {
 
     const res = await sequelize.query(` UPDATE ext_vendor_shipment    
-                                        SET invoice_number = $invoiceNumber,
-                                            invoice_date = $invoiceDate ,
-                                            order_number = $orderNumber,
-                                            shipment_transport_mode = $shipmentTransportMode,
-                                            shipment_description = $shipmentDescription,
-                                            seller_company_key_id = $sellerCompanyKeyId,
-                                            seller_company_type_name = $sellerCompanyTypeName,
-                                            shipment_date = $shipmentDate,
+                                        SET invoice_number = $invoice_number,
+                                            invoice_date = $invoice_date ,
+                                            order_number = $order_number,
+                                            shipment_transport_mode = $shipment_transport_mode,
+                                            shipment_description = $shipment_description,
+                                            seller_company_key_id = $seller_company_key_id,
+                                            seller_company_type_name = $seller_company_type_name,
+                                            shipment_date = $shipment_date,
                                             modified_date = $modifiedDate,
-                                            modified_by = $userId
+                                            modified_by = $created_by
 
-                                        WHERE ext_vendor_shipment_id = $extVendorShipmentId AND shipment_id = $shipmentId;`,
+                                        WHERE ext_vendor_shipment_id = $ext_vendor_shipment_id AND shipment_id = $shipment_id;`,
         {
             bind: value,
             type: QueryTypes.UPDATE
@@ -1484,15 +1484,15 @@ const extVendorUpdate = async (value) => {
 const extVendorProductUpdate = async (value) => {
 
     const res = await sequelize.query(` UPDATE ext_vendor_shipment_product
-                                        SET product_id = $productId,
-                                            product_description = $productDescription,
-                                            product_qty = $productQty,
-                                            product_uom = $productUom,
-                                            blend_percentage = $blendPercentage,
-                                            modified_by = $userId,
+                                        SET product_id = $product_id,
+                                            product_description = $product_description,
+                                            product_qty = $product_qty,
+                                            product_uom = $product_uom,
+                                            blend_percentage = $blend_percentage,
+                                            modified_by = $created_by,
                                             modified_date = now()
                                             
-                                        WHERE ext_vendor_shipment_product_id = $extVendorShipmentProductId;`,
+                                        WHERE ext_vendor_shipment_product_id = $ext_vendor_shipment_id;`,
         {
             bind: value,
             type: QueryTypes.UPDATE
@@ -1632,14 +1632,13 @@ SELECT
 }
 
 const updateShipmentProductReceQty = async (value) => {
-
     const res = await sequelize.query(`UPDATE shipment_product
-                                        SET product_qty_received = $productReceiveQty,
-                                            product_received_description = $productDescription,
-                                            modified_by = $userId,
+                                        SET product_qty_received = $product_qty_received,
+                                            product_received_description = $product_description,
+                                            modified_by = $created_by,
                                             modified_date = now()
                                             
-                                        WHERE shipment_product_id = $shipmentProductId;`,
+                                        WHERE shipment_product_id = $shipment_product_id;`,
         {
             bind: value,
             type: QueryTypes.UPDATE

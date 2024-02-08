@@ -21,7 +21,7 @@ class ShipmentProductEntityMapper extends IEntityMapper {
         shipmentProductEntity.product_received_description = data.productReceivedDescription
         shipmentProductEntity.is_deleted = data.isDeleted
         shipmentProductEntity.created_date = data.createdDate
-        shipmentProductEntity.created_by = data.createdBy
+        shipmentProductEntity.created_by = data.userId
         shipmentProductEntity.modified_date = data.modifiedDate
         shipmentProductEntity.modified_by = data.modifiedBy   
         shipmentProductEntity.order_id = data.orderId      

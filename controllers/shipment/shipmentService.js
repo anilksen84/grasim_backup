@@ -7,6 +7,7 @@ import { APIError } from "../../utils/api-error.js";
 import { shipmentMessage } from "../../utils/Messages.js";
 import httpStatus from "http-status";
 import sequelize from "../../config/config.js";
+import { SHIPMENTS } from "../../helpers/commonStrings.js";
 
 const getNewShipmentCount = async (value) => {
   return await shipmentDAO.getNewShipmentCount(value);
@@ -544,24 +545,24 @@ const getUom = async (value) => {
 
 const rejectShipmentDocumentServices = async (value) => {
     
-  const shipmentDocumentId = value.documentId
-  const rejectRemarks = value.reason
-  const userId = value.userId
+  const shipmentDocumentId = value.shipment_document_id
+  const rejectRemarks = value.remarks
+  const userId = value.created_by
   return await shipmentDAO.updateShipmentDocument({ shipmentDocumentId, rejectRemarks, userId });
 
 }
 
 const updateShipmentProductServices = async (value) => {
 
-  const shipmentId = value.shipmentId
-  const shipmentProductId = value.shipmentProductId
-  const productId = value.productId
-  const productLotNumber = value.productLotNumber
-  const productDescription = value.productDescription
-  const productQty = value.productQty
-  const productUom = value.productUom
-  const blendPercentage = value.blendPercentage
-  const userId = value.userId
+  const shipmentId = value.shipment_id
+  const shipmentProductId = value.shipment_product_id
+  const productId = value.product_id
+  const productLotNumber = value.shipment_product_lot_no
+  const productDescription = value.product_description
+  const productQty = value.product_qty
+  const productUom = value.product_uom
+  const blendPercentage = value.blend_percentage
+  const userId = value.created_by
 
   // Avoid duplicate data entry by validating, if same product is already added for same shipment 
 
@@ -585,17 +586,17 @@ const updateShipmentProductServices = async (value) => {
 }
 
 const updateShipmentServices = async (value) => {
-  const shipmentId = value.shipmentId
-  const invoiceNumber = value.invoiceNumber
-  const invoiceDate = value.invoiceDate
-  const shipmentTransportMode = value.shipmentTransportMode
-  const shipmentDescription = value.shipmentDescription
-  const buyerCompanykeyId = value.buyerCompanykeyId
-  let sellerCompanykeyId = value.sellerCompanykeyId
-  let buyerCompanybuId = value.buyerCompanybuId
-  let sellerCompanybuId = value.sellerCompanybuId
-  let forestKeyId = value.forestKeyId
-  const userId = value.userId
+  const shipmentId = value.shipment_id
+  const invoiceNumber = value.invoice_number
+  const invoiceDate = value.invoice_date
+  const shipmentTransportMode = value.shipment_transport_mode
+  const shipmentDescription = value.shipment_description
+  const buyerCompanykeyId = value.buyer_company_key_id
+  let sellerCompanykeyId = value.seller_company_key_id
+  let buyerCompanybuId = value.buyer_company_bu_id
+  let sellerCompanybuId = value.seller_company_bu_id
+  let forestKeyId = value.linked_forest_key_id
+  const userId = value.created_by
   //let forestKeyId
 
   //find that company is having Pulp role or NOT 
@@ -1565,7 +1566,7 @@ const getShipmentCertificateServices = async (value) => {
 
 const extVendorUpdateServices = async (value) => {
 
-  const updatedDate = await shipmentDAO.getShipmentCreateDate({ shipmentId: value.shipmentId })
+  const updatedDate = await shipmentDAO.getShipmentCreateDate({ shipmentId: value.shipment_id })
 
   var date = new Date(updatedDate);
   var modifiedDate = new Date(date.getTime() - 60 * 1000); // interval -1 MINUTE
