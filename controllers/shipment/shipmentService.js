@@ -27,21 +27,29 @@ const viewShipment = async (value) => {
   invoices[0].r_invoice_number = receivedShipmentIds.length > 0 ? receivedShipmentIds : null;
   value.shipmentId = invoices[0].shipment_id;
   const OrderIdObj = await shipmentDAO.getShipmentOrderIDShip(value);
-  console.log("OrderIdObj",OrderIdObj)
+  
   if (OrderIdObj.length == 0) {
-    throw new APIError(httpStatus.NOT_FOUND, "ORDER ID NOT FOUND");
+    value.orderId = null;
   }
-  value.orderId = OrderIdObj[0].order_id;
+  else{
+    value.orderId = OrderIdObj[0].order_id;
+  }
+  
   const checkShipmentExist = await shipmentDAO.getShipmentCheckExist(value);
-  if (value.orderId != "" && checkShipmentExist[0].count > 0) {
+  
+  if (value.orderId != null && checkShipmentExist[0].count > 0) {
+    
     const CheckExistsOrderIdShipTemp =
       await shipmentDAO.getShipmentCheckExistTemp({ orderId: value.orderId });
     if (CheckExistsOrderIdShipTemp > 0) {
+      
       data = await shipmentDAO.getProductDetailsByOrderProduct(value);
     } else {
+     
       data = await shipmentDAO.getProductDetailsByOrderProducts(value);
     }
   } else {
+    
     data = await shipmentDAO.getProductDetailsByOrderShipment(value);
   }
   // return res.filter((shipment) =>  new ShipmentDTOMapper().map(shipment: invoices, products: data))
