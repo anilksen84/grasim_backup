@@ -4,11 +4,11 @@ import JoiDate from '@joi/date'
 const Joi = JoiBase.extend(JoiDate)
 
 const FFMOrderValidator = Joi.object().keys({
-    'purchase_order*': Joi.string().regex(/^[+=#@-].*/, { invert: true }).required().error(errors => {
+    'purchase_order*': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).required().error(errors => {
         errors.forEach(err => {
             switch (err.code) {
                 case "string.pattern.invert.base":
-                    err.message = "CANNOT START WITH + or = or # or @ or -";
+                    err.message = "purchase_order* CANNOT START WITH + or = or # or @ or - or ?";
                     break;
                 default:
                     break;
@@ -16,8 +16,8 @@ const FFMOrderValidator = Joi.object().keys({
         });
         return errors;
     }),
-    'order_date*': Joi.date().format(['DD/MM/YYYY', 'DD-MM-YYYY', 'D-M-YYYY']).raw().min('01-01-2020').required(),
-    'order_expected_date': Joi.date().format(['DD/MM/YYYY', 'DD-MM-YYYY', 'D-M-YYYY']).raw().min('01-01-2020'),
+    'order_date*': Joi.date().format(['DD/MM/YYYY', 'DD-MM-YYYY']).raw().min('now').required(),
+    'order_expected_date': Joi.date().format(['DD/MM/YYYY', 'DD-MM-YYYY']).raw().greater(Joi.ref('order_date*')),
     'supplier_company_name*': Joi.string().regex(/^[+=#@-].*/, { invert: true }).required().error(errors => {
         errors.forEach(err => {
             switch (err.code) {

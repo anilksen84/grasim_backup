@@ -12,19 +12,32 @@ XLSX.stream.set_readable(Readable);
 
 /* load the codepage support library for extended support with older formats  */
 import * as cpexcel from 'xlsx/dist/cpexcel.full.mjs';
-import { APIError } from '../../utils/api-error.js';
 import uploadService from './uploadService.js';
 import uploadValidator from './uploadValidator.js';
 import { getColumnNumber } from '../../helpers/commonFunctions.js';
+import UploadOrderEntityMapper from '../../utils/entityMapper/UploadOrderEntityMapper.js';
+import uploadDAO from './uploadDAO.js';
+import sequelize from '../../config/config.js';
 XLSX.set_cptable(cpexcel);
 
+// 1 CHECK FOR FILE TYPE
+// 2 UPLOAD FILE TO A LOCAL FOLDER : UPLOAD TO AZURE BLOB ARCHIVAL STORAGE
+// 3 EXTRACT HEADERS AND DATA
+// 4 CHECK THE TYPE OF UPLOAD (ORDER, SHIPMENT, etc.)
+// 5 PERFORM VALIDATION ON THE BASIS OF THE TYPE OF THE USER (FFM, GFM, BRAND , etc) LOGGED AND TYPE OF THE UPLOAD 
+// 6 INSERT THE ROWS INTO THE UPLOAD TABLE 
+// 7 CALL THE FURTHER OPERATIONS TO INSERT INTO THE MAIN TABLE
+
+// STEPS
+// 1 STORAGE UTILS : CREATE A FILEUPLOAD
+
 const uploadFile = async (req, res) => {
-    const { companyId, userId } = req.user
+    const { companyId, userId, companyTypeId } = req.user
     const validationErrors = []
     const rows = []
     const headers = []
+    const entities = []
 
-    // UNABLE TO UPLOAD FILE
     if (!req.files.uploadFile) {
         res.status(httpStatus.NOT_ACCEPTABLE).send({
             success: false,
@@ -36,7 +49,7 @@ const uploadFile = async (req, res) => {
     var file = req.files.uploadFile
     var name = file.name
 
-    // CHECK FOR UNSUPPORTED FILE TYPE
+    // 1
     if (name.slice(name.length - 3, name.length) !== 'csv') {
         res.status(httpStatus.UNSUPPORTED_MEDIA_TYPE)
             .send({
@@ -48,7 +61,7 @@ const uploadFile = async (req, res) => {
 
     var uploadPath = path.join('../grasim/uploadFolder/') + type + "_USER_" + userId + "_COMPANY_" + companyId + "_" + Date.now() + ".csv";
 
-    // UPLOADING FILE TO THE LOCAL FOLDER
+    // 2
     await uploadService.uploadFile(file, uploadPath)
 
     const workbook = XLSX.readFile(uploadPath);
@@ -56,6 +69,7 @@ const uploadFile = async (req, res) => {
     workbook.SheetNames.forEach((sheetName) => {
         var header = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header: 1 })[0]
         var temp = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName])
+        //3
         rows.push(...temp)
         headers.push(...header)
     })
@@ -63,13 +77,28 @@ const uploadFile = async (req, res) => {
     rows.map((row, index) => {
         // if(type == 'Order')
         // CHECK THE TYPE OF THE UPLOADER FIRST AND THEN CALL THE REQUIRED VALIDATOR
-        const data = uploadValidator.FFMOrderValidator.validate(row)
-        if (data.error) {
-            data.error.details.map((err) => {
-                let columnNumber = getColumnNumber(headers.indexOf(err.path[0]))
-                const error = uploadService.createError(index, columnNumber, err.message)
-                validationErrors.push(error)
-            })
+
+        //4
+
+        if (type == 'Order') {
+            //5
+            switch (companyTypeId) {
+                case 4:
+                    const data = uploadValidator.FFMOrderValidator.validate(row)
+                    if (data.error) {
+                        data.error.details.map((err) => {
+                            let columnNumber = getColumnNumber(headers.indexOf(err.path[0]))
+                            const error = uploadService.createError(index, columnNumber, err.message)
+                            validationErrors.push(error)
+                        })
+                    } else {
+                        const order = new UploadOrderEntityMapper().map(data.value, userId)
+                        entities.push(order)
+                    }
+                    break
+                default:
+                    break
+            }
         }
     })
     if (validationErrors.length > 0) {
@@ -79,9 +108,16 @@ const uploadFile = async (req, res) => {
         })
         return
     }
-    res.send({
-        headers,
-        rows
+
+    //6
+    await uploadDAO.insertBulk(entities, type, userId)
+
+    // DUMMY CALL
+    // await sequelize.query(`CALL usp_upload_order_data(${userId}, ${companyId},'')`)
+
+    res.status(httpStatus.OK).send({
+        success: true,
+        msg: "BULK UPLOAD DONE SUCCESSFULLY"
     })
 
 }

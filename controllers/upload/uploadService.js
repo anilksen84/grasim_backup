@@ -384,8 +384,13 @@ const createError = (index, columnNumber, message) => {
     return error;
 }
 
+const uploadOrder = async (order) => {
+
+}
+
 export default {
     uploadFile,
     validateFields,
-    createError
+    createError,
+    uploadOrder
 }
