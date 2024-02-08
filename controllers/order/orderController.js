@@ -69,7 +69,8 @@ const updateOrder = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} updateOrder`,{filepath: filePath})
       const { orderId } = req.params;
       const {companyId: orderCompanyKeyId} = req.user
-      const {orderNumber, supplierCompanyKeyId, orderDate, orderExpectedDate, orderDescription, userId} = req.body;
+      const {userId} = req.user
+      const {orderNumber, supplierCompanyKeyId, orderDate, orderExpectedDate, orderDescription} = req.body;
       const result = await orderValidator.updateOrder.validateAsync({orderId, orderNumber, orderCompanyKeyId, supplierCompanyKeyId, orderDate, orderExpectedDate, orderDescription, userId })
       const [data] = await orderServices.updateOrder( result )
       res.send(
