@@ -67,7 +67,6 @@ const updateShipment = async (req, res) => {
   const validationData = await shipmentValidator.updateShipment.validateAsync({shipmentId,invoiceNumber,invoiceDate,shipmentTransportMode,shipmentDescription,buyerCompanyKeyId,sellerCompanyKeyId,buyerCompanyBuId,sellerCompanyBuId,forestCompanyKeyId,userId});
 
   const entityData = new ShipmentEntityMapper().map(validationData)
-  console.log(entityData)
 
   const result = await shipmentServices.updateShipmentServices(entityData)
    
