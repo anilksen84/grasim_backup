@@ -37,15 +37,15 @@ const viewShipment = async (value) => {
   
   const checkShipmentExist = await shipmentDAO.getShipmentCheckExist(value);
   
-  if (value.orderId != null && checkShipmentExist[0].count > 0) {
-    
+  if (value.orderId != null && (checkShipmentExist.length==0 || checkShipmentExist[0].count>0)) {
+   
     const CheckExistsOrderIdShipTemp =
       await shipmentDAO.getShipmentCheckExistTemp({ orderId: value.orderId });
     if (CheckExistsOrderIdShipTemp > 0) {
       
       data = await shipmentDAO.getProductDetailsByOrderProduct(value);
     } else {
-     
+          
       data = await shipmentDAO.getProductDetailsByOrderProducts(value);
     }
   } else {
