@@ -1,0 +1,37 @@
+// const Joi = require('joi');
+import Joi from 'joi'
+
+const listUsersValidator = Joi.object().keys({
+    pageSize: Joi.number().required(),
+    pageNumber: Joi.number().required(),
+    searchText: Joi.string().default("").allow('') // ALLOWING TO PASS '' FOR search_text
+}).options({ abortEarly: false })
+
+// VALIDATOR FOR getUserDetails CONTROLLER 
+const userIDvalidator = Joi.object().keys({
+    userId: Joi.number().required()
+}).options({ abortEarly: false })
+
+
+// VALIDATOR FOR CREATE USER
+const addUserValidator = Joi.object().keys({
+    prefix: Joi.string().required(),
+    firstName: Joi.string().required(),
+    lastName: Joi.string().required(),
+    email: Joi.string()
+        .email({ minDomainSegments: 2, tlds: { allow: ['com', 'net'] } }).required(), // EMAIL VALIDATION
+    isdCode: Joi.string().required(),
+    phoneNumber: Joi.string().required(),
+    password: Joi.string().required(),
+    companyKeyId: Joi.number().required(),
+    notifyUsersEmail: Joi.string()
+        .email({ minDomainSegments: 2, tlds: { allow: ['com', 'net'] } }).required(),
+    userType: Joi.number().required(),
+    viewAccess: Joi.number().max(1).required(),
+    editAccess: Joi.number().max(1).required(),
+    deleteAccess: Joi.number().max(1).required()
+}).options({ abortEarly: false })
+
+
+
+export default { listUsersValidator, userIDvalidator, addUserValidator }
