@@ -47,11 +47,15 @@ const getCompanyById = async (req, res) => {
 
     } else if (action.type == COMPANIES.CERTIFICATES) {
         logger.info(`${LoggerMessages.infoMessages.entered}getCompanyCertificates`, { filepath: filePath });
-        let values = req.body;
-        values.companyKeyId = req.user.companyId;
+        let values = req.query;
+        const companyId = req.user.companyId;
         const validatorResult =
             await companyValidator.validateForCertificateDataFetch.validateAsync(
-                values
+                {
+                    pageSize: values.pageSize,
+                    pageNumber: values.pageNumber,
+                    companyKeyId: companyId
+                }
             );
         const data = await companyService.getCertificateDataByCompanyKeyId(
             validatorResult
