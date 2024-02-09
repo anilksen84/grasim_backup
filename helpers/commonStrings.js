@@ -1,3 +1,8 @@
+const BUSINESS_UNIT = {
+    FETCHED_SUCCESS_MESSAGE: 'FETCHED SUCCESSFULLY',
+    DELETED_SUCCESS_MESSAGE: 'DELETED SUCCESSFULLY',
+    DELETED_SUCCESS_CODE: 1
+}
 const ORDERS = {
     INCOMING: "incoming",
     OUTGOING: "outgoing",
@@ -35,23 +40,7 @@ const COMPANIES = {
     TYPE: 'type',
     PENDING: 'pending',
     BUSINESS_UNIT_ID: 'business_unit_id',
-    COMPANY_TYPE_ID: "type_id",
-    FETCHED_SUCCESS_MESSAGE: "FETCHED SUCCESSFULLY",
-    PENDING_COMPANIES: "pending",
-    UPDATED_SUCCESS_MESSAGE: "UPDATED SUCCESSFULLY",
-    DELETED_SUCCESS_MESSAGE: "DELETED SUCCESSFULLY",
-    LINK_PARENT: "link",
-    UPDATE_TO_NORMAL: "update-to-normal",
-    BUYER_COMPANIES: "buyer",
-    PARTNER_ROLES: "partner",
-    NAME_NOT_FOUND: "COMPANY NAME NOT FOUND",
-    TYPE_NOT_FOUND: "COMPANY TYPE NOT FOUND"
-}
-
-
-
-
-const BUSINESS_UNIT = {
+    COMPANY_TYPE_ID: "type_id"
 
 }
 
@@ -112,7 +101,7 @@ const SHIPMENTS = {
     UOM_LIST: "extracted UOM list",
     GET_BUYER: "Buyer companies list extracted successfully",
     GET_COMPANY_BU: "Company BU list extracted successfully",
-    TRUE:"true"
+    TRUE: "true"
     // SHIPMENT_CREATED: "Shipment created successfully",
     // SHIPMENT_DELETED: "Shipment deleted successfully",
     // EXTERNAL_SHIPMENT_CREATED: "External vendor shipment successfully",
@@ -129,4 +118,4 @@ const SHIPMENTS = {
     // UOM_LIST:"extracted UOM list"
 }
 
-export { ORDERS, USERS, PROCESS_LOSS, PRODUCTS, SHIPMENTS, COMPANIES }
+export { ORDERS, USERS, PROCESS_LOSS, PRODUCTS, SHIPMENTS, COMPANIES, BUSINESS_UNIT }
