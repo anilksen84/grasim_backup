@@ -8,9 +8,14 @@ const deleteBusinessUnit = async (results) => {
     return businessUnitDAO.deleteBusinessUnit(results)
 }
 
+const getBusinessUnitByCompanyId = async (results) => {
+    return businessUnitDAO.getBusinessUnitByCompanyId(results.companyId)
+}
+
 
 
 export default {
     getBusinessUnitById,
-    deleteBusinessUnit
+    deleteBusinessUnit,
+    getBusinessUnitByCompanyId
 }

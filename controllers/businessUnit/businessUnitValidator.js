@@ -12,8 +12,13 @@ const deleteBusinessUnitByIdValidator = Joi.object().keys({
     userId: Joi.number().required()
 }).options({ abortEarly: false })
 
+const companyIdValidator = Joi.object().keys({
+    companyId: Joi.number().required() // CHECKING IF BU ID IS PRESENT AND IS NOT NULL
+}).options({ abortEarly: false })
+
 
 export default {
     businessUnitIdValidator,
-    deleteBusinessUnitByIdValidator
+    deleteBusinessUnitByIdValidator,
+    companyIdValidator
 }

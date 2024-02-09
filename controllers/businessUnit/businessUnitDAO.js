@@ -32,7 +32,29 @@ const deleteBusinessUnit = async (results) => {
         })
 }
 
+const getBusinessUnitByCompanyId = async (companyId) => {
+    return sequelize.query(`SELECT cb.company_bu_id,
+			cb.company_bu_name,
+			cb.company_bu_address,
+			cb.country,
+			cb.state,
+			cb.city,
+			cb.zip,
+			cb.phone_number,
+			cb.email_address,
+			cb.created_date,
+			cb.created_by
+	FROM company_bu cb
+    INNER JOIN company_type_map ctm ON ctm.company_id = cb.company_id
+    WHERE cb.is_deleted = 0 AND ctm.company_key_id = $1 ;`,
+        {
+            type: QueryTypes.SELECT,
+            bind: [companyId]
+        })
+}
+
 export default {
     getBusinessUnitById,
-    deleteBusinessUnit
+    deleteBusinessUnit,
+    getBusinessUnitByCompanyId
 }
