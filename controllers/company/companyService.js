@@ -268,7 +268,7 @@ const getBuyerCompaniesService = async (values) => {
 // Service to get buyer companies
 const getSupplierCompanies = async (values) => {
     // Calling the DAO function to fetch all buyer companies
-    return await companyDAO.fetchAllBuyerCompanies(values.companyId);
+    return await companyDAO.fetchAllSupplierCompanies(values.companyId);
 }
 
 /*---------------------------GET SERVICES---------------------------*/
