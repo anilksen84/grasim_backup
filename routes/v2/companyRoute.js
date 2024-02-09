@@ -39,11 +39,13 @@ company.get("/brand", companyController.getCompanyListingForBrand)
 company.get("/role/:companyTypeId", companyController.getCompanyByRole)
 
 
-// Routes for Buyer, Partner
-company.get("/", companyController.getCompany);
-
-
 company.get("/:companyId", companyController.getCompanyById)
+
+
+company.get("/:id/documents", companyController.getForestDocumentsByID);
+
+company.get("/", companyController.getCompany); // TO BE COMMON TO THE getCompany
+
 
 
 export default company

@@ -45,7 +45,25 @@ const getCompanyById = async (req, res) => {
             );
         logger.info(`${LoggerMessages.infoMessages.exited} getPendingCompanies`, { filepath: filePath })
 
-    } else {
+    } else if (action.type == COMPANIES.CERTIFICATES) {
+        logger.info(`${LoggerMessages.infoMessages.entered}getCompanyCertificates`, { filepath: filePath });
+        let values = req.body;
+        values.companyKeyId = req.user.companyId;
+        const validatorResult =
+            await companyValidator.validateForCertificateDataFetch.validateAsync(
+                values
+            );
+        const data = await companyService.getCertificateDataByCompanyKeyId(
+            validatorResult
+        );
+        res.status(httpStatus.OK).send({
+            error: 0,
+            msg: COMPANIES.FETCHED_SUCCESS_MESSAGE,
+            data: data
+        });
+        logger.info(`${LoggerMessages.infoMessages.entered}getCompanyCertificates`, { filepath: filePath });
+    }
+    else {
         logger.info(`${LoggerMessages.infoMessages.entered} getCompanyDetails`, { filepath: filePath })
         // Validate the request parameter
         const result = await companyValidator.getCompanyDetailValidator.validateAsync(req.params);
@@ -60,6 +78,7 @@ const getCompanyById = async (req, res) => {
         });
         logger.info(`${LoggerMessages.infoMessages.exited} getCompanyDetails`, { filepath: filePath })
     }
+
     logger.info(`${LoggerMessages.infoMessages.exited} getCompanyById`, { filepath: filePath })
 }
 
@@ -269,38 +288,127 @@ const getCompany = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} getCompany`, { filepath: filePath })
     //Extracting action provided in the request body
     const type = req.query.type; // type can be buyer-companies
+    let data
+    let validatedData
+    let companies
     switch (type) {
         // imported from the string array
         case COMPANIES.BUYER_COMPANIES:   //Linking Parent Company
-            const result = await companyValidator.getCompanyDetailValidator.validateAsync({ companyId: req.user.companyId });
-            const data = await companyService.getBuyerCompaniesService(result);
-            const responseData = data.map((company) => new CompanyDTOMapper().map(company))
+            validatedData = await companyValidator.getCompanyDetailValidator.validateAsync({ companyId: req.user.companyId });
+            data = await companyService.getBuyerCompaniesService(validatedData);
+            companies = data.map((company) => new CompanyDTOMapper().map(company))
 
             // Sending the response with the fetched data and appropriate status
             res.status(httpStatus.OK).
                 send({
                     error: 0,
-                    msg: COMPANIES.SUCCESS_MESSAGE,
-                    data: responseData
+                    msg: COMPANIES.FETCHED_SUCCESS_MESSAGE,
+                    data: companies
                 });
             break;
-
         // imported from the string array
         case COMPANIES.PARTNER_ROLES:  //Updating External Company To Normal
-            const result1 = await companyValidator.getVcpPartnerCompanyTypesValidator.validateAsync({ inCompanyKeyId: req.user.companyId });
-            const data1 = await companyService.getVcpPartnerCompanyTypesService(result1);
-            const responseData1 = data1.map((company) => new CompanyDTOMapper().map(company))
+            validatedData = await companyValidator.getVcpPartnerCompanyTypesValidator.validateAsync({ inCompanyKeyId: req.user.companyId });
+            data = await companyService.getVcpPartnerCompanyTypesService(validatedData);
+            companies = data.map((company) => new CompanyDTOMapper().map(company))
 
             // Sending the response with the fetched data and appropriate status
             res.status(httpStatus.OK).send({
                 error: 0,
-                msg: COMPANIES.SUCCESS_MESSAGE,
-                data: responseData1
+                msg: COMPANIES.FETCHED_SUCCESS_MESSAGE,
+                data: companies
             });
             break;
+        case COMPANIES.ACTIVE:
+            validatedData =
+                await companyValidator.validateForActiveCompaniesList.validateAsync(
+                    {
+                        searchText: req.query.searchText,
+                        pageSize: req.query.pageSize,
+                        pageNumber: req.query.pageNumber,
+                        companyTypeName: req.query.companyTypeName,
+                        country: req.query.country,
+                    }
+                );
+            data = await companyService.getAllActiveCompanies(validatedData);
+            companies = data.map((company) => new CompanyDTOMapper().map(company))
+            res.status(httpStatus.OK).send({
+                error: 0,
+                msg: COMPANIES.SUCCESS_MESSAGE,
+                data: companies
+            });
+            break;
+        case COMPANIES.PENDING:
+            validatedData =
+                await companyValidator.validateForPendingCompaniesList.validateAsync(
+                    {
+                        searchText: req.query.searchText,
+                        pageSize: req.query.pageSize,
+                        pageNumber: req.query.pageNumber,
+                        companyTypeName: req.query.companyTypeName,
+                        country: req.query.country,
+                        approvalStatus: req.query.approvalStatus,
+                    }
+                );
+            data = await companyService.getAllPendingCompanies(validatedData);
+            companies = data.map((company) => new CompanyDTOMapper().map(company))
+            res.status(httpStatus.OK).send({
+                error: 0,
+                msg: COMPANIES.FETCHED_SUCCESS_MESSAGE,
+                data: companies
+            });
+            break;
+        case COMPANIES.BRANDS:
+            data = await companyService.getAllBrandCompanies();
+            companies = data.map((company) => new CompanyDTOMapper().map(company))
+            res.status(httpStatus.OK).send({
+                error: 0,
+                msg: COMPANIES.FETCHED_SUCCESS_MESSAGE,
+                data: companies
+            });
+            break;
+
+        default:
+            data = await companyService.getAllCompanyNamesIds();
+            companies = data.map((company) => new CompanyDTOMapper().map(company))
+            res.status(httpStatus.OK).send({
+                error: 0,
+                msg: COMPANIES.FETCHED_SUCCESS_MESSAGE,
+                data: companies
+            });
     }
     logger.info(`${LoggerMessages.infoMessages.exited} getCompany`, { filepath: filePath })
 }
+
+// CONTROLLER for /companies:id/documents and realted Route
+const getForestDocumentsByID = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered}getForestDocumentsByID`, { filepath: filePath });
+    // variable decleration
+    var data = "";
+    var validatorResult = "";
+    let values = { companyKeyId: req.user.companyId };
+    validatorResult =
+        await companyValidator.validateForForestDocument.validateAsync(values);
+    data = await companyService.getForestDoecumentsByCompanyKeyId(
+        validatorResult
+    );
+    if (data.length > 0) {
+        res.send({
+            error: 0,
+            message: COMPANIES.FETCHED_SUCCESS_MESSAGE,
+            data: data,
+            totalRecords: data.length,
+        });
+    } else {
+        res.send({
+            error: 0,
+            message: COMPANIES.FETCHED_SUCCESS_MESSAGE,
+            data: data,
+            totalRecords: data.length,
+        });
+    }
+    logger.info(`${LoggerMessages.infoMessages.exited}getForestDocumentsByID`, { filepath: filePath });
+};
 
 
 export default {
@@ -315,5 +423,6 @@ export default {
     getCompanyListingForBrand,
     getCompanyByRole,
     getCompanyListingBasedOnVCP,
-    getCompany
+    getCompany,
+    getForestDocumentsByID
 };

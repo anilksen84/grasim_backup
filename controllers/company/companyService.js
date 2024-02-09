@@ -6,8 +6,6 @@ import { APIError } from "../../utils/api-error.js";
 import httpStatus from 'http-status'
 
 
-// TODO : USE ENTITY AND DTO
-
 // GET LIST OF PENDING COMPANIES WITH USER INFORMATION
 const getPendingCompanies = async (result) => {
     const company = await companyDAO.getPendingCompanies(result.companyId)
@@ -267,6 +265,85 @@ const getBuyerCompaniesService = async (values) => {
     return await companyDAO.fetchAllBuyerCompanies(values);
 }
 
+/*---------------------------GET SERVICES---------------------------*/
+//Service to fetch all (Active/Pending/Rejected) Company Names and ID's List in the portal
+const getAllCompanyNamesIds = async () => {
+    const companyNamesAndIDlist = companyDAO.getAllCompanyNamesIds();
+    return companyNamesAndIDlist;
+};
+//Service to get all the avtive companies based on serach_text, page_size, page_number, company_type_name, country_name
+const getAllActiveCompanies = async (values) => {
+    const record_end_count = values.pageNumber * values.pageSize - 1; //to set record end index
+    const record_start_count = record_end_count - values.pageSize + 1; //to set record start index
+    values.recordEndCount = record_end_count;
+    values.recordStartCount = record_start_count;
+    var restOfTheWorldCountryList =
+        await companyDAO.getRestOftheWorldCountryList();
+    if (values.country !== "") {
+        var temp_restOfWorld = "";
+        if (values.country.indexOf("Rest of World") >= 0) {
+            if (restOfTheWorldCountryList[0].string_agg.indexOf(",") >= 0) {
+                temp_restOfWorld =
+                    values.country + "," + restOfTheWorldCountryList[0].string_agg;
+                temp_restOfWorld = temp_restOfWorld.replace("Rest of World,", "");
+            } else {
+                temp_restOfWorld = restOfTheWorldCountryList[0].string_agg;
+                temp_restOfWorld = temp_restOfWorld.replace("Rest of World,", "");
+            }
+            values.country = temp_restOfWorld;
+        }
+    }
+    const activeCompaniesData = await companyDAO.getAllActiveCompanies(values);
+    return activeCompaniesData;
+};
+//Service to get all the pending companies based on serach_text, page_size, page_number, company_type_name, country_name, active_status
+const getAllPendingCompanies = async (values) => {
+    const record_end_count = values.pageNumber * values.pageSize - 1; // to set record end index
+    const record_start_count = record_end_count - values.pageSize + 1; // to set record start index
+    values.recordEndCount = record_end_count;
+    values.recordStartCount = record_start_count;
+    var restOfTheWorldCountryList =
+        await companyDAO.getRestOftheWorldCountryList();
+    if (values.country !== "") {
+        var temp_restOfWorld = "";
+        if (values.country.indexOf("Rest of World") >= 0) {
+            if (restOfTheWorldCountryList[0].string_agg.indexOf(",") >= 0) {
+                temp_restOfWorld =
+                    values.country + "," + restOfTheWorldCountryList[0].string_agg;
+                temp_restOfWorld = temp_restOfWorld.replace("Rest of World,", "");
+            } else {
+                temp_restOfWorld = restOfTheWorldCountryList[0].string_agg;
+                temp_restOfWorld = temp_restOfWorld.replace("Rest of World,", "");
+            }
+            values.country = temp_restOfWorld;
+        }
+    }
+    const pendingCompaniesData = await companyDAO.getAllPendingCompanies(values);
+    return pendingCompaniesData;
+};
+//Service to get all the BRAND companies
+const getAllBrandCompanies = async () => {
+    const allBrandCompaniesData = await companyDAO.getAllBrandCompanies();
+    return allBrandCompaniesData;
+};
+//Service to get certificates details by company key id
+const getCertificateDataByCompanyKeyId = async (values) => {
+    const record_end_count = values.pageNumber * values.pageSize - 1; //to set record end index
+    const record_start_count = record_end_count - values.pageSize + 1; //to set record start index
+    values.recordStartCount = record_start_count;
+    const certificateData = await companyDAO.getCertificateDataByCompanyKeyId(
+        values
+    );
+    return certificateData;
+};
+//Service to get all forest documents of respective company by company key id
+const getForestDoecumentsByCompanyKeyId = async (values) => {
+    const forestDocData = await companyDAO.getForestDoecumentsByCompanyKeyId(
+        values
+    );
+    return forestDocData;
+};
+
 
 export default {
     getPendingCompanies,
@@ -284,5 +361,11 @@ export default {
     getCompanyListingForBrandService,
     getCompanyByRoleService,
     getCompanyListingBasedOnVCPService,
-    getBuyerCompaniesService
+    getBuyerCompaniesService,
+    getAllCompanyNamesIds,
+    getAllActiveCompanies,
+    getAllPendingCompanies,
+    getAllBrandCompanies,
+    getCertificateDataByCompanyKeyId,
+    getForestDoecumentsByCompanyKeyId,
 }

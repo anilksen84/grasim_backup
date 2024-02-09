@@ -45,7 +45,10 @@ const COMPANIES = {
     BUYER_COMPANIES: "buyer",
     PARTNER_ROLES: "partner",
     NAME_NOT_FOUND: "COMPANY NAME NOT FOUND",
-    TYPE_NOT_FOUND: "COMPANY TYPE NOT FOUND"
+    TYPE_NOT_FOUND: "COMPANY TYPE NOT FOUND",
+    CERTIFICATES: "certificates",
+    ACTIVE: 'active',
+    BRANDS: 'brands'
 }
 
 
