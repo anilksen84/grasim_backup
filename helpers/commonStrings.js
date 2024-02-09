@@ -48,7 +48,9 @@ const COMPANIES = {
     TYPE_NOT_FOUND: "COMPANY TYPE NOT FOUND",
     CERTIFICATES: "certificates",
     ACTIVE: 'active',
-    BRANDS: 'brands'
+    BRANDS: 'brands',
+    ERROR_MESSAGE: 'COMPANY NOT FOUND',
+    SUPPLIER_COMPANIES: 'supplier'
 }
 
 

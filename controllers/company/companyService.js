@@ -265,6 +265,12 @@ const getBuyerCompaniesService = async (values) => {
     return await companyDAO.fetchAllBuyerCompanies(values);
 }
 
+// Service to get buyer companies
+const getSupplierCompanies = async (values) => {
+    // Calling the DAO function to fetch all buyer companies
+    return await companyDAO.fetchAllBuyerCompanies(values.companyId);
+}
+
 /*---------------------------GET SERVICES---------------------------*/
 //Service to fetch all (Active/Pending/Rejected) Company Names and ID's List in the portal
 const getAllCompanyNamesIds = async () => {
@@ -351,6 +357,7 @@ export default {
     createCompanyHistory,
     deleteCompany,
     updateCompany,
+    getSupplierCompanies,
     updateExternalCompanyToNormalService,
     getCompanyRoleIdsService,
     linkParentCompanyService,

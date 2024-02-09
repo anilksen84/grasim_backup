@@ -310,6 +310,19 @@ const getCompany = async (req, res) => {
                     data: companies
                 });
             break;
+        case COMPANIES.SUPPLIER_COMPANIES:   //Linking Parent Company
+            validatedData = await companyValidator.getCompanyDetailValidator.validateAsync({ companyId: req.user.companyId });
+            data = await companyService.getSupplierCompanies(validatedData);
+            companies = data.map((company) => new CompanyDTOMapper().map(company))
+
+            // Sending the response with the fetched data and appropriate status
+            res.status(httpStatus.OK).
+                send({
+                    error: 0,
+                    msg: COMPANIES.FETCHED_SUCCESS_MESSAGE,
+                    data: companies
+                });
+            break;
         // imported from the string array
         case COMPANIES.PARTNER_ROLES:  //Updating External Company To Normal
             validatedData = await companyValidator.getVcpPartnerCompanyTypesValidator.validateAsync({ inCompanyKeyId: req.user.companyId });

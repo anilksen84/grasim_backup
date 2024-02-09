@@ -864,6 +864,30 @@ const fetchAllBuyerCompanies = async (values) => {
     })
 }
 
+// Function to fetch all supplier companies based on company Id
+const fetchAllSupplierCompanies = async (companyId) => {
+    return await sequelize.query(`SELECT DISTINCT vwc.company_key_id,vwc.company_name, vwc.company_type_shortname , vwc.company_type_name 
+		FROM vw_companies vwc 
+		INNER JOIN company_roles_mapping crm ON crm.company_key_id = vwc.company_key_id
+        INNER JOIN company c ON c.company_id = vwc.company_key_id
+		WHERE crm.company_role_id IN (
+							
+							SELECT access_company_type_id FROM company_type_access_map 
+								WHERE company_type_id IN (
+									
+									SELECT company_role_id FROM company_roles_mapping 
+										WHERE company_key_id=$1)
+						) 
+				AND vwc.company_key_id <> $1 
+                AND vwc.company_name is not null 
+                AND  c.is_active = 1
+			ORDER BY company_name;	`,
+        {
+            type: QueryTypes.SELECT,
+            bind: [companyId]
+        })
+}
+
 // DAO To Get Company Listing for Brand
 
 const getCompanyListingForBrand = async (values, limitQuery) => {
@@ -1387,4 +1411,5 @@ export default {
     getCertificateDataByCompanyKeyId,
     getAllCompanyNamesIds,
     getForestDoecumentsByCompanyKeyId,
+    fetchAllSupplierCompanies
 }
