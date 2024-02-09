@@ -1141,6 +1141,200 @@ WHERE
     return resp[0];
 }
 
+/*---------------------------DAO'S FOR FETCH---------------------------*/
+//DAO to get Concatenated String of Rest of World Countries, i.e. except these: 'India', 'China', 'Turkey', 'Bangladesh', 'United Kingdom', 'Indonesia', 'Vietnam', 'Sri Lanka', 'Korea'
+const getRestOftheWorldCountryList = async () => {
+    const restOfTheWorldCountries = await sequelize.query(
+        `(SELECT string_agg(distinct(country),',') from company where country is not null and country <> '' and country <> '.' and country <> '{{7*7}}'
+  and country not in ('India', 'China', 'Turkey', 'Bangladesh', 'United Kingdom', 'Indonesia', 'Vietnam', 'Sri Lanka', 'Korea') and is_deleted=0 and is_active=1)`,
+        {
+            type: QueryTypes.SELECT,
+        }
+    );
+    return restOfTheWorldCountries;
+};
+//DAO to get Count of all Active Companies in the portal
+const fetchTotalRecordCountOfCompany = async () => {
+    await sequelize.query(
+        `SELECT COUNT(*) from company where is_deleted = 0 and is_active = 1;`,
+        {
+            type: QueryTypes.SELECT,
+        }
+    );
+};
+//DAO to fetch all (Active/Pending/Rejected) Company Names and ID's List in the portal
+const getAllCompanyNamesIds = async () => {
+    const companyNamesAndIDlist = sequelize.query(
+        `SELECT vwc.company_key_id, vwc.company_name, vwc.company_id FROM vw_companies vwc WHERE vwc.is_deleted = 0;`,
+        {
+            type: QueryTypes.SELECT,
+        }
+    );
+    return companyNamesAndIDlist;
+};
+//DAO to get all the active companies  based on serach_text, page_size, page_number, company_type_name, country_name
+const getAllActiveCompanies = async (values) => {
+    const activecompaniesdata = await sequelize.query(
+        `SELECT 
+      ctm.company_key_id,
+      c.company_id,
+			c.company_name,
+			ct.company_type_id,
+			ct.company_type_name,    
+			c.parent_company_id,
+      pc.company_name as parent_company_name,
+      c.company_address,            
+			c.country,
+			c.state,
+			c.city,
+			c.zip,
+			c.email_address,
+			c.phone_number,
+			c.latitude,
+			c.longitude,
+			c.created_date,
+			c.modified_date,
+      c.is_active
+	FROM company c
+		INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
+        INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
+        LEFT JOIN company pc ON pc.company_id = c.parent_company_id
+        WHERE c.is_active = 1 AND c.is_deleted=0
+    AND (   $searchText :: varchar is null
+            OR c.company_name like concat('%', $searchText :: varchar, '%')
+            OR pc.company_name like concat('%', $searchText :: varchar, '%')
+            OR c.state like concat('%', $searchText :: varchar, '%')
+            OR c.city like concat('%', $searchText :: varchar, '%')
+            OR c.email_address like concat('%', $searchText :: varchar, '%')
+            OR c.country like concat('%', $searchText :: varchar, '%') )
+    AND ( $companyTypeName :: varchar is null or $companyTypeName :: varchar = '' or company_type_name = ANY (String_to_array($companyTypeName :: varchar,',')))
+    AND ($country :: varchar is null or $country :: varchar ='' or c.country = ANY (String_to_array($country :: varchar,',')))
+    ORDER BY c.company_name LIMIT $pageSize OFFSET $recordStartCount`,
+        {
+            type: QueryTypes.SELECT,
+            bind: values,
+        }
+    );
+
+    return activecompaniesdata;
+};
+//DAO to get all the pending companies based on serach_text, page_size, page_number, company_type_name, country_name, active_status
+const getAllPendingCompanies = async (values) => {
+    const pendingcompaniesdata = await sequelize.query(
+        `SELECT
+        ctm.company_key_id,
+        c.company_id,
+		c.company_name,
+		ct.company_type_id,
+		ct.company_type_name,    
+		c.parent_company_id,
+        pc.company_name as parent_company_name,
+        c.company_address,            
+		c.country,
+		c.state,
+		c.city,
+		c.zip,
+		c.email_address,
+		c.phone_number,
+		c.latitude,
+		c.longitude,
+		c.created_date,
+		c.modified_date,
+        c.is_active,
+        c.awards,
+        c.additional_email
+        FROM company c
+		INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
+        INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
+        LEFT JOIN company pc ON pc.company_id = c.parent_company_id
+        WHERE c.is_deleted=0 AND c.is_active <> 1
+        AND ($searchText :: varchar is null 
+            OR c.company_name like concat('%', $searchText :: varchar, '%')
+            OR pc.company_name like concat('%', $searchText :: varchar, '%')
+            OR c.state like concat('%', $searchText :: varchar, '%')
+            OR c.city like concat('%', $searchText :: varchar, '%')   
+            OR c.email_address like concat('%', $searchText :: varchar, '%') 
+            OR c.country like concat('%', $searchText :: varchar, '%') 
+            OR ct.company_type_name like concat('%', $searchText :: varchar, '%'))
+        AND ( $companyTypeName :: varchar is null or $companyTypeName :: varchar = '' or company_type_name = ANY (String_to_array($companyTypeName :: varchar,',')))
+        AND ($country :: varchar is null or $country :: varchar ='' or c.country = ANY (String_to_array($country :: varchar,',')))
+        AND ($approvalStatus :: integer is null or $approvalStatus :: integer is null or c.is_active IN (select is_active from company as c where c.is_active= $approvalStatus :: integer)) 
+        ORDER BY c.company_name LIMIT $pageSize OFFSET $recordStartCount`,
+        {
+            type: QueryTypes.SELECT,
+            bind: values,
+        }
+    );
+    return pendingcompaniesdata;
+};
+//DAO to get all the companies of type BRAND
+const getAllBrandCompanies = async () => {
+    const allBrandCompaniesData = await sequelize.query(
+        `SELECT vwc.company_key_id, vwc.company_name, vwc.company_id
+  FROM vw_companies vwc 
+  WHERE company_type_shortname = 'BR' AND vwc.is_deleted = 0 order by company_name asc;`,
+        {
+            type: QueryTypes.SELECT,
+        }
+    );
+    return allBrandCompaniesData;
+};
+//DAO to get certificates details by company key id
+const getCertificateDataByCompanyKeyId = async (values) => {
+    const certificateData = await sequelize.query(
+        `SELECT 
+    c.certificate_id,
+    c.certificate_list_id,
+    cl.certificate_name as certificate_name,
+    c.certificate_issuing_body_id,
+    cib.certificate_issuing_body_name,
+    c.date_of_issue, 
+    c.date_of_expiry,
+    c.credentials_id,
+    c.credentials_url,
+    c.certificate_does_not_expire_yn,
+    c.certificate_path,
+    c.other_cert_name,
+    c.company_key_id,
+    c.is_active
+  FROM certificates c
+  INNER JOIN certificate_list cl ON c.certificate_list_id = cl.certificate_id
+  INNER JOIN certificate_issuing_body cib ON c.certificate_issuing_body_id = cib.certificate_issuing_body_id
+  WHERE c.is_deleted=0 and c.is_active = 1 and c.company_key_id = $companyKeyId
+  AND ( $searchText :: varchar is null 
+    OR cib.certificate_issuing_body_name like concat('%', $searchText, '%')
+    OR cl.certificate_name like concat('%', $searchText :: varchar, '%')
+    OR c.other_cert_name like concat('%', $searchText :: varchar, '%')
+    OR c.credentials_url like concat('%', $searchText :: varchar, '%')   
+    OR c.credentials_id like concat('%', $searchText :: varchar, '%') )
+  ORDER BY cl.certificate_name `,
+        {
+            type: QueryTypes.SELECT,
+            bind: values,
+        }
+    );
+    return certificateData;
+};
+//DAO to get all forest documents of respective company by company key id
+const getForestDoecumentsByCompanyKeyId = async (values) => {
+    const forestDocData = await sequelize.query(
+        `SELECT lfd.linked_forest_document_id,
+      lfd.company_key_id,
+      lfd.document_name,
+      lfd.document_file_name,
+      lfd.created_date,
+      lfd.modified_date
+    FROM linked_forest_document lfd
+    INNER JOIN vw_companies vc ON vc.company_key_id = lfd.company_key_id AND lfd.is_deleted=0
+    WHERE lfd.company_key_id = $companyKeyId;`,
+        {
+            type: QueryTypes.SELECT,
+            bind: values,
+        }
+    );
+    return forestDocData;
+};
+
 
 export default {
     getPendingCompanies,
@@ -1184,5 +1378,13 @@ export default {
     getCompanyListingBasedOnVCP,
     fetchCompanyRecordsForVCP,
     getCompanyListingBasedOnVCPForAdmin,
-    fetchCompanyRecordsForVCPInAdmin
+    fetchCompanyRecordsForVCPInAdmin,
+    getRestOftheWorldCountryList,
+    fetchTotalRecordCountOfCompany,
+    getAllActiveCompanies,
+    getAllPendingCompanies,
+    getAllBrandCompanies,
+    getCertificateDataByCompanyKeyId,
+    getAllCompanyNamesIds,
+    getForestDoecumentsByCompanyKeyId,
 }

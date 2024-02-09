@@ -1,4 +1,3 @@
-import UserDTO from "../user/userDTO.js"
 
 class CompanyDTO {
     companyKeyId

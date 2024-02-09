@@ -11,6 +11,14 @@ const companyTypeIDvalidator = Joi.object().keys({
     companyTypeId: Joi.number().required() // CHECKING IF BU ID IS PRESENT AND IS NOT NULL
 }).options({ abortEarly: false })
 
+// VALIDATOR FOR getCompaniesByID CONTROLLER FOR getCertificateDataByCompanyKeyId SERVICE
+const validateForCertificateDataFetch = Joi.object().keys({
+    companyKeyId: Joi.number().required(),
+    searchText: Joi.string().default("").allow(""), // allowing empty string to be passed
+    pageSize: Joi.number().required(),
+    pageNumber: Joi.number().required(),
+});
+
 // VALIDATOR FOR deleteCompany CONTROLLER
 const deleteCompanyValidator = Joi.object().keys({
     companyId: Joi.number().required(),
@@ -74,6 +82,24 @@ const getVcpPartnerCompanyTypesValidator = Joi.object().keys({
     inCompanyKeyId: Joi.number().required() // Validation for company key ID as a required number
 })
 
+// VALIDATOR FOR getAllCompanies CONTROLLER FOR getAllActiveCompanies SERVICE
+const validateForActiveCompaniesList = Joi.object().keys({
+    searchText: Joi.string().default("").allow(""), // allowing empty string to be passed
+    pageSize: Joi.number().required(),
+    pageNumber: Joi.number().required(),
+    companyTypeName: Joi.string().default("").allow(""),
+    country: Joi.string().default("").allow(""),
+});
+// VALIDATOR FOR getAllCompanies CONTROLLER FOR getAllPendingCompanies SERVICE
+const validateForPendingCompaniesList = Joi.object().keys({
+    searchText: Joi.string().default("").allow(""), // allowing empty string to be passed
+    pageSize: Joi.number().required(),
+    pageNumber: Joi.number().required(),
+    companyTypeName: Joi.string().default("").allow(""),
+    country: Joi.string().default("").allow(""),
+    approvalStatus: Joi.number().required(),
+});
+
 // Validator for getting company listing for brand
 const getCompanyListingForBrandValidator = Joi.object().keys({
     searchText: Joi.string().default("").allow(''), // Allowing an empty string for search_text with a default value of ''
@@ -85,6 +111,11 @@ const getCompanyListingForBrandValidator = Joi.object().keys({
 const getCompanyByRoleValidator = Joi.object().keys({
     companyTypeId: Joi.number().required() // Validation for company type ID as a required number
 })
+
+// VALIDATOR FOR getCompaniesByID CONTROLLER FOR getCertificateDataByCompanyKeyId SERVICE
+const validateForForestDocument = Joi.object().keys({
+    companyKeyId: Joi.number().required(),
+});
 
 export default {
     companyIDvalidator,
@@ -99,5 +130,9 @@ export default {
     getCompanyDetailValidator,
     getVcpPartnerCompanyTypesValidator,
     getCompanyListingForBrandValidator,
-    getCompanyByRoleValidator
+    getCompanyByRoleValidator,
+    validateForCertificateDataFetch,
+    validateForForestDocument,
+    validateForActiveCompaniesList,
+    validateForPendingCompaniesList
 }
