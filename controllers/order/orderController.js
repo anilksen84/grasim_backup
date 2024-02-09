@@ -391,23 +391,20 @@ const uploadOrder = async (req, res) => {
   };
    // TODO: should be done in company module
   const getSupplierCompanies = async (req, res) => {
-    logger.info(`${LoggerMessages.infoMessages.entered} getSupplierCompanies`,{filepath: filePath})
-    const { companyKeyId } = req.query; 
-      const validationData = await orderValidator.getSupplierCompanies.validateAsync({companyKeyId});
-      const result = await orderServices.getSupplierCompanies(validationData);
+     logger.info(`${LoggerMessages.infoMessages.entered} getSupplierCompanies`,{filepath: filePath})
+     // const validationData = await orderValidator.getSupplierCompanies.validateAsync({companyId});
+      const result = await orderServices.getSupplierCompanies({ companyKeyId:req.user.companyId});
           res
         .status(httpStatus.OK)
         .send({ error: 0, msg: "Supplier companies extracted successfully", data: result, totalRecords: result.length});
         logger.info(`${LoggerMessages.infoMessages.exited} getSupplierCompanies`,{filepath: filePath})
   };
-
   // TODO: should be done in company module
   const getSupplierType = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} getSupplierType`,{filepath: filePath})
-    const { companyKeyId } = req.query; 
-      const validationData = await orderValidator.getSupplierCompanies.validateAsync({companyKeyId});
+    //  const validationData = await orderValidator.getSupplierCompanies.validateAsync({companyId});
        const result = await orderServices.getSupplierType(
-        validationData
+       { companyKeyId:req.user.companyId}
       );
       res
         .status(httpStatus.OK)
