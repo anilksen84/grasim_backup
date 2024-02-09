@@ -30,4 +30,18 @@ const LoggerMessages = {
         "otherError":"ERROR! error:1, message: ",
     }
 }
-export { usersErrorMessage, companyErrorMessage, LoggerMessages}
+
+const tagMessage = {
+    successMessage: {
+        "success": "true",
+        "tagAcknowledged": "Tag acknowledged successfully",
+        "tagShortClosed": "Tag shortclosed successfully",
+        "tagSaved": "Tag saved successfully",
+        "getTagDispatchDetails": "Returned Tag dispatch details successfully",
+        "createTagRequest": "Tag request created successfully",
+        "dispatchTag": "Tag dispatched successfully"
+    },
+    errorMessage: {}
+}
+
+export { usersErrorMessage, companyErrorMessage, LoggerMessages, tagMessage}

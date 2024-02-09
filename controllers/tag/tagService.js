@@ -1,0 +1,101 @@
+import tagDAO from "./tagDAO.js";
+// import tagsDao from "./tagsDao.js";
+import { TAGS } from "../../helpers/commonStrings.js"
+import DispatchTagDTOMapper from "../../utils/dtoMappers/DispatchTagDTOMapper.js"
+import TagEntityMapper from "../../utils/entitiesMappers/TagEntityMapper.js";
+import { getNextIdToInsert, getId, getIdList } from "../../helpers/commonFunctions.js"
+import DispatchTagEntityMapper from "../../utils/entitiesMappers/DispatchTagEntityMapper.js";
+import TagDTOMapper from "../../utils/dtoMappers/TagDTOMapper.js";
+//import { Logger } from "../../config/logger.js"
+
+const getRequestTagsEmailUsers = async (value) => {
+    value = { "orderId": 3124} // Not req. just added to test the API
+    await tagDAO.getRequestTagsEmailUsers(value);
+}
+
+const getDispatchTagsEmailUsers = async (value) => {
+    value = { "orderId": 3124} // Not req. just added to test the API
+    await tagDAO.getDispatchTagsEmailUsers(value);
+}
+
+const acknowledgeTagRequest = async (value) => {
+    await tagDAO.acknowledgeTagRequest(value);
+}
+
+const shortCloseTagRequest = async (value) => {
+    await tagDAO.shortCloseTagRequest(value);
+}
+
+const saveTagImage = async (value) => {
+    await tagDAO.saveTagImage(value);
+}
+
+const declineTagRequest = async (value) => {
+    await tagDAO.declineTagRequest(value);
+}
+
+const getTagDispatchDetails = async (value) => {
+    const tagDispatchDetails = await tagDAO.getTagDispatchDetails(value);
+    const tagDispatchDetailsDTO = tagDispatchDetails.map((item) => new DispatchTagDTOMapper().map(item))
+    return tagDispatchDetailsDTO;
+}
+
+const getTags = async ( action, fromDate = '', toDate = '', searchText ='', pageSize=12 , pageNumber=1 ) => {
+    if( action === TAGS.DOWNLOAD) {
+        const totalRecords = await tagDAO.getTotalTags();
+        const tags = await tagDAO.getTags({ searchText, fromDate, toDate, "pageSize":totalRecords , "recordStartCount":0 });
+        return tags.map((tag) => new TagDTOMapper().map(tag))
+    } else {
+        const recordEndCount = pageNumber * pageSize; // SETTING END COUNT
+        const recordStartCount = recordEndCount - pageSize; // GETTING START COUNT FROM END COUNT
+        const tags = await tagDAO.getTags({ searchText, fromDate, toDate, pageSize , recordStartCount });
+        return tags.map((tag) => new TagDTOMapper().map(tag))
+    }
+}
+
+const dispatchTag = async (value) => {
+    value.dispatchId = await getNextIdToInsert("dispatch_id","tagging_dispatch_info");
+    const dispatchTagEntity = new DispatchTagEntityMapper().map(value);
+     const orderId = await getId("order_id","tagging_request","tag_id",dispatchTagEntity.tag_id);
+     const brandCompanyId = await getId("order_company_key_id","orders","order_id",orderId);
+     const supplierCompanyId = await getId("supplier_company_key_id","orders","order_id",orderId);
+     await tagDAO.dispatchTag(dispatchTagEntity);
+     const supplierCompanyName = await getId("company_name","vw_companies","company_key_id",supplierCompanyId);
+     const orderCompanyName = await getId("company_name","vw_companies","company_key_id",brandCompanyId);
+     const purchaseOrder = await getId("order_number","tagging_request","tag_id",dispatchTagEntity.tag_id);
+     const contactName = await getId("contact_name","tagging_request","tag_id",dispatchTagEntity.tag_id);
+     return { dispatchId: value.dispatchId, supplierCompanyName, orderCompanyName, purchaseOrder, contactName }
+}
+
+const createTagRequest = async (value) => {
+    value.tagId = await getNextIdToInsert("tag_id","tagging_request");
+    value.brandCompanyKeyId = await getId("order_company_key_id","orders","order_id",value.orderId); 
+    value.assetId = await getId("asset_id","orders","order_id",value.orderId); 
+    const tagEntity = new TagEntityMapper().map(value); 
+    await tagDAO.createTagRequest(tagEntity)
+    const supplierCompanyId = await getId("supplier_company_key_id","orders","order_id",value.orderId); 
+    const supplierCompanyName = await getId("company_name","vw_companies","company_key_id",supplierCompanyId); 
+    const orderCompanyName = await getId("company_name","vw_companies","company_key_id",value.brandCompanyKeyId); 
+    return { tagId: value.tagId, supplierCompanyId, supplierCompanyName, orderCompanyName }
+}
+
+const getTagsByCompany = async ( companyKeyId, fromDate = '', toDate = '', searchText ='', pageSize=12 , pageNumber=1 ) => {
+        const recordEndCount = pageNumber * pageSize; // SETTING END COUNT
+        const recordStartCount = recordEndCount - pageSize; // GETTING START COUNT FROM END COUNT
+        const tags = await tagDAO.getTags({ searchText, fromDate, toDate, pageSize , recordStartCount });
+        const userIdList = await getIdList("user_id","users","company_key_id",companyKeyId)
+        const result = tags.filter(tag => 
+             userIdList.includes(tag.created_by));
+        return result.map((item) => new TagDTOMapper().map(item))
+}
+
+// Service to update the Tracer Certificate name in the tagging table
+const updateTracerCertificateName = async (values) => {
+    const resp = await tracerTestDAO.updateTracerCertificateName(values);
+    return resp;
+  }
+
+export default {
+    acknowledgeTagRequest, shortCloseTagRequest, saveTagImage, declineTagRequest, getTagDispatchDetails, getTags, getRequestTagsEmailUsers,
+    getDispatchTagsEmailUsers, dispatchTag, createTagRequest, getTagsByCompany, updateTracerCertificateName
+}

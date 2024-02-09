@@ -47,4 +47,15 @@ const BANNERS = {
 
 }
 
-export { ORDERS, USERS, PROCESS_LOSS, PRODUCTS }
+const TAGS = {
+    ACKNOWLEDGE:"acknowledge",
+    SHORTCLOSE:"short-close",
+    SAVE:"save",
+    DISPATCH: "dispatch",
+    DECLINE: "decline",
+    DOWNLOAD: "download",
+    BRAND: "brand",
+    GARMENT: "garment"
+}
+
+export { ORDERS, USERS, PROCESS_LOSS, PRODUCTS, TAGS }
