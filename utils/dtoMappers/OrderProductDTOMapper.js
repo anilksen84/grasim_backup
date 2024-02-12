@@ -18,7 +18,7 @@ class  OrderProductDTOMapper extends IDTOMapper{
         orderProductDto.glm = data.glm
         orderProductDto.mpg = data.mpg
         orderProductDto.gpg = data.gpg
-        orderProductDto.blendPercentage
+        orderProductDto.blendPercentage = data.blend_percentage
         return orderProductDto
     }
     

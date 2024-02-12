@@ -70,7 +70,7 @@ const updateOrder = async (req, res) => {
       const { orderId } = req.params;
       const {companyId: orderCompanyKeyId} = req.user
       const {userId} = req.user
-      const {orderNumber, supplierCompanyKeyId, orderDate, orderExpectedDate, orderDescription} = req.body;
+      const {orderNumber, supplierCompanyKeyId, orderDate, orderExpectedDate, orderDescription,linkedOrderId} = req.body;
       const result = await orderValidator.updateOrder.validateAsync({orderId, orderNumber, orderCompanyKeyId, supplierCompanyKeyId, orderDate, orderExpectedDate, orderDescription, userId })
       const [data] = await orderServices.updateOrder( result )
       res.send(
