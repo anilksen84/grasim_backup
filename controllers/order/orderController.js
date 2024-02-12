@@ -223,7 +223,7 @@ const addOrderProduct = async (req, res) => {
  //   const (companykeyId,productName,productDescription,productQty,productUom,glm,blendPercentage,mpg,userId,gpg) = validationData;
     //const { order_number, order_companykeyid } = req.query;
     const orderProductEntity = new OrderProductEntityMapper().map(validationData)
-    const result = await orderServices.addOrderProduct(orderProductEntity,companyKeyId);
+    const result = await orderServices.addOrderProduct(orderProductEntity,companyKeyId,productName);
     res
       .status(httpStatus.OK)
       .send({ error: 0, msg: "Order Product added successfully", data: result });
@@ -286,15 +286,12 @@ const uploadOrder = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} uploadOrder`,{filepath: filePath})
    const validationData = await orderValidator.uploadOrder.validateAsync(req.body);
     const {
-       user_id,
-       companykey_id
+       userId,
+       companyKeyId
       } = validationData;
- 
-    const result = await orderServices.uploadOrder(
-      user_id,
-      companykey_id
-     
-    );
+ console.log('here')
+    const result = await orderServices.uploadOrder(validationData)
+        
     res
       .status(httpStatus.OK)
       .send({ error: 0, msg: "Orders unlink successfully", data: result });
@@ -376,13 +373,13 @@ const uploadOrder = async (req, res) => {
         pageSize,
         pageNumber,
       } = validationData;
-        const result = await orderServices.getLinkingOrders(
+        const result = await orderServices.getLinkingOrders({
           companyId,
           fromDate,
           toDate,
           searchText,
           pageSize,
-          pageNumber,
+          pageNumber}
       );
       res
         .status(httpStatus.OK)
