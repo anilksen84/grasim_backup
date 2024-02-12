@@ -80,7 +80,7 @@ WHERE sl.stock_lot_id = $stockLotid
 }
 
 const getTotalrecordCount = async(results)=>{
-    console.log(results);
+
     const res = await sequelize.query(`SELECT COUNT(sl.stock_lot_id)
     FROM stock_lots sl
     INNER JOIN product p ON p.product_id = sl.product_id
@@ -164,12 +164,12 @@ const getStocklots = async(results)=>{
         )
         AND sl.is_deleted = 0
     ORDER BY sl.created_date DESC
-    LIMIT $pageSize - 1 OFFSET $recordStartCount ;`,{
+    LIMIT $pageSize OFFSET $recordStartCount ;`,{ 
 
         type: QueryTypes.SELECT,
             bind: results
     });
-    return res[0];
+    return res;
 }
 export default {
     getCompanyidOfstocksLot,

@@ -29,19 +29,43 @@ const getStocklots = async(results)=>{
       const recordStartCount = recordEndCount - results.pageSize;
 
       const companyId = await stocksDAO.getCompanyidOfstocksLot(results);
-      console.log(companyId);
+      
       results.recordStartCount=recordStartCount;
       results.companyId= companyId;
-      console.log("company id value after results",results);
-      const getTotalrecordCount = await stocksDAO.getTotalrecordCount(results);
-      console.log(getTotalrecordCount);
+      
       const result = await stocksDAO.getStocklots(results); 
-      return [getTotalrecordCount,result];
+      return result;
+    
+}
+
+const getStocklotsCount = async(results)=>{
+    if (results.searchText == '') {
+        results.searchText = null
+      }
+      if (results.fromDate == '') {
+          results.fromDate = null
+      }
+      if (results.toDate == '') {
+          results.toDate = null
+      }
+     
+      const recordEndCount = results.pageNumber * results.pageSize;
+      const recordStartCount = recordEndCount - results.pageSize;
+
+      const companyId = await stocksDAO.getCompanyidOfstocksLot(results);
+    
+      results.recordStartCount=recordStartCount;
+      results.companyId= companyId;
+      
+      const getTotalrecordCount = await stocksDAO.getTotalrecordCount(results);
+      
+      return getTotalrecordCount;
     
 }
 
 export default {
     getAllstocksLotsforCompany,
     getStocklotByid,
-    getStocklots
+    getStocklots,
+    getStocklotsCount
 }

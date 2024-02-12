@@ -53,7 +53,10 @@ const getStocklots = async(req,res)=>{
     
     const results = await stocksValidator.getStocklotsValidator.validateAsync({companyKeyid:companyId, searchText: action.searchText, fromDate: action.fromDate, toDate: action.toDate, pageSize: action.pageSize, pageNumber: action.pageNumber})
     
-    const data = await stocksService.getAllstocksLotsforCompany(results);
+    const data = await stocksService.getStocklots(results);
+    
+    const totalCount = await stocksService.getStocklotsCount(results);
+    
     const stocks = data.map((stock)=> new stockLotsDTOMapper().map(stock))
 
     //setting success message
@@ -62,7 +65,7 @@ const getStocklots = async(req,res)=>{
      res.send({
         error: 0,
         msg: successMessage,
-        data: stocks
+        data: [totalCount,stocks]
     })
     logger.info(`${LoggerMessages.infoMessages.exited} getStocklots`, { filepath: filePath });
 
