@@ -14,6 +14,7 @@ class UploadOrderEntity {
     blend_percentage
     link_purchase_order
     created_by
+
 }
 
 export default UploadOrderEntity

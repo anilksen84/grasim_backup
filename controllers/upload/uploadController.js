@@ -16,8 +16,6 @@ import uploadService from './uploadService.js';
 import uploadValidator from './uploadValidator.js';
 import { getColumnNumber } from '../../helpers/commonFunctions.js';
 import UploadOrderEntityMapper from '../../utils/entityMapper/UploadOrderEntityMapper.js';
-import uploadDAO from './uploadDAO.js';
-import sequelize from '../../config/config.js';
 XLSX.set_cptable(cpexcel);
 
 // 1 CHECK FOR FILE TYPE
@@ -31,12 +29,25 @@ XLSX.set_cptable(cpexcel);
 // STEPS
 // 1 STORAGE UTILS : CREATE A FILEUPLOAD
 
+class Entity {
+    entities = []
+
+    set(value) {
+        this.entities.push(value)
+    }
+
+    get(key) {
+        return this.entities[key]
+    }
+}
+
 const uploadFile = async (req, res) => {
     const { companyId, userId, companyTypeId } = req.user
     const validationErrors = []
     const rows = []
     const headers = []
-    const entities = []
+    let data
+    const entities = new Entity()
 
     if (!req.files.uploadFile) {
         res.status(httpStatus.NOT_ACCEPTABLE).send({
@@ -75,16 +86,17 @@ const uploadFile = async (req, res) => {
     })
 
     rows.map((row, index) => {
-        // if(type == 'Order')
-        // CHECK THE TYPE OF THE UPLOADER FIRST AND THEN CALL THE REQUIRED VALIDATOR
-
         //4
-
         if (type == 'Order') {
             //5
             switch (companyTypeId) {
                 case 4:
-                    const data = uploadValidator.FFMOrderValidator.validate(row)
+                case 8:
+                case 5:
+                case 2:
+                case 3:
+                case 7:
+                    data = uploadValidator.FFMBuyingHouseGarmentSpinnerGFMTraderOrderValidator.validate(row)
                     if (data.error) {
                         data.error.details.map((err) => {
                             let columnNumber = getColumnNumber(headers.indexOf(err.path[0]))
@@ -93,7 +105,46 @@ const uploadFile = async (req, res) => {
                         })
                     } else {
                         const order = new UploadOrderEntityMapper().map(data.value, userId)
-                        entities.push(order)
+                        entities.set(order)
+                    }
+                    break
+                case 12:
+                    data = uploadValidator.FlatknitterOrderValidator.validate(row)
+                    if (data.error) {
+                        data.error.details.map((err) => {
+                            let columnNumber = getColumnNumber(headers.indexOf(err.path[0]))
+                            const error = uploadService.createError(index, columnNumber, err.message)
+                            validationErrors.push(error)
+                        })
+                    } else {
+                        const order = new UploadOrderEntityMapper().map(data.value, userId)
+                        entities.set(order)
+                    }
+                    break
+                case 6:
+                    data = uploadValidator.BrandOrderValidator.validate(row)
+                    if (data.error) {
+                        data.error.details.map((err) => {
+                            let columnNumber = getColumnNumber(headers.indexOf(err.path[0]))
+                            const error = uploadService.createError(index, columnNumber, err.message)
+                            validationErrors.push(error)
+                        })
+                    } else {
+                        const order = new UploadOrderEntityMapper().map(data.value, userId)
+                        entities.set(order)
+                    }
+                    break
+                case 9:
+                    data = uploadValidator.IPOrderValidator.validate(row)
+                    if (data.error) {
+                        data.error.details.map((err) => {
+                            let columnNumber = getColumnNumber(headers.indexOf(err.path[0]))
+                            const error = uploadService.createError(index, columnNumber, err.message)
+                            validationErrors.push(error)
+                        })
+                    } else {
+                        const order = new UploadOrderEntityMapper().map(data.value, userId)
+                        entities.set(order)
                     }
                     break
                 default:
@@ -109,15 +160,17 @@ const uploadFile = async (req, res) => {
         return
     }
 
+    console.log(entities)
+
     //6
-    await uploadDAO.insertBulk(entities, type, userId)
+    // await uploadDAO.insertBulk(entities, type, userId)
 
     // DUMMY CALL
     // await sequelize.query(`CALL usp_upload_order_data(${userId}, ${companyId},'')`)
 
     res.status(httpStatus.OK).send({
         success: true,
-        msg: "BULK UPLOAD DONE SUCCESSFULLY"
+        msg: entities
     })
 
 }
