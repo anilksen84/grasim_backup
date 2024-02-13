@@ -310,8 +310,7 @@ const getUom = async (companyKeyId, unitMapType) => {
          return result;
 }
 
-// this query for get UOM
-const addOrderProduct = async (value,company_key_id,productName) => {
+const addOrderProductForCsv = async (value,company_key_id,productName) => {
   console.log("FDSJDK",value,company_key_id,productName)
   if(value.GLM==''){
     value.GLM = 0;
@@ -346,6 +345,74 @@ const addOrderProduct = async (value,company_key_id,productName) => {
 
   if (value.product_id == 0) {
     console.log('AAAAAAAAAAAAA')
+    value.product_name = productName;
+    value.company_key_id = company_key_id
+    const productIds = await addProductByProductName(value)
+    
+      if (productIds == 0) {
+         b_result = 1;
+      } else {
+         b_result = 0;
+      }
+  }
+  
+  if (value.product_id != 0) {
+
+    let data3 = await orderDAO.checkOrderProductCount(value);
+
+    const checkExist3 = data3[0].total;
+
+        if (checkExist3 == 0) {
+           data3  = await orderDAO.insertDataOrderProduct(value)
+        
+           b_result = 1;
+
+        } else {
+           b_result = 0;
+        }
+
+  } else {
+     b_result = 0;
+  }
+  return b_result;
+}
+
+
+const addOrderProduct = async (value,company_key_id,productName) => {
+  console.log("FDSJDK",value,company_key_id,productName)
+  if(value.GLM==''){
+    value.GLM = 0;
+  }
+  if(value.MPG==''){
+    value.MPG = 0;
+  }
+  if(value.GPG==''){
+    value.GPG = 0;
+  }
+  //const orderProductEntity = new OrderProductEntityMapper().map({productQty, productId, productDescription, productUom, GLM, MPG, GPG, blendPercentage, userId, orderId});
+  
+  const data1 = await orderDAO.checkCompanyTypeMapping({company_key_id});
+  
+    const checkExist = data1[0].total;
+
+      if (checkExist == 0) {
+         value.GLM = 0;// to confirm on this With Anil
+         value.MPG = 0;// to confirm on this With Anil
+      }
+
+  const data2 = await orderDAO.checkCompanyTypeMappingFkYd({company_key_id});
+
+    const checkExist2 = data2[0].total;
+
+      if (checkExist2 == 0) {
+        value.GPG = 0;// to confirm on this With Anil
+      }
+
+  let b_result = 0;
+
+
+  if (value.product_id == 0) {
+  
     value.product_name = productName;
     value.company_key_id = company_key_id
     const productIds = await addProductByProductName(value)
@@ -412,14 +479,12 @@ console.log('ZNNN')
 
     } else {
 // TODO: need product DTO and DAO have to extend here
-      if (v_companytype == 'BR') {
-
-        console.log('heeelo')
-        const vProductTypeId = data2[0].product_type_id;
-
+      if (v_companytype == 'BR') {      
+        const vProductTypeId = data2[0].product_type_id;        
+        value.vProductTypeId = vProductTypeId
         const data6 = await orderDAO.insertProductByProductName(value);
 
-        productId = await sequelize.query(`select MAX(product_id) from product)`);
+        productId = await sequelize.query(`select MAX(product_id) from product`);
         
       } else {
         productId = 0;
@@ -599,8 +664,10 @@ const uploadOrder = async (value) => {
   
         }
 
+        
+
         const checkExists14 = await orderDAO.getOrderUploadCountWithProduct({purchaseOrder:data1[i].purchase_order, supplierCompanyName:data1[i].supplier_company_name,product:data1[i].product})
-  
+       
         
         if (checkExists14 > 0) {
 
@@ -614,9 +681,8 @@ const uploadOrder = async (value) => {
   
         }
 
-        var orderId = 0;
-  
-        // shivani service
+         
+        var orderId = await getOrderIdByOrderNumber(data1[i].purchase_order,value.companyKeyId)
         
         if (orderId == -1) {
   
@@ -632,27 +698,27 @@ const uploadOrder = async (value) => {
         
         if (orderId == 0) {
   
-          if (data1[i].order_description == 'null') {
-            data1[i].order_description = " ";
-          }
-          
-          
-         // CALL`usp_create_order`(purchaseorder, companykey_id, supplier_companyid, dataorder_date, orderexpecteddate, orderdescription, 'Open', user_id, orderid);
-         console.log('AAAA9',data1[i].purchase_order)
-         console.log('AAAA9',value.companyKeyId)
-         console.log('AAAA9',supplierCompanyId)
-         console.log('AAAA9',data1[i].order_date)
-         console.log('AAAA9',data1[i].order_expected_date)
-         console.log('AAAA9',value.userId)
-        
-        const orderIdInsert = await createOrder(data1[i].purchase_order, value.companyKeyId, supplierCompanyId,data1[i].order_date,'Open', data1[i].order_description, data1[i].order_expected_date, value.userId);
-        
-        orderId = orderIdInsert[0].orderid
-        
-          // CALL `usp_place_order`(orderid,companykey_id,user_id);
-  
-          //let order_status = 1;
-  
+              if (data1[i].order_description == 'null') {
+                data1[i].order_description = " ";
+              }
+              
+              
+            // CALL`usp_create_order`(purchaseorder, companykey_id, supplier_companyid, dataorder_date, orderexpecteddate, orderdescription, 'Open', user_id, orderid);
+            console.log('AAAA9',data1[i].purchase_order)
+            console.log('AAAA9',value.companyKeyId)
+            console.log('AAAA9',supplierCompanyId)
+            console.log('AAAA9',data1[i].order_date)
+            console.log('AAAA9',data1[i].order_expected_date)
+            console.log('AAAA9',value.userId)
+            
+            const orderIdInsert = await createOrder(data1[i].purchase_order, value.companyKeyId, supplierCompanyId,data1[i].order_date,'Open', data1[i].order_description, data1[i].order_expected_date, value.userId);
+            
+            orderId = orderIdInsert[0].orderid
+            
+              // CALL `usp_place_order`(orderid,companykey_id,user_id);
+      
+              //let order_status = 1;
+      
         }
   
         if (orderId > 0) {
@@ -669,7 +735,7 @@ const uploadOrder = async (value) => {
             }
             console.log('OrderId',orderId)
   
-          const b_result_add_order_product = await addOrderProduct(orderId, value.companyKeyId, data1[i].product, '', '', data1[i].quantity, data1[i].unit, data1[i].glm, data1[i].mpg, data1[i].blend_percentage, value.userId, data1[i].gpg); // CALLING ANOTHER SP
+          const b_result_add_order_product = await addOrderProductForCsv({order_id:orderId,product_id:0, product_description:null, product_qty:data1[i].quantity, product_uom:data1[i].product_unit, GLM:data1[i].glm, MPG:data1[i].mpg, blend_percentage:data1[i].blend_percentage, created_by:value.userId, GPG:data1[i].gpg},value.companyKeyId,data1[i].product); // CALLING ANOTHER SP
 
           console.log('ABCD',b_result_add_order_product)
   
@@ -881,6 +947,7 @@ const getOrderEmailUsers = async (value) => {
 
 //  to get the orderId by orderNumber
 const getOrderIdByOrderNumber = async (order_number, order_companykeyid) => {
+  console.log('here',order_number)
   let orderid;
   const checkOrderExists = await orderDAO.checkIsOrderExists(order_number, order_companykeyid, "orders", "order_number", "order_company_key_id");
   if (checkOrderExists[0].count > 0) {
@@ -1054,5 +1121,6 @@ export default {
   getUom, createOrder, checkOrderNoDuplicate, addOrderProduct, uploadOrder,
   getOrderEmailUsers, getOrderIdByOrderNumber, updateOrder, updateOrderProduct,
   deleteOrder, deleteOrderProduct, unlinkOrder, isOrderShipmentStarted, getLinkingOrders, linkOrder,
-  getIncomingOrders, getOutgoingOrders, updateIPOrderProcessFlow, generateOrder,getSupplierCompanies,getSupplierType
+  getIncomingOrders, getOutgoingOrders, updateIPOrderProcessFlow, generateOrder,getSupplierCompanies,getSupplierType,
+  addOrderProductForCsv
 }

@@ -1000,9 +1000,9 @@ const getProductIdByProductName = async(value) => {
 }
 
 const insertProductByProductName = async(value) => {
-
+console.log('here',value)
     return await sequelize.query(`INSERT INTO product (product_id,product_name, product_description,  product_type_id, product_uom, company_key_id, created_by)
-    VALUES ((select max(product_id) from product) + 1, $product_name, $product_description,  $vProductTypeId, $productUom,$companykeyId, $userId)`,
+    VALUES ((select max(product_id) from product) + 1, $product_name, $product_description,  $vProductTypeId, $product_uom,$company_key_id, $created_by)`,
 
     {
         bind: value,

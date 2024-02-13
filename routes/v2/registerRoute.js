@@ -5,6 +5,9 @@ const registerRouter = express.Router()
 
 registerRouter.post("/", registerController.register)
 
-//registerRouter.post("/logout", authenticationController.logout)
+registerRouter.get("/checkCompany", registerController.checkCompanyName)
+
+registerRouter.get("/checkUser", registerController.checkUserExists)
+
 
 export default registerRouter

@@ -1,5 +1,5 @@
 import express from 'express';
-//import registerRoute from './registerRoute.js'
+import registerRoute from './registerRoute.js'
 import lookUpsRoute from './lookupsRoute.js';
 import authRoute from './authRoute.js'
 
@@ -10,6 +10,6 @@ publicRoute.use("/lookups", lookUpsRoute)
 publicRoute.use("/dummy/auth", authRoute)
 
 //register
-//publicRoute.use("/register", registerRoute)
+publicRoute.use("/register", registerRoute)
 
 export default publicRoute;
