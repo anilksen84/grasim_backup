@@ -53,8 +53,26 @@ const getBusinessUnitByCompanyId = async (companyId) => {
         })
 }
 
+const getCompanyIdFromCompanyBUId = async (companyBuId) => {
+    return await sequelize.query(`SELECT company_id from company_bu where company_bu_id=$1 limit 1`, {
+        type: QueryTypes.SELECT,
+        bind: [companyBuId]
+    })
+}
+
+const checkIfCompanyBUExist = async (companyBUName, companyId, companyBUId) => {
+    return await sequelize.query(`SELECT COUNT(*)  FROM company_bu 
+                                    WHERE 	company_bu_name = $1 and is_deleted=0 and company_id IN (Select company_id from company where is_active =1 and company_id != 1) 
+                                            AND ( $3 = '' OR company_bu_id != $3) `, {
+        type: QueryTypes.SELECT,
+        bind: [companyBUName, companyId, companyBUId]
+    })
+}
+
 export default {
     getBusinessUnitById,
     deleteBusinessUnit,
-    getBusinessUnitByCompanyId
+    getBusinessUnitByCompanyId,
+    getCompanyIdFromCompanyBUId,
+    checkIfCompanyBUExist
 }
