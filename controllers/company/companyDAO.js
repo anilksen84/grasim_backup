@@ -92,6 +92,13 @@ const getCompanyTypeIdFromCompanyId = async (companyKeyId) => {
     return companyTypeId.length > 0 ? companyTypeId[0].company_type_id : null
 }
 
+const deleteExistingCompanyRoles = async (companyId) => {
+    return await sequelize.query(`DELETE FROM company_roles_mapping WHERE company_key_id = $1;`, {
+        bind: [companyId],
+        type: QueryTypes.DELETE
+    })
+}
+
 const getCompanyTypeNameFromCompanyTypeId = async (companyTypeId) => {
     const companyName = await sequelize.query(`SELECT company_type_name from company_type where company_type_id = $1`, {
         bind: [companyTypeId],
@@ -1303,6 +1310,14 @@ const getAllBrandCompanies = async () => {
     );
     return allBrandCompaniesData;
 };
+
+const createCompanyRoles = async (id, companyId, companyRole) => {
+    return await sequelize.query(`INSERT INTO company_roles_mapping(company_roles_map_id,company_key_id,
+                                company_role_id) VALUES ($1,$2, $3);`, {
+        bind: [id, companyId, companyRole],
+        query: QueryTypes.INSERT
+    })
+}
 //DAO to get certificates details by company key id
 const getCertificateDataByCompanyKeyId = async (values) => {
     const certificateData = await sequelize.query(
@@ -1359,6 +1374,21 @@ const getForestDoecumentsByCompanyKeyId = async (values) => {
     return forestDocData;
 };
 
+const getExternalCompanyFromCompanyName = async (companyName) => {
+    return await sequelize.query(`SELECT is_external from vw_companies 
+			                                            WHERE 	company_name = $1 and is_deleted=0;`, {
+        type: QueryTypes.SELECT,
+        bind: [companyName]
+    })
+}
+
+const checkCompanyExists = async (companyName) => {
+    return await sequelize.query(`SELECT COUNT(*) FROM vw_companies 
+			                                        WHERE company_name = $1 and is_deleted=0 ;`, {
+        type: QueryTypes.SELECT,
+        bind: [companyName]
+    })
+}
 
 export default {
     getPendingCompanies,
@@ -1370,6 +1400,10 @@ export default {
     checkCertExists,
     deleteCompany,
     updateCompany,
+    checkCompanyExists,
+    createCompanyRoles,
+    getExternalCompanyFromCompanyName,
+    deleteExistingCompanyRoles,
     getCompanyIdByCompanyKeyId,
     updateCompanyToNormal,
     getCompanyRoleIdFromCompanyRolesMapping,
