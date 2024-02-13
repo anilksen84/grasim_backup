@@ -32,13 +32,16 @@ XLSX.set_cptable(cpexcel);
 class Entity {
     entities = []
 
-    set(value) {
-        this.entities.push(value)
+    set(value, userId) {
+        const order = new UploadOrderEntityMapper().map(value, userId)
+        this.entities.push(order)
     }
 
-    get(key) {
-        return this.entities[key]
+    getByPurchaseOrder(key) {
+        return this.entities.filter((entity) => entity.purchase_order == key)
     }
+
+
 }
 
 const uploadFile = async (req, res) => {
@@ -104,8 +107,7 @@ const uploadFile = async (req, res) => {
                             validationErrors.push(error)
                         })
                     } else {
-                        const order = new UploadOrderEntityMapper().map(data.value, userId)
-                        entities.set(order)
+                        entities.set(data.value, userId)
                     }
                     break
                 case 12:
@@ -117,8 +119,7 @@ const uploadFile = async (req, res) => {
                             validationErrors.push(error)
                         })
                     } else {
-                        const order = new UploadOrderEntityMapper().map(data.value, userId)
-                        entities.set(order)
+                        entities.set(data.value, userId)
                     }
                     break
                 case 6:
@@ -130,8 +131,7 @@ const uploadFile = async (req, res) => {
                             validationErrors.push(error)
                         })
                     } else {
-                        const order = new UploadOrderEntityMapper().map(data.value, userId)
-                        entities.set(order)
+                        entities.set(data.value, userId)
                     }
                     break
                 case 9:
@@ -143,8 +143,7 @@ const uploadFile = async (req, res) => {
                             validationErrors.push(error)
                         })
                     } else {
-                        const order = new UploadOrderEntityMapper().map(data.value, userId)
-                        entities.set(order)
+                        entities.set(data.value, userId)
                     }
                     break
                 default:
@@ -160,8 +159,10 @@ const uploadFile = async (req, res) => {
         return
     }
 
-    console.log(entities)
-
+    const resp = entities.getByPurchaseOrder("Furkhan").filter((entity) => entity.supplier_company_name == 'ajsajnsjas')
+    if (resp.length > 0) {
+        console.log(resp)
+    }
     //6
     // await uploadDAO.insertBulk(entities, type, userId)
 
