@@ -1,5 +1,15 @@
-import express from "express"
+import express from 'express'
+import businessUnitController from '../../controllers/businessUnit/businessUnitController.js'
+import authHandler from '../../middlewares/authHandler.js'
 
-const businessUnit = express.Router()
+const businessUnitRoute = express.Router()
+businessUnitRoute.use(authHandler.checkTokenValidation)
 
-export default businessUnit;
+businessUnitRoute.get("/:businessUnitId", businessUnitController.getBusinessUnitById)
+
+businessUnitRoute.delete("/:businessUnitId", businessUnitController.deleteBusinessUnit)
+
+businessUnitRoute.get("/", businessUnitController.getBusinessUnit)
+
+
+export default businessUnitRoute;
