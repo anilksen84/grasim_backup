@@ -425,7 +425,7 @@ const getShipmentById = async (req, res) => {
       data: result,
     });
   }
-  if (req.query.type == SHIPMENTS.PRODUCT_LOTS) // TODO in query
+  if (req.query.type == SHIPMENTS.PRODUCT_LOTS) 
   {
     const validationData = await shipmentValidator.viewShipment.validateAsync({ shipmentId: req.params.shipmentId });
     const result = await shipmentServices.getShipmentProductLotsByShipmentId(validationData);
@@ -730,6 +730,9 @@ const deleteShipmentProductLots = async (req, res) => {
 
 const createShipment = async (req, res) => {
   const action = req.body
+  
+  const sellerCompanyKeyId  = req.user.companyId
+  console.log("createShipment",sellerCompanyKeyId)
   logger.info(`${LoggerMessages.infoMessages.entered} createShipment1`, { filepath: filePath })
   const { companyId, userId } = req.user
   if (action.type == SHIPMENTS.FOREST) {
@@ -752,10 +755,10 @@ const createShipment = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} createShipment`, { filePath: filePath })
     // const shipmentProductId = req.params.productId;
     const { invoiceNumber, invoiceDate, shipmentTransportMode, shipmentDescription, buyerCompanyKeyId
-      , sellerCompanyKeyId, sellerCompanyTypeName, buyerCompanyBuId, sellerCompanyBuId, forestCompanyKeyId, userId } = req.body
+      , buyerCompanyBuId, sellerCompanyBuId, forestCompanyKeyId, userId } = req.body
     const validationData = await shipmentValidator.createShipment.validateAsync({
       invoiceNumber, invoiceDate, shipmentTransportMode, shipmentDescription, buyerCompanyKeyId
-      , sellerCompanyKeyId, sellerCompanyTypeName, buyerCompanyBuId, sellerCompanyBuId, forestCompanyKeyId, userId
+      , sellerCompanyKeyId, buyerCompanyBuId, sellerCompanyBuId, forestCompanyKeyId, userId
     });
     const entityData = new ShipmentEntityMapper().map(validationData)
     //console.log("entityData",entityData)

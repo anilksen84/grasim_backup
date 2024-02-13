@@ -73,7 +73,7 @@ const createShipment = Joi.object().keys({
     shipmentDescription: Joi.string().allow(''),
     buyerCompanyKeyId: Joi.number().required(),
     sellerCompanyKeyId: Joi.number().required(),
-    sellerCompanyTypeName: Joi.string().required(),
+    //sellerCompanyTypeName: Joi.string().required(),
     buyerCompanyBuId: Joi.number().required(),
     sellerCompanyBuId: Joi.number().required(),
     forestCompanyKeyId: Joi.number().required().allow(""),
