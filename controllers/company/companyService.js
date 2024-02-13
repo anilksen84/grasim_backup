@@ -111,6 +111,36 @@ const getCompanyRoleIdsService = async (values) => {
 
 }
 
+// INTERNAL FUNCTION TO CREATE COMPANY ROLES BY PASSING A STRING OF COMPANY ROLE AND COMPANY ID
+const createCompanyRoles = async (companyId, companyRoleIds) => {
+    await companyDAO.deleteExistingCompanyRoles(companyId)
+    const roles = companyRoleIds.split(',')
+    for (var i = 0; i < roles.length; i++) {
+        const id = await getNextIdToInsert('company_roles_map_id', 'company_roles_mapping')
+        await companyDAO.createCompanyRoles(id, companyId, parseInt(roles[i]))
+    }
+}
+
+
+// INTERNAL FUNCTION TO CHECK IF COMPANY NAME IS PRESENT ALREADY AND RETURN 2 IF EXTERNAL COMPANY AND 1 IF OTHER COMPANIES
+const isCompanyNameDuplicateService = async (companyName) => {
+    var isExternalCompany = await companyDAO.getExternalCompanyFromCompanyName(companyName)
+    if (isExternalCompany.length == 0) {
+        throw new APIError(httpStatus.NOT_FOUND, COMPANIES.NAME_NOT_FOUND)
+    }
+    if (isExternalCompany[0].is_external == 1) {
+        return 2;
+    }
+    const isCompanyPresent = await companyDAO.checkCompanyExists(companyName)
+    if (isCompanyPresent.length == 0) {
+        throw new APIError(httpStatus.NOT_FOUND, COMPANIES.NAME_NOT_FOUND)
+    }
+    if (isCompanyPresent[0].count != 0) {
+        return 1;
+    }
+    return 0;
+}
+
 // Service to link parent company
 const linkParentCompanyService = async (values) => {
     // Initializing variables
@@ -360,6 +390,8 @@ export default {
     getSupplierCompanies,
     updateExternalCompanyToNormalService,
     getCompanyRoleIdsService,
+    isCompanyNameDuplicateService,
+    createCompanyRoles,
     linkParentCompanyService,
     getCompanyListingBasedOnVCPForAdminService,
     getCompanyDetailService,
