@@ -3486,6 +3486,106 @@ WHERE cb.is_deleted = 0 AND ctm.company_key_id = $companyKeyId ;;`,
 
     return res;
 }
+const getOrderIdAndOrderNumberByCompanyKeyID = async (value) => {
+    const res = await sequelize.query(`SELECT
+    orders.order_id, 
+    orders.order_number
+    -- sum(op.product_qty),
+    -- (select sum(product_qty) from order_product where order_id=order.order_id group by order_id) as order_qty_che,
+    -- (Select sum(shipment_product.product_qty) from shipment_product where is_deleted=0 and shipment_id =  sp.shipment_id group by shipment_id )as product_sum
+    
+    -- sum(sp.product_qty) 
+
+FROM orders 
+
+INNER JOIN company_type_map ctm ON ctm.company_key_id = orders.order_company_key_id
+INNER JOIN company c ON c.company_id=ctm.company_id
+Right JOIN order_product op ON  orders.order_id = op.order_id
+INNER JOIN order_shipments os ON  op.order_id = os.order_id 
+INNER JOIN shipment_product sp ON   os.shipment_id = sp.shipment_id
+INNER JOIN shipment s ON   sp.shipment_id = s.shipment_id 
+
+WHERE supplier_company_key_id = $companyKeyId
+AND orders.order_company_key_id = $buyerCompanyKeyId
+-- AND op.product_qty < added_qty
+AND orders.is_deleted = 0 AND s.is_shipped = 1 
+AND s.is_cancelled = 0 and s.is_rejected = 0 and s.is_deleted = 0 
+GROUP BY orders.order_id,op.order_id  having (Select sum(shipment_product.product_qty) from shipment_product where shipment_id in (select order_shipments.shipment_id from order_shipments inner join shipment 
+ on order_shipments.shipment_id = shipment.shipment_id where order_shipments.order_id = orders.order_id and shipment.is_shipped=1 and shipment.is_cancelled=0 and shipment.is_rejected=0) and is_deleted=0)>= (select sum(product_qty) from order_product where order_id=orders.order_id group by order_id) 
+ORDER BY orders.created_date DESC ;`,
+        {
+            bind: value,
+            type: QueryTypes.SELECT
+        });
+
+    return res;
+}
+
+const getBuyerOrders = async (value) => {
+    return await sequelize.query(`SELECT
+    orders.order_id as orderId, 
+    orders.order_number, 
+    orders.supplier_company_key_id as receiver_company_key_id,
+    orders.order_company_key_id as sender_company_key_id, 
+    c.company_name as sender_company_name,
+    orders.order_date, orders.order_expected_date, orders.order_description, orders.order_status, orders.is_order_placed,
+    orders.is_linked, orders.is_deleted, orders.is_cancelled, orders.asset_id,
+    orders.created_date, orders.created_by, orders.modified_date, orders.modified_by
+
+FROM orders 
+INNER JOIN company_type_map ctm ON ctm.company_key_id = orders.order_company_key_id
+INNER JOIN company c ON c.company_id=ctm.company_id
+WHERE orders.order_id != ANY($orderIds::int[])
+AND supplier_company_key_id = $companyKeyId
+AND orders.order_company_key_id = $buyerCompanyKeyId
+AND orders.is_deleted = 0 
+AND (orders.order_status = 'Placed' OR orders.order_status = 'Partially Fulfilled') AND orders.is_fulfilled = 0
+AND (	$searchText::varchar is null 
+        OR c.company_name like concat('%',$searchText::varchar, '%')
+        OR orders.order_number like concat('%',$searchText::varchar, '%')
+        OR orders.order_description like concat('%',$searchText::varchar, '%')                
+    )
+--AND ( 
+--		from_date is null
+    --    OR (
+    --		orders.order_date >= CAST(from_date AS DATE)  
+       --     AND orders.order_date < DATE_ADD(CAST(to_date AS DATE), INTERVAL '1 DAY')
+    ----	)				
+--	)
+ORDER BY orders.created_date DESC
+
+    LIMIT $pageSize OFFSET $recordStartCount; `, {
+        bind: value,
+        type: QueryTypes.SELECT
+    })
+}
+const getTotalBuyerOrderCount = async (value) => {
+    const count = await sequelize.query(`SELECT count(*)
+FROM orders 
+INNER JOIN company_type_map ctm ON ctm.company_key_id = orders.order_company_key_id
+INNER JOIN company c ON c.company_id=ctm.company_id
+WHERE orders.order_id != ANY($orderIds::int[])
+AND supplier_company_key_id = $companyKeyId
+AND orders.order_company_key_id = $buyerCompanyKeyId
+AND orders.is_deleted = 0 
+AND (orders.order_status = 'Placed' OR orders.order_status = 'Partially Fulfilled') AND orders.is_fulfilled = 0
+AND (	$searchText::varchar is null 
+        OR c.company_name like concat('%',$searchText::varchar, '%')
+        OR orders.order_number like concat('%',$searchText::varchar, '%')
+        OR orders.order_description like concat('%',$searchText::varchar, '%')                
+    )
+--AND ( 
+--		from_date is null
+    --    OR (
+    --		orders.order_date >= CAST(from_date AS DATE)  
+       --     AND orders.order_date < DATE_ADD(CAST(to_date AS DATE), INTERVAL '1 DAY')
+    ----	)				
+--	) ; `, {
+        bind: value,
+        type: QueryTypes.SELECT
+    })
+    return count.length > 0 ? count[0].count : 0
+}
 export default {
     updateShipmentDocument,
     getTotalIncomingShipmentsCount,
@@ -3505,5 +3605,5 @@ export default {
     , CheckExistShipmentProduct, insertIntoShipmentProduct, getShipmentProductLotsByShipmentId, getExternalShipmentDetails, getShipmentProductIdByProduct, insertIntoShipmentProductShipment
     , selectIsReceived, deleteShipmentProductLots, selectProductId, insertIntoTempRec, selectOrderId, insertIntoExtShipment, viewExtShipment, insertIntoShipment, checkDuplicateInvoiceShipment
     , checkExistCompanyRolesMapping,getUomWithoutType,getUomWithType,getNextIdToInsertShipmentId,getNextIdToInsertExternal,getNextIdToInsertExtVendorShipmentId, getBuyerCompanies, getCompanyBu,//,selectCreatedDate,getShipmentsProductByOrderId
-    //getNewShipmentCount
+    getOrderIdAndOrderNumberByCompanyKeyID,getBuyerOrders,getTotalBuyerOrderCount//getNewShipmentCount
 };

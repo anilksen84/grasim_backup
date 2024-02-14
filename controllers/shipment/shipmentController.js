@@ -1056,6 +1056,17 @@ const getCompanyBu = async (req, res) => {
     .send({ error: 0, msg: SHIPMENTS.GET_COMPANY_BU, data: result });
   logger.info(`${LoggerMessages.infoMessages.exited} getCompanyBu`, { filepath: filePath })
 };
+const getBuyerOrders = async (req, res) => {
+  const action = req.query;
+  const companyKeyId = req.user.companyId
+  logger.info(`${LoggerMessages.infoMessages.entered} getBuyerOrders`, { filepath: filePath })
+  const validationData = await shipmentValidator.getBuyerOrders.validateAsync({ companyKeyId, buyerCompanyKeyId: action.buyerCompanyKeyId,searchText: action.searchText, fromDate: action.fromDate, toDate: action.toDate, pageSize: action.pageSize, pageNumber: action.pageNumber })
+  const [result,totalRecords] = await shipmentServices.getBuyerOrders( validationData );
+  res
+    .status(httpStatus.OK)
+    .send({ error: 0, msg: SHIPMENTS.GET_COMPANY_BU, data: result , totalRecords :totalRecords });
+  logger.info(`${LoggerMessages.infoMessages.exited} getBuyerOrders`, { filepath: filePath })
+};
 export default {
   getShipments, viewShipment, patchShipment, deleteShipment, addShipmentProduct, deleteShipmentProduct, createExtShipment,
   viewExtShipment, createShipment, patchShipmentById, getExternalVendorShipment, addExternalShipmentProduct, deleteShipmentProductLots, createShipment, getShipmentProducts
@@ -1064,5 +1075,5 @@ export default {
   updateReversalReceRejShipment, updateShipmentProductReceQty, validateShipmentLotExistence, getShipmentIdByAssetsId,
   getShipmentProductsByOrderId, getShipmentById, patchShipment, patchShipmentProduct, updateShipment, addShipmentProductLots
   , deleteExtVendorShipment, deleteExtVendorShipmentProduct, getShipmentProductId, shipmentLots, getUom, patchShipmentDocument, getBuyerCompanies, getCompanyBu//getNewShipmentCount shipmentLots
-};
+,getBuyerOrders};
 //deleteExtVendorShipment,deleteExtVendorShipmentProduct,getShipmentProductId,shipmentLots

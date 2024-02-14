@@ -282,10 +282,19 @@ const rejectShipmentDocument = Joi.object().keys({
     documentId: Joi.number().required(),
     action: Joi.string().required()
 });
+const getBuyerOrders = Joi.object().keys({
+    companyKeyId: Joi.number().required(),
+    buyerCompanyKeyId: Joi.number().required(), 
+    pageSize: Joi.number().required(),
+    pageNumber: Joi.number().required(),
+    searchText: Joi.string().required().allow("").default(""),
+    fromDate: Joi.date().format('YYYY-MM-DD').raw().allow(""),
+    toDate: Joi.date().format('YYYY-MM-DD').raw().allow(""),
+});
 export default {
     viewShipment, patchShipment, deleteShipment,
     addExternalShipmentProductValidator, linkUnlinkShipment, addShipmentProduct, deleteShipmentProduct
     , createExtShipment, viewExtShipment, createShipment,
     receiveShipmentValidator, receiveMultipleShipmentValidator, downloadShipmentsValidator, getShipmentsValidator, shipmentIdValidator, deleteShipmentProductLotsValidator, generateForestShipmentValidator, getNewShipmentCount, rejectShipmentDocument, updateShipmentProduct, updateShipment, cancelShipment, addShipmentProductLots, deleteExtVendorShipment, deleteExtVendorShipmentProduct, getShipmentProductId, getShipmentIdByInvoiceNumber, checkProductLotsDuplicate, uploadShipmentCsv, updateShipmentDocument, updateReturnShipmentStock, updateShipmentProductLot, getShipmentCertificate, extVendorProductUpdate, extVendorUpdate, getExportDocumentShipmentId, shipmentById, ShipmentProductsByOrderId, updateShipmentProductReceQty
-
+,getBuyerOrders
 }

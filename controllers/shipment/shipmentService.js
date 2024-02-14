@@ -1734,6 +1734,25 @@ const getBuyerCompanies = async (value) => {
 const getCompanyBu = async (value) => {
   return await shipmentDAO.getCompanyBu(value)
 }
+const getBuyerOrders = async (result) => {
+  if (result.searchText == '') {
+    result.searchText = null
+  }
+  if (result.fromDate == '') {
+    result.fromDate = null
+  }
+  if (result.toDate == '') {
+    result.toDate = null
+  }
+  const recordEndCount = result.pageNumber * result.pageSize;
+  const recordStartCount = recordEndCount - result.pageSize;
+  const orderId = await shipmentDAO.getOrderIdAndOrderNumberByCompanyKeyID(result)
+  const orderIds = orderId.map(order=>{ return order.order_id} )
+  let res = await shipmentDAO.getBuyerOrders({orderIds:orderIds,companyKeyId:result.companyKeyId,buyerCompanyKeyId:result.buyerCompanyKeyId, searchText:result.searchText, fromDate:result.fromDate, toDate:result.toDate, pageSize:result.pageSize,pageNumber:result.pageNumber,recordStartCount})
+  const totalRecords = await shipmentDAO.getTotalBuyerOrderCount({orderIds:orderIds,companyKeyId:result.companyKeyId,buyerCompanyKeyId:result.buyerCompanyKeyId, searchText:result.searchText, fromDate:result.fromDate, toDate:result.toDate, pageSize:result.pageSize,pageNumber:result.pageNumber,recordStartCount})
+ return [res, totalRecords]
+
+}
 export default {
   getNewShipmentCount, receiveMultipleShipment, receiveShipment,
   getShipmentProducts, addExternalShipmentProduct, getExternalVendorShipmentFromShipmentId,
@@ -1762,5 +1781,5 @@ export default {
   cancelShipmentServices, placeShipmentServices, addShipmentProductLotsServices, deleteExtVendorShipmentServices, deleteExtVendorShipmentProductServices, validateStockServices, getShipmentProductIdServices, getShipmentProductIdCsvServices, shipmentLotsServices, shipmentTraceByOrderIdServices, shipmentTraceByShipmentIdServices,
   getShipmentIdByInvoiceNumberServices, getShipmentIdByInvoiceNumberCsvServices, getShipmentTraceService, checkShipmentLotsServices, checkProductLotsDuplicateServices, rejectShipmentServices, uploadShipmentServices, updateShipmentDocumentServices, updateReturnShipmentStockServices, updateShipmentProductLotServices, getShipmentCertificateServices, extVendorUpdateServices, extVendorProductUpdateServices, getExportDocumentShipmentIdServices, getShipmentDocumentServices, updateReversalReceRejShipmentServices, getShipmentEmailUsersServices, updateShipmentProductReceQtyServices, validateShipmentLotExistenceServices, getShipmentIdByAssetsIdServices, getShipmentProductsByOrderIdServices, getShipmentGeoTraceService, getShipmentProductByShipmentIdServices
   , getBuyerCompanies,
-  getCompanyBu
+  getCompanyBu,getBuyerOrders
 }
