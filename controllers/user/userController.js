@@ -1,0 +1,69 @@
+import userValidator from "./userValidator.js";
+import userService from "./userService.js";
+import { USERS } from "../../helpers/commonStrings.js";
+import { LoggerMessages } from '../../utils/Messages.js'
+import { fileURLToPath } from "url";
+import { logger } from "../../config/logger.js";
+const filePath = fileURLToPath(import.meta.url);
+
+//  CONTROLLER USED TO FETCH ALL THE USERS FOR ADMIN
+const getUsers = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} getUsers`, { filepath: filePath })
+    const results = await userValidator.listUsersValidator.validateAsync(req.query)
+    const [data, totalRecords] = await userService.listUsers(results)
+    res.send({
+        success: USERS.SUCCESS,
+        msg: USERS.SUCCESS_MSG,
+        data: data,
+        totalRecords: totalRecords
+    })
+    logger.info(`${LoggerMessages.infoMessages.exited} getUsers`, { filepath: filePath })
+}
+
+//  CONTROLLER USED TO FETCH USERS BY ID FOR ADMIN
+const getUserById = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} getUserById`, { filepath: filePath })
+    const results = await userValidator.userIDvalidator.validateAsync(req.params)
+    const data = await userService.getUserById(results)
+    res.send({
+        success: USERS.SUCCESS,
+        msg: USERS.SUCCESS_MSG,
+        data: data
+    })
+    logger.info(`${LoggerMessages.infoMessages.exited} getUserById`, { filepath: filePath })
+}
+
+// CONTROLLER TO CREATE USER
+const addUser = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} addUser`, { filepath: filePath })
+    const results = await userValidator.addUserValidator.validateAsync(req.body)
+    const data = await userService.addUser(results)
+    res.send({
+        success: USERS.SUCCESS,
+        msg: USERS.CREATED,
+        data: USERS.CREATED_CODE
+    })
+    logger.info(`${LoggerMessages.infoMessages.exited} addUser`, { filepath: filePath })
+}
+
+// CONTROLLER TO CREATE USER
+const deleteUser = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} deleteUser`, { filepath: filePath })
+    const results = await userValidator.userIDvalidator.validateAsync(req.params);
+    await userService.deleteUser(results)
+    res.send({
+        success: USERS.SUCCESS,
+        msg: USERS.DELETED,
+        data: {
+            id: results.id
+        }
+    })
+    logger.info(`${LoggerMessages.infoMessages.exited} deleteUser`, { filepath: filePath })
+}
+
+export default {
+    getUsers,
+    getUserById,
+    addUser,
+    deleteUser
+}
