@@ -423,6 +423,8 @@ const getIncomingOrders = async (value) => {
         orders.order_date, 
         orders.order_description,  
         orders.order_status,
+        orders.cancellation_reason,
+        orders.cancellation_date,
         (CASE 
             WHEN orders.order_status = 'Fulfilled' THEN 'Completed'
             WHEN orders.order_status = 'Cancelled' THEN 'Cancelled'
@@ -611,6 +613,8 @@ const getOutgoingOrders = async (value) => {
                 orders.order_expected_date,
                 orders.order_description,
                 orders.order_status,
+                orders.cancellation_reason,
+                orders.cancellation_date,
                 (CASE
                     WHEN order_status = 'Fulfilled' THEN 'Completed'
                     WHEN order_status = 'Cancelled' THEN 'Cancelled'
