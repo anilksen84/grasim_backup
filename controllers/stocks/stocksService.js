@@ -18,13 +18,7 @@ const getStocklots = async(results)=>{
     if (results.searchText == '') {
         results.searchText = null
       }
-      if (results.fromDate == '') {
-          results.fromDate = null
-      }
-      if (results.toDate == '') {
-          results.toDate = null
-      }
-     
+           
       const recordEndCount = results.pageNumber * results.pageSize;
       const recordStartCount = recordEndCount - results.pageSize;
 
@@ -32,7 +26,7 @@ const getStocklots = async(results)=>{
       
       results.recordStartCount=recordStartCount;
       results.companyId= companyId;
-      
+     
       const result = await stocksDAO.getStocklots(results); 
       return result;
     
@@ -42,12 +36,7 @@ const getStocklotsCount = async(results)=>{
     if (results.searchText == '') {
         results.searchText = null
       }
-      if (results.fromDate == '') {
-          results.fromDate = null
-      }
-      if (results.toDate == '') {
-          results.toDate = null
-      }
+     
      
       const recordEndCount = results.pageNumber * results.pageSize;
       const recordStartCount = recordEndCount - results.pageSize;

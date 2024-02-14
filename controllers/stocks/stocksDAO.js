@@ -103,19 +103,13 @@ const getTotalrecordCount = async(results)=>{
             OR s.invoice_number LIKE CONCAT('%', $searchText::varchar, '%')
             OR vwc.company_name LIKE CONCAT('%', $searchText::varchar, '%')
         )
-        AND (
-            $fromDate::DATE IS NULL
-            OR (
-                sl.created_date >= CAST( $fromDate::DATE AS DATE)  
-                AND sl.created_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY')
-            )
-        )
+       
         AND sl.is_deleted = 0;`,{
 
     type: QueryTypes.SELECT,
         bind: results
 });
-return res;
+return res[0].count;
 }
 
 const getStocklots = async(results)=>{
@@ -155,13 +149,7 @@ const getStocklots = async(results)=>{
             OR s.invoice_number LIKE CONCAT('%', $searchText::varchar, '%')
             OR vwc.company_name LIKE CONCAT('%', $searchText::varchar, '%')
         )
-        AND (
-            $fromDate::DATE IS NULL
-            OR (
-                sl.created_date >= CAST( $fromDate::DATE AS DATE)  
-                AND sl.created_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY')
-            )
-        )
+       
         AND sl.is_deleted = 0
     ORDER BY sl.created_date DESC
     LIMIT $pageSize OFFSET $recordStartCount ;`,{ 

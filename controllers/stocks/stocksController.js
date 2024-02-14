@@ -59,13 +59,15 @@ const getStocklots = async(req,res)=>{
     
     const stocks = data.map((stock)=> new stockLotsDTOMapper().map(stock))
 
+    stocks.push({totalRecords:totalCount})
+
     //setting success message
     var successMessage = getStocklotsMessages.success.fetchData;
      //send response
      res.send({
         error: 0,
         msg: successMessage,
-        data: [totalCount,stocks]
+        data: stocks
     })
     logger.info(`${LoggerMessages.infoMessages.exited} getStocklots`, { filepath: filePath });
 
