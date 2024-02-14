@@ -1,6 +1,7 @@
 import businessUnitDAO from "./businessUnitDAO.js"
 import { APIError } from "../../utils/api-error.js"
 import httpStatus from 'http-status'
+import { BUSINESS_UNIT } from "../../helpers/commonStrings.js"
 
 const getBusinessUnitById = async (results) => {
     return businessUnitDAO.getBusinessUnitById(results.businessUnitId)
@@ -20,7 +21,7 @@ const isCompanyBUNameDuplicate = async (companyBuName, companyBuId) => {
     const _companyId = await businessUnitDAO.getCompanyIdFromCompanyBUId(companyBuId)
 
     if (_companyId.length == 0) {
-        throw new APIError(httpStatus.NOT_FOUND, "NOT FOUND")
+        throw new APIError(httpStatus.NOT_FOUND, BUSINESS_UNIT.NOT_FOUND)
     }
     companyId = _companyId[0].company_id;
     const res = await businessUnitDAO.checkIfCompanyBUExist(companyBuName, companyId, companyBuId)
