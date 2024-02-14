@@ -34,25 +34,20 @@ class Entity {
 
     set(value, userId) {
         const order = new UploadOrderEntityMapper().map(value, userId)
-        for (var i = 0; i < this.entities.length; i++) {
-            if (this.entities[i].purchase_order == order.purchase_order) {
-                if (this.entities[i].supplier_company_name == order.supplier_company_name && this.entities[i].product == order.product) {
-                    const quantity = this.entities[i].quantity + order.quantity
-                    this.entities[i].quantity = quantity
-                } else {
-                    return 1
-                }
-            } else {
-                this.entities.push(order)
-            }
-        }
-
+        this.entities.push(order)
     }
 
-    getByPurchaseOrder(key) {
-        return this.entities.filter((entity) => entity.purchase_order == key)
+    getByPurchaseOrder(purchase_order) {
+        return this.entities.filter((entity) => entity.purchase_order == purchase_order)
     }
 
+    getByPurchaseOrderAndSupplierCompanyName(purchase_order, supplier_company_name) {
+        return this.entities.filter((entity) => entity.purchase_order == purchase_order).filter((entity) => entity.supplier_company_name = supplier_company_name)
+    }
+
+    getByPurchaseOrderAndSupplierCompanyNameAndProduct(purchase_order, supplier_company_name, product) {
+        return this.entities.filter((entity) => entity.purchase_order == purchase_order).filter((entity) => entity.supplier_company_name = supplier_company_name).filter((entity) => entity.product = product)
+    }
 
 }
 
@@ -182,8 +177,7 @@ const uploadFile = async (req, res) => {
         })
         return
     }
-
-    const resp = entities.getByPurchaseOrder("Furkhan").filter((entity) => entity.supplier_company_name == 'ajsajnsjas')
+    const resp = entities.getByPurchaseOrder("Furkhan")
     if (resp.length > 0) {
         console.log(resp)
     }
