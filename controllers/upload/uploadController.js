@@ -34,7 +34,19 @@ class Entity {
 
     set(value, userId) {
         const order = new UploadOrderEntityMapper().map(value, userId)
-        this.entities.push(order)
+        for (var i = 0; i < this.entities.length; i++) {
+            if (this.entities[i].purchase_order == order.purchase_order) {
+                if (this.entities[i].supplier_company_name == order.supplier_company_name && this.entities[i].product == order.product) {
+                    const quantity = this.entities[i].quantity + order.quantity
+                    this.entities[i].quantity = quantity
+                } else {
+                    return 1
+                }
+            } else {
+                this.entities.push(order)
+            }
+        }
+
     }
 
     getByPurchaseOrder(key) {
@@ -82,13 +94,25 @@ const uploadFile = async (req, res) => {
 
     workbook.SheetNames.forEach((sheetName) => {
         var header = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header: 1 })[0]
-        var temp = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName])
+        var temp = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { defval: "" })
         //3
         rows.push(...temp)
         headers.push(...header)
     })
 
-    rows.map((row, index) => {
+    rows.map((r, index) => {
+        function toString(o) {
+            Object.keys(o).forEach(k => {
+                if (typeof o[k] === 'object') {
+                    return toString(o[k]);
+                }
+
+                o[k] = '' + o[k];
+            });
+
+            return o;
+        }
+        const row = toString(r)
         //4
         if (type == 'Order') {
             //5

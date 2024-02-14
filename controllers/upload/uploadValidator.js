@@ -18,7 +18,7 @@ const FFMBuyingHouseGarmentSpinnerGFMTraderOrderValidator = Joi.object().keys({
         return errors;
     }),
     'order_date*': Joi.date().format(['DD/MM/YYYY', 'DD-MM-YYYY']).raw().min('now').required(),
-    'order_expected_date': Joi.date().format(['DD/MM/YYYY', 'DD-MM-YYYY']).raw().greater(Joi.ref('order_date*')).less(Joi.ref('order_date*', { "adjust": value => { return { value } } })),
+    'order_expected_date': Joi.date().format(['DD/MM/YYYY', 'DD-MM-YYYY']).raw().greater(Joi.ref('order_date*')),
     'supplier_company_name*': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).required().error(errors => {
         errors.forEach(err => {
             switch (err.code) {
