@@ -14,8 +14,7 @@ const addBannerValidator = Joi.object().keys({
     endTime: Joi.date().format('YYYY-MM-DD HH:mm:ss').raw().required().default(null),
     companyTypeId: Joi.string().required(),
     isVisibleToAll: Joi.number().required(),
-    bannerImagePath: Joi.string().required(),
-    userId: Joi.number().required()
+    bannerImagePath: Joi.string().required()
 }).options({ abortEarly: false })
 
 const deleteBannerValidator = Joi.object().keys({

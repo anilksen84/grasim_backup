@@ -21,13 +21,13 @@ const getAllBanners = async (results) => {
 const addBanner = async (results) => {
     const result = await sequelize.transaction(async (t) => {
         const id = await getNextIdToInsert("banner_id", "banner");
-        results.bannerId = id;
+        results.banner_id = id;
         // PASSING IN TRANSACTION T
         await bannerDAO.addBanner(results, t)
-        const companyTypes = results.companyTypeId.split(",")
+        const companyTypes = results.company_type_id.split(",")
         for (var i = 0; i < companyTypes.length; i++) {
             // UPDATING THE COMPANY PRODUCT MAP FROM STRING COMPANY_ROLES
-            await bannerDAO.updateBannerCompanyProductMap(results.bannerId, companyTypes[i], results.userId, t)
+            await bannerDAO.updateBannerCompanyProductMap(results.banner_id, companyTypes[i], results.created_by, t)
         }
         return id;
     });
@@ -40,18 +40,11 @@ const deleteBanner = async (results) => {
 }
 
 const getBannerByCompanyId = async (results) => {
-    const banners = []
-    const companyTypeId = await companyDAO.getCompanyTypeIdFromCompanyId(results.companyId)
-    if (companyTypeId == null) {
-        return new APIError(httpStatus.NOT_FOUND, "NO COMPANY TYPE ID FOUND FOR THE GIVEN COMPANY ID")
-    }
-    if (companyTypeId == 9) { // IP 
-        banners.push(await bannerDAO.getBannersForIntegratedPlayer(results.companyId))
+    if (results.companyTypeId == 9) { // IP 
+        return await bannerDAO.getBannersForIntegratedPlayer(results.companyId)
     } else {
-        banners.push(await bannerDAO.getBannersByCompanyId(results.companyId))
+        return await bannerDAO.getBannersByCompanyId(results.companyTypeId)
     }
-    return banners;
-
 }
 
 export default {

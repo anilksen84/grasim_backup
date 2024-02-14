@@ -1,30 +1,30 @@
-import BannerDTO from "../../controllers/banner/BannerDTO";
-import IDTOMapper from "./IDTOMapper";
+import BannerDTO from "../../controllers/banner/BannerDTO.js";
+import IDTOMapper from "./IDTOMapper.js";
 
 class BannerDTOMapper extends IDTOMapper {
 
     constructor() {
         super()
     }
-    // banner_id
-    // banner_header
-    // banner_text
-    // banner_image_path
-    // company_type_id
-    // start_time
-    // end_time
-    // is_visible_to_all
-    // is_deleted
-    // created_date
-    // created_by
-    // modified_date
-    // modified_by 
 
     map(data) {
         const bannerDTO = new BannerDTO()
         bannerDTO.bannerId = data.banner_id
         bannerDTO.bannerHeader = data.banner_header
-
+        bannerDTO.bannerText = data.banner_text
+        bannerDTO.bannerImagePath = data.banner_image_path
+        bannerDTO.companyTypeId = data.company_type_id
+        bannerDTO.startTime = data.start_time
+        bannerDTO.endTime = data.end_time
+        bannerDTO.isVisibleToAll = data.is_visible_to_all
+        bannerDTO.isDeleted = data.is_deleted
+        bannerDTO.createdDate = data.created_date
+        bannerDTO.createdBy = data.created_by
+        bannerDTO.modifiedDate = data.modified_date
+        bannerDTO.modifiedBy = data.modified_by
+        return bannerDTO
     }
 
 }
+
+export default BannerDTOMapper

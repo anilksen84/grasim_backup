@@ -58,8 +58,8 @@ const getBannerById = async (bannerId) => {
 const addBanner = async (results, transaction) => {
     return await sequelize.query(`INSERT INTO banner (banner_id, banner_header, banner_text, start_time, end_time,
                                 is_visible_to_all,banner_image_path,created_by)
-                                VALUES ($bannerId, $bannerHeader, $bannerText, $startTime,
-                                $endTime,$isVisibleToAll,$bannerImagePath, $userId);`, {
+                                VALUES ($banner_id, $banner_header, $banner_text, $start_time,
+                                $end_time,$is_visible_to_all,$banner_image_path, $created_by);`, {
         bind: results,
         type: QueryTypes.INSERT,
         transaction: transaction

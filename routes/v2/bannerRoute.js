@@ -1,14 +1,16 @@
 import express from 'express'
 import bannerController from '../../controllers/banner/bannerController.js'
+import authHandler from '../../middlewares/authHandler.js'
 
 const banner = express.Router()
+banner.use(authHandler.checkTokenValidation)
 
-banner.get("/:id", bannerController.getBannerById)
+banner.get("/:bannerId", bannerController.getBannerById)
 
 banner.get("/", bannerController.getBanners)
 
 banner.post("/", bannerController.addBanner)
 
-banner.delete("/:id", bannerController.deleteBanner)
+banner.delete("/:bannerId", bannerController.deleteBanner)
 
 export default banner

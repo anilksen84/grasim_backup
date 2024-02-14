@@ -4,17 +4,20 @@ import { logger } from "../../config/logger.js";
 import { LoggerMessages } from "../../utils/Messages.js";
 import { fileURLToPath } from "url";
 import { BANNERS } from "../../helpers/commonStrings.js";
+import BannerDTOMapper from "../../utils/dtoMapper/BannerDTOMapper.js";
+import BannerEntityMapper from "../../utils/entityMapper/BannerEntityMapper.js";
 const filePath = fileURLToPath(import.meta.url);
 
 
 const getBannerById = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} getBannerById`, { filepath: filePath })
-    const results = await bannerValidator.bannerIdValidator.validateAsync({ bannerId: req.params.id })
+    const results = await bannerValidator.bannerIdValidator.validateAsync({ bannerId: req.params.bannerId })
     const data = await bannerService.getBannerById(results)
+    const banners = data.map((banner) => new BannerDTOMapper().map(banner))
     res.send({
         success: true,
         msg: BANNERS.FETCHED_SUCCESS_MESSAGE,
-        data: data
+        data: banners
     })
     logger.info(`${LoggerMessages.infoMessages.exited} getBannerById`, { filepath: filePath })
 }
@@ -23,20 +26,23 @@ const getBanners = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} getBanners`, { filepath: filePath })
     const action = req.query;
     if (action.type == 'company') {
-        // TODO : EXTRACT COMPANY ID FROM LOGIN INFO
-        const data = await bannerService.getBannerByCompanyId(req.body)
+        logger.info(`${LoggerMessages.infoMessages.entered} getBannersByCompanyId`, { filepath: filePath })
+        const data = await bannerService.getBannerByCompanyId(req.user)
+        const banners = data.map((banner) => new BannerDTOMapper().map(banner))
         res.send({
             success: true,
             msg: BANNERS.FETCHED_SUCCESS_MESSAGE,
-            data: data,
+            data: banners,
         })
+        logger.info(`${LoggerMessages.infoMessages.exited} getBannersByCompanyId`, { filepath: filePath })
     } else {
         const results = await bannerValidator.getBannersValidator.validateAsync(req.query)
         const [data, totalRecords] = await bannerService.getAllBanners(results)
+        const banners = data.map((banner) => new BannerDTOMapper().map(banner))
         res.send({
             success: true,
             msg: BANNERS.FETCHED_SUCCESS_MESSAGE,
-            data: data,
+            data: banners,
             totalRecords: totalRecords
         })
     }
@@ -46,7 +52,8 @@ const getBanners = async (req, res) => {
 const addBanner = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} addBanner`, { filepath: filePath })
     const results = await bannerValidator.addBannerValidator.validateAsync(req.body);
-    await bannerService.addBanner(results)
+    const banner = new BannerEntityMapper().map(results, req.user.userId)
+    await bannerService.addBanner(banner)
     res.send({
         success: true,
         msg: BANNERS.ADDED_SUCCESS_MESSAGE,
@@ -57,7 +64,7 @@ const addBanner = async (req, res) => {
 
 const deleteBanner = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} deleteBanner`, { filepath: filePath })
-    const results = await bannerValidator.deleteBannerValidator.validateAsync({ bannerId: req.params.id, userId: req.body.userId });
+    const results = await bannerValidator.deleteBannerValidator.validateAsync({ bannerId: req.params.bannerId, userId: req.user.userId });
     await bannerService.deleteBanner(results)
     res.send({
         success: true,
