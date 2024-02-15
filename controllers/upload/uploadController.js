@@ -108,66 +108,20 @@ const uploadFile = async (req, res) => {
             return o;
         }
         const row = toString(r)
+        row.companyTypeId = companyTypeId
         //4
         if (type == 'Order') {
-            //5
-            switch (companyTypeId) {
-                case 4:
-                case 8:
-                case 5:
-                case 2:
-                case 3:
-                case 7:
-                    data = uploadValidator.FFMBuyingHouseGarmentSpinnerGFMTraderOrderValidator.validate(row)
-                    if (data.error) {
-                        data.error.details.map((err) => {
-                            let columnNumber = getColumnNumber(headers.indexOf(err.path[0]))
-                            const error = uploadService.createError(index, columnNumber, err.message)
-                            validationErrors.push(error)
-                        })
-                    } else {
-                        entities.set(data.value, userId)
-                    }
-                    break
-                case 12:
-                    data = uploadValidator.FlatknitterOrderValidator.validate(row)
-                    if (data.error) {
-                        data.error.details.map((err) => {
-                            let columnNumber = getColumnNumber(headers.indexOf(err.path[0]))
-                            const error = uploadService.createError(index, columnNumber, err.message)
-                            validationErrors.push(error)
-                        })
-                    } else {
-                        entities.set(data.value, userId)
-                    }
-                    break
-                case 6:
-                    data = uploadValidator.BrandOrderValidator.validate(row)
-                    if (data.error) {
-                        data.error.details.map((err) => {
-                            let columnNumber = getColumnNumber(headers.indexOf(err.path[0]))
-                            const error = uploadService.createError(index, columnNumber, err.message)
-                            validationErrors.push(error)
-                        })
-                    } else {
-                        entities.set(data.value, userId)
-                    }
-                    break
-                case 9:
-                    data = uploadValidator.IPOrderValidator.validate(row)
-                    if (data.error) {
-                        data.error.details.map((err) => {
-                            let columnNumber = getColumnNumber(headers.indexOf(err.path[0]))
-                            const error = uploadService.createError(index, columnNumber, err.message)
-                            validationErrors.push(error)
-                        })
-                    } else {
-                        entities.set(data.value, userId)
-                    }
-                    break
-                default:
-                    break
+            data = uploadValidator.OrderValidator.validate(row)
+            if (data.error) {
+                data.error.details.map((err) => {
+                    let columnNumber = getColumnNumber(headers.indexOf(err.path[0]))
+                    const error = uploadService.createError(index, columnNumber, err.message)
+                    validationErrors.push(error)
+                })
+            } else {
+                entities.set(data.value, userId)
             }
+
         }
     })
     if (validationErrors.length > 0) {
@@ -177,10 +131,8 @@ const uploadFile = async (req, res) => {
         })
         return
     }
-    const resp = entities.getByPurchaseOrder("Furkhan")
-    if (resp.length > 0) {
-        console.log(resp)
-    }
+    const resp = entities.getByPurchaseOrder("PO1")
+    console.log(resp)
     //6
     // await uploadDAO.insertBulk(entities, type, userId)
 
