@@ -42,11 +42,14 @@ class Entity {
     }
 
     getByPurchaseOrderAndSupplierCompanyName(purchase_order, supplier_company_name) {
-        return this.entities.filter((entity) => entity.purchase_order == purchase_order).filter((entity) => entity.supplier_company_name = supplier_company_name)
+        return this.entities.filter((entity) => entity.purchase_order == purchase_order)
+            .filter((entity) => entity.supplier_company_name = supplier_company_name)
     }
 
     getByPurchaseOrderAndSupplierCompanyNameAndProduct(purchase_order, supplier_company_name, product) {
-        return this.entities.filter((entity) => entity.purchase_order == purchase_order).filter((entity) => entity.supplier_company_name = supplier_company_name).filter((entity) => entity.product = product)
+        return this.entities.filter((entity) => entity.purchase_order == purchase_order)
+            .filter((entity) => entity.supplier_company_name = supplier_company_name)
+            .filter((entity) => entity.product = product)
     }
 
 }
@@ -62,7 +65,7 @@ const uploadFile = async (req, res) => {
     if (!req.files.uploadFile) {
         res.status(httpStatus.NOT_ACCEPTABLE).send({
             success: false,
-            msg: "FILE CANNOT BE UPLOADED"
+            msg: "PLEASE ATTACH A FILE"
         })
         return
     }
@@ -96,18 +99,7 @@ const uploadFile = async (req, res) => {
     })
 
     rows.map((r, index) => {
-        function toString(o) {
-            Object.keys(o).forEach(k => {
-                if (typeof o[k] === 'object') {
-                    return toString(o[k]);
-                }
-
-                o[k] = '' + o[k];
-            });
-
-            return o;
-        }
-        const row = toString(r)
+        const row = uploadService.toString(r)
         row.companyTypeId = companyTypeId
         //4
         if (type == 'Order') {

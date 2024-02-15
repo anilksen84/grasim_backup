@@ -384,13 +384,21 @@ const createError = (index, columnNumber, message) => {
     return error;
 }
 
-const uploadOrder = async (order) => {
+function toString(row) {
+    Object.keys(row).forEach(k => {
+        if (typeof row[k] === 'object') {
+            return toString(row[k]);
+        }
 
+        row[k] = '' + row[k];
+    });
+
+    return row;
 }
 
 export default {
     uploadFile,
     validateFields,
     createError,
-    uploadOrder
+    toString
 }
