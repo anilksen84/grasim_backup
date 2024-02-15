@@ -54,7 +54,7 @@ const register = async (value) => {
         await registerDAO.pulpConversionFactor(value);
     
     }
-    console.log('code here111')
+    
         await registerDAO.createCompanyRoles(value);
 
         await registerDAO.createUser(value);
@@ -80,6 +80,7 @@ console.log('error')
         // We rollback the transaction.
         //await t.rollback();
         await sequelize.query(`ROLLBACK`);
+        throw new APIError(httpStatus.CONFLICT, "Duplicate company business unit name");
 
         }
 };
