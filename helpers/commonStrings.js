@@ -47,7 +47,8 @@ const COMPANIES = {
     TYPE: 'type',
     PENDING: 'pending',
     BUSINESS_UNIT_ID: 'business_unit_id',
-    COMPANY_TYPE_ID: "type_id"
+    COMPANY_TYPE_ID: "type_id",
+    CREATED_SUCCESS_MESSAGE: "CREATED SUCCESSFULLY"
 
 }
 

@@ -147,8 +147,8 @@ const addOrderProduct = Joi.object().keys({
 });
 
 const uploadOrder = Joi.object().keys({
-  user_id: Joi.number().required(),
-  companykey_id: Joi.number().required()   
+  userId: Joi.number().required(),
+  companyKeyId: Joi.number().required()   
   
 });
 
@@ -188,6 +188,11 @@ const getOrderProduct = Joi.object().keys({
     "linkedCompanyKeyId" : Joi.number().required(),
     "userId" : Joi.number().required()
 })
+
+const validateUom = Joi.object().keys({
+  type: Joi.string().allow('')
+  
+}); 
 
   
 export default {viewOrder, getNewIncomingOrdersCount , getOrderProduct , updateOrderRead ,cancelOrder, placeOrder,

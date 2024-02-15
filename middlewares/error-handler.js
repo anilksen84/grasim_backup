@@ -38,6 +38,6 @@ export default async (err, req, res, next) => {
     success: false,
     msg,
     error,
-    data,
+    data
   });
 };

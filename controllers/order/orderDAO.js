@@ -78,6 +78,7 @@ return result;
 
 const checkIsOrderExists = async (order_number, order_companykeyid, table_name, column_name1, column_name2) => {
     const value = { order_number, order_companykeyid, table_name, column_name1, column_name2 };
+    console.log('dao',value)
     return await sequelize.query(`SELECT COUNT(*) FROM ${table_name}
     WHERE 	${column_name1} = $order_number
             AND ${column_name2} = $order_companykeyid
@@ -341,7 +342,7 @@ const getId = async(id, columnValue1, tableName, columnName1) => {
 }
 
 const insertOrder = async(value) => {
-    
+    console.log(value)
         return await sequelize.query(`INSERT INTO orders (order_id,
         order_number, order_company_key_id, supplier_company_key_id, 
         order_date, order_expected_date, order_description,order_status, asset_id, created_by)
@@ -938,6 +939,7 @@ const insertDataOrderProduct = async(value) => {
 }
 
 const getCompanyTypeShortName = async(value) => {
+    console.log('cccc',value)
     return await sequelize.query(`SELECT company_type_shortname FROM vw_companies WHERE company_key_id=$company_key_id`,
 
     {
@@ -963,7 +965,7 @@ const saveProductTypeIds = async(value) => {
 
 }
 const getCountProductByProductName = async(value) => {
-
+console.log('pppp',value)
     return await sequelize.query(`SELECT COUNT(*) as total FROM product 
     WHERE product_name = $product_name
         AND company_key_id = $company_key_id
@@ -1003,9 +1005,9 @@ const getProductIdByProductName = async(value) => {
 }
 
 const insertProductByProductName = async(value) => {
-
+console.log('here',value)
     return await sequelize.query(`INSERT INTO product (product_id,product_name, product_description,  product_type_id, product_uom, company_key_id, created_by)
-    VALUES ((select max(product_id) from product) + 1, $product_name, $product_description,  $vProductTypeId, $productUom,$companykeyId, $userId)`,
+    VALUES ((select max(product_id) from product) + 1, $product_name, $product_description,  $vProductTypeId, $product_uom,$company_key_id, $created_by)`,
 
     {
         bind: value,
@@ -1159,7 +1161,297 @@ return res;
   
     })
     return supplierCompaniesData;
-  }
+}
+
+const getLinkingOrdersList = async (value) => {
+    console.log(value)
+    const result = await sequelize.query(`SELECT ROW_NUMBER() OVER (ORDER BY 0)  AS id ,
+    orders.order_id, 
+    orders.order_number, 
+    orders.supplier_company_key_id as receiver_company_key_id,
+    orders.order_company_key_id as sender_company_key_id, 
+    c.company_name as sender_company_name,
+    orders.order_date, 
+    orders.order_description, 
+    orders.order_status, 
+    orders.is_order_placed,
+    orders.is_linked, 
+    orders.is_deleted, 
+    orders.is_cancelled, 
+    orders.asset_id,
+    orders.created_date, 
+    orders.created_by, 
+    orders.modified_date, 
+    orders.modified_by
+
+    FROM orders
+
+    INNER JOIN company_type_map ctm ON ctm.company_key_id = orders.order_company_key_id
+    INNER JOIN company c ON c.company_id=ctm.company_id
+    WHERE supplier_company_key_id = $companyKeyId AND orders.is_deleted = 0 AND is_fulfilled = 0
+        AND (orders.order_status = 'Placed')                                           
+        AND (
+            $searchText::varchar IS NULL
+            OR c.company_name LIKE concat('%', $searchText::varchar, '%')
+            OR orders.order_number LIKE concat('%', $searchText::varchar, '%')
+            OR orders.order_description LIKE concat('%', $searchText::varchar, '%')
+        )
+        AND (
+            $fromDate::VARCHAR IS NULL OR $toDate::VARCHAR IS NULL
+                OR (orders.order_date >= CAST($fromDate::DATE AS DATE)  
+                 AND orders.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+        )
+        
+        ORDER BY orders.created_date DESC 
+        LIMIT $pageSize OFFSET $recordStartCount;
+        `,
+        {
+            bind: value,
+            type: QueryTypes.SELECT
+        }
+      );
+    return result;
+}
+
+const getOrderLinkingCount = async (value) => {
+    console.log(value)
+    const result = await sequelize.query(`SELECT COUNT(*)
+
+    FROM orders
+
+    INNER JOIN company_type_map ctm ON ctm.company_key_id = orders.order_company_key_id
+    INNER JOIN company c ON c.company_id=ctm.company_id
+    WHERE supplier_company_key_id = $companyKeyId AND orders.is_deleted = 0 AND is_fulfilled = 0
+        AND (orders.order_status = 'Placed')                                               
+            AND (
+                    $searchText::varchar IS NULL
+                    OR c.company_name LIKE concat('%', $searchText::varchar, '%')
+                    OR orders.order_number LIKE concat('%', $searchText::varchar, '%')
+                    OR orders.order_description LIKE concat('%', $searchText::varchar, '%')
+                )
+                AND (
+                    $fromDate::VARCHAR IS NULL OR $toDate::VARCHAR IS NULL
+                        OR (orders.order_date >= CAST($fromDate::DATE AS DATE)  
+                         AND orders.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+                )`,
+        {
+            bind: value,
+            type: QueryTypes.SELECT
+        }
+      );
+    return result;
+}
+
+const deleteCsvData = async (value) => {
+    console.log(value)
+    const res = await sequelize.query(`delete from csv_errors where user_id = $userId`,
+    {
+         bind: value,
+         type: QueryTypes.DELETE
+    });
+
+    return 1;
+}
+
+const getOrderUploadData = async (value) => {
+    console.log(value)
+    const res = await sequelize.query(`SELECT purchase_order,
+                                        order_date,
+                                        order_expected_date,
+                                        supplier_company_name,
+                                        order_description,
+                                        product,  
+                                        product_description,
+                                        quantity,
+                                        product_unit,
+                                        mpg,
+                                        glm,
+                                        gpg,
+                                        blend_percentage,
+                                        link_purchase_order
+                                        FROM order_upload WHERE created_by = $userId`,
+    {
+         bind: value,
+         type: QueryTypes.SELECT
+    });
+
+    return res;
+}
+
+const getProductUomCount = async (value) => {
+    
+    const res = await sequelize.query(`SELECT Count(*)
+                                        FROM uom u
+                                            INNER JOIN uom_access_map uam ON uam.uom_id = u.uom_id
+                                                WHERE uam.product_type_id IN (
+                                                                            SELECT product_type_id FROM product_access_map 
+                                                                                WHERE company_type_id IN (
+                                                                                        SELECT company_role_id FROM company_roles_mapping 
+                                                                                            WHERE company_key_id=$companyKeyId
+                                                                                ) 
+                                                                                AND map_type='ORP'
+                                                                        )
+                                                        AND u.is_deleted=0
+                                                        AND u.uom = $productUnit`,
+    {
+         bind: value,
+         type: QueryTypes.SELECT
+    });
+
+    return res[0].count;
+}
+
+const getOrderCountWithOrderNumber = async (value) => {
+    
+    const res = await sequelize.query(`SELECT COUNT(*) FROM orders
+    WHERE order_number = $purchaseOrder and order_company_key_id  =  $companyKeyId and is_deleted=0`,
+    {
+         bind: value,
+         type: QueryTypes.SELECT
+    });
+
+    return res[0].count;
+}
+
+const getOrderUploadCountWithOrderNumber = async (value) => {
+    console.log(value)
+    const res = await sequelize.query(`SELECT COUNT(*) FROM order_upload 
+                                        WHERE 	purchase_order = $purchaseOrder
+                                        AND supplier_company_name != $supplierCompanyName`,
+    {
+         bind: value,
+         type: QueryTypes.SELECT
+    });
+
+    return res[0].count;
+}
+
+const getOrderUploadCountWithProduct = async (value) => {
+    console.log(value)
+    const res = await sequelize.query(`SELECT COUNT(*) FROM order_upload 
+                                        WHERE purchase_order = $purchaseOrder
+                                        AND supplier_company_name != $supplierCompanyName and product = $product`,
+    {
+         bind: value,
+         type: QueryTypes.SELECT
+    });
+
+    return res[0].count;
+}
+
+const getQtyOrderUpload = async (value) => {
+    
+    const res = await sequelize.query(`SELECT sum(quantity) as total FROM order_upload 
+                                        WHERE purchase_order = $purchaseOrder
+                                        AND supplier_company_name != $supplierCompanyName} and product = $product group by purchase_order , supplier_company_name , product`,
+    {
+         bind: value,
+         type: QueryTypes.SELECT
+    });
+
+    return res[0].total;
+}
+
+const getMinId = async (value) => {
+    
+    const res = await sequelize.query(`SELECT MIN(id) as min_id FROM order_upload 
+                                        WHERE purchase_order = $purchaseOrder
+                                        AND supplier_company_name != $supplierCompanyName} and product = $product 
+                                        group by purchase_order , supplier_company_name , product`,
+    {
+         bind: value,
+         type: QueryTypes.SELECT
+    });
+
+    return res[0].total;
+}
+
+const updateQtyByMinId = async (value) => {
+    
+    const res = await sequelize.query(`update order_upload SET quantity = $totalQty WHERE id = $minId`,
+    {
+         bind: value,
+         type: QueryTypes.UPDATE
+    });
+
+    return 1;
+}
+
+const deleteIdsByMinId = async (value) => {
+    
+    const res = await sequelize.query(`DELETE FROM order_upload WHERE id NOT IN (min_id) and purchase_order =       $purchaseOrder
+    AND supplier_company_name != $supplierCompanyName} and product = $product`,
+    {
+         bind: value,
+         type: QueryTypes.DELETE
+    });
+
+    return 1;
+}
+
+
+const updateCsv = async (value) => {
+    
+    const res = await sequelize.query(`UPDATE orders SET is_csv = 1 where order_id = $orderId`,
+    {
+         bind: value,
+         type: QueryTypes.UPDATE
+    });
+
+    return 1;
+}
+
+const getCountOrderByOrderNumber = async (value) => {
+    
+    const res = await sequelize.query(`SELECT COUNT(*) from orders 
+                                        WHERE order_number = $linkPurchaseOrder}'
+                                        AND supplier_company_key_id=$companyKeyId} and is_deleted =0`,
+    {
+         bind: value,
+         type: QueryTypes.SELECT
+    });
+
+    return res[0].count;
+}
+
+
+const getOrderCompanyIdBylinkedNumber = async (value) => {
+    
+    const res = await sequelize.query(`SELECT order_company_key_id FROM orders
+                                        WHERE order_id=$linkedOrderId and is_deleted =0 limit 1`,
+    {
+         bind: value,
+         type: QueryTypes.SELECT
+    });
+
+    return res[0].order_company_key_id;
+}
+
+const getCsvCount = async (value) => {
+    
+    const res = await sequelize.query(`select count(*) as total from csv_errors where user_id = $userId`,
+    {
+         bind: value,
+         type: QueryTypes.SELECT
+    });
+
+    return res[0].count;
+}
+const getCompanyKeyIdFromCompanyName = async (value) => {
+
+    const res = await sequelize.query(`SELECT company_key_id FROM vw_companies WHERE company_name=$supplierCompanyName`,
+    {
+         bind: value,
+         type: QueryTypes.SELECT
+    });
+
+    return res[0].company_key_id;
+}
+
+
+
+
+
 export default { getOrderEmailUsers, getOrderProduct,  viewOrder, checkIsOrderExists, checkOrderPlaced, getOrderIdByOrderNumber, 
     updateOrder, unlinkOrder, deleteOrder, deleteOrderProduct, checkIsGarmenter, checkIsFlatknitterOrYarnDyeing, updateOrderProduct, 
     checkOrderNumberDuplicate, getCompanyKeyId,insertOrder,checkCompanyTypeMapping,checkCompanyTypeMappingFkYd,checkOrderProductCount,
@@ -1168,5 +1460,5 @@ export default { getOrderEmailUsers, getOrderProduct,  viewOrder, checkIsOrderEx
     getIncomingOrders, getOutgoingOrders, cancelOrder, placeOrder, getAssetIdByLinkedId, updateOrderForLinkOrder, checkOrderExists,
     getCompanyTypeShortNameFromCompanyKeyID,getOrderStdQtyMeter,getOrderStdQtyKg,getOrderStdQtyPieces,getSupplierCompanyKeyIdFromOrderID,
     getLinkedOrderIDByOrderId,getOrderProcessFlowByOrderID, getNewIncomingOrdersCount,updateOrderRead, generateOrder, downloadIncomingOrders, 
-    downloadOutgoingOrders,getSupplierCompanies,getSupplierType,getUomWithoutType,getUomWithType,getIncomingOrdersCount,getOutgoingOrdersCount
+    downloadOutgoingOrders,getSupplierCompanies,getSupplierType,getUomWithoutType,getUomWithType,getIncomingOrdersCount,getOutgoingOrdersCount,getLinkingOrdersList,getOrderLinkingCount,deleteCsvData,getOrderUploadData,getCsvCount,getOrderCompanyIdBylinkedNumber, getOrderIdByOrderNumber, getCountOrderByOrderNumber,updateCsv, deleteIdsByMinId, updateQtyByMinId, getMinId, getQtyOrderUpload, getOrderUploadCountWithProduct, getOrderUploadCountWithOrderNumber, getOrderCountWithOrderNumber, getProductUomCount,getCompanyKeyIdFromCompanyName
 };
