@@ -3524,8 +3524,8 @@ ORDER BY orders.created_date DESC ;`,
 const getBuyerOrders = async (value) => {
     return await sequelize.query(`SELECT
     orders.order_id as orderId, 
-    orders.order_number, 
-    orders.supplier_company_key_id as receiver_company_key_id,
+    orders.order_number as orderNumber, 
+    orders.supplier_company_key_id as receiverCompanyKeyId,
     orders.order_company_key_id as sender_company_key_id, 
     c.company_name as sender_company_name,
     orders.order_date, orders.order_expected_date, orders.order_description, orders.order_status, orders.is_order_placed,

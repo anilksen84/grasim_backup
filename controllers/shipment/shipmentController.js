@@ -55,9 +55,10 @@ const updateShipment = async (req, res) => {
 
   const { userId } = req.user
   const { shipmentId } = req.params
-  const { invoiceNumber, invoiceDate, shipmentTransportMode, shipmentDescription, buyerCompanykeyId, sellerCompanykeyId, buyerCompanybuId, sellerCompanybuId, forestKeyId } = req.body
+  const sellerCompanyKeyId  = req.user.companyId
+  const { invoiceNumber, invoiceDate, shipmentTransportMode, shipmentDescription, buyerCompanyKeyId, buyerCompanyBuId, sellerCompanyBuId, forestCompanyKeyId } = req.body
 
-  const validationData = await shipmentValidator.updateShipment.validateAsync({ shipmentId, invoiceNumber, invoiceDate, shipmentTransportMode, shipmentDescription, buyerCompanykeyId, sellerCompanykeyId, buyerCompanybuId, sellerCompanybuId, forestKeyId, userId });
+  const validationData = await shipmentValidator.updateShipment.validateAsync({ shipmentId, invoiceNumber, invoiceDate, shipmentTransportMode, shipmentDescription, buyerCompanyKeyId, sellerCompanyKeyId, buyerCompanyBuId, sellerCompanyBuId, forestCompanyKeyId, userId });
 
   const result = await shipmentServices.updateShipmentServices(validationData)
 
@@ -730,10 +731,9 @@ const deleteShipmentProductLots = async (req, res) => {
 
 const createShipment = async (req, res) => {
   const action = req.body
-  
+  // const { userId } = req.user
   const sellerCompanyKeyId  = req.user.companyId
   console.log("createShipment",sellerCompanyKeyId)
-  logger.info(`${LoggerMessages.infoMessages.entered} createShipment1`, { filepath: filePath })
   const { companyId, userId } = req.user
   if (action.type == SHIPMENTS.FOREST) {
     logger.info(`${LoggerMessages.infoMessages.entered} generateForestShipment`, { filepath: filePath })
@@ -755,7 +755,7 @@ const createShipment = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} createShipment`, { filePath: filePath })
     // const shipmentProductId = req.params.productId;
     const { invoiceNumber, invoiceDate, shipmentTransportMode, shipmentDescription, buyerCompanyKeyId
-      , buyerCompanyBuId, sellerCompanyBuId, forestCompanyKeyId, userId } = req.body
+      , buyerCompanyBuId, sellerCompanyBuId, forestCompanyKeyId } = req.body
     const validationData = await shipmentValidator.createShipment.validateAsync({
       invoiceNumber, invoiceDate, shipmentTransportMode, shipmentDescription, buyerCompanyKeyId
       , sellerCompanyKeyId, buyerCompanyBuId, sellerCompanyBuId, forestCompanyKeyId, userId
@@ -775,7 +775,6 @@ const createShipment = async (req, res) => {
     });
     logger.info(`${LoggerMessages.infoMessages.exited} createShipment`, { filePath: filePath })
   }
-  logger.info(`${LoggerMessages.infoMessages.exited} createShipment`, { filepath: filePath })
 }
 
 const getShipmentProducts = async (req, res) => {

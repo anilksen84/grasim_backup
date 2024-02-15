@@ -69,7 +69,7 @@ const viewExtShipment = Joi.object().keys({
 const createShipment = Joi.object().keys({
     invoiceNumber: Joi.string().required(),
     invoiceDate: Joi.string().required(),
-    shipmentTransportMode: Joi.string().required(),
+    shipmentTransportMode: Joi.string().allow(''),
     shipmentDescription: Joi.string().allow(''),
     buyerCompanyKeyId: Joi.number().required(),
     sellerCompanyKeyId: Joi.number().required(),
@@ -152,14 +152,14 @@ const updateShipmentProduct = Joi.object().keys({
 
 const updateShipment = Joi.object().keys({
     invoiceNumber: Joi.string().required(),
-    buyerCompanykeyId: Joi.number().required(),
-    sellerCompanykeyId: Joi.number().required(),
-    sellerCompanybuId: Joi.number().default('').allow(''),
+    buyerCompanyKeyId: Joi.number().required(),
+    sellerCompanyKeyId: Joi.number().required(),
+    sellerCompanyBuId: Joi.number().default('').allow(''),
     invoiceDate: Joi.string().default('').allow(''),
     shipmentTransportMode: Joi.string().required(),
     shipmentDescription: Joi.string().default('').allow(''),
-    buyerCompanybuId: Joi.number().default('').allow(''),
-    forestKeyId: Joi.number().default('').allow(''),
+    buyerCompanyBuId: Joi.number().default('').allow(''),
+    forestCompanyKeyId: Joi.number().default('').allow(''),
     userId: Joi.number().required(),
     shipmentId: Joi.number().required(),
 });

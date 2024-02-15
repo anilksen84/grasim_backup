@@ -137,7 +137,13 @@ const deleteShipmentProduct = async (value) => {
     const selectProductId = await shipmentDAO.selectProductId(value);
     value.productId = selectProductId[0].product_id;
     const orderId = await shipmentDAO.selectOrderId(value);
-    value.orderId = orderId[0].order_id;
+    if (orderId.length == 0) {
+      value.orderId = null;
+    }
+    else{
+      value.orderId = orderId[0].order_id;
+    }
+    // value.orderId = orderId[0].order_id;
     await shipmentDAO.insertIntoTempRec(value);
   }
   else {
@@ -590,11 +596,11 @@ const updateShipmentServices = async (value) => {
   const invoiceDate = value.invoiceDate
   const shipmentTransportMode = value.shipmentTransportMode
   const shipmentDescription = value.shipmentDescription
-  const buyerCompanykeyId = value.buyerCompanykeyId
-  let sellerCompanykeyId = value.sellerCompanykeyId
-  let buyerCompanybuId = value.buyerCompanybuId
-  let sellerCompanybuId = value.sellerCompanybuId
-  let forestKeyId = value.forestKeyId
+  const buyerCompanykeyId = value.buyerCompanyKeyId
+  let sellerCompanykeyId = value.sellerCompanyKeyId
+  let buyerCompanybuId = value.buyerCompanyBuId
+  let sellerCompanybuId = value.sellerCompanyBuId
+  let forestKeyId = value.forestCompanyKeyId
   const userId = value.userId
   //let forestKeyId
 
@@ -1749,6 +1755,7 @@ const getBuyerOrders = async (result) => {
   const orderId = await shipmentDAO.getOrderIdAndOrderNumberByCompanyKeyID(result)
   const orderIds = orderId.map(order=>{ return order.order_id} )
   let res = await shipmentDAO.getBuyerOrders({orderIds:orderIds,companyKeyId:result.companyKeyId,buyerCompanyKeyId:result.buyerCompanyKeyId, searchText:result.searchText, fromDate:result.fromDate, toDate:result.toDate, pageSize:result.pageSize,pageNumber:result.pageNumber,recordStartCount})
+  console.log("RES",res)
   const totalRecords = await shipmentDAO.getTotalBuyerOrderCount({orderIds:orderIds,companyKeyId:result.companyKeyId,buyerCompanyKeyId:result.buyerCompanyKeyId, searchText:result.searchText, fromDate:result.fromDate, toDate:result.toDate, pageSize:result.pageSize,pageNumber:result.pageNumber,recordStartCount})
  return [res, totalRecords]
 
