@@ -15,9 +15,9 @@ class StockLotsDTOMapper extends IDTOMapper {
         stock.lotNumber = data.lot_number
         stock.shipmentId = data.shipment_id
         stock.productId = data.product_id
-        stock.sellerCompany.companyName = data.seller_company_name != undefined ? data.seller_company_name : null
+        stock.sellerCompany.companyName = data.supplier_company_name != undefined ? data.supplier_company_name : null
         stock.sellerCompany.companyId = data.seller_company_key_id != undefined ? data.seller_company_key_id : null
-        stock.buyerCompany.companyName = data.company_key_id != undefined ? data.company_key_id : null
+        stock.buyerCompany.companyName = data.company_name != undefined ? data.company_name : null
         stock.buyerCompany.companyId = data.company_key_id != undefined ? data.company_key_id : null
         stock.product.productId = data.product_id != undefined ? data.product_id : null
         stock.product.productName = data.product_name != undefined ? data.product_name : null
@@ -25,6 +25,8 @@ class StockLotsDTOMapper extends IDTOMapper {
         stock.blendPercentage = data.blend_percentage
         stock.productQty = data.product_qty
         stock.productConsumeQty = data.product_consume_qty
+        stock.productTypeName = data.product_type_name
+        stock.invoiceNumber = data.invoice_number
       
         return stock
     }
