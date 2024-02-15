@@ -17,7 +17,7 @@ import { fileURLToPath } from "url";
 
 var filePath = fileURLToPath(import.meta.url);
 
-  const register = async (req, res) => { console.log('here')
+  const register = async (req, res) => { 
     logger.info(`${LoggerMessages.infoMessages.entered} register`,{filepath: filePath})
         
         const validationData = await registerValidator.register.validateAsync(req.body);

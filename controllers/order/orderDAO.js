@@ -78,6 +78,7 @@ return result;
 
 const checkIsOrderExists = async (order_number, order_companykeyid, table_name, column_name1, column_name2) => {
     const value = { order_number, order_companykeyid, table_name, column_name1, column_name2 };
+    console.log('dao',value)
     return await sequelize.query(`SELECT COUNT(*) FROM ${table_name}
     WHERE 	${column_name1} = $order_number
             AND ${column_name2} = $order_companykeyid

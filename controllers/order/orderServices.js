@@ -91,6 +91,7 @@ const cancelOrder = async (value) => {
 };
 
 const placeOrder = async (value) => {
+  console.log('Place',value)
   // var orderStdQtyMeter = 0;
   // var orderStdQtyKg = 0;
 
@@ -344,7 +345,7 @@ const addOrderProductForCsv = async (value,company_key_id,productName) => {
 
 
   if (value.product_id == 0) {
-    console.log('AAAAAAAAAAAAA')
+    
     value.product_name = productName;
     value.company_key_id = company_key_id
     const productIds = await addProductByProductName(value)
@@ -559,13 +560,19 @@ const uploadOrder = async (value) => {
     const checkExists = data1.length;
   
     console.log('data-', checkExists);
+
+    const t = await sequelize.transaction();
+
+    await sequelize.query(`BEGIN`);
+
+    const errors = [];
   
     if (checkExists > 0) {
   
       for (var i = 0; i < checkExists; i++) {
   
-        const data2 = await sequelize.query(`SELECT floor(random() * 100 + 89)::int`);
-        const error_id = data2[0][0].floor;
+        //const data2 = await sequelize.query(`SELECT floor(random() * 100 + 89)::int`);
+        //const error_id = data2[0][0].floor;
   
         const rowcount = i + 1;
         const order_status = 0;
@@ -573,31 +580,28 @@ const uploadOrder = async (value) => {
     
         const supplierCompanyId = await orderDAO.getCompanyKeyIdFromCompanyName({supplierCompanyName:data1[i].supplier_company_name})
   
-        //const supplierCompanyId = data3.company_key_id;
   
-        //const data4 = await sequelize.query(`select count(*) as checkexist13  from  vw_companies WHERE company_name='${supplier_companyname}'`);
-  
-        if (supplierCompanyId < 1) {
-          var err_message = 'Row no # ' + rowcount + ' Company does not exists for purchase order # ' + data1[i].purchase_order;
-  
-        // await errorInsertService(err_message, error_id, userId);
-  
-        }
-  
-        const data6 = await sequelize.query(`select fn_is_selected_supplier_company_valid(10, 11) as result`);
+            if (supplierCompanyId < 1) {
+              var err_message = 'Row no # ' + rowcount + ' Company does not exists for purchase order # ' + data1[i].purchase_order;
+      
+              errors.push(err_message);
+      
+            }
+      
+        const data6 = await sequelize.query(`select fn_is_selected_supplier_company_valid('${value.companyKeyId}', '${supplierCompanyId}') as result`);
   
         const b_result = data6[0][0].result;
   
-        if (b_result == 0) {
-  
-          var err_message = 'Row no # ' + rowcount + ' ' + data1[i].supplier_company_name + ' does not exists in Supplier list for purchase order # ' + data1[i].purchase_order;
-  
-          //await errorInsertService(err_message, error_id, userId);
-  
-        }
+            if (b_result == 0) {
+      
+              var err_message = 'Row no # ' + rowcount + ' ' + data1[i].supplier_company_name + ' does not exists in Supplier list for purchase order # ' + data1[i].purchase_order;
+      
+              errors.push(err_message);
+      
+            }
 
         const checkUom = await orderDAO.getProductUomCount({productUnit:data1[i].product_unit,companyKeyId:value.companyKeyId})
-  
+  console.log('here',checkUom)
         if (checkUom == 0) {
   
           const punit = data1[i].product_unit;
@@ -606,12 +610,12 @@ const uploadOrder = async (value) => {
             punit = 'blank';
           }
   
-          //   const err_message = 'Row no # '+rowcount+' Product #'+ data1[0][i].product+ 'Unit # '+punit+' not valid for # '+ data1[0][0].purchase_order;
+             var err_message = 'Row no # '+rowcount+' Product #'+ data1[i].product+ 'Unit # '+punit+' not valid for # '+ data1[i].purchase_order;
   
-          //  const errorInsert = await errorInsertService(err_message,error_id,user_id);
+             errors.push(err_message);
   
         }
-  
+        
         const data8 = await sequelize.query(`select validate_date('${data1[i].order_date}') as result`);
         
         const orderdate = data8[0][0].result;
@@ -620,7 +624,7 @@ const uploadOrder = async (value) => {
   
           var err_message = 'Row no # ' + rowcount + ' Incorrect Date Format other than DD-MM-YYYY for purchase order  ' + data1[i].purchase_order;
   
-          await errorInsertService(err_message, error_id, userId);
+          errors.push(err_message);
   
         }
         
@@ -630,39 +634,40 @@ const uploadOrder = async (value) => {
   
           const orderexpecteddate = data9[0][0].result;
           
-          if (orderexpecteddate == 0) {
-  
-            var err_message = 'Row no # ' + rowcount + ' Incorrect order expected Date Format other than DD-MM-YYYY for purchase order  ' + data1[0][i].purchase_order;
-  
-            //await errorInsertService(err_message, error_id, userId);
-  
-          }
+              if (orderexpecteddate == 0) {
+      
+                var err_message = 'Row no # ' + rowcount + ' Incorrect order expected Date Format other than DD-MM-YYYY for purchase order  ' + data1[0][i].purchase_order;
+      
+                errors.push(err_message);
+      
+              }
         } else {
   
           data1[i].order_expected_date = null;
+
         }
 
         
 
         const checkExists12 = await orderDAO.getOrderCountWithOrderNumber({purchaseOrder:data1[i].purchase_order,companyKeyId:value.companyKeyId})
         
-        if (checkExists12 > 0) {
-  
-          var err_message = 'Row no # ' + rowcount + ' Invoice number already exits #  ' + data1[i].purchase_order;
-  
-          //await errorInsertService(err_message, error_id, value.userId);
-  
-        }
-        console.log('Anil1')
+            if (checkExists12 > 0) {
+      
+              var err_message = 'Row no # ' + rowcount + ' Invoice number already exits #  ' + data1[i].purchase_order;
+      
+              errors.push(err_message);
+      
+            }
+        
         const checkExists13 = await orderDAO.getOrderUploadCountWithOrderNumber({purchaseOrder:data1[i].purchase_order,supplierCompanyName:data1[i].supplier_company_name})
-        console.log('Anil2')
-        if (checkExists13 > 0) {
-  
-          var err_message = 'Row no # ' + rowcount + ' Invoice number already exits #  ' + data1[i].purchase_order;
-  
-          //await errorInsertService(err_message, error_id, value.userId);
-  
-        }
+        
+            if (checkExists13 > 0) {
+      
+              var err_message = 'Row no # ' + rowcount + ' Invoice number already exits #  ' + data1[i].purchase_order;
+      
+              errors.push(err_message);
+      
+            }
 
         
 
@@ -688,12 +693,12 @@ const uploadOrder = async (value) => {
   
           var err_message = 'Row no # ' + rowcount + ' Order is already placed # ' + data1[i].purchase_order;
   
-          //await errorInsertService(err_message, error_id, value.userId);
+          errors.push(err_message);
   
         }
         
         if (supplierCompanyId < 1) {
-          orderId = -1;
+            orderId = -1;
         }
         
         if (orderId == 0) {
@@ -701,23 +706,17 @@ const uploadOrder = async (value) => {
               if (data1[i].order_description == 'null') {
                 data1[i].order_description = " ";
               }
-              
-              
-            // CALL`usp_create_order`(purchaseorder, companykey_id, supplier_companyid, dataorder_date, orderexpecteddate, orderdescription, 'Open', user_id, orderid);
-            console.log('AAAA9',data1[i].purchase_order)
-            console.log('AAAA9',value.companyKeyId)
-            console.log('AAAA9',supplierCompanyId)
-            console.log('AAAA9',data1[i].order_date)
-            console.log('AAAA9',data1[i].order_expected_date)
-            console.log('AAAA9',value.userId)
-            
-            const orderIdInsert = await createOrder(data1[i].purchase_order, value.companyKeyId, supplierCompanyId,data1[i].order_date,'Open', data1[i].order_description, data1[i].order_expected_date, value.userId);
+                         
+            const orderIdInsert = await createOrder(data1[i].purchase_order, value.companyKeyId, supplierCompanyId,data1[i].order_date,'Open', data1[i].order_description, data1[i].order_expected_date, value.userId,
+            { transaction: t });
             
             orderId = orderIdInsert[0].orderid
-            
-              // CALL `usp_place_order`(orderid,companykey_id,user_id);
+
+            console.log('orderiD',orderId)
+
+            await placeOrder({orderId:orderId,orderCompanyKeyId:value.companyKeyId,userId:value.userId})
       
-              //let order_status = 1;
+              let order_status = 1;
       
         }
   
@@ -735,17 +734,17 @@ const uploadOrder = async (value) => {
             }
             console.log('OrderId',orderId)
   
-          const b_result_add_order_product = await addOrderProductForCsv({order_id:orderId,product_id:0, product_description:null, product_qty:data1[i].quantity, product_uom:data1[i].product_unit, GLM:data1[i].glm, MPG:data1[i].mpg, blend_percentage:data1[i].blend_percentage, created_by:value.userId, GPG:data1[i].gpg},value.companyKeyId,data1[i].product); // CALLING ANOTHER SP
+          const b_result_add_order_product = await addOrderProductForCsv({order_id:orderId,product_id:0, product_description:data1[i].product_description, product_qty:data1[i].quantity, product_uom:data1[i].product_unit, GLM:data1[i].glm, MPG:data1[i].mpg, blend_percentage:data1[i].blend_percentage, created_by:value.userId, GPG:data1[i].gpg},value.companyKeyId,data1[i].product); // CALLING ANOTHER SP
 
           console.log('ABCD',b_result_add_order_product)
-  
-          if (b_result_add_order_product = -1) {
-  
-            var err_message = 'Row no # ' + rowcount + ' Product # ' + data1[0][i].product + ' already added in # ' + data1[0][i].purchase_order;
-  
-            //await errorInsertService(err_message, error_id, user_id);
-  
-          }
+          
+              if (b_result_add_order_product == -1) {
+      
+                var err_message = 'Row no # ' + rowcount + ' Product # ' + data1[i].product + ' already added in # ' + data1[i].purchase_order;
+
+                errors.push(err_message);
+      
+              }
   
           if (b_result_add_order_product == 1) {
   
@@ -757,61 +756,62 @@ const uploadOrder = async (value) => {
 
                     const linkedOrderId = await orderDAO.getOrderIdByOrderNumber({linkPurchaseOrder:data1[i].link_purchase_order,companyKeyId:value.companyKeyId})  
 
-                    const linkedCompanyKeyId = await orderDAO.getOrderCompanyIdBylinkedNumber({linkedOrderId:linkedOrderId})
-                        
+                    const linkedCompanyKeyId = await orderDAO.getOrderCompanyIdBylinkedNumber({linkedOrderId:linkedOrderId})                        
                     
-                if (linkedOrderId > 0) {
-  
-                  //  CALL usp_link_order(orderid, companykey_id, linkedorder_id, linkedcompany_key_id, user_id, b_result);
-  
-                } else {
-  
-                  var err_message = 'Row no # ' + rowcount + ' Link purchase order # ' + data1[i].link_purchase_order + ' does not exists for purchase order # ' + data1[i].purchase_order;
-  
-                  await errorInsertService(err_message, error_id, user_id);
-  
-                }
+                        if (linkedOrderId > 0) {
+                          
+                          await linkOrder(orderId,value.companyKeyId,linkedOrderId,linkedCompanyKeyId)
+          
+                        } else {
+          
+                          var err_message = 'Row no # ' + rowcount + ' Link purchase order # ' + data1[i].link_purchase_order + ' does not exists for purchase order # ' + data1[i].purchase_order;
+          
+                          errors.push(err_message);
+          
+                        }
               }
             } else {
   
               var err_message = 'Row no # ' + rowcount + ' Found issue in product addition...';
   
-              //await errorInsertService(err_message, error_id, user_id);
+              errors.push(err_message);
   
             }
   
           } else {
-  
+            
             var err_message = 'Row no # ' + rowcount + ' Found issue in creating order...';
+
+            errors.push(err_message);
   
             //await errorInsertService(err_message, error_id, user_id);
   
           }
   
   
-  
-  
         }
   
-        const errorCount = await orderDAO.getCsvCount({userId:userId})
-  
-        if (errorCount > 0) {
-  
+       // const errorCount = await orderDAO.getCsvCount({userId:userId})
+       if (errors.length == 0) {
+         // await t.commit();
+        }else {
+          await sequelize.query(`ROLLBACK`);
+        //  console.log('Found errors')
+        //  console.log('Errors',errors)
+          throw new APIError(httpStatus.CONFLICT, "Errors while uploading the Excel");
+
           //await sequelize.query(`update orders set is_deleted=1 WHERE order_id = ${orderid}`);
   
-          //await sequelize.query(`update order_product set is_deleted=1 WHERE order_id = ${orderid}`);
+          //await sequelize.query(`update order_product set is_deleted=1 WHERE order_id = ${orderid}`); 
   
-  
-        }
+       }
       }
   
     }
+  
+  
 }
 
-const errorInsert = async (err_message, error_id, user_id) => {
-
-  const inserError = await sequelize.query(`INSERT INTO csv_errors (error_name,error_id,user_id) VALUES ('${pg_escape_string(err_message)}','${error_id}','${user_id}')`);
-}
 
 const updateIPorderprocessflow = async (orderid, ordercompany_key_id, user_id) => {
 
@@ -947,9 +947,10 @@ const getOrderEmailUsers = async (value) => {
 
 //  to get the orderId by orderNumber
 const getOrderIdByOrderNumber = async (order_number, order_companykeyid) => {
-  console.log('here',order_number)
+  console.log('here11',order_number)
   let orderid;
   const checkOrderExists = await orderDAO.checkIsOrderExists(order_number, order_companykeyid, "orders", "order_number", "order_company_key_id");
+  console.log('here11',checkOrderExists)
   if (checkOrderExists[0].count > 0) {
     const checkOrderPlaced = await orderDAO.checkOrderPlaced({ order_number, order_companykeyid });
     if (checkOrderPlaced[0].is_order_placed == 0) {
@@ -962,7 +963,7 @@ const getOrderIdByOrderNumber = async (order_number, order_companykeyid) => {
 
   }
   else {
-    orderid = -1;
+    orderid = 0;
   }
   return orderid;
 }
