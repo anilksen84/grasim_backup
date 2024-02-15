@@ -27,29 +27,29 @@ const viewShipment = async (value) => {
   invoices[0].r_invoice_number = receivedShipmentIds.length > 0 ? receivedShipmentIds : null;
   value.shipmentId = invoices[0].shipment_id;
   const OrderIdObj = await shipmentDAO.getShipmentOrderIDShip(value);
-  
+
   if (OrderIdObj.length == 0) {
     value.orderId = null;
   }
-  else{
+  else {
     value.orderId = OrderIdObj[0].order_id;
   }
-  
+
   const checkShipmentExist = await shipmentDAO.getShipmentCheckExist(value);
-  
-  if (value.orderId != null && (checkShipmentExist.length==0 || checkShipmentExist[0].count>0)) {
-   
+
+  if (value.orderId != null && (checkShipmentExist.length == 0 || checkShipmentExist[0].count > 0)) {
+
     const CheckExistsOrderIdShipTemp =
       await shipmentDAO.getShipmentCheckExistTemp({ orderId: value.orderId });
     if (CheckExistsOrderIdShipTemp > 0) {
-      
+
       data = await shipmentDAO.getProductDetailsByOrderProduct(value);
     } else {
-          
+
       data = await shipmentDAO.getProductDetailsByOrderProducts(value);
     }
   } else {
-    
+
     data = await shipmentDAO.getProductDetailsByOrderShipment(value);
   }
   // return res.filter((shipment) =>  new ShipmentDTOMapper().map(shipment: invoices, products: data))
@@ -140,7 +140,7 @@ const deleteShipmentProduct = async (value) => {
     if (orderId.length == 0) {
       value.orderId = null;
     }
-    else{
+    else {
       value.orderId = orderId[0].order_id;
     }
     // value.orderId = orderId[0].order_id;
@@ -185,10 +185,10 @@ const createShipment = async (value) => {
     // console.log("shipment_id", shipment_id1)
     value.shipment_id = shipment_id1
     console.log("shipment_id values appended", value)
-   await shipmentDAO.insertIntoShipment(value);
-   
+    await shipmentDAO.insertIntoShipment(value);
+
   }
-  return {shipment_id: shipment_id1}
+  return { shipment_id: shipment_id1 }
 };
 // const viewTxnCertificate = async (value) =>{
 //   const createdDate = await shipmentDAO.selectCreatedDate(value);
@@ -1753,11 +1753,11 @@ const getBuyerOrders = async (result) => {
   const recordEndCount = result.pageNumber * result.pageSize;
   const recordStartCount = recordEndCount - result.pageSize;
   const orderId = await shipmentDAO.getOrderIdAndOrderNumberByCompanyKeyID(result)
-  const orderIds = orderId.map(order=>{ return order.order_id} )
-  let res = await shipmentDAO.getBuyerOrders({orderIds:orderIds,companyKeyId:result.companyKeyId,buyerCompanyKeyId:result.buyerCompanyKeyId, searchText:result.searchText, fromDate:result.fromDate, toDate:result.toDate, pageSize:result.pageSize,pageNumber:result.pageNumber,recordStartCount})
-  console.log("RES",res)
-  const totalRecords = await shipmentDAO.getTotalBuyerOrderCount({orderIds:orderIds,companyKeyId:result.companyKeyId,buyerCompanyKeyId:result.buyerCompanyKeyId, searchText:result.searchText, fromDate:result.fromDate, toDate:result.toDate, pageSize:result.pageSize,pageNumber:result.pageNumber,recordStartCount})
- return [res, totalRecords]
+  const orderIds = orderId.map(order => { return order.order_id })
+  let res = await shipmentDAO.getBuyerOrders({ orderIds: orderIds, companyKeyId: result.companyKeyId, buyerCompanyKeyId: result.buyerCompanyKeyId, searchText: result.searchText, fromDate: result.fromDate, toDate: result.toDate, pageSize: result.pageSize, pageNumber: result.pageNumber, recordStartCount })
+  console.log("RES", res)
+  const totalRecords = await shipmentDAO.getTotalBuyerOrderCount({ orderIds: orderIds, companyKeyId: result.companyKeyId, buyerCompanyKeyId: result.buyerCompanyKeyId, searchText: result.searchText, fromDate: result.fromDate, toDate: result.toDate, pageSize: result.pageSize, pageNumber: result.pageNumber, recordStartCount })
+  return [res, totalRecords]
 
 }
 export default {
@@ -1788,5 +1788,5 @@ export default {
   cancelShipmentServices, placeShipmentServices, addShipmentProductLotsServices, deleteExtVendorShipmentServices, deleteExtVendorShipmentProductServices, validateStockServices, getShipmentProductIdServices, getShipmentProductIdCsvServices, shipmentLotsServices, shipmentTraceByOrderIdServices, shipmentTraceByShipmentIdServices,
   getShipmentIdByInvoiceNumberServices, getShipmentIdByInvoiceNumberCsvServices, getShipmentTraceService, checkShipmentLotsServices, checkProductLotsDuplicateServices, rejectShipmentServices, uploadShipmentServices, updateShipmentDocumentServices, updateReturnShipmentStockServices, updateShipmentProductLotServices, getShipmentCertificateServices, extVendorUpdateServices, extVendorProductUpdateServices, getExportDocumentShipmentIdServices, getShipmentDocumentServices, updateReversalReceRejShipmentServices, getShipmentEmailUsersServices, updateShipmentProductReceQtyServices, validateShipmentLotExistenceServices, getShipmentIdByAssetsIdServices, getShipmentProductsByOrderIdServices, getShipmentGeoTraceService, getShipmentProductByShipmentIdServices
   , getBuyerCompanies,
-  getCompanyBu,getBuyerOrders
+  getCompanyBu, getBuyerOrders
 }

@@ -3034,7 +3034,7 @@ const deleteFromShipmentProductLots = async (value) => {
 }
 const CheckExistOrderShipment = async (value) => {
     const orderShipment = await sequelize.query(` SELECT COUNT(*) FROM order_shipments 
-   WHERE order_id = $order_id AND shipment_id = $shipment_id;`,
+   WHERE order_id = $orderId AND shipment_id = $shipmentId;`,
         {
             bind: value,
             type: QueryTypes.SELECT
@@ -3044,7 +3044,7 @@ const CheckExistOrderShipment = async (value) => {
 }
 const OrderShipmentId = async (value) => {
     const OrderShipmentId = await sequelize.query(`SELECT order_shipment_id FROM order_shipments 
-   WHERE order_id = $order_id AND shipment_id = $shipment_id;`,
+   WHERE order_id = $orderId AND shipment_id = $shipmentId;`,
         {
             bind: value,
             type: QueryTypes.SELECT
@@ -3056,7 +3056,7 @@ const restoreOrderShipments = async (value) => {
     return await sequelize.query(`UPDATE order_shipments
     SET is_deleted = 0,
         modified_date = now(),
-        modified_by = $created_by
+        modified_by = $userId
     WHERE 	order_shipment_id = $orderShipmentId;`,
         {
             bind: value,
@@ -3075,7 +3075,7 @@ const selectMaxValue = async (value) => {
 }
 const insertIntoOrderShipments = async (value) => {
     return await sequelize.query(`INSERT INTO order_shipments (order_shipment_id, order_id, shipment_id, created_by)
-    VALUES ($incrementedOrderShipmentID,$order_id, $shipment_id, $created_by);`,
+    VALUES ($incrementedOrderShipmentID,$orderId, $shipmentId, $userId);`,
         {
             bind: value,
             type: QueryTypes.INSERT
@@ -3116,7 +3116,7 @@ const CheckExistShipmentProduct = async (value) => {
 }
 const insertIntoShipmentProduct = async (value) => {
     return await sequelize.query(`INSERT INTO shipment_product(shipment_id, product_id, product_description, product_qty, product_qty_received, product_uom, blend_percentage, created_by)
-    SELECT shipmentid, product_id, product_description, product_qty, product_qty, product_uom, blend_percentage, user_id
+    SELECT shipment_id, product_id, product_description, product_qty, product_qty, product_uom, blend_percentage, user_id
         FROM order_product where order_id = $orderId AND  product_id NOT IN (select product_id from temp_rec_ship where total = 0 and order_id = $orderId group by product_id);`,
         {
             bind: value,
@@ -3260,14 +3260,14 @@ const insertIntoTempRec = async (value) => {
 }
 const getNextIdToInsertExtVendorShipmentId = async (value) => {
     const id = await sequelize.query(`SELECT MAX(ext_vendor_shipment_id) from ext_vendor_shipment;`,
-    {
-        bind: value,
-        type: QueryTypes.SELECT
-    });
+        {
+            bind: value,
+            type: QueryTypes.SELECT
+        });
     return id[0].max + 1
 }
 const insertIntoExtShipment = async (value) => {
-    console.log("insertIntoExtShipment",value)
+    console.log("insertIntoExtShipment", value)
     return await sequelize.query(`INSERT INTO ext_vendor_shipment (ext_vendor_shipment_id,shipment_id, invoice_number, invoice_date, order_number, 
 shipment_transport_mode, shipment_description,buyer_company_key_id, seller_company_key_id, seller_company_type_name,shipment_date, created_by, created_date, modified_date)
 VALUES ($ext_vendor_shipment_id1,$shipment_id, $invoice_number, $invoice_date, $order_number, 
@@ -3604,6 +3604,6 @@ export default {
     deleteFromShipmentProduct, getShipmentProductId, deleteFromShipmentProductLots, CheckExistOrderShipment, OrderShipmentId, restoreOrderShipments, insertIntoOrderShipments, selectMaxValue, selectAssetID, linkedShipment
     , CheckExistShipmentProduct, insertIntoShipmentProduct, getShipmentProductLotsByShipmentId, getExternalShipmentDetails, getShipmentProductIdByProduct, insertIntoShipmentProductShipment
     , selectIsReceived, deleteShipmentProductLots, selectProductId, insertIntoTempRec, selectOrderId, insertIntoExtShipment, viewExtShipment, insertIntoShipment, checkDuplicateInvoiceShipment
-    , checkExistCompanyRolesMapping,getUomWithoutType,getUomWithType,getNextIdToInsertShipmentId,getNextIdToInsertExternal,getNextIdToInsertExtVendorShipmentId, getBuyerCompanies, getCompanyBu,//,selectCreatedDate,getShipmentsProductByOrderId
-    getOrderIdAndOrderNumberByCompanyKeyID,getBuyerOrders,getTotalBuyerOrderCount//getNewShipmentCount
+    , checkExistCompanyRolesMapping, getUomWithoutType, getUomWithType, getNextIdToInsertShipmentId, getNextIdToInsertExternal, getNextIdToInsertExtVendorShipmentId, getBuyerCompanies, getCompanyBu,//,selectCreatedDate,getShipmentsProductByOrderId
+    getOrderIdAndOrderNumberByCompanyKeyID, getBuyerOrders, getTotalBuyerOrderCount//getNewShipmentCount
 };
