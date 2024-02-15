@@ -1,3 +1,8 @@
+const BUSINESS_UNIT = {
+    FETCHED_SUCCESS_MESSAGE: 'FETCHED SUCCESSFULLY',
+    DELETED_SUCCESS_MESSAGE: 'DELETED SUCCESSFULLY',
+    DELETED_SUCCESS_CODE: 1
+}
 const ORDERS = {
     INCOMING: "incoming",
     OUTGOING: "outgoing",
@@ -39,10 +44,6 @@ const COMPANIES = {
 
 }
 
-const BUSINESS_UNIT = {
-
-}
-
 const BANNERS = {
 
 }
@@ -80,23 +81,27 @@ const SHIPMENTS = {
     DELETE_DOC: "deleteDoc",
     DELETE_LINK_DOC: 'deleteLink',
     APPROVE: "approve",
-    CERTIFICATE:"certificate",
-    DOCUMENT:"document",
-    EMAIL:"email",
-    SHIPMENT_TRACE:"shipmentTrace",
-    CERTIFICATE_TRACE:"certificateTrace",
-    GEO_TRACE:"geoTrace",
-    CHECK_SHIPMENT_LOTS:"checkShipmentLots",
-    GET_PRODUCTS:"getProducts",
-    VALIDATE_STOCK:"validateStock",
-    CANCEL_SHIPMENT:"cancelShipment",
-    REJECT_SHIPMENT:"rejectShipment",
-    PLACE_SHIPMENT:"placeShipment",
-    REVERSAL:"reversal",
+    CERTIFICATE: "certificate",
+    DOCUMENT: "document",
+    EMAIL: "email",
+    SHIPMENT_TRACE: "shipmentTrace",
+    CERTIFICATE_TRACE: "certificateTrace",
+    GEO_TRACE: "geoTrace",
+    CHECK_SHIPMENT_LOTS: "checkShipmentLots",
+    GET_PRODUCTS: "getProducts",
+    VALIDATE_STOCK: "validateStock",
+    CANCEL_SHIPMENT: "cancelShipment",
+    REJECT_SHIPMENT: "rejectShipment",
+    PLACE_SHIPMENT: "placeShipment",
+    REVERSAL: "reversal",
     DOWNLOAD: "download",
     INCOMING: "incoming",
     OUTGOING: "outgoing",
-    UPDATED_SUCCESS_MESSAGE:"Updated Successfully"
+    UPDATED_SUCCESS_MESSAGE: "Updated Successfully",
+    UOM_LIST: "extracted UOM list",
+    GET_BUYER: "Buyer companies list extracted successfully",
+    GET_COMPANY_BU: "Company BU list extracted successfully",
+    TRUE: "true"
     // SHIPMENT_CREATED: "Shipment created successfully",
     // SHIPMENT_DELETED: "Shipment deleted successfully",
     // EXTERNAL_SHIPMENT_CREATED: "External vendor shipment successfully",
@@ -113,4 +118,4 @@ const SHIPMENTS = {
     // UOM_LIST:"extracted UOM list"
 }
 
-export { ORDERS, USERS, PROCESS_LOSS, PRODUCTS, SHIPMENTS }
+export { ORDERS, USERS, PROCESS_LOSS, PRODUCTS, SHIPMENTS, COMPANIES, BUSINESS_UNIT }
