@@ -28,10 +28,23 @@ const isCompanyBUNameDuplicate = async (companyBuName, companyBuId) => {
     return res[0].count > 0 ? 1 : 0
 }
 
+// SERVICE TO CREATE COMPANY BU
+
+const createCompanyBusinessUnitService = async (businessUnit) => {
+    if (!await businessUnitDAO.checkIfBUExists(businessUnit.company_bu_name)) {
+        throw new APIError(httpStatus.CONFLICT, "BU ALREADY EXISTS")
+    }
+    await businessUnitDAO.insertInCompanyBusinessUnitTable(businessUnit);
+    const lastInsertedId = await businessUnitDAO.getMaxBusinessUnitId(); // Access the returned ID
+    return lastInsertedId[0].last_id;
+}
+
+
 
 export default {
     getBusinessUnitById,
     deleteBusinessUnit,
     getBusinessUnitByCompanyId,
-    isCompanyBUNameDuplicate
+    isCompanyBUNameDuplicate,
+    createCompanyBusinessUnitService
 }
