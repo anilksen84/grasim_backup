@@ -3034,7 +3034,7 @@ const deleteFromShipmentProductLots = async (value) => {
 }
 const CheckExistOrderShipment = async (value) => {
     const orderShipment = await sequelize.query(` SELECT COUNT(*) FROM order_shipments 
-   WHERE order_id = $orderId AND shipment_id = $shipmentId;`,
+   WHERE order_id = $orderId AND shipment_id = $shipment_id;`,
         {
             bind: value,
             type: QueryTypes.SELECT
@@ -3044,7 +3044,7 @@ const CheckExistOrderShipment = async (value) => {
 }
 const OrderShipmentId = async (value) => {
     const OrderShipmentId = await sequelize.query(`SELECT order_shipment_id FROM order_shipments 
-   WHERE order_id = $orderId AND shipment_id = $shipmentId;`,
+   WHERE order_id = $orderId AND shipment_id = $shipment_id;`,
         {
             bind: value,
             type: QueryTypes.SELECT
@@ -3075,7 +3075,7 @@ const selectMaxValue = async (value) => {
 }
 const insertIntoOrderShipments = async (value) => {
     return await sequelize.query(`INSERT INTO order_shipments (order_shipment_id, order_id, shipment_id, created_by)
-    VALUES ($incrementedOrderShipmentID,$orderId, $shipmentId, $userId);`,
+    VALUES ($incrementedOrderShipmentID,$orderId, $shipment_id, $userId);`,
         {
             bind: value,
             type: QueryTypes.INSERT
@@ -3097,7 +3097,7 @@ const linkedShipment = async (value) => {
         asset_id=$assetId,
         modified_date = now(),
         modified_by = $userId
-    WHERE shipment_id = $shipmentId;`,
+    WHERE shipment_id = $shipment_id;`,
         {
             bind: value,
             type: QueryTypes.UPDATE
@@ -3106,7 +3106,7 @@ const linkedShipment = async (value) => {
 }
 const CheckExistShipmentProduct = async (value) => {
     const orderShipment = await sequelize.query(`SELECT COUNT(*) FROM shipment_product 
-   WHERE shipment_id = $shipmentId and is_deleted=0;`,
+   WHERE shipment_id = $shipment_id and is_deleted=0;`,
         {
             bind: value,
             type: QueryTypes.SELECT

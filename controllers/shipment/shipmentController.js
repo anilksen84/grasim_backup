@@ -763,8 +763,8 @@ const createShipment = async (req, res) => {
     const entityData = new ShipmentEntityMapper().map(validationData)
     //console.log("entityData",entityData)
     const result = await shipmentServices.createShipment(entityData)
-    result.order_id=req.body.orderId
-    result.created_by=req.user.userId
+    result.orderId=req.body.orderId
+    result.userId=req.user.userId
     if(req.body.isLinked ==1){
        await shipmentServices.linkShipment(result)
     }
@@ -888,7 +888,7 @@ const patchShipmentById = async (req, res) => {
   console.log("linkShipment",req.body)
   if (req.body.action == SHIPMENTS.LINK) {
     logger.info(`${LoggerMessages.infoMessages.entered} linkShipment`, { filepath: filePath })
-    const validationData = await shipmentValidator.linkUnlinkShipment.validateAsync({action,shipmentId: req.params.shipmentId,orderId: req.body.orderId,userId});
+    const validationData = await shipmentValidator.linkUnlinkShipment.validateAsync({action,shipment_id: req.params.shipmentId,orderId: req.body.orderId,userId});
     const result = await shipmentServices.linkShipment(validationData);
     res.status(httpStatus.OK).send({
       error: 0,

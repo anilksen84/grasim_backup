@@ -18,7 +18,7 @@ const deleteShipment = Joi.object().keys({
 });
 const linkUnlinkShipment = Joi.object().keys({
     action: Joi.required(),
-    shipmentId: Joi.number().required(),
+    shipment_id: Joi.number().required(),
     orderId: Joi.number().required(),
     userId: Joi.number().required(),
 });
