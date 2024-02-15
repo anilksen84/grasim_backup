@@ -53,8 +53,57 @@ const getBusinessUnitByCompanyId = async (companyId) => {
         })
 }
 
+const getCompanyIdFromCompanyBUId = async (companyBuId) => {
+    return await sequelize.query(`SELECT company_id from company_bu where company_bu_id=$1 limit 1`, {
+        type: QueryTypes.SELECT,
+        bind: [companyBuId]
+    })
+}
+
+const checkIfCompanyBUExist = async (companyBUName, companyId, companyBUId) => {
+    return await sequelize.query(`SELECT COUNT(*)  FROM company_bu 
+                                    WHERE 	company_bu_name = $1 and is_deleted=0 and company_id IN (Select company_id from company where is_active =1 and company_id != 1) 
+                                            AND ( $3 = '' OR company_bu_id != $3) `, {
+        type: QueryTypes.SELECT,
+        bind: [companyBUName, companyId, companyBUId]
+    })
+}
+
+const insertInCompanyBusinessUnitTable = async (businessUnit) => {
+    await sequelize.query(`
+        INSERT INTO company_bu (company_bu_id, company_id,company_bu_name, company_bu_address,
+            country, state, city, zip, email_address, isd_code , phone_number,
+            created_by, created_date)
+    VALUES ((SELECT MAX(company_bu_id)+1 from company_bu) ,$company_id, $company_bu_name, $company_bu_address,
+            $country, $state, $city, $zip, $email_address, $isd_code , $phone_number,
+            $created_by, now());
+        `, {
+        bind: businessUnit,
+        type: QueryTypes.INSERT
+    });
+}
+
+const checkIfBUExists = async (businessUnitName) => {
+    const count = await sequelize.query(` SELECT COUNT(*) FROM company_bu where company_bu_name = $1`, {
+        type: QueryTypes.SELECT,
+        bind: [businessUnitName]
+    })
+    return count[0].count == '0'
+}
+
+const getMaxBusinessUnitId = async () => {
+    return await sequelize.query(`SELECT MAX(company_bu_id) as last_id from company_bu`, {
+        type: QueryTypes.SELECT
+    });
+}
+
 export default {
     getBusinessUnitById,
     deleteBusinessUnit,
-    getBusinessUnitByCompanyId
+    getBusinessUnitByCompanyId,
+    getCompanyIdFromCompanyBUId,
+    checkIfCompanyBUExist,
+    insertInCompanyBusinessUnitTable,
+    getMaxBusinessUnitId,
+    checkIfBUExists
 }

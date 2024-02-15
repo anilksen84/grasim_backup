@@ -5,6 +5,7 @@ import { LoggerMessages } from "../../utils/Messages.js";
 import { logger } from "../../config/logger.js";
 import { BUSINESS_UNIT } from "../../helpers/commonStrings.js";
 import BusinessUnitDTOMapper from "../../utils/dtoMapper/BusinessUnitDTOMapper.js";
+import BusinessUnitEntityMapper from "../../utils/entityMapper/BusinessUnitEntityMapper.js";
 const filePath = fileURLToPath(import.meta.url);
 
 const getBusinessUnitById = async (req, res) => {
@@ -52,10 +53,25 @@ const getBusinessUnit = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.exited} getBusinessUnit`, { filepath: filePath })
 }
 
+const createCompanyBusinessUnit = async (req, res) => {
+    const result = await businessUnitValidator.createCompanyBusinessUnitValidator.validateAsync(req.body);
+    const businessUnit = new BusinessUnitEntityMapper().map(result, req.user.userId)
+    const data = await businessUnitService.createCompanyBusinessUnitService(businessUnit);
+    res.send({
+        error: 0,
+        msg: BUSINESS_UNIT.INSERTED_SUCCESS_MESSAGE,
+        data: {
+            id: data
+        }
+    });
+};
+
+
 
 
 export default {
     getBusinessUnitById,
     deleteBusinessUnit,
-    getBusinessUnit
+    getBusinessUnit,
+    createCompanyBusinessUnit,
 }
