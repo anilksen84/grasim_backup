@@ -6,7 +6,7 @@ import productDAO from './productDAO.js'
 import httpStatus from 'http-status'
 
 // SERVICE TO GET PRODUCT DETAIL BY productId
-const getProductByID = async (results) => {
+const getProductByID = async(results) => {
     const products = await productDAO.getProductByID(results.productId)
     return products.map((product) => new ProductDTOMapper().map(product))
 }

@@ -6,7 +6,14 @@ const BUSINESS_UNIT = {
 const ORDERS = {
     INCOMING: "incoming",
     OUTGOING: "outgoing",
-    DOWNLOAD: "download"
+    DOWNLOAD: "download",
+    COUNT : 'count',
+    AUTO : 'auto-generate',
+    UNLINK : 'unlink',
+    LINK : 'link',
+    PLACE : 'place',
+    READ : 'read',
+    CANCEL : 'cancel'
 }
 
 const USERS = {

@@ -12,29 +12,32 @@ export default async (err, req, res, next) => {
 
   let error = {};
   let msg;
+  let loggerMsg;
+  let data = [];
 
   // catch all api errors
   if (err instanceof APIError) {
     msg = message;
+    loggerMsg = LoggerMessages.errorMessages.validationError;
   } else if (err.isJoi) {
     status = httpStatus.PRECONDITION_FAILED;
     msg = err.message;
     error = err.validationErrors;
-
-    logger.error(`${LoggerMessages.errorMessages.validationError}${msg}`);
+    loggerMsg = LoggerMessages.errorMessages.validationError;
   }
   else {
     status = httpStatus.INTERNAL_SERVER_ERROR;
-    msg = err.message; //'Something went wrong!';
+    msg = 'Something went wrong!';
     error = err;
-
-    logger.error(`${LoggerMessages.errorMessages.otherError}${err.message}`);
+    loggerMsg = LoggerMessages.errorMessages.otherError;
   }
+  logger.error(`${loggerMsg}${msg}`);
 
   // connect all errors
   return res.status(status).send({
     success: false,
     msg,
     error,
+    data,
   });
 };
