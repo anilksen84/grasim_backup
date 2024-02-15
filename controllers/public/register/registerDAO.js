@@ -47,8 +47,9 @@ return result;
 };
 
 const createCompanyRoles = async (value) => {
-  return await sequelize.query(`INSERT INTO company_roles_mapping(company_roles_map_id,company_key_id,
-                              company_role_id) VALUES ((select MAX(company_roles_map_id) from company_roles_mapping) + 1,$companyKeyId, $companyTypeId);`, {
+ console.log(value)
+   await sequelize.query(`INSERT INTO company_roles_mapping(company_roles_map_id,company_key_id,
+                              company_role_id) VALUES ((select MAX(company_roles_map_id) from company_roles_mapping) + 1,$companyKeyId, $companyRolesValues);`, {
       bind: value,
       query: QueryTypes.INSERT
   })

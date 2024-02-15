@@ -5,6 +5,7 @@ import { logger } from "../../../config/logger.js";
 //import {ORDERS} from "../../helpers/commonStrings.js"
 import registerServices from "./registerServices.js"
 import registerValidator from "./registerValidator.js" 
+import {COMPANIES} from "../../../helpers/commonStrings.js"
 import { fileURLToPath } from "url";
 // import create
 
@@ -24,7 +25,7 @@ var filePath = fileURLToPath(import.meta.url);
         const result = await registerServices.register(validationData);
           res.status(httpStatus.OK).send({
             error: 0,
-            msg: orderErrorMessage.success.orderDetails,
+            msg: COMPANIES.CREATED_SUCCESS_MESSAGE,
             data:  result,
           });
   

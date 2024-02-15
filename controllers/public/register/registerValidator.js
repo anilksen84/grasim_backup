@@ -6,10 +6,10 @@ const Joi = JoiBase.extend(JoiDate);
 const register = Joi.object().keys({
     companyName: Joi.string().required(),
     parentCompanyId: Joi.number().allow(""),
+    companyRolesIds: Joi.string().allow(""),
     productId: Joi.number().allow(""),
     conversionFactor: Joi.string().allow(""),
     companyTypeId: Joi.number().required(),
-    companyRolesIds: Joi.number().allow(""),
     companyAddress: Joi.string().allow(""),
     companyUrl: Joi.string().allow(""),
     companyDesc: Joi.string().allow(""),

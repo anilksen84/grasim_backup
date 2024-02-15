@@ -1,30 +1,21 @@
 import sequelize from "../../../config/config.js";
 import { QueryTypes } from 'sequelize';
 import registerDAO from "./registerDAO.js";
-//import { ORDERS } from "../../helpers/commonStrings.js"
-//import OrderDTOMapper from "../../utils/dtoMappers/orderDTOMapper.js";
-//import { OrderEntityMapper } from "../../utils/entitiesMappers/orderEntityMapper.js";
-//import { OrderProductEntityMapper } from "../../utils/entitiesMappers/OrderProductEntityMapper.js";
-//import OrderProductDTOMapper from "../../utils/dtoMappers/OrderProductDTOMapper.js";
-//import { orderErrorMessage } from "../../utils/Messages.js";
 import httpStatus from "http-status";
-//import { APIError } from "../../utils/api-error.js"
+import { APIError } from "../../../utils/api-error.js"
 
 const register = async (value) => {
-
-    // const orderDetails = await serviceDAO.viewOrder(value) 
-    // const productDetails = await serviceDAO.getOrderProduct(value)
-    // const [OrdersDetail] = orderDetails
-    // const orderDTO = new OrderDTOMapper().map(OrdersDetail, productDetails);
-    // return orderDTO;
-    //return 1
+    
     value.isActive = 2
+    if(value.companyRolesIds == '') {
+	    value.companyRolesIds = value.companyTypeId;
+    }
+
+    
     const t = await sequelize.transaction();
     await sequelize.query(`BEGIN`);
 
-        try {
-
-        // Then, we do some calls passing this transaction as an option:
+    try {
 
         await registerDAO.createCompany(value);
 
@@ -54,14 +45,31 @@ const register = async (value) => {
         await registerDAO.pulpConversionFactor(value);
     
     }
+
+    var rolesIds = value.companyRolesIds+','
+    var array = new Array();
+
+    array = rolesIds.split(',');
+
+    if(array.length > 0){
+
+        for(var i =0; i < array.length; i++){
+
+            if(array[i] != ''){
+
+            value.companyRolesValues = array[i]
     
-        await registerDAO.createCompanyRoles(value);
+            await registerDAO.createCompanyRoles(value);
+
+            }
+        }   
+
+    }
 
         await registerDAO.createUser(value);
 
-
         const isCompanyBuNameExists = await isCompanyBuNameDuplicateService({companyName:value.companyName})
-        console.log('here2',isCompanyBuNameExists)
+        
         if(isCompanyBuNameExists == 1){
 
             throw new APIError(httpStatus.CONFLICT, "Duplicate company business unit name");
@@ -69,16 +77,11 @@ const register = async (value) => {
         }else{
             await registerDAO.createCompanyBu(value);
         }
-        // If the execution reaches this line, no errors were thrown.
-        // We commit the transaction.
-       // await t.commit();
+        
        await sequelize.query(`COMMIT`);
 
         } catch (error) {
-console.log('error')
-        // If the execution reaches this line, an error was thrown.
-        // We rollback the transaction.
-        //await t.rollback();
+
         await sequelize.query(`ROLLBACK`);
         throw new APIError(httpStatus.CONFLICT, "Duplicate company business unit name");
 
