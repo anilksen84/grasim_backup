@@ -69,5 +69,25 @@ const shipmentMessage = {
         "invoiceExist":"Invoice Already Exists!",
         "productAlreadyDeleted":"Cannot delete the product as it is already shipped"
     }
+
+    
 }
-export { usersErrorMessage, companyErrorMessage, LoggerMessages, orderErrorMessage, shipmentMessage}
+
+const getAllstocksLotsforCompanymessages = {
+    success: {
+        fetchData: "Fetched All stocks Lots for Company "
+    }
+}
+
+const getStocklotByidMessages = {
+    success: {
+        fetchData: "Fetched All stocks Lots by id "
+    }
+}
+
+const getStocklotsMessages={
+    success: {
+        fetchData: "Fetched stocks Lots"
+    }
+}
+export { usersErrorMessage, companyErrorMessage, LoggerMessages, orderErrorMessage, shipmentMessage, getStocklotsMessages,getStocklotByidMessages, getAllstocksLotsforCompanymessages}

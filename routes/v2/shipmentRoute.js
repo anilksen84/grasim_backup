@@ -14,37 +14,37 @@ shipment.get('/:shipmentId', shipmentController.getShipmentById) // no need sess
 
 shipment.delete('/:shipmentId', shipmentController.deleteShipment)
 
-shipment.get('/:shipmentId/products', shipmentController.getShipmentProductsByOrderId) // no need session
+shipment.get('/:shipmentId/products', shipmentController.getShipmentProductsByOrderId) // DTO DONE
 
-shipment.get('/:shipmentProductId/shipment-lots', shipmentController.shipmentLots)
+shipment.get('/:shipmentProductId/shipment-lots', shipmentController.shipmentLots) // DTO Done
 
-shipment.get('/shipmentId-invoiceNumber/:invoiceNumber', shipmentController.getShipmentIdByInvoiceNumber)//session done
+shipment.get('/shipmentId-invoiceNumber/:invoiceNumber', shipmentController.getShipmentIdByInvoiceNumber)//NoDTO
 
-shipment.patch("/document", shipmentController.patchShipmentDocument) // session done
+shipment.patch("/document", shipmentController.patchShipmentDocument) // DTO Done
 
-shipment.patch("/productQuantity/:shipmentProductId", shipmentController.updateShipmentProductReceQty) // session done
+shipment.patch("/productQuantity/:shipmentProductId", shipmentController.updateShipmentProductReceQty) // DTO done
 
-shipment.patch("/:shipmentId/products/:shipmentProductId", shipmentController.patchShipmentProduct) //session done
+shipment.patch("/:shipmentId/products/:shipmentProductId", shipmentController.patchShipmentProduct) //DTO done
 
 shipment.put("/:shipmentId", shipmentController.updateShipment) // session done
 
-shipment.patch("/:shipmentId/return-shipment-stock", shipmentController.updateReturnShipmentStock) //session done
+shipment.patch("/:shipmentId/return-shipment-stock", shipmentController.updateReturnShipmentStock) //NoNeedDTO
 
-shipment.patch("/productLot", shipmentController.patchShipmentProductLot) // session done
+shipment.patch("/productLot", shipmentController.patchShipmentProductLot) // DTO done
 
  shipment.patch("/", shipmentController.patchShipment) // session done
 
-shipment.patch("/external-vendor-shipments", shipmentController.extVendorUpdate) // session done
+shipment.patch("/external-vendor-shipments", shipmentController.extVendorUpdate) // DTO done
 
-shipment.patch("/external-vendor-shipments-product", shipmentController.extVendorProductUpdate) // session done
+shipment.patch("/external-vendor-shipments-product", shipmentController.extVendorProductUpdate) // DTO done
 
  shipment.post("/shipmentProductLots", shipmentController.addShipmentProductLots) // session done
 
- shipment.delete("/extVendorShipment", shipmentController.deleteExtVendorShipment) // session done
+ shipment.delete("/extVendorShipment", shipmentController.deleteExtVendorShipment) // No Need DTO
 
- shipment.delete("/extVendorShipmentProduct", shipmentController.deleteExtVendorShipmentProduct) // session done
+ shipment.delete("/extVendorShipmentProduct", shipmentController.deleteExtVendorShipmentProduct) // No Need DTO
 
- shipment.get('/:orderId/shipment-trace-orderId', shipmentController.shipmentTraceByOrderId) //testing pending
+ shipment.get('/:orderId/shipment-trace-orderId', shipmentController.shipmentTraceByOrderId) //DTO Done
 // // // SHOULD PASS BULK IN THE PARAMETER FOR CSV UPLOAD
 // // shipment.post('/upload', shipmentController.uploadShipmentCsv)
 

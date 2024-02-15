@@ -139,10 +139,10 @@ const receiveShipmentValidator = Joi.object().keys({
 }).options({ abortEarly: false });
 
 const updateShipmentProduct = Joi.object().keys({
-    productLotNumber: Joi.string().default('').allow(''),
+    shipmentProductLotNo: Joi.string().default('').allow(''),
     productId: Joi.number().required(),
     productQty: Joi.number().required(),
-    productUom: Joi.string().required(),
+    productUOM: Joi.string().required(),
     productDescription: Joi.string().default('').allow(''),
     blendPercentage: Joi.number().required(),
     userId: Joi.number().required(),
@@ -156,7 +156,7 @@ const updateShipment = Joi.object().keys({
     sellerCompanyKeyId: Joi.number().required(),
     sellerCompanyBuId: Joi.number().default('').allow(''),
     invoiceDate: Joi.string().default('').allow(''),
-    shipmentTransportMode: Joi.string().required(),
+    shipmentTransportMode: Joi.string().required().allow(''),
     shipmentDescription: Joi.string().default('').allow(''),
     buyerCompanyBuId: Joi.number().default('').allow(''),
     forestCompanyKeyId: Joi.number().default('').allow(''),
@@ -272,7 +272,7 @@ const ShipmentProductsByOrderId = Joi.object().keys({
 
 const updateShipmentProductReceQty = Joi.object().keys({
     shipmentProductId: Joi.number().required(),
-    productReceiveQty: Joi.number().required(),
+    productQtReceived: Joi.number().required(),
     productDescription: Joi.string().default('').allow(''),
     userId: Joi.number().required()
 });

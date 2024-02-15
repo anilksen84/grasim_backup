@@ -9,6 +9,8 @@ import businessUnitRoute from './businessUnitRoute.js';
 import orderRoute from './orderRoute.js';
 import shipmentRoute from './shipmentRoute.js'
 //import registerRoute from './registerRoute.js';
+import stocksRoute from './stocksRoute.js';
+import auditTrailRoute from './auditTrailRoute.js';
 
 
 const router = express.Router();
@@ -22,5 +24,7 @@ router.use("/process-loss", processLossRoute)
 router.use("/products", productRoute)
 router.use('/shipments', shipmentRoute)
 //router.use("/register", registerRoute)
+router.use("/stocks", stocksRoute);
+router.use("/auditTrail", auditTrailRoute);
 
 export default router;

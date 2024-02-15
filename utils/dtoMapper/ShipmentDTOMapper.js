@@ -23,7 +23,7 @@ class ShipmentDTOMapper extends IDTOMapper {
         shipment.sellerCompany.companyBuId = shipmentData.seller_company_bu_id != undefined ? shipmentData.seller_company_bu_id : null
         shipment.buyerCompany.companyBuId = shipmentData.buyer_company_bu_id != undefined ? shipmentData.buyer_company_bu_id : null
         shipment.isLinked = shipmentData.is_linked
-        shipment.assetId = shipmentData.asset_id != undefined ? shipmentData.seller_company_name : null
+        shipment.assetId = shipmentData.asset_id != undefined ? shipmentData.asset_id : null
         shipment.status = shipmentData.status
         shipment.isShipped = shipmentData.is_shipped
         shipment.shipmentDate = shipmentData.shipment_date
