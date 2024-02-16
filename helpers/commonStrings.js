@@ -31,12 +31,25 @@ const PROCESS_LOSS = {
     DEFINED: 'defined'
 }
 
+
 const COMPANIES = {
     TYPE: 'type',
     PENDING: 'pending',
     BUSINESS_UNIT_ID: 'business_unit_id',
-    COMPANY_TYPE_ID: "type_id"
-
+    COMPANY_TYPE_ID: "type_id",
+    YARN_DYEING: 13,
+    FLATKNITTER: 12,
+    BIRLA_CELLULOSE: 1,
+    SPINNER: 2,
+    FOREST: 11,
+    FINISH_FABRIC_MANUFACTURER: 4,
+    GARMENT_FABRIC_MANUFACTURER: 3,
+    BRAND: 6,
+    GARMENT_MANUFACTURER: 5,
+    INTEGRATED_PLAYER: 9,
+    TRADER: 7,
+    PULP: 10,
+    BUYING_HOUSE: 8
 }
 
 const BUSINESS_UNIT = {
@@ -47,4 +60,4 @@ const BANNERS = {
 
 }
 
-export { ORDERS, USERS, PROCESS_LOSS, PRODUCTS }
+export { ORDERS, USERS, PROCESS_LOSS, PRODUCTS, COMPANIES }
