@@ -27,12 +27,12 @@
     "js-yaml": "^4.1.0",
     "jsonwebtoken": "^9.0.2",
     "morgan": "^1.10.0",
-    "mysql2": "^3.9.1",
     "nodemon": "^3.0.1",
     "pg": "^8.11.3",
     "save": "^2.9.0",
     "sequelize": "^6.33.0",
     "stoppable": "^1.1.0",
+    "uuid": "^9.0.1",
     "winston": "^3.11.0",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.1/xlsx-0.20.1.tgz"
   }

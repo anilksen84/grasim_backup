@@ -16,6 +16,7 @@ import uploadService from './uploadService.js';
 import uploadValidator from './uploadValidator.js';
 import { getColumnNumber } from '../../helpers/commonFunctions.js';
 import UploadOrderEntityMapper from '../../utils/entityMapper/UploadOrderEntityMapper.js';
+import orderServices from '../order/orderServices.js';
 XLSX.set_cptable(cpexcel);
 
 // 1 CHECK FOR FILE TYPE
@@ -123,11 +124,10 @@ const uploadFile = async (req, res) => {
         })
         return
     }
-    const resp = entities.getByPurchaseOrder("PO1")
-    console.log(resp)
+  
     //6
     // await uploadDAO.insertBulk(entities, type, userId)
-
+    await orderServices.uploadOrder(entities)
     // DUMMY CALL
     // await sequelize.query(`CALL usp_upload_order_data(${userId}, ${companyId},'')`)
 
