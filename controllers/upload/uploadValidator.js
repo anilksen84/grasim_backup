@@ -1,7 +1,11 @@
 import JoiBase from 'joi'
 import JoiDate from '@joi/date'
+import { COMPANIES } from "../../helpers/commonStrings.js"
 
 const Joi = JoiBase.extend(JoiDate)
+
+const ONE_YEAR = 365 * 24 * 60 * 60 * 1000
+const TWO_YEAR = 2 * 365 * 24 * 60 * 60 * 1000
 
 //4,8,5,2,3,7
 const OrderValidator = Joi.object().keys({
@@ -18,8 +22,10 @@ const OrderValidator = Joi.object().keys({
         });
         return errors;
     }),
-    'order_date*': Joi.date().format(['DD/MM/YYYY', 'DD-MM-YYYY']).raw().min('now').required(),
-    'order_expected_date': Joi.date().format(['DD/MM/YYYY', 'DD-MM-YYYY']).raw().greater(Joi.ref('order_date*')),
+    'order_date*': Joi.date().format(['DD/MM/YYYY', 'DD-MM-YYYY']).raw().min('01-01-2019').max(Date.now() + ONE_YEAR).required(),
+    'order_expected_date': Joi.date().format(['DD/MM/YYYY', 'DD-MM-YYYY']).raw()
+        .greater(Joi.ref('order_date*'))
+        .less(Joi.ref('order_date*', { adjust: value => new Date(value).getTime() + TWO_YEAR })),
     'supplier_company_name*': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).required().error(errors => {
         errors.forEach(err => {
             switch (err.code) {
@@ -35,7 +41,7 @@ const OrderValidator = Joi.object().keys({
     'supplier_company_type*': Joi.alternatives().conditional('companyTypeId',
         [
             {
-                is: 9, then: Joi.string().regex(/^[+=#?@-].*/, { invert: true }).required().error(errors => {
+                is: COMPANIES.INTEGRATED_PLAYER, then: Joi.string().regex(/^[+=#?@-].*/, { invert: true }).required().error(errors => {
                     errors.forEach(err => {
                         switch (err.code) {
                             case "string.pattern.invert.base":
@@ -76,31 +82,31 @@ const OrderValidator = Joi.object().keys({
     }),
     'quantity*': Joi.alternatives().conditional('companyTypeId',
         {
-            is: Joi.valid(4, 8, 5, 2, 3, 7),
+            is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GARMENT_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.GARMENT_MANUFACTURER, COMPANIES.TRADER),
             then: Joi.number().precision(3).required(),
             otherwise: Joi.number().precision(0).required()
         }
     ),
     'product_unit*': Joi.alternatives().conditional('companyTypeId',
         {
-            is: Joi.valid(4, 8, 5, 2, 3, 7),
+            is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GARMENT_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.GARMENT_MANUFACTURER, COMPANIES.TRADER),
             then: Joi.string().valid("kg", "meter").required(),
             otherwise: Joi.string().valid("Pieces").required()
         }
     ),
     'gpg*': Joi.alternatives().conditional('companyTypeId', [
-        { is: 12, then: Joi.number().required() }
+        { is: COMPANIES.FLATKNITTER, then: Joi.number().required() }
     ]),
     'glm*': Joi.alternatives().conditional('companyTypeId', [
-        { is: 5, then: Joi.number().required().min(0.100).max(100.000).precision(3) }
+        { is: COMPANIES.GARMENT_MANUFACTURER, then: Joi.number().required().min(0.100).max(100.000).precision(3) }
     ]),
     'mpg*': Joi.alternatives().conditional('companyTypeId', [
-        { is: 5, then: Joi.number().required().min(0.100).max(9.000).precision(3) }
+        { is: COMPANIES.GARMENT_MANUFACTURER, then: Joi.number().required().min(0.100).max(9.000).precision(3) }
     ]),
     'blend_percentage*': Joi.number().required().min(1).max(100).precision(0),
     'link_purchase_order': Joi.alternatives().conditional('companyTypeId',
         {
-            is: Joi.valid(4, 8, 5, 2, 3, 7),
+            is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GARMENT_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.GARMENT_MANUFACTURER, COMPANIES.TRADER),
             then: Joi.string().regex(/^[+=#?@-].*/, { invert: true }).allow("").required().error(errors => {
                 errors.forEach(err => {
                     switch (err.code) {
