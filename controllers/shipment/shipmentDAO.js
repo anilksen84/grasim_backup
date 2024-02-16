@@ -453,7 +453,7 @@ const insertShipmentProductLots = async (value) => {
                             AND is_deleted=0`,
         {
             bind: value,
-            type: QueryTypes.UPDATE
+            type: QueryTypes.INSERT
         });
 
     return 1;
@@ -610,7 +610,7 @@ const getShipmentProductCsvId = async (value) => {
         if ($is_add == 0 || $is_add == null) {
 
             const res2 = await sequelize.query(`SELECT product_qty FROM shipment_product 
-                                                        WHERE shipment_product_id = $shipmentProductId limit 1`,
+                                                        WHERE shipment_product_id = ${shipmentProductId} limit 1`,
                 {
                     bind: value,
                     type: QueryTypes.SELECT
@@ -621,8 +621,7 @@ const getShipmentProductCsvId = async (value) => {
             const finalProductQty = totalProductQty + $productQty
 
 
-            const res3 = await sequelize.query(`update shipment_product set product_qty = final_product_qty WHERE  shipment_id = shipmentid AND product_id= productid
-                 AND is_deleted = 0 `,
+            const res3 = await sequelize.query(`update shipment_product set product_qty = ${finalProductQty} WHERE  shipment_id = $shipmentId AND product_id= $productId AND is_deleted = 0 `,
                 {
                     bind: value,
                     type: QueryTypes.UPDATE
@@ -1247,8 +1246,8 @@ const getReceivedShipmentId = async (value) => {
 const getStockLotId = async (value) => {
 
     const res = await sequelize.query(`SELECT stock_lot_id FROM stock_lots 
-    WHERE shipment_id=received_shipment_id 
-        AND product_id = consume_productid 
+    WHERE shipment_id=$receivedShipmentId 
+        AND product_id = $consumeProductId 
         AND company_key_id =companykey_id AND is_deleted=0`,
         {
             bind: value,
