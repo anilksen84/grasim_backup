@@ -26,6 +26,10 @@ export const getPrefixNameFromPrefixId = async (id) => {
     }
 }
 
+export const getColumnNumber = (number) => {
+    return String.fromCharCode(65 + number)
+}
+
 export const getId = async (id, columnValue1, tableName, columnName1) => {
     const value = { id, columnValue1, tableName, columnName1 }
     return await sequelize.query(`

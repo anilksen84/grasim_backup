@@ -2,13 +2,13 @@ const ORDERS = {
     INCOMING: "incoming",
     OUTGOING: "outgoing",
     DOWNLOAD: "download",
-    COUNT : 'count',
-    AUTO : 'auto-generate',
-    UNLINK : 'unlink',
-    LINK : 'link',
-    PLACE : 'place',
-    READ : 'read',
-    CANCEL : 'cancel'
+    COUNT: 'count',
+    AUTO: 'auto-generate',
+    UNLINK: 'unlink',
+    LINK: 'link',
+    PLACE: 'place',
+    READ: 'read',
+    CANCEL: 'cancel'
 }
 
 const USERS = {
@@ -38,13 +38,25 @@ const PROCESS_LOSS = {
     DEFINED: 'defined'
 }
 
+
 const COMPANIES = {
     TYPE: 'type',
     PENDING: 'pending',
     BUSINESS_UNIT_ID: 'business_unit_id',
     COMPANY_TYPE_ID: "type_id",
-    CREATED_SUCCESS_MESSAGE: "CREATED SUCCESSFULLY"
-
+    YARN_DYEING: 13,
+    FLATKNITTER: 12,
+    BIRLA_CELLULOSE: 1,
+    SPINNER: 2,
+    FOREST: 11,
+    FINISH_FABRIC_MANUFACTURER: 4,
+    GARMENT_FABRIC_MANUFACTURER: 3,
+    BRAND: 6,
+    GARMENT_MANUFACTURER: 5,
+    INTEGRATED_PLAYER: 9,
+    TRADER: 7,
+    PULP: 10,
+    BUYING_HOUSE: 8
 }
 
 const BUSINESS_UNIT = {
@@ -87,4 +99,4 @@ const SHIPMENTS = {
     NEWSHIPMENTCOUNT: "New Shipment count extracted successfully"
 }
 
-export { ORDERS, USERS, PROCESS_LOSS, PRODUCTS, SHIPMENTS , COMPANIES}
+export { ORDERS, USERS, PROCESS_LOSS, PRODUCTS, SHIPMENTS, COMPANIES }
