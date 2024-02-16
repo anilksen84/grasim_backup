@@ -46,6 +46,6 @@ company.get("/:id/documents", companyController.getForestDocumentsByID);
 
 company.get("/", companyController.getCompany); // TO BE COMMON TO THE getCompany
 
-
+company.post("/", companyController.createCompany)
 
 export default company

@@ -826,7 +826,7 @@ const createTempCompanyTableForVCP = async (rownumber, in_company_type, in_count
 // Function to fetch partner role types based on company key ID
 const partnerRoleType = async (values) => {
     return await sequelize.query(`
-        SELECT DISTINCT vprtm.partner_company_type_id, vprtm.partner_role_id, ct.company_type_name
+        SELECT DISTINCT vprtm.partner_company_type_id as company_type_id, vprtm.partner_role_id, ct.company_type_name
         FROM vcp_partner_role_type_mapping vprtm, company_type ct
         WHERE vprtm.partner_company_type_id = ct.company_type_id
         AND vprtm.is_deleted = 0
@@ -1311,13 +1311,6 @@ const getAllBrandCompanies = async () => {
     return allBrandCompaniesData;
 };
 
-const createCompanyRoles = async (id, companyId, companyRole) => {
-    return await sequelize.query(`INSERT INTO company_roles_mapping(company_roles_map_id,company_key_id,
-                                company_role_id) VALUES ($1,$2, $3);`, {
-        bind: [id, companyId, companyRole],
-        query: QueryTypes.INSERT
-    })
-}
 //DAO to get certificates details by company key id
 const getCertificateDataByCompanyKeyId = async (values) => {
     const certificateData = await sequelize.query(
@@ -1382,13 +1375,66 @@ const getExternalCompanyFromCompanyName = async (companyName) => {
     })
 }
 
-const checkCompanyExists = async (companyName) => {
-    return await sequelize.query(`SELECT COUNT(*) FROM vw_companies 
-			                                        WHERE company_name = $1 and is_deleted=0 ;`, {
-        type: QueryTypes.SELECT,
-        bind: [companyName]
+const createCompany = async (value) => {
+    const result = await sequelize.query(`INSERT INTO company ( company_id,company_name, company_address, parent_company_id, company_url, company_desc, company_gst,
+    country, state, city, zip, email_address, isd_code,phone_number, referred_name, referred_company_name, referred_email, referred_phone,latitude, longitude, is_external,is_export,is_active, additional_phone,
+created_by, created_date)
+VALUES ((select MAX(company_id) from company) + 1, $companyName, $companyAddress, $parentCompanyId, $companyUrl, $companyDesc, $companyGst, $country, $state, $city, $zip,$emailAddress,$uIsdCode, $phoneNumber, $referredName, $referredCompanyName, $referredEmail, $referredPhone,
+$latitudeNo, $longitudeNo, $isExternal ,$isExport, $isActive, $uAdditionalPhone,$userId, now())`,
+        {
+            bind: value,
+            type: QueryTypes.INSERT
+        });
+    return result;
+};
+
+const createCompanyTypeMap = async (value) => {
+    const result = await sequelize.query(`INSERT INTO company_type_map (company_key_id, company_id, company_type_id) 
+  VALUES ((select MAX(company_key_id) from company_type_map) + 1, $companyId, $companyTypeId);`,
+        {
+            bind: value,
+            type: QueryTypes.INSERT
+        });
+    return result;
+};
+
+const createForestProductMap = async (value) => {
+    const result = await sequelize.query(`INSERT INTO forest_product_mapping (forest_product_map_id, forest_company_key_id, product_id) 
+  VALUES ((select MAX(forest_product_map_id) from forest_product_mapping) + 1, $companyTypeId, $productId);`,
+        {
+            bind: value,
+            type: QueryTypes.INSERT
+        });
+    return result;
+};
+
+const pulpConversionFactor = async (value) => {
+    const result = await sequelize.query(`INSERT INTO pulp_conversion_factor (conversion_factor_id, company_key_id, conversion_factor) 
+  VALUES ((select MAX(conversion_factor_id) from pulp_conversion_factor) + 1, $companyTypeId, $conversionFactor);`,
+        {
+            bind: value,
+            type: QueryTypes.INSERT
+        });
+    return result;
+};
+
+const createCompanyRoles = async (value) => {
+    await sequelize.query(`INSERT INTO company_roles_mapping(company_roles_map_id,company_key_id,
+                              company_role_id) VALUES ((select MAX(company_roles_map_id) from company_roles_mapping) + 1,$companyKeyId, $companyRolesValues);`, {
+        bind: value,
+        query: QueryTypes.INSERT
     })
 }
+
+const checkCompanyExists = async (value) => {
+    return await sequelize.query(`SELECT COUNT(*) FROM vw_companies 
+                                            WHERE company_name = $companyName and is_deleted=0 ;`, {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
+
 
 export default {
     getPendingCompanies,
@@ -1402,6 +1448,10 @@ export default {
     updateCompany,
     checkCompanyExists,
     createCompanyRoles,
+    pulpConversionFactor,
+    createForestProductMap,
+    createCompanyTypeMap,
+    createCompany,
     getExternalCompanyFromCompanyName,
     deleteExistingCompanyRoles,
     getCompanyIdByCompanyKeyId,

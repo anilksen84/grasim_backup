@@ -4,6 +4,7 @@ import CompanyDTOMapper from '../../utils/dtoMapper/CompanyDTOMapper.js'
 import companyDAO from './companyDAO.js'
 import { APIError } from "../../utils/api-error.js";
 import httpStatus from 'http-status'
+import sequelize from '../../config/config.js';
 
 
 // GET LIST OF PENDING COMPANIES WITH USER INFORMATION
@@ -121,25 +122,6 @@ const createCompanyRoles = async (companyId, companyRoleIds) => {
     }
 }
 
-
-// INTERNAL FUNCTION TO CHECK IF COMPANY NAME IS PRESENT ALREADY AND RETURN 2 IF EXTERNAL COMPANY AND 1 IF OTHER COMPANIES
-const isCompanyNameDuplicateService = async (companyName) => {
-    var isExternalCompany = await companyDAO.getExternalCompanyFromCompanyName(companyName)
-    if (isExternalCompany.length == 0) {
-        throw new APIError(httpStatus.NOT_FOUND, COMPANIES.NAME_NOT_FOUND)
-    }
-    if (isExternalCompany[0].is_external == 1) {
-        return 2;
-    }
-    const isCompanyPresent = await companyDAO.checkCompanyExists(companyName)
-    if (isCompanyPresent.length == 0) {
-        throw new APIError(httpStatus.NOT_FOUND, COMPANIES.NAME_NOT_FOUND)
-    }
-    if (isCompanyPresent[0].count != 0) {
-        return 1;
-    }
-    return 0;
-}
 
 // Service to link parent company
 const linkParentCompanyService = async (values) => {
@@ -380,6 +362,92 @@ const getForestDoecumentsByCompanyKeyId = async (values) => {
     return forestDocData;
 };
 
+const createCompany = async (value) => {
+
+    value.isActive = 1
+    if (value.companyRolesIds == '') {
+        value.companyRolesIds = value.companyTypeId;
+    }
+
+
+    const t = await sequelize.transaction();
+    await sequelize.query(`BEGIN`);
+    try {
+
+        await companyDAO.createCompany(value);
+
+        const data = await sequelize.query(`SELECT MAX(company_id) as company_id FROM company`);
+
+        const companyId = data[0][0].company_id
+
+        value.companyId = companyId
+
+        await companyDAO.createCompanyTypeMap(value);
+
+        const data2 = await sequelize.query(`SELECT MAX(company_key_id) as company_key_id FROM company_type_map`);
+
+        const companyKeyId = data2[0][0].company_key_id
+
+        value.companyKeyId = companyKeyId
+
+
+        if (value.companyTypeId == 11) {
+
+            await companyDAO.createForestProductMap(value);
+
+        }
+
+        if (value.companyTypeId == 10) {
+
+            await companyDAO.pulpConversionFactor(value);
+
+        }
+
+        var rolesIds = value.companyRolesIds + ','
+        var array = new Array();
+
+        array = rolesIds.split(',');
+
+        if (array.length > 0) {
+
+            for (var i = 0; i < array.length; i++) {
+
+                if (array[i] != '') {
+
+                    value.companyRolesValues = array[i]
+
+                    await companyDAO.createCompanyRoles(value);
+
+                }
+            }
+
+        }
+
+        console.log(companyKeyId)
+        await sequelize.query(`COMMIT`);
+
+    } catch (error) {
+
+        await sequelize.query(`ROLLBACK`);
+        throw new APIError(httpStatus.CONFLICT, "Duplicate company business unit name");
+
+    }
+};
+
+
+const isCompanyNameDuplicateService = async (value) => {
+    var isExternalCompany = await registerDAO.checkCompanyBuExists(value)
+    var data = []
+    if (isExternalCompany[0].count > 0) {
+        data = [{ "exists": "Yes" }]
+        return data;
+    } else {
+        data = [{ "exists": "No" }]
+        return data;
+    }
+
+}
+
 
 export default {
     getPendingCompanies,
@@ -391,6 +459,7 @@ export default {
     updateExternalCompanyToNormalService,
     getCompanyRoleIdsService,
     isCompanyNameDuplicateService,
+    createCompany,
     createCompanyRoles,
     linkParentCompanyService,
     getCompanyListingBasedOnVCPForAdminService,
