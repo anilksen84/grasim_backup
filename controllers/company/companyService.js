@@ -436,7 +436,7 @@ const createCompany = async (value) => {
 
 
 const isCompanyNameDuplicateService = async (value) => {
-    var isExternalCompany = await registerDAO.checkCompanyBuExists(value)
+    var isExternalCompany = await companyDAO.checkCompanyExists(value)
     var data = []
     if (isExternalCompany[0].count > 0) {
         data = [{ "exists": "Yes" }]
