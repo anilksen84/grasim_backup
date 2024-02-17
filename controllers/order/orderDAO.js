@@ -1441,7 +1441,11 @@ const getCompanyKeyIdFromCompanyName = async (value) => {
          type: QueryTypes.SELECT
     });
 
-    return res[0].company_key_id;
+    if(res.length > 0){
+        return res[0].company_key_id;
+    }else{
+        return 0;
+    }
 }
 
 
