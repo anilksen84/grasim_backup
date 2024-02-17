@@ -427,6 +427,34 @@ const getForestDocumentsByID = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.exited}getForestDocumentsByID`, { filepath: filePath });
 };
 
+const createCompany = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} register`, { filepath: filePath })
+    req.body.userId = req.user.userId
+    const validationData = await companyValidator.register.validateAsync(req.body);
+    const result = await companyService.createCompany(validationData);
+    res.status(httpStatus.OK).send({
+        error: 0,
+        msg: COMPANIES.CREATED_SUCCESS_MESSAGE,
+        data: result,
+    });
+
+    logger.info(`${LoggerMessages.infoMessages.exited} register`, { filepath: filePath })
+};
+
+const checkCompanyName = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} checkCompanyName`, { filepath: filePath })
+
+    const validationData = await companyValidator.companyName.validateAsync(req.query);
+    const result = await companyService.isCompanyNameDuplicateService(validationData);
+
+    res.status(httpStatus.OK).send({
+        error: 0,
+        data: result,
+    });
+
+    logger.info(`${LoggerMessages.infoMessages.exited} checkCompanyName`, { filepath: filePath })
+};
+
 
 export default {
     getCompaniesByTypeId,
@@ -441,5 +469,7 @@ export default {
     getCompanyByRole,
     getCompanyListingBasedOnVCP,
     getCompany,
-    getForestDocumentsByID
+    getForestDocumentsByID,
+    createCompany,
+    checkCompanyName
 };

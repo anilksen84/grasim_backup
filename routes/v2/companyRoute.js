@@ -38,14 +38,17 @@ company.get("/brand", companyController.getCompanyListingForBrand)
 
 company.get("/role/:companyTypeId", companyController.getCompanyByRole)
 
+company.get("/exists", companyController.checkCompanyName)
 
 company.get("/:companyId", companyController.getCompanyById)
+
 
 
 company.get("/:id/documents", companyController.getForestDocumentsByID);
 
 company.get("/", companyController.getCompany); // TO BE COMMON TO THE getCompany
 
+company.post("/", companyController.createCompany)
 
 
 export default company
