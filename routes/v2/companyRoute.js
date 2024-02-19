@@ -1,6 +1,55 @@
-import express from 'express';
+import express from 'express'
+import companyController from '../../controllers/company/companyController.js';
+import authHandler from '../../middlewares/authHandler.js';
 
 const company = express.Router();
+company.use(authHandler.checkTokenValidation)
+
+company.get("/type/:companyTypeId", companyController.getCompaniesByTypeId)
+
+company.delete("/:companyId", companyController.deleteCompany)
+
+company.put("/:companyId", companyController.updateCompany)
+
+// --------------------------------------------------------------------
+
+// Routes for Link Parent Company, Update External to Normal Company
+company.patch("/:companyId", companyController.patchCompany)
+
+// TODO : TO CHECK IF IT IS CALLED EXTERNALLY IN FUTURE
+// CALLED IN /vcp_company_detail
+// company.get("/:companyKeyId/role-ids", companyController.getCompanyRoleIds)  // called internally to get the roles of an integrated player 
+company.get("/:companyKeyId/role-ids", companyController.getCompanyRoleIds)
+
+
+// TODO : WILL UPDATE THE ENDPOINT ON BASIS OF ROLE IN FUTURE
+company.get("/vcp/admin", companyController.getCompanyListingBasedOnVCPForAdmin)
+
+
+// TODO : WILL UPDATE THE ENDPOINT ON BASIS OF ROLE IN FUTURE
+company.get("/vcp", companyController.getCompanyListingBasedOnVCP)
+
+
+company.get("/history", companyController.getCompanyHistory)
+
+// NOT CALLED
+company.get("/brand", companyController.getCompanyListingForBrand)
+
+
+company.get("/role/:companyTypeId", companyController.getCompanyByRole)
+
+company.get("/exists", companyController.checkCompanyName)
+
+company.get("/:companyId", companyController.getCompanyById)
+
+
+
+
+company.get("/:id/documents", companyController.getForestDocumentsByID);
+
+company.get("/", companyController.getCompany); // TO BE COMMON TO THE getCompany
+
+company.post("/", companyController.createCompany)
 
 
 export default company

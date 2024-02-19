@@ -1,16 +1,20 @@
 import express from 'express';
-import lookupsController from '../../controllers/public/lookups/lookupsController.js';
-const lookups = express.Router();
+import lookUpsController from '../../controllers/public/lookUps/lookupsController.js'
 
-lookups.get("/birla-fibre", lookupsController.getBirlaFibre)
-lookups.get("/inditex-brands", lookupsController.getInditexBrands)
-lookups.get("/trf-product-types",lookupsController.getTrfProductTypes)
+const lookUpsRoute = express.Router();
+lookUpsRoute.get('/garment-types', lookUpsController.getAllGarmentTypes) //to get the garment type for tag
+lookUpsRoute.get('/labels', lookUpsController.getAllLabels) // to get all the lable list for tag
+lookUpsRoute.get('/product-types', lookUpsController.getProductTypes) // to get all the lable list for tag
+
+lookUpsRoute.get("/birla-fibre", lookupsController.getBirlaFibre)
+lookUpsRoute.get("/inditex-brands", lookupsController.getInditexBrands)
+lookUpsRoute.get("/trf-product-types", lookupsController.getTrfProductTypes)
 
 
 
 /*---------------------------GET EndPoints---------------------------*/
 
 // API ENDPOINT TO GET TRACER MARKETING REGIONS
-lookups.get("/tracer-region",lookupsController.getAllTracerMarketingRegion);
+lookUpsRoute.get("/tracer-region", lookupsController.getAllTracerMarketingRegion);
 
-export default lookups;
+export default lookUpsRoute;

@@ -1,3 +1,47 @@
+import httpStatus from "http-status";
+import { LoggerMessages, orderErrorMessage } from '../../../utils/Messages.js'
+import { logger } from "../../../config/logger.js";
+import { fileURLToPath } from "url";
+import lookupsServices from "./lookupsServices.js"
+// import create
+
+/**
+ * User controller entry function
+ *
+ * @param {*} req - express HTTP request object
+ * @param {*} res - express HTTP response object
+ */
+
+var filePath = fileURLToPath(import.meta.url);
+
+
+const getAllLabels = async (req, res) => {
+  logger.info(`${LoggerMessages.infoMessages.entered} getAllLabels`, { filepath: filePath })
+  const result = await lookupsServices.getAllLabels();
+  res
+    .status(httpStatus.OK)
+    .send({ error: 0, msg: "Lable list extracted sucessfully", data: result })
+  logger.info(`${LoggerMessages.infoMessages.exited} getAllLabels`, { filepath: filePath })
+};
+
+const getAllGarmentTypes = async (req, res) => {
+  logger.info(`${LoggerMessages.infoMessages.entered} getAllGarmentTypes`, { filepath: filePath })
+  const result = await lookupsServices.getAllGarmentTypes();
+  res
+    .status(httpStatus.OK)
+    .send({ error: 0, msg: "Garment list extracted successfully", data: result });
+  logger.info(`${LoggerMessages.infoMessages.exited} getAllGarmentTypes`, { filepath: filePath })
+};
+const getProductTypes = async (req, res) => {
+  logger.info(`${LoggerMessages.infoMessages.exited} getProductTypes`, { filepath: filePath })
+  const result = await lookupsServices.getProductTypes();
+  res
+    .status(httpStatus.OK)
+    .send({ error: 0, msg: "Products extracted successfully", data: result });
+  logger.info(`${LoggerMessages.infoMessages.exited} getProductTypes`, { filepath: filePath })
+};
+export default { getAllGarmentTypes, getAllLabels, getProductTypes }
+
 import { fileURLToPath } from "url";
 import { logger } from "../../../config/logger.js";
 import { LoggerMessages, lookupsMessage } from "../../../utils/Messages.js";
@@ -24,7 +68,7 @@ const getBirlaFibre = async (req, res, next) => {
   res.send({
     error: 0,
     message: successMessage,
-    data : data
+    data: data
   });
   logger.info(`${LoggerMessages.infoMessages.exited}getBirlaFibre`, {
     errorContext: errorContext,
@@ -33,48 +77,48 @@ const getBirlaFibre = async (req, res, next) => {
 
 //CONTROLLER TO GET INDITEX BRANDS
 const getInditexBrands = async (req, res, next) => {
-    logger.info(`${LoggerMessages.infoMessages.entered}getInditexBrands`, {
-      errorContext: errorContext,
-    });
-    //Variable Declration
-    var data = "";
-    var successMessage = "";
-    //Service Call
-    data = await lookupsServices.inditexBrands();
-    //Setting Success Message
-    successMessage = lookupsMessage.success.fetchData;
-    // Send Responce
-    res.send({
-      error: 0,
-      message: successMessage,
-      data : data
-    });
-    logger.info(`${LoggerMessages.infoMessages.exited}getInditexBrands`, {
-      errorContext: errorContext,
-    });
+  logger.info(`${LoggerMessages.infoMessages.entered}getInditexBrands`, {
+    errorContext: errorContext,
+  });
+  //Variable Declration
+  var data = "";
+  var successMessage = "";
+  //Service Call
+  data = await lookupsServices.inditexBrands();
+  //Setting Success Message
+  successMessage = lookupsMessage.success.fetchData;
+  // Send Responce
+  res.send({
+    error: 0,
+    message: successMessage,
+    data: data
+  });
+  logger.info(`${LoggerMessages.infoMessages.exited}getInditexBrands`, {
+    errorContext: errorContext,
+  });
 };
 
 //CONTROLLER TO GET LIST OF TRF PRODUCT TYPES
 const getTrfProductTypes = async (req, res, next) => {
-    logger.info(`${LoggerMessages.infoMessages.entered}getTrfProductTypes`, {
-      errorContext: errorContext,
-    });
-    //Variable Declration
-    var data = "";
-    var successMessage = "";
-    //Service Call
-    data = await lookupsServices.trfProductTypes();
-    //Setting Success Message
-    successMessage = lookupsMessage.success.fetchData;
-    // Send Responce
-    res.send({
-      error: 0,
-      message: successMessage,
-      data : data
-    });
-    logger.info(`${LoggerMessages.infoMessages.exited}getTrfProductTypes`, {
-      errorContext: errorContext,
-    });
+  logger.info(`${LoggerMessages.infoMessages.entered}getTrfProductTypes`, {
+    errorContext: errorContext,
+  });
+  //Variable Declration
+  var data = "";
+  var successMessage = "";
+  //Service Call
+  data = await lookupsServices.trfProductTypes();
+  //Setting Success Message
+  successMessage = lookupsMessage.success.fetchData;
+  // Send Responce
+  res.send({
+    error: 0,
+    message: successMessage,
+    data: data
+  });
+  logger.info(`${LoggerMessages.infoMessages.exited}getTrfProductTypes`, {
+    errorContext: errorContext,
+  });
 };
 
 
