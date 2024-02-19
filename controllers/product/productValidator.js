@@ -1,0 +1,56 @@
+import JoiBase from 'joi'
+import JoiDate from '@joi/date'
+
+const Joi = JoiBase.extend(JoiDate)
+
+// VALIDATOR FOR getProductDetail CONTROLLER
+const productIdValidator = Joi.object().keys({
+    productId: Joi.number().required()
+}).options({ abortEarly: false })
+
+const deleteProductByIdValidator = Joi.object().keys({
+    productId: Joi.number().required(),
+    userId: Joi.number().required()
+}).options({ abortEarly: false })
+
+const updateProductValidator = Joi.object().keys({
+    productId: Joi.number().required(),
+    productTypeId: Joi.number().required(),
+    productName: Joi.string().required(),
+    productDescription: Joi.string().allow(''),
+    productUom: Joi.string().required(),
+    userId: Joi.number().required(),
+}).options({ abortEarly: false })
+
+const getAllProductsValidator = Joi.object().keys({
+    pageSize: Joi.number().required(),
+    pageNumber: Joi.number().required(),
+    searchText: Joi.string().default("").allow('')
+})
+
+const getProductsByCompanyRoleIdValidator = Joi.object().keys({
+    companyId: Joi.number().required(),
+    companyRoleId: Joi.number().required()
+}).options({ abortEarly: false })
+
+const productTypeId = Joi.object().keys({
+    productTypeId: Joi.number().required()
+})
+
+const addProductValidator = Joi.object().keys({
+    productTypeId: Joi.number().required(),
+    productName: Joi.string().required(),
+    productDescription: Joi.string().required().allow('').default(''),
+    productUom: Joi.string().required(),
+    userId: Joi.number().required()
+}).options({ abortEarly: false })
+
+export default {
+    getAllProductsValidator,
+    getProductsByCompanyRoleIdValidator,
+    updateProductValidator,
+    addProductValidator,
+    productIdValidator,
+    deleteProductByIdValidator,
+    productTypeId
+}

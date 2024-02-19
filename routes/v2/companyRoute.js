@@ -1,5 +1,5 @@
-import express from 'express';
-import companyController from "../../controllers/company/companyController.js"
+import express from 'express'
+import companyController from '../../controllers/company/companyController.js';
 import authHandler from '../../middlewares/authHandler.js';
 
 const company = express.Router();
@@ -41,6 +41,7 @@ company.get("/role/:companyTypeId", companyController.getCompanyByRole)
 company.get("/exists", companyController.checkCompanyName)
 
 company.get("/:companyId", companyController.getCompanyById)
+
 
 
 

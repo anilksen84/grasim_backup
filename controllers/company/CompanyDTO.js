@@ -1,4 +1,3 @@
-
 class CompanyDTO {
     companyKeyId
     companyId
@@ -50,6 +49,46 @@ class CompanyDTO {
         prefix: '',
         prefixName: ''
     }
+    // companyId;
+    // companyName;
+    // companyAddress;
+    // parentCompanyId;
+    // parentCompanyName;
+    // companyUrl;
+    // companyDesc;
+    // rejectedReason;
+    // rejectedDate;
+    // companyGst;
+    // isActive;
+    // isDeleted;
+    // country;
+    // state;
+    // city;
+    // zip;
+    // emailAddress;
+    // phoneNumber;
+    // additionalPhone;
+    // latitude;
+    // longitude;
+    // isExternal;
+    // isExport;
+    // referredName;
+    // referredCompanyName;
+    // referredEmail;
+    // referredPhone;
+    // companyLogo;
+    // additionalEmail;
+    // awards;
+    // createdDate;
+    // modifiedDate;
+    // createdBy;
+    // modifiedBy;
+    // isdCode;
+    // additionalIsdCode;
+    // companyKeyId;
+    // companyTypeId;
+    // companyTypeName;
+    // companyTypeShortname;
 }
 
 export default CompanyDTO
