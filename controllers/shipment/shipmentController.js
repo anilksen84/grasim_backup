@@ -11,6 +11,7 @@ import ExternalVendorShipmentDTOMapper from "../../utils/dtoMapper/ExternalVendo
 import { getNextIdToInsert, getStatus } from "../../helpers/commonFunctions.js";
 import ExternalVendorShipmentEntityMapper from "../../utils/entityMapper/ExternalVendorShipmentEntityMapper.js";
 import ExternalVendorShipmentProductEntityMapper from "../../utils/entityMapper/ExternalVendorShipmentProductEntityMapper.js";
+import ShipmentProductDTOMapper from "../../utils/dtoMapper/ShipmentProductDTOMapper.js";
 var filePath = fileURLToPath(import.meta.url);
 
 // 1) MESSAGES TO BE SENT FROM A COMMON FILE
@@ -600,10 +601,14 @@ const getShipmentProductsByOrderId = async (req, res) => {
   const validationData =
     await shipmentValidator.ShipmentProductsByOrderId.validateAsync(dataVal);
   const result = await shipmentServices.getShipmentProductsByOrderIdServices(validationData);
+  const responseData = new ShipmentProductDTOMapper().map(result[0])
+   const viewResult =  await shipmentServices.viewShipment(validationData)
+   const responseData1 = new ShipmentDTOMapper().map(viewResult.shipment[0])
+  const response =  [responseData1,responseData]
   res.status(httpStatus.OK).send({
     error: 0,
     msg: SHIPMENTS.FETCHED_SUCCESS_MESSAGE,
-    data: result,
+    data: response,
   });
   logger.info(`${LoggerMessages.infoMessages.exited} getShipmentProductsByOrderId`, {
     filepath: filePath,
@@ -763,6 +768,10 @@ const createShipment = async (req, res) => {
     const entityData = new ShipmentEntityMapper().map(validationData)
     //console.log("entityData",entityData)
     const result = await shipmentServices.createShipment(entityData)
+    // console.log("RESULTS",result)
+    //  result.shipmentId=result.shipment_id
+    const shipmentId = result.shipment_id
+    result.shipmentId=shipmentId
     result.orderId=req.body.orderId
     result.userId=req.user.userId
     if(req.body.isLinked ==1){

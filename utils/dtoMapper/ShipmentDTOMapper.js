@@ -36,6 +36,8 @@ class ShipmentDTOMapper extends IDTOMapper {
         shipment.rejectedDate = shipmentData.rejected_date
         shipment.rejectedReason = shipmentData.rejected_reason
         shipment.isRead = shipmentData.is_read
+        shipment.orderId = shipmentData.order_id
+        shipment.orderNumber = shipmentData.order_number
         if(productData != undefined){ // this condition is executed in the case of view Shipment
             shipment.shipmentProducts = productData.map((product) => new ShipmentProductDTOMapper().map(product))
         } else if(shipmentData.product_name != undefined){// this condition is executed in the case of download Shipment

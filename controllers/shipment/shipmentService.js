@@ -1692,12 +1692,11 @@ const getShipmentIdByAssetsIdServices = async (value) => {
 }
 
 const getShipmentProductsByOrderIdServices = async (value) => {
-
   const createdDate = await shipmentDAO.getShipmentCreatedDate(value)
 
   const result = await shipmentDAO.getShipmentOrderProduct({ orderId: value.orderId, createdDate: createdDate })
 
-  return result;
+  return  [result];
 
 }
 
