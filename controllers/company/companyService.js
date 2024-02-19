@@ -4,9 +4,8 @@ import CompanyDTOMapper from '../../utils/dtoMapper/CompanyDTOMapper.js'
 import companyDAO from './companyDAO.js'
 import { APIError } from "../../utils/api-error.js";
 import httpStatus from 'http-status'
+import sequelize from '../../config/config.js';
 
-
-// TODO : USE ENTITY AND DTO
 
 // GET LIST OF PENDING COMPANIES WITH USER INFORMATION
 const getPendingCompanies = async (result) => {
@@ -112,6 +111,17 @@ const getCompanyRoleIdsService = async (values) => {
     return resp;
 
 }
+
+// INTERNAL FUNCTION TO CREATE COMPANY ROLES BY PASSING A STRING OF COMPANY ROLE AND COMPANY ID
+const createCompanyRoles = async (companyId, companyRoleIds) => {
+    await companyDAO.deleteExistingCompanyRoles(companyId)
+    const roles = companyRoleIds.split(',')
+    for (var i = 0; i < roles.length; i++) {
+        const id = await getNextIdToInsert('company_roles_map_id', 'company_roles_mapping')
+        await companyDAO.createCompanyRoles(id, companyId, parseInt(roles[i]))
+    }
+}
+
 
 // Service to link parent company
 const linkParentCompanyService = async (values) => {
@@ -267,6 +277,177 @@ const getBuyerCompaniesService = async (values) => {
     return await companyDAO.fetchAllBuyerCompanies(values);
 }
 
+// Service to get buyer companies
+const getSupplierCompanies = async (values) => {
+    // Calling the DAO function to fetch all buyer companies
+    return await companyDAO.fetchAllSupplierCompanies(values.companyId);
+}
+
+/*---------------------------GET SERVICES---------------------------*/
+//Service to fetch all (Active/Pending/Rejected) Company Names and ID's List in the portal
+const getAllCompanyNamesIds = async () => {
+    const companyNamesAndIDlist = companyDAO.getAllCompanyNamesIds();
+    return companyNamesAndIDlist;
+};
+//Service to get all the avtive companies based on serach_text, page_size, page_number, company_type_name, country_name
+const getAllActiveCompanies = async (values) => {
+    const record_end_count = values.pageNumber * values.pageSize - 1; //to set record end index
+    const record_start_count = record_end_count - values.pageSize + 1; //to set record start index
+    values.recordEndCount = record_end_count;
+    values.recordStartCount = record_start_count;
+    var restOfTheWorldCountryList =
+        await companyDAO.getRestOftheWorldCountryList();
+    if (values.country !== "") {
+        var temp_restOfWorld = "";
+        if (values.country.indexOf("Rest of World") >= 0) {
+            if (restOfTheWorldCountryList[0].string_agg.indexOf(",") >= 0) {
+                temp_restOfWorld =
+                    values.country + "," + restOfTheWorldCountryList[0].string_agg;
+                temp_restOfWorld = temp_restOfWorld.replace("Rest of World,", "");
+            } else {
+                temp_restOfWorld = restOfTheWorldCountryList[0].string_agg;
+                temp_restOfWorld = temp_restOfWorld.replace("Rest of World,", "");
+            }
+            values.country = temp_restOfWorld;
+        }
+    }
+    const activeCompaniesData = await companyDAO.getAllActiveCompanies(values);
+    return activeCompaniesData;
+};
+//Service to get all the pending companies based on serach_text, page_size, page_number, company_type_name, country_name, active_status
+const getAllPendingCompanies = async (values) => {
+    const record_end_count = values.pageNumber * values.pageSize - 1; // to set record end index
+    const record_start_count = record_end_count - values.pageSize + 1; // to set record start index
+    values.recordEndCount = record_end_count;
+    values.recordStartCount = record_start_count;
+    var restOfTheWorldCountryList =
+        await companyDAO.getRestOftheWorldCountryList();
+    if (values.country !== "") {
+        var temp_restOfWorld = "";
+        if (values.country.indexOf("Rest of World") >= 0) {
+            if (restOfTheWorldCountryList[0].string_agg.indexOf(",") >= 0) {
+                temp_restOfWorld =
+                    values.country + "," + restOfTheWorldCountryList[0].string_agg;
+                temp_restOfWorld = temp_restOfWorld.replace("Rest of World,", "");
+            } else {
+                temp_restOfWorld = restOfTheWorldCountryList[0].string_agg;
+                temp_restOfWorld = temp_restOfWorld.replace("Rest of World,", "");
+            }
+            values.country = temp_restOfWorld;
+        }
+    }
+    const pendingCompaniesData = await companyDAO.getAllPendingCompanies(values);
+    return pendingCompaniesData;
+};
+//Service to get all the BRAND companies
+const getAllBrandCompanies = async () => {
+    const allBrandCompaniesData = await companyDAO.getAllBrandCompanies();
+    return allBrandCompaniesData;
+};
+//Service to get certificates details by company key id
+const getCertificateDataByCompanyKeyId = async (values) => {
+    const record_end_count = values.pageNumber * values.pageSize - 1; //to set record end index
+    const record_start_count = record_end_count - values.pageSize + 1; //to set record start index
+    values.recordStartCount = record_start_count;
+    const certificateData = await companyDAO.getCertificateDataByCompanyKeyId(
+        values
+    );
+    return certificateData;
+};
+//Service to get all forest documents of respective company by company key id
+const getForestDoecumentsByCompanyKeyId = async (values) => {
+    const forestDocData = await companyDAO.getForestDoecumentsByCompanyKeyId(
+        values
+    );
+    return forestDocData;
+};
+
+const createCompany = async (value) => {
+
+    value.isActive = 1
+    if (value.companyRolesIds == '') {
+        value.companyRolesIds = value.companyTypeId;
+    }
+
+
+    const t = await sequelize.transaction();
+    await sequelize.query(`BEGIN`);
+    try {
+
+        await companyDAO.createCompany(value);
+
+        const data = await sequelize.query(`SELECT MAX(company_id) as company_id FROM company`);
+
+        const companyId = data[0][0].company_id
+
+        value.companyId = companyId
+
+        await companyDAO.createCompanyTypeMap(value);
+
+        const data2 = await sequelize.query(`SELECT MAX(company_key_id) as company_key_id FROM company_type_map`);
+
+        const companyKeyId = data2[0][0].company_key_id
+
+        value.companyKeyId = companyKeyId
+
+
+        if (value.companyTypeId == 11) {
+
+            await companyDAO.createForestProductMap(value);
+
+        }
+
+        if (value.companyTypeId == 10) {
+
+            await companyDAO.pulpConversionFactor(value);
+
+        }
+
+        var rolesIds = value.companyRolesIds + ','
+        var array = new Array();
+
+        array = rolesIds.split(',');
+
+        if (array.length > 0) {
+
+            for (var i = 0; i < array.length; i++) {
+
+                if (array[i] != '') {
+
+                    value.companyRolesValues = array[i]
+
+                    await companyDAO.createCompanyRoles(value);
+
+                }
+            }
+
+        }
+
+        console.log(companyKeyId)
+        await sequelize.query(`COMMIT`);
+
+    } catch (error) {
+
+        await sequelize.query(`ROLLBACK`);
+        throw new APIError(httpStatus.CONFLICT, "Duplicate company business unit name");
+
+    }
+};
+
+
+const isCompanyNameDuplicateService = async (value) => {
+    var isExternalCompany = await companyDAO.checkCompanyExists(value)
+    var data = []
+    if (isExternalCompany[0].count > 0) {
+        data = [{ "exists": "Yes" }]
+        return data;
+    } else {
+        data = [{ "exists": "No" }]
+        return data;
+    }
+
+}
+
 
 export default {
     getPendingCompanies,
@@ -274,8 +455,12 @@ export default {
     createCompanyHistory,
     deleteCompany,
     updateCompany,
+    getSupplierCompanies,
     updateExternalCompanyToNormalService,
     getCompanyRoleIdsService,
+    isCompanyNameDuplicateService,
+    createCompany,
+    createCompanyRoles,
     linkParentCompanyService,
     getCompanyListingBasedOnVCPForAdminService,
     getCompanyDetailService,
@@ -284,5 +469,11 @@ export default {
     getCompanyListingForBrandService,
     getCompanyByRoleService,
     getCompanyListingBasedOnVCPService,
-    getBuyerCompaniesService
+    getBuyerCompaniesService,
+    getAllCompanyNamesIds,
+    getAllActiveCompanies,
+    getAllPendingCompanies,
+    getAllBrandCompanies,
+    getCertificateDataByCompanyKeyId,
+    getForestDoecumentsByCompanyKeyId,
 }

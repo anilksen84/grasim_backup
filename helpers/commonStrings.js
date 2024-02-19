@@ -6,14 +6,7 @@ const BUSINESS_UNIT = {
 const ORDERS = {
     INCOMING: "incoming",
     OUTGOING: "outgoing",
-    DOWNLOAD: "download",
-    COUNT : 'count',
-    AUTO : 'auto-generate',
-    UNLINK : 'unlink',
-    LINK : 'link',
-    PLACE : 'place',
-    READ : 'read',
-    CANCEL : 'cancel'
+    DOWNLOAD: "download"
 }
 
 const USERS = {
@@ -48,9 +41,25 @@ const COMPANIES = {
     PENDING: 'pending',
     BUSINESS_UNIT_ID: 'business_unit_id',
     COMPANY_TYPE_ID: "type_id",
-    CREATED_SUCCESS_MESSAGE: "CREATED SUCCESSFULLY"
-
+    FETCHED_SUCCESS_MESSAGE: "FETCHED SUCCESSFULLY",
+    PENDING_COMPANIES: "pending",
+    UPDATED_SUCCESS_MESSAGE: "UPDATED SUCCESSFULLY",
+    DELETED_SUCCESS_MESSAGE: "DELETED SUCCESSFULLY",
+    CREATED_SUCCESS_MESSAGE: "CREATED SUCCESSFULLY",
+    LINK_PARENT: "link",
+    UPDATE_TO_NORMAL: "update-to-normal",
+    BUYER_COMPANIES: "buyer",
+    PARTNER_ROLES: "partner",
+    NAME_NOT_FOUND: "COMPANY NAME NOT FOUND",
+    TYPE_NOT_FOUND: "COMPANY TYPE NOT FOUND",
+    CERTIFICATES: "certificates",
+    ACTIVE: 'active',
+    BRANDS: 'brands',
+    ERROR_MESSAGE: 'COMPANY NOT FOUND',
+    SUPPLIER_COMPANIES: 'supplier'
 }
+
+
 
 const BANNERS = {
 
@@ -131,5 +140,5 @@ const SHIPMENTS = {
     // UOM_LIST:"extracted UOM list"
 }
 
-export { ORDERS, USERS, PROCESS_LOSS, PRODUCTS, SHIPMENTS, COMPANIES, BUSINESS_UNIT ,AUDIT }
+export { ORDERS, USERS, PROCESS_LOSS, PRODUCTS, SHIPMENTS, COMPANIES, BUSINESS_UNIT, AUDIT }
 
