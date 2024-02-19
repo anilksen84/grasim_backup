@@ -80,9 +80,7 @@ const getAllTracerMarketingRegion = async () => {
 }
 
 export default {
-  getAllCompanyTypes,
   getAllTracerMarketingRegion,
-  getAllCompanyTypes,
   fetchBirlaFibre,
   fetchInditexBrands,
   trfProductTypesList
