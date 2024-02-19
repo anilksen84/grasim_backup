@@ -1,6 +1,8 @@
 import express from 'express';
 import companyRoute from './companyRoute.js';
 import userRoute from './userRoute.js';
+import tracerTestRoute from './tracerTestRoute.js'
+// import lookupsRoute from './lookupsRoute.js'
 import publicRoute from './publicRoute.js';
 import processLossRoute from './processLossRoute.js';
 import productRoute from './productRoute.js';
@@ -26,5 +28,6 @@ router.use('/shipments', shipmentRoute)
 //router.use("/register", registerRoute)
 router.use("/stocks", stocksRoute);
 router.use("/auditTrail", auditTrailRoute);
+router.use('/tracer-tests', tracerTestRoute);
 
 export default router;

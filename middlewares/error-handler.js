@@ -14,7 +14,6 @@ export default async (err, req, res, next) => {
   let msg;
   let loggerMsg;
   let data = [];
-
   // catch all api errors
   if (err instanceof APIError) {
     msg = message;

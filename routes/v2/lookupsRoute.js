@@ -6,4 +6,15 @@ lookUpsRoute.get('/garment-types', lookUpsController.getAllGarmentTypes) //to ge
 lookUpsRoute.get('/labels', lookUpsController.getAllLabels) // to get all the lable list for tag
 lookUpsRoute.get('/product-types', lookUpsController.getProductTypes) // to get all the lable list for tag
 
+lookUpsRoute.get("/birla-fibre", lookupsController.getBirlaFibre)
+lookUpsRoute.get("/inditex-brands", lookupsController.getInditexBrands)
+lookUpsRoute.get("/trf-product-types", lookupsController.getTrfProductTypes)
+
+
+
+/*---------------------------GET EndPoints---------------------------*/
+
+// API ENDPOINT TO GET TRACER MARKETING REGIONS
+lookUpsRoute.get("/tracer-region", lookupsController.getAllTracerMarketingRegion);
+
 export default lookUpsRoute;
