@@ -54,7 +54,7 @@ class Entity {
     }
 
 }
-
+//TODO: errors should be logs
 const uploadFile = async (req, res) => {
     const { companyId, userId, companyTypeId } = req.user
     const validationErrors = []

@@ -14,7 +14,10 @@ import OrderProductDTOMapper from "../../utils/dtoMappers/OrderProductDTOMapper.
 import { orderErrorMessage } from "../../utils/Messages.js";
 import httpStatus from "http-status";
 import { APIError } from "../../utils/api-error.js"
+//import  uploadController  from "../upload/uploadController.js";
 // import { CompanyViewsDTO } from "../../utils/DTO/companyViewsDTO.js";
+
+//const fileR = require('../upload/uploadController.js');
 
 // this query is user for vieworder bu order_id
 const viewOrder = async (value) => {
@@ -555,6 +558,7 @@ const uploadOrder = async (value,companyId,userId) => {
 console.log('comapcny',userId)
   //await orderDAO.deleteCsvData(value);
   var err_message
+  
 
   // const data1 = await orderDAO.getOrderUploadData(value)  
 
@@ -673,7 +677,11 @@ console.log('comapcny',userId)
 
     }
 
+     //const fr = new fileR();
 
+    const Check = value.getByPurchaseOrderAndSupplierCompanyNameAndProduct(entities[i].purchase_order, entities[i].supplier_company_name, entities[i].product)
+
+     console.log('checkkkkkkk',Check)
 
    // const checkExists14 = await orderDAO.getOrderUploadCountWithProduct({ purchaseOrder: entities[i].purchase_order, supplierCompanyName: entities[i].supplier_company_name, product: entities[i].product })
 const checkExists14 = 0
