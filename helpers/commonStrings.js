@@ -55,9 +55,12 @@ const PRODUCTS = {
 }
 
 const PROCESS_LOSS = {
-    TYPE: 'type',
-    ACTUAL: 'actual',
-    DEFINED: 'defined'
+    TYPE: "type",
+    ACTUAL: "actual",
+    DEFINED: "defined",
+    FETCHED_SUCCESS_MESSAGE: "FETCHED SUCCESSFULLY",
+    UPDATED_SUCCESS_MESSAGE: "UPDATED SUCCESSFULLY",
+    UPDATE_SUCCESS_CODE: 1
 }
 
 const COMPANIES = {
