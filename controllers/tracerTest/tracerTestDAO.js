@@ -1,0 +1,1369 @@
+import { QueryTypes } from "sequelize";
+import sequelize from "../../config/config.js";
+
+/*---------------------------DAO'S FOR FETCH---------------------------*/
+
+// DAO to check if the document already exists for a particular trf_id
+const checkExistsTrfDoc = async (values) => {
+  const idCount = await sequelize.query(
+    `SELECT COUNT(*) FROM trf_image WHERE trf_id = $trf_id AND document_name = $document_name AND is_deleted=0;`,
+    {
+      type: QueryTypes.SELECT,
+      bind: values,
+    }
+  );
+  return idCount;
+};
+
+// DAO to check if the TRF exists
+const checkExistTrf = async (values) => {
+  const idCount = await sequelize.query(
+    `SELECT COUNT(*) FROM tracer_trf WHERE trf_id = $trf_id AND is_deleted=0;`,
+    {
+      type: QueryTypes.SELECT,
+      bind: values,
+    }
+  );
+  return idCount;
+};
+
+//DAO to check if the TRF is submitted
+const checkTrfSubmitted = async (values) => {
+  const isTrfIdSubmitted = await sequelize.query(
+    `SELECT is_submitted FROM tracer_trf WHERE trf_id = $trf_id AND is_deleted=0;`,
+    {
+      type: QueryTypes.SELECT,
+      bind: values,
+    }
+  );
+  return isTrfIdSubmitted;
+};
+
+//DAO to check if the Brand Name exists
+const checkExistsBrandName = async (values) => {
+  const exisitCount = await sequelize.query(
+    `SELECT COUNT(*) FROM tracer_trf 
+  WHERE brand_name LIKE CONCAT('%', $brand_name :: varchar , '%') and brand_name not LIKE CONCAT('%', 'Others' , '%'); `,
+    {
+      type: QueryTypes.SELECT,
+      bind: values,
+    }
+  );
+  return exisitCount;
+};
+
+// DAO to check if the Other-Brand Name exists
+const checkExistsOtherBrandName = async (values) => {
+  const exisitCount = await sequelize.query(
+    `SELECT COUNT(*) FROM tracer_trf 
+  WHERE other_brandname LIKE CONCAT('%', otherBrandName :: varchar, '%') and other_brandname is not null; `,
+    {
+      type: QueryTypes.SELECT,
+      bind: values,
+    }
+  );
+  return exisitCount;
+};
+
+//DAO to check if the TRF courier Id  already exists
+const checkExistsTRFCourierId = async (values) => {
+  const courierIdCount = await sequelize.query(
+    `SELECT COUNT(*) INTO CheckExists FROM tracer_trf WHERE courier_id = $courierId AND is_deleted = 0;`,
+    {
+      type: QueryTypes.SELECT,
+      bind: values,
+    }
+  );
+  return courierIdCount;
+};
+
+//DAO to get Sanitized Brand Name for a particular Brand Name
+const getSanitizedBrandName = async (values) => {
+  const sanitizedBrandName = await sequelize.query(
+    `SELECT sanitized_brandame from tracer_trf where brand_name LIKE CONCAT('%', $brandName :: varchar, '%') limit 1 `,
+    {
+      type: QueryTypes.SELECT,
+      bind: values,
+    }
+  );
+  return sanitizedBrandName;
+};
+
+// DAO to get Sanitized Brand Name for an Other-Brand Name
+const getSanitizedOtherBrandName = async (values) => {
+  const sanitizedOtherBrandName = await sequelize.query(
+    `SELECT sanitized_brandame from tracer_trf where other_brandname LIKE CONCAT('%', $otherBrandName :: varchar , '%') limit 1`,
+    {
+      type: QueryTypes.SELECT,
+      bind: values,
+    }
+  );
+  return sanitizedOtherBrandName;
+};
+
+//DAO to get all Tracer TRF (Marketing and Lab Team)
+const getAllTracerTRF = async (values) => {
+  const allTracerTRFData = await sequelize.query(
+    `
+  SELECT
+    tracer_trf.courier_id,
+    tracer_trf.company_name,
+    tracer_trf.invoice_number,
+    tracer_trf.birla_fibre,
+    tracer_trf.trf_id,
+    tracer_trf.company_address,
+    tracer_trf.product_type_id,
+    tracer_trf.fabric_order_number,
+    tracer_trf.brand_name,
+    tracer_trf.other_brandname,
+    tracer_trf.sample_batch_no,
+    tracer_trf.garmenter,
+    tracer_trf.other_garmentname,
+    tracer_trf.finished_fabric_manufacturer,
+    tracer_trf.other_ffmname,
+    tracer_trf.greige_fabric_manufacturer,
+    tracer_trf.other_gfmname,
+    tracer_trf.spinner,
+    tracer_trf.other_spinnername,
+    tracer_trf.claimed_composition,
+    tracer_trf.warp_weft,
+    tracer_trf.fabric_gsm,
+    tracer_trf.is_verified,
+    tracer_trf.is_shortlisted,
+    tracer_trf.is_rejected,
+    tracer_trf.is_reject_reason,
+    tracer_trf.reject_reason_text,
+    tracer_trf.reject_remark,
+    tracer_trf.remarks,
+    tracer_trf.is_deleted,
+    tracer_trf.is_submitted,
+    tracer_trf.company_key_id,
+    tracer_trf.created_by,
+    tracer_trf.tested_by,
+    tracer_trf.modified_date,
+    tracer_trf.shortlist_date,
+    tracer_trf.modified_by,
+    tracer_trf.tested_date,
+    tracer_trf.test_reference_number,
+    tracer_trf.production_date,
+    tracer_trf.notify_users_email,
+    tracer_trf.tracer_region,
+    tracer_trf.reference_courier_id,
+    tracer_trf.not_verified_reason_text,
+    (CASE 
+      WHEN ( tracer_trf.is_submitted = 1 AND  tracer_trf.is_shortlisted = 0 AND  tracer_trf.is_verified = 0 AND  tracer_trf.is_rejected = 0 AND  tracer_trf.is_reject_reason = 0) THEN 'Submitted'
+      WHEN ( tracer_trf.is_submitted = 0 AND  tracer_trf.is_shortlisted = 0 AND  tracer_trf.is_verified = 0 AND  tracer_trf.is_rejected = 0 AND  tracer_trf.is_reject_reason = 0) THEN 'Pending'
+      WHEN ( tracer_trf.is_shortlisted = 1 AND  tracer_trf.is_verified = 0 AND  tracer_trf.is_rejected = 0 AND  tracer_trf.is_reject_reason = 0) THEN 'Under Testing'
+      WHEN ( tracer_trf.is_verified = 1 AND  tracer_trf.is_reject_reason = 0) THEN 'Verified'
+      WHEN  ( tracer_trf.is_rejected = 1 AND  tracer_trf.is_reject_reason = 0) THEN 'Not Verified'
+      WHEN ( tracer_trf.is_submitted = 1 AND   tracer_trf.is_reject_reason = 1) THEN 'Rejected'
+      END) as status
+  FROM tracer_trf 
+  INNER JOIN vw_companies vwc ON vwc.company_key_id = tracer_trf.company_key_id 
+  WHERE  (tracer_trf.company_key_id IN (SELECT company_key_id FROM vw_companies WHERE is_deleted=0) AND tracer_trf.is_deleted=0 AND courier_id is not null
+            AND (   $searchText :: varchar is null 
+            OR vwc.company_name like concat('%', $searchText :: varchar, '%')
+            OR tracer_trf.reference_courier_id like concat('%', $searchText :: varchar, '%')
+            OR tracer_trf.courier_id like concat('%', $searchText :: varchar, '%')    
+            OR tracer_trf.invoice_number like concat('%', $searchText :: varchar, '%')   
+            )
+            AND (    $trfStatus:: varchar is null          
+              OR $trfStatus:: varchar = 'Submitted' AND tracer_trf.is_submitted = 1  AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
+              OR $trfStatus:: varchar = 'Pending' AND tracer_trf.is_submitted = 0 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
+              OR $trfStatus:: varchar = 'Under Testing' AND tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
+              OR $trfStatus:: varchar = 'Verified' AND tracer_trf.is_verified = 1 AND tracer_trf.is_reject_reason = 0
+              OR $trfStatus:: varchar = 'Not Verified' AND tracer_trf.is_rejected = 1 AND tracer_trf.is_reject_reason = 0
+              OR $trfStatus:: varchar = 'Rejected' AND tracer_trf.is_submitted = 1 AND tracer_trf.is_reject_reason = 1                
+            )
+            AND (
+            $fromDate :: date is null
+              OR (tracer_trf.created_date >= CAST($fromDate :: date AS DATE)  
+              AND tracer_trf.created_date < DATE_ADD(CAST($toDate :: date AS DATE), INTERVAL '1 DAY')
+            )
+            AND
+            (CASE 
+                  WHEN $userId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1) THEN
+                  tracer_trf.tracer_region = (SELECT country FROM company WHERE company_id=$companyKeyId)
+                  ELSE tracer_trf.tracer_region is not null            
+              END)))ORDER BY tracer_trf.trf_id DESC;`,
+    {
+      type: QueryTypes.SELECT,
+      bind: values,
+    }
+  );
+  return allTracerTRFData;
+};
+
+//DAO to get List of TRF and details by a company key Id (All VCP Other than Brand)
+const getTracerTRFListForNonBrand = async (values) => {
+  const trfListForNonBrand = await sequelize.query(
+    `SELECT
+      tracer_trf.trf_id,
+      tracer_trf.company_name,
+      tracer_trf.company_address,
+      tracer_trf.reference_courier_id,
+      tracer_trf.invoice_number,
+      tracer_trf.birla_fibre,
+      tracer_trf.brand_name,
+      tracer_trf.other_brandname,
+      tracer_trf.other_garmentname,
+      tracer_trf.other_ffmname,
+      tracer_trf.other_gfmname,
+      tracer_trf.other_spinnername,
+      tracer_trf.sample_batch_no,
+      tracer_trf.garmenter,
+      tracer_trf.finished_fabric_manufacturer,
+      tracer_trf.greige_fabric_manufacturer,
+      tracer_trf.spinner,
+      tracer_trf.claimed_composition,
+      tracer_trf.warp_weft,
+      tracer_trf.fabric_gsm,
+      tracer_trf.courier_id, 
+      tracer_trf.is_verified,
+      tracer_trf.is_shortlisted,
+      tracer_trf.remarks,
+      tracer_trf.is_deleted,
+      tracer_trf.is_submitted, 
+      tracer_trf.company_key_id,
+      tracer_trf.created_date,
+      tracer_trf.created_by,
+      tracer_trf.modified_date,
+      tracer_trf.modified_by,
+      tracer_trf.test_reference_number,
+      tracer_trf.is_rejected,
+      tracer_trf.tracer_region,
+      tracer_trf.notify_users_email,
+      tracer_trf.fabric_order_number,
+      tracer_trf.production_date,
+      tracer_trf.is_reject_reason,
+      tracer_trf.reject_reason_text,
+      tracer_trf.reject_remark,
+      tracer_trf.not_verified_reason_text,
+      tracer_trf.claimed_composition1,
+      tracer_trf.claimed_composition2,
+      tracer_trf.claimed_composition3,
+      tracer_trf.claimed_composition4,  
+      tracer_trf.claimed_composition_text1,
+      tracer_trf.claimed_composition_text2,
+      tracer_trf.claimed_composition_text3,
+      tracer_trf.claimed_composition_text4,
+      tracer_trf.other_claimed_composition_text1,
+      tracer_trf.other_claimed_composition_text2,
+      tracer_trf.other_claimed_composition_text3,
+      tracer_trf.other_claimed_composition_text4,
+      tracer_trf.warp_weft_blend,
+      tracer_trf.warp_weft_c,
+      tracer_trf.warp_weft_width,
+      tracer_trf.product_details,
+      tracer_trf.yarn_type,
+      tracer_trf.from_date,
+      pt.product_type_name,
+      (CASE 
+        WHEN ( tracer_trf.is_submitted = 1 AND  tracer_trf.is_shortlisted = 0 AND  tracer_trf.is_verified = 0 AND  tracer_trf.is_rejected = 0 AND  tracer_trf.is_reject_reason = 0) THEN 'Submitted'
+        WHEN ( tracer_trf.is_submitted = 0 AND  tracer_trf.is_shortlisted = 0 AND  tracer_trf.is_verified = 0 AND  tracer_trf.is_rejected = 0 AND  tracer_trf.is_reject_reason = 0) THEN 'Pending'
+        WHEN ( tracer_trf.is_shortlisted = 1 AND  tracer_trf.is_verified = 0 AND  tracer_trf.is_rejected = 0 AND  tracer_trf.is_reject_reason = 0) THEN 'Under Testing'
+        WHEN ( tracer_trf.is_verified = 1 AND  tracer_trf.is_reject_reason = 0) THEN 'Verified'
+        WHEN  ( tracer_trf.is_rejected = 1 AND  tracer_trf.is_reject_reason = 0) THEN 'Not Verified'
+        WHEN ( tracer_trf.is_submitted = 1 AND   tracer_trf.is_reject_reason = 1) THEN 'Rejected'
+        END) as status
+    FROM tracer_trf 
+    INNER JOIN vw_companies vwc ON vwc.company_key_id = tracer_trf.company_key_id
+    INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = tracer_trf.company_key_id
+    LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id    
+    LEFT JOIN product_type pt ON pt.product_type_id= tracer_trf.product_type_id 
+    WHERE  (tracer_trf.company_key_id = $companyKeyId and tracer_trf.is_deleted=0
+    OR tracer_trf.company_key_id in (SELECT company_id FROM vw_companies WHERE parent_company_id = $companyKeyId)) -- Added this line to fetch tracer test of child company in parent company
+        AND (   $searchText :: varchar is null 
+                OR vwc.company_name like concat('%', $searchText :: varchar, '%')
+                OR tracer_trf.reference_courier_id like concat('%', $searchText :: varchar, '%')
+                OR tracer_trf.courier_id like concat('%', $searchText :: varchar, '%')    
+                OR tracer_trf.invoice_number like concat('%', $searchText :: varchar, '%')   
+                )
+                AND (    $trfStatus:: varchar is null          
+               
+                  OR $trfStatus:: varchar = 'Submitted' AND tracer_trf.is_submitted = 1  AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
+                  OR $trfStatus:: varchar = 'Pending' AND tracer_trf.is_submitted = 0 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
+                  OR $trfStatus:: varchar = 'Under Testing' AND tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
+                  OR $trfStatus:: varchar = 'Verified' AND tracer_trf.is_verified = 1 AND tracer_trf.is_reject_reason = 0
+                  OR $trfStatus:: varchar = 'Not Verified' AND tracer_trf.is_rejected = 1 AND tracer_trf.is_reject_reason = 0
+                  OR $trfStatus:: varchar = 'Rejected' AND tracer_trf.is_submitted = 1 AND tracer_trf.is_reject_reason = 1
+                                
+              )
+          AND (
+                $fromDate :: date is null
+              OR (tracer_trf.created_date >= CAST($fromDate :: date AS DATE)  
+                  AND tracer_trf.created_date < DATE_ADD(CAST($toDate :: date AS DATE), INTERVAL '1 DAY')
+                  ))
+    ORDER BY tracer_trf.trf_id DESC `,
+    {
+      type: QueryTypes.SELECT,
+      bind: values,
+    }
+  );
+  return trfListForNonBrand;
+};
+
+//DAO to Fetch details required to send Email when TRF is deleted
+const getTrfEmailData = async (values) => {
+  const trfRejectEmailData = await sequelize.query(
+    `SELECT invoice_number,company_name,courier_id,brand_name,tracer_region 
+      FROM tracer_trf 
+      WHERE trf_id = $trfId;`,
+    {
+      type: QueryTypes.SELECT,
+      bind: values,
+    }
+  );
+  return trfRejectEmailData;
+};
+
+//DAO to get Tracer TRF Region By trf_id
+const getTracerTRFRegion = async (values) => {
+  const tracerRegion = await sequelize.query(
+    `SELECT tracer_region from tracer_trf where trf_id = $trfId and company_key_id = $companyKeyId`,
+    {
+      type: QueryTypes.SELECT,
+      bind: values,
+    }
+  );
+  return tracerRegion;
+};
+
+//DAO to get TRF Refernce Number
+const getTRFReferenceNumber = async (values) => {
+  const referenceNumber = await sequelize.query(
+    `SELECT reference_no from tracer_trf where trf_id = $trfId and company_key_id = $companyKeyId`,
+    {
+      type: QueryTypes.SELECT,
+      bind: values,
+    }
+  );
+  return referenceNumber;
+};
+
+// DAO to get the emails of the subscribers
+const subscriberEmails = async (values) => {
+  const resp = await sequelize.query(` SELECT (case when notify_users_email is not null then notify_users_email 
+    else email end) as email
+    FROM users WHERE is_deleted=0 and is_active= 1 AND company_key_id IN 
+    (SELECT company_key_id FROM tracer_trf WHERE trf_id IN ($id))
+    UNION 
+    SELECT notify_users_email as email FROM tracer_trf WHERE trf_id IN ($id)
+    UNION 
+    SELECT email as email FROM users WHERE is_marketing_tracer=1 and is_deleted=0 and is_active= 1 and email not in ('tracer@marketing.com') ;`,
+    {
+      type: QueryTypes.SELECT,
+      bind: values
+    })
+  return resp;
+}
+
+// DAO to get the emails of the marketing
+const marketingEmails = async (values) => {
+  const resp = await sequelize.query(`SELECT email FROM users WHERE is_marketing_tracer=1 and is_active= 1 and email not in ('tracer@marketing.com')
+  UNION 
+  SELECT email FROM users WHERE is_marketing_lab=1 and is_active= 1 and email not in ('labindia@marketing.com','labchina@marketing.com','vinaya.ghodake@adityabirla.com')
+  ;`,
+    {
+      type: QueryTypes.SELECT,
+      bind: values
+    })
+  return resp;
+}
+
+// DAO for emails of rejected labs
+const rejectedLabEmails = async (values) => {
+  const resp = await sequelize.query(`SELECT (case when notify_users_email is not null then concat(email, ',', notify_users_email) 
+  else email end) as email
+  FROM users WHERE is_deleted=0 and is_active= 1 AND company_key_id IN 
+  (SELECT company_key_id FROM tracer_trf WHERE trf_id=$id)
+  UNION 
+  SELECT notify_users_email as email FROM tracer_trf WHERE trf_id=$id
+  UNION 
+  SELECT email FROM users WHERE is_marketing_tracer=1 and is_deleted=0 and is_active= 1 and email not in ('tracer@marketing.com','shweta.tandyekkal@adityabirla.com','jiang.fang@adityabirla.com')
+  UNION 
+  SELECT email FROM users WHERE is_marketing_lab=1 and is_deleted=0 and is_active= 1 and email not in ('labindia@marketing.com','labchina@marketing.com','vinaya.ghodake@adityabirla.com','shweta.tandyekkal@adityabirla.com','jiang.fang@adityabirla.com')
+  ;`,
+    {
+      type: QueryTypes.SELECT,
+      bind: values
+    })
+  return resp;
+}
+
+// DAO for lab emails
+const labEmails = async (values) => {
+  const resp = await sequelize.query(`SELECT (case when notify_users_email is not null then concat(email, ',', notify_users_email) 
+  else email end) as email
+  FROM users WHERE is_deleted=0 and is_active= 1 AND company_key_id IN 
+  (SELECT company_key_id FROM tracer_trf WHERE trf_id=$id)
+  UNION 
+  SELECT notify_users_email as email FROM tracer_trf WHERE trf_id=$id
+  UNION 
+  SELECT email FROM users WHERE is_marketing_tracer=1 and is_deleted=0 and is_active= 1 and email not in ('tracer@marketing.com','shweta.tandyekkal@adityabirla.com','jiang.fang@adityabirla.com')
+  UNION 
+  SELECT email FROM users WHERE is_marketing_lab=1 and is_deleted=0 and is_active= 1 and email not in ('labindia@marketing.com','labchina@marketing.com','vinaya.ghodake@adityabirla.com','shweta.tandyekkal@adityabirla.com','jiang.fang@adityabirla.com')
+  ;`,
+    {
+      bind: values,
+      type: QueryTypes.SELECT
+    })
+  return resp;
+}
+
+// DAO to fetch total record count
+const fetchTotalRecordCount = async (values) => {
+  const resp = await sequelize.query(`(
+    SELECT COUNT(*)
+    FROM tracer_trf 
+    INNER JOIN vw_companies vwc ON vwc.company_key_id = tracer_trf.company_key_id
+    INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = tracer_trf.company_key_id
+    LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id    
+    LEFT JOIN product_type pt ON pt.product_type_id = tracer_trf.product_type_id 
+    WHERE  (
+                tracer_trf.company_key_id = $companyKeyId 
+                AND tracer_trf.is_deleted = 0
+            )
+            OR (
+                tracer_trf.company_key_id IN (
+                    SELECT company_id FROM vw_companies WHERE parent_company_id = $companyKeyId
+                )
+            )
+            AND (
+                $searchText::varchar IS NULL 
+                OR vwc.company_name LIKE CONCAT('%', $searchText::varchar, '%')
+                OR tracer_trf.courier_id LIKE CONCAT('%', $searchText::varchar, '%')    
+                OR tracer_trf.invoice_number LIKE CONCAT('%', $searchText::varchar, '%')   
+            )
+            AND (
+                $fromDate::date IS NULL
+                OR (
+                    tracer_trf.created_date >= CAST($fromDate::date AS DATE)  
+                    AND tracer_trf.created_date < DATE_ADD(CAST($toDate::date AS DATE), INTERVAL '1 DAY')
+                )                
+            )
+)`, {
+    bind: values,
+    type: QueryTypes.SELECT
+  })
+  return resp[0];
+}
+
+// DAO to fetch TRF documents
+const fetchTrfDocuments = async (values) => {
+  const resp = await sequelize.query(`SELECT
+  td.document_name,
+  td.document_file_name,
+  td.created_date,
+  td.trf_document_id,
+  td.modified_date
+FROM
+  trf_image td
+  INNER JOIN tracer_trf tf ON tf.trf_id = td.trf_id
+  AND tf.is_deleted = 0
+WHERE
+  td.trf_id = $id
+  AND td.is_deleted = 0;`,
+    {
+      bind: values,
+      type: QueryTypes.SELECT
+    })
+  return resp;
+}
+
+// DAO to get TRF by Courier Id
+const getTrfByCourierId = async (values) => {
+  const resp = await sequelize.query(`SELECT  DISTINCT tracer_trf.trf_id,
+  tracer_trf.company_name,
+  tracer_trf.company_address,
+  tracer_trf.invoice_number,
+  tracer_trf.birla_fibre,
+  tracer_trf.product_type_id,
+  tracer_trf.fabric_order_number,
+  tracer_trf.brand_name,
+  tracer_trf.sample_batch_no,
+  tracer_trf.garmenter,
+  tracer_trf.finished_fabric_manufacturer,
+  tracer_trf.greige_fabric_manufacturer,
+  tracer_trf.spinner,
+  tracer_trf.claimed_composition,
+  tracer_trf.warp_weft,
+  tracer_trf.fabric_gsm,
+  tracer_trf.invoice_number,
+  tracer_trf.is_verified,
+  tracer_trf.is_shortlisted,
+  tracer_trf.is_rejected,
+  tracer_trf.remarks,
+  tracer_trf.is_deleted,
+  tracer_trf.is_submitted,
+  tracer_trf.company_key_id,
+  tracer_trf.created_date,
+  tracer_trf.created_by,
+  tracer_trf.modified_date,
+  tracer_trf.modified_by,
+  tracer_trf.tested_date,
+  tracer_trf.test_reference_number,
+  tracer_trf.production_date,
+  tracer_trf.notify_users_email,
+  tracer_trf.tracer_region,
+  tracer_trf.reference_courier_id,
+  product_type.product_type_name
+FROM tracer_trf,product_type , company
+      WHERE  courier_id = $courierId AND 
+      company.company_id = tracer_trf.company_key_id
+      AND tracer_trf.product_type_id = product_type.product_type_id
+      AND tracer_trf.is_deleted=0;`,
+    {
+      bind: values,
+      type: QueryTypes.UPDATE
+    })
+  return resp;
+}
+
+// DAO to get TRF by Tracer Id
+const getTrfByTracerId = async (values) => {
+  const resp = await sequelize.query(`SELECT  tracer_trf.trf_id,
+  tracer_trf.company_name, 
+  tracer_trf.company_address,
+  tracer_trf.invoice_number,
+  tracer_trf.birla_fibre,
+   pt.product_type_name,
+   tracer_trf.reference_courier_id,
+  tracer_trf.fabric_order_number,
+  tracer_trf.brand_name,
+  tracer_trf.other_brandname,
+  tracer_trf.sample_batch_no,
+  tracer_trf.garmenter,
+  tracer_trf.other_garmentname,
+  tracer_trf.finished_fabric_manufacturer,
+  tracer_trf.other_ffmname,
+  tracer_trf.greige_fabric_manufacturer,
+  tracer_trf.other_gfmname,
+  tracer_trf.spinner,
+  tracer_trf.other_spinnername,
+  tracer_trf.claimed_composition,
+  tracer_trf.warp_weft,
+  tracer_trf.fabric_gsm,
+  tracer_trf.courier_id,
+  tracer_trf.invoice_number,
+  tracer_trf.is_verified,
+  tracer_trf.is_shortlisted,
+  tracer_trf.remarks,
+  tracer_trf.is_deleted,
+  tracer_trf.is_submitted,
+  tracer_trf.company_key_id,
+  tracer_trf.created_date,
+  tracer_trf.created_by,
+  tracer_trf.modified_date,
+  tracer_trf.modified_by,
+  tracer_trf.tested_date, 
+  tracer_trf.test_reference_number, 
+  tracer_trf.tracer_region, 
+  tracer_trf.production_date, 
+  tracer_trf.notify_users_email,
+  tracer_trf.invoice_number,
+  tracer_trf.tested_by,
+  tracer_trf.warp_weft_blend,
+  tracer_trf.warp_weft_c, 
+  tracer_trf.warp_weft_width,
+  tracer_trf.product_details,
+  tracer_trf.yarn_type,
+  tracer_trf.from_date, 
+  crm.company_role_id
+FROM tracer_trf
+inner join company_roles_mapping crm ON crm.company_key_id=tracer_trf.company_key_id
+left join product_type pt ON pt.product_type_id= tracer_trf.product_type_id 
+WHERE tracer_trf.trf_id = $id and tracer_trf.is_deleted=0;`, {
+    bind: values,
+    type: QueryTypes.SELECT
+  })
+
+  return resp;
+}
+
+// DAO for Download TRF in Tagging Team
+const getTrfDetailsInTaggingTeam = async (values) => {
+  const resp = await sequelize.query(`SELECT  
+        ttf.courier_id,
+        ttf.company_name,
+        ttf.invoice_number,
+        ttf.birla_fibre,
+        ttf.trf_id,
+        ttf.company_address,
+        ttf.product_type_id,
+        ttf.fabric_order_number,
+        ttf.brand_name,
+        ttf.other_brandname,
+        ttf.sample_batch_no,
+        ttf.garmenter,
+        ttf.other_garmentname,
+        ttf.finished_fabric_manufacturer,
+        ttf.other_ffmname,
+        ttf.greige_fabric_manufacturer,
+        ttf.other_gfmname,
+        ttf.spinner,
+        ttf.other_spinnername,
+        ttf.claimed_composition,
+        ttf.warp_weft,
+        ttf.fabric_gsm,
+        ttf.is_verified,
+        ttf.is_shortlisted,
+        ttf.is_rejected,
+        ttf.remarks,
+        ttf.is_deleted,
+        ttf.is_submitted,
+        ttf.company_key_id,
+        ttf.created_by,
+        ttf.modified_by,
+        ttf.tested_by,
+        ttf.test_reference_number,
+        ttf.notify_users_email,
+        ttf.tracer_region,
+        ttf.reference_courier_id,
+        pt.product_type_name,
+        ttf.is_reject_reason,
+        ttf.reject_reason_text,
+        ttf.reject_remark,
+        cc.country,
+        ttf.warp_weft_blend,
+        ttf.warp_weft_c,
+        ttf.warp_weft_width,
+        ttf.product_details,
+        ttf.yarn_type,
+        ttf.sanitized_brandame,
+        to_char(ttf.created_date, 'dd-mm-YYYY') as created_date,
+        to_char(ttf.shortlist_date, 'dd-mm-YYYY') as shortlist_date,
+        to_char(ttf.tested_date, 'dd-mm-YYYY') as tested_date,
+        to_char(ttf.modified_date, 'dd-mm-YYYY') as modified_date,
+        to_char(ttf.production_date, 'dd-mm-YYYY') as production_date,
+        CASE
+            WHEN (ttf.is_shortlisted = 1 AND ttf.is_verified = 0 AND ttf.is_rejected = 0 AND ttf.is_reject_reason = 0) THEN 'Under Testing'
+            WHEN (ttf.is_shortlisted = 1 AND ttf.is_verified = 1 AND ttf.is_rejected = 0 AND ttf.is_reject_reason = 0) THEN 'Verified'
+            WHEN (ttf.is_shortlisted = 1 AND ttf.is_verified = 0 AND ttf.is_rejected = 1 AND ttf.is_reject_reason = 0) THEN 'Not Verified'
+            WHEN (ttf.is_submitted = 1 AND ttf.is_shortlisted = 0 AND ttf.is_verified = 0 AND ttf.is_rejected = 0 AND ttf.is_reject_reason = 0) THEN 'Submitted'
+            WHEN (ttf.is_submitted = 1 AND ttf.is_reject_reason = 1) THEN 'Rejected'
+        END as common_status
+    FROM tracer_trf ttf
+    INNER JOIN vw_companies vwc ON vwc.company_key_id = ttf.company_key_id
+    LEFT JOIN product_type pt ON pt.product_type_id = ttf.product_type_id
+    LEFT JOIN company cc ON cc.company_id = ttf.company_key_id
+    WHERE ttf.company_key_id IN (SELECT company_key_id FROM vw_companies WHERE is_deleted = 0)
+        AND (
+            $searchText::varchar IS NULL 
+            OR vwc.company_name LIKE CONCAT('%', $searchText::varchar, '%')
+            OR ttf.courier_id LIKE CONCAT('%', $searchText::varchar, '%')
+            OR ttf.reference_courier_id LIKE CONCAT('%', $searchText::varchar, '%')
+        )
+        AND (
+            $fromDate::date IS NULL
+            OR (
+                ttf.created_date >= CAST($fromDate::date AS DATE)  
+                AND ttf.created_date < DATE_ADD(CAST($toDate::date AS DATE), INTERVAL '1 DAY')
+            ) 
+        )
+        AND (
+            CASE 
+                WHEN $userId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1) THEN
+                    ttf.tracer_region = (SELECT country FROM company WHERE company_id = $companyKeyId)
+                ELSE ttf.tracer_region IS NOT NULL
+            END
+        )
+    GROUP BY ttf.courier_id, ttf.company_name, ttf.trf_id, ttf.reference_courier_id, ttf.is_shortlisted, ttf.is_verified, ttf.is_rejected, ttf.is_reject_reason, pt.product_type_id, cc.country
+    ORDER BY ttf.trf_id DESC;
+
+`, {
+    bind: values,
+    type: QueryTypes.SELECT
+  })
+  return resp;
+}
+
+//DAO for Get TRF courier
+const getTrfCourier = async (values) => {
+  const resp = await sequelize.query(`SELECT 
+  tracer_trf.courier_id,
+  tracer_trf.company_name,
+      (CASE 
+                  WHEN (tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0) THEN 'Shortlisted'
+                  WHEN (tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 1 AND tracer_trf.is_rejected = 0) THEN 'Verified'
+                  WHEN (tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 1) THEN 'Not Verified'
+                  ELSE 'Not Shortlisted'
+              END) AS common_status,
+              (tracer_trf.created_date) as created_date
+      FROM tracer_trf 
+INNER JOIN vw_companies vwc ON vwc.company_key_id = tracer_trf.company_key_id    
+  WHERE   tracer_trf.company_key_id IN (SELECT company_key_id FROM vw_companies WHERE is_deleted=0) 
+  AND (  $searchText::varchar is null 
+              OR vwc.company_name like concat('%', $searchText::varchar, '%')
+              OR courier_id like concat('%', $searchText::varchar, '%')  
+            
+          )
+      AND ( 
+              $fromDate::date is null
+               OR (
+                      tracer_trf .created_date >= CAST($fromDate::date AS DATE)  
+                      AND tracer_trf .created_date < DATE_ADD(CAST($toDate::date AS DATE), INTERVAL '1 DAY')
+                  ) 
+          )   
+  
+  AND (CASE 
+              WHEN $pUserId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1) THEN
+              
+                  tracer_trf.tracer_region = (SELECT country FROM company WHERE company_id=$pCompanyId)
+                  
+              ELSE tracer_trf.tracer_region is not null         
+      END)
+  AND tracer_trf.courier_id is not null   
+  GROUP BY tracer_trf.created_date,tracer_trf.company_name, tracer_trf.courier_id, tracer_trf.is_shortlisted, tracer_trf.is_verified, tracer_trf.is_rejected -- tracer_trf.is_verified
+  ORDER BY tracer_trf.created_date DESC -- limit 10;`, {
+    bind: values,
+    type: QueryTypes.SELECT
+  })
+  return resp;
+}
+
+//DAO to Fetch Total Record Counts of the Courier Ids
+const fetchRecordCountOfCourierIds = async (values) => {
+  const resp = await sequelize.query(`SELECT COUNT(*)
+      FROM tracer_trf 
+INNER JOIN vw_companies vwc ON vwc.company_key_id = tracer_trf.company_key_id    
+  WHERE   tracer_trf.company_key_id IN (SELECT company_key_id FROM vw_companies WHERE is_deleted=0) 
+  AND (  $searchText::varchar is null 
+              OR vwc.company_name like concat('%', $searchText::varchar, '%')
+              OR courier_id like concat('%', $searchText::varchar, '%')  
+            
+          )
+      AND ( 
+              $fromDate::date is null
+               OR (
+                      tracer_trf .created_date >= CAST($fromDate::date AS DATE)  
+                      AND tracer_trf .created_date < DATE_ADD(CAST($toDate::date AS DATE), INTERVAL '1 DAY')
+                  ) 
+          )   
+  
+  AND (CASE 
+              WHEN $pUserId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1) THEN
+              
+                  tracer_trf.tracer_region = (SELECT country FROM company WHERE company_id=$pCompanyId)
+                  
+              ELSE tracer_trf.tracer_region is not null         
+      END)
+  AND tracer_trf.courier_id is not null
+  `, {
+    bind: values,
+    type: QueryTypes.SELECT
+  });
+
+  return resp[0].count; // Access the count from the first result
+}
+
+//DAO to Fetch Total Records of Trf in Tagging Team
+const fetchRecordCountOfTrfinTagging = async () => {
+  const resp = await sequelize.query(` SELECT
+  COUNT(*) OVER
+  ttf.courier_id,
+  ttf.company_name,
+  ttf.invoice_number,
+  ttf.birla_fibre,
+  ttf.trf_id,
+  ttf.company_address,
+  ttf.product_type_id,
+  ttf.fabric_order_number,
+  ttf.brand_name,
+  ttf.other_brandname,
+  ttf.sample_batch_no,
+  ttf.garmenter,
+  ttf.other_garmentname,
+  ttf.finished_fabric_manufacturer,
+  ttf.other_ffmname,
+  ttf.greige_fabric_manufacturer,
+  ttf.other_gfmname,
+  ttf.spinner,
+  ttf.other_spinnername,
+  ttf.claimed_composition,
+  ttf.warp_weft,
+  ttf.fabric_gsm,
+  ttf.is_verified,
+  ttf.is_shortlisted,
+  ttf.is_rejected,
+  ttf.remarks,
+  ttf.is_deleted,
+  ttf.is_submitted,
+  ttf.company_key_id,
+  ttf.created_by,
+  ttf.modified_by,
+  ttf.tested_by,
+  ttf.test_reference_number,
+  ttf.notify_users_email,
+  ttf.tracer_region,
+  ttf.reference_courier_id,
+  pt.product_type_name,
+  ttf.is_reject_reason,
+  ttf.reject_reason_text,
+  ttf.reject_remark,
+  cc.country,
+  ttf.warp_weft_blend,
+  ttf.warp_weft_c,
+  ttf.warp_weft_width,
+  ttf.product_details,
+  ttf.yarn_type,
+  ttf.sanitized_brandame,
+  to_char(ttf.created_date, 'dd-mm-YYYY') as created_date,
+  to_char(ttf.shortlist_date, 'dd-mm-YYYY') as shortlist_date,
+  to_char(ttf.tested_date, 'dd-mm-YYYY') as tested_date,
+  to_char(ttf.modified_date, 'dd-mm-YYYY') as modified_date,
+  to_char(ttf.production_date, 'dd-mm-YYYY') as production_date,
+  CASE
+    WHEN (ttf.is_shortlisted = 1 AND ttf.is_verified = 0 AND ttf.is_rejected = 0 AND ttf.is_reject_reason = 0) THEN 'Under Testing'
+    WHEN (ttf.is_shortlisted = 1 AND ttf.is_verified = 1 AND ttf.is_rejected = 0 AND ttf.is_reject_reason = 0) THEN 'Verified'
+    WHEN (ttf.is_shortlisted = 1 AND ttf.is_verified = 0 AND ttf.is_rejected = 1 AND ttf.is_reject_reason = 0) THEN 'Not Verified'
+    WHEN (ttf.is_submitted = 1 AND ttf.is_shortlisted = 0 AND ttf.is_verified = 0 AND ttf.is_rejected = 0 AND ttf.is_reject_reason = 0) THEN 'Submitted'
+    WHEN (ttf.is_submitted = 1 AND ttf.is_reject_reason = 1) THEN 'Rejected'
+  END as common_status
+FROM tracer_trf ttf
+INNER JOIN vw_companies vwc ON vwc.company_key_id = ttf.company_key_id
+LEFT JOIN product_type pt ON pt.product_type_id = ttf.product_type_id
+LEFT JOIN company cc ON cc.company_id = ttf.company_key_id
+WHERE ttf.company_key_id IN (SELECT company_key_id FROM vw_companies WHERE is_deleted = 0)
+  AND (
+    $searchText::varchar IS NULL
+    OR vwc.company_name LIKE CONCAT('%', $searchText::varchar, '%')
+    OR ttf.courier_id LIKE CONCAT('%', $searchText::varchar, '%')
+    OR ttf.reference_courier_id LIKE CONCAT('%', $searchText::varchar, '%')
+  )
+  AND (
+    $fromDate::date IS NULL
+    OR (
+      ttf.created_date >= CAST($fromDate::date AS DATE)
+      AND ttf.created_date < DATE_ADD(CAST($toDate::date AS DATE), INTERVAL '1 DAY')
+    )
+  )
+  AND (
+    CASE
+      WHEN $pUserId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1) THEN
+        ttf.tracer_region = (SELECT country FROM company WHERE company_id = $pCompanyId)
+      ELSE ttf.tracer_region IS NOT NULL
+    END
+  )
+GROUP BY ttf.courier_id, ttf.company_name, ttf.trf_id, ttf.reference_courier_id, ttf.is_shortlisted, ttf.is_verified, ttf.is_rejected, ttf.is_reject_reason, pt.product_type_id, cc.country
+ORDER BY ttf.trf_id DESC;`, {
+    bind: values,
+    type: QueryTypes.SELECT
+  })
+  return resp;
+}
+
+// DAO to Download TRF for VCP
+const uspGetDownloadTrfVcp = async (values) => {
+  const resp = await sequelize.query(`SELECT 
+        tracer_trf.trf_id,
+        tracer_trf.company_name,
+        tracer_trf.company_address,
+        tracer_trf.reference_courier_id,
+        tracer_trf.invoice_number,
+        tracer_trf.birla_fibre,
+        tracer_trf.brand_name,
+        tracer_trf.other_brandname,
+        tracer_trf.other_garmentname,
+        tracer_trf.other_ffmname,
+        tracer_trf.other_gfmname,
+        tracer_trf.other_spinnername,
+        tracer_trf.sample_batch_no,
+        tracer_trf.garmenter,
+        tracer_trf.finished_fabric_manufacturer,
+        tracer_trf.greige_fabric_manufacturer,
+        tracer_trf.spinner,
+        tracer_trf.claimed_composition,
+        tracer_trf.warp_weft,
+        tracer_trf.fabric_gsm,
+        tracer_trf.courier_id, 
+        tracer_trf.is_verified,
+        tracer_trf.is_rejected,
+        tracer_trf.is_shortlisted,
+        tracer_trf.remarks,
+        tracer_trf.is_deleted,
+        tracer_trf.is_submitted, 
+        tracer_trf.company_key_id,
+        to_char(tracer_trf.created_date, 'dd-mm-YYYY') as created_date,
+      	to_char(tracer_trf.shortlist_date, 'dd-mm-YYYY') as shortlist_date,
+        to_char(tracer_trf.tested_date, 'dd-mm-YYYY') as tested_date,
+        to_char(tracer_trf.modified_date, 'dd-mm-YYYY') as modified_date,
+        to_char(tracer_trf.production_date, 'dd-mm-YYYY') as production_date,
+        to_char(tracer_trf.from_date, 'dd-mm-YYYY') as from_date,
+        pt.product_type_name,
+        tracer_trf.warp_weft_blend,
+        tracer_trf.warp_weft_c,
+        tracer_trf.warp_weft_width,
+        tracer_trf.product_details,
+        tracer_trf.yarn_type,
+         (CASE 
+            WHEN (tracer_trf.is_submitted = 1 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0) THEN 'Submitted'
+            WHEN (tracer_trf.is_submitted = 0 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0) THEN 'Pending'
+            WHEN (tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0) THEN 'Under Testing'
+            WHEN (tracer_trf.is_verified = 1 AND tracer_trf.is_reject_reason = 0) THEN 'Verified'
+            WHEN (tracer_trf.is_rejected = 1 AND tracer_trf.is_reject_reason = 0) THEN 'Not Verified'
+            WHEN (tracer_trf.is_submitted = 1 AND  tracer_trf.is_reject_reason = 1) THEN 'Rejected'
+        END) as status
+    FROM tracer_trf
+    LEFT JOIN vw_companies vwc ON vwc.company_key_id = tracer_trf.company_key_id
+    LEFT JOIN vw_companies vwc1 ON vwc1.company_key_id = tracer_trf.company_key_id
+    LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id    
+    LEFT JOIN product_type pt ON pt.product_type_id = tracer_trf.product_type_id 
+    WHERE  (
+                tracer_trf.company_key_id = $companyKeyId
+                AND tracer_trf.is_deleted = 0
+            )
+            OR (
+                tracer_trf.company_key_id IN (
+                    SELECT company_id FROM vw_companies WHERE parent_company_id = $companyKeyId
+                )
+            )
+            AND (
+                $searchText::varchar IS NULL 
+                OR vwc.company_name LIKE CONCAT('%', $searchText::varchar, '%')
+                OR tracer_trf.courier_id LIKE CONCAT('%', $searchText::varchar, '%')    
+                OR tracer_trf.invoice_number LIKE CONCAT('%', $searchText::varchar, '%')   
+            )
+            AND (
+                $fromDate::date IS NULL
+                OR (
+                    tracer_trf.created_date >= CAST($fromDate::date AS DATE)  
+                    AND tracer_trf.created_date < DATE_ADD(CAST($toDate::date AS DATE), INTERVAL '1 DAY')
+                )                
+            )
+    ORDER BY tracer_trf.trf_id DESC`, {
+    bind: values,
+    type: QueryTypes.SELECT
+  })
+  return resp;
+}
+
+// DAO for Download TRF
+const downloadTrf = async (values) => {
+  const resp = await sequelize.query(`SELECT
+  ttf.courier_id,
+  ttf.company_name,
+  ttf.invoice_number,
+  ttf.birla_fibre,
+  ttf.trf_id,
+  ttf.company_address,
+  ttf.product_type_id,
+  ttf.fabric_order_number,
+  ttf.brand_name,
+  ttf.other_brandname,
+  ttf.sample_batch_no,
+  ttf.garmenter,
+  ttf.other_garmentname,
+  ttf.finished_fabric_manufacturer,
+  ttf.other_ffmname,
+  ttf.greige_fabric_manufacturer,
+  ttf.other_gfmname,
+  ttf.spinner,
+  ttf.other_spinnername,
+  ttf.claimed_composition,
+  ttf.warp_weft,
+  ttf.fabric_gsm,
+  ttf.is_verified,
+  ttf.is_shortlisted,
+  ttf.is_rejected,
+  ttf.remarks,
+  ttf.is_deleted,
+  ttf.is_submitted,
+  ttf.company_key_id,
+  ttf.created_by,
+  ttf.modified_by,
+  ttf.tested_by,
+  ttf.test_reference_number,
+  ttf.notify_users_email,
+  ttf.tracer_region,
+  ttf.reference_courier_id,
+  pt.product_type_name,
+  cc.country,
+  ttf.warp_weft_blend,
+  ttf.warp_weft_c,
+  ttf.warp_weft_width,
+  ttf.product_details,
+  ttf.yarn_type,
+  ttf.created_date,
+  ttf.shortlist_date,
+  ttf.tested_date,
+  ttf.modified_date,
+  ttf.production_date,
+  CASE
+      WHEN (ttf.is_shortlisted = 1 AND ttf.is_verified = 0 AND ttf.is_rejected = 0 AND ttf.is_reject_reason = 0) THEN 'Under Testing'
+      WHEN (ttf.is_shortlisted = 1 AND ttf.is_verified = 1 AND ttf.is_rejected = 0 AND ttf.is_reject_reason = 0) THEN 'Verified'
+      WHEN (ttf.is_shortlisted = 1 AND ttf.is_verified = 0 AND ttf.is_rejected = 1 AND ttf.is_reject_reason = 0) THEN 'Not Verified'
+      WHEN (ttf.is_submitted = 1 AND ttf.is_reject_reason = 1) THEN 'Rejected'
+  END AS common_status
+FROM tracer_trf ttf
+INNER JOIN vw_companies vwc ON vwc.company_key_id = ttf.company_key_id
+LEFT JOIN product_type pt ON pt.product_type_id = ttf.product_type_id
+LEFT JOIN company cc ON cc.company_id = ttf.company_key_id
+WHERE
+  ttf.company_key_id IN (SELECT company_key_id FROM vw_companies WHERE is_deleted = 0)
+  AND ($searchText::varchar IS NULL OR vwc.company_name LIKE CONCAT('%', $searchText::varchar, '%'))
+  AND (
+      $fromDate::date IS NULL
+      OR ttf.created_date >= CAST($fromDate::date AS DATE)  
+      AND ttf.created_date < DATE_ADD(CAST($toDate::date AS DATE), INTERVAL '1 DAY')
+  )
+  AND (
+      $userId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1) AND
+      ttf.tracer_region = (SELECT country FROM company WHERE company_id = $companyKeyId)
+      OR ttf.tracer_region IS NOT NULL
+  )
+ORDER BY ttf.trf_id DESC ${values.limitQuery};`, {
+    bind: values,
+    type: QueryTypes.SELECT
+  })
+  return resp;
+}
+
+// DAO to get the count of the total Download TRFs
+const fetchRecordCountOfDownloadTrf = async (values) => {
+  const totalCount = await sequelize.query(`SELECT COUNT(*)
+  FROM tracer_trf ttf
+  INNER JOIN vw_companies vwc ON vwc.company_key_id = ttf.company_key_id
+  LEFT JOIN product_type pt ON pt.product_type_id = ttf.product_type_id
+  LEFT JOIN company cc ON cc.company_id = ttf.company_key_id
+  WHERE
+    ttf.company_key_id IN (SELECT company_key_id FROM vw_companies WHERE is_deleted = 0)
+    AND ($searchText::varchar IS NULL OR vwc.company_name LIKE CONCAT('%', $searchText::varchar, '%'))
+    AND (
+        $fromDate::date IS NULL
+        OR ttf.created_date >= CAST($fromDate::date AS DATE)  
+        AND ttf.created_date < DATE_ADD(CAST($toDate::date AS DATE), INTERVAL '1 DAY')
+    )
+    AND (
+        $userId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1) AND
+        ttf.tracer_region = (SELECT country FROM company WHERE company_id = $companyKeyId)
+        OR ttf.tracer_region IS NOT NULL
+    )`, {
+    bind: values,
+    type: QueryTypes.SELECT
+  })
+  return totalCount;
+}
+
+// DAO to get the count of the total records of the TRF in Tagging
+const fetchTotalRecordCountOfTrfInTagging = async (values) => {
+  const resp = await sequelize.query(`
+        SELECT COUNT(*)
+        FROM tracer_trf ttf
+        INNER JOIN vw_companies vwc ON vwc.company_key_id = ttf.company_key_id
+        LEFT JOIN product_type pt ON pt.product_type_id = ttf.product_type_id
+        LEFT JOIN company cc ON cc.company_id = ttf.company_key_id
+        WHERE ttf.company_key_id IN (SELECT company_key_id FROM vw_companies WHERE is_deleted = 0)
+            AND (
+                $searchText::varchar IS NULL 
+                OR vwc.company_name LIKE CONCAT('%', $searchText::varchar, '%')
+                OR ttf.courier_id LIKE CONCAT('%', $searchText::varchar, '%')
+                OR ttf.reference_courier_id LIKE CONCAT('%', $searchText::varchar, '%')
+            )
+            AND (
+                $fromDate::date IS NULL
+                OR (
+                    ttf.created_date >= CAST($fromDate::date AS DATE)  
+                    AND ttf.created_date < DATE_ADD(CAST($toDate::date AS DATE), INTERVAL '1 DAY')
+                ) 
+            )
+            AND (
+                CASE 
+                    WHEN $userId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1) THEN
+                        ttf.tracer_region = (SELECT country FROM company WHERE company_id = $companyKeyId)
+                    ELSE ttf.tracer_region IS NOT NULL
+                END
+            )
+    `, {
+    bind: values,
+    type: QueryTypes.SELECT
+  });
+  return resp;
+}
+
+//DAO for Pagination - for adding limit Query
+const recordPagination = async (pageSize, recordStartCount) => {
+  return ` LIMIT ${pageSize} OFFSET ${recordStartCount}`
+}
+
+
+/*---------------------------DAO'S FOR CREATE---------------------------*/
+
+//DAO to INSERT an new trf document
+const createTRF = async (values) => {
+  const trfId = await sequelize.query(
+    `INSERT INTO tracer_trf 
+  (trf_id,invoice_number,company_name,company_address,birla_fibre, product_type_id, fabric_order_number, brand_name,sanitized_brandame,other_brandname, sample_batch_no, garmenter, other_garmentname,finished_fabric_manufacturer,other_ffmname,
+    greige_fabric_manufacturer,other_gfmname, spinner,other_spinnername, claimed_composition, warp_weft, fabric_gsm , courier_id,  company_key_id,created_by,tracer_region, production_date, product_details,notify_users_email,reference_no,claimed_composition1,
+    claimed_composition2,claimed_composition3,claimed_composition4,claimed_composition_text1,claimed_composition_text2,claimed_composition_text3,claimed_composition_text4,other_claimed_composition_text1,other_claimed_composition_text2,other_claimed_composition_text3,
+    other_claimed_composition_text4,warp_weft_blend,warp_weft_c,warp_weft_width,yarn_type,from_date)
+  VALUES ($trf_id, $invoice_number, $company_name,  COALESCE($company_address,(SELECT company_address from company where company_id = $company_key_id)), $birla_fibre, $product_type_id , $fabric_order_number , $brand_name ,$sanitized_brandame, $other_brandname ,
+    $sample_batch_no, $garmenter , $other_garmentname,$finished_fabric_manufacturer,$other_ffmname, $greige_fabric_manufacturer, $other_gfmname, $spinner ,$other_spinnername , $claimed_composition , $warp_weft , $fabric_gsm , $courier_id , $company_key_id, $created_by,$tracer_region,$production_date,$product_details,$notify_users_email,$reference_no,
+    $claimed_composition1,$claimed_composition2,$claimed_composition3,$claimed_composition4,$claimed_composition_text1,$claimed_composition_text2,$claimed_composition_text3,$claimed_composition_text4,
+    $other_claimed_composition_text1,$other_claimed_composition_text2,$other_claimed_composition_text3,$other_claimed_composition_text4,$warp_weft_blend,$warp_weft_c,$warp_weft_width,$yarn_type,$from_date);`,
+    {
+      type: QueryTypes.INSERT,
+      bind: values,
+    }
+  );
+};
+
+const createTRFDocument = async (values) => {
+  await sequelize.query(
+    `INSERT INTO trf_image (trf_document_id,trf_id,document_name, document_file_name, created_by)
+    VALUES ((SELECT MAX(trf_document_id) from trf_image)+1,$trf_id,$document_name,$document_file_name,$created_by);`,
+    {
+      type: QueryTypes.INSERT,
+      bind: values,
+    }
+  );
+};
+/*---------------------------DAO'S FOR UDATE---------------------------*/
+
+//DAO to UPDATE a TRF details
+const editTRF = async (values) => {
+  await sequelize.query(
+    `UPDATE tracer_trf SET 
+      invoice_number = $invoice_number,
+      birla_fibre = $birla_fibre,
+      company_address = $company_address,
+      product_type_id = $product_type_id,
+      fabric_order_number = $fabric_order_number,
+      brand_name = $brand_name,
+      other_brandname = $other_brandname,
+      sample_batch_no = $sample_batch_no,
+      garmenter = $garmenter,
+      other_garmentname = $other_garmentname,	
+      finished_fabric_manufacturer = $finished_fabric_manufacturer,
+      other_ffmname = $other_ffmname,
+      greige_fabric_manufacturer = $greige_fabric_manufacturer,
+      other_gfmname = $other_gfmname,
+      spinner = $spinner,
+      other_spinnername = $other_spinnername,
+      claimed_composition = $claimed_composition,
+      warp_weft = $warp_weft,
+      warp_weft_blend = $warp_weft_blend,
+      warp_weft_c= $warp_weft_c,        
+      warp_weft_width = $warp_weft_width,
+      fabric_gsm = $fabric_gsm,
+      company_key_id = $company_key_id,
+      tracer_region = $tracer_region,
+      production_date = $production_date,
+      notify_users_email = $notify_users_email,
+      claimed_composition1 = $claimed_composition1,
+      claimed_composition2 = $claimed_composition2,
+      claimed_composition3 = $claimed_composition3,
+      claimed_composition4 = $claimed_composition4,
+      claimed_composition_text1 = $claimed_composition_text1,
+      claimed_composition_text2 = $claimed_composition_text2,
+      claimed_composition_text3 = $claimed_composition_text3,
+      claimed_composition_text4 = $claimed_composition_text4,
+      other_claimed_composition_text1 = $other_claimed_composition_text1,
+      other_claimed_composition_text2 = $other_claimed_composition_text2,
+      other_claimed_composition_text3 = $other_claimed_composition_text3,
+      other_claimed_composition_text4 = $other_claimed_composition_text4,
+      product_details = $product_details, -- Add Product Details in case of Select Prod_Type = Fiber Product
+      yarn_type = $yarn_type,
+      from_date = $from_date,
+      modified_date = now(),
+      sanitized_brandame = $sanitized_brandame
+    WHERE trf_id = $trf_id;`,
+    {
+      type: QueryTypes.UPDATE,
+      bind: values,
+    }
+  );
+};
+
+//DAO to UPDATE a TRF Document
+const editTRFDocument = async (values) => {
+  await sequelize.query(
+    `UPDATE trf_image
+    SET document_name = $document_name,
+      document_file_name = $document_file_name,
+      modified_by = $modified_by
+    WHERE trf_id = $trf_id;`,
+    {
+      type: QueryTypes.UPDATE,
+      bind: values,
+    }
+  );
+};
+
+//DAO for Reject TRF (Done by Lab Team)
+const rejectTracerTRF = async (values) => {
+  await sequelize.query(
+    `UPDATE tracer_trf 
+  SET is_reject_reason = 1,
+      reject_reason_text = $rejectReasonText,
+      reject_remark = $rejectRemark,
+      modified_date = now(),
+      modified_by = $userId
+  WHERE trf_id = $trfId and is_deleted = 0;`,
+    {
+      type: QueryTypes.UPDATE,
+      bind: values,
+    }
+  );
+};
+
+//DAO for Shortlist TRF (Done by Marketing Team)
+const shortlistTracerTRF = async (values) => {
+  await sequelize.query(
+    ` UPDATE tracer_trf 
+    SET is_shortlisted = 1,
+        shortlist_date = now(),
+        modified_by = $userId
+    WHERE trf_id = $trfId and is_deleted = 0;`,
+    {
+      type: QueryTypes.UPDATE,
+      bind: values,
+    }
+  );
+};
+
+//DAO for UnShortlist TRF (Done by Marketing Team)
+const unshortlistTracerTRF = async (values) => {
+  await sequelize.query(
+    ` UPDATE tracer_trf 
+    SET is_shortlisted = 0,
+        shortlist_date = null,
+        modified_by = $userId
+    WHERE trf_id = $trfId and is_deleted = 0;`,
+    {
+      type: QueryTypes.UPDATE,
+      bind: values,
+    }
+  );
+};
+
+//DAO for Submitting TRF (Done by VCP)
+const submitTracerTRF = async (values) => {
+  await sequelize.query(
+    ` UPDATE tracer_trf 
+  SET is_submitted = 1,
+      courier_id = $courierId,
+      modified_date = now(),
+      modified_by = $userId
+  WHERE trf_id=$trfId and is_deleted = 0 and courier_id is null;`,
+    {
+      type: QueryTypes.UPDATE,
+      bind: values,
+    }
+  );
+};
+
+//DAO for udating the reference courier Id of TRF (Done by VCP)
+const upadteReferenceCourierId = async (values) => {
+  await sequelize.query(
+    ` UPDATE tracer_trf 
+    SET reference_courier_id = $referenceCourierId,
+        courier_date = now(),
+        modified_by = $userId
+    WHERE trf_id = $trfId and is_deleted = 0;`,
+    {
+      type: QueryTypes.UPDATE,
+      bind: values,
+    }
+  );
+};
+
+//DAO for Marking TRF as Not Verified (Done by Lab Team)
+const notVerifyTracerTRF = async (values) => {
+  await sequelize.query(
+    `UPDATE tracer_trf
+	  SET is_rejected = 1,
+        not_verified_reason_text = $notVerifiedRemark,
+        test_reference_number = $testReferenceNumber,
+        tested_by = $userId :: varchar,
+        tested_date = now(),
+        is_shortlisted = 1,
+        shortlist_date = now(),
+        modified_by = $userId :: integer
+	  WHERE trf_id=$trfId and company_key_id = $companyKeyId;`,
+    {
+      type: QueryTypes.UPDATE,
+      bind: values,
+    }
+  );
+};
+
+/*---------------------------DAO'S FOR DELETE---------------------------*/
+
+//DAO to DELETE a TRF
+const deleteTRF = async (values) => {
+  await sequelize.query(
+    `UPDATE tracer_trf SET is_deleted = 1,modified_date = now(),modified_by = $userId WHERE trf_id = $trfId;`,
+    {
+      type: QueryTypes.DELETE,
+      bind: values,
+    }
+  );
+};
+
+
+/*---------------------------DAO'S FOR PATCH-----------------------------*/
+
+
+
+// DAO for verify TRF
+const verifyTrf = async (values) => {
+  const resp = await sequelize.query(`UPDATE tracer_trf 
+  SET is_verified = 1,
+    modified_date = now(),
+          modified_by = $userId,
+          sample_no = $sampleNo,
+          reference_no = $referenceNo
+  WHERE trf_id = $trfId and is_deleted = 0;`,
+    {
+      bind: values,
+      type: QueryTypes.UPDATE
+    })
+  return resp;
+}
+
+
+export default {
+  checkExistsTrfDoc,
+  checkExistTrf,
+  checkTrfSubmitted,
+  checkExistsBrandName,
+  checkExistsOtherBrandName,
+  checkExistsTRFCourierId,
+  getSanitizedBrandName,
+  getSanitizedOtherBrandName,
+  getAllTracerTRF,
+  getTrfEmailData,
+  getTracerTRFListForNonBrand,
+  getTracerTRFRegion,
+  getTRFReferenceNumber,
+  createTRF,
+  createTRFDocument,
+  editTRF,
+  editTRFDocument,
+  rejectTracerTRF,
+  shortlistTracerTRF,
+  unshortlistTracerTRF,
+  submitTracerTRF,
+  upadteReferenceCourierId,
+  notVerifyTracerTRF,
+  deleteTRF,
+  subscriberEmails,
+  marketingEmails,
+  rejectedLabEmails,
+  labEmails,
+  fetchTotalRecordCount,
+  fetchTrfDocuments,
+  getTrfByCourierId,
+  getTrfByTracerId,
+  verifyTrf,
+  getTrfDetailsInTaggingTeam,
+  getTrfCourier,
+  uspGetDownloadTrfVcp,
+  fetchRecordCountOfCourierIds,
+  fetchRecordCountOfTrfinTagging,
+  downloadTrf,
+  fetchRecordCountOfDownloadTrf,
+  fetchTotalRecordCountOfTrfInTagging,
+  recordPagination
+};
