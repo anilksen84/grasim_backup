@@ -13,9 +13,6 @@ const getProductTypes = async () => {
   return lookupsDAO.getProductTypes()
 };
 
-export default { getAllGarmentTypes, getAllLabels, getProductTypes };
-
-import lookupsDAO from './lookupsDAO.js';
 
 //Service to get birla fibre
 const birlaFibre = async () => {
@@ -45,5 +42,8 @@ export default {
   getAllTracerMarketingRegion,
   birlaFibre,
   inditexBrands,
-  trfProductTypes
+  trfProductTypes,
+  getAllGarmentTypes,
+  getAllLabels,
+  getProductTypes
 };

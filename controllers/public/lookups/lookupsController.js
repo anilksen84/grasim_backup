@@ -1,8 +1,11 @@
 import httpStatus from "http-status";
-import { LoggerMessages, orderErrorMessage } from '../../../utils/Messages.js'
+import { LoggerMessages, lookupsMessage } from '../../../utils/Messages.js'
 import { logger } from "../../../config/logger.js";
 import { fileURLToPath } from "url";
 import lookupsServices from "./lookupsServices.js"
+import apiError from "../../../utils/api-error.js";
+/*------------------------to fetch file path from where the log is logged and pass it to logger ----------------------------*/
+var errorContext = fileURLToPath(import.meta.url);
 // import create
 
 /**
@@ -40,16 +43,6 @@ const getProductTypes = async (req, res) => {
     .send({ error: 0, msg: "Products extracted successfully", data: result });
   logger.info(`${LoggerMessages.infoMessages.exited} getProductTypes`, { filepath: filePath })
 };
-export default { getAllGarmentTypes, getAllLabels, getProductTypes }
-
-import { fileURLToPath } from "url";
-import { logger } from "../../../config/logger.js";
-import { LoggerMessages, lookupsMessage } from "../../../utils/Messages.js";
-import apiError from "../../../utils/api-error.js";
-import lookupsServices from "../lookups/lookupsServices.js";
-import httpStatus from 'http-status';
-/*------------------------to fetch file path from where the log is logged and pass it to logger ----------------------------*/
-var errorContext = fileURLToPath(import.meta.url);
 
 /*---------------------------GET CONTROLLERS---------------------------*/
 //CONTROLLER TO GET BIRLA FIBRE
@@ -159,5 +152,6 @@ export default {
   getAllTracerMarketingRegion,
   getBirlaFibre,
   getInditexBrands,
-  getTrfProductTypes
+  getTrfProductTypes,
+  getAllGarmentTypes, getAllLabels, getProductTypes
 };

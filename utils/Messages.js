@@ -131,4 +131,4 @@ const lookupsMessage = {
 const commonMessage = {
     noRecords: "No Records Found!",
 };
-export { usersErrorMessage, companyErrorMessage, LoggerMessages, tracerTestMessage, commonMessage, lookupsMessage, usersErrorMessage, companyErrorMessage, LoggerMessages, orderErrorMessage, shipmentMessage, getStocklotsMessages, getStocklotByidMessages, getAllstocksLotsforCompanymessages }
+export { usersErrorMessage, companyErrorMessage, LoggerMessages, tracerTestMessage, commonMessage, lookupsMessage, orderErrorMessage, shipmentMessage, getStocklotsMessages, getStocklotByidMessages, getAllstocksLotsforCompanymessages }
