@@ -1,0 +1,25 @@
+import ProductDTO from "../../controllers/product/ProductDTO.js";
+import IDTOMapper from "../dtoMapper/IDTOMapper.js";
+
+class ProductDTOMapper extends IDTOMapper {
+    constructor() {
+        super()
+    }
+
+    map(data) {
+        const product = new ProductDTO()
+        product.productId = data.product_id
+        product.productName = data.product_name
+        product.productDescription = data.product_description
+        product.productTypeId = data.product_type_id
+        product.productUOM = data.product_uom
+        product.isDeleted = data.is_deleted
+        product.createdDate = data.created_date
+        product.createdBy = data.created_by
+        product.companyTypeName = data.company_type_name
+        product.productTypeName = data.product_type_name
+        return product
+    }
+}
+
+export default ProductDTOMapper
