@@ -32,7 +32,14 @@ const TRCER_TESTS = {
 const ORDERS = {
     INCOMING: "incoming",
     OUTGOING: "outgoing",
-    DOWNLOAD: "download"
+    DOWNLOAD: "download",
+    COUNT : 'count',
+    AUTO : 'auto-generate',
+    UNLINK : 'unlink',
+    LINK : 'link',
+    PLACE : 'place',
+    READ : 'read',
+    CANCEL : 'cancel'
 }
 
 const USERS = {
@@ -182,5 +189,5 @@ const TAGS = {
     GARMENT: "garment"
 }
 
-export { ORDERS, USERS, PROCESS_LOSS, PRODUCTS, SHIPMENTS, COMPANIES, BUSINESS_UNIT, AUDIT, TRCER_TESTS, TAGS }
+export { ORDERS, USERS, PROCESS_LOSS, PRODUCTS, SHIPMENTS, COMPANIES, BUSINESS_UNIT, AUDIT, TRCER_TESTS, TAGS,BANNERS }
 
