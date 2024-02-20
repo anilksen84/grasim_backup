@@ -3,6 +3,7 @@ class BannerDTO {
     bannerHeader
     bannerText
     bannerImagePath
+    bannerStatus
     companyTypeId
     startTime
     endTime
