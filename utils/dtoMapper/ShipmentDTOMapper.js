@@ -14,6 +14,7 @@ class ShipmentDTOMapper extends IDTOMapper {
         shipment.invoiceNumber = shipmentData.invoice_number
         shipment.invoiceDate = shipmentData.invoice_date
         shipment.shipmentTransportMode = shipmentData.shipment_transport_mode
+        shipment.shipmentDescription = shipmentData.shipment_description
         shipment.sellerCompany.companyName = shipmentData.seller_company_name != undefined ? shipmentData.seller_company_name : null
         shipment.sellerCompany.companyId = shipmentData.seller_company_key_id != undefined ? shipmentData.seller_company_key_id : null
         shipment.buyerCompany.companyName = shipmentData.buyer_company_name != undefined ? shipmentData.buyer_company_name : null
@@ -38,6 +39,7 @@ class ShipmentDTOMapper extends IDTOMapper {
         shipment.isRead = shipmentData.is_read
         shipment.orderId = shipmentData.order_id
         shipment.orderNumber = shipmentData.order_number
+        shipment.linkedPo=shipmentData.linked_po != undefined ? shipmentData.linked_po : null
         if(productData != undefined){ // this condition is executed in the case of view Shipment
             shipment.shipmentProducts = productData.map((product) => new ShipmentProductDTOMapper().map(product))
         } else if(shipmentData.product_name != undefined){// this condition is executed in the case of download Shipment
