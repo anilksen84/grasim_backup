@@ -60,6 +60,19 @@ const LoggerMessages = {
     }
 }
 
+const tagMessage = {
+    successMessage: {
+        "success": "true",
+        "tagAcknowledged": "Tag acknowledged successfully",
+        "tagShortClosed": "Tag shortclosed successfully",
+        "tagSaved": "Tag saved successfully",
+        "getTagDispatchDetails": "Returned Tag dispatch details successfully",
+        "createTagRequest": "Tag request created successfully",
+        "dispatchTag": "Tag dispatched successfully"
+    },
+    errorMessage: {}
+}
+
 const shipmentMessage = {
     success: {
 
@@ -131,4 +144,4 @@ const lookupsMessage = {
 const commonMessage = {
     noRecords: "No Records Found!",
 };
-export { usersErrorMessage, companyErrorMessage, LoggerMessages, tracerTestMessage, commonMessage, lookupsMessage, orderErrorMessage, shipmentMessage, getStocklotsMessages, getStocklotByidMessages, getAllstocksLotsforCompanymessages }
+export { usersErrorMessage, companyErrorMessage, LoggerMessages, tracerTestMessage, commonMessage, lookupsMessage, orderErrorMessage, shipmentMessage, getStocklotsMessages, getStocklotByidMessages, getAllstocksLotsforCompanymessages, tagMessage }
