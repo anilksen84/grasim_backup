@@ -171,5 +171,16 @@ const SHIPMENTS = {
     // UOM_LIST:"extracted UOM list"
 }
 
-export { ORDERS, USERS, PROCESS_LOSS, PRODUCTS, BANNERS, SHIPMENTS, COMPANIES, BUSINESS_UNIT, AUDIT, TRCER_TESTS }
+const TAGS = {
+    ACKNOWLEDGE: "acknowledge",
+    SHORTCLOSE: "short-close",
+    SAVE: "save",
+    DISPATCH: "dispatch",
+    DECLINE: "decline",
+    DOWNLOAD: "download",
+    BRAND: "brand",
+    GARMENT: "garment"
+}
+
+export { ORDERS, USERS, PROCESS_LOSS, PRODUCTS, BANNERS, SHIPMENTS, COMPANIES, BUSINESS_UNIT, AUDIT, TRCER_TESTS, TAGS }
 

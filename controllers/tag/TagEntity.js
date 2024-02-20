@@ -1,0 +1,41 @@
+class TagEntity {
+        tag_id 
+        order_id
+        order_company_key_id
+        brand_company_key_id
+        asset_id 
+        liva_id
+        order_number
+        label
+        style_no
+        color 
+        remarks 
+        fibre
+        garment_type
+        gst
+        address
+        pincode
+        contact_no  
+        contact_name
+        email
+        quantity_requested
+        tracer_certifcate_name  
+        fpt_gpt_report_name  
+        is_approved 
+        is_deleted 
+        is_dispatched 
+        is_acknowledged 
+        is_received 
+        is_cancelled 
+        is_short_closed 
+        cancellation_reason 
+        cancellation_date  
+        short_closed_reason 
+        short_closed_date  
+        created_date  
+        created_by
+        modified_date  
+        modified_by
+}
+
+export default TagEntity;

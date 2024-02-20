@@ -1,12 +1,9 @@
 class IDTOMapper {
     constructor() {
-      if (this.map === undefined) {
-        throw new Error("Must override .map() method");
-      }
+        if (this.map === undefined) {
+            throw new Error("Must override .map() method");
+        }
     }
-  }
-  
-export {
-    IDTOMapper
-} 
-  
+}
+
+export default IDTOMapper
