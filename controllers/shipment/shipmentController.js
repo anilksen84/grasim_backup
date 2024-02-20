@@ -855,7 +855,7 @@ const addExternalShipmentProduct = async (req, res) => {
     productDescription: req.body.productDescription,
     productQty: req.body.productQty,
     productUom: req.body.productUom,
-    createdBy: userId
+    userId: userId
 
   })
   const externalShipmentProduct = new ExternalVendorShipmentProductEntityMapper().map(result)

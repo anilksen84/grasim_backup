@@ -2697,6 +2697,7 @@ const getNextIdToInsertExternal = async (result) => {
     return id[0].max + 1
 }
 const addExternalShipmentProduct = async (results) => {
+    console.log(results)
     return await sequelize.query(`INSERT INTO ext_vendor_shipment_product
                                     (ext_vendor_shipment_product_id,ext_vendor_shipment_id, shipment_id, blend_percentage,
                                     product_id, product_description, product_qty, product_uom, created_by)
