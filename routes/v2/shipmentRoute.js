@@ -12,8 +12,6 @@ shipment.get("/external", shipmentController.getExternalVendorShipment)
 
 shipment.get('/:shipmentId', shipmentController.getShipmentById) // no need session
 
-shipment.delete('/:shipmentId', shipmentController.deleteShipment)
-
 shipment.get('/:shipmentId/products', shipmentController.getShipmentProductsByOrderId) // DTO DONE
 
 shipment.get('/:shipmentProductId/shipment-lots', shipmentController.shipmentLots) // DTO Done
@@ -75,6 +73,8 @@ shipment.get("/", shipmentController.getShipments)
 shipment.get('/uom/:id', shipmentController.getUom)
 
 shipment.patch("/:shipmentId", shipmentController.patchShipmentById)
+
+shipment.delete('/:shipmentId', shipmentController.deleteShipment)
 
 
  

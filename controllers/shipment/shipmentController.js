@@ -324,10 +324,10 @@ const patchShipmentProductLot = async (req, res) => {
 const getShipmentById = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} getShipmentById`, { filepath: filePath });
 
-
+  const validationData =
+  await shipmentValidator.shipmentById.validateAsync({ shipmentId: req.params.shipmentId, type: req.query.type });
   if (req.query.type == SHIPMENTS.CERTIFICATE) {
-    const validationData =
-      await shipmentValidator.shipmentById.validateAsync({ shipmentId: req.params.shipmentId, type: req.query.type });
+    
     logger.info(`${LoggerMessages.infoMessages.entered} getCertificateShipmentById`, { filepath: filePath });
     const result = await shipmentServices.getShipmentCertificateServices(validationData);
     res.status(httpStatus.OK).send({
