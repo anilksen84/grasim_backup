@@ -6,6 +6,4 @@ class IEntityMapper {
     }
   }
  
-  export {
-    IEntityMapper
-  }
+  export default IEntityMapper
