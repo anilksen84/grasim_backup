@@ -1,6 +1,6 @@
 import OrderDTO from "../../controllers/order/orderDTO.js";
 import OrderProductDTOMapper from "./OrderProductDTOMapper.js"
-import { IDTOMapper } from "./IDTOMapper.js";
+import IDTOMapper from "./IDTOMapper.js";
 
 class  OrderDTOMapper extends IDTOMapper{
     constructor() {

@@ -3,7 +3,7 @@ import tagDAO from "./tagDAO.js";
 import { TAGS } from "../../helpers/commonStrings.js"
 import DispatchTagDTOMapper from "../../utils/dtoMappers/DispatchTagDTOMapper.js"
 import TagEntityMapper from "../../utils/entitiesMappers/TagEntityMapper.js";
-import { getNextIdToInsert, getId, getIdList } from "../../helpers/commonFunctions.js"
+import { getNextIdToInsert, getIdFunc, getIdList } from "../../helpers/commonFunctions.js"
 import DispatchTagEntityMapper from "../../utils/entitiesMappers/DispatchTagEntityMapper.js";
 import TagDTOMapper from "../../utils/dtoMappers/TagDTOMapper.js";
 //import { Logger } from "../../config/logger.js"
@@ -56,26 +56,26 @@ const getTags = async ( action, fromDate = '', toDate = '', searchText ='', page
 const dispatchTag = async (value) => {
     value.dispatchId = await getNextIdToInsert("dispatch_id","tagging_dispatch_info");
     const dispatchTagEntity = new DispatchTagEntityMapper().map(value);
-     const orderId = await getId("order_id","tagging_request","tag_id",dispatchTagEntity.tag_id);
-     const brandCompanyId = await getId("order_company_key_id","orders","order_id",orderId);
-     const supplierCompanyId = await getId("supplier_company_key_id","orders","order_id",orderId);
+     const orderId = await getIdFunc("order_id","tagging_request","tag_id",dispatchTagEntity.tag_id);
+     const brandCompanyId = await getIdFunc("order_company_key_id","orders","order_id",orderId);
+     const supplierCompanyId = await getIdFunc("supplier_company_key_id","orders","order_id",orderId);
      await tagDAO.dispatchTag(dispatchTagEntity);
-     const supplierCompanyName = await getId("company_name","vw_companies","company_key_id",supplierCompanyId);
-     const orderCompanyName = await getId("company_name","vw_companies","company_key_id",brandCompanyId);
-     const purchaseOrder = await getId("order_number","tagging_request","tag_id",dispatchTagEntity.tag_id);
-     const contactName = await getId("contact_name","tagging_request","tag_id",dispatchTagEntity.tag_id);
+     const supplierCompanyName = await getIdFunc("company_name","vw_companies","company_key_id",supplierCompanyId);
+     const orderCompanyName = await getIdFunc("company_name","vw_companies","company_key_id",brandCompanyId);
+     const purchaseOrder = await getIdFunc("order_number","tagging_request","tag_id",dispatchTagEntity.tag_id);
+     const contactName = await getIdFunc("contact_name","tagging_request","tag_id",dispatchTagEntity.tag_id);
      return { dispatchId: value.dispatchId, supplierCompanyName, orderCompanyName, purchaseOrder, contactName }
 }
 
 const createTagRequest = async (value) => {
     value.tagId = await getNextIdToInsert("tag_id","tagging_request");
-    value.brandCompanyKeyId = await getId("order_company_key_id","orders","order_id",value.orderId); 
-    value.assetId = await getId("asset_id","orders","order_id",value.orderId); 
+    value.brandCompanyKeyId = await getIdFunc("order_company_key_id","orders","order_id",value.orderId); 
+    value.assetId = await getIdFunc("asset_id","orders","order_id",value.orderId); 
     const tagEntity = new TagEntityMapper().map(value); 
     await tagDAO.createTagRequest(tagEntity)
-    const supplierCompanyId = await getId("supplier_company_key_id","orders","order_id",value.orderId); 
-    const supplierCompanyName = await getId("company_name","vw_companies","company_key_id",supplierCompanyId); 
-    const orderCompanyName = await getId("company_name","vw_companies","company_key_id",value.brandCompanyKeyId); 
+    const supplierCompanyId = await getIdFunc("supplier_company_key_id","orders","order_id",value.orderId); 
+    const supplierCompanyName = await getIdFunc("company_name","vw_companies","company_key_id",supplierCompanyId); 
+    const orderCompanyName = await getIdFunc("company_name","vw_companies","company_key_id",value.brandCompanyKeyId); 
     return { tagId: value.tagId, supplierCompanyId, supplierCompanyName, orderCompanyName }
 }
 

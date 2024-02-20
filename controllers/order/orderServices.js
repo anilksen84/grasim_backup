@@ -4,7 +4,6 @@ import { QueryTypes } from 'sequelize';
 import orderDAO from "./orderDAO.js";
 // import { UomDTO } from "../../utils/DTO/uomDTO.js";
 import { UomDTOMapper } from "../../utils/dtoMappers/uomDTOMapper.js"
-import { CompanyViewsDTOMapper } from "../../utils/dtoMappers/companyViewsDTOMapper.js"
 import { checkIfSomethingExists, getNextIdToInsert, getId } from "../../helpers/commonFunctions.js";
 import { ORDERS } from "../../helpers/commonStrings.js"
 import OrderDTOMapper from "../../utils/dtoMappers/orderDTOMapper.js";

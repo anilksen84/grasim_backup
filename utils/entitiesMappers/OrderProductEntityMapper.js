@@ -1,5 +1,5 @@
 import OrderProductEntity from "../../controllers/order/OrderProductEntity.js"
-import { IEntityMapper } from "./IEntitymapper.js";
+import IEntityMapper from "./IEntityMapper.js";
 
 export class OrderProductEntityMapper extends IEntityMapper {
     constructor(){
