@@ -25,7 +25,6 @@ class ShipmentProductDTOMapper extends IDTOMapper {
         shipmentProduct.createdBy = data.userId
         shipmentProduct.modifiedDate = data.modified_date
         shipmentProduct.modifiedBy = data.modified_by
-        shipmentProduct.orderId = data.order_id
         return shipmentProduct
     }
 }

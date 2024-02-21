@@ -2351,6 +2351,7 @@ const getOutgoingShipments = async (buyerCompanyIds, searchText, fromDate, toDat
                 OR $7::varchar = 'Received' AND shipment.is_received = 1 
                 OR $7::varchar = 'Shipped' AND shipment.is_shipped = 1 AND shipment.is_received = 0 AND shipment.is_cancelled = 0 AND shipment.is_rejected = 0 -- Shivani                           
 			)
+            ORDER BY shipment.shipment_id DESC
 	 LIMIT $5 OFFSET $6 `, {
         bind: [buyerCompanyIds, searchText, fromDate, toDate, pageSize, recordStartCount, status],
         type: QueryTypes.SELECT
