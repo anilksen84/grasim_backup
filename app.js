@@ -24,7 +24,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // enable cors
-// app.use(cors());
+//app.use(cors());
 app.use(cors({
   origin: 'http://localhost:3000', // Allow only specific origin
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH','OPTIONS'], // Allowed methods

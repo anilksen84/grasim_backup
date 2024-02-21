@@ -22,7 +22,7 @@ class ShipmentProductDTOMapper extends IDTOMapper {
         shipmentProduct.productReceivedDescription = data.product_received_description
         shipmentProduct.isDeleted = data.is_deleted
         shipmentProduct.createdDate = data.created_date
-        shipmentProduct.createdBy = data.created_by
+        shipmentProduct.createdBy = data.userId
         shipmentProduct.modifiedDate = data.modified_date
         shipmentProduct.modifiedBy = data.modified_by
         return shipmentProduct

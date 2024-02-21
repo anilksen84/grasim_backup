@@ -16,35 +16,34 @@ shipment.delete('/:shipmentId', shipmentController.deleteShipment)
 
 shipment.get('/:shipmentId/products', shipmentController.getShipmentProductsByOrderId) 
 
-shipment.get('/:shipmentProductId/shipment-lots', shipmentController.shipmentLots)
 
-shipment.get('/shipmentId-invoiceNumber/:invoiceNumber', shipmentController.getShipmentIdByInvoiceNumber)
+shipment.get('/:shipmentProductId/shipment-lots', shipmentController.shipmentLots) // DTO Done
 
-shipment.patch("/document", shipmentController.patchShipmentDocument) 
+shipment.get('/shipmentId-invoiceNumber/:invoiceNumber', shipmentController.getShipmentIdByInvoiceNumber)//NoDTO
 
-shipment.patch("/productQuantity/:shipmentProductId", shipmentController.updateShipmentProductReceQty) 
+shipment.patch("/document", shipmentController.patchShipmentDocument) // DTO Done
 
-shipment.patch("/:shipmentId/products/:shipmentProductId", shipmentController.patchShipmentProduct) 
+shipment.patch("/productQuantity/:shipmentProductId", shipmentController.updateShipmentProductReceQty) // DTO done
+
+shipment.patch("/:shipmentId/products/:shipmentProductId", shipmentController.patchShipmentProduct) //DTO done
 
 shipment.put("/:shipmentId", shipmentController.updateShipment) 
 
-shipment.patch("/:shipmentId/return-shipment-stock", shipmentController.updateReturnShipmentStock) 
+shipment.patch("/:shipmentId/return-shipment-stock", shipmentController.updateReturnShipmentStock) //NoNeedDTO
 
-shipment.patch("/productLot", shipmentController.patchShipmentProductLot) 
+shipment.patch("/productLot", shipmentController.patchShipmentProductLot) // DTO done
 
  shipment.patch("/", shipmentController.patchShipment) 
 
-shipment.patch("/external-vendor-shipments", shipmentController.extVendorUpdate) 
+shipment.patch("/external-vendor-shipments", shipmentController.extVendorUpdate) // DTO done
 
-shipment.patch("/external-vendor-shipments-product", shipmentController.extVendorProductUpdate) 
+shipment.patch("/external-vendor-shipments-product", shipmentController.extVendorProductUpdate) // DTO done
 
  shipment.post("/shipmentProductLots", shipmentController.addShipmentProductLots) 
 
- shipment.delete("/extVendorShipment", shipmentController.deleteExtVendorShipment) 
+ shipment.delete("/extVendorShipmentProduct", shipmentController.deleteExtVendorShipmentProduct) // No Need DTO
 
- shipment.delete("/extVendorShipmentProduct", shipmentController.deleteExtVendorShipmentProduct) 
-
- shipment.get('/:orderId/shipment-trace-orderId', shipmentController.shipmentTraceByOrderId) //testing pending
+ shipment.get('/:orderId/shipment-trace-orderId', shipmentController.shipmentTraceByOrderId) //DTO Done
 // // // SHOULD PASS BULK IN THE PARAMETER FOR CSV UPLOAD
 // // shipment.post('/upload', shipmentController.uploadShipmentCsv)
 
@@ -52,7 +51,6 @@ shipment.delete("/:shipmentId/product-lots/:productLotId", shipmentController.de
 
 shipment.post("/", shipmentController.createShipment)
 
-shipment.get("/products", shipmentController.getShipmentProducts)
 
 shipment.post("/external", shipmentController.addExternalShipmentProduct)
 

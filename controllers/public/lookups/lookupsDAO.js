@@ -2,7 +2,7 @@ import sequelize from "../../../config/config.js"
 //import { v4 as uuidv4 } from 'uuid';
 import { QueryTypes } from 'sequelize';
 
-const getAllGarmentTypeDAO = async () => {
+const getAllGarmentTypes = async () => {
   const data = await sequelize.query(
     `SELECT garment_type_id,garment_type FROM garment_type GT WHERE GT.is_deleted = 0;`,
     {
@@ -11,7 +11,7 @@ const getAllGarmentTypeDAO = async () => {
   );
   return data;
 };
-const getAllLableListDAO = async () => {
+const getAllLabels = async () => {
   const data = await sequelize.query(
     `SELECT label_id, label_name FROM label_list LL WHERE LL.is_deleted = 0;`,
     {
@@ -21,7 +21,7 @@ const getAllLableListDAO = async () => {
   return data;
 };
 
-const getProductTypeDAO = async () => {
+const getProductTypes = async () => {
 
   const data =
     await sequelize.query(`SELECT product_type.product_type_id, product_type.product_type_name FROM product_type where  
@@ -31,4 +31,57 @@ const getProductTypeDAO = async () => {
       });
   return data;
 };
-export { getAllGarmentTypeDAO, getAllLableListDAO, getProductTypeDAO };
+
+// DAO to get Birla Fibre
+
+const fetchBirlaFibre = async () => {
+  const resp = await sequelize.query(`SELECT birla_fibre_id,  fibre_name,  is_deleted FROM birla_fibre_list
+  WHERE is_deleted=0;`,
+    {
+      bind: {},
+      type: QueryTypes.SELECT
+    })
+  return resp;
+}
+
+// DAO to get Inditex Brands
+
+const fetchInditexBrands = async () => {
+  const resp = await sequelize.query(`SELECT inditex_id,  inditex_name,  is_deleted FROM inditex_brands
+  WHERE is_deleted=0;`,
+    {
+      bind: {},
+      type: QueryTypes.SELECT
+    })
+  return resp;
+}
+
+//DAO to get TRF Product Types List
+
+const trfProductTypesList = async () => {
+  const resp = await sequelize.query(`SELECT product_type.product_type_id, product_type.product_type_name FROM product_type where product_type_id<=5 and  is_deleted=0;`, {
+    bind: {},
+    type: QueryTypes.RAW
+  })
+  return resp;
+}
+
+
+
+const getAllTracerMarketingRegion = async () => {
+  const tracerMarketingRegion = await sequelize.query(
+    `SELECT tracer_marketing_regions.tracer_marketing_id,tracer_marketing_regions.region
+    FROM tracer_marketing_regions WHERE is_deleted=0;`,
+    {
+      type: QueryTypes.SELECT
+    }
+  )
+  return tracerMarketingRegion;
+}
+
+export default {
+  getAllTracerMarketingRegion,
+  fetchBirlaFibre,
+  fetchInditexBrands,
+  trfProductTypesList
+}

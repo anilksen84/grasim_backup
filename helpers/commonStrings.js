@@ -1,12 +1,45 @@
 const BUSINESS_UNIT = {
     FETCHED_SUCCESS_MESSAGE: 'FETCHED SUCCESSFULLY',
     DELETED_SUCCESS_MESSAGE: 'DELETED SUCCESSFULLY',
-    DELETED_SUCCESS_CODE: 1
+    DELETED_SUCCESS_CODE: 1,
+    INSERTED_SUCCESS_MESSAGE: "CREATED SUCCESSFULLY",
+    NOT_FOUND: 'NOT FOUND'
 }
+const TRCER_TESTS = {
+    REJECT: "reject",
+    SHORTLIST: "shortlist",
+    UNSHORTLIST: "unshortlist",
+    SUBMIT: "submit",
+    NOT_VERIFY: "not-verify",
+    VERIFY: "verify",
+    UPDATE_REFERNCE_COURIER: "refernce-courier",
+    ALL_TRF: "all-trf",
+    ALL_NON_BRAND_COMPANY_TRF: "non-brand-company",
+    SUBSCRIBERS_EMAILS: "subscribers-emails",
+    MARKETING_EMAILS: "marketing-emails",
+    DOCUMENTS: "documents",
+    REJECTED_LAB_USERS_EMAILS: "rejected-lab-users-emails",
+    LAB_USERS_EMAILS: "lab-users-emails",
+    TAGGING_DOWNLOADS: "tagging-downloads",
+    COURIER: "courier",
+    VCP_DOWNLOAD: "vcp-downloads",
+    LAB_MARKET_DOWNLOAD: "lab-market-downloads",
+    TRF_ID: "trf-id"
+
+
+}
+
 const ORDERS = {
     INCOMING: "incoming",
     OUTGOING: "outgoing",
-    DOWNLOAD: "download"
+    DOWNLOAD: "download",
+    COUNT : 'count',
+    AUTO : 'auto-generate',
+    UNLINK : 'unlink',
+    LINK : 'link',
+    PLACE : 'place',
+    READ : 'read',
+    CANCEL : 'cancel'
 }
 
 const USERS = {
@@ -31,21 +64,48 @@ const PRODUCTS = {
 }
 
 const PROCESS_LOSS = {
-    TYPE: 'type',
-    ACTUAL: 'actual',
-    DEFINED: 'defined'
+    TYPE: "type",
+    ACTUAL: "actual",
+    DEFINED: "defined",
+    FETCHED_SUCCESS_MESSAGE: "FETCHED SUCCESSFULLY",
+    UPDATED_SUCCESS_MESSAGE: "UPDATED SUCCESSFULLY",
+    UPDATE_SUCCESS_CODE: 1
 }
 
 const COMPANIES = {
     TYPE: 'type',
     PENDING: 'pending',
     BUSINESS_UNIT_ID: 'business_unit_id',
-    COMPANY_TYPE_ID: "type_id"
-
+    COMPANY_TYPE_ID: "type_id",
+    FETCHED_SUCCESS_MESSAGE: "FETCHED SUCCESSFULLY",
+    PENDING_COMPANIES: "pending",
+    UPDATED_SUCCESS_MESSAGE: "UPDATED SUCCESSFULLY",
+    DELETED_SUCCESS_MESSAGE: "DELETED SUCCESSFULLY",
+    CREATED_SUCCESS_MESSAGE: "CREATED SUCCESSFULLY",
+    LINK_PARENT: "link",
+    UPDATE_TO_NORMAL: "update-to-normal",
+    BUYER_COMPANIES: "buyer",
+    PARTNER_ROLES: "partner",
+    NAME_NOT_FOUND: "COMPANY NAME NOT FOUND",
+    TYPE_NOT_FOUND: "COMPANY TYPE NOT FOUND",
+    CERTIFICATES: "certificates",
+    ACTIVE: 'active',
+    BRANDS: 'brands',
+    ERROR_MESSAGE: 'COMPANY NOT FOUND',
+    SUPPLIER_COMPANIES: 'supplier'
 }
 
-const BANNERS = {
 
+
+const BANNERS = {
+    FETCHED_SUCCESS_MESSAGE: "FETCHED SUCCESSFULLY",
+    ADDED_SUCCESS_MESSAGE: "ADDED SUCCESSFULLY",
+    DELETED_SUCCESS_MESSAGE: "DELETED SUCCESSFULLY"
+}
+
+const AUDIT = {
+
+    FETCHED_SUCCESS_MESSAGE: "FETCHED SUCCESSFULLY",
 }
 
 
@@ -118,4 +178,16 @@ const SHIPMENTS = {
     // UOM_LIST:"extracted UOM list"
 }
 
-export { ORDERS, USERS, PROCESS_LOSS, PRODUCTS, SHIPMENTS, COMPANIES, BUSINESS_UNIT }
+const TAGS = {
+    ACKNOWLEDGE:"acknowledge",
+    SHORTCLOSE:"short-close",
+    SAVE:"save",
+    DISPATCH: "dispatch",
+    DECLINE: "decline",
+    DOWNLOAD: "download",
+    BRAND: "brand",
+    GARMENT: "garment"
+}
+
+export { ORDERS, USERS, PROCESS_LOSS, PRODUCTS, SHIPMENTS, COMPANIES, BUSINESS_UNIT, AUDIT, TRCER_TESTS, TAGS,BANNERS }
+

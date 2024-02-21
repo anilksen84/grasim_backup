@@ -1,5 +1,5 @@
 class ExternalVendorShipmentEntity{
-ext_vendor_shipment_id    
+ext_vendor_shipment_id
 shipment_id	
 invoice_number	
 invoice_date	

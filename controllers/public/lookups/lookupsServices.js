@@ -1,18 +1,49 @@
-
 import sequelize from "../../../config/config.js"
 //import { v4 as uuidv4 } from 'uuid';
-import { QueryTypes } from 'sequelize';
-import { getAllGarmentTypeDAO, getAllLableListDAO, getProductTypeDAO } from "./lookupsDAO.js"
+import lookupsDAO from "./lookupsDAO.js"
 
-const getAllGarmentTypeServices = async () => {
-  return getAllGarmentTypeDAO()
+const getAllGarmentTypes = async () => {
+  return lookupsDAO.getAllGarmentTypes()
 };
-const getAllLableListServices = async () => {
-  return getAllLableListDAO()
-};
-
-const getProductTypeServices = async () => {
-  return getProductTypeDAO()
+const getAllLabels = async () => {
+  return lookupsDAO.getAllLabels()
 };
 
-export { getAllGarmentTypeServices, getAllLableListServices, getProductTypeServices };
+const getProductTypes = async () => {
+  return lookupsDAO.getProductTypes()
+};
+
+
+//Service to get birla fibre
+const birlaFibre = async () => {
+  const resp = await lookupsDAO.fetchBirlaFibre();
+  return resp;
+};
+
+//Service to get inditex brands
+const inditexBrands = async () => {
+  const resp = await lookupsDAO.fetchInditexBrands();
+  return resp;
+}
+
+//Service to get Trf Product types
+const trfProductTypes = async () => {
+  const resp = await lookupsDAO.trfProductTypesList();
+  return resp[0];
+}
+
+
+const getAllTracerMarketingRegion = async () => {
+  const tracerMarketingRegion = await lookupsDAO.getAllTracerMarketingRegion();
+  return tracerMarketingRegion;
+}
+
+export default {
+  getAllTracerMarketingRegion,
+  birlaFibre,
+  inditexBrands,
+  trfProductTypes,
+  getAllGarmentTypes,
+  getAllLabels,
+  getProductTypes
+};

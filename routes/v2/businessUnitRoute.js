@@ -11,5 +11,7 @@ businessUnitRoute.delete("/:businessUnitId", businessUnitController.deleteBusine
 
 businessUnitRoute.get("/", businessUnitController.getBusinessUnit)
 
+businessUnitRoute.post("/", businessUnitController.createCompanyBusinessUnit)
+
 
 export default businessUnitRoute;
