@@ -9,9 +9,14 @@ businessUnitRoute.get("/:businessUnitId", businessUnitController.getBusinessUnit
 
 businessUnitRoute.delete("/:businessUnitId", businessUnitController.deleteBusinessUnit)
 
-businessUnitRoute.get("/", businessUnitController.getBusinessUnit)
+businessUnitRoute.get("/company", businessUnitController.getBusinessUnit)
 
 businessUnitRoute.post("/", businessUnitController.createCompanyBusinessUnit)
+
+// API ENDPOINT TO GET BUSINESS UNIT DETAILS BY COMPANY BU ID
+businessUnitRoute.get("/:id", businessUnitController.getBusniessUnitDetailsbyID);
+// API ENDPOINT TO GET ALL BUSINESS UNIT LSIT BY VARIOUS FILTERS (SEARCH FILTER, PAGE_NO, PAGE_SIZE)
+businessUnitRoute.get("/", businessUnitController.getAllBusniessUnits);
 
 
 export default businessUnitRoute;

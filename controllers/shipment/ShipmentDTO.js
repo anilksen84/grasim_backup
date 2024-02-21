@@ -10,6 +10,7 @@ class ShipmentDTO {
     invoiceNumber
     invoiceDate
     shipmentTransportMode
+    shipmentDescription
     isLinked
     assetId
     status
@@ -24,6 +25,7 @@ class ShipmentDTO {
     rejectedDate
     rejectedReason
     isRead
+    linkedPo
     sellerCompany = new CompanyDTO()
     buyerCompany = new CompanyDTO()
    // shipmentProduct = new ShipmentProductDTO()

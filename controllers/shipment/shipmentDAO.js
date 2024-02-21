@@ -2351,6 +2351,7 @@ const getOutgoingShipments = async (buyerCompanyIds, searchText, fromDate, toDat
                 OR $7::varchar = 'Received' AND shipment.is_received = 1 
                 OR $7::varchar = 'Shipped' AND shipment.is_shipped = 1 AND shipment.is_received = 0 AND shipment.is_cancelled = 0 AND shipment.is_rejected = 0 -- Shivani                           
 			)
+            ORDER BY shipment.shipment_id DESC
 	 LIMIT $5 OFFSET $6 `, {
         bind: [buyerCompanyIds, searchText, fromDate, toDate, pageSize, recordStartCount, status],
         type: QueryTypes.SELECT
@@ -2697,6 +2698,7 @@ const getNextIdToInsertExternal = async (result) => {
     return id[0].max + 1
 }
 const addExternalShipmentProduct = async (results) => {
+    console.log(results)
     return await sequelize.query(`INSERT INTO ext_vendor_shipment_product
                                     (ext_vendor_shipment_product_id,ext_vendor_shipment_id, shipment_id, blend_percentage,
                                     product_id, product_description, product_qty, product_uom, created_by)

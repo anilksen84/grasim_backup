@@ -9,9 +9,9 @@ import ShipmentEntityMapper from "../../utils/entityMapper/ShipmentEntityMapper.
 import ShipmentProductEntityMapper from "../../utils/entityMapper/ShipmentProductEntityMapper.js";
 import ExternalVendorShipmentEntityMapper from "../../utils/entityMapper/ExternalVendorShipmentEntityMapper.js";
 import ExternalVendorShipmentProductEntityMapper from "../../utils/entityMapper/ExternalVendorShipmentProductEntityMapper.js";
+import ShipmentProductDTOMapper from "../../utils/dtoMapper/ShipmentProductDTOMapper.js";
 import ShipmentDocumentEntityMapper from "../../utils/entityMapper/ShipmentDocumentEntityMapper.js";
 import ShipmentDTOMapper from "../../utils/dtoMapper/ShipmentDTOMapper.js";
-import ShipmentProductDTOMapper from "../../utils/dtoMapper/ShipmentProductDTOMapper.js";
 import ShipmentProductLotDTOMapper from "../../utils/dtoMapper/ShipmentProductLotDTOMapper.js";
 import ExternalVendorShipmentDTOMapper from "../../utils/dtoMapper/ExternalVendorShipmentDTOMapper.js";
 import ShipmentDocumentDTOMapper from "../../utils/dtoMapper/ShipmentDocumentDTOMapper.js";
@@ -324,10 +324,10 @@ const patchShipmentProductLot = async (req, res) => {
 const getShipmentById = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} getShipmentById`, { filepath: filePath });
 
-
+  const validationData =
+  await shipmentValidator.shipmentById.validateAsync({ shipmentId: req.params.shipmentId, type: req.query.type });
   if (req.query.type == SHIPMENTS.CERTIFICATE) {
-    const validationData =
-      await shipmentValidator.shipmentById.validateAsync({ shipmentId: req.params.shipmentId, type: req.query.type });
+    
     logger.info(`${LoggerMessages.infoMessages.entered} getCertificateShipmentById`, { filepath: filePath });
     const result = await shipmentServices.getShipmentCertificateServices(validationData);
     res.status(httpStatus.OK).send({
@@ -638,12 +638,14 @@ const getShipmentProductsByOrderId = async (req, res) => {
   const validationData =
     await shipmentValidator.ShipmentProductsByOrderId.validateAsync(dataVal);
   const result = await shipmentServices.getShipmentProductsByOrderIdServices(validationData);
-  const dataArray = [result];
-  const responseData = dataArray.map(result=>new ShipmentProductDTOMapper().map(result))
+  const responseData = new ShipmentProductDTOMapper().map(result[0])
+   const viewResult =  await shipmentServices.viewShipment(validationData)
+   const responseData1 = new ShipmentDTOMapper().map(viewResult.shipment[0])
+  const response =  [responseData1,responseData]
   res.status(httpStatus.OK).send({
     error: 0,
     msg: SHIPMENTS.FETCHED_SUCCESS_MESSAGE,
-    data: responseData,
+    data: response,
   });
   logger.info(`${LoggerMessages.infoMessages.exited} getShipmentProductsByOrderId`, {
     filepath: filePath,
@@ -803,6 +805,10 @@ const createShipment = async (req, res) => {
     const entityData = new ShipmentEntityMapper().map(validationData)
     //console.log("entityData",entityData)
     const result = await shipmentServices.createShipment(entityData)
+    // console.log("RESULTS",result)
+    //  result.shipmentId=result.shipment_id
+    const shipmentId = result.shipment_id
+    result.shipmentId=shipmentId
     result.orderId=req.body.orderId
     result.userId=req.user.userId
     if(req.body.isLinked ==1){
@@ -855,7 +861,7 @@ const addExternalShipmentProduct = async (req, res) => {
     productDescription: req.body.productDescription,
     productQty: req.body.productQty,
     productUom: req.body.productUom,
-    createdBy: userId
+    userId: userId
 
   })
   const externalShipmentProduct = new ExternalVendorShipmentProductEntityMapper().map(result)

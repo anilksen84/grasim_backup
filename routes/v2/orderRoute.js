@@ -14,7 +14,7 @@ orders.get('/uom', orderController.getUom) // to get UOM
 orders.post('/:orderId/products', orderController.addOrderProduct) // to get UOM
 orders.post('/', orderController.createOrder)
 //orders.get('/is_order_no_duplicate', orderController.checkOrderNoDuplicate)
-orders.post('/upload_order', orderController.uploadOrder)
+orders.post('/upload_order', orderController.uploadOrder) 
 orders.get("/:orderId/order-product", orderController.getOrderProduct) // to get the order product details
 orders.get('/linking-orders', orderController.getLinkingOrders)// need to change this request to GET and change the body.
 orders.get('/', orderController.getOrders) // to get incoming and outgoing order for the user it is still WIP

@@ -10,11 +10,12 @@ shipment.get("/products", shipmentController.getShipmentProducts)
 shipment.get("/buyerOrders",shipmentController.getBuyerOrders)
 shipment.get("/external", shipmentController.getExternalVendorShipment)
 
-shipment.get('/:shipmentId', shipmentController.getShipmentById) // no need session
-
+shipment.get('/:shipmentId', shipmentController.getShipmentById) 
+shipment.delete("/extVendorShipment", shipmentController.deleteExtVendorShipment)
 shipment.delete('/:shipmentId', shipmentController.deleteShipment)
 
-shipment.get('/:shipmentId/products', shipmentController.getShipmentProductsByOrderId) // DTO DONE
+shipment.get('/:shipmentId/products', shipmentController.getShipmentProductsByOrderId) 
+
 
 shipment.get('/:shipmentProductId/shipment-lots', shipmentController.shipmentLots) // DTO Done
 
@@ -26,21 +27,19 @@ shipment.patch("/productQuantity/:shipmentProductId", shipmentController.updateS
 
 shipment.patch("/:shipmentId/products/:shipmentProductId", shipmentController.patchShipmentProduct) //DTO done
 
-shipment.put("/:shipmentId", shipmentController.updateShipment) // session done
+shipment.put("/:shipmentId", shipmentController.updateShipment) 
 
 shipment.patch("/:shipmentId/return-shipment-stock", shipmentController.updateReturnShipmentStock) //NoNeedDTO
 
 shipment.patch("/productLot", shipmentController.patchShipmentProductLot) // DTO done
 
- shipment.patch("/", shipmentController.patchShipment) // session done
+ shipment.patch("/", shipmentController.patchShipment) 
 
 shipment.patch("/external-vendor-shipments", shipmentController.extVendorUpdate) // DTO done
 
 shipment.patch("/external-vendor-shipments-product", shipmentController.extVendorProductUpdate) // DTO done
 
- shipment.post("/shipmentProductLots", shipmentController.addShipmentProductLots) // session done
-
- shipment.delete("/extVendorShipment", shipmentController.deleteExtVendorShipment) // No Need DTO
+ shipment.post("/shipmentProductLots", shipmentController.addShipmentProductLots) 
 
  shipment.delete("/extVendorShipmentProduct", shipmentController.deleteExtVendorShipmentProduct) // No Need DTO
 
@@ -52,7 +51,6 @@ shipment.delete("/:shipmentId/product-lots/:productLotId", shipmentController.de
 
 shipment.post("/", shipmentController.createShipment)
 
-shipment.get("/products", shipmentController.getShipmentProducts)
 
 shipment.post("/external", shipmentController.addExternalShipmentProduct)
 
@@ -76,7 +74,5 @@ shipment.get('/uom/:id', shipmentController.getUom)
 
 shipment.patch("/:shipmentId", shipmentController.patchShipmentById)
 
-
- 
 // shipment.get('/view-txn-certificate/:id',shipmentController.viewTxnCertificate)
 export default shipment;

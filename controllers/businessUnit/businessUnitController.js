@@ -1,12 +1,14 @@
 import businessUnitService from "./businessUnitService.js"
 import businessUnitValidator from "./businessUnitValidator.js"
 import { fileURLToPath } from "url";
-import { LoggerMessages } from "../../utils/Messages.js";
+import { LoggerMessages, businessUnitMessage, commonMessage } from "../../utils/Messages.js";
 import { logger } from "../../config/logger.js";
 import { BUSINESS_UNIT } from "../../helpers/commonStrings.js";
 import BusinessUnitDTOMapper from "../../utils/dtoMapper/BusinessUnitDTOMapper.js";
 import BusinessUnitEntityMapper from "../../utils/entityMapper/BusinessUnitEntityMapper.js";
 const filePath = fileURLToPath(import.meta.url);
+
+var errorContext = fileURLToPath(import.meta.url);
 
 const getBusinessUnitById = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} getBusinessUnitById`, { filepath: filePath })
@@ -23,7 +25,7 @@ const getBusinessUnitById = async (req, res) => {
 
 const deleteBusinessUnit = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} deleteBusinessUnit`, { filepath: filePath })
-    const result = await businessUnitValidator.deleteBusinessUnitByIdValidator.validateAsync({ businessUnitId: req.params.businessUnitId, userId: req.body.userId })
+    const result = await businessUnitValidator.deleteBusinessUnitByIdValidator.validateAsync({ businessUnitId: req.params.businessUnitId, userId: req.user.userId })
     await businessUnitService.deleteBusinessUnit(result)
     res.send({
         success: true,
@@ -66,7 +68,84 @@ const createCompanyBusinessUnit = async (req, res) => {
     });
 };
 
-
+const getAllBusniessUnits = async (req, res, next) => {
+    logger.info(`${LoggerMessages.infoMessages.entered}getAllBusniessUnits`, {
+      errorContext: errorContext,
+    });
+    //variable decleration
+    var data = "";
+    var validatorResult = "";
+    var successMessgae = "";
+  
+    validatorResult =
+      await businessUnitValidator.validateForBusinessUnitList.validateAsync(
+        req.query
+      );
+    data = await businessUnitService.getAllBusniessUnitsList(validatorResult); 
+    const dataCount = await businessUnitService.getAllBusniessUnitsListCount(validatorResult); 
+    const businessUnits = data.map((bu) => new BusinessUnitDTOMapper().map(bu))
+    successMessgae = businessUnitMessage.success.businessUnitSuccess;
+  
+    if (data.length > 0) {
+      res.send({
+        error: 0,
+        message: successMessgae,
+        data: businessUnits,
+        totalRecords: dataCount,
+      });
+    } else {
+      res.send({
+        error: 0,
+        message: commonMessage.noRecords,
+        data: data,
+        totalRecords: dataCount,
+      });
+    }
+    logger.info(`${LoggerMessages.infoMessages.exited}getAllBusniessUnits`, {
+      errorContext: errorContext,
+    });
+  };
+  const getBusniessUnitDetailsbyID = async (req, res, next) => {
+    logger.info(
+      `${LoggerMessages.infoMessages.entered}getBusniessUnitDetailsbyID`,
+      {
+        errorContext: errorContext,
+      }
+    );
+    //variable decleration
+    var data = "";
+    var validatorResult = "";
+    var successMessgae = "";
+  
+    validatorResult =
+      await businessUnitValidator.validateForBusinessUnitDetails.validateAsync(
+        {companyBuId: req.params.id}
+      );
+    data = await businessUnitService.getBusniessUnitDetailsbyID(validatorResult);
+    successMessgae = businessUnitMessage.success.fetchedBusinessUnitDetails;
+  
+    if (data.length > 0) {
+      res.send({
+        error: 0,
+        message: successMessgae,
+        data: data,
+        totalRecords: data.length,
+      });
+    } else {
+      res.send({
+        error: 0,
+        message: commonMessage.noRecords,
+        data: data,
+        totalRecords: data.length,
+      });
+    }
+    logger.info(
+      `${LoggerMessages.infoMessages.exited}getBusniessUnitDetailsbyID`,
+      {
+        errorContext: errorContext,
+      }
+    );
+  };
 
 
 export default {
@@ -74,4 +153,6 @@ export default {
     deleteBusinessUnit,
     getBusinessUnit,
     createCompanyBusinessUnit,
+    getBusniessUnitDetailsbyID,
+    getAllBusniessUnits,
 }

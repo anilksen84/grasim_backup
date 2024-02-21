@@ -60,6 +60,23 @@ const getPendingCompanies = async (companyId) => {
     })
 }
 
+const getPendingCompaniesCount = async (companyId) => {
+    return await sequelize.query(`SELECT COUNT(c.company_id)  
+                                        FROM company c
+                                        INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
+                                        INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
+                                        LEFT JOIN company parentcompany ON parentcompany.company_id = c.parent_company_id
+                                        INNER JOIN users u ON u.email = c.email_address
+                                        LEFT JOIN user_prefix up ON up.prefix_id::char =  u.prefix
+                                        LEFT JOIN company_bu cb ON cb.company_id = c.company_id
+
+                                        WHERE 	c.company_id = $1 AND u.company_key_id = $1
+                                                AND c.email_address != '' AND c.is_deleted=0;`, {
+        type: QueryTypes.SELECT,
+        bind: [companyId]
+    })
+}
+
 const getCompaniesByCompanyTypeId = async (companyTypeId) => {
     return await sequelize.query(`SELECT ctm.company_key_id , c.company_name
                                             FROM company_type_map ctm 
@@ -1249,6 +1266,33 @@ const getAllActiveCompanies = async (values) => {
 
     return activecompaniesdata;
 };
+
+const getAllActiveCompaniesCount = async (values) => {
+    const activecompaniesdata = await sequelize.query(
+        `SELECT 
+            COUNT(c.company_id)			
+	FROM company c
+		INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
+        INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
+        LEFT JOIN company pc ON pc.company_id = c.parent_company_id
+        WHERE c.is_active = 1 AND c.is_deleted=0
+    AND (   $searchText :: varchar is null
+            OR c.company_name like concat('%', $searchText :: varchar, '%')
+            OR pc.company_name like concat('%', $searchText :: varchar, '%')
+            OR c.state like concat('%', $searchText :: varchar, '%')
+            OR c.city like concat('%', $searchText :: varchar, '%')
+            OR c.email_address like concat('%', $searchText :: varchar, '%')
+            OR c.country like concat('%', $searchText :: varchar, '%') )
+    AND ( $companyTypeName :: varchar is null or $companyTypeName :: varchar = '' or company_type_name = ANY (String_to_array($companyTypeName :: varchar,',')))
+    AND ($country :: varchar is null or $country :: varchar ='' or c.country = ANY (String_to_array($country :: varchar,',')))`,
+        {
+            type: QueryTypes.SELECT,
+            bind: values,
+        }
+    );
+
+    return activecompaniesdata[0].count;
+};
 //DAO to get all the pending companies based on serach_text, page_size, page_number, company_type_name, country_name, active_status
 const getAllPendingCompanies = async (values) => {
     const pendingcompaniesdata = await sequelize.query(
@@ -1297,6 +1341,34 @@ const getAllPendingCompanies = async (values) => {
         }
     );
     return pendingcompaniesdata;
+};
+
+const getAllPendingCompaniesCount = async (values) => {
+    const pendingcompaniesdata = await sequelize.query(
+        `SELECT
+        COUNT(c.company_id)		
+        FROM company c
+		INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
+        INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
+        LEFT JOIN company pc ON pc.company_id = c.parent_company_id
+        WHERE c.is_deleted=0 AND c.is_active <> 1
+        AND ($searchText :: varchar is null 
+            OR c.company_name like concat('%', $searchText :: varchar, '%')
+            OR pc.company_name like concat('%', $searchText :: varchar, '%')
+            OR c.state like concat('%', $searchText :: varchar, '%')
+            OR c.city like concat('%', $searchText :: varchar, '%')   
+            OR c.email_address like concat('%', $searchText :: varchar, '%') 
+            OR c.country like concat('%', $searchText :: varchar, '%') 
+            OR ct.company_type_name like concat('%', $searchText :: varchar, '%'))
+        AND ( $companyTypeName :: varchar is null or $companyTypeName :: varchar = '' or company_type_name = ANY (String_to_array($companyTypeName :: varchar,',')))
+        AND ($country :: varchar is null or $country :: varchar ='' or c.country = ANY (String_to_array($country :: varchar,',')))
+        AND ($approvalStatus :: integer is null or $approvalStatus :: integer is null or c.is_active IN (select is_active from company as c where c.is_active= $approvalStatus :: integer))`,
+        {
+            type: QueryTypes.SELECT,
+            bind: values,
+        }
+    );
+    return pendingcompaniesdata[0].count;
 };
 //DAO to get all the companies of type BRAND
 const getAllBrandCompanies = async () => {
@@ -1495,5 +1567,8 @@ export default {
     getCertificateDataByCompanyKeyId,
     getAllCompanyNamesIds,
     getForestDoecumentsByCompanyKeyId,
-    fetchAllSupplierCompanies
+    fetchAllSupplierCompanies,
+    getPendingCompaniesCount,
+    getAllPendingCompaniesCount,
+    getAllActiveCompaniesCount
 }
