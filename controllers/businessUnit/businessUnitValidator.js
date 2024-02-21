@@ -35,7 +35,21 @@ const getCompanyBusinessUnitValidator = Joi.object().keys({
     companyKeyId: Joi.number().required()
 })
 
+// VALIDATOR FOR getAllBusniessUnits CONTROLLER FOR getAllBusniessUnitsList SERVICE
+const validateForBusinessUnitList = Joi.object().keys({
+    searchText: Joi.string().default("").allow(''), // allowing empty string to be passed
+    pageSize: Joi.number().required(),
+    pageNumber: Joi.number().required(),
+});
+// VALIDATOR FOR getBusniessUnitDetailsbyID CONTROLLER FOR getBusniessUnitDetailsbyID SERVICE
+const validateForBusinessUnitDetails = Joi.object().keys({
+    companyBuId: Joi.number().required()
+});
+
+
 export default {
+    validateForBusinessUnitList,
+    validateForBusinessUnitDetails,
     businessUnitIdValidator,
     deleteBusinessUnitByIdValidator,
     companyIdValidator,

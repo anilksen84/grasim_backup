@@ -39,6 +39,27 @@ const createCompanyBusinessUnitService = async (businessUnit) => {
     return lastInsertedId[0].last_id;
 }
 
+const getAllBusniessUnitsList = async (values) => {
+    const record_end_count = values.pageNumber * values.pageSize-1 //to set record end index
+    const record_start_count = record_end_count - values.pageSize+1; //to set record start index
+    values.recordStartCount = record_start_count;
+    const businessUnitList = await businessUnitDAO.getAllBusniessUnitsList(values);
+    return businessUnitList;
+  };
+
+const getAllBusniessUnitsListCount = async (values) => {
+    const record_end_count = values.pageNumber * values.pageSize-1 //to set record end index
+    const record_start_count = record_end_count - values.pageSize+1; //to set record start index
+    values.recordStartCount = record_start_count;
+    const businessUnitList = await businessUnitDAO.getAllBusniessUnitsListCount(values);
+    return businessUnitList;
+  };
+
+const getBusniessUnitDetailsbyID = async (values) => {
+  const businessUnitDetailsData = await businessUnitDAO.getBusniessUnitDetailsbyID(values);
+  return businessUnitDetailsData;
+}
+
 
 
 export default {
@@ -46,5 +67,8 @@ export default {
     deleteBusinessUnit,
     getBusinessUnitByCompanyId,
     isCompanyBUNameDuplicate,
-    createCompanyBusinessUnitService
+    createCompanyBusinessUnitService,
+    getAllBusniessUnitsList,
+    getAllBusniessUnitsListCount,
+    getBusniessUnitDetailsbyID
 }

@@ -97,7 +97,99 @@ const getMaxBusinessUnitId = async () => {
     });
 }
 
+//DAO to get all the active business units  for active based on serach_text, page_size, page_number
+const getAllBusniessUnitsList = async (values) => {
+    const businessUnitList = await sequelize.query(
+      `SELECT 
+          c.company_name,
+          cb.company_bu_id,
+          cb.company_bu_name,
+          cb.company_bu_address,
+          cb.country,
+          cb.state,
+          cb.city,
+          cb.zip,
+          cb.email_address,
+          cb.phone_number,
+          cb.created_date,
+          cb.modified_date
+      FROM company_bu cb
+      INNER JOIN company c ON c.company_id = cb.company_id    
+      WHERE 	c.is_active = 1 AND c.is_deleted=0 AND cb.is_deleted=0
+      AND (	$searchText :: varchar is null 
+            OR c.company_name like concat('%', $searchText :: varchar, '%')
+            OR cb.company_bu_name like concat('%', $searchText :: varchar, '%')
+            OR cb.state like concat('%', $searchText :: varchar, '%')
+            OR cb.city like concat('%', $searchText :: varchar, '%')   
+            OR cb.email_address like concat('%', $searchText :: varchar, '%') 
+            OR cb.country like concat('%', $searchText :: varchar, '%') )
+      ORDER BY c.company_name LIMIT $pageSize OFFSET $recordStartCount ;`,
+      {
+        type: QueryTypes.SELECT,
+        bind: values,
+      }
+    );
+  
+    return businessUnitList;
+  };
+  
+  const getAllBusniessUnitsListCount = async (values) => {
+      const businessUnitList = await sequelize.query(
+        `SELECT 
+            COUNT(c.company_name)
+           
+        FROM company_bu cb
+        INNER JOIN company c ON c.company_id = cb.company_id    
+        WHERE 	c.is_active = 1 AND c.is_deleted=0 AND cb.is_deleted=0
+        AND (	$searchText :: varchar is null 
+              OR c.company_name like concat('%', $searchText :: varchar, '%')
+              OR cb.company_bu_name like concat('%', $searchText :: varchar, '%')
+              OR cb.state like concat('%', $searchText :: varchar, '%')
+              OR cb.city like concat('%', $searchText :: varchar, '%')   
+              OR cb.email_address like concat('%', $searchText :: varchar, '%') 
+              OR cb.country like concat('%', $searchText :: varchar, '%') )`,
+        {
+          type: QueryTypes.SELECT,
+          bind: values,
+        }
+      );
+    
+      return businessUnitList[0].count;
+    };
+  
+  //DAO to get business unit details by business_key_id
+  const getBusniessUnitDetailsbyID = async (values) => {
+    const businessUnitDetailsData = await sequelize.query(
+      `SELECT 
+      cb.company_bu_id,
+      cb.company_id,
+      cb.company_bu_name,
+      c.company_name,
+      cb.isd_code,
+      cb.company_bu_address,
+      cb.country,
+      cb.state,
+      cb.city,
+      cb.zip,
+      cb.phone_number,
+      cb.email_address,
+      cb.created_date,
+      cb.created_by
+      FROM company_bu cb
+      Right Join company c ON c.company_id=cb.company_id
+      WHERE cb.company_bu_id = $companyBuId;`,
+      {
+        type: QueryTypes.SELECT,
+        bind: values,
+      }
+    );
+  
+    return businessUnitDetailsData;
+  };
+
 export default {
+    getAllBusniessUnitsList,
+    getBusniessUnitDetailsbyID,
     getBusinessUnitById,
     deleteBusinessUnit,
     getBusinessUnitByCompanyId,
@@ -105,5 +197,6 @@ export default {
     checkIfCompanyBUExist,
     insertInCompanyBusinessUnitTable,
     getMaxBusinessUnitId,
-    checkIfBUExists
+    checkIfBUExists,
+    getAllBusniessUnitsListCount
 }

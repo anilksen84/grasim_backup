@@ -140,8 +140,20 @@ const lookupsMessage = {
     }
 
 }
+const businessUnitMessage = {
+    success: {
+      businessUnitSuccess: "Fetched All Business Unit List Successfully!",
+      fetchedBusinessUnitDetails: "Fetched Business Unit Details Successfully!",
+      fetchedForestDocument: "Fetched All Forest Documents Details Successfully!"
+    },
+    error: {
+      internalServerError: "Internal Server Error",
+      validationError: "Validation Error!",
+      EMAILFORMATORERROR: "Email is required with a valid format",
+    },
+  };
 
 const commonMessage = {
     noRecords: "No Records Found!",
 };
-export { usersErrorMessage, companyErrorMessage, LoggerMessages, tracerTestMessage, commonMessage, lookupsMessage, orderErrorMessage, shipmentMessage, getStocklotsMessages, getStocklotByidMessages, getAllstocksLotsforCompanymessages, tagMessage }
+export { usersErrorMessage, companyErrorMessage, LoggerMessages, tracerTestMessage, commonMessage, lookupsMessage, orderErrorMessage, shipmentMessage, getStocklotsMessages, getStocklotByidMessages, getAllstocksLotsforCompanymessages, tagMessage, businessUnitMessage }
