@@ -5,12 +5,17 @@ import companyDAO from './companyDAO.js'
 import { APIError } from "../../utils/api-error.js";
 import httpStatus from 'http-status'
 import sequelize from '../../config/config.js';
-
+ 
 
 // GET LIST OF PENDING COMPANIES WITH USER INFORMATION
 const getPendingCompanies = async (result) => {
     const company = await companyDAO.getPendingCompanies(result.companyId)
     return company.map((company) => new CompanyDTOMapper().map(company))
+}
+
+const getPendingCompaniesCount = async (result) => {
+    const company = await companyDAO.getPendingCompaniesCount(result.companyId)
+    return company[0].count
 }
 
 // SERVICE TO GET COMPANIES DETAILS BY COMPANY ID
@@ -314,6 +319,31 @@ const getAllActiveCompanies = async (values) => {
     const activeCompaniesData = await companyDAO.getAllActiveCompanies(values);
     return activeCompaniesData;
 };
+
+const getAllActiveCompaniesCount = async (values) => {
+    const record_end_count = values.pageNumber * values.pageSize - 1; //to set record end index
+    const record_start_count = record_end_count - values.pageSize + 1; //to set record start index
+    values.recordEndCount = record_end_count;
+    values.recordStartCount = record_start_count;
+    var restOfTheWorldCountryList =
+        await companyDAO.getRestOftheWorldCountryList();
+    if (values.country !== "") {
+        var temp_restOfWorld = "";
+        if (values.country.indexOf("Rest of World") >= 0) {
+            if (restOfTheWorldCountryList[0].string_agg.indexOf(",") >= 0) {
+                temp_restOfWorld =
+                    values.country + "," + restOfTheWorldCountryList[0].string_agg;
+                temp_restOfWorld = temp_restOfWorld.replace("Rest of World,", "");
+            } else {
+                temp_restOfWorld = restOfTheWorldCountryList[0].string_agg;
+                temp_restOfWorld = temp_restOfWorld.replace("Rest of World,", "");
+            }
+            values.country = temp_restOfWorld;
+        }
+    }
+    const activeCompaniesData = await companyDAO.getAllActiveCompaniesCount(values);
+    return activeCompaniesData;
+};
 //Service to get all the pending companies based on serach_text, page_size, page_number, company_type_name, country_name, active_status
 const getAllPendingCompanies = async (values) => {
     const record_end_count = values.pageNumber * values.pageSize - 1; // to set record end index
@@ -337,6 +367,31 @@ const getAllPendingCompanies = async (values) => {
         }
     }
     const pendingCompaniesData = await companyDAO.getAllPendingCompanies(values);
+    return pendingCompaniesData;
+};
+
+const getAllPendingCompaniesCount = async (values) => {
+    const record_end_count = values.pageNumber * values.pageSize - 1; // to set record end index
+    const record_start_count = record_end_count - values.pageSize + 1; // to set record start index
+    values.recordEndCount = record_end_count;
+    values.recordStartCount = record_start_count;
+    var restOfTheWorldCountryList =
+        await companyDAO.getRestOftheWorldCountryList();
+    if (values.country !== "") {
+        var temp_restOfWorld = "";
+        if (values.country.indexOf("Rest of World") >= 0) {
+            if (restOfTheWorldCountryList[0].string_agg.indexOf(",") >= 0) {
+                temp_restOfWorld =
+                    values.country + "," + restOfTheWorldCountryList[0].string_agg;
+                temp_restOfWorld = temp_restOfWorld.replace("Rest of World,", "");
+            } else {
+                temp_restOfWorld = restOfTheWorldCountryList[0].string_agg;
+                temp_restOfWorld = temp_restOfWorld.replace("Rest of World,", "");
+            }
+            values.country = temp_restOfWorld;
+        }
+    }
+    const pendingCompaniesData = await companyDAO.getAllPendingCompaniesCount(values);
     return pendingCompaniesData;
 };
 //Service to get all the BRAND companies
@@ -450,6 +505,7 @@ const isCompanyNameDuplicateService = async (value) => {
 
 
 export default {
+    getPendingCompaniesCount,
     getPendingCompanies,
     getCompaniesByCompanyTypeId,
     createCompanyHistory,
@@ -476,4 +532,6 @@ export default {
     getAllBrandCompanies,
     getCertificateDataByCompanyKeyId,
     getForestDoecumentsByCompanyKeyId,
+    getAllPendingCompaniesCount,
+    getAllActiveCompaniesCount
 }

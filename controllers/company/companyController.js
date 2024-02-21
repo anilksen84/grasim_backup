@@ -190,7 +190,7 @@ const getCompanyHistory = async (req, res) => {
         });
     logger.info(`${LoggerMessages.infoMessages.exited} getCompanyHistory`, { filepath: filePath })
 }
-
+ 
 // Controller to get company listing for brand
 const getCompanyListingForBrand = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} getCompanyListingForBrand`, { filepath: filePath })
@@ -348,11 +348,13 @@ const getCompany = async (req, res) => {
                     }
                 );
             data = await companyService.getAllActiveCompanies(validatedData);
+            const totalRecords = await companyService.getAllActiveCompaniesCount(validatedData);
             companies = data.map((company) => new CompanyDTOMapper().map(company))
             res.status(httpStatus.OK).send({
                 error: 0,
                 msg: COMPANIES.SUCCESS_MESSAGE,
-                data: companies
+                data: companies,
+                totalRecords:totalRecords
             });
             break;
         case COMPANIES.PENDING:
@@ -368,11 +370,13 @@ const getCompany = async (req, res) => {
                     }
                 );
             data = await companyService.getAllPendingCompanies(validatedData);
+           const dataCount = await companyService.getAllPendingCompaniesCount(validatedData);
             companies = data.map((company) => new CompanyDTOMapper().map(company))
             res.status(httpStatus.OK).send({
                 error: 0,
                 msg: COMPANIES.FETCHED_SUCCESS_MESSAGE,
-                data: companies
+                data: companies,
+                totalRecords: dataCount
             });
             break;
         case COMPANIES.BRANDS:
@@ -428,7 +432,7 @@ const getForestDocumentsByID = async (req, res) => {
 };
 
 const createCompany = async (req, res) => {
-    logger.info(`${LoggerMessages.infoMessages.entered} register`, { filepath: filePath })
+    logger.info(`${LoggerMessages.infoMessages.entered} createCompany`, { filepath: filePath })
     req.body.userId = req.user.userId
     const validationData = await companyValidator.register.validateAsync(req.body);
     const result = await companyService.createCompany(validationData);
@@ -438,7 +442,7 @@ const createCompany = async (req, res) => {
         data: result,
     });
 
-    logger.info(`${LoggerMessages.infoMessages.exited} register`, { filepath: filePath })
+    logger.info(`${LoggerMessages.infoMessages.exited} createCompany`, { filepath: filePath })
 };
 
 const checkCompanyName = async (req, res) => {
