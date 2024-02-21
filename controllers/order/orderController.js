@@ -373,7 +373,7 @@ const uploadOrder = async (req, res) => {
         pageSize,
         pageNumber,
       } = validationData;
-        const result = await orderServices.getLinkingOrders({
+      const [result, totalRecords] = await orderServices.getLinkingOrders({
           companyId,
           fromDate,
           toDate,
@@ -383,7 +383,7 @@ const uploadOrder = async (req, res) => {
       );
       res
         .status(httpStatus.OK)
-        .send({ error: 0, msg: "Linking Orders extracted successfully", data: result });
+        .send({ error: 0, msg: "Linking Orders extracted successfully", data: result, totalRecords:totalRecords });
     logger.info(`${LoggerMessages.infoMessages.exited} getLinkingOrders`,{filepath: filePath})
   };
    // TODO: should be done in company module

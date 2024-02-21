@@ -5,11 +5,13 @@ import authHandler from '../../middlewares/authHandler.js'
 const businessUnitRoute = express.Router()
 businessUnitRoute.use(authHandler.checkTokenValidation)
 
+businessUnitRoute.get("/company", businessUnitController.getBusinessUnit)
+
 businessUnitRoute.get("/:businessUnitId", businessUnitController.getBusinessUnitById)
 
 businessUnitRoute.delete("/:businessUnitId", businessUnitController.deleteBusinessUnit)
 
-businessUnitRoute.get("/company", businessUnitController.getBusinessUnit)
+
 
 businessUnitRoute.post("/", businessUnitController.createCompanyBusinessUnit)
 
