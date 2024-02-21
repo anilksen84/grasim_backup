@@ -881,7 +881,7 @@ const patchShipment = async (req, res) => {
 
   const validationData = await shipmentValidator.cancelShipment.validateAsync({userId,reason,shipmentId,action});
 
-  if(req.body.type == SHIPMENTS.CANCEL_SHIPMENT){
+  if(req.body.action == SHIPMENTS.CANCEL_SHIPMENT){
 
     logger.info(`${LoggerMessages.infoMessages.entered} cancelShipment`, { filepath: filePath })
 

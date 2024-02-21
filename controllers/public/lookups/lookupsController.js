@@ -4,6 +4,7 @@ import { logger } from "../../../config/logger.js";
 import { fileURLToPath } from "url";
 import lookupsServices from "./lookupsServices.js"
 import apiError from "../../../utils/api-error.js";
+import CompanyDTOMapper from "../../../utils/dtoMapper/CompanyDTOMapper.js";
 /*------------------------to fetch file path from where the log is logged and pass it to logger ----------------------------*/
 var errorContext = fileURLToPath(import.meta.url);
 // import create
@@ -147,11 +148,27 @@ const getAllTracerMarketingRegion = async (req, res, next) => {
   });
 };
 
+const getCompanyTypes = async (req, res) => {
+  logger.info(`${LoggerMessages.infoMessages.entered}getCompanyTypes`, {
+    errorContext: errorContext,
+  });
+  const data = await lookupsServices.getAllCompanyTypes()
+  const companyTypes = data.map((company) => new CompanyDTOMapper().map(company))
+  res.send({
+    success: true,
+    data: companyTypes
+  })
+  logger.info(`${LoggerMessages.infoMessages.exited}getCompanyTypes`, {
+    errorContext: errorContext,
+  });
+}
+
 
 export default {
   getAllTracerMarketingRegion,
   getBirlaFibre,
   getInditexBrands,
   getTrfProductTypes,
-  getAllGarmentTypes, getAllLabels, getProductTypes
+  getAllGarmentTypes, getAllLabels, getProductTypes,
+  getCompanyTypes
 };

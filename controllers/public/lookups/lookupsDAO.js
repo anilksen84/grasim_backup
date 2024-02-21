@@ -79,9 +79,17 @@ const getAllTracerMarketingRegion = async () => {
   return tracerMarketingRegion;
 }
 
+const getAllCompanyTypes = async () => {
+  return await sequelize.query(`SELECT company_type_id,  company_type_name FROM company_type ;`,
+    {
+      type: QueryTypes.SELECT,
+    })
+}
+
 export default {
   getAllTracerMarketingRegion,
   fetchBirlaFibre,
   fetchInditexBrands,
-  trfProductTypesList
+  trfProductTypesList,
+  getAllCompanyTypes
 }
