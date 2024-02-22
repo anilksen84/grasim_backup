@@ -18,7 +18,7 @@ const getAllBanners = async (searchText, pageSize, recordStartCount) => {
                                             FROM banner
                                             WHERE is_deleted = 0  
                                             AND LOWER(banner_header) like concat('%', $1::varchar, '%')
-                                            ORDER BY banner_id
+                                            ORDER BY banner_id DESC
                                             LIMIT $2 OFFSET $3`, {
         bind: [searchText, pageSize, recordStartCount],
         type: QueryTypes.SELECT
@@ -45,9 +45,7 @@ const getBannerById = async (bannerId) => {
                                             (SELECT string_agg(company_type_id::character varying, ',') as company_types from banner_company_type_map where banner_id = $1) as company_types,
                                             b.start_time,
                                             b.end_time
-
                                             FROM banner b
-
                                             WHERE b.banner_id = $1;`, {
         bind: [bannerId],
         type: QueryTypes.SELECT
