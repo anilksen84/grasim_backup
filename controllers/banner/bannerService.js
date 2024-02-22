@@ -24,7 +24,7 @@ const addBanner = async (results) => {
         results.banner_id = id;
         // PASSING IN TRANSACTION T
         await bannerDAO.addBanner(results, t)
-        const companyTypes = results.company_type_id.split(",")
+        const companyTypes = results.company_type_id
         for (var i = 0; i < companyTypes.length; i++) {
             // UPDATING THE COMPANY PRODUCT MAP FROM STRING COMPANY_ROLES
             await bannerDAO.updateBannerCompanyProductMap(results.banner_id, companyTypes[i], results.created_by, t)

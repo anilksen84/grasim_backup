@@ -13,7 +13,7 @@ class BannerDTOMapper extends IDTOMapper {
         bannerDTO.bannerHeader = data.banner_header
         bannerDTO.bannerText = data.banner_text
         bannerDTO.bannerImagePath = data.banner_image_path
-        bannerDTO.companyTypeId = data.company_type_id
+        bannerDTO.companyTypeId = data.company_types
         bannerDTO.startTime = data.start_time
         bannerDTO.endTime = data.end_time
         bannerDTO.isVisibleToAll = data.is_visible_to_all

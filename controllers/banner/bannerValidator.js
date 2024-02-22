@@ -10,9 +10,9 @@ const bannerIdValidator = Joi.object().keys({
 const addBannerValidator = Joi.object().keys({
     bannerHeader: Joi.string().required(),
     bannerText: Joi.string().required(),
-    startTime: Joi.date().format('YYYY-MM-DD HH:mm:ss').raw().required().default(null),
-    endTime: Joi.date().format('YYYY-MM-DD HH:mm:ss').raw().required().default(null),
-    companyTypeId: Joi.string().required(),
+    startTime: Joi.date().format('YYYY-MM-DD').raw().required().default(null),
+    endTime: Joi.date().format('YYYY-MM-DD').raw().required().default(null),
+    companyTypeId: Joi.array().items(Joi.number()).required(),
     isVisibleToAll: Joi.number().required(),
     bannerImagePath: Joi.string().required()
 }).options({ abortEarly: false })
