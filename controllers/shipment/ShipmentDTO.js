@@ -20,6 +20,7 @@ class ShipmentDTO {
     receivedDate
     isCancelled
     cancellationDate
+    cancellationReason
     createdDate
     isRejected
     rejectedDate

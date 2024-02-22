@@ -24,7 +24,7 @@ const linkUnlinkShipment = Joi.object().keys({
 });
 const addShipmentProduct = Joi.object().keys({
     shipmentId: Joi.number().required(),
-    productLotNumber: Joi.number().allow(''),
+    shipmentProductLotNo: Joi.number().allow(''),
     productId: Joi.number().required(),
     productDescription: Joi.string().allow(''),
     productQty: Joi.number().required(),
@@ -74,8 +74,8 @@ const createShipment = Joi.object().keys({
     buyerCompanyKeyId: Joi.number().required(),
     sellerCompanyKeyId: Joi.number().required(),
     //sellerCompanyTypeName: Joi.string().required(),
-    buyerCompanyBuId: Joi.number().required(),
-    sellerCompanyBuId: Joi.number().required(),
+    buyerCompanyBuId: Joi.number().required().allow(""),
+    sellerCompanyBuId: Joi.number().required().allow(""),
     forestCompanyKeyId: Joi.number().required().allow(""),
     userId: Joi.number().required(),
 }).options({ abortEarly: false });
@@ -142,7 +142,7 @@ const updateShipmentProduct = Joi.object().keys({
     shipmentProductLotNo: Joi.string().default('').allow(''),
     productId: Joi.number().required(),
     productQty: Joi.number().required(),
-    productUOM: Joi.string().required(),
+    productUom: Joi.string().required(),
     productDescription: Joi.string().default('').allow(''),
     blendPercentage: Joi.number().required(),
     userId: Joi.number().required(),

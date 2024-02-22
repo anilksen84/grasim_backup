@@ -2237,6 +2237,7 @@ const getIncomingShipments = async (buyerCompanyId, searchText, fromDate, toDate
 		shipment.received_date,
 		shipment.is_cancelled,
 		shipment.cancellation_date,
+        shipment.cancellation_reason,
         shipment.created_date,
         shipment.is_rejected,
         shipment.rejected_date,
@@ -2316,6 +2317,7 @@ const getOutgoingShipments = async (buyerCompanyIds, searchText, fromDate, toDat
 			shipment.is_cancelled,
 			shipment.cancellation_date,
 			shipment.created_date,
+            shipment.cancellation_reason,
             shipment.is_rejected,
 			shipment.rejected_date,
 			shipment.rejected_reason
@@ -3188,7 +3190,7 @@ const getShipmentProductIdByProduct = async (value) => {
 const insertIntoShipmentProductShipment = async (value) => {
     return await sequelize.query(`INSERT INTO shipment_product(shipment_product_id,shipment_id, shipment_product_lot_no, blend_percentage,
     product_id, product_description, product_qty, product_qty_received, product_uom, created_by)
-VALUES ((SELECT MAX(shipment_product_id) from shipment_product)+1,$shipmentId, $productLotNumber, $blendPercentage,
+VALUES ((SELECT MAX(shipment_product_id) from shipment_product)+1,$shipmentId, $shipmentProductLotNo, $blendPercentage,
     $productId, $productDescription, $productQty, $productQty, $productUom, $userId);`,
         {
             bind: value,

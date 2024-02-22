@@ -15,7 +15,7 @@ class ShipmentProductEntityMapper extends IEntityMapper {
         shipmentProductEntity.product_id = data.productId
         shipmentProductEntity.product_description = data.productDescription
         shipmentProductEntity.product_qty = data.productQty
-        shipmentProductEntity.product_uom = data.productUOM
+        shipmentProductEntity.product_uom = data.productUom
         shipmentProductEntity.blend_percentage = data.blendPercentage
         shipmentProductEntity.product_qty_received = data.productQtReceived
         shipmentProductEntity.product_received_description = data.productReceivedDescription

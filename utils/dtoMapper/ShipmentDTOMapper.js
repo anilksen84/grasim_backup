@@ -32,6 +32,7 @@ class ShipmentDTOMapper extends IDTOMapper {
         shipment.receivedDate = shipmentData.received_date
         shipment.isCancelled = shipmentData.is_cancelled
         shipment.cancellationDate = shipmentData.cancellation_date
+        shipment.cancellationReason = shipmentData.cancellation_reason
         shipment.createdDate = shipmentData.created_date
         shipment.isRejected = shipmentData.is_rejected
         shipment.rejectedDate = shipmentData.rejected_date

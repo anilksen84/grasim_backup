@@ -11,8 +11,6 @@ businessUnitRoute.get("/:businessUnitId", businessUnitController.getBusinessUnit
 
 businessUnitRoute.delete("/:businessUnitId", businessUnitController.deleteBusinessUnit)
 
-
-
 businessUnitRoute.post("/", businessUnitController.createCompanyBusinessUnit)
 
 // API ENDPOINT TO GET BUSINESS UNIT DETAILS BY COMPANY BU ID
