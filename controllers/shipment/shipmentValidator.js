@@ -74,9 +74,9 @@ const createShipment = Joi.object().keys({
     buyerCompanyKeyId: Joi.number().required(),
     sellerCompanyKeyId: Joi.number().required(),
     //sellerCompanyTypeName: Joi.string().required(),
-    buyerCompanyBuId: Joi.number().required().allow(""),
-    sellerCompanyBuId: Joi.number().required().allow(""),
-    forestCompanyKeyId: Joi.number().required().allow(""),
+    buyerCompanyBuId: Joi.number().required().allow("0"),
+    sellerCompanyBuId: Joi.number().required().allow("0"),
+    forestCompanyKeyId: Joi.number().required().allow("0"),
     userId: Joi.number().required(),
 }).options({ abortEarly: false });
 
