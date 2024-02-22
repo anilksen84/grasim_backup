@@ -86,10 +86,18 @@ const getAllCompanyTypes = async () => {
     })
 }
 
+const getAllCompanyTypesRegister = async () => {
+  return await sequelize.query(`SELECT company_type_id,  company_type_name FROM company_type where company_type_id not in ('1','10','11','12','13') ;`,
+    {
+      type: QueryTypes.SELECT,
+    })
+}
+
 export default {
   getAllTracerMarketingRegion,
   fetchBirlaFibre,
   fetchInditexBrands,
   trfProductTypesList,
-  getAllCompanyTypes
+  getAllCompanyTypes,
+  getAllCompanyTypesRegister
 }

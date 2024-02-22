@@ -6,5 +6,7 @@ lookUpsRoute.get('/garment-types', lookUpsController.getAllGarmentTypes) //to ge
 lookUpsRoute.get('/labels', lookUpsController.getAllLabels) // to get all the lable list for tag
 lookUpsRoute.get('/product-types', lookUpsController.getProductTypes) // to get all the lable list for tag
 lookUpsRoute.get('/company-types', lookUpsController.getCompanyTypes)
+lookUpsRoute.get('/company-types-register', lookUpsController.getCompanyTypesRegister)
+
 
 export default lookUpsRoute;

@@ -42,6 +42,10 @@ const getAllCompanyTypes = async () => {
   return await lookupsDAO.getAllCompanyTypes()
 }
 
+const getAllCompanyTypesRegister = async () => {
+  return await lookupsDAO.getAllCompanyTypesRegister()
+}
+
 export default {
   getAllTracerMarketingRegion,
   birlaFibre,
@@ -50,5 +54,6 @@ export default {
   getAllGarmentTypes,
   getAllLabels,
   getProductTypes,
-  getAllCompanyTypes
+  getAllCompanyTypes,
+  getAllCompanyTypesRegister
 };

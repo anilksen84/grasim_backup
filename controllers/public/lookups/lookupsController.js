@@ -163,6 +163,21 @@ const getCompanyTypes = async (req, res) => {
   });
 }
 
+const getCompanyTypesRegister = async (req, res) => {
+  logger.info(`${LoggerMessages.infoMessages.entered}getCompanyTypes`, {
+    errorContext: errorContext,
+  });
+  const data = await lookupsServices.getAllCompanyTypesRegister()
+  const companyTypes = data.map((company) => new CompanyDTOMapper().map(company))
+  res.send({
+    success: true,
+    data: companyTypes
+  })
+  logger.info(`${LoggerMessages.infoMessages.exited}getCompanyTypes`, {
+    errorContext: errorContext,
+  });
+}
+
 
 export default {
   getAllTracerMarketingRegion,
@@ -170,5 +185,6 @@ export default {
   getInditexBrands,
   getTrfProductTypes,
   getAllGarmentTypes, getAllLabels, getProductTypes,
-  getCompanyTypes
+  getCompanyTypes,
+  getCompanyTypesRegister
 };
