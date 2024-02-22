@@ -36,6 +36,9 @@ const viewOrder = async (value) => {
     o.created_date,
     o.created_by,
     o.is_linked,
+    o.is_order_placed,
+    o.is_cancelled,
+    o.is_deleted,
     o.cancellation_date,
     o.cancellation_reason
 

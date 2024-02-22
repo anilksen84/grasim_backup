@@ -5,5 +5,6 @@ const lookUpsRoute = express.Router();
 lookUpsRoute.get('/garment-types', lookUpsController.getAllGarmentTypes) //to get the garment type for tag
 lookUpsRoute.get('/labels', lookUpsController.getAllLabels) // to get all the lable list for tag
 lookUpsRoute.get('/product-types', lookUpsController.getProductTypes) // to get all the lable list for tag
+lookUpsRoute.get('/company-types', lookUpsController.getCompanyTypes)
 
 export default lookUpsRoute;

@@ -13,7 +13,7 @@ const deleteBusinessUnitByIdValidator = Joi.object().keys({
 }).options({ abortEarly: false })
 
 const companyIdValidator = Joi.object().keys({
-    companyId: Joi.number().required() // CHECKING IF BU ID IS PRESENT AND IS NOT NULL
+    companyId: Joi.number().required().allow(""), // CHECKING IF BU ID IS PRESENT AND IS NOT NULL
 }).options({ abortEarly: false })
 
 // VALIDATOR FOR CREATE COMPANY BU

@@ -119,7 +119,7 @@ const getExternalShipmentDetails = async (value) => {
   return externalShipmentDetails;
 };
 const addShipmentProduct = async (value) => {
-  const addShipmentProduct = await shipmentDAO.getShipmentProductIdByProduct(value);
+  const addShipmentProduct = await shipmentDAO.getShipmentProductIdByProduct(value); 
   if (addShipmentProduct.length != 0) {
     throw new APIError(httpStatus.CONFLICT, shipmentMessage.error.productExist);
   } else {

@@ -1077,10 +1077,10 @@ const getLinkingOrders = async (result) => {
   const totalRecords = await orderDAO.getOrderLinkingCount({companyKeyId:result.companyId,fromDate:result.fromDate,toDate:result.toDate,searchText:result.searchText,pageSize:result.pageSize,recordStartCount:recordStartCount})
 
   const results = await orderDAO.getLinkingOrdersList({companyKeyId:result.companyId,fromDate:result.fromDate,toDate:result.toDate,searchText:result.searchText,pageSize:result.pageSize,recordStartCount:recordStartCount})
-
-  return [results,totalRecords]
+ 
+  return [results,totalRecords[0].count]
 }
-
+ 
 const generateOrder = async (shipmentId, orderNumber, userId) => {
   const checkExists = await checkIfSomethingExists("order_shipments", "shipment_id", shipmentId);
   if (!checkExists) {

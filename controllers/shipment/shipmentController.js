@@ -40,9 +40,9 @@ const patchShipmentProduct = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} patchShipmentProduct`, { filepath: filePath })
   const {userId} = req.user
   const {shipmentId,shipmentProductId} = req.params
-  const { productId,shipmentProductLotNo,productDescription,productQty,productUOM,blendPercentage} = req.body
+  const { productId,shipmentProductLotNo,productDescription,productQty,productUom,blendPercentage} = req.body
 
-  const validationData = await shipmentValidator.updateShipmentProduct.validateAsync({shipmentId,shipmentProductId,productId,shipmentProductLotNo,productDescription,productQty,productUOM,blendPercentage,userId});
+  const validationData = await shipmentValidator.updateShipmentProduct.validateAsync({shipmentId,shipmentProductId,productId,shipmentProductLotNo,productDescription,productQty,productUom,blendPercentage,userId});
 
   const entityData = new ShipmentProductEntityMapper().map(validationData)
 
@@ -1050,9 +1050,9 @@ const deleteShipment = async (req, res) => {
 const addShipmentProduct = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} addShipmentProduct`, { filepath: filePath })
   const shipmentId = req.params.shipmentId
-  const { userId } = req.user
-  const { productLotNumber, productId, productDescription, productQty, productUom, blendPercentage } = req.body
-  const validationData = await shipmentValidator.addShipmentProduct.validateAsync({ shipmentId, productLotNumber, productId, productDescription, productQty, productUom, blendPercentage, userId });
+  const { userId } = req.user 
+  const { shipmentProductLotNo, productId, productDescription, productQty, productUom, blendPercentage } = req.body
+  const validationData = await shipmentValidator.addShipmentProduct.validateAsync({ shipmentId, shipmentProductLotNo, productId, productDescription, productQty, productUom, blendPercentage, userId });
   const result = await shipmentServices.addShipmentProduct(validationData);
   res.status(httpStatus.OK).send({
     error: 0,
