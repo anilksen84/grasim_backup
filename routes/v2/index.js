@@ -1,6 +1,8 @@
 import express from 'express';
 import companyRoute from './companyRoute.js';
 import userRoute from './userRoute.js';
+import tracerTestRoute from './tracerTestRoute.js'
+// import lookupsRoute from './lookupsRoute.js'
 import publicRoute from './publicRoute.js';
 import processLossRoute from './processLossRoute.js';
 import productRoute from './productRoute.js';
@@ -8,6 +10,11 @@ import bannerRoute from './bannerRoute.js';
 import businessUnitRoute from './businessUnitRoute.js';
 import orderRoute from './orderRoute.js';
 import uploadRoute from './uploadRoute.js';
+import taggingRoute from './tagRoute.js'
+import shipmentRoute from './shipmentRoute.js'
+//import registerRoute from './registerRoute.js';
+import stocksRoute from './stocksRoute.js';
+import auditTrailRoute from './auditTrailRoute.js';
 
 
 const router = express.Router();
@@ -20,7 +27,11 @@ router.use("/business-units", businessUnitRoute)
 router.use("/process-loss", processLossRoute)
 router.use("/products", productRoute)
 router.use("/upload", uploadRoute)
+router.use('/tags', taggingRoute)
+router.use('/shipments', shipmentRoute)
+//router.use("/register", registerRoute)
+router.use("/stocks", stocksRoute);
+router.use("/auditTrail", auditTrailRoute);
+router.use('/tracer-tests', tracerTestRoute);
 
 export default router;
-
-

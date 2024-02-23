@@ -4,9 +4,11 @@ import authHandler from '../../middlewares/authHandler.js';
 const user = express.Router();
 user.use(authHandler.checkTokenValidation)
 
-user.get("/", userController.getUsers)
+user.get("/details", userController.getUserDetails)
 
 user.get("/:userId", userController.getUserById)
+
+user.get("/", userController.getUsers)
 
 user.post("/", userController.addUser)
 

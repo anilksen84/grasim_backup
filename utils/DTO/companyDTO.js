@@ -1,0 +1,41 @@
+class CompanyDTO {
+        companyId;
+        companyName;
+        companyAddress;
+        parentCompanyId;
+        companyUrl;
+        companyDesc;
+        rejectedReason;
+        rejectedDate;
+        companyGst;
+        isActive;
+        isDeleted;
+        country;
+        state;
+        city;
+        zip;
+        emailAddress;
+        phoneNumber;
+        additionalPhone;
+        latitude;
+        longitude;
+        isexternal;
+        isexport;
+        referredname;
+        referredcompanyname;
+        referredemail;
+        referredphone;
+        companylogo;
+        additionalemail;
+        awards;
+        createddate;
+        modifieddate;
+        createdby;
+        modifiedby;
+        isdcode;
+        additionalisdcode;
+}
+
+export {
+        CompanyDTO
+}
