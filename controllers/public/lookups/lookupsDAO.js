@@ -93,11 +93,21 @@ const getAllCompanyTypesRegister = async () => {
     })
 }
 
+const getCompanyAccess = async () => {
+  return await sequelize.query(`SELECT company_role_id,company_rolename,company_role_shortname FROM company_roles    
+  WHERE company_role_shortname IN ('SPG', 'FFM', 'GFM','GM')
+      AND is_deleted = 0 ;`,
+    {
+      type: QueryTypes.SELECT,
+    })
+}
+
 export default {
   getAllTracerMarketingRegion,
   fetchBirlaFibre,
   fetchInditexBrands,
   trfProductTypesList,
   getAllCompanyTypes,
-  getAllCompanyTypesRegister
+  getAllCompanyTypesRegister,
+  getCompanyAccess
 }
