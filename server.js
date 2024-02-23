@@ -21,7 +21,7 @@ app.on('error', (appErr, appCtx) => {
 // Handle unhandled promise rejections
 process.on('unhandledRejection', async err => {
   logger.error(chalk.bgRed('UNHANDLED REJECTION! 💥 Shutting down...'));
-  logger.error(err.name, err.message);
+  logger.error(err);
 
   await gracefulShutdown(stoppable(server));
 });

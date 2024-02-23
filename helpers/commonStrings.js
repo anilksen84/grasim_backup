@@ -72,6 +72,7 @@ const PROCESS_LOSS = {
     UPDATE_SUCCESS_CODE: 1
 }
 
+
 const COMPANIES = {
     TYPE: 'type',
     PENDING: 'pending',
@@ -92,7 +93,20 @@ const COMPANIES = {
     ACTIVE: 'active',
     BRANDS: 'brands',
     ERROR_MESSAGE: 'COMPANY NOT FOUND',
-    SUPPLIER_COMPANIES: 'supplier'
+    SUPPLIER_COMPANIES: 'supplier',
+    YARN_DYEING: 13,
+    FLATKNITTER: 12,
+    BIRLA_CELLULOSE: 1,
+    SPINNER: 2,
+    FOREST: 11,
+    FINISH_FABRIC_MANUFACTURER: 4,
+    GARMENT_FABRIC_MANUFACTURER: 3,
+    BRAND: 6,
+    GARMENT_MANUFACTURER: 5,
+    INTEGRATED_PLAYER: 9,
+    TRADER: 7,
+    PULP: 10,
+    BUYING_HOUSE: 8
 }
 
 
