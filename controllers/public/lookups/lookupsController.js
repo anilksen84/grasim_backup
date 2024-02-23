@@ -178,6 +178,21 @@ const getCompanyTypesRegister = async (req, res) => {
   });
 }
 
+const getCompanyAccess = async (req, res) => {
+  logger.info(`${LoggerMessages.infoMessages.entered}getCompanyTypes`, {
+    errorContext: errorContext,
+  });
+  const data = await lookupsServices.getCompanyAccess()
+  //const companyTypes = data.map((company) => new CompanyDTOMapper().map(company))
+  res.send({
+    success: true,
+    data: data
+  })
+  logger.info(`${LoggerMessages.infoMessages.exited}getCompanyAccess`, {
+    errorContext: errorContext,
+  });
+}
+
 
 export default {
   getAllTracerMarketingRegion,
@@ -186,5 +201,6 @@ export default {
   getTrfProductTypes,
   getAllGarmentTypes, getAllLabels, getProductTypes,
   getCompanyTypes,
-  getCompanyTypesRegister
+  getCompanyTypesRegister,
+  getCompanyAccess
 };
