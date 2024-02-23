@@ -9,6 +9,7 @@ const bannerIdValidator = Joi.object().keys({
 
 const addBannerValidator = Joi.object().keys({
     bannerHeader: Joi.string().required(),
+    bannerId: Joi.number().allow("").default(""),
     bannerText: Joi.string().required(),
     startTime: Joi.date().format('YYYY-MM-DD').raw().required().default(null),
     endTime: Joi.date().format('YYYY-MM-DD').raw().required().default(null),
