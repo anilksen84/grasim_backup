@@ -8,6 +8,7 @@ class BannerEntityMapper extends IDTOMapper {
 
     map(data, userId) {
         const bannerEntity = new BannerEntity()
+        bannerEntity.banner_id = data.bannerId
         bannerEntity.banner_header = data.bannerHeader
         bannerEntity.banner_text = data.bannerText
         bannerEntity.start_time = data.startTime
@@ -15,6 +16,7 @@ class BannerEntityMapper extends IDTOMapper {
         bannerEntity.company_type_id = data.companyTypeId
         bannerEntity.is_visible_to_all = data.isVisibleToAll
         bannerEntity.banner_image_path = data.bannerImagePath
+        bannerEntity.modified_by = userId
         bannerEntity.created_by = userId
         return bannerEntity
     }

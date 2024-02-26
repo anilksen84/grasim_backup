@@ -28,10 +28,21 @@ const getBannersValidator = Joi.object().keys({
     searchText: Joi.string().default("").allow('')
 }).options({ abortEarly: false })
 
+const updateBannerByBannerIdValidator = Joi.object().keys({
+    bannerId: Joi.number().required() ,
+    bannerHeader: Joi.string().required() ,
+    bannerText: Joi.string().required() ,
+    bannerImagePath: Joi.string().allow('') ,
+    companyTypeId: Joi.array().items(Joi.number()), 
+    startTime: Joi.date().format('YYYY-MM-DD').raw().required().default(null),
+    endTime: Joi.date().format('YYYY-MM-DD').raw().required().default(null),
+    isVisibleToAll: Joi.number().required() 
+}).options({ abortEarly: false })
 
 export default {
     bannerIdValidator,
     addBannerValidator,
     deleteBannerValidator,
-    getBannersValidator
+    getBannersValidator,
+    updateBannerByBannerIdValidator
 }

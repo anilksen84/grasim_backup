@@ -74,9 +74,24 @@ const deleteBanner = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.exited} deleteBanner`, { filepath: filePath })
 }
 
+const updateBannerByBannerId = async(req, res) => {
+        const results = await bannerValidator.updateBannerByBannerIdValidator.validateAsync({bannerId: req.params.bannerId, bannerHeader: req.body.bannerHeader, bannerText: req.body.bannerText, bannerImagePath: req.body.bannerImagePath,companyTypeId: req.body.companyTypeId, startTime: req.body.startTime, endTime: req.body.endTime, isVisibleToAll: req.body.isVisibleToAll})
+        console.log("result", results)
+        const banner = new BannerEntityMapper().map(results, req.user.userId)
+        await bannerService.updateBannerByBannerId(banner);
+        res.send(
+                {
+                    success: true,
+                    msg: BANNERS.UPDATED_SUCCESS_MESSAGE,
+                    data: 1
+                }
+            );
+}
+
 export default {
     getBannerById,
     addBanner,
     deleteBanner,
-    getBanners
+    getBanners,
+    updateBannerByBannerId
 }
