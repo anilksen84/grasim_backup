@@ -809,14 +809,14 @@ const addShipmentProductLotsServices = async (value) => {
   const stockLotProductId = await shipmentDAO.getStockLotProductId({ stockLotId })
 
   //check if same product lot is already added for shipment product id
-
+ 
   const checkExist = await shipmentDAO.getCountStockLotProduct({ shipmentProductId, stockLotId, stockLotProductId })
 
   if (checkExist > 0) {
     //if its already exist then just update consume product qty
 
     const shipmentProductLotId = await shipmentDAO.getshipmentProductLotId({ shipmentProductId, stockLotId, stockLotProductId })
-
+console.log('check',shipmentProductLotId)
     if (shipmentProductLotId > 0) {
       const isUpdated = await shipmentDAO.updateConsumeProductQty({ consumeProductQty, shipmentProductLotId })
 

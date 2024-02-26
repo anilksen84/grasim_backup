@@ -400,7 +400,7 @@ const getCountStockLotProduct = async (value) => {
 const getshipmentProductLotId = async (value) => {
 
     const res = await sequelize.query(`SELECT shipment_product_lot_id FROM shipment_product_lots 
-                                         WHERE shipment_product_id = $shipmentProductId 
+                                         WHERE shipment_product_id = $shipmentProductId AND
                                          consume_stock_lot_id = $stockLotId
                                              AND consume_product_id = $stockLotProductId
                                                     AND is_deleted = 0 limit 1;`,
@@ -434,14 +434,16 @@ const updateConsumeProductQty = async (value) => {
 const insertShipmentProductLots = async (value) => {
 
     await sequelize.query(`INSERT INTO shipment_product_lots 
-                                (shipment_product_id, 
+                                (shipment_product_lot_id,
+                                shipment_product_id, 
                                 consume_stock_lot_id,
                                 consume_lot_number, 
                                 consume_product_id, 
                                 consume_product_qty, 
                                 created_by)
                                 
-                            SELECT 	$shipmentProductId, 
+                            SELECT 	(select MAX(shipment_product_lot_id) from shipment_product_lots) + 1,
+                            $shipmentProductId, 
                                 $stockLotId,
                                 lot_number, 
                                 product_id, 
