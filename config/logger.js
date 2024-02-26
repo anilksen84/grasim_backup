@@ -23,8 +23,9 @@ const logFormat = printf(({ level, message, timestamp, stack, errorContext }) =>
 /** --- Set Log Transport to Console, a combined log file (logs of all level from info) 
  * and an error file (which logs only those whose severity-level is error) --- **/
 const setTrasnsport = () => [new transports.Console(),
-new transports.File({ filename: COMBINED_LOGS_FILE, }), //combined logs
-new transports.File({ filename: ERROR_LOGS_FILE, level: 'error' })]
+//new transports.File({ filename: COMBINED_LOGS_FILE, }), //combined logs
+//new transports.File({ filename: ERROR_LOGS_FILE, level: 'error' })]
+]
 
 /** --- Creating Logger object for logging --- **/
 const logger = createLogger({
@@ -39,8 +40,8 @@ const logger = createLogger({
   silent: (NODE_ENV === 'test1'), //to pause logging in case of testing environment i.e. when NODE_ENV isset to "test"
   defaultMeta: { service: 'my-service' },
   transports: setTrasnsport(), // seeting transport to define where the logs needs to be looged into
-  exceptionHandlers: [new transports.File({ filename: EXCEPTION_LOGS_FILE })], // to log uncaught exceptions
-  rejectionHandlers: [new transports.File({ filename: REJECTION_LOGS_FILE })], // to log uncaught promise rejections
+  //exceptionHandlers: [new transports.File({ filename: EXCEPTION_LOGS_FILE })], // to log uncaught exceptions
+  //rejectionHandlers: [new transports.File({ filename: REJECTION_LOGS_FILE })], // to log uncaught promise rejections
 });
 
 export { logger };
