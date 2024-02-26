@@ -640,8 +640,8 @@ const getShipmentProductCsvId = async (value) => {
 
 }
 
-const getShipmentLots = async (value) => {
-
+const getShipmentLots = async (value) => { 
+    //console.log(value)
     const res = await sequelize.query(`SELECT 	spl.shipment_product_lot_id,
                                                 spl.consume_lot_number,
                                                 spl.consume_product_id,
@@ -660,7 +660,13 @@ const getShipmentLots = async (value) => {
             type: QueryTypes.SELECT
         });
 
-    return res[0];
+    if(res.length > 0){
+        return res[0];
+    }else{
+        return 0;
+    }
+
+    
 
 }
 
@@ -2339,7 +2345,7 @@ const getOutgoingShipments = async (buyerCompanyIds, searchText, fromDate, toDat
                 OR invoice_number like concat('%', $2::varchar, '%')
                 OR o.order_number like concat('%', $2::varchar, '%')                
 			)
-		AND (
+		AND ( 
 			$3::varchar is null
 			 OR (
 					shipment_date >= CAST($3::varchar AS DATE)  
