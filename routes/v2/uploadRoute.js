@@ -8,5 +8,6 @@ upload.use(fileUpload())
 upload.use(authHandler.checkTokenValidation)
 
 upload.post("/", uploadController.uploadFile)
+upload.post('/image', uploadController.uploadImage)
 
 export default upload

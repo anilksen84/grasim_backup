@@ -83,7 +83,7 @@ const uploadFile = async (req, res) => {
         return
     }
 
-    var uploadPath = path.join('../grasim/uploadFolder/') + type + "_USER_" + userId + "_COMPANY_" + companyId + "_" + Date.now() + ".csv";
+    var uploadPath = './uploadFolder/' + type + "_USER_" + userId + "_COMPANY_" + companyId + "_" + Date.now() + ".csv";
 
     // 2
     await uploadService.uploadFile(file, uploadPath)
@@ -138,6 +138,46 @@ const uploadFile = async (req, res) => {
 
 }
 
+const uploadImage = async (req, res) => {
+    const { companyId, userId, companyTypeId } = req.user
+    if (!req.files) {
+        res.status(httpStatus.NOT_ACCEPTABLE).send({
+            success: false,
+            msg: "PLEASE ATTACH A FILE"
+        })
+        return
+    }
+    var file = req.files.image
+    var name = file.name
+    var extension = name.substr(name.lastIndexOf("."));
+    var allowedExtensions = /(\.jpg|\.jpeg|\.png|\.mp4)$/i;
+    if (!allowedExtensions.test(extension)) {
+        res.status(httpStatus.UNSUPPORTED_MEDIA_TYPE)
+            .send({
+                success: false,
+                msg: "INVALID FILE TYPE"
+            })
+        return
+    }
+
+    var uploadPath = './uploadFolder/' + "_USER_" + userId + "_COMPANY_" + companyId + "_" + Date.now() + name;
+
+    // 2
+    await uploadService.uploadFile(file, uploadPath)
+    const path = uploadPath.slice(15)
+    console.log(path)
+    res.send({
+        success: true,
+        msg: "Uploaded Successfully",
+        data: {
+            filePath: path
+        }
+    })
+
+
+}
+
 export default {
-    uploadFile
+    uploadFile,
+    uploadImage
 }
