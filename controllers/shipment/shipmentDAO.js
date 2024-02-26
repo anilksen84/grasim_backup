@@ -643,7 +643,7 @@ const getShipmentProductCsvId = async (value) => {
 }
 
 const getShipmentLots = async (value) => { 
-    //console.log(value)
+    console.log(value)
     const res = await sequelize.query(`SELECT 	spl.shipment_product_lot_id,
                                                 spl.consume_lot_number,
                                                 spl.consume_product_id,
@@ -663,7 +663,7 @@ const getShipmentLots = async (value) => {
         });
 
     if(res.length > 0){
-        return res[0];
+        return res;
     }else{
         return 0;
     }
