@@ -687,10 +687,20 @@ console.log('comapcny',userId)
 
     // }
 
+ 
+    const checkVal = value.getByPurchaseOrderAndSupplierCompanyNameAndProduct(entities[i].purchase_order, entities[i].supplier_company_name, entities[i].product)
 
-    const Check = value.getByPurchaseOrderAndSupplierCompanyNameAndProduct(entities[i].purchase_order, entities[i].supplier_company_name, entities[i].product)
+        if(checkVal.length > 1){
+          let totalQty = 0
+          for(let k =0; k < checkVal.length; k++ ){
+              totalQty += checkVal[k].quantity
+          }
+          entities[i].quantity = totalQty
+        }
 
-     console.log('checkkkkkkk',Check)
+   // console.log('length',Check.length)
+
+    // console.log('checkkkkkkk',Check)
 
    // const checkExists14 = await orderDAO.getOrderUploadCountWithProduct({ purchaseOrder: entities[i].purchase_order, supplierCompanyName: entities[i].supplier_company_name, product: entities[i].product })
     const checkExists14 = 0
