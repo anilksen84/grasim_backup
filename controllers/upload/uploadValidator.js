@@ -90,7 +90,7 @@ const OrderValidator = Joi.object().keys({
     'product_unit*': Joi.alternatives().conditional('companyTypeId',
         {
             is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GARMENT_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.GARMENT_MANUFACTURER, COMPANIES.TRADER),
-            then: Joi.string().valid("kg", "meter").required(),
+            then: Joi.string().valid("kg", "Meter").required(),
             otherwise: Joi.string().valid("Pieces").required()
         }
     ),

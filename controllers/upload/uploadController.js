@@ -127,13 +127,13 @@ const uploadFile = async (req, res) => {
   
     //6
     // await uploadDAO.insertBulk(entities, type, userId)
-    await orderServices.uploadOrder(entities,companyId,userId)
+   const result = await orderServices.uploadOrder(entities,companyId,userId)
     // DUMMY CALL
     // await sequelize.query(`CALL usp_upload_order_data(${userId}, ${companyId},'')`)
 
     res.status(httpStatus.OK).send({
         success: true,
-        msg: entities
+        msg: result
     })
 
 }
