@@ -1,0 +1,56 @@
+import { getNextIdToInsert } from "../../helpers/commonFunctions.js";
+import bannerDAO from "./bannerDAO.js"
+import sequelize from "../../config/config.js";
+import companyDAO from "../company/companyDAO.js";
+import { APIError } from "../../utils/api-error.js";
+import httpStatus from "http-status"
+
+
+const getBannerById = async (results) => {
+    return bannerDAO.getBannerById(results.bannerId)
+}
+
+const getAllBanners = async (results) => {
+    const recordEndCount = results.pageNumber * results.pageSize; // SETTING END COUNT
+    const recordStartCount = recordEndCount - results.pageSize; // GETTING START COUNT FROM START COUNT
+    const banners = await bannerDAO.getAllBanners(results.searchText, results.pageSize, recordStartCount)
+    const totalRecords = await bannerDAO.getTotalBannersCount(results.searchText)
+    return [banners, totalRecords[0].count]
+}
+
+const addBanner = async (results) => {
+    const result = await sequelize.transaction(async (t) => {
+        const id = await getNextIdToInsert("banner_id", "banner");
+        results.banner_id = id;
+        // PASSING IN TRANSACTION T
+        await bannerDAO.addBanner(results, t)
+        const companyTypes = results.company_type_id
+        for (var i = 0; i < companyTypes.length; i++) {
+            // UPDATING THE COMPANY PRODUCT MAP FROM STRING COMPANY_ROLES
+            await bannerDAO.updateBannerCompanyProductMap(results.banner_id, companyTypes[i], results.created_by, t)
+        }
+        return id;
+    });
+
+    return result
+}
+
+const deleteBanner = async (results) => {
+    return bannerDAO.deleteBanner(results.bannerId, results.userId);
+}
+
+const getBannerByCompanyId = async (results) => {
+    if (results.companyTypeId == 9) { // IP 
+        return await bannerDAO.getBannersForIntegratedPlayer(results.companyId)
+    } else {
+        return await bannerDAO.getBannersByCompanyId(results.companyTypeId)
+    }
+}
+
+export default {
+    getBannerById,
+    addBanner,
+    deleteBanner,
+    getAllBanners,
+    getBannerByCompanyId
+}

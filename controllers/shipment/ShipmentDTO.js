@@ -1,0 +1,38 @@
+// ORDERS
+// SHIPMENTS PRODUCTS
+
+import CompanyDTO from "../company/CompanyDTO.js"
+import ShipmentProductDTO from "./ShipmentProductDTO.js"
+
+
+class ShipmentDTO {
+    shipmentId
+    invoiceNumber
+    invoiceDate
+    shipmentTransportMode
+    shipmentDescription
+    isLinked
+    assetId
+    status
+    isShipped
+    shipmentDate
+    isReceived
+    receivedDate
+    isCancelled
+    cancellationDate
+    cancellationReason
+    createdDate
+    isRejected
+    rejectedDate
+    rejectedReason
+    isRead
+    linkedPo
+    sellerCompany = new CompanyDTO()
+    buyerCompany = new CompanyDTO()
+   // shipmentProduct = new ShipmentProductDTO()
+    shipmentProducts = []
+    //TODO : import orderDTO
+    // order = new OrderDTO() 
+}
+
+export default ShipmentDTO

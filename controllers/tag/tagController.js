@@ -1,0 +1,168 @@
+import { TAGS } from "../../helpers/commonStrings.js";
+import { tagMessage, LoggerMessages } from "../../utils/Messages.js"
+import tagValidator from "./tagValidator.js"
+import tagService from "./tagService.js"
+import TagEntityMapper from "../../utils/entitiesMappers/TagEntityMapper.js";
+import { fileURLToPath } from "url";
+import { logger } from "../../config/logger.js";
+const filePath = fileURLToPath(import.meta.url);
+
+const patchTags = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} patchTags`, { filepath: filePath })
+    const tagId = req.params.tagId;
+    const { action } = req.body;
+    await tagValidator.patchTagsValidator.validateAsync({ action });
+    await tagValidator.tagIdParamValidator.validateAsync({ tagId })
+    switch(action){
+        case TAGS.ACKNOWLEDGE : 
+        const { dispatchId } = req.body;
+        await tagValidator.acknowledgeTagValidator.validateAsync({ dispatchId });
+        await tagService.acknowledgeTagRequest({ "dispatch_id":dispatchId })
+        res.send({
+            success: tagMessage.successMessage.success,
+            msg: tagMessage.successMessage.tagAcknowledged
+        })
+        break;
+        case TAGS.SHORTCLOSE :   
+        const { reason } =  req.body;
+        await tagValidator.validateReason.validateAsync({ reason });
+        await tagService.shortCloseTagRequest({ "tag_id":tagId, reason })
+        res.send({
+            success: tagMessage.successMessage.success,
+            msg: tagMessage.successMessage.tagShortClosed
+        })
+        break;
+        // To save the Tag Image
+        case TAGS.SAVE : 
+        const { livaId } = req.body;
+        await tagValidator.saveTagValidator.validateAsync({ livaId });
+        await tagService.saveTagImage({ "tag_id":tagId, "liva_id":livaId })
+        res.send({
+            success: tagMessage.successMessage.success,
+            msg: tagMessage.successMessage.tagSaved
+        })
+        break; 
+        case TAGS.DECLINE : 
+        await tagValidator.validateReason.validateAsync({ reason });
+        await tagService.declineTagRequest({ "tag_id":tagId, reason })
+        res.send({
+            success: tagMessage.successMessage.success,
+            msg: tagMessage.successMessage.tagShortClosed
+        })
+        break;
+    }
+    logger.info(`${LoggerMessages.infoMessages.exited} patchTags`, { filepath: filePath })
+}
+
+const getTagDispatchDetails = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} getTagDispatchDetails`, { filepath: filePath })
+    const tagId = req.params.tagId;
+    await tagValidator.tagIdParamValidator.validateAsync({ tagId });
+    const data = await tagService.getTagDispatchDetails({ "tag_id":tagId });
+    res.send({
+        success: tagMessage.successMessage.success,
+        msg: tagMessage.successMessage.getTagDispatchDetails,
+        data: data[0]
+    })
+    logger.info(`${LoggerMessages.infoMessages.exited} getTagDispatchDetails`, { filepath: filePath })
+}
+
+const getTags = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} getTags`, { filepath: filePath })
+    const { type, action, fromDate, toDate, searchText, pageSize, pageNumber } = req.query;
+    if(type === TAGS.BRAND || type === TAGS.GARMENT){
+        const companyKeyId = req.user.companyId; // TODO: To be fetched from userDetails
+        await tagValidator.getTags.validateAsync({ fromDate, toDate, searchText, pageSize, pageNumber });
+        const data = await tagService.getTagsByCompany( companyKeyId, fromDate, toDate, searchText, pageSize, pageNumber );
+        res.send({
+            success: tagMessage.successMessage.success,
+            msg: tagMessage.successMessage.getTagDispatchDetails,
+            data: data,
+            totalrecords: data?.length
+        })
+    } else {
+        await tagValidator.getTags.validateAsync({ fromDate, toDate, searchText, pageSize, pageNumber });
+        const data = await tagService.getTags( action, fromDate, toDate, searchText, pageSize, pageNumber );
+        res.send({
+            success: tagMessage.successMessage.success,
+            msg: tagMessage.successMessage.getTagDispatchDetails,
+            data: data,
+            totalrecords: data?.length
+        })
+    }
+    logger.info(`${LoggerMessages.infoMessages.exited} getTags`, { filepath: filePath })
+}
+
+// const dispatchTag = async (req, res) => {
+//     const { tagId } = req.params.tagId;
+//     const { quantityToDisptach, dhlInfomation, tagWeight, contactPersonNumber, contactPersonName, dispatchDate, userId } = req.body;
+//     const validationData = await tagValidator.dispatchTagValidator.validateAsync({ tagId, quantityToDisptach, dhlInfomation, tagWeight, contactPersonNumber, contactPersonName, dispatchDate, userId });
+//     const data = await tagService.dispatchTag( validationData );
+//     res.send({
+//         success: tagMessage.successMessage.success,
+//         msg: tagMessage.successMessage.getTagDispatchDetails,
+//         data: data,
+//         totalrecords: data?.length
+//     })
+// }
+
+const postTags = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} postTags`, { filepath: filePath })
+    const action = req.body.action;
+    if(action === TAGS.DISPATCH) {
+        const { tagId, quantityDispatched, courierService, tagWeight, dContactNo, dContactName, dispatchDate } = req.body;
+        const userId = req.user.userId;
+        const validationData = await tagValidator.dispatchTag.validateAsync({ tagId, quantityDispatched, courierService, tagWeight, dContactNo, dContactName, dispatchDate, userId });
+        const data = await tagService.dispatchTag( validationData );
+        res.send({
+            success: tagMessage.successMessage.success,
+            msg: tagMessage.successMessage.dispatchTag,
+            data: data
+        })
+    } else {
+        // const { companyKeyId, userId } = req.body; // need to be fetched from userDetails
+        const companyKeyId = req.user.companyId;
+        const userId = req.user.userId;
+        const { orderNumber, orderId, quantityRequested, label, styleNo, color, remarks, fibre, garmentType, gst, address, pincode, contactName, contactNo, email } = req.body; 
+        const validationData = await tagValidator.createTagRequest.validateAsync({ orderNumber, orderId, quantityRequested, label, styleNo, color, remarks, fibre, garmentType, gst, address, pincode, contactName, contactNo, email, companyKeyId, userId });
+        const data = await tagService.createTagRequest( validationData );
+        res.send({
+            success: tagMessage.successMessage.success,
+            msg: tagMessage.successMessage.createTagRequest,
+            data: data
+        })
+    }
+    logger.info(`${LoggerMessages.infoMessages.exited} postTags`, { filepath: filePath })
+}
+
+// To update certificate Name
+const updateCertificateName = async (req, res, next) => {
+    // Log entry
+    logger.info(`${LoggerMessages.infoMessages.entered}updateCertificateName`, {
+      errorContext: errorContext,
+    });
+    // Variable Declaration
+    let data = "";
+    let validatorResult = "";
+    let successMessage = "";
+    // Validate Data
+    validatorResult = await tracerTestValidator.validateForTracerCertificateName.validateAsync(req.body);
+    // Service Call
+    data = await tracerTestService.updateTracerCertificateName(validatorResult);
+    // Setting Success Message
+    successMessage = tracerTestMessage.success.editedTRFRecord;
+    // Send Response
+    res.send({
+      error: 0,
+      message: successMessage,
+      data: data
+    });
+    // Log exit
+    logger.info(`${LoggerMessages.infoMessages.exited}updateCertificateName`, {
+      errorContext: errorContext,
+    });
+  };
+
+export default {
+    patchTags, getTagDispatchDetails, getTags, postTags, updateCertificateName
+}

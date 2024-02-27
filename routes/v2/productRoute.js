@@ -53,5 +53,7 @@ product.post("/", productController.addProduct)
 // TO DELETE PRODUCT
 product.delete("/:productId", productController.deleteProduct)
 
+//product.post("/upload", productController.productUpload)
+
 
 export default product;

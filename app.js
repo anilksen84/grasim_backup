@@ -22,9 +22,15 @@ app.use(express.json());
 
 // parse urlencoded request body
 app.use(express.urlencoded({ extended: true }));
-
+app.use(express.static('uploadFolder'))
 // enable cors
-app.use(cors());
+//app.use(cors());
+app.use(cors({
+  origin: 'http://localhost:3000', // Allow only specific origin
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'], // Allowed methods
+  allowedHeaders: ['Content-Type', 'Accept', 'Host', 'Access-Control-Allow-Origin'], // Allowed custom headers
+  credentials: true, // Allow credentials
+}));
 app.options('*', cors());
 app.use(cookieParser(process.env.COOKIE_SECRET_STRING))
 

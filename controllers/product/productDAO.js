@@ -77,7 +77,13 @@ const getProductsByProductTypeId = async (productTypeId) => {
         type: QueryTypes.SELECT
     })
 }
-
+// GET PRODUCTS BY PASSING A COMPANY ID
+const getCompanyType = async (companyId) => {
+    return await sequelize.query(`SELECT company_type_id FROM company_type_map WHERE company_key_id=$1;`, {
+        bind: [companyId],
+        type: QueryTypes.SELECT
+    });
+}
 // GET PRODUCTS BY PASSING A COMPANY ID
 const getProductsByCompanyID = async (companyId) => {
     return await sequelize.query(`SELECT * from product
@@ -90,6 +96,7 @@ const getProductsByCompanyID = async (companyId) => {
                                                                                 AND map_type='ORP'
                                                                         ) 
                                                         AND is_deleted=0
+                                                        AND ((SELECT company_type_shortname FROM vw_companies WHERE company_key_id= $1) = 'BH' OR company_key_id is NULL) 
                                                     UNION			
                                                     SELECT * from product WHERE company_key_id = $1 AND is_deleted=0;`, {
         bind: [companyId],
@@ -228,5 +235,6 @@ export default {
     getProductType,
     getProductUom,
     getProductTypeId,
-    getProductAllUom
+    getProductAllUom,
+    getCompanyType
 }

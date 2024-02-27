@@ -1,5 +1,12 @@
-import express from "express"
+import express from 'express'
+import processLossController from '../../controllers/processLoss/processLossController.js'
 
-const processLoss = express.Router()
+const processLossRouter = express.Router()
 
-export default processLoss;
+processLossRouter.get("/", processLossController.getProcessLoss)
+
+processLossRouter.patch("/", processLossController.updateProcessLossValue)
+
+
+
+export default processLossRouter
