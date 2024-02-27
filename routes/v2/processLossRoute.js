@@ -5,7 +5,7 @@ const processLossRouter = express.Router()
 
 processLossRouter.get("/", processLossController.getProcessLoss)
 
-processLossRouter.patch("/:processLossId", processLossController.updateProcessLossValue)
+processLossRouter.patch("/", processLossController.updateProcessLossValue)
 
 
 

@@ -46,7 +46,7 @@ const getProcessLoss = async (req, res) => {
 
 const updateProcessLossValue = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} updateProcessLossValue`, { filepath: filePath })
-    const result = await processLossValidator.updateDefinedProcessLossValidator.validateAsync({ processLossId: req.params.processLossId, processLossValue: req.body.processLossValue })
+    const result = await processLossValidator.updateDefinedProcessLossValidator.validateAsync(req.body.data)
     await processLossService.updateDefinedProcessLoss(result)
     res.send({
         success: true,
