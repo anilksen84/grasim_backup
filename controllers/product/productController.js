@@ -28,7 +28,7 @@ const getProducts = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} getProducts`, { filepath: filePath })
     const { type } = req.query
     var result
-    console.log(type)
+   // console.log(type)
     // API CALLED WHEN COMPANY_ROLE_ID & COMPANY_ID PASSED AS A QUERY PARAMETER
     if (PRODUCTS.COMPANY_ROLE == type) {
         logger.info(`${LoggerMessages.infoMessages.entered} getProductsByRoleIdValidator`, { filepath: filePath })
@@ -64,6 +64,7 @@ const getProducts = async (req, res) => {
     }
     else {
         // API TO GET ALL PRODUCTS
+       // console.log("PRODUCTS in CONTROLLER")
         logger.info(`${LoggerMessages.infoMessages.entered} getAllProducts`, { filepath: filePath })
         result = await productValidator.getAllProductsValidator.validateAsync(req.query)
         const [product, totalRecords] = await productService.getAllProducts(result);
@@ -161,13 +162,41 @@ const deleteProduct = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.exited} deleteProduct`, { filepath: filePath })
 }
 
-
-
+const getProductType = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} getProductType`, { filepath: filePath })
+    const result = await productService.getProductType()
+    res.send(
+        {
+            success: true,
+            msg: PRODUCTS.FETCHED_SUCCESS_MESSAGE,
+            data: result,
+        }
+    )
+    logger.info("Product deleted with id : " + result.id)
+    logger.info(`${LoggerMessages.infoMessages.exited} getProductType`, { filepath: filePath })
+}
+const getProductUom = async (req, res) => {
+    const {productTypeId} = req.query
+    //console.log("productTypeName",productTypeName)
+    logger.info(`${LoggerMessages.infoMessages.entered} getProductUom`, { filepath: filePath })
+     const result = await productService.getProductUom({productTypeId})
+    res.send(
+        {
+            success: true,
+            msg: PRODUCTS.FETCHED_SUCCESS_MESSAGE,
+            data: result,
+        }
+    )
+    logger.info("Product deleted with id : " + result.id)
+    logger.info(`${LoggerMessages.infoMessages.exited} getProductUom`, { filepath: filePath })
+}
 export default {
     getProducts,
     getProductByID,
     updateProduct,
     addProduct,
     deleteProduct,
-    getProductsByProductTypeId
+    getProductsByProductTypeId,
+    getProductType,
+    getProductUom
 }

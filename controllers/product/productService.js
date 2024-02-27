@@ -16,7 +16,9 @@ const getAllProducts = async (result) => {
     const recordEndCount = result.pageNumber * result.pageSize; // SETTING END COUNT
     const recordStartCount = recordEndCount - result.pageSize; // GETTING START COUNT FROM START COUNT
     const data = await productDAO.getAllProducts(result.searchText, result.pageSize, recordStartCount)
+    //console.log("DATAAAAA Products", data)
     const products = data.map((p) => new ProductDTOMapper().map(p))
+    //console.log("products", products)
     const totalRecords = await productDAO.getTotalProductCount(result.searchText)
     return [products, totalRecords.length]
 }
@@ -71,6 +73,25 @@ const deleteProduct = async (result) => {
     return await productDAO.deleteProduct(result)
 }
 
+const getProductType = async () => {
+ const products  = await productDAO.getProductType()
+ return products.map((product) => new ProductDTOMapper().map(product))
+}
+
+
+const getProductUom = async (result) => {
+    let data
+    // const productTypeId = await productDAO.getProductTypeId(result)   
+    // result.productTypeId = productTypeId[0].product_type_id;
+    if(result.productTypeId==null || result.productTypeId == ''){
+     data = await productDAO.getProductAllUom()
+    }
+    else{
+     data = await productDAO.getProductUom(result)
+    }
+    return data
+}
+
 
 export default {
     getAllProducts,
@@ -80,5 +101,7 @@ export default {
     getProductsByCompanyRoleId,
     updateProduct,
     addProduct,
-    deleteProduct
+    deleteProduct,
+    getProductType,
+    getProductUom
 }
