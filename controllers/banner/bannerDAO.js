@@ -109,6 +109,40 @@ SELECT b.* from banner b, banner_company_type_map bctm WHERE b.banner_id = bctm.
         })
 }
 
+const updateBannerByBannerId = async(value, t) => {
+    await sequelize.query(`UPDATE banner
+    SET
+      banner_header = $banner_header,
+      banner_text = $banner_text,
+      banner_image_path = COALESCE(NULLIF($banner_image_path, ''), banner_image_path),
+      start_time = $start_time,
+      end_time = $end_time,
+      is_visible_to_all = $is_visible_to_all,
+      modified_by = $modified_by,
+      modified_date = now()
+    WHERE
+      banner_id = $banner_id`,{
+        bind : value,
+        type : QueryTypes.UPDATE,
+        transaction: t
+    })
+    await sequelize.query(`DELETE FROM banner_company_type_map where banner_id = $banner_id`,{
+        bind : value,
+        type : QueryTypes.DELETE,
+        transaction: t
+    })
+
+}
+
+const insertBannerCompanyTypeMap = async(value, t) => {
+    await sequelize.query(
+        'INSERT INTO banner_company_type_map (banner_id, company_type_id, created_by) VALUES ($banner_id, $company_type_id, $created_by)',{
+            bind : value,
+            type : QueryTypes.INSERT,
+            transaction: t
+        })
+}
+
 
 export default {
     getBannerById,
@@ -118,5 +152,7 @@ export default {
     deleteBanner,
     getTotalBannersCount,
     getBannersByCompanyId,
-    getBannersForIntegratedPlayer
+    getBannersForIntegratedPlayer,
+    updateBannerByBannerId,
+    insertBannerCompanyTypeMap
 }

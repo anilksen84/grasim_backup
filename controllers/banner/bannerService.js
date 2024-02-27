@@ -47,10 +47,21 @@ const getBannerByCompanyId = async (results) => {
     }
 }
 
+const updateBannerByBannerId = async(results) => {
+    await sequelize.transaction(async (t) => {
+        await bannerDAO.updateBannerByBannerId(results, t)
+        const companyTypes = results.company_type_id
+        for (let i = 0; i < companyTypes.length; i++) {
+            await bannerDAO.insertBannerCompanyTypeMap({ banner_id: results.banner_id, company_type_id:companyTypes[i], created_by:results.created_by}, t)
+        }
+      });
+    }
+
 export default {
     getBannerById,
     addBanner,
     deleteBanner,
     getAllBanners,
-    getBannerByCompanyId
+    getBannerByCompanyId,
+    updateBannerByBannerId
 }

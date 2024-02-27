@@ -13,4 +13,6 @@ banner.post("/", bannerController.addBanner)
 
 banner.delete("/:bannerId", bannerController.deleteBanner)
 
+banner.put('/:bannerId', bannerController.updateBannerByBannerId)
+
 export default banner
