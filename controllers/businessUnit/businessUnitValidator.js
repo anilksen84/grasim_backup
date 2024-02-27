@@ -19,8 +19,8 @@ const companyIdValidator = Joi.object().keys({
 // VALIDATOR FOR CREATE COMPANY BU
 const createCompanyBusinessUnitValidator = Joi.object().keys({
     companyId: Joi.number().required(),
-    companyBusinessUnitName: Joi.string().required(),
-    companyBusinessUnitAddress: Joi.string().required(),
+    companyBuName: Joi.string().required(),
+    companyBuAddress: Joi.string().required(),
     country: Joi.string().required(),
     state: Joi.string().required(),
     city: Joi.string().required(),

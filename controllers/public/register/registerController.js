@@ -25,6 +25,7 @@ var filePath = fileURLToPath(import.meta.url);
         const result = await registerServices.register(validationData);
           res.status(httpStatus.OK).send({
             error: 0,
+            success: true,
             msg: COMPANIES.CREATED_SUCCESS_MESSAGE,
             data:  result,
           });
