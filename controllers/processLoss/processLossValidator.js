@@ -8,8 +8,8 @@ const actualProcessLossValidator = Joi.object().keys({
     pageSize: Joi.number().required(),
     pageNumber: Joi.number().required(),
     searchText: Joi.string().required().allow("").default(""),
-    fromDate: Joi.date().format('YYYY-MM-DD HH:mm:ss').raw().required().allow(""),
-    toDate: Joi.date().format('YYYY-MM-DD HH:mm:ss').raw().required().allow("")
+    fromDate: Joi.date().format('YYYY-MM-DD').raw().required().allow(""),
+    toDate: Joi.date().format('YYYY-MM-DD').raw().required().allow("")
 }).options({ abortEarly: false })
 
 const updateDefinedProcessLossValidator = Joi.array().items({
