@@ -121,12 +121,20 @@ const getDefinedProcessLoss = async () => {
 }
 
 const updateDefinedProcessLoss = async (results) => {
-    return await sequelize.query(`UPDATE process_loss
-                            SET process_loss = $processLossValue
-                            WHERE process_loss_id = $processLossId;`, {
-        bind: results,
-        type: QueryTypes.UPDATE
-    })
+    for (var i = 0; i < results.length; i++) {
+        try {
+            const result = await sequelize.transaction(async (t) => {
+                await sequelize.query(`UPDATE process_loss
+                            SET process_loss = $process_loss
+                            WHERE process_loss_id = $process_loss_id;`, {
+                    bind: results[i],
+                    type: QueryTypes.UPDATE
+                })
+            })
+        } catch (err) {
+            return err;
+        }
+    }
 }
 
 

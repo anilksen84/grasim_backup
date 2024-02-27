@@ -12,9 +12,9 @@ const actualProcessLossValidator = Joi.object().keys({
     toDate: Joi.date().format('YYYY-MM-DD HH:mm:ss').raw().required().allow("")
 }).options({ abortEarly: false })
 
-const updateDefinedProcessLossValidator = Joi.object().keys({
-    processLossId: Joi.number().required(),
-    processLossValue: Joi.number().required()
+const updateDefinedProcessLossValidator = Joi.array().items({
+    process_loss_id: Joi.number().required(),
+    process_loss: Joi.number().required()
 }).options({ abortEarly: false })
 
 export default {
