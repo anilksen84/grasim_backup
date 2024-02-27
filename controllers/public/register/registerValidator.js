@@ -1,15 +1,16 @@
 import JoiBase from 'joi'
 import JoiDate from '@joi/date'
 
-const Joi = JoiBase.extend(JoiDate);
+const Joi = JoiBase.extend(JoiDate); 
 
 const register = Joi.object().keys({
     companyName: Joi.string().required(),
     parentCompanyId: Joi.number().allow(""),
-    companyRolesIds: Joi.string().allow(""),
+    companyRolesIds: Joi.array().allow(""),
     productId: Joi.number().allow(""),
     conversionFactor: Joi.string().allow(""),
     companyTypeId: Joi.number().required(),
+    companyTypeName:Joi.string().required().allow(""),
     companyAddress: Joi.string().allow(""),
     companyUrl: Joi.string().allow(""),
     companyDesc: Joi.string().allow(""),

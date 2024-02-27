@@ -46,18 +46,18 @@ const register = async (value) => {
     
     }
 
-    var rolesIds = value.companyRolesIds+','
-    var array = new Array();
+    var rolesIds = value.companyRolesIds
+    //var array = new Array();
 
-    array = rolesIds.split(',');
+    //array = rolesIds.split(',');
 
-    if(array.length > 0){
+    if(rolesIds.length > 0){
 
-        for(var i =0; i < array.length; i++){
+        for(var i =0; i < rolesIds.length; i++){
 
-            if(array[i] != ''){
+            if(rolesIds[i] != ''){
 
-            value.companyRolesValues = array[i]
+            value.companyRolesValues = rolesIds[i]
     
             await registerDAO.createCompanyRoles(value);
 
@@ -84,6 +84,7 @@ const register = async (value) => {
 
         await sequelize.query(`ROLLBACK`);
         throw new APIError(httpStatus.CONFLICT, "Duplicate company business unit name");
+       //console.log('error',error)
 
         }
 };
