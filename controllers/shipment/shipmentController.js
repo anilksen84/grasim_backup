@@ -163,10 +163,11 @@ const shipmentLots = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} shipmentLots`, {
     filepath: filePath,
   });
-
+ 
   const result = await shipmentServices.shipmentLotsServices(req.params);
 
-  const responseData = new ShipmentProductLotDTOMapper().map(result)
+//  const responseData = new ShipmentProductLotDTOMapper().map(result[0])
+  const responseData = result.map(result=>new ShipmentProductLotDTOMapper().map(result))
   
   res.status(httpStatus.OK).send({
     error: 0,
