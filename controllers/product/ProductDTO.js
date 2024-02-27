@@ -15,7 +15,7 @@ class ProductDTO {
     productName
     productDescription
     productTypeId
-    productUOM
+    productUom
     isDeleted
     createdDate
     createdBy

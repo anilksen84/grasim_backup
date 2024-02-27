@@ -12,7 +12,7 @@ class ProductDTOMapper extends IDTOMapper {
         product.productName = data.product_name
         product.productDescription = data.product_description
         product.productTypeId = data.product_type_id
-        product.productUOM = data.product_uom
+        product.productUom = data.product_uom
         product.isDeleted = data.is_deleted
         product.createdDate = data.created_date
         product.createdBy = data.created_by

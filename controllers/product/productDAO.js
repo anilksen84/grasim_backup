@@ -5,7 +5,8 @@ import { QueryTypes } from 'sequelize'
 const getAllProducts = async (searchText, pageSize, recordStartCount) => {
     return await sequelize.query(`SELECT	p.product_id, p.product_name, p.product_description,
                                             pt.product_type_name, 
-                                            string_agg(ct.company_type_name ,', ') as company_type_name                  
+                                            string_agg(ct.company_type_name ,', ') as company_type_name,
+                                            p.product_uom             
                                             FROM product p
                                             INNER JOIN product_type pt ON pt.product_type_id = p.product_type_id
                                             INNER JOIN product_access_map pam ON pam.product_type_id = pt.product_type_id
@@ -18,7 +19,7 @@ const getAllProducts = async (searchText, pageSize, recordStartCount) => {
                                                 OR ct.company_type_name like concat('%', $1::varchar, '%')
                                             )
                                             GROUP BY p.product_id, p.product_name, p.product_description,pt.product_type_name
-                                            ORDER BY p.product_name
+                                            ORDER BY p.created_date desc 
                                             LIMIT $2 OFFSET $3;`, {
         type: QueryTypes.SELECT,
         bind: [searchText, pageSize, recordStartCount]
@@ -57,8 +58,10 @@ const getProductByID = async (productId) => {
                                         product.created_date,
                                         product.created_by,
                                         product.modified_date,
-                                        product.modified_by
+                                        product.modified_by,
+                                        pt.product_type_name
                                         FROM product
+                                        INNER JOIN product_type pt ON pt.product_type_id = product.product_type_id
                                         WHERE product.product_id = $1 AND product.is_deleted = 0;`, {
         bind: [productId],
         type: QueryTypes.SELECT
@@ -163,6 +166,54 @@ const deleteProduct = (result) => {
     })
 }
 
+const getProductType = async () => {
+    const data = await sequelize.query(
+      `SELECT product_type_id, product_type_name FROM product_type where product_type_id<=5 and is_deleted=0;`,
+      {
+        type: QueryTypes.SELECT
+      }
+    );
+    return data;
+  };
+
+  const getProductTypeId = async (result) => {
+    const data = await sequelize.query(
+      `SELECT product_type_id FROM product_type WHERE product_type_name=$productTypeName;`,
+      {
+        bind:result,
+        type: QueryTypes.SELECT
+      }
+    );
+    return data;
+  };
+  const getProductUom = async (result) => {
+    
+    const data = await sequelize.query(
+      `SELECT distinct u.uom_id as id, u.uom 
+      FROM uomadmin u
+          INNER JOIN uom_access_map uam ON uam.uom_id = u.uom_id
+              WHERE uam.product_type_id IN (
+                                          SELECT product_type_id FROM uom_access_map where product_type_id = $productTypeId
+                                      )
+                      AND u.is_deleted=0;;`,
+      {
+        bind:result,
+        type: QueryTypes.SELECT
+      }
+    );
+    return data;
+  };
+  const getProductAllUom = async () => {
+    
+    const data = await sequelize.query(
+      `SELECT distinct u.uom_id as id, u.uom FROM uomadmin u`,
+      {
+       
+        type: QueryTypes.SELECT
+      }
+    );
+    return data;
+  };
 export default {
     getAllProducts,
     getTotalProductCount,
@@ -173,5 +224,9 @@ export default {
     isProductNameDuplicate,
     updateProduct,
     addProduct,
-    deleteProduct
+    deleteProduct,
+    getProductType,
+    getProductUom,
+    getProductTypeId,
+    getProductAllUom
 }

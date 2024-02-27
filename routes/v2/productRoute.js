@@ -4,8 +4,18 @@ import authHandler from '../../middlewares/authHandler.js'
 
 const product = express.Router()
 product.use(authHandler.checkTokenValidation)
-// TO GET PRODUCT BY ID
+
+// TO GET THE PRODUCT TYPE
+product.get("/type", productController.getProductType)
+
+
+// TO GET THE PRODUCT UOM
+product.get("/product-type", productController.getProductUom)
+
 product.get("/:productId", productController.getProductByID)
+
+// TO GET PRODUCT BY ID
+
 
 // TO GET PRODUCTS
 product.get("/", productController.getProducts)
@@ -21,13 +31,12 @@ product.post("/", productController.addProduct)
 
 // TO DELETE PRODUCT
 product.delete("/:productId", productController.deleteProduct)
-
 
 
 product.use(authHandler.checkTokenValidation)
 
 // TO GET PRODUCT BY ID
-product.get("/:productId", productController.getProductByID)
+// product.get("/:productId", productController.getProductByID)
 
 // TO GET PRODUCTS
 product.get("/", productController.getProducts)
@@ -43,7 +52,6 @@ product.post("/", productController.addProduct)
 
 // TO DELETE PRODUCT
 product.delete("/:productId", productController.deleteProduct)
-
 
 
 export default product;
