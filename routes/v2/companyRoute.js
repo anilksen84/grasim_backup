@@ -51,5 +51,7 @@ company.get("/", companyController.getCompany); // TO BE COMMON TO THE getCompan
 
 company.post("/", companyController.createCompany)
 
+company.put("/", companyController.updateCompanyAdmin)
+
 
 export default company

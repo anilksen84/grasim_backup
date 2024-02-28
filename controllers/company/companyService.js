@@ -490,6 +490,83 @@ const createCompany = async (value) => {
 };
 
 
+const updateCompanyAdmin = async (value) => {
+
+    value.isActive = 1
+    if (value.companyRolesIds == '') {
+        value.companyRolesIds = value.companyTypeId;
+    }
+
+
+    const t = await sequelize.transaction();
+    await sequelize.query(`BEGIN`);
+    try {
+
+        const data = await companyDAO.getCompanyId(value);
+
+        console.log('data',data)
+
+        const companyId = data[0].company_id
+
+        console.log('companyKeyId',companyId)
+
+        value.companyId = companyId
+
+        await companyDAO.updateCompanyAdmin(value);
+
+        // await companyDAO.createCompanyTypeMap(value);
+
+        // const data2 = await sequelize.query(`SELECT MAX(company_key_id) as company_key_id FROM company_type_map`);
+
+        // const companyKeyId = data2[0][0].company_key_id
+
+        // value.companyKeyId = companyKeyId
+
+
+        // if (value.companyTypeId == 11) {
+
+        //     await companyDAO.createForestProductMap(value);
+
+        // }
+
+        // if (value.companyTypeId == 10) {
+
+        //     await companyDAO.pulpConversionFactor(value);
+
+        // }
+
+        // var rolesIds = value.companyRolesIds + ','
+        // var array = new Array();
+
+        // array = rolesIds.split(',');
+
+        // if (array.length > 0) {
+
+        //     for (var i = 0; i < array.length; i++) {
+
+        //         if (array[i] != '') {
+
+        //             value.companyRolesValues = array[i]
+
+        //             await companyDAO.createCompanyRoles(value);
+
+        //         }
+        //     }
+
+        // }
+
+       // console.log(companyKeyId)
+        await sequelize.query(`COMMIT`);
+
+    } catch (error) {
+
+        await sequelize.query(`ROLLBACK`);
+        throw new APIError(httpStatus.CONFLICT, error);
+
+    }
+};
+
+
 const isCompanyNameDuplicateService = async (value) => {
     var isExternalCompany = await companyDAO.checkCompanyExists(value)
     var data = []
@@ -533,5 +610,6 @@ export default {
     getCertificateDataByCompanyKeyId,
     getForestDoecumentsByCompanyKeyId,
     getAllPendingCompaniesCount,
-    getAllActiveCompaniesCount
+    getAllActiveCompaniesCount,
+    updateCompanyAdmin
 }

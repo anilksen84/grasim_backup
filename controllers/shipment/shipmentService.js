@@ -592,18 +592,20 @@ const updateShipmentProductServices = async (value) => {
 }
 
 const updateShipmentServices = async (value) => {
-  const shipmentId = value.shipmentId
-  const invoiceNumber = value.invoiceNumber
-  const invoiceDate = value.invoiceDate
-  const shipmentTransportMode = value.shipmentTransportMode
-  const shipmentDescription = value.shipmentDescription
-  const buyerCompanykeyId = value.buyerCompanyKeyId
-  let sellerCompanykeyId = value.sellerCompanyKeyId
-  let buyerCompanybuId = value.buyerCompanyBuId
-  let sellerCompanybuId = value.sellerCompanyBuId
-  let forestKeyId = value.forestCompanyKeyId
-  const userId = value.userId
+  const shipmentId = value.shipment_id
+  const invoiceNumber = value.invoice_number
+  const invoiceDate = value.invoice_date
+  const shipmentTransportMode = value.shipment_transport_mode
+  const shipmentDescription = value.shipment_description
+  const buyerCompanykeyId = value.buyer_company_key_id
+  let sellerCompanykeyId = value.seller_company_key_id
+  let buyerCompanybuId = value.buyer_company_bu_id
+  let sellerCompanybuId = value.seller_company_bu_id
+  let forestKeyId = value.linked_forest_key_id
+  const userId = value.created_by
   //let forestKeyId
+
+  //console.log('sellerCompanykeyId',sellerCompanykeyId)
 
   //find that company is having Pulp role or NOT 
 

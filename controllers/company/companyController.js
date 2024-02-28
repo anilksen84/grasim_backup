@@ -445,6 +445,20 @@ const createCompany = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.exited} createCompany`, { filepath: filePath })
 };
 
+const updateCompanyAdmin = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} updateCompanyAdmin`, { filepath: filePath })
+    req.body.userId = req.user.userId
+    const validationData = await companyValidator.updateCompanyAdmin.validateAsync(req.body);
+    const result = await companyService.updateCompanyAdmin(validationData);
+    res.status(httpStatus.OK).send({
+        error: 0,
+        msg: COMPANIES.CREATED_SUCCESS_MESSAGE,
+        data: result,
+    });
+
+    logger.info(`${LoggerMessages.infoMessages.exited} updateCompanyAdmin`, { filepath: filePath })
+};
+
 const checkCompanyName = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} checkCompanyName`, { filepath: filePath })
 
@@ -475,5 +489,6 @@ export default {
     getCompany,
     getForestDocumentsByID,
     createCompany,
-    checkCompanyName
+    checkCompanyName,
+    updateCompanyAdmin
 };

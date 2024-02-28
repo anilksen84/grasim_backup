@@ -148,6 +148,38 @@ const register = Joi.object().keys({
     userId: Joi.number().required()
 });
 
+const updateCompanyAdmin = Joi.object().keys({
+    companyName: Joi.string().required(),
+    parentCompanyId: Joi.number().allow(""),
+    companyRolesIds: Joi.string().allow(""),
+    productId: Joi.number().allow(""),
+    conversionFactor: Joi.string().allow(""),
+    companyTypeId: Joi.number().required(),
+    companyAddress: Joi.string().allow(""),
+    companyUrl: Joi.string().allow(""),
+    companyDesc: Joi.string().allow(""),
+    companyGst: Joi.string().required(),
+    country: Joi.string().allow(""),
+    state: Joi.string().required(),
+    city: Joi.string().required(),
+    zip: Joi.number().required(),
+    phoneNumber: Joi.number().required(),
+    latitudeNo: Joi.string().allow(""),
+    longitudeNo: Joi.string().allow(""),
+    isExport: Joi.number().allow(""),
+    referredName: Joi.string().allow(""),
+    referredCompanyName: Joi.string().allow(""),
+    referredEmail: Joi.string().allow(""),
+    referredPhone: Joi.string().allow(""),
+    isExternal: Joi.number().allow(""),
+    emailAddress: Joi.string().required(),
+    uAdditionalPhone: Joi.string().allow(""),
+    uNotifyUsersEmail: Joi.string().allow(""),
+    uIsdCode: Joi.string().allow(""),
+    userId: Joi.number().required(),
+    companyKeyId:Joi.number().required()
+});
+
 const companyName = Joi.object().keys({
     companyName: Joi.string().required(),
 });
@@ -171,5 +203,6 @@ export default {
     validateForActiveCompaniesList,
     validateForPendingCompaniesList,
     register,
-    companyName
+    companyName,
+    updateCompanyAdmin
 }

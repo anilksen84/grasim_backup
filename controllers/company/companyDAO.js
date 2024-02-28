@@ -1460,6 +1460,42 @@ $latitudeNo, $longitudeNo, $isExternal ,$isExport, $isActive, $uAdditionalPhone,
     return result;
 };
 
+const updateCompanyAdmin = async (value) => {
+    console.log(value)
+    const result = await sequelize.query(`UPDATE  company SET 
+                                            company_name = $companyName,
+                                            company_address = $companyAddress,
+                                            parent_company_id = $parentCompanyId,
+                                            company_url = $companyUrl,
+                                            company_desc = $companyDesc,
+                                            company_gst = $companyGst,
+                                            country = $country,
+                                            state = $state,
+                                            city = $city,
+                                            zip = $zip,
+                                            email_address = $emailAddress,
+                                            isd_code,phone_number = $uIsdCode,
+                                            referred_name = $referredName,
+                                            referred_company_name = $referredCompanyName,
+                                            referred_email = $referredEmail,
+                                            referred_phone = $phoneNumber,
+                                            latitude = $latitudeNo,
+                                            longitude = $longitudeNo,
+                                            is_external = $isExternal,
+                                            is_export = $isExport,
+                                            is_active = $isActive,
+                                            additional_phone = $uAdditionalPhone,
+                                            modified_by = $userId,
+                                            modified_date = now()
+                                            WHERE company_id = $companyId;`,
+
+        {
+            bind: value,
+            type: QueryTypes.UPDATE
+        });
+    return result;
+};
+
 const createCompanyTypeMap = async (value) => {
     const result = await sequelize.query(`INSERT INTO company_type_map (company_key_id, company_id, company_type_id) 
   VALUES ((select MAX(company_key_id) from company_type_map) + 1, $companyId, $companyTypeId);`,
@@ -1501,6 +1537,14 @@ const createCompanyRoles = async (value) => {
 const checkCompanyExists = async (value) => {
     return await sequelize.query(`SELECT COUNT(*) FROM vw_companies 
                                             WHERE company_name = $companyName and is_deleted=0 ;`, {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
+const getCompanyId = async (value) => {
+   
+    return await sequelize.query(`SELECT company_id FROM vw_companies WHERE company_key_id = $companyKeyId;`, {
         type: QueryTypes.SELECT,
         bind: value
     })
@@ -1570,5 +1614,7 @@ export default {
     fetchAllSupplierCompanies,
     getPendingCompaniesCount,
     getAllPendingCompaniesCount,
-    getAllActiveCompaniesCount
+    getAllActiveCompaniesCount,
+    updateCompanyAdmin,
+    getCompanyId
 }

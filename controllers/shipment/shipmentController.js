@@ -64,6 +64,8 @@ const updateShipment = async (req, res) => {
   const { userId } = req.user
   const { shipmentId } = req.params
   const sellerCompanyKeyId  = req.user.companyId
+
+  console.log('sellerCompanyKeyId', sellerCompanyKeyId)
   const { invoiceNumber, invoiceDate, shipmentTransportMode, shipmentDescription, buyerCompanyKeyId, buyerCompanyBuId, sellerCompanyBuId, forestCompanyKeyId } = req.body
 
   const validationData = await shipmentValidator.updateShipment.validateAsync({ shipmentId, invoiceNumber, invoiceDate, shipmentTransportMode, shipmentDescription, buyerCompanyKeyId, sellerCompanyKeyId, buyerCompanyBuId, sellerCompanyBuId, forestCompanyKeyId, userId });
