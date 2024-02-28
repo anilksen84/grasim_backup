@@ -19,7 +19,7 @@ const getAllProducts = async (searchText, pageSize, recordStartCount) => {
                                                 OR ct.company_type_name like concat('%', $1::varchar, '%')
                                             )
                                             GROUP BY p.product_id, p.product_name, p.product_description,pt.product_type_name
-                                            ORDER BY p.created_date desc 
+                                            ORDER BY p.product_id desc 
                                             LIMIT $2 OFFSET $3;`, {
         type: QueryTypes.SELECT,
         bind: [searchText, pageSize, recordStartCount]

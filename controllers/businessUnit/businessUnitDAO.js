@@ -123,7 +123,7 @@ const getAllBusniessUnitsList = async (values) => {
             OR cb.city like concat('%', $searchText :: varchar, '%')   
             OR cb.email_address like concat('%', $searchText :: varchar, '%') 
             OR cb.country like concat('%', $searchText :: varchar, '%') )
-      ORDER BY c.company_name LIMIT $pageSize OFFSET $recordStartCount ;`,
+      ORDER BY cb.company_bu_id desc LIMIT $pageSize OFFSET $recordStartCount ;`,
       {
         type: QueryTypes.SELECT,
         bind: values,

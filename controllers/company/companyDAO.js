@@ -54,7 +54,7 @@ const getPendingCompanies = async (companyId) => {
                                         LEFT JOIN company_bu cb ON cb.company_id = c.company_id
 
                                         WHERE 	c.company_id = $1 AND u.company_key_id = $1
-                                                AND c.email_address != '' AND c.is_deleted=0;`, {
+                                                AND c.email_address != '' AND c.is_deleted=0 order by c.company_id DESC;`, {
         type: QueryTypes.SELECT,
         bind: [companyId]
     })
@@ -881,7 +881,7 @@ const fetchAllBuyerCompanies = async (values) => {
         INNER JOIN company_vendor_mapping cvm ON vwc1.company_key_id = cvm.vendor_company_key_id
         WHERE vwc1.is_external = 1 AND cvm.company_key_id = $companyId
         AND vwc1.company_key_id <> $companyId
-        ORDER BY company_name;
+        ORDER BY company_key_id desc;
     `, {
         bind: values,
         type: sequelize.QueryTypes.SELECT,
@@ -1257,7 +1257,7 @@ const getAllActiveCompanies = async (values) => {
             OR c.country like concat('%', $searchText :: varchar, '%') )
     AND ( $companyTypeName :: varchar is null or $companyTypeName :: varchar = '' or company_type_name = ANY (String_to_array($companyTypeName :: varchar,',')))
     AND ($country :: varchar is null or $country :: varchar ='' or c.country = ANY (String_to_array($country :: varchar,',')))
-    ORDER BY c.company_name LIMIT $pageSize OFFSET $recordStartCount`,
+    ORDER BY c.company_id DESC LIMIT $pageSize OFFSET $recordStartCount`,
         {
             type: QueryTypes.SELECT,
             bind: values,
@@ -1334,7 +1334,7 @@ const getAllPendingCompanies = async (values) => {
         AND ( $companyTypeName :: varchar is null or $companyTypeName :: varchar = '' or company_type_name = ANY (String_to_array($companyTypeName :: varchar,',')))
         AND ($country :: varchar is null or $country :: varchar ='' or c.country = ANY (String_to_array($country :: varchar,',')))
         AND ($approvalStatus :: integer is null or $approvalStatus :: integer is null or c.is_active IN (select is_active from company as c where c.is_active= $approvalStatus :: integer)) 
-        ORDER BY c.company_name LIMIT $pageSize OFFSET $recordStartCount`,
+        ORDER BY c.company_id DESC LIMIT $pageSize OFFSET $recordStartCount`,
         {
             type: QueryTypes.SELECT,
             bind: values,

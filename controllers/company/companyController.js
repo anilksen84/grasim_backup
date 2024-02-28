@@ -9,7 +9,7 @@ import CompanyDTOMapper from '../../utils/dtoMapper/CompanyDTOMapper.js';
 const filePath = fileURLToPath(import.meta.url);
 
 const getCompaniesByTypeId = async (req, res) => {
-    logger.info(`${LoggerMessages.infoMessages.entered} getCompany`, { filepath: filePath })
+    logger.info(`${LoggerMessages.infoMessages.entered} getCompany1`, { filepath: filePath })
     const result = await companyValidator.companyTypeIDvalidator.validateAsync({ companyTypeId: req.params.companyTypeId })
     const companies = await companyService.getCompaniesByCompanyTypeId(result);
     const data = companies.map((company) => new CompanyDTOMapper().map(company))
@@ -24,7 +24,7 @@ const getCompaniesByTypeId = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.exited} getCompany`, { filepath: filePath })
 }
 
-
+ 
 
 
 const getCompanyById = async (req, res) => {
