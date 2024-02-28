@@ -120,7 +120,7 @@ const validateForForestDocument = Joi.object().keys({
 const register = Joi.object().keys({
     companyName: Joi.string().required(),
     parentCompanyId: Joi.number().allow(""),
-    companyRolesIds: Joi.string().allow(""),
+    companyRolesIds: Joi.array().allow(""),
     productId: Joi.number().allow(""),
     conversionFactor: Joi.string().allow(""),
     companyTypeId: Joi.number().required(),
@@ -151,7 +151,7 @@ const register = Joi.object().keys({
 const updateCompanyAdmin = Joi.object().keys({
     companyName: Joi.string().required(),
     parentCompanyId: Joi.number().allow(""),
-    companyRolesIds: Joi.string().allow(""),
+    companyRolesIds: Joi.array().allow(""),
     productId: Joi.number().allow(""),
     conversionFactor: Joi.string().allow(""),
     companyTypeId: Joi.number().required(),

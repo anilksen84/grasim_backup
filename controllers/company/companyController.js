@@ -452,8 +452,9 @@ const updateCompanyAdmin = async (req, res) => {
     const result = await companyService.updateCompanyAdmin(validationData);
     res.status(httpStatus.OK).send({
         error: 0,
-        msg: COMPANIES.CREATED_SUCCESS_MESSAGE,
+        msg: COMPANIES.UPDATED_SUCCESS_MESSAGE,
         data: result,
+        result:true,
     });
 
     logger.info(`${LoggerMessages.infoMessages.exited} updateCompanyAdmin`, { filepath: filePath })
