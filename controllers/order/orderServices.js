@@ -354,9 +354,9 @@ const addOrderProductForCsv = async (value, company_key_id, productName) => {
     productIds = await addProductByProductName(value)
 console.log('productIds',productIds)
     if (productIds == 0) {
-      b_result = 1;
-    } else {
       b_result = 0;
+    } else {
+      b_result = 1;
     }
   }
 
@@ -780,48 +780,49 @@ console.log('comapcny',userId)
 
       if (b_result_add_order_product == 1) {
 
-        // here will implement
+              if (entities[i].link_purchase_order != 'NULL' || entities[i].link_purchase_order != '') {
 
-        if (entities[i].link_purchase_order != 'NULL' || entities[i].link_purchase_order != '') {
+                const checkExist4 = await orderDAO.getCountOrderByOrderNumber({ linkPurchaseOrder: entities[i].link_purchase_order, companyKeyId: companyId })
 
-          const checkExist4 = await orderDAO.getCountOrderByOrderNumber({ linkPurchaseOrder: entities[i].link_purchase_order, companyKeyId: companyId })
+                if (checkExist4 > 0) {
 
-          if (checkExist4 > 0) {
+                  const linkedOrderId = await orderDAO.getOrderIdByOrderNumber({ linkPurchaseOrder: entities[i].link_purchase_order, companyKeyId: companyId })
 
-            const linkedOrderId = await orderDAO.getOrderIdByOrderNumber({ linkPurchaseOrder: entities[i].link_purchase_order, companyKeyId: companyId })
+                  const linkedCompanyKeyId = await orderDAO.getOrderCompanyIdBylinkedNumber({ linkedOrderId: linkedOrderId })
 
-            const linkedCompanyKeyId = await orderDAO.getOrderCompanyIdBylinkedNumber({ linkedOrderId: linkedOrderId })
+                  if (linkedOrderId > 0) {
 
-            if (linkedOrderId > 0) {
+                    await linkOrder(orderId, companyId, linkedOrderId, linkedCompanyKeyId)
 
-              await linkOrder(orderId, companyId, linkedOrderId, linkedCompanyKeyId)
+                  } else {
 
-            } else {
+                    var err_message = 'Row no # ' + rowcount + ' Link purchase order # ' + entities[i].link_purchase_order + ' does not exists for purchase order # ' + entities[i].purchase_order;
+                    err_message = {rowcount:err_message}
+                    errors.push(err_message);
 
-              var err_message = 'Row no # ' + rowcount + ' Link purchase order # ' + entities[i].link_purchase_order + ' does not exists for purchase order # ' + entities[i].purchase_order;
-              err_message = {rowcount:err_message}
-              errors.push(err_message);
+                  }
+                }
 
-            }
-          }
-        } else {
+              }
+
+      } else {
 
           var err_message = 'Row no # ' + rowcount + ' Found issue in product addition...';
           err_message = {rowcount:err_message}
           errors.push(err_message);
 
-        }
-
-      } else {
-
-        var err_message = 'Row no # ' + rowcount + ' Found issue in creating order...';
-        err_message = {rowcount:err_message}
-        errors.push(err_message);
-
-        //await errorInsertService(err_message, error_id, user_id);
-
       }
 
+      
+
+
+    } else {
+
+      var err_message = 'Row no # ' + rowcount + ' Found issue in creating order...';
+      err_message = {rowcount:err_message}
+      errors.push(err_message);
+
+      //await errorInsertService(err_message, error_id, user_id);
 
     }
 
