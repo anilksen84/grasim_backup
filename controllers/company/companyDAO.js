@@ -527,6 +527,7 @@ const getCompanyDetailsById = async (values) => {
     SELECT  
         ctm.company_key_id,
         c.company_name,
+        c.company_logo,
         ct.company_type_id,
         ct.company_type_name,    
         c.company_address,
@@ -1551,6 +1552,67 @@ const getCompanyId = async (value) => {
     })
 }
 
+const getCompanyPerentList = async (values) => {
+    console.log(values)
+    const data = await sequelize.query(`SELECT              
+    ROW_NUMBER() OVER (ORDER BY c.company_name) AS ID,
+    ctm.company_key_id,
+    c.company_id,
+    c.company_name,
+    ct.company_type_id,
+    ct.company_type_name,    
+    c.parent_company_id,
+    pc.company_name as parent_company_name,
+    c.created_date,
+    c.modified_date
+FROM company c
+INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
+INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
+LEFT JOIN company pc ON pc.company_id = c.parent_company_id
+WHERE c.is_active = 1 AND c.is_deleted = 0 AND company_key_id != 223
+AND ct.company_type_shortname IN (SELECT company_type_shortname FROM vw_companies WHERE company_key_id = 223)
+    AND (
+        $searchText::varchar IS NULL 
+        OR c.company_name LIKE CONCAT('%', $searchText::varchar, '%')
+        OR pc.company_name LIKE CONCAT('%', $searchText::varchar, '%')
+       
+    )
+    ORDER BY c.company_name LIMIT $pageSize OFFSET $recordStartCount;
+ `, {
+        bind: values,
+        type: QueryTypes.SELECT
+    })
+    return data;
+}
+
+const getCompanyPerentCount = async (values) => {
+    const data = await sequelize.query(`SELECT COUNT(c.company_id)
+        FROM company c
+        INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
+        INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
+        LEFT JOIN company pc ON pc.company_id = c.parent_company_id
+        WHERE c.is_active = 1 AND c.is_deleted = 0 AND company_key_id != 223
+        AND ct.company_type_shortname IN (SELECT company_type_shortname FROM vw_companies WHERE company_key_id = 223)
+            AND (
+                $searchText::varchar IS NULL 
+                OR c.company_name LIKE CONCAT('%', $searchText::varchar, '%')
+                OR pc.company_name LIKE CONCAT('%', $searchText::varchar, '%')
+            
+            )`, {
+        bind: values,
+        type: QueryTypes.SELECT
+    })
+    return data[0].count;
+}
+
+const getCompanyType = async (value) => {
+   
+    return await sequelize.query(`SELECT company_type_shortname FROM vw_companies WHERE company_key_id=companykey_id;`, {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
 
 
 export default {
@@ -1617,5 +1679,8 @@ export default {
     getAllPendingCompaniesCount,
     getAllActiveCompaniesCount,
     updateCompanyAdmin,
-    getCompanyId
+    getCompanyId,
+    getCompanyPerentList,
+    getCompanyType,
+    getCompanyPerentCount
 }

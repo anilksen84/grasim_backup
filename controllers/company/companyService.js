@@ -149,7 +149,7 @@ const linkParentCompanyService = async (values) => {
     if (values.parentCompanyId === 0) {
         values.parentCompanyId = null;
         // Calling the DAO function to update parent company ID
-        updateQuery = await companyDAO.updateParentCompanyId(values);
+        updateQuery = await companyDAO.updateParentCompanyId(values); 
         bResult = 2;
     }
     else {
@@ -580,6 +580,25 @@ const isCompanyNameDuplicateService = async (value) => {
 
 }
 
+const getCompanyPerentService = async (values) => {
+    const record_end_count = values.pageNumber * values.pageSize - 1; // to set record end index
+    const record_start_count = record_end_count - values.pageSize + 1; // to set record start index
+    values.recordEndCount = record_end_count;
+    values.recordStartCount = record_start_count; 
+
+
+    return await companyDAO.getCompanyPerentList(values);
+};
+
+const getCompanyPerentCountService = async (values) => {
+    const record_end_count = values.pageNumber * values.pageSize - 1; // to set record end index
+    const record_start_count = record_end_count - values.pageSize + 1; // to set record start index
+    values.recordEndCount = record_end_count;
+    values.recordStartCount = record_start_count; 
+
+    return await companyDAO.getCompanyPerentCount(values);
+};
+
 
 export default {
     getPendingCompaniesCount,
@@ -611,5 +630,7 @@ export default {
     getForestDoecumentsByCompanyKeyId,
     getAllPendingCompaniesCount,
     getAllActiveCompaniesCount,
-    updateCompanyAdmin
+    updateCompanyAdmin,
+    getCompanyPerentService,
+    getCompanyPerentCountService
 }

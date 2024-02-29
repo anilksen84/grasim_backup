@@ -68,6 +68,17 @@ const createCompanyBusinessUnit = async (req, res) => {
     });
 };
 
+const updateCompanyBusinessUnit = async (req, res) => {
+  const result = await businessUnitValidator.updateCompanyBusinessUnitValidator.validateAsync(req.body);
+  const businessUnit = new BusinessUnitEntityMapper().map(result, req.user.userId)
+  const data = await businessUnitService.updateCompanyBusinessUnitService(businessUnit);
+  res.send({
+      error: 0,
+      msg: BUSINESS_UNIT.UPDATED_SUCCESS_MESSAGE,
+      success:true
+  });
+};
+
 const getAllBusniessUnits = async (req, res, next) => {
     logger.info(`${LoggerMessages.infoMessages.entered}getAllBusniessUnits`, {
       errorContext: errorContext,
@@ -155,4 +166,5 @@ export default {
     createCompanyBusinessUnit,
     getBusniessUnitDetailsbyID,
     getAllBusniessUnits,
+    updateCompanyBusinessUnit
 }

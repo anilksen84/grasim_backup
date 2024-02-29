@@ -4,6 +4,7 @@ class BusinessUnitDTO {
 
     companyBuId
     companyId
+    companyName
     companyBuName
     companyBuAddress
     country

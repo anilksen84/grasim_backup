@@ -71,7 +71,8 @@ const deleteShipment = async (value) => {
   });
 };
 const unlinkShipment = async (value) => {
-
+console.log(value)
+value.shipmentId = value.shipment_id
   await shipmentDAO.deleteFromOrderShipment(value);
   await shipmentDAO.deleteFromShipment(value);
   await shipmentDAO.deleteFromShipmentProduct(value);

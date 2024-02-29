@@ -11,6 +11,7 @@ class BusinessUnitDTOMapper extends IDTOMapper {
         businessUnit.companyBuAddress = data.company_bu_address
         businessUnit.companyBuId = data.company_bu_id
         businessUnit.companyBuName = data.company_bu_name
+        businessUnit.companyName = data.company_name
         businessUnit.companyId = data.company_id
         businessUnit.country = data.country
         businessUnit.createdBy = data.created_by

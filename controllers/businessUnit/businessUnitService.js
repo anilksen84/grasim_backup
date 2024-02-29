@@ -39,6 +39,20 @@ const createCompanyBusinessUnitService = async (businessUnit) => {
     return lastInsertedId[0].last_id;
 }
 
+const updateCompanyBusinessUnitService = async (businessUnit) => {
+    
+    const oldBuName = await businessUnitDAO.getCompanyBuName(businessUnit)
+console.log('oldBuName',oldBuName)
+    if(oldBuName != businessUnit.company_bu_name) {
+            if (!await businessUnitDAO.checkIfBUExists(businessUnit.company_bu_name)) {
+                throw new APIError(httpStatus.CONFLICT, "BU ALREADY EXISTS")
+            }
+    }
+    await businessUnitDAO.updateInCompanyBusinessUnitTable(businessUnit);
+    const lastInsertedId = await businessUnitDAO.getMaxBusinessUnitId(); // Access the returned ID
+    return lastInsertedId[0].last_id;
+}
+
 const getAllBusniessUnitsList = async (values) => {
     const record_end_count = values.pageNumber * values.pageSize-1 //to set record end index
     const record_start_count = record_end_count - values.pageSize+1; //to set record start index
@@ -70,5 +84,6 @@ export default {
     createCompanyBusinessUnitService,
     getAllBusniessUnitsList,
     getAllBusniessUnitsListCount,
-    getBusniessUnitDetailsbyID
+    getBusniessUnitDetailsbyID,
+    updateCompanyBusinessUnitService
 }

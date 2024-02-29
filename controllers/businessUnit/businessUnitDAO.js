@@ -2,19 +2,23 @@ import sequelize from "../../config/config.js"
 import { QueryTypes } from "sequelize"
 
 const getBusinessUnitById = async (businessUnitId) => {
-    return await sequelize.query(`SELECT company_bu_id,
-                                            company_bu_name,
-                                            company_bu_address,
-                                            country,
-                                            state,
-                                            city,
-                                            zip,
-                                            phone_number,
-                                            email_address,
-                                            created_date,
-                                            created_by
-                                            FROM company_bu
-                                            WHERE is_deleted = 0 AND company_bu_id = $1 ;`, {
+    return await sequelize.query(`SELECT cb.company_bu_id,
+    cb.company_id,
+    cb.company_bu_name,
+    c.company_name,
+    cb.isd_code, 
+    cb.company_bu_address,
+    cb.country,
+    cb.state,
+    cb.city,
+    cb.zip,
+    cb.phone_number,
+    cb.email_address,
+    cb.created_date,
+    cb.created_by
+                                            FROM company_bu cb
+                                            Right Join company c ON c.company_id=cb.company_id
+                                            WHERE cb.is_deleted = 0 AND cb.company_bu_id = $1 ;`, {
         bind: [businessUnitId],
         type: QueryTypes.SELECT
     })
@@ -80,6 +84,26 @@ const insertInCompanyBusinessUnitTable = async (businessUnit) => {
         `, {
         bind: businessUnit,
         type: QueryTypes.INSERT
+    });
+}
+const updateInCompanyBusinessUnitTable = async (businessUnit) => {
+    await sequelize.query(`
+        UPDATE company_bu SET 
+        company_id = $company_id,
+        company_bu_name = $company_bu_name,
+        company_bu_address = $company_bu_address,
+        country = $country,
+        state = $state,
+        city = $city,
+        zip = $zip,
+        email_address = $email_address,
+        isd_code = $isd_code, 
+        phone_number = $phone_number,
+        modified_date = now(),
+        modified_by = $modified_by
+        where company_bu_id = $company_bu_id`, {
+        bind: businessUnit,
+        type: QueryTypes.UPDATE
     });
 }
 
@@ -187,6 +211,20 @@ const getAllBusniessUnitsList = async (values) => {
     return businessUnitDetailsData;
   };
 
+  const getCompanyBuName = async (values) => {
+    const businessUnitDetailsData = await sequelize.query(
+      `SELECT 
+      company_bu_name from company_bu
+      WHERE company_bu_id = $company_bu_id;`,
+      {
+        type: QueryTypes.SELECT,
+        bind: values,
+      }
+    );
+  
+    return businessUnitDetailsData[0].company_bu_name;
+  };
+
 export default {
     getAllBusniessUnitsList,
     getBusniessUnitDetailsbyID,
@@ -198,5 +236,7 @@ export default {
     insertInCompanyBusinessUnitTable,
     getMaxBusinessUnitId,
     checkIfBUExists,
-    getAllBusniessUnitsListCount
+    getAllBusniessUnitsListCount,
+    updateInCompanyBusinessUnitTable,
+    getCompanyBuName
 }

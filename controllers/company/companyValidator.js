@@ -184,6 +184,13 @@ const companyName = Joi.object().keys({
     companyName: Joi.string().required(),
 });
 
+const getParentCompany = Joi.object().keys({
+    companyKeyId: Joi.number().required(),
+    searchText: Joi.string().default("").allow(''), // Allowing an empty string for search_text with a default value of ''
+    pageSize: Joi.number().required(), // Validation for page size as a required number
+    pageNumber: Joi.number().required()
+});
+
 export default {
     companyIDvalidator,
     deleteCompanyValidator,
@@ -204,5 +211,6 @@ export default {
     validateForPendingCompaniesList,
     register,
     companyName,
-    updateCompanyAdmin
+    updateCompanyAdmin,
+    getParentCompany
 }

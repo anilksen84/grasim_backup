@@ -1025,8 +1025,9 @@ const patchShipmentById = async (req, res) => {
   }
   else if (req.body.action == SHIPMENTS.UNLINK) {
     logger.info(`${LoggerMessages.infoMessages.entered} unLinkShipment`, { filepath: filePath })
-    //console.log("HERE",req.body)
-    const validationData = await shipmentValidator.linkUnlinkShipment.validateAsync({ action, shipmentId: req.params.shipmentId, orderId: req.body.orderId, userId });
+    console.log("HERE",req.body)
+    const validationData = await shipmentValidator.linkUnlinkShipment.validateAsync({ action, shipment_id: req.params.shipmentId, orderId: req.body.orderId, userId });
+    console.log('here')
     const result = await shipmentServices.unlinkShipment(validationData);
     res.status(httpStatus.OK).send({
       error: 0,

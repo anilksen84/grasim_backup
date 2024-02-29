@@ -2,6 +2,7 @@ class CompanyDTO {
     companyKeyId
     companyId
     companyName
+    companyLogo
     companyTypeId
     companyTypeName
     address

@@ -9,7 +9,7 @@ import CompanyDTOMapper from '../../utils/dtoMapper/CompanyDTOMapper.js';
 const filePath = fileURLToPath(import.meta.url);
 
 const getCompaniesByTypeId = async (req, res) => {
-    logger.info(`${LoggerMessages.infoMessages.entered} getCompany1`, { filepath: filePath })
+    logger.info(`${LoggerMessages.infoMessages.entered} getCompaniesByTypeId`, { filepath: filePath })
     const result = await companyValidator.companyTypeIDvalidator.validateAsync({ companyTypeId: req.params.companyTypeId })
     const companies = await companyService.getCompaniesByCompanyTypeId(result);
     const data = companies.map((company) => new CompanyDTOMapper().map(company))
@@ -21,7 +21,7 @@ const getCompaniesByTypeId = async (req, res) => {
                 data: data,
             }
         );
-    logger.info(`${LoggerMessages.infoMessages.exited} getCompany`, { filepath: filePath })
+    logger.info(`${LoggerMessages.infoMessages.exited} getCompaniesByTypeId`, { filepath: filePath })
 }
 
  
@@ -107,7 +107,7 @@ const getCompanyRoleIds = async (req, res) => {
 const patchCompany = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} patchCompany`, { filepath: filePath })
     //Extracting action provided in the request body
-    const action = req.body.action;
+    const action = req.body.action; 
     switch (action) {
         // To import from the string array
         case COMPANIES.LINK_PARENT:   //Linking Parent Company
@@ -474,6 +474,24 @@ const checkCompanyName = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.exited} checkCompanyName`, { filepath: filePath })
 };
 
+const getParentCompany = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} getParentCompany`, { filepath: filePath })
+    
+    const validationData = await companyValidator.getParentCompany.validateAsync(req.query);
+    const result = await companyService.getCompanyPerentService(validationData);
+    const totalRecords = await companyService.getCompanyPerentCountService(validationData);
+    const responseData = result.map((company) => new CompanyDTOMapper().map(company))
+    res.status(httpStatus.OK).send({
+        error: 0,
+        msg: COMPANIES.UPDATED_SUCCESS_MESSAGE,
+        data: responseData,
+        totalRecords: totalRecords,
+        result:true,
+    });
+
+    logger.info(`${LoggerMessages.infoMessages.exited} getParentCompany`, { filepath: filePath })
+};
+
 
 export default {
     getCompaniesByTypeId,
@@ -491,5 +509,6 @@ export default {
     getForestDocumentsByID,
     createCompany,
     checkCompanyName,
-    updateCompanyAdmin
+    updateCompanyAdmin,
+    getParentCompany
 };

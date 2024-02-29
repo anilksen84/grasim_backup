@@ -31,6 +31,21 @@ const createCompanyBusinessUnitValidator = Joi.object().keys({
     phoneNumber: Joi.string().required(),
 }).options({ abortEarly: false })
 
+const updateCompanyBusinessUnitValidator = Joi.object().keys({
+    companyId: Joi.number().required(),
+    companyBuId: Joi.number().required(),
+    companyBuName: Joi.string().required(),
+    companyBuAddress: Joi.string().required(),
+    country: Joi.string().required(),
+    state: Joi.string().required(),
+    city: Joi.string().required(),
+    zip: Joi.string().required(),
+    emailAddress: Joi.string()
+        .email({ minDomainSegments: 2, tlds: { allow: ['com', 'net'] } }), // EMAIL VALIDATION
+    isdCode: Joi.string().required(),
+    phoneNumber: Joi.string().required(),
+}).options({ abortEarly: false })
+
 const getCompanyBusinessUnitValidator = Joi.object().keys({
     companyKeyId: Joi.number().required()
 })
@@ -54,5 +69,6 @@ export default {
     deleteBusinessUnitByIdValidator,
     companyIdValidator,
     getCompanyBusinessUnitValidator,
-    createCompanyBusinessUnitValidator
+    createCompanyBusinessUnitValidator,
+    updateCompanyBusinessUnitValidator
 }

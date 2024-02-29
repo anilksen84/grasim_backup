@@ -40,6 +40,10 @@ company.get("/role/:companyTypeId", companyController.getCompanyByRole)
 
 company.get("/exists", companyController.checkCompanyName)
 
+
+
+company.get("/perentCompany", companyController.getParentCompany)
+
 company.get("/:companyId", companyController.getCompanyById)
 
 
