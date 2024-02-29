@@ -47,7 +47,7 @@ shipment.patch("/external-vendor-shipments-product", shipmentController.extVendo
 // // // SHOULD PASS BULK IN THE PARAMETER FOR CSV UPLOAD
 // // shipment.post('/upload', shipmentController.uploadShipmentCsv)
 
-shipment.delete("/:shipmentId/product-lots/:productLotId", shipmentController.deleteShipmentProductLots)
+shipment.delete("/:shipmentId/product-lots/:shipmentProductLotId", shipmentController.deleteShipmentProductLots)
 
 shipment.post("/", shipmentController.createShipment)
 

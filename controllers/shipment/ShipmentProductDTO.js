@@ -7,7 +7,7 @@ class ShipmentProductDTO {
     productTypeName  // these 2 are not present 
     productDescription
     productQty
-    productUOM
+    productUom
     blendPercentage
     productQtReceived
     productReceivedDescription

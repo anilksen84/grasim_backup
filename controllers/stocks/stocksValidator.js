@@ -6,7 +6,7 @@ const getAllstocksLotsforCompanyvalidator = Joi.object().keys({
 }).options({ abortEarly: false });
 
 const getStocklotByidValidator = Joi.object().keys({
-    stockLotid: Joi.number().required()
+    stockLotId: Joi.number().required()
 }).options({abortEarly: false});
 
 const getStocklotsValidator = Joi.object().keys({

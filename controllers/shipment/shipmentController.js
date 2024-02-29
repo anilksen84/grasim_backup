@@ -169,7 +169,14 @@ const shipmentLots = async (req, res) => {
   const result = await shipmentServices.shipmentLotsServices(req.params);
 
 //  const responseData = new ShipmentProductLotDTOMapper().map(result[0])
-  const responseData = result.map(result=>new ShipmentProductLotDTOMapper().map(result))
+  // console.log("result result v v",result)
+  let responseData;
+  if(result){
+     responseData = result.map(result=>new ShipmentProductLotDTOMapper().map(result))
+  } else {
+    responseData = [];
+  }
+  
   
   res.status(httpStatus.OK).send({
     error: 0,
@@ -309,10 +316,10 @@ const patchShipmentProductLot = async (req, res) => {
   });
 
   const { userId } = req.user
-  const { shipmentProductlotId, consumeProductQty } = req.body
+  const { shipmentProductLotId, consumeProductQty } = req.body
 
   const validationData =
-    await shipmentValidator.updateShipmentProductLot.validateAsync({ shipmentProductlotId, consumeProductQty, userId });
+    await shipmentValidator.updateShipmentProductLot.validateAsync({ shipmentProductLotId, consumeProductQty, userId });
   const result = await shipmentServices.updateShipmentProductLotServices(validationData);
   res.status(httpStatus.OK).send({
     error: 0,
@@ -433,6 +440,19 @@ const getShipmentById = async (req, res) => {
       data: result,
     });
   }
+  if (req.query.type == SHIPMENTS.CHECK_LOT_EXISTS) { // TO CHECK WHETHER THE LOT IS ADDED OR NOT
+    logger.info(`${LoggerMessages.infoMessages.entered} VALIDATE_SHIPMENT_LOTS`, {
+      filepath: filePath,
+    });
+
+  const validationData = await shipmentValidator.shipmentIdValidator.validateAsync(req.params);
+  const result = await shipmentServices.validateShipmentLotExistenceServices(validationData);
+  res.status(httpStatus.OK).send({
+    error: 0,
+    msg: SHIPMENTS.FETCHED_SUCCESS_MESSAGE,
+    data: result,
+  });
+  }
   if (req.query.type == SHIPMENTS.GET_PRODUCTS) {
     logger.info(`${LoggerMessages.infoMessages.entered} getShipmentProductByShipmentId`, {
       filepath: filePath,
@@ -446,7 +466,7 @@ const getShipmentById = async (req, res) => {
     });
   }
 
-  if (req.query.type == SHIPMENTS.VALIDATE_STOCK) {
+  if (req.query.type == SHIPMENTS.VALIDATE_STOCK) { // To validate the lot before placing the shipment
     logger.info(`${LoggerMessages.infoMessages.entered} validateStock`, {
       filepath: filePath,
     });
@@ -459,12 +479,19 @@ const getShipmentById = async (req, res) => {
   }
   if (req.query.type == SHIPMENTS.PRODUCT_LOTS) 
   {
+    console.log("inside SHIPMENTS.PRODUCT_LOTS")
     const validationData = await shipmentValidator.viewShipment.validateAsync({ shipmentId: req.params.shipmentId });
     const result = await shipmentServices.getShipmentProductLotsByShipmentId(validationData);
+    let response;
+    if(result){
+      response = result.map(item=>new ShipmentProductLotDTOMapper().map(item))
+   } else {
+    response = [];
+   }
     res.status(httpStatus.OK).send({
       error: 0,
       msg: SHIPMENTS.SHIPMENT_PRODUCTS,
-      data: result,
+      data: response,
     });
   }
   if (req.query.type == SHIPMENTS.EXTERNAL_SHIPMENT) {
@@ -476,13 +503,13 @@ const getShipmentById = async (req, res) => {
       data: result,
     });
   }
-  else {
+  if (req.query.type == SHIPMENTS.VIEW) {
     //console.log("KHANS1234")
     const validationData = await shipmentValidator.viewShipment.validateAsync({ shipmentId: req.params.shipmentId });
     const data = await shipmentServices.viewShipment(validationData);
     const responseData = new ShipmentDTOMapper().map(data.shipment[0], data.products)
     //console.log("data.shipment[0]",data.shipment[0],"data.products",data.products)
-    //console.log("responseData",responseData)
+    console.log("responseData",responseData)
     res.status(httpStatus.OK).send({
       error: 0,
       msg: SHIPMENTS.SHIPMENT_VIEW,
@@ -604,7 +631,7 @@ const validateShipmentLotExistence = async (req, res) => {
     filepath: filePath,
   });
   const validationData =
-    await shipmentValidator.validateShipmentLotExistence.validateAsync(req.params);
+    await shipmentValidator.shipmentIdValidator.validateAsync(req.params);
   const result = await shipmentServices.validateShipmentLotExistenceServices(validationData);
   res.status(httpStatus.OK).send({
     error: 0,
@@ -761,7 +788,7 @@ const getShipments = async (req, res) => {
 const deleteShipmentProductLots = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} deleteShipmentProductLots`, { filepath: filePath })
   const { companyId, userId } = req.user
-  const result = await shipmentValidator.deleteShipmentProductLotsValidator.validateAsync({ shipmentId: req.params.shipmentId, productLotId: req.params.productLotId, userId })
+  const result = await shipmentValidator.deleteShipmentProductLotsValidator.validateAsync({ shipmentId: req.params.shipmentId, shipmentProductLotId: req.params.shipmentProductLotId, userId })
   await shipmentServices.deleteShipmentProductLots(result)
   res.status(httpStatus.OK)
     .send({
@@ -1053,7 +1080,7 @@ const deleteShipment = async (req, res) => {
 const addShipmentProduct = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} addShipmentProduct`, { filepath: filePath })
   const shipmentId = req.params.shipmentId
-  const { userId } = req.user 
+  const { userId } = req.user
   const { shipmentProductLotNo, productId, productDescription, productQty, productUom, blendPercentage } = req.body
   const validationData = await shipmentValidator.addShipmentProduct.validateAsync({ shipmentId, shipmentProductLotNo, productId, productDescription, productQty, productUom, blendPercentage, userId });
   const result = await shipmentServices.addShipmentProduct(validationData);

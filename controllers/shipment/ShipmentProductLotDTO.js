@@ -1,20 +1,20 @@
 import StockLotsDTO from "../stocks/StockLotsDTO.js"
-import ProductDTO from "../product/ProductDTO.js"
+// import ProductDTO from "../product/ProductDTO.js"
 
 class ShipmentProductLotDTO {
     shipmentProductLotId
     shipmentProductId
     shipmentProductLotNo
-    consumeStockLotId
-    consumeLotNumber
-    consumeProductId
-    consumeProductQty
-    isDeleted
-    createdBy
-    createdDate
+    invoiceNumber
+    // consumeStockLotId
+    // consumeLotNumber
+    // consumeProductId
+    // consumeProductQty
+    // isDeleted
+    // createdBy
+    // createdDate
     stock = new StockLotsDTO()
-    product = new ProductDTO()
-    
+    // product = new ProductDTO()
    // shipmentProduct = new ShipmentProductDTO()
 
     //TODO : import orderDTO

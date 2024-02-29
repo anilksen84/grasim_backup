@@ -5,7 +5,7 @@ const stocksRoute = express.Router()
 stocksRoute.use(authHandler.checkTokenValidation)
 
 //endpoint for getStocklotByid 
- stocksRoute.get("/:stockLotid",stocksController.getStocklotByid) ;
+ stocksRoute.get("/:stockLotId",stocksController.getStocklotByid) ;
 
 //endpoint for getAllstocksLotforCompany
 stocksRoute.get("/:companyKeyid/stocksLotforCompany",stocksController.getAllstocksLotsforCompany);

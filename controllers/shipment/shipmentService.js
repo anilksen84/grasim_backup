@@ -294,7 +294,7 @@ const downloadOutgoingShipments = async (result) => {
 }
 
 const deleteShipmentProductLots = async (results) => {
-  const _shipmentProductId = await shipmentDAO.getShipmentProductIdFromShipmentProductLotId(results.productLotId)
+  const _shipmentProductId = await shipmentDAO.getShipmentProductIdFromShipmentProductLotId(results.shipmentProductLotId)
   let shipmentProductId
   let isShipped, isReceived
   if (_shipmentProductId.length == 0) {
@@ -308,7 +308,8 @@ const deleteShipmentProductLots = async (results) => {
   isShipped = _status_data[0].is_shipped
   isReceived = _status_data[0].is_received
   if (isShipped == 0 && isReceived == 0) {
-    await shipmentDAO.deleteShipmentProductLots(results)
+    // await shipmentDAO.deleteShipmentProductLots(results)
+    await shipmentDAO.deleteShipmentProductLotsByProductLotId(results)
   } else {
     throw new APIError(httpStatus.CONFLICT, "NOT ABLE TO DELETE PRODUCT LOT")
   }
@@ -563,7 +564,7 @@ const updateShipmentProductServices = async (value) => {
   const shipmentId = value.shipment_id
   const shipmentProductId = value.shipment_product_id
   const productId = value.product_id
-  const productLotNumber = value.shipment_product_lot_no
+  const shipmentProductLotNo = value.shipment_product_lot_no
   const productDescription = value.product_description
   const productQty = value.product_qty
   const productUom = value.product_uom
@@ -583,7 +584,7 @@ const updateShipmentProductServices = async (value) => {
 
     // otherwise update product details in shipment product table
 
-    await shipmentDAO.updateShipmentProduct({ productLotNumber, productId, productDescription, productQty, productUom, blendPercentage, userId, shipmentProductId });
+    await shipmentDAO.updateShipmentProduct({ shipmentProductLotNo, productId, productDescription, productQty, productUom, blendPercentage, userId, shipmentProductId });
 
     return 1;
 
@@ -1396,9 +1397,9 @@ const uploadShipmentServices = async (value) => {
 
                     //  CALL usp_add_shipment_product_lots_csv(shipment_product_id, companykey_id, stock_lotid, consumedquantity, user_id, is_add,shipment_productlot_id);
 
-                    const shipmentProductlotId = 0
+                    const shipmentProductLotId = 0
 
-                    if (shipmentProductlotId == 0) {
+                    if (shipmentProductLotId == 0) {
 
                       const err_message = 'Row no # ' + rowcount + ' Found issue in addition of consume product # ' + data1[i].consumed_product;
 

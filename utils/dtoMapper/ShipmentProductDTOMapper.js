@@ -16,7 +16,7 @@ class ShipmentProductDTOMapper extends IDTOMapper {
         shipmentProduct.productTypeName = data.product_type_name
         shipmentProduct.productDescription = data.product_description
         shipmentProduct.productQty = data.product_qty
-        shipmentProduct.productUOM = data.product_uom
+        shipmentProduct.productUom = data.product_uom
         shipmentProduct.blendPercentage = data.blend_percentage
         shipmentProduct.productQtReceived = data.product_qty_received
         shipmentProduct.productReceivedDescription = data.product_received_description

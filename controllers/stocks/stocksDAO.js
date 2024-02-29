@@ -70,7 +70,7 @@ const getStocklotByid = async(results)=>{
     sl.created_date
     
 FROM stock_lots sl
-WHERE sl.stock_lot_id = $stockLotid
+WHERE sl.stock_lot_id = $stockLotId
     AND is_deleted=0;`,{
         type: QueryTypes.SELECT,
         bind: results

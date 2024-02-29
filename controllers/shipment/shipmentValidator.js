@@ -74,9 +74,9 @@ const createShipment = Joi.object().keys({
     buyerCompanyKeyId: Joi.number().required(),
     sellerCompanyKeyId: Joi.number().required(),
     //sellerCompanyTypeName: Joi.string().required(),
-    buyerCompanyBuId: Joi.number().required().allow("0"),
-    sellerCompanyBuId: Joi.number().required().allow("0"),
-    forestCompanyKeyId: Joi.number().required().allow("0"),
+    buyerCompanyBuId: Joi.number().required().allow(""),
+    sellerCompanyBuId: Joi.number().required().allow(""),
+    forestCompanyKeyId: Joi.number().required().allow(""),
     userId: Joi.number().required(),
 }).options({ abortEarly: false });
 
@@ -109,7 +109,7 @@ const addExternalShipmentProductValidator = Joi.object().keys({
 })
 
 const deleteShipmentProductLotsValidator = Joi.object().keys({
-    productLotId: Joi.number().required(),
+    shipmentProductLotId: Joi.number().required(),
     shipmentId: Joi.number().required(),
     userId: Joi.number().required()
 }).options({ abortEarly: false });
@@ -224,7 +224,7 @@ const updateReturnShipmentStock = Joi.object().keys({
 });
 
 const updateShipmentProductLot = Joi.object().keys({
-    shipmentProductlotId: Joi.number().required(),
+    shipmentProductLotId: Joi.number().required(),
     consumeProductQty: Joi.number().required(),
     userId: Joi.number().required()
 });

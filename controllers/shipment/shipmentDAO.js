@@ -55,7 +55,7 @@ const checkShipmentProductDuplicate = async (value) => {
 const updateShipmentProduct = async (value) => {
 
     return await sequelize.query(`UPDATE shipment_product
-                                SET shipment_product_lot_no = $productLotNumber,
+                                SET shipment_product_lot_no = $shipmentProductLotNo,
                                     product_id = $productId,
                                     product_description = $productDescription,
                                     product_qty = $productQty,
@@ -1399,7 +1399,7 @@ const updateShipmentProductLot = async (value) => {
                                             SET consume_product_qty = $consumeProductQty,
                                                 modified_by = $userId,
                                                 modified_date = now()
-                                            WHERE shipment_product_lot_id = $shipmentProductlotId;`,
+                                            WHERE shipment_product_lot_id = $shipmentProductLotId;`,
         {
             bind: value,
             type: QueryTypes.UPDATE
@@ -2324,6 +2324,7 @@ const getOutgoingShipments = async (buyerCompanyIds, searchText, fromDate, toDat
 			shipment.received_date,
 			shipment.is_cancelled,
 			shipment.cancellation_date,
+            shipment.cancellation_reason,
 			shipment.created_date,
             shipment.cancellation_reason,
             shipment.is_rejected,
@@ -2458,7 +2459,7 @@ const deleteShipmentProductLotsByProductLotId = async (results) => {
                 
                 deleted_date =  now(),
                 deleted_by  = $userId
-            WHERE shipment_product_lot_id = $productLotId;`, {
+            WHERE shipment_product_lot_id = $shipmentProductLotId;`, {
         bind: results,
         type: QueryTypes.UPDATE
     })
@@ -3616,5 +3617,5 @@ export default {
     , CheckExistShipmentProduct, insertIntoShipmentProduct, getShipmentProductLotsByShipmentId, getExternalShipmentDetails, getShipmentProductIdByProduct, insertIntoShipmentProductShipment
     , selectIsReceived, deleteShipmentProductLots, selectProductId, insertIntoTempRec, selectOrderId, insertIntoExtShipment, viewExtShipment, insertIntoShipment, checkDuplicateInvoiceShipment
     , checkExistCompanyRolesMapping, getUomWithoutType, getUomWithType, getNextIdToInsertShipmentId, getNextIdToInsertExternal, getNextIdToInsertExtVendorShipmentId, getBuyerCompanies, getCompanyBu,//,selectCreatedDate,getShipmentsProductByOrderId
-    getOrderIdAndOrderNumberByCompanyKeyID, getBuyerOrders, getTotalBuyerOrderCount//getNewShipmentCount
+    getOrderIdAndOrderNumberByCompanyKeyID, getBuyerOrders, getTotalBuyerOrderCount, deleteShipmentProductLotsByProductLotId//getNewShipmentCount
 };
