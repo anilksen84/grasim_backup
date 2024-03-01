@@ -68,7 +68,7 @@ const checkExistsOtherBrandName = async (values) => {
 //DAO to check if the TRF courier Id  already exists
 const checkExistsTRFCourierId = async (values) => {
   const courierIdCount = await sequelize.query(
-    `SELECT COUNT(*) INTO CheckExists FROM tracer_trf WHERE courier_id = $courierId AND is_deleted = 0;`,
+    `SELECT COUNT(*) FROM tracer_trf WHERE courier_id = $courierId AND is_deleted = 0;`,
     {
       type: QueryTypes.SELECT,
       bind: values,
@@ -308,7 +308,7 @@ const getTrfEmailData = async (values) => {
   const trfRejectEmailData = await sequelize.query(
     `SELECT invoice_number,company_name,courier_id,brand_name,tracer_region 
       FROM tracer_trf 
-      WHERE trf_id = $trfId;`,
+      WHERE trf_id = $trf_id;`,
     {
       type: QueryTypes.SELECT,
       bind: values,
@@ -320,7 +320,7 @@ const getTrfEmailData = async (values) => {
 //DAO to get Tracer TRF Region By trf_id
 const getTracerTRFRegion = async (values) => {
   const tracerRegion = await sequelize.query(
-    `SELECT tracer_region from tracer_trf where trf_id = $trfId and company_key_id = $companyKeyId`,
+    `SELECT tracer_region from tracer_trf where trf_id = $trf_id and company_key_id = $company_key_id`,
     {
       type: QueryTypes.SELECT,
       bind: values,
@@ -332,7 +332,7 @@ const getTracerTRFRegion = async (values) => {
 //DAO to get TRF Refernce Number
 const getTRFReferenceNumber = async (values) => {
   const referenceNumber = await sequelize.query(
-    `SELECT reference_no from tracer_trf where trf_id = $trfId and company_key_id = $companyKeyId`,
+    `SELECT reference_no from tracer_trf where trf_id = $trf_id and company_key_id = $company_key_id`,
     {
       type: QueryTypes.SELECT,
       bind: values,
@@ -345,7 +345,7 @@ const getTRFReferenceNumber = async (values) => {
 
 //DAO to INSERT an new trf document
 const createTRF = async (values) => {
-  const trfId = await sequelize.query(
+  await sequelize.query(
     `INSERT INTO tracer_trf 
   (trf_id,invoice_number,company_name,company_address,birla_fibre, product_type_id, fabric_order_number, brand_name,sanitized_brandame,other_brandname, sample_batch_no, garmenter, other_garmentname,finished_fabric_manufacturer,other_ffmname,
     greige_fabric_manufacturer,other_gfmname, spinner,other_spinnername, claimed_composition, warp_weft, fabric_gsm , courier_id,  company_key_id,created_by,tracer_region, production_date, product_details,notify_users_email,reference_no,claimed_composition1,
@@ -448,12 +448,12 @@ const editTRFDocument = async (values) => {
 const rejectTracerTRF = async (values) => {
   await sequelize.query(
     `UPDATE tracer_trf 
-  SET is_reject_reason = 1,
-      reject_reason_text = $rejectReasonText,
-      reject_remark = $rejectRemark,
+      SET is_reject_reason = 1,
+      reject_reason_text = $reject_reason_text,
+      reject_remark = $reject_remark,
       modified_date = now(),
-      modified_by = $userId
-  WHERE trf_id = $trfId and is_deleted = 0;`,
+      modified_by = $modified_by
+    WHERE trf_id = $trf_id and is_deleted = 0;`,
     {
       type: QueryTypes.UPDATE,
       bind: values,
@@ -467,8 +467,8 @@ const shortlistTracerTRF = async (values) => {
     ` UPDATE tracer_trf 
     SET is_shortlisted = 1,
         shortlist_date = now(),
-        modified_by = $userId
-    WHERE trf_id = $trfId and is_deleted = 0;`,
+        modified_by = $modified_by
+    WHERE trf_id = $trf_id and is_deleted = 0;`,
     {
       type: QueryTypes.UPDATE,
       bind: values,
@@ -482,8 +482,8 @@ const unshortlistTracerTRF = async (values) => {
     ` UPDATE tracer_trf 
     SET is_shortlisted = 0,
         shortlist_date = null,
-        modified_by = $userId
-    WHERE trf_id = $trfId and is_deleted = 0;`,
+        modified_by = $modified_by
+    WHERE trf_id = $trf_id and is_deleted = 0;`,
     {
       type: QueryTypes.UPDATE,
       bind: values,
@@ -496,10 +496,10 @@ const submitTracerTRF = async (values) => {
   await sequelize.query(
     ` UPDATE tracer_trf 
   SET is_submitted = 1,
-      courier_id = $courierId,
+      courier_id = $courier_id,
       modified_date = now(),
-      modified_by = $userId
-  WHERE trf_id=$trfId and is_deleted = 0 and courier_id is null;`,
+      modified_by = $modified_by
+  WHERE trf_id=$trf_id and is_deleted = 0 and courier_id is null;`,
     {
       type: QueryTypes.UPDATE,
       bind: values,
@@ -511,10 +511,10 @@ const submitTracerTRF = async (values) => {
 const upadteReferenceCourierId = async (values) => {
   await sequelize.query(
     ` UPDATE tracer_trf 
-    SET reference_courier_id = $referenceCourierId,
+    SET reference_courier_id = $reference_courier_id,
         courier_date = now(),
-        modified_by = $userId
-    WHERE trf_id = $trfId and is_deleted = 0;`,
+        modified_by = $modified_by
+    WHERE trf_id = $trf_id and is_deleted = 0;`,
     {
       type: QueryTypes.UPDATE,
       bind: values,
@@ -527,14 +527,14 @@ const notVerifyTracerTRF = async (values) => {
   await sequelize.query(
     `UPDATE tracer_trf
 	  SET is_rejected = 1,
-        not_verified_reason_text = $notVerifiedRemark,
-        test_reference_number = $testReferenceNumber,
-        tested_by = $userId :: varchar,
+        not_verified_reason_text = $not_verified_reason_text,
+        test_reference_number = $test_reference_number,
+        tested_by = $tested_by :: varchar,
         tested_date = now(),
         is_shortlisted = 1,
         shortlist_date = now(),
-        modified_by = $userId :: integer
-	  WHERE trf_id=$trfId and company_key_id = $companyKeyId;`,
+        modified_by = $modified_by :: integer
+	  WHERE trf_id=$trf_id and company_key_id = $company_key_id;`,
     {
       type: QueryTypes.UPDATE,
       bind: values,
@@ -547,7 +547,7 @@ const notVerifyTracerTRF = async (values) => {
 //DAO to DELETE a TRF
 const deleteTRF = async (values) => {
   await sequelize.query(
-    `UPDATE tracer_trf SET is_deleted = 1,modified_date = now(),modified_by = $userId WHERE trf_id = $trfId;`,
+    `UPDATE tracer_trf SET is_deleted = 1,modified_date = now(),modified_by = $modified_by WHERE trf_id = $trf_id;`,
     {
       type: QueryTypes.DELETE,
       bind: values,

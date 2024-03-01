@@ -68,7 +68,6 @@ class tracerTestDTO {
   warpWeftConstruction;
   yarnType;
   fromDate;
-  createdBy;
   userId;
   tracerDocument = new tracerTestDocumentDTO();
 }

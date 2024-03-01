@@ -56,10 +56,10 @@ const validateForCreateTRFDoc = Joi.object().keys({
   trfId: Joi.number().required().greater(0),
   documentName: Joi.string().required(), // allowing empty string to be passed
   documentFileName: Joi.string().required(),
-  userId: Joi.number().required().greater(0),
+  createdBy: Joi.number().required().greater(0),
 });
 
-// VALIDATOR FOR createTracerTest CONTROLLER FOR createTRFDocument SERVICE
+// VALIDATOR FOR editTracerTest CONTROLLER FOR editTRF SERVICE
 const validateForEditTRF = Joi.object().keys({
   trfId: Joi.number().required(),
   invoiceNumber: Joi.string().required(),
@@ -107,6 +107,14 @@ const validateForEditTRF = Joi.object().keys({
   documentName: Joi.string().required(), // allowing empty string to be passed
   documentFileName: Joi.string().required(),
   userId: Joi.number().required(),
+});
+
+// VALIDATOR FOR editTracerTest CONTROLLER FOR editTRFDocument SERVICE
+const validateForEditTRFDoc = Joi.object().keys({
+  trfId: Joi.number().required().greater(0),
+  documentName: Joi.string().required(), // allowing empty string to be passed
+  documentFileName: Joi.string().required(),
+  modifiedBy: Joi.number().required().greater(0),
 });
 
 // VALIDATOR FOR deleteTracerTest CONTROLLER FOR deleteTRF SERVICE
@@ -157,7 +165,8 @@ const validateForTRFListByCompanyKeyId = Joi.object().keys({
 const validateForNotVerifyTRF = Joi.object().keys({
   trfId: Joi.number().required(),
   companyKeyId:Joi.number().required(),
-  notVerifiedRemark: Joi.string().required(),
+  notVerifiedReasonText: Joi.string().required(),
+  testedBy: Joi.number().required(),
   userId: Joi.number().required(),
 });
 
@@ -165,6 +174,7 @@ export default {
   validateForCreateTRF,
   validateForCreateTRFDoc,
   validateForEditTRF,
+  validateForEditTRFDoc,
   validateForUpdateDeleteTRF,
   validateForGetAllTRF,
   validateForRejectTRF,

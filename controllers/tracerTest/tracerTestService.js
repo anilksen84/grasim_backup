@@ -5,19 +5,19 @@ import commonFunctions from '../../utils/commonFunctions.js';
 
 //Service to check if the TRF exixts
 const checkExistTrf = async (values) => {
-  const trfIdExistCount = await tracerTestDAO.checkExistTrf(values);
+  const trfIdExistCount = await tracerTestDAO.checkExistTrf({trf_id:values.trf_id});
   return trfIdExistCount;
 };
 
 //Service to check if the TRF is submitted
 const checkTrfSubmitted = async (values) => {
-  const trfIdSubmitted = await tracerTestDAO.checkTrfSubmitted(values);
+  const trfIdSubmitted = await tracerTestDAO.checkTrfSubmitted({trf_id:values.trf_id});
   return trfIdSubmitted;
 };
 
 //Service to check if the document alreday exixts for a particular trf_id
 const checkExistsTrfDoc = async (values) => {
-  const trfIdExistCount = await tracerTestDAO.checkExistsTrfDoc(values);
+  const trfIdExistCount = await tracerTestDAO.checkExistsTrfDoc({trf_id:values.trf_id,document_name:values.document_name});
   return trfIdExistCount;
 };
 
@@ -108,6 +108,7 @@ const createTRF = async (values) => {
 
 //Service to create TRF Document based on trf_id with document_file_name and document_name
 const createTRFDocument = async (values) => {
+  console.log("values: ",values)
   await tracerTestDAO.createTRFDocument(values);
 };
 
@@ -183,21 +184,21 @@ const editTRFDocument = async (values) => {
 
 //Service for Reject TRF (Done by Lab Team)
 const rejectTracerTRF = async (values) => {
-  await tracerTestDAO.rejectTracerTRF(values);
-  const trfRejectEmailData = await tracerTestDAO.getTrfEmailData({trfId:values.trfId});
+  await tracerTestDAO.rejectTracerTRF({trf_id:values.trf_id,modified_by:values.modified_by,reject_reason_text:values.reject_reason_text,reject_remark:values.reject_remark});
+  const trfRejectEmailData = await tracerTestDAO.getTrfEmailData({trf_id:values.trf_id});
   return trfRejectEmailData;
 };
 
 //Service for Shortlist TRF (Done by Tracer Marketing Team)
 const shortlistTracerTRF =  async (values) => {
   await tracerTestDAO.shortlistTracerTRF(values);
-  const trfShortlistEmailData = await tracerTestDAO.getTrfEmailData({trfId:values.trfId});
+  const trfShortlistEmailData = await tracerTestDAO.getTrfEmailData({trf_id:values.trf_id});
   return trfShortlistEmailData;
 };
 
 //Service for UnShortlist TRF (Done by Tracer Marketing Team)
 const unshortlistTracerTRF =  async (values) => {
-  await tracerTestDAO.unshortlistTracerTRF(values);
+  await tracerTestDAO.unshortlistTracerTRF({trf_id:values.trf_id,modified_by:values.modified_by});
 };
 
 //Service for Submitting TRF (Done by VCP)
@@ -214,27 +215,27 @@ const submitTracerTRF =  async (values) => {
     courier_id = `${todaysDate.getDate()}${todaysDate.getMonth()+1}${todaysDate.getFullYear()}/${randomValue.padStart(4, "0000")}`; //creating a unique courier id of length 12 characters using current date and randmon numbers generator.
   }
 
-  values.courierId = courier_id; //appending courier Id to the varible list
-  await tracerTestDAO.submitTracerTRF(values); //calling submit TRF DAO
-  const trfSubmitEmailData = await tracerTestDAO.getTrfEmailData({trfId:values.trfId}); //get  Email Data requied after sbmitting of TRF
+  values.courier_id = courier_id; //appending courier Id to the varible list
+  await tracerTestDAO.submitTracerTRF({trf_id:values.trf_id,courier_id:values.courier_id,modified_by:values.modified_by}); //calling submit TRF DAO
+  const trfSubmitEmailData = await tracerTestDAO.getTrfEmailData({trf_id:values.trf_id}); //get  Email Data requied after sbmitting of TRF
   return trfSubmitEmailData;
 };
 
 //Service for udating the reference courier Id of TRF (Done by VCP)
 const upadteReferenceCourierId = async (values) => {
-  await tracerTestDAO.upadteReferenceCourierId(values);
+  await tracerTestDAO.upadteReferenceCourierId({reference_courier_id:values.reference_courier_id,modified_by:values.modified_by,trf_id:values.trf_id});
 };
 
 //Service for Marking TRF as Not Verified (Done by Lab Team)
 const notVerifyTracerTRF =  async (values) => {
-  const tracerTRFRegion =   await tracerTestDAO.getTracerTRFRegion({trfId:values.trfId,companyKeyId:values.companyKeyId}); //get tracer Region
-  const referenceNo =   await tracerTestDAO.getTRFReferenceNumber({trfId:values.trfId,companyKeyId:values.companyKeyId}); //get tracer Region
+  const tracerTRFRegion =   await tracerTestDAO.getTracerTRFRegion({trf_id:values.trf_id,company_key_id:values.company_key_id}); //get tracer Region
+  const referenceNo =   await tracerTestDAO.getTRFReferenceNumber({trf_id:values.trf_id,company_key_id:values.company_key_id}); //get tracer Region
   let todaysDate = new Date(); //get today's date
   let todaysDateTemp = todaysDate.toISOString().split('T')
   const testReferenceNumber = `${tracerTRFRegion[0].tracer_region}/${todaysDateTemp[0].substring(8)}${todaysDateTemp[0].substring(5,7)}${todaysDateTemp[0].substring(2,4)}/${referenceNo[0].reference_no}`;
-  values.testReferenceNumber=testReferenceNumber;
-  await tracerTestDAO.notVerifyTracerTRF(values);
-  const trfSubmitEmailData = await tracerTestDAO.getTrfEmailData({trfId:values.trfId}); //get  Email Data requied after sbmitting of TRF
+  values.test_reference_number=testReferenceNumber;
+  await tracerTestDAO.notVerifyTracerTRF({not_verified_reason_text:values.not_verified_reason_text,test_reference_number:values.test_reference_number,tested_by:values.tested_by,modified_by:values.modified_by,trf_id:values.trf_id,company_key_id:values.company_key_id});
+  const trfSubmitEmailData = await tracerTestDAO.getTrfEmailData({trf_id:values.trf_id}); //get  Email Data requied after sbmitting of TRF
   return trfSubmitEmailData;
 }
 
@@ -242,7 +243,7 @@ const notVerifyTracerTRF =  async (values) => {
 
 //Service to delete TRF based on trf_id
 const deleteTRF = async (values) => {
-  await tracerTestDAO.deleteTRF(values);
+  await tracerTestDAO.deleteTRF({modified_by:values.modified_by,trf_id:values.trf_id});
 };
 
 export default {

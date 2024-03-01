@@ -37,7 +37,7 @@ class tracerTestDTOMapper extends IDTOMapper {
     tracerTest.createdDate = data.created_date;
     tracerTest.createdBy = data.created_by;
     tracerTest.modifiedDate = data.modified_date;
-    tracerTest.modifiedBy = data.userId;
+    tracerTest.modifiedBy = data.modified_by;
     tracerTest.testedDate = data.tested_date;
     tracerTest.testReferenceNumber = data.test_reference_number;
     tracerTest.productionDate = data.production_date;

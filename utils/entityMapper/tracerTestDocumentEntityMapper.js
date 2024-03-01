@@ -13,9 +13,9 @@ class tracerTestDocumentEntityMapper extends IEntityMapper {
     tracerTestDocumentEntity.document_file_name = data.documentFileName;
     tracerTestDocumentEntity.is_deleted = data.isDeleted;
     tracerTestDocumentEntity.created_date = data.createdDate;
-    tracerTestDocumentEntity.created_by = data.userId;
+    tracerTestDocumentEntity.created_by = data.createdBy;
     tracerTestDocumentEntity.modified_date = data.modifiedDate;
-    tracerTestDocumentEntity.modified_by = data.userId;
+    tracerTestDocumentEntity.modified_by = data.modifiedBy;
     return tracerTestDocumentEntity;
   }
 }

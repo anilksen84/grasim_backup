@@ -48,7 +48,7 @@ const getAllTracerTRF = async (req, res) => {
         );
       //Service Call
       responseData = await tracerTestService.getAllTracerTRF(validatorResult);
-      //calling DTO mapper (to convert the keys snake case to camel case)
+      //calling DTO mapper (to convert the keys from snake case to camel case)
       data = responseData.map((tracerTest) =>
         new tracerTestDTOMapper().map(tracerTest)
       );
@@ -70,7 +70,7 @@ const getAllTracerTRF = async (req, res) => {
       responseData = await tracerTestService.getTracerTRFListForNonBrand(
         validatorResult
       );
-      //calling DTO mapper (to convert the keys snake case to camel case)
+      //calling DTO mapper (to convert the keys from snake case to camel case)
       data = responseData.map((tracerTest) =>
         new tracerTestDTOMapper().map(tracerTest)
       );
@@ -118,20 +118,21 @@ const createTracerTest = async (req, res) => {
   //Validate Data
   validatorResult =
     await tracerTestValidator.validateForCreateTRF.validateAsync(reqValues);
-  //calling Entity mapper for Tracer Test Entity (to convert the keys camel case to snake case)
+  //calling Entity mapper for Tracer Test Entity (to convert the keys from camel case to snake case)
   requestData = new tracerTestEntityMapper().map(validatorResult);
+  console.log("requestData: ", requestData);
   //Service Call to create Tracer Test
   const trfIdData = await tracerTestService.createTRF(requestData);
   const trfDocData = {
     trfId: trfIdData,
     documentName: validatorResult.documentName,
     documentFileName: validatorResult.documentFileName,
-    userId: validatorResult.userId,
+    createdBy: req.user.userId,
   };
   //Validate Data
   const validatorResultDOC =
     await tracerTestValidator.validateForCreateTRFDoc.validateAsync(trfDocData);
-  //calling Entity mapper for Tracer Test Document Entity (to convert the keys camel case to snake case)
+  //calling Entity mapper for Tracer Test Document Entity (to convert the keys from camel case to snake case)
   requestDocInfo = new tracerTestDocumentEntityMapper().map(validatorResultDOC);
   //Service Call to create Tracer Test Document
   data = await tracerTestService.createTRFDocument(requestDocInfo);
@@ -170,7 +171,7 @@ const editTracerTest = async (req, res) => {
   validatorResult = await tracerTestValidator.validateForEditTRF.validateAsync(
     reqValues
   );
-  //calling Entity mapper for Tracer Test Entity (to convert the keys camel case to snake case)
+  //calling Entity mapper for Tracer Test Entity (to convert the keys from camel case to snake case)
   requestData = new tracerTestEntityMapper().map(validatorResult);
   //Service Call
   const trfIdExistCount = await tracerTestService.checkExistTrf(requestData); //check is TRF doc alreday exists
@@ -182,14 +183,14 @@ const editTracerTest = async (req, res) => {
         trfId: validatorResult.trfId,
         documentName: validatorResult.documentName,
         documentFileName: validatorResult.documentFileName,
-        userId: validatorResult.userId,
+        modifiedBy: req.user.userId,
       };
       //Validate Data
       const validatorResultDOC =
-        await tracerTestValidator.validateForCreateTRFDoc.validateAsync(
+        await tracerTestValidator.validateForEditTRFDoc.validateAsync(
           trfDocData
         );
-      //calling Entity mapper for Tracer Test Document Entity (to convert the keys camel case to snake case)
+      //calling Entity mapper for Tracer Test Document Entity (to convert the keys from camel case to snake case)
       requestDocInfo = new tracerTestDocumentEntityMapper().map(
         validatorResultDOC
       );
@@ -227,6 +228,8 @@ const setTracerTestStatus = async (req, res) => {
   var validatorResult = "";
   var successMessage = "";
   var data = "";
+  var requestData = "";
+  var responseData = "";
   const queryType = req.body.type;
   var trfIdExistCount = 0;
   var reqValues = { trfId: req.params.id, userId: req.user.userId };
@@ -242,10 +245,12 @@ const setTracerTestStatus = async (req, res) => {
           await tracerTestValidator.validateForRejectTRF.validateAsync(
             reqValues
           ));
+      //calling Entity mapper for Tracer Test Entity (to convert the keys from camel case to snake case)
+      requestData = new tracerTestEntityMapper().map(validatorResult);
       //Service Call
-      trfIdExistCount = await tracerTestService.checkExistTrf(validatorResult); //check is TRF doc alreday exists
+      trfIdExistCount = await tracerTestService.checkExistTrf(requestData); //check is TRF doc alreday exists
       if (trfIdExistCount[0].count != 0) {
-        data = await tracerTestService.rejectTracerTRF(validatorResult); //If TRF exists then the reject TRF Service is called
+        data = await tracerTestService.rejectTracerTRF(requestData); //If TRF exists then the reject TRF Service is called
       } else {
         throw new apiError.APIError(
           httpStatus.CONFLICT,
@@ -261,10 +266,12 @@ const setTracerTestStatus = async (req, res) => {
         await tracerTestValidator.validateForUpdateDeleteTRF.validateAsync(
           reqValues
         );
+      //calling Entity mapper for Tracer Test Entity (to convert the keys from camel case to snake case)
+      requestData = new tracerTestEntityMapper().map(validatorResult);
       //Service Call
-      trfIdExistCount = await tracerTestService.checkExistTrf(validatorResult); //check is TRF doc alreday exists
+      trfIdExistCount = await tracerTestService.checkExistTrf(requestData); //check is TRF doc alreday exists
       if (trfIdExistCount[0].count != 0) {
-        data = await tracerTestService.shortlistTracerTRF(validatorResult); //If TRF exists then the shortlist TRF Service is called
+        data = await tracerTestService.shortlistTracerTRF(requestData); //If TRF exists then the shortlist TRF Service is called
       } else {
         throw new apiError.APIError(
           httpStatus.CONFLICT,
@@ -282,10 +289,12 @@ const setTracerTestStatus = async (req, res) => {
         await tracerTestValidator.validateForUpdateDeleteTRF.validateAsync(
           reqValues
         );
+      //calling Entity mapper for Tracer Test Entity (to convert the keys from camel case to snake case)
+      requestData = new tracerTestEntityMapper().map(validatorResult);
       //Service Call
-      trfIdExistCount = await tracerTestService.checkExistTrf(validatorResult); //check is TRF doc alreday exists
+      trfIdExistCount = await tracerTestService.checkExistTrf(requestData); //check is TRF doc alreday exists
       if (trfIdExistCount[0].count != 0) {
-        data = await tracerTestService.unshortlistTracerTRF(validatorResult); //If TRF exists then the shortlist TRF Service is called
+        data = await tracerTestService.unshortlistTracerTRF(requestData); //If TRF exists then the shortlist TRF Service is called
       } else {
         throw new apiError.APIError(
           httpStatus.CONFLICT,
@@ -301,10 +310,12 @@ const setTracerTestStatus = async (req, res) => {
         await tracerTestValidator.validateForUpdateDeleteTRF.validateAsync(
           reqValues
         );
+      //calling Entity mapper for Tracer Test Entity (to convert the keys from camel case to snake case)
+      requestData = new tracerTestEntityMapper().map(validatorResult);
       //Service Call
-      trfIdExistCount = await tracerTestService.checkExistTrf(validatorResult); //check is TRF doc alreday exists
+      trfIdExistCount = await tracerTestService.checkExistTrf(requestData); //check is TRF doc alreday exists
       if (trfIdExistCount[0].count != 0) {
-        data = await tracerTestService.submitTracerTRF(validatorResult); //If TRF exists then the submit TRF Service is called
+        data = await tracerTestService.submitTracerTRF(requestData); //If TRF exists then the submit TRF Service is called
       } else {
         throw new apiError.APIError(
           httpStatus.CONFLICT,
@@ -323,12 +334,12 @@ const setTracerTestStatus = async (req, res) => {
           await tracerTestValidator.validateForUpdateReferenceCourierId.validateAsync(
             reqValues
           ));
+      //calling Entity mapper for Tracer Test Entity (to convert the keys from camel case to snake case)
+      requestData = new tracerTestEntityMapper().map(validatorResult);
       //Service Call
-      trfIdExistCount = await tracerTestService.checkExistTrf(validatorResult); //check is TRF doc alreday exists
+      trfIdExistCount = await tracerTestService.checkExistTrf(requestData); //check is TRF doc alreday exists
       if (trfIdExistCount[0].count != 0) {
-        data = await tracerTestService.upadteReferenceCourierId(
-          validatorResult
-        ); //If TRF exists then the reject TRF Service is called
+        data = await tracerTestService.upadteReferenceCourierId(requestData); //If TRF exists then the reject TRF Service is called
       } else {
         throw new apiError.APIError(
           httpStatus.CONFLICT,
@@ -343,16 +354,23 @@ const setTracerTestStatus = async (req, res) => {
       });
       //append companyKeyID and userID from session
       reqValues.companyKeyId = req.user.companyId;
-      reqValues.notVerifiedRemark = req.body.notVerifiedRemark;
+      reqValues.notVerifiedReasonText = req.body.notVerifiedReasonText;
+      reqValues.testedBy = req.user.userId;
       //Validate Data
       validatorResult =
         await tracerTestValidator.validateForNotVerifyTRF.validateAsync(
           reqValues
         );
+      //calling Entity mapper for Tracer Test Entity (to convert the keys from camel case to snake case)
+      requestData = new tracerTestEntityMapper().map(validatorResult);
       //Service Call
-      trfIdExistCount = await tracerTestService.checkExistTrf(validatorResult); //check is TRF doc alreday exists
+      trfIdExistCount = await tracerTestService.checkExistTrf(requestData); //check is TRF doc alreday exists
       if (trfIdExistCount[0].count != 0) {
-        data = await tracerTestService.notVerifyTracerTRF(validatorResult); //If TRF exists then the submit TRF Service is called
+        responseData = await tracerTestService.notVerifyTracerTRF(requestData); //If TRF exists then the submit TRF Service is called
+        //calling DTO mapper for Tracer Test Response Data (to convert the keys from snake case to camel case)
+        data = responseData.map((tracerTest) =>
+          new tracerTestDTOMapper().map(tracerTest)
+        );
       } else {
         throw new apiError.APIError(
           httpStatus.CONFLICT,
@@ -382,6 +400,7 @@ const deleteTracerTest = async (req, res) => {
   });
   //Variable Decleration
   var data = "";
+  var requestData = "";
   var validatorResult = "";
   var successMessage = "";
   const reqValues = req.body;
@@ -392,12 +411,12 @@ const deleteTracerTest = async (req, res) => {
     await tracerTestValidator.validateForUpdateDeleteTRF.validateAsync(
       reqValues
     );
+  //calling Entity mapper for Tracer Test Entity (to convert the keys from camel case to snake case)
+  requestData = new tracerTestEntityMapper().map(validatorResult);
   //Service Call
-  const trfIdExistCount = await tracerTestService.checkExistTrf(
-    validatorResult
-  ); //check is TRF doc alreday exists
+  const trfIdExistCount = await tracerTestService.checkExistTrf(requestData); //check is TRF doc alreday exists
   if (trfIdExistCount[0].count != 0) {
-    data = await tracerTestService.deleteTRF(validatorResult); //If TRF exists then the delete service is called
+    data = await tracerTestService.deleteTRF(requestData); //If TRF exists then the delete service is called
   } else {
     throw new apiError.APIError(
       httpStatus.CONFLICT,
