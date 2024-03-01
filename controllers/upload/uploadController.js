@@ -116,6 +116,20 @@ const uploadFile = async (req, res) => {
             }
 
         }
+
+        if (type == 'Shipment') {
+            data = uploadValidator.ShipmentValidator.validate(row)
+            if (data.error) {
+                data.error.details.map((err) => {
+                    let columnNumber = getColumnNumber(headers.indexOf(err.path[0]))
+                    const error = uploadService.createError(index, columnNumber, err.message)
+                    validationErrors.push(error)
+                })
+            } else {
+                entities.set(data.value, userId)
+            }
+
+        }
     })
     if (validationErrors.length > 0) {
         res.send({
