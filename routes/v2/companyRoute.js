@@ -9,7 +9,7 @@ company.get("/type/:companyTypeId", companyController.getCompaniesByTypeId)
 
 company.delete("/:companyId", companyController.deleteCompany)
 
-company.put("/:companyId", companyController.updateCompany)
+
 
 // --------------------------------------------------------------------
 
@@ -56,6 +56,10 @@ company.get("/", companyController.getCompany); // TO BE COMMON TO THE getCompan
 company.post("/", companyController.createCompany)
 
 company.put("/", companyController.updateCompanyAdmin)
+
+company.put("/pending", companyController.updatePendingCompanyAdmin)
+
+company.put("/:companyId", companyController.updateCompany)
 
 
 export default company

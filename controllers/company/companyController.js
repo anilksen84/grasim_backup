@@ -259,7 +259,7 @@ const getCompanyListingBasedOnVCP = async (req, res) => {
 //         });
 //         logger.info(`${LoggerMessages.infoMessages.exited} getBuyerCompanies`, { filepath: filePath })
 // }
-
+ 
 const updateCompany = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} updateCompany`, { filepath: filePath })
     const result = await companyValidator.updateCompanyValidator.validateAsync({ companyId: req.params.companyId, companyUrl: req.body.companyUrl, companyDesc: req.body.companyDesc, companyGst: req.body.companyGst, companyLogo: req.body.companyLogo, awards: req.body.awards, additionalIsdCode: req.body.additionalIsdCode, additionalPhone: req.body.additionalPhone, additionalEmail: req.body.additionalEmail, userId: req.user.userId });
@@ -460,6 +460,22 @@ const updateCompanyAdmin = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.exited} updateCompanyAdmin`, { filepath: filePath })
 };
 
+const updatePendingCompanyAdmin = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} updatePendingCompanyAdmin`, { filepath: filePath })
+    req.body.userId = req.user.userId
+    const validationData = await companyValidator.updatePendingCompanyAdmin.validateAsync(req.body);
+    const result = await companyService.updatePendingCompanyAdmin(validationData);
+    res.status(httpStatus.OK).send({
+        error: 0,
+        msg: COMPANIES.UPDATED_SUCCESS_MESSAGE,
+        data: result,
+        result:true,
+    });
+
+    logger.info(`${LoggerMessages.infoMessages.exited} updatePendingCompanyAdmin`, { filepath: filePath })
+};
+
+
 const checkCompanyName = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} checkCompanyName`, { filepath: filePath })
 
@@ -510,5 +526,6 @@ export default {
     createCompany,
     checkCompanyName,
     updateCompanyAdmin,
-    getParentCompany
+    getParentCompany,
+    updatePendingCompanyAdmin
 };

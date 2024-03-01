@@ -1476,7 +1476,7 @@ const updateCompanyAdmin = async (value) => {
                                             zip = $zip,
                                             email_address = $emailAddress,
                                             isd_code = $uIsdCode,
-                                            phone_number = $uIsdCode,
+                                            phone_number = $phoneNumber,
                                             referred_name = $referredName,
                                             referred_company_name = $referredCompanyName,
                                             referred_email = $referredEmail,
@@ -1613,6 +1613,61 @@ const getCompanyType = async (value) => {
     })
 }
 
+const updatePendingCompanyAdmin = async (value) => {
+    console.log(value)
+    const result = await sequelize.query(`UPDATE  company SET 
+                                            company_name = $companyName,
+                                            company_address = $companyAddress,
+                                            parent_company_id = $parentCompanyId,
+                                            company_url = $companyUrl,
+                                            company_desc = $companyDesc,
+                                            company_gst = $companyGst,
+                                            country = $country,
+                                            state = $state,
+                                            city = $city,
+                                            zip = $zip,
+                                            awards= $awards,
+                                            email_address = $emailAddress,
+                                            isd_code = $uIsdCode,
+                                            phone_number = $phoneNumber,
+                                            referred_name = $referredName,
+                                            referred_company_name = $referredCompanyName,
+                                            referred_email = $referredEmail,
+                                            referred_phone = $phoneNumber,
+                                            latitude = $latitudeNo,
+                                            longitude = $longitudeNo,
+                                            is_external = $isExternal,
+                                            is_export = $isExport,
+                                            additional_phone = $uAdditionalPhone,
+                                            referred_name = $referredName,
+                                            referred_company_name = $referredCompanyName,
+                                            referred_email = $referredEmail,
+                                            referred_phone = $referredPhone,
+                                            modified_by = $userId,
+                                            modified_date = now()
+                                            WHERE company_id = $companyId;`,
+
+        {
+            bind: value,
+            type: QueryTypes.UPDATE
+        });
+    return result;
+};
+
+const updatePendingCompanyMap = async (value) => {
+    console.log(value)
+    const result = await sequelize.query(`UPDATE company_type_map
+                                            SET company_type_id = $companyTypeId
+                                            WHERE company_key_id = $companyKeyId       
+                                                    AND company_id = $companyId;`,
+
+        {
+            bind: value,
+            type: QueryTypes.UPDATE
+        });
+    return result;
+};
+
 
 
 export default {
@@ -1682,5 +1737,7 @@ export default {
     getCompanyId,
     getCompanyPerentList,
     getCompanyType,
-    getCompanyPerentCount
+    getCompanyPerentCount,
+    updatePendingCompanyAdmin,
+    updatePendingCompanyMap
 }
