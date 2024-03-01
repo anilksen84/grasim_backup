@@ -5,42 +5,43 @@ const { combine, timestamp, printf, align, errors } = format;
 const { NODE_ENV, JSON_LOG = 'false', LOG_LEVEL, ERROR_LOGS_FILE, COMBINED_LOGS_FILE, EXCEPTION_LOGS_FILE, REJECTION_LOGS_FILE } = process.env;
 
 /** logging levels */
-const logLevels={error: 0, warn: 1, info: 2, http: 3, verbose: 4, debug: 5, silly: 6};
+const logLevels = { error: 0, warn: 1, info: 2, http: 3, verbose: 4, debug: 5, silly: 6 };
 
 /** --- Set Log Format like [timestamp serviity:message||stack_tarce] [errorContext] [userId: user_id] --- **/
-const logFormat = printf(({level, message, timestamp, stack, errorContext})=> {
-  if(errorContext !== undefined)
-  { const parts = errorContext.split(/[\\/]/);
-    errorContext =  `${parts[parts.length - 2]}/${parts.pop()}`;
+const logFormat = printf(({ level, message, timestamp, stack, errorContext }) => {
+  if (errorContext !== undefined) {
+    const parts = errorContext.split(/[\\/]/);
+    errorContext = `${parts[parts.length - 2]}/${parts.pop()}`;
   }
-  if(errorContext !== undefined){
-      return `[${timestamp}] ${level}: ${stack || message} [${errorContext}]`;
-    }else{
-      return `[${timestamp}] ${level}: ${stack || message}`;
-    }
-  });
+  if (errorContext !== undefined) {
+    return `[${timestamp}] ${level}: ${stack || message} [${errorContext}]`;
+  } else {
+    return `[${timestamp}] ${level}: ${stack || message}`;
+  }
+});
 
 /** --- Set Log Transport to Console, a combined log file (logs of all level from info) 
  * and an error file (which logs only those whose severity-level is error) --- **/
-const setTrasnsport = () => [new transports.Console(), 
-    new transports.File({filename: COMBINED_LOGS_FILE,}), //combined logs
-    new transports.File({filename: ERROR_LOGS_FILE,level:'error'})]
+const setTrasnsport = () => [new transports.Console(),
+//new transports.File({ filename: COMBINED_LOGS_FILE, }), //combined logs
+//new transports.File({ filename: ERROR_LOGS_FILE, level: 'error' })]
+]
 
 /** --- Creating Logger object for logging --- **/
 const logger = createLogger({
   // level: "http", // logging level is set to http
   level: logLevels[LOG_LEVEL] !== undefined ? LOG_LEVEL : 'http',
   format: combine(
-      timestamp(),
-      align(),
-      errors({ stack: true }), //capture stacktrace
-      logFormat
+    timestamp(),
+    align(),
+    errors({ stack: true }), //capture stacktrace
+    logFormat
   ),
   silent: (NODE_ENV === 'test1'), //to pause logging in case of testing environment i.e. when NODE_ENV isset to "test"
-  defaultMeta: {service: 'my-service'},
+  defaultMeta: { service: 'my-service' },
   transports: setTrasnsport(), // seeting transport to define where the logs needs to be looged into
-  exceptionHandlers: [new transports.File({ filename: EXCEPTION_LOGS_FILE })], // to log uncaught exceptions
-  rejectionHandlers: [new transports.File({ filename: REJECTION_LOGS_FILE })], // to log uncaught promise rejections
+  //exceptionHandlers: [new transports.File({ filename: EXCEPTION_LOGS_FILE })], // to log uncaught exceptions
+  //rejectionHandlers: [new transports.File({ filename: REJECTION_LOGS_FILE })], // to log uncaught promise rejections
 });
 
 export { logger };

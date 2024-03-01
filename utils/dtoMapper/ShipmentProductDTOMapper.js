@@ -1,0 +1,32 @@
+import ShipmentProductDTO from "../../controllers/shipment/ShipmentProductDTO.js";
+import IDTOMapper from "./IDTOMapper.js";
+
+class ShipmentProductDTOMapper extends IDTOMapper {
+    constructor() {
+        super()
+    }
+
+    map(data) {
+        const shipmentProduct = new ShipmentProductDTO()
+        shipmentProduct.shipmentProductId = data.shipment_product_id
+        shipmentProduct.shipmentId = data.shipment_id
+        shipmentProduct.shipmentProductLotNo = data.shipment_product_lot_no
+        shipmentProduct.productId = data.product_id
+        shipmentProduct.productName = data.product_name
+        shipmentProduct.productTypeName = data.product_type_name
+        shipmentProduct.productDescription = data.product_description
+        shipmentProduct.productQty = data.product_qty
+        shipmentProduct.productUom = data.product_uom
+        shipmentProduct.blendPercentage = data.blend_percentage
+        shipmentProduct.productQtReceived = data.product_qty_received
+        shipmentProduct.productReceivedDescription = data.product_received_description
+        shipmentProduct.isDeleted = data.is_deleted
+        shipmentProduct.createdDate = data.created_date
+        shipmentProduct.createdBy = data.userId
+        shipmentProduct.modifiedDate = data.modified_date
+        shipmentProduct.modifiedBy = data.modified_by
+        return shipmentProduct
+    }
+}
+
+export default ShipmentProductDTOMapper

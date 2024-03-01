@@ -76,6 +76,189 @@ const getAllTracerTRF = async (req, res) => {
       );
       successMessage = tracerTestMessage.success.fetchedTRFRecords;
       break;
+
+    case TRCER_TESTS.TAGGING_DOWNLOADS:
+      logger.info(`${LoggerMessages.infoMessages.entered}getTrfInTaggingTeam`, {
+        errorContext: errorContext,
+      });
+      variableList.companyKeyId = req.user.companyId;
+      variableList.userId = req.user.userId;
+
+      // Validate Data
+      validatorResult = await tracerTestValidator.validateForTrfInTaggingTeam.validateAsync(variableList);
+      // Service Call
+      responseData = await tracerTestService.downloadTrfInTaggingTeam(validatorResult);
+      //calling DTO mapper (to convert the keys snake case to camel case)
+      var mappedData = responseData[1].map((tracerTest) =>
+        new tracerTestDTOMapper().map(tracerTest)
+      );
+      data = [responseData[0], mappedData]
+      // Setting Success Message
+      successMessage = tracerTestMessage.success.fetchData;
+      break;
+
+    case TRCER_TESTS.VCP_DOWNLOAD:
+      logger.info(`${LoggerMessages.infoMessages.entered}downloadTrfVcp`, {
+        errorContext: errorContext,
+      });
+      variableList.companyKeyId = req.user.companyId;
+      // Validate Data
+      validatorResult = await tracerTestValidator.validateForDownloadTrfVcp.validateAsync(variableList);
+      // Service Call
+      responseData = await tracerTestService.downloadTrfVcp(validatorResult);
+      //calling DTO mapper (to convert the keys snake case to camel case)
+      var mappedData = responseData[1].map((tracerTest) =>
+        new tracerTestDTOMapper().map(tracerTest)
+      );
+      data = [responseData[0], mappedData]
+      // Setting Success Message
+      successMessage = tracerTestMessage.success.fetchData;
+      break;
+
+    case TRCER_TESTS.LAB_MARKET_DOWNLOAD:
+      logger.info(`${LoggerMessages.infoMessages.entered}downloadTrf`, {
+        errorContext: errorContext,
+      });
+      variableList.companyKeyId = req.user.companyId;
+      variableList.userId = req.user.userId;
+      // Validate Data
+      validatorResult = await tracerTestValidator.validateForTrfInTaggingTeam.validateAsync(variableList);
+      // Service Call
+      responseData = await tracerTestService.downloadTrf(validatorResult);
+      //calling DTO mapper (to convert the keys snake case to camel case)
+      var mappedData = responseData[1].map((tracerTest) =>
+        new tracerTestDTOMapper().map(tracerTest)
+      );
+      data = [responseData[0], mappedData]
+      // Setting Success Message
+      successMessage = tracerTestMessage.success.fetchData;
+      break;
+  }
+  // Send Responce
+  if (data.length > 0) {
+    res.send({
+      error: 0,
+      message: successMessage,
+      data: data,
+      totalRecords: data.length,
+    });
+  } else {
+    res.send({
+      error: 0,
+      message: commonMessage.noRecords,
+      data: data,
+      totalRecords: data.length,
+    });
+  }
+  logger.info(`${LoggerMessages.infoMessages.exited}getAllTracerTRF`, {
+    errorContext: errorContext,
+  });
+};
+
+//CONTROLLER for FETCHING TRF DETAILS List By Id
+const getAllTracerTRFById = async (req, res) => {
+  logger.info(`${LoggerMessages.infoMessages.entered}getAllTracerTRFById`, {
+    errorContext: errorContext,
+  });
+  //Variable Decleration
+  var responseData = "";
+  var data = "";
+  var validatorResult = "";
+  var successMessage = "";
+  var queryType = req.query.type;
+  // var variableList = req.query;
+  // delete variableList.type;
+
+  //Switch to call respective service based on Type
+  switch (queryType) {
+    case TRCER_TESTS.SUBSCRIBERS_EMAILS:
+
+      logger.info(`${LoggerMessages.infoMessages.entered}getTracerSubscribersEmails`, {
+        errorContext: errorContext,
+      });
+      // Validate Data
+      validatorResult = await tracerTestValidator.validateForSubscribersEmails.validateAsync(req.params);
+      // Service Call
+      data = await tracerTestService.tracerSubscribersEmails(validatorResult);
+
+      // Setting Success Message
+      successMessage = tracerTestMessage.success.fetchData;
+      break;
+    case TRCER_TESTS.REJECTED_LAB_USERS_EMAILS:
+      logger.info(`${LoggerMessages.infoMessages.entered}getRejectedLabUsersEmails`, {
+        errorContext: errorContext,
+      });
+      // Validate Data
+      validatorResult = await tracerTestValidator.validateForSubscribersEmails.validateAsync(req.params);
+      // Service Call
+      data = await tracerTestService.rejectedLabUsersEmails(validatorResult);
+      // Setting Success Message
+      successMessage = tracerTestMessage.success.fetchData;
+      break;
+
+    case TRCER_TESTS.MARKETING_EMAILS:
+      logger.info(`${LoggerMessages.infoMessages.entered}getTracerMarketingEmails`, {
+        errorContext: errorContext,
+      });
+      // Validate Data
+      validatorResult = await tracerTestValidator.validateForSubscribersEmails.validateAsync(req.params);
+      // Service Call
+      data = await tracerTestService.tracerMarketingEmails(validatorResult);
+
+      // Setting Success Message
+      successMessage = tracerTestMessage.success.fetchData;
+      break;
+
+    case TRCER_TESTS.LAB_USERS_EMAILS:
+      logger.info(`${LoggerMessages.infoMessages.entered}getLabUsersEmails`, {
+        errorContext: errorContext,
+      });
+      // Validate Data
+      validatorResult = await tracerTestValidator.validateForSubscribersEmails.validateAsync(req.params);
+      // Service Call
+      data = await tracerTestService.labUsersEmails(validatorResult);
+      // Setting Success Message
+      successMessage = tracerTestMessage.success.fetchData;
+      break;
+
+    case TRCER_TESTS.DOCUMENTS:
+      logger.info(`${LoggerMessages.infoMessages.entered}getTrfDocuments`, {
+        errorContext: errorContext,
+      });
+      // Validate Data
+      validatorResult = await tracerTestValidator.validateForTrfId.validateAsync(req.params);
+      // Service Call
+      responseData = await tracerTestService.trfDocuments(validatorResult);
+      data = responseData.map((tracerTest) =>
+        new tracerTestDTOMapper().map(tracerTest)
+      );
+      // Setting Success Message
+      successMessage = tracerTestMessage.success.fetchData;
+      break;
+
+    case TRCER_TESTS.COURIER:
+      logger.info(`${LoggerMessages.infoMessages.entered}getTrfByCourierId`, {
+        errorContext: errorContext,
+      });
+      // Validate Data
+      validatorResult = await tracerTestValidator.validateForTrfCourierId.validateAsync({ courierId: req.params.id });
+      // Service Call
+      data = await tracerTestService.trfByCourierId(validatorResult);
+      // Setting Success Message
+      successMessage = tracerTestMessage.success.fetchData;
+      break;
+
+    default:
+      logger.info(`${LoggerMessages.infoMessages.entered}getTrfByTracerId`, {
+        errorContext: errorContext,
+      });
+      // Validate Data
+      validatorResult = await tracerTestValidator.validateForTrfId.validateAsync(req.params);
+      // Service Call
+      data = await tracerTestService.trfByTracerId(validatorResult);
+      // Setting Success Message
+      successMessage = tracerTestMessage.success.fetchData;
+
   }
   // Send Responce
   if (data.length > 0) {
@@ -143,6 +326,7 @@ const createTracerTest = async (req, res) => {
     error: 0,
     message: successMessage,
   });
+  // Log exit
   logger.info(`${LoggerMessages.infoMessages.exited}createTracerTest`, {
     errorContext: errorContext,
   });
@@ -201,7 +385,7 @@ const editTracerTest = async (req, res) => {
     throw new apiError.APIError(
       httpStatus.CONFLICT,
       tracerTestMessage.error.trfNotExists
-    ); //If TRF does not exists
+    ); // If TRF does not exist
   }
 
   //Setting Success Message
@@ -211,6 +395,7 @@ const editTracerTest = async (req, res) => {
     error: 0,
     message: successMessage,
   });
+  // Log exit
   logger.info(`${LoggerMessages.infoMessages.exited}editTracerTest`, {
     errorContext: errorContext,
   });
@@ -379,6 +564,19 @@ const setTracerTestStatus = async (req, res) => {
       }
       successMessage = tracerTestMessage.success.notVerifiedTRFRecord;
       break;
+    case TRCER_TESTS.VERIFY:
+      logger.info(`${LoggerMessages.infoMessages.entered}verifyTrf`, {
+        errorContext: errorContext,
+      });
+      reqValues.sampleNo = req.body.sampleNo;
+      reqValues.referenceNo = req.body.referenceNo;
+      // reqValues.
+      // Validate Data
+      validatorResult = await tracerTestValidator.validateForTrfVerification.validateAsync(reqValues);
+      // Service Call
+      data = await tracerTestService.verifyTrf(validatorResult);
+      // Setting Success Message
+      successMessage = tracerTestMessage.success.verifiedTRF;
   }
   // Send Responce
   res.send({
@@ -398,7 +596,7 @@ const deleteTracerTest = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered}deleteTracerTest`, {
     errorContext: errorContext,
   });
-  //Variable Decleration
+  // Variable Declaration
   var data = "";
   var requestData = "";
   var validatorResult = "";
@@ -421,7 +619,7 @@ const deleteTracerTest = async (req, res) => {
     throw new apiError.APIError(
       httpStatus.CONFLICT,
       tracerTestMessage.error.trfNotExists
-    ); //If TRF does not exists
+    ); // If TRF does not exist
   }
   //Setting Success Message
   successMessage = tracerTestMessage.success.deletedTRF;
@@ -430,15 +628,21 @@ const deleteTracerTest = async (req, res) => {
     error: 0,
     message: successMessage,
   });
+  // Log exit
   logger.info(`${LoggerMessages.infoMessages.exited}deleteTracerTest`, {
     errorContext: errorContext,
   });
 };
 
+
+
+
+
 export default {
   getAllTracerTRF,
+  getAllTracerTRFById,
   createTracerTest,
   editTracerTest,
   setTracerTestStatus,
-  deleteTracerTest,
+  deleteTracerTest
 };

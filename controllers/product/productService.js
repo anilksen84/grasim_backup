@@ -1,0 +1,107 @@
+import { checkIfSomethingExists, getNextIdToInsert } from '../../helpers/commonFunctions.js';
+import { APIError } from "../../utils/api-error.js"
+import ProductDTOMapper from '../../utils/dtoMapper/ProductDTOMapper.js';
+import ProductEntityMapper from '../../utils/entityMapper/ProductEntityMapper.js';
+import productDAO from './productDAO.js'
+import httpStatus from 'http-status'
+
+// SERVICE TO GET PRODUCT DETAIL BY productId
+const getProductByID = async (results) => {
+    const products = await productDAO.getProductByID(results.productId)
+    return products.map((product) => new ProductDTOMapper().map(product))
+}
+
+// SERVICE TO GET PRODUCT LISTING
+const getAllProducts = async (result) => {
+    const recordEndCount = result.pageNumber * result.pageSize; // SETTING END COUNT
+    const recordStartCount = recordEndCount - result.pageSize; // GETTING START COUNT FROM START COUNT
+    const data = await productDAO.getAllProducts(result.searchText, result.pageSize, recordStartCount)
+    //console.log("DATAAAAA Products", data)
+    const products = data.map((p) => new ProductDTOMapper().map(p))
+    //console.log("products", products)
+    const totalRecords = await productDAO.getTotalProductCount(result.searchText)
+    return [products, totalRecords.length]
+}
+
+// SERVICE TO GET PRODUCTS BY COMPANY FKP
+const getProductsByCompanyID = async (result) => {
+    const products = await productDAO.getProductsByCompanyID(result.companyId) // PASSING A COMPANY ID
+    return products.map((product) => new ProductDTOMapper().map(product))
+}
+
+// SERVICE TO GET PRODUCT BY ROLE ID
+const getProductsByCompanyRoleId = async (result) => {
+    const products = await productDAO.getProductsByCompanyRoleId(result.companyId, result.companyRoleId) // PASSING A COMPANY ROLE ID
+    return products.map((product) => new ProductDTOMapper().map(product))
+}
+
+// SERVICE TO GET PRODUCT BY PRODUCT TYPE ID
+const getProductsByProductTypeId = async (result) => {
+    const products = await productDAO.getProductsByProductTypeId(result.productTypeId) // PASSING A PRODUCT TYPE ID
+    return products.map((product) => new ProductDTOMapper().map(product))
+}
+
+const updateProduct = async (_product) => {
+    // CHECKING IF PRODUCT WITH THE SAME NAME EXISTS OR NOT
+    const isProductExists = await productDAO.isProductNameDuplicate(_product.productName, _product.productId) // TO CHECK IF PRODUCT EXISTS 
+    if (isProductExists) {
+        // THROWING ERROR IF PRODUCT EXISTS
+        throw new APIError(httpStatus.CONFLICT, "Product already exists")
+    } else {
+        const product = new ProductEntityMapper().map(_product)
+        await productDAO.updateProduct(product);
+    }
+    return;
+}
+
+const addProduct = async (result) => {
+    // CHECKING IF PRODUCT WITH THE SAME NAME EXISTS OR NOT
+    const productExists = await checkIfSomethingExists("product", "product_name", result.productName) // TO CHECK IF PRODUCT EXISTS 
+
+    if (productExists) { throw new APIError(httpStatus.CONFLICT, "Product already exists") } // THROW AN ERROR IF PRODUCT NAME IS ALREADY PRESENT
+
+    // GETTING ID TO INSERT
+    const id = await getNextIdToInsert('product_id', 'product') // GENERATE NEXT PRODUCT ID
+
+    result.productId = id
+    const product = new ProductEntityMapper().map(result)
+    await productDAO.addProduct(product)
+    return id
+}
+
+const deleteProduct = async (result) => {
+    return await productDAO.deleteProduct(result)
+}
+
+const getProductType = async () => {
+ const products  = await productDAO.getProductType()
+ return products.map((product) => new ProductDTOMapper().map(product))
+}
+
+
+const getProductUom = async (result) => {
+    let data
+    // const productTypeId = await productDAO.getProductTypeId(result)   
+    // result.productTypeId = productTypeId[0].product_type_id;
+    if(result.productTypeId==null || result.productTypeId == ''){
+     data = await productDAO.getProductAllUom()
+    }
+    else{
+     data = await productDAO.getProductUom(result)
+    }
+    return data
+}
+
+
+export default {
+    getAllProducts,
+    getProductByID,
+    getProductsByProductTypeId,
+    getProductsByCompanyID,
+    getProductsByCompanyRoleId,
+    updateProduct,
+    addProduct,
+    deleteProduct,
+    getProductType,
+    getProductUom
+}

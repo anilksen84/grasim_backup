@@ -33,6 +33,18 @@ const getUserById = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.exited} getUserById`, { filepath: filePath })
 }
 
+//  CONTROLLER USED TO FETCH USERS BY ID FOR ADMIN
+const getUserDetails = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} getUserDetails`, { filepath: filePath })
+    const data = await userService.getUserById(req.user)
+    res.send({
+        success: USERS.SUCCESS,
+        msg: USERS.SUCCESS_MSG,
+        data: data
+    })
+    logger.info(`${LoggerMessages.infoMessages.exited} getUserDetails`, { filepath: filePath })
+}
+
 // CONTROLLER TO CREATE USER
 const addUser = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} addUser`, { filepath: filePath })
@@ -65,5 +77,6 @@ export default {
     getUsers,
     getUserById,
     addUser,
-    deleteUser
+    deleteUser,
+    getUserDetails
 }
