@@ -8,6 +8,7 @@ lookUpsRoute.get('/product-types', lookUpsController.getProductTypes) // to get 
 lookUpsRoute.get('/company-types', lookUpsController.getCompanyTypes)
 lookUpsRoute.get('/company-types-register', lookUpsController.getCompanyTypesRegister)
 lookUpsRoute.get('/company-access', lookUpsController.getCompanyAccess)
+lookUpsRoute.get('/tracer-region',lookUpsController.getAllTracerMarketingRegion)// to get all trcaer region
 
 
 export default lookUpsRoute;
