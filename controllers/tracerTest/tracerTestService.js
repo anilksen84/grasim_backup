@@ -135,7 +135,8 @@ const getAllTracerTRF = async (values) => {
   const record_start_count = record_end_count - values.pageSize + 1; //to set record start index
   values.recordStartCount = record_start_count;
   const allTracerTRFData = await tracerTestDAO.getAllTracerTRF(values);
-  return allTracerTRFData;
+  const allTracerTRFCount =  await tracerTestDAO.getRecordCountAllTracerTRF(values);
+  return [allTracerTRFData,allTracerTRFCount];
 };
 
 //Service to get List of TRF and details by a company key Id (VCP Other than Brand)

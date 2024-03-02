@@ -26,6 +26,7 @@ const getAllTracerTRF = async (req, res) => {
   });
   //Variable Decleration
   var responseData = "";
+  var totalRecordsCounts = 0;
   var data = "";
   var validatorResult = "";
   var successMessage = "";
@@ -47,7 +48,7 @@ const getAllTracerTRF = async (req, res) => {
           variableList
         );
       //Service Call
-      responseData = await tracerTestService.getAllTracerTRF(validatorResult);
+      [responseData,totalRecordsCounts] = await tracerTestService.getAllTracerTRF(validatorResult);
       //calling DTO mapper (to convert the keys from snake case to camel case)
       data = responseData.map((tracerTest) =>
         new tracerTestDTOMapper().map(tracerTest)
@@ -140,14 +141,14 @@ const getAllTracerTRF = async (req, res) => {
       error: 0,
       message: successMessage,
       data: data,
-      totalRecords: data.length,
+      totalRecords: totalRecordsCounts[0].count,
     });
   } else {
     res.send({
       error: 0,
       message: commonMessage.noRecords,
       data: data,
-      totalRecords: data.length,
+      totalRecords: totalRecordsCounts[0]?.count,
     });
   }
   logger.info(`${LoggerMessages.infoMessages.exited}getAllTracerTRF`, {

@@ -161,13 +161,13 @@ const getAllTracerTRF = async (values) => {
   FROM tracer_trf 
   INNER JOIN vw_companies vwc ON vwc.company_key_id = tracer_trf.company_key_id 
   WHERE  (tracer_trf.company_key_id IN (SELECT company_key_id FROM vw_companies WHERE is_deleted=0) AND tracer_trf.is_deleted=0 AND courier_id is not null
-            AND (   $searchText :: varchar is null 
+            AND (   $searchText :: varchar is null OR $searchText :: varchar = ''
             OR vwc.company_name like concat('%', $searchText :: varchar, '%')
             OR tracer_trf.reference_courier_id like concat('%', $searchText :: varchar, '%')
             OR tracer_trf.courier_id like concat('%', $searchText :: varchar, '%')    
             OR tracer_trf.invoice_number like concat('%', $searchText :: varchar, '%')   
             )
-            AND (    $trfStatus:: varchar is null          
+            AND (    $trfStatus:: varchar is null OR $trfStatus:: varchar = ''          
               OR $trfStatus:: varchar = 'Submitted' AND tracer_trf.is_submitted = 1  AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
               OR $trfStatus:: varchar = 'Pending' AND tracer_trf.is_submitted = 0 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
               OR $trfStatus:: varchar = 'Under Testing' AND tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
@@ -176,22 +176,63 @@ const getAllTracerTRF = async (values) => {
               OR $trfStatus:: varchar = 'Rejected' AND tracer_trf.is_submitted = 1 AND tracer_trf.is_reject_reason = 1                
             )
             AND (
-            $fromDate :: date is null
-              OR (tracer_trf.created_date >= CAST($fromDate :: date AS DATE)  
-              AND tracer_trf.created_date < DATE_ADD(CAST($toDate :: date AS DATE), INTERVAL '1 DAY')
+            $fromDate :: varchar is null OR $toDate :: varchar is null OR $fromDate :: varchar = '' OR $toDate :: varchar = ''
+              OR (tracer_trf.created_date >= CAST($fromDate :: varchar AS DATE)  
+              AND tracer_trf.created_date < DATE_ADD(CAST($toDate :: varchar AS DATE), INTERVAL '1 DAY')
             )
             AND
             (CASE 
                   WHEN $userId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1) THEN
                   tracer_trf.tracer_region = (SELECT country FROM company WHERE company_id=$companyKeyId)
                   ELSE tracer_trf.tracer_region is not null            
-              END)))ORDER BY tracer_trf.trf_id DESC;`,
+              END)))ORDER BY tracer_trf.trf_id DESC LIMIT $pageSize OFFSET $recordStartCount;`,
     {
       type: QueryTypes.SELECT,
       bind: values,
     }
   );
   return allTracerTRFData;
+};
+
+//DAO to get record count of all Tracer TRF (Marketing and Lab Team)
+const getRecordCountAllTracerTRF = async (values) => {
+  const allTracerTRFCount = await sequelize.query(
+    `
+  SELECT COUNT(*)
+  FROM tracer_trf 
+  INNER JOIN vw_companies vwc ON vwc.company_key_id = tracer_trf.company_key_id 
+  WHERE  (tracer_trf.company_key_id IN (SELECT company_key_id FROM vw_companies WHERE is_deleted=0) AND tracer_trf.is_deleted=0 AND courier_id is not null
+            AND (   $searchText :: varchar is null OR $searchText :: varchar = ''
+            OR vwc.company_name like concat('%', $searchText :: varchar, '%')
+            OR tracer_trf.reference_courier_id like concat('%', $searchText :: varchar, '%')
+            OR tracer_trf.courier_id like concat('%', $searchText :: varchar, '%')    
+            OR tracer_trf.invoice_number like concat('%', $searchText :: varchar, '%')   
+            )
+            AND (    $trfStatus:: varchar is null OR $trfStatus:: varchar = ''          
+              OR $trfStatus:: varchar = 'Submitted' AND tracer_trf.is_submitted = 1  AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
+              OR $trfStatus:: varchar = 'Pending' AND tracer_trf.is_submitted = 0 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
+              OR $trfStatus:: varchar = 'Under Testing' AND tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
+              OR $trfStatus:: varchar = 'Verified' AND tracer_trf.is_verified = 1 AND tracer_trf.is_reject_reason = 0
+              OR $trfStatus:: varchar = 'Not Verified' AND tracer_trf.is_rejected = 1 AND tracer_trf.is_reject_reason = 0
+              OR $trfStatus:: varchar = 'Rejected' AND tracer_trf.is_submitted = 1 AND tracer_trf.is_reject_reason = 1                
+            )
+            AND (
+            $fromDate :: varchar is null OR $toDate :: varchar is null OR $fromDate :: varchar = '' OR $toDate :: varchar = ''
+              OR (tracer_trf.created_date >= CAST($fromDate :: varchar AS DATE)  
+              AND tracer_trf.created_date < DATE_ADD(CAST($toDate :: varchar AS DATE), INTERVAL '1 DAY')
+            )
+            AND
+            (CASE 
+                  WHEN $userId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1) THEN
+                  tracer_trf.tracer_region = (SELECT country FROM company WHERE company_id=$companyKeyId)
+                  ELSE tracer_trf.tracer_region is not null            
+              END)));`,
+    {
+      type: QueryTypes.SELECT,
+      bind: values,
+    }
+  );
+  return allTracerTRFCount;
 };
 
 //DAO to get List of TRF and details by a company key Id (All VCP Other than Brand)
@@ -1333,6 +1374,7 @@ export default {
   getSanitizedBrandName,
   getSanitizedOtherBrandName,
   getAllTracerTRF,
+  getRecordCountAllTracerTRF,
   getTrfEmailData,
   getTracerTRFListForNonBrand,
   getTracerTRFRegion,
