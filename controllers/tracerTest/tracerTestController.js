@@ -68,7 +68,7 @@ const getAllTracerTRF = async (req, res) => {
           variableList
         );
       //Service Call
-      responseData = await tracerTestService.getTracerTRFListForNonBrand(
+      [responseData,totalRecordsCounts] = await tracerTestService.getTracerTRFListForNonBrand(
         validatorResult
       );
       //calling DTO mapper (to convert the keys from snake case to camel case)
