@@ -6,6 +6,7 @@ import { LoggerMessages } from '../../utils/Messages.js';
 import { logger } from '../../config/logger.js';
 import { COMPANIES } from '../../helpers/commonStrings.js';
 import CompanyDTOMapper from '../../utils/dtoMapper/CompanyDTOMapper.js';
+import CertificateDTOMapper from '../../utils/dtoMapper/CertificateDTOMapper.js';
 const filePath = fileURLToPath(import.meta.url);
 
 const getCompaniesByTypeId = async (req, res) => {
@@ -76,10 +77,11 @@ const getCompanyById = async (req, res) => {
         const data = await companyService.getCertificateDataByCompanyKeyId(
             validatorResult
         );
+        const responseData = data.map((certificate) => new CertificateDTOMapper().map(certificate))
         res.status(httpStatus.OK).send({
             error: 0,
             msg: COMPANIES.FETCHED_SUCCESS_MESSAGE,
-            data: data
+            data: responseData
         });
         logger.info(`${LoggerMessages.infoMessages.entered}getCompanyCertificates`, { filepath: filePath });
     }
