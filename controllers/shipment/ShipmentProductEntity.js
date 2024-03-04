@@ -1,0 +1,38 @@
+class ShipmentProductEntity {
+    shipment_product_id
+    shipment_id	
+    shipment_product_lot_no	
+    product_id	
+    product_description	
+    product_qty	
+    product_uom	
+    blend_percentage	
+    product_qty_received	
+    product_received_description	
+    is_deleted	
+    created_date	
+    created_by	
+    modified_date	
+    modified_by	
+    order_id	
+}
+export default ShipmentProductEntity
+
+// shipmentProductId
+// shipmentId
+// shipmentProductLotNo
+// productId
+// productName
+// productTypeName
+// productDescription
+// productQty
+// productUOM
+// blendPercentage
+// productQtReceived
+// productReceivedDescription
+// isDeleted
+// createdDate
+// createdBy
+// modifiedDate
+// modifiedBy
+// orderId

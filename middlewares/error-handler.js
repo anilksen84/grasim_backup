@@ -1,7 +1,5 @@
 import httpStatus from 'http-status';
-import { ValidationError } from 'express-json-validator-middleware';
 import { logger } from "../config/logger.js";
-import { fileURLToPath } from "url";
 import { LoggerMessages } from "../utils/Messages.js"
 
 import * as errors from '../utils/api-error.js';
@@ -12,6 +10,7 @@ export default async (err, req, res, next) => {
   let { status } = err;
   const { message } = err;
   console.log(err)
+
   let error = {};
   let msg;
   let loggerMsg;
@@ -25,13 +24,15 @@ export default async (err, req, res, next) => {
     status = httpStatus.PRECONDITION_FAILED;
     msg = err.message;
     error = err.validationErrors;
-    loggerMsg = LoggerMessages.errorMessages.validationError;
+
+    logger.error(`${LoggerMessages.errorMessages.validationError}${msg}`);
   }
   else {
     status = httpStatus.INTERNAL_SERVER_ERROR;
     msg = 'Something went wrong!';
     error = err;
-    loggerMsg = LoggerMessages.errorMessages.otherError;
+
+    logger.error(`${LoggerMessages.errorMessages.otherError}${err.message}`);
   }
   logger.error(`${loggerMsg}${msg}`);
 

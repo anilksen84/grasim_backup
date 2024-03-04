@@ -1,44 +1,54 @@
 class CompanyDTO {
-    companyId;
-    companyName;
-    companyAddress;
-    parentCompanyId;
-    parentCompanyName;
-    companyUrl;
-    companyDesc;
-    rejectedReason;
-    rejectedDate;
-    companyGst;
-    isActive;
-    isDeleted;
-    country;
-    state;
-    city;
-    zip;
-    emailAddress;
-    phoneNumber;
-    additionalPhone;
-    latitude;
-    longitude;
-    isExternal;
-    isExport;
-    referredName;
-    referredCompanyName;
-    referredEmail;
-    referredPhone;
-    companyLogo;
-    additionalEmail;
-    awards;
-    createdDate;
-    modifiedDate;
-    createdBy;
-    modifiedBy;
-    isdCode;
-    additionalIsdCode;
-    companyKeyId;
-    companyTypeId;
-    companyTypeName;
-    companyTypeShortname;
+    companyKeyId
+    companyId
+    companyName
+    companyTypeId
+    companyTypeName
+    address
+    parentCompanyName
+    url
+    description
+    gst
+    zip
+    emailAddress
+    isdCode
+    additionalIsdCode
+    phoneNumber
+    createdDate
+    modifiedDate
+    companyTypeShortname
+    companyRoles
+    companyRoleId
+    companyName
+    isDeleted
+    parentCompanyId
+    longitude
+    latitude
+    state
+    city
+    country
+    isExternal
+    isActive
+    isExport
+    referredName
+    referredCompanyName
+    referredEmail
+    referredPhone
+    rejectedReason
+    rejectedDate
+    awards
+    additionalEmail
+    companyBuName
+    companyBuId
+    // user = new UserDTO()
+    // TODO : TO MAKE CHANGES TO THIS OBJECT 
+    user = {
+        firstName: '',
+        lastName: '',
+        additionalPhone: '',
+        prefix: '',
+        prefixName: ''
+    }
 }
 
 export default CompanyDTO

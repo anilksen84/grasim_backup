@@ -1,6 +1,7 @@
 import { checkIfSomethingExists, getNextIdToInsert } from '../../helpers/commonFunctions.js';
 import { APIError } from "../../utils/api-error.js"
 import ProductDTOMapper from '../../utils/dtoMapper/ProductDTOMapper.js';
+import ProductEntityMapper from '../../utils/entityMapper/ProductEntityMapper.js';
 import productDAO from './productDAO.js'
 import httpStatus from 'http-status'
 
@@ -38,13 +39,14 @@ const getProductsByProductTypeId = async (result) => {
     return products.map((product) => new ProductDTOMapper().map(product))
 }
 
-const updateProduct = async (product) => {
+const updateProduct = async (_product) => {
     // CHECKING IF PRODUCT WITH THE SAME NAME EXISTS OR NOT
-    const isProductExists = await productDAO.isProductNameDuplicate(product.productName, product.productId) // TO CHECK IF PRODUCT EXISTS 
+    const isProductExists = await productDAO.isProductNameDuplicate(_product.productName, _product.productId) // TO CHECK IF PRODUCT EXISTS 
     if (isProductExists) {
         // THROWING ERROR IF PRODUCT EXISTS
         throw new APIError(httpStatus.CONFLICT, "Product already exists")
     } else {
+        const product = new ProductEntityMapper().map(_product)
         await productDAO.updateProduct(product);
     }
     return;
@@ -59,9 +61,9 @@ const addProduct = async (result) => {
     // GETTING ID TO INSERT
     const id = await getNextIdToInsert('product_id', 'product') // GENERATE NEXT PRODUCT ID
 
-    result.id = id
-    await productDAO.addProduct(result) // USER ID FROM LOGGED IN USER
-
+    result.productId = id
+    const product = new ProductEntityMapper().map(result)
+    await productDAO.addProduct(product)
     return id
 }
 

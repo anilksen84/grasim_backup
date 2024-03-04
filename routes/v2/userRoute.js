@@ -1,15 +1,6 @@
-import express from 'express';
-import userController from '../../controllers/user/userController.js'
-import authHandler from '../../middlewares/authHandler.js';
-const user = express.Router();
-user.use(authHandler.checkTokenValidation)
+import express from 'express'
 
-user.get("/", userController.getUsers)
+const user = express.Router()
 
-user.get("/:userId", userController.getUserById)
 
-user.post("/", userController.addUser)
-
-user.delete("/:userId", userController.deleteUser)
-
-export default user;
+export default user

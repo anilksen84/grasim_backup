@@ -11,8 +11,8 @@
 
 //import { CompanyViewsDTO } from "./companyViewsDTO"
 import CompanyDTO from "../company/CompanyDTO.js";
-import ProductDTO from "../product/ProductDTO.js";
-import OrderProductDTO from "./OrderProductDTO.js";
+//import ProductDTO from "../product/ProductDTO.js";
+//import OrderProductDTO from "./OrderProductDTO.js";
  class OrderDTO{
   orderId;	
   orderNumber;	
@@ -42,7 +42,6 @@ import OrderProductDTO from "./OrderProductDTO.js";
   isFulfilledEnabled
   isCsv
   orderStage
-  orderProducts = []
 }
 export default OrderDTO
 
