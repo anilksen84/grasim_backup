@@ -92,6 +92,9 @@ const linkShipment = async (value) => {
     const incrementedVal = maxValue[0].max + 1;
     value.incrementedOrderShipmentID = incrementedVal;
     await shipmentDAO.insertIntoOrderShipments(value);
+    const orderShipmentId = await shipmentDAO.getMaxOrderShipmentId();
+    value.orderShipmentId = orderShipmentId
+
   }
   if (value.orderShipmentId > 0) {
     const assetId = await shipmentDAO.selectAssetID(value);

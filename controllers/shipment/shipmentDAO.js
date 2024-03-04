@@ -3094,6 +3094,16 @@ const insertIntoOrderShipments = async (value) => {
         }
     );
 }
+const getMaxOrderShipmentId = async (value) => {
+    const res = await sequelize.query(`select MAX(order_shipment_id)  as id from order_shipments);`,
+        {
+            bind: value,
+            type: QueryTypes.SELECT
+        }
+    );
+
+    return res[0].id
+}
 const selectAssetID = async (value) => {
     const assetID = await sequelize.query(`SELECT asset_id from orders WHERE order_id = $orderId limit 1;`,
         {
@@ -3617,5 +3627,5 @@ export default {
     , CheckExistShipmentProduct, insertIntoShipmentProduct, getShipmentProductLotsByShipmentId, getExternalShipmentDetails, getShipmentProductIdByProduct, insertIntoShipmentProductShipment
     , selectIsReceived, deleteShipmentProductLots, selectProductId, insertIntoTempRec, selectOrderId, insertIntoExtShipment, viewExtShipment, insertIntoShipment, checkDuplicateInvoiceShipment
     , checkExistCompanyRolesMapping, getUomWithoutType, getUomWithType, getNextIdToInsertShipmentId, getNextIdToInsertExternal, getNextIdToInsertExtVendorShipmentId, getBuyerCompanies, getCompanyBu,//,selectCreatedDate,getShipmentsProductByOrderId
-    getOrderIdAndOrderNumberByCompanyKeyID, getBuyerOrders, getTotalBuyerOrderCount, deleteShipmentProductLotsByProductLotId//getNewShipmentCount
+    getOrderIdAndOrderNumberByCompanyKeyID, getBuyerOrders, getTotalBuyerOrderCount, deleteShipmentProductLotsByProductLotId,getMaxOrderShipmentId//getNewShipmentCount
 };

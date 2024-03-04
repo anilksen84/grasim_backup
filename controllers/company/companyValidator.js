@@ -18,6 +18,13 @@ const validateForCertificateDataFetch = Joi.object().keys({
     pageSize: Joi.number().required(),
     pageNumber: Joi.number().required(),
 });
+const validateForCertificateDataFetchWithId = Joi.object().keys({
+    companyKeyId: Joi.number().required(),
+    searchText: Joi.string().default("").allow(""), // allowing empty string to be passed
+    pageSize: Joi.number().required(),
+    pageNumber: Joi.number().required(),
+    certificateId: Joi.number().required(),
+});
 
 // VALIDATOR FOR deleteCompany CONTROLLER
 const deleteCompanyValidator = Joi.object().keys({
@@ -247,6 +254,7 @@ export default {
     getCompanyListingForBrandValidator,
     getCompanyByRoleValidator,
     validateForCertificateDataFetch,
+    validateForCertificateDataFetchWithId,
     validateForForestDocument,
     validateForActiveCompaniesList,
     validateForPendingCompaniesList,

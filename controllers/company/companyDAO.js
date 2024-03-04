@@ -1386,6 +1386,38 @@ const getAllBrandCompanies = async () => {
 
 //DAO to get certificates details by company key id
 const getCertificateDataByCompanyKeyId = async (values) => {
+    if (typeof values.certificateId !== 'undefined') {
+        console.log('here',values)
+        const certificateData = await sequelize.query(
+            `SELECT 
+        c.certificate_id,
+        c.certificate_list_id,
+        cl.certificate_name as certificate_name,
+        c.certificate_issuing_body_id,
+        cib.certificate_issuing_body_name,
+        c.date_of_issue, 
+        c.date_of_expiry,
+        c.credentials_id,
+        c.credentials_url,
+        c.certificate_does_not_expire_yn,
+        c.certificate_path,
+        c.other_cert_name,
+        c.company_key_id,
+        c.is_active
+      FROM certificates c
+      INNER JOIN certificate_list cl ON c.certificate_list_id = cl.certificate_id
+      INNER JOIN certificate_issuing_body cib ON c.certificate_issuing_body_id = cib.certificate_issuing_body_id
+      WHERE c.is_deleted=0 and c.is_active = 1 and c.company_key_id = $companyKeyId and c.certificate_id = $certificateId
+
+      ORDER BY cl.certificate_name `,
+            {
+                type: QueryTypes.SELECT,
+                bind: values,
+            }
+        );
+        return certificateData;
+      }else{
+        console.log('here2',values)
     const certificateData = await sequelize.query(
         `SELECT 
     c.certificate_id,
@@ -1419,6 +1451,7 @@ const getCertificateDataByCompanyKeyId = async (values) => {
         }
     );
     return certificateData;
+    }
 };
 //DAO to get all forest documents of respective company by company key id
 const getForestDoecumentsByCompanyKeyId = async (values) => {
@@ -1668,9 +1701,51 @@ const updatePendingCompanyMap = async (value) => {
     return result;
 };
 
+const getForestProductMapId = async (value) => {
+   const res = await sequelize.query(`SELECT forest_product_map_id FROM forest_product_mapping WHERE forest_company_key_id = $companyKeyId`, {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+
+    if(res.length > 0){
+        return res[0].forest_product_map_id
+    }else{
+        return 0
+    }
+}
+
+const updateForestProductMap = async (value) => {
+    console.log(value)
+    const result = await sequelize.query(`UPDATE forest_product_mapping
+    SET product_id = $productId
+    WHERE forest_product_map_id = $forestProductMapId;`,
+
+        {
+            bind: value,
+            type: QueryTypes.UPDATE
+        });
+    return result;
+};
+
+const getpulpConversionFactorId = async (value) => {
+    const res = await sequelize.query(`SELECT conversion_factor_id FROM pulp_conversion_factor WHERE company_key_id = $companyKeyId`, {
+         type: QueryTypes.SELECT,
+         bind: value
+     })
+ 
+     if(res.length > 0){
+         return res[0].conversion_factor_id
+     }else{
+         return 0
+     }
+ }
+
 
 
 export default {
+    getpulpConversionFactorId,
+    updateForestProductMap,
+    getForestProductMapId,
     getPendingCompanies,
     getCompaniesByCompanyTypeId,
     getMaxVersionFromCompanyHistoryTable,

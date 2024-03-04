@@ -623,34 +623,29 @@ const updatePendingCompanyAdmin = async (value) => {
 
         await companyDAO.updateCompanyAdmin(value);
 
+        const forestProductMapId = await companyDAO.getForestProductMapId(value)     
 
+        if (value.companyTypeId == 11) {
 
-        // if (value.companyTypeId == 11) {
+            if(forestProductMapId == 0 ){
+                await companyDAO.createForestProductMap(value);
+            }else{
+                value.forestProductMapId = forestProductMapId
+                await companyDAO.updateForestProductMap(value);
+            }          
 
-        //     if(for)
+         }
 
-        //     await companyDAO.createForestProductMap(value);
+         const pulpConversionFactorId = await companyDAO.getpulpConversionFactorId(value)  
 
-        // }
+         if (pulpConversionFactorId == 10) {
 
-        // const data2 = await sequelize.query(`SELECT MAX(company_key_id) as company_key_id FROM company_type_map`);
+             await companyDAO.pulpConversionFactor(value);
 
-        // const companyKeyId = data2[0][0].company_key_id
+        }else{
 
-        // value.companyKeyId = companyKeyId
-
-
-        // if (value.companyTypeId == 11) {
-
-        //     await companyDAO.createForestProductMap(value);
-
-        // }
-
-        // if (value.companyTypeId == 10) {
-
-        //     await companyDAO.pulpConversionFactor(value);
-
-        // }
+            
+        }
 
         // var rolesIds = value.companyRolesIds + ','
         // var array = new Array();

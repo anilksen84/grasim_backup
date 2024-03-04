@@ -48,15 +48,31 @@ const getCompanyById = async (req, res) => {
     } else if (action.type == COMPANIES.CERTIFICATES) {
         logger.info(`${LoggerMessages.infoMessages.entered}getCompanyCertificates`, { filepath: filePath });
         let values = req.query;
-        const companyId = req.user.companyId;
-        const validatorResult =
+        const companyId = req.params.companyId;
+        let validatorResult = ''
+        if (typeof values.certificateId !== 'undefined') {
+        validatorResult =
+            await companyValidator.validateForCertificateDataFetchWithId.validateAsync(
+                {
+                    pageSize: values.pageSize,
+                    pageNumber: values.pageNumber,
+                    companyKeyId: companyId,
+                    certificateId: values.certificateId
+    
+                }
+            );
+        }else{
+            validatorResult =
             await companyValidator.validateForCertificateDataFetch.validateAsync(
                 {
                     pageSize: values.pageSize,
                     pageNumber: values.pageNumber,
                     companyKeyId: companyId
+    
                 }
             );
+
+        }
         const data = await companyService.getCertificateDataByCompanyKeyId(
             validatorResult
         );
