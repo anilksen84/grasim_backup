@@ -3138,8 +3138,9 @@ const CheckExistShipmentProduct = async (value) => {
 }
 const insertIntoShipmentProduct = async (value) => {
     console.log('Insrt',value)
-    return await sequelize.query(`INSERT INTO shipment_product(shipment_id, product_id, product_description, product_qty, product_qty_received, product_uom, blend_percentage, created_by)
-    SELECT shipment_id, product_id, product_description, product_qty, product_qty, product_uom, blend_percentage, user_id
+    const shipmentId = value.shipment_id
+    return await sequelize.query(`INSERT INTO shipment_product(shipment_product_id,shipment_id, product_id, product_description, product_qty, product_qty_received, product_uom, blend_percentage, created_by)
+    SELECT (select MAX(shipment_product_id) from shipment_product) + 1, ${shipmentId}, product_id, product_description, product_qty, product_qty, product_uom, blend_percentage, ${value.userId}
         FROM order_product where order_id = $orderId AND  product_id NOT IN (select product_id from temp_rec_ship where total = 0 and order_id = $orderId group by product_id);`,
         {
             bind: value,
