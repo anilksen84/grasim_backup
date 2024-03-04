@@ -3095,7 +3095,7 @@ const insertIntoOrderShipments = async (value) => {
     );
 }
 const getMaxOrderShipmentId = async (value) => {
-    const res = await sequelize.query(`select MAX(order_shipment_id)  as id from order_shipments);`,
+    const res = await sequelize.query(`select MAX(order_shipment_id)  as id from order_shipments`,
         {
             bind: value,
             type: QueryTypes.SELECT
@@ -3137,6 +3137,7 @@ const CheckExistShipmentProduct = async (value) => {
     return orderShipment;
 }
 const insertIntoShipmentProduct = async (value) => {
+    console.log('Insrt',value)
     return await sequelize.query(`INSERT INTO shipment_product(shipment_id, product_id, product_description, product_qty, product_qty_received, product_uom, blend_percentage, created_by)
     SELECT shipment_id, product_id, product_description, product_qty, product_qty, product_uom, blend_percentage, user_id
         FROM order_product where order_id = $orderId AND  product_id NOT IN (select product_id from temp_rec_ship where total = 0 and order_id = $orderId group by product_id);`,
