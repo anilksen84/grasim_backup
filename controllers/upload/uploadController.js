@@ -115,9 +115,10 @@ const uploadFile = async (req, res) => {
                 entities.set(data.value, userId)
             }
 
-        }
+        }  
 
         if (type == 'Shipment') {
+            console.log('here')
             data = uploadValidator.ShipmentValidator.validate(row)
             if (data.error) {
                 data.error.details.map((err) => {
