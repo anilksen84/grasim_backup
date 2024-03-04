@@ -26,7 +26,7 @@ class tracerTestDTOMapper extends IDTOMapper {
     tracerTest.warpWeft = data.warp_weft;
     tracerTest.fabricGsm = data.fabric_gsm;
     tracerTest.courierId = data.courier_id;
-    tracerTest.sampleBatchNumber = data.sample_no;
+    tracerTest.sampleNumber = data.sample_no;
     tracerTest.isRejected = data.is_rejected;
     tracerTest.isShortlisted = data.is_shortlisted;
     tracerTest.remarks = data.remarks;
@@ -76,6 +76,7 @@ class tracerTestDTOMapper extends IDTOMapper {
     tracerTest.yarnType = data.yarn_type;
     tracerTest.fromDate = data.from_date;
     tracerTest.trfDocumentId = data.trf_document_id;
+    tracerTest.status=data.status;
     tracerTest.tracerDocument.documentName = data.document_name;
     tracerTest.tracerDocument.documentFileName = data.document_file_name;
     return tracerTest;
