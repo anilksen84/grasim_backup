@@ -106,7 +106,7 @@ const linkShipment = async (value) => {
 const createShipmentProductLinkedOrder = async (value) => {
   const checkExist = await shipmentDAO.CheckExistShipmentProduct(value);
   if (checkExist[0].count == 0) {
-    console.log('here code')
+    
     await shipmentDAO.insertIntoShipmentProduct(value);
   }
   return checkExist;
