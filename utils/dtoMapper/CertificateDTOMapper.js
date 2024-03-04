@@ -10,6 +10,8 @@ class CertificateDTOMapper extends IDTOMapper {
         const certificate = new CertificateDTO()
         certificate.certificateId = data.certificate_id == undefined ? data.certificate_id : data.certificate_id
         certificate.certificateListId = data.certificate_list_id
+        certificate.certificateName = data.certificate_name == undefined ? data.certificate_name : data.certificate_name
+        certificate.certificateIssuingBodyName = data.certificate_issuing_body_name == undefined ? data.certificate_issuing_body_name : data.certificate_issuing_body_name
         certificate.certificateIssuingBodyId = data.certificate_issuing_body_id
         certificate.dateOfIssue = data.date_of_issue
         certificate.dateOfExpiry = data.date_of_expiry
