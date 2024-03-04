@@ -1167,23 +1167,22 @@ const validateProductByProductname = async (value) => {
 }
 
 
-const uploadShipmentServices = async (value) => {
+const uploadShipmentServices = async (value,companyId,userId) => {
   // console.log(value);
-  //await sequelize.query(`delete from csv_errors where user_id = $userId`);
-
-  const userId = value.userId;
+ 
   // console.log('eeeeee', userId)
 
-  const data1 = await shipmentDAO.fetchShipmentUploadData({ userId: userId })
+  //const data1 = await shipmentDAO.fetchShipmentUploadData({ userId: userId })
 
-  const checkExists = data1.length;
+  //const checkExists = data1.length;
+  const checkExists = value.entities.length
+  const data1 = value.entities
+   
+  console.log('length',data1)
 
   if (checkExists > 0) {
 
     for (var i = 0; i < checkExists; i++) {
-
-      const data2 = await sequelize.query(`SELECT floor(random() * 100 + 89)::int`);
-      const error_id = data2[0][0].floor;
 
       const rowcount = i + 1;
       const order_status = 0;

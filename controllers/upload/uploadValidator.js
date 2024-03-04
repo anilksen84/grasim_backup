@@ -231,7 +231,7 @@ const ShipmentValidator = Joi.object().keys({
                     break;
                 default:
                     break;
-            }
+            }        
         });
         return errors;
     }),

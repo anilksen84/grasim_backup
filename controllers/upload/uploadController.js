@@ -16,7 +16,9 @@ import uploadService from './uploadService.js';
 import uploadValidator from './uploadValidator.js';
 import { getColumnNumber } from '../../helpers/commonFunctions.js';
 import UploadOrderEntityMapper from '../../utils/entityMapper/UploadOrderEntityMapper.js';
+import UploadShipmentEntityMapper from '../../utils/entityMapper/UploadShipmentEntityMapper.js';
 import orderServices from '../order/orderServices.js';
+import shipmentService from '../shipment/shipmentService.js';
 XLSX.set_cptable(cpexcel);
 
 // 1 CHECK FOR FILE TYPE
@@ -54,6 +56,17 @@ class Entity {
     }
 
 }
+
+class ShipmentEntity {
+    shipmentEntities = []
+
+    set(value, userId) {
+        const order = new UploadShipmentEntityMapper().map(value, userId)
+        this.shipmentEntities.push(order)
+    }
+   
+
+}
 //TODO: errors should be logs
 const uploadFile = async (req, res) => {
     const { companyId, userId, companyTypeId } = req.user
@@ -61,7 +74,7 @@ const uploadFile = async (req, res) => {
     const rows = []
     const headers = []
     let data
-    const entities = new Entity()
+    
 
     if (!req.files.uploadFile) {
         res.status(httpStatus.NOT_ACCEPTABLE).send({
@@ -73,6 +86,16 @@ const uploadFile = async (req, res) => {
     const { type } = req.body
     var file = req.files.uploadFile
     var name = file.name
+
+    if(type == 'Order') {
+        const entities = new Entity()
+    }
+
+    if(type == 'Shipment') {
+        const entities = new ShipmentEntity()
+    }
+
+    
 
     // 1
     if (name.slice(name.length - 3, name.length) !== 'csv') {
@@ -117,9 +140,10 @@ const uploadFile = async (req, res) => {
 
         }  
 
-        if (type == 'Shipment') {
-            console.log('here')
+        if (type == 'Shipment') { 
+            console.log('data',row)
             data = uploadValidator.ShipmentValidator.validate(row)
+            console.log('data',data)
             if (data.error) {
                 data.error.details.map((err) => {
                     let columnNumber = getColumnNumber(headers.indexOf(err.path[0]))
@@ -127,10 +151,12 @@ const uploadFile = async (req, res) => {
                     validationErrors.push(error)
                 })
             } else {
-                entities.set(data.value, userId)
+                shipmentEntities.set(data.value, userId)
             }
 
-        }
+        }  
+
+        
     })
     if (validationErrors.length > 0) {
         res.send({
@@ -142,7 +168,14 @@ const uploadFile = async (req, res) => {
   
     //6
     // await uploadDAO.insertBulk(entities, type, userId)
-   const result = await orderServices.uploadOrder(entities,companyId,userId)
+    if (type == 'Order') {
+        const result = await orderServices.uploadOrder(entities,companyId,userId)
+    }
+    if (type == 'Shipment') {
+        console.log('entities',entities)
+        const result = await shipmentService.uploadShipmentServices(entities,companyId,userId)
+    }
+   
     // DUMMY CALL
     // await sequelize.query(`CALL usp_upload_order_data(${userId}, ${companyId},'')`)
 
