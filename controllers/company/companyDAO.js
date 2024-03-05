@@ -1484,9 +1484,9 @@ const getExternalCompanyFromCompanyName = async (companyName) => {
 const createCompany = async (value) => {
     const result = await sequelize.query(`INSERT INTO company ( company_id,company_name, company_address, parent_company_id, company_url, company_desc, company_gst,
     country, state, city, zip, email_address, isd_code,phone_number, referred_name, referred_company_name, referred_email, referred_phone,latitude, longitude, is_external,is_export,is_active, additional_phone,
-created_by, created_date,awards)
+created_by, created_date,awards,additional_email,additional_isd_code,additional_phone)
 VALUES ((select MAX(company_id) from company) + 1, $companyName, $address, $parentCompanyId, $companyUrl, $description, $gst, $country, $state, $city, $zip,$emailAddress,$isdCode, $phoneNumber, $referredName, $referredCompanyName, $referredEmail, $referredPhone,
-$latitudeNo, $longitudeNo, $isExternal ,$isExport, $isActive, $additionalPhone,$userId, now(),$awards)`,
+$latitudeNo, $longitudeNo, $isExternal ,$isExport, $isActive, $additionalPhone,$userId, now(),$awards,$additionalEmail,$additionalIsdCode,$additionalPhone)`,
         {
             bind: value,
             type: QueryTypes.INSERT
