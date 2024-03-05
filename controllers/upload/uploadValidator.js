@@ -294,6 +294,45 @@ const ShipmentValidator = Joi.object().keys({
 }).options({ abortEarly: false })
 
 
+const ProductValidator = Joi.object().keys({
+    companyTypeId: Joi.number().required(),
+
+    
+    'product_name*': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).required().error(errors => {
+        errors.forEach(err => {
+            switch (err.code) {
+                case "string.pattern.invert.base":
+                    err.message = "CANNOT START WITH + or = or # or @ or -";
+                    break;
+                default:
+                    break;
+            }
+        });
+        return errors;
+    }),
+    'product_description': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).allow("").required().error(errors => {
+        errors.forEach(err => {
+            switch (err.code) {
+                case "string.pattern.invert.base":
+                    err.message = "CANNOT START WITH + or = or # or @ or -";
+                    break;
+                default:
+                    break;
+            }
+        });
+        return errors;
+    }),
+    
+    'product_unit*': Joi.string().valid("kg", "Meter", "Pieces").required(),
+
+    'product_type*': Joi.string().valid("Greige Fabric", "Finished Fabric", "Garment", "Pulp Product", "Forest Product", "Flatknitter Product", "Yarn Dyeing Product").required(),
+            
+        
+    
+
+}).options({ abortEarly: false })
+
+
 
 // 8,5,2,3,4,7
 // 12
@@ -385,5 +424,5 @@ const ShipmentValidator = Joi.object().keys({
 // }
 
 export default {
-    OrderValidator,ShipmentValidator
+    OrderValidator,ShipmentValidator,ProductValidator
 }

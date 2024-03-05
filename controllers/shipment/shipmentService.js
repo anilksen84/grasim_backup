@@ -1180,21 +1180,31 @@ const uploadProductServices = async (value,companyId,userId) => {
 
     for (let i = 0; i < checkExists; i++) {
 
+      const rowcount = i + 1;
+
       const getProductCategoryTypeId = await shipmentDAO.getProductCategoryTypeId({ productType: data1[i].product_type })
 
       if(getProductCategoryTypeId > 0){
         const productExist = await shipmentDAO.checkProductExists({ productName: data1[i].product_name })
           if(productExist > 0){
-
+            const err_message = 'Row no # ' + rowcount + ' Product already exists with product name #' + data1[i].product_name ;
+            // console.log('buyer1 ', err_message)
+            
+            errors.push({err_message});
 
 
           }else{
 
-            await shipmentDAO.insertProduct({ productName: data1[i].product_name,productName: data1[i].product_name,productName: data1[i].product_name,productName: data1[i].product_name,productName: data1[i].product_name,productName: data1[i].product_name })
+            await shipmentDAO.insertProduct({ productName: data1[i].product_name,product_description: data1[i].product_description,product_categorytype_id: getProductCategoryTypeId,product_uom: data1[i].product_uom,userId: userId })
 
           }
 
       }else{
+
+        const err_message = 'Row no # ' + rowcount + ' ' + data1[i].product_type + ' is not valid. Please choose a valid Product Type';
+        // console.log('buyer1 ', err_message)
+        
+        errors.push({err_message});
 
 
       }

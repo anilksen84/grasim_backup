@@ -17,6 +17,7 @@ import uploadValidator from './uploadValidator.js';
 import { getColumnNumber } from '../../helpers/commonFunctions.js';
 import UploadOrderEntityMapper from '../../utils/entityMapper/UploadOrderEntityMapper.js';
 import UploadShipmentEntityMapper from '../../utils/entityMapper/UploadShipmentEntityMapper.js';
+import UploadProductEntityMapper from '../../utils/entityMapper/UploadProductEntityMapper.js';
 import orderServices from '../order/orderServices.js';
 import shipmentService from '../shipment/shipmentService.js';
 XLSX.set_cptable(cpexcel);
@@ -64,8 +65,17 @@ class ShipmentEntity {
         const order = new UploadShipmentEntityMapper().map(value, userId)
         this.shipmentEntities.push(order)
     }
-   
+  
+}
 
+class ProductEntity {
+    productEntities = []
+
+    set(value, userId) {
+        const order = new UploadProductEntityMapper().map(value, userId)
+        this.productEntities.push(order)
+    }
+   
 }
 //TODO: errors should be logs
 const uploadFile = async (req, res) => {
@@ -76,6 +86,7 @@ const uploadFile = async (req, res) => {
     let data
     const entities = new Entity()
     const shipmentEntities = new ShipmentEntity()
+    const productEntities = new ProductEntity()
     
 
     if (!req.files.uploadFile) {
@@ -136,9 +147,9 @@ const uploadFile = async (req, res) => {
         }  
 
         if (type == 'Shipment') { 
-            console.log('data',row)
+            
             data = uploadValidator.ShipmentValidator.validate(row)
-            console.log('data',data)
+            
             if (data.error) {
                 data.error.details.map((err) => {
                     let columnNumber = getColumnNumber(headers.indexOf(err.path[0]))
@@ -147,6 +158,22 @@ const uploadFile = async (req, res) => {
                 })
             } else {
                 shipmentEntities.set(data.value, userId)
+            }
+
+        }  
+
+        if (type == 'Product') { 
+            
+            data = uploadValidator.ProductValidator.validate(row)
+            
+            if (data.error) {
+                data.error.details.map((err) => {
+                    let columnNumber = getColumnNumber(headers.indexOf(err.path[0]))
+                    const error = uploadService.createError(index, columnNumber, err.message)
+                    validationErrors.push(error)
+                })
+            } else {
+                productEntities.set(data.value, userId)
             }
 
         }  
@@ -167,8 +194,13 @@ const uploadFile = async (req, res) => {
         const result = await orderServices.uploadOrder(entities,companyId,userId)
     }
     if (type == 'Shipment') {
-        console.log('entities',shipmentEntities)
+        
         const result = await shipmentService.uploadShipmentServices(shipmentEntities,companyId,userId)
+    }
+
+    if (type == 'Product') {
+        
+        const result = await shipmentService.uploadProductServices(productEntities,companyId,userId)
     }
    
     // DUMMY CALL
