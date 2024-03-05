@@ -3516,10 +3516,10 @@ const checkProductExists = async (value) => {
 
 const insertProduct = async (value) => {
     const res = await sequelize.query(`INSERT INTO product (product_name, product_description,  product_type_id,product_uom,created_by)
-    VALUES ($productName, $product_description, $product_categorytype_id, $product_uom,userI$d);`,
+    VALUES ($productName, $product_description, $product_categorytype_id, $product_uom,$userId);`,
         {
             bind: value,
-            type: QueryTypes.insert
+            type: QueryTypes.INSERT
         });
     
         return true
