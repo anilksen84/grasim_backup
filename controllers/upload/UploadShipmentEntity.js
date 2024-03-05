@@ -2,6 +2,7 @@ class UploadShipmentEntity {
     invoice_number
     invoice_date
     supplier_name
+    buyer_name
     shipment_description
     transport_mode
     product

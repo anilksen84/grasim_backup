@@ -74,6 +74,8 @@ const uploadFile = async (req, res) => {
     const rows = []
     const headers = []
     let data
+    const entities = new Entity()
+    const shipmentEntities = new ShipmentEntity()
     
 
     if (!req.files.uploadFile) {
@@ -87,14 +89,7 @@ const uploadFile = async (req, res) => {
     var file = req.files.uploadFile
     var name = file.name
 
-    if(type == 'Order') {
-        const entities = new Entity()
-    }
-
-    if(type == 'Shipment') {
-        const entities = new ShipmentEntity()
-    }
-
+   
     
 
     // 1
@@ -172,8 +167,8 @@ const uploadFile = async (req, res) => {
         const result = await orderServices.uploadOrder(entities,companyId,userId)
     }
     if (type == 'Shipment') {
-        console.log('entities',entities)
-        const result = await shipmentService.uploadShipmentServices(entities,companyId,userId)
+        console.log('entities',shipmentEntities)
+        const result = await shipmentService.uploadShipmentServices(shipmentEntities,companyId,userId)
     }
    
     // DUMMY CALL

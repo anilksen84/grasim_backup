@@ -754,15 +754,15 @@ const getShipmentIdByInvoiceNumber = async (value) => {
 }
 
 const getShipmentIdByInvoiceNumberCsv = async (value) => {
-
+    
     const res = await sequelize.query(`SELECT COUNT(*) FROM shipment
-                                        WHERE 	invoice_number = $invoiceNumber AND is_deleted=1  and added_from = 1
+                                        WHERE invoice_number = $invoiceNumber AND is_deleted=1  and added_from = '1'
                                         AND seller_company_key_id = $companyKeyId;`,
         {
             bind: value,
             type: QueryTypes.SELECT
         });
-
+console.log('check1',value)
     const checkExist = res[0].count;
 
     if (checkExist > 0) {
@@ -1073,8 +1073,9 @@ const getBuyerCompanyId = async (value) => {
 
 const getBuyerCompanyBuId = async (value) => {
     // WILL BE IN BUSINESS UNIT MODULE
+    console.log('bu',value)
     const res = await sequelize.query(`SELECT company_bu_id FROM company_bu 
-    WHERE company_bu_name=$buyerunit AND is_deleted=0`,
+    WHERE company_bu_name=$buyerUnit AND is_deleted=0`,
         {
             bind: value,
             type: QueryTypes.SELECT
@@ -1091,7 +1092,7 @@ const getBuyerCompanyBuId = async (value) => {
 const getSellerCompanyBuId = async (value) => {
     // WILL BE IN BUSINESS UNIT MODULE
     const res = await sequelize.query(`SELECT company_bu_id FROM company_bu 
-    WHERE company_bu_name=$sellerunit AND is_deleted=0`,
+    WHERE company_bu_name=$sellerUnit AND is_deleted=0`,
         {
             bind: value,
             type: QueryTypes.SELECT
@@ -1754,7 +1755,7 @@ const getVproductTypeId = async (value) => {
 }
 
 const getProductCountByProductName = async (value) => {
-
+console.log('last',value)
     const res = await sequelize.query(`SELECT COUNT(*) FROM product 
                                         WHERE product_name like concat('%',$productName::char,'%') AND ((company_key_id is null) OR (company_key_id = $companyKeyId))
                                         AND product_type_id = $vProductTypeId AND is_deleted=0`,

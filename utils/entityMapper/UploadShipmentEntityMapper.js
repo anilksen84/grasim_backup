@@ -13,6 +13,7 @@ class UploadShipmentEntityMapper extends IEntityMapper {
         uploadShipmentEntity.invoice_number = data['invoice_number*']
         uploadShipmentEntity.invoice_date = data['invoice_date*']
         uploadShipmentEntity.supplier_name = data['supplier_name*']
+        uploadShipmentEntity.buyer_name = data['buyer_name*']
         uploadShipmentEntity.shipment_description = data['shipment_description'] != undefined ? data['shipment_description'] : null
         uploadShipmentEntity.transport_mode = data['transport_mode'] != undefined ? data['transport_mode'] : null
         uploadShipmentEntity.product_lot_number = data['product_lot_number'] != undefined ? data['product_lot_number'] : null
@@ -25,7 +26,7 @@ class UploadShipmentEntityMapper extends IEntityMapper {
         uploadShipmentEntity.blend_percentage = data['blend_percentage*'] != undefined ? data['blend_percentage*'] : null
         uploadShipmentEntity.seller_unit = data['seller_unit'] != undefined ? data['seller_unit'] : null
         uploadShipmentEntity.created_by = userId
-        uploadShipmentEntity.buyer_unit = data['buyer_unit*'] != undefined ? data['buyer_unit*'] : null
+        uploadShipmentEntity.buyer_unit = data['buyer_unit'] != undefined ? data['buyer_unit'] : null
         uploadShipmentEntity.buyer_order_number = data['buyer_order_number'] != undefined ? data['buyer_order_number'] : null
         uploadShipmentEntity.received_invoice_number = data['received_invoice_number*'] != undefined ? data['received_invoice_number*'] : null
         return uploadShipmentEntity
