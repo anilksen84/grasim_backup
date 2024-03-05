@@ -1484,9 +1484,9 @@ const getExternalCompanyFromCompanyName = async (companyName) => {
 const createCompany = async (value) => {
     const result = await sequelize.query(`INSERT INTO company ( company_id,company_name, company_address, parent_company_id, company_url, company_desc, company_gst,
     country, state, city, zip, email_address, isd_code,phone_number, referred_name, referred_company_name, referred_email, referred_phone,latitude, longitude, is_external,is_export,is_active, additional_phone,
-created_by, created_date)
-VALUES ((select MAX(company_id) from company) + 1, $companyName, $companyAddress, $parentCompanyId, $companyUrl, $companyDesc, $companyGst, $country, $state, $city, $zip,$emailAddress,$uIsdCode, $phoneNumber, $referredName, $referredCompanyName, $referredEmail, $referredPhone,
-$latitudeNo, $longitudeNo, $isExternal ,$isExport, $isActive, $uAdditionalPhone,$userId, now())`,
+created_by, created_date,awards)
+VALUES ((select MAX(company_id) from company) + 1, $companyName, $companyAddress, $parentCompanyId, $companyUrl, $description, $gst, $country, $state, $city, $zip,$emailAddress,$isdCode, $phoneNumber, $referredName, $referredCompanyName, $referredEmail, $referredPhone,
+$latitudeNo, $longitudeNo, $isExternal ,$isExport, $isActive, $additionalPhone,$userId, now(),$awards)`,
         {
             bind: value,
             type: QueryTypes.INSERT
@@ -1501,14 +1501,14 @@ const updateCompanyAdmin = async (value) => {
                                             company_address = $companyAddress,
                                             parent_company_id = $parentCompanyId,
                                             company_url = $companyUrl,
-                                            company_desc = $companyDesc,
-                                            company_gst = $companyGst,
+                                            company_desc = $description,
+                                            company_gst = $gst,
                                             country = $country,
                                             state = $state,
                                             city = $city,
                                             zip = $zip,
                                             email_address = $emailAddress,
-                                            isd_code = $uIsdCode,
+                                            isd_code = $isdCode,
                                             phone_number = $phoneNumber,
                                             referred_name = $referredName,
                                             referred_company_name = $referredCompanyName,
@@ -1519,7 +1519,7 @@ const updateCompanyAdmin = async (value) => {
                                             is_external = $isExternal,
                                             is_export = $isExport,
                                             is_active = $isActive,
-                                            additional_phone = $uAdditionalPhone,
+                                            additional_phone = $additionalPhone,
                                             modified_by = $userId,
                                             modified_date = now()
                                             WHERE company_id = $companyId;`,

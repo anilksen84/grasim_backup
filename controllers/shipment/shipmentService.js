@@ -157,10 +157,16 @@ const deleteShipmentProduct = async (value) => {
   }
 };
 const createExtShipment = async (value) => {
+  console.log(value)
   const createdDate = await shipmentDAO.selectOrderId(value);
+  if(createdDate.length > 0){
   value.createdDate = createdDate[0].created_date;
   value.modifiedDate = createdDate[0].created_date;
-  ext_vendor_shipment_id1 = await shipmentDAO.getNextIdToInsertExtVendorShipmentId(value);
+  }else{
+    value.createdDate = null;
+    value.modifiedDate = null;
+  }
+  const ext_vendor_shipment_id1 = await shipmentDAO.getNextIdToInsertExtVendorShipmentId(value);
   value.ext_vendor_shipment_id = ext_vendor_shipment_id1
   await shipmentDAO.insertIntoExtShipment(value);
 };

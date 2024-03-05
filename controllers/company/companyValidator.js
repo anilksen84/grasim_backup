@@ -133,8 +133,8 @@ const register = Joi.object().keys({
     companyTypeId: Joi.number().required(),
     companyAddress: Joi.string().allow(""),
     companyUrl: Joi.string().allow(""),
-    companyDesc: Joi.string().allow(""),
-    companyGst: Joi.string().required(),
+    description: Joi.string().allow(""),
+    gst: Joi.string().required(),
     country: Joi.string().allow(""),
     state: Joi.string().required(),
     city: Joi.string().required(),
@@ -149,10 +149,12 @@ const register = Joi.object().keys({
     referredPhone: Joi.string().allow(""),
     isExternal: Joi.number().allow(""),
     emailAddress: Joi.string().required(),
-    uAdditionalPhone: Joi.string().allow(""),
-    uNotifyUsersEmail: Joi.string().allow(""),
-    uIsdCode: Joi.string().allow(""),
-    userId: Joi.number().required()
+    additionalPhone: Joi.string().allow(""),
+    additionalEmail: Joi.string().allow(""),
+    additionalIsdCode: Joi.string().allow(""),
+    isdCode: Joi.string().allow(""),
+    userId: Joi.number().required(),
+    awards:Joi.string().allow("")
 });
 
 const updateCompanyAdmin = Joi.object().keys({
@@ -164,8 +166,8 @@ const updateCompanyAdmin = Joi.object().keys({
     companyTypeId: Joi.number().required(),
     companyAddress: Joi.string().allow(""),
     companyUrl: Joi.string().allow(""),
-    companyDesc: Joi.string().allow(""),
-    companyGst: Joi.string().required(),
+    description: Joi.string().allow(""),
+    gst: Joi.string().required(),
     country: Joi.string().allow(""),
     state: Joi.string().required(),
     city: Joi.string().required(),
@@ -180,11 +182,13 @@ const updateCompanyAdmin = Joi.object().keys({
     referredPhone: Joi.string().allow(""),
     isExternal: Joi.number().allow(""),
     emailAddress: Joi.string().required(),
-    uAdditionalPhone: Joi.string().allow(""),
-    uNotifyUsersEmail: Joi.string().allow(""),
-    uIsdCode: Joi.string().allow(""),
+    additionalPhone: Joi.string().allow(""),
+    additionalEmail: Joi.string().allow(""),
+    additionalIsdCode: Joi.string().allow(""),
+    isdCode: Joi.string().allow(""),
     userId: Joi.number().required(),
-    companyKeyId:Joi.number().required()
+    companyKeyId:Joi.number().required(),
+    awards:Joi.string().allow("")
 });
 
 const updatePendingCompanyAdmin = Joi.object().keys({
@@ -196,8 +200,8 @@ const updatePendingCompanyAdmin = Joi.object().keys({
     companyTypeId: Joi.number().required(),
     companyAddress: Joi.string().allow(""),
     companyUrl: Joi.string().allow(""),
-    companyDesc: Joi.string().allow(""),
-    companyGst: Joi.string().required(),
+    description: Joi.string().allow(""),
+    gst: Joi.string().required(),
     companyBuName: Joi.string().required(),
     companyBuId: Joi.number().required(),
     parentCompanyId: Joi.number().required(),
@@ -216,11 +220,10 @@ const updatePendingCompanyAdmin = Joi.object().keys({
     referredPhone: Joi.string().allow(""),
     isExternal: Joi.number().allow(""),
     emailAddress: Joi.string().required(),
-    uAdditionalPhone: Joi.string().allow(""),
-    uAdditionalEmail:Joi.string().allow(""),
-    uNotifyUsersEmail: Joi.string().allow(""),
-    uIsdCode: Joi.string().allow(""),
-    uAdditionalIsdCode: Joi.string().allow(""),
+    additionalPhone: Joi.string().allow(""),
+    additionalEmail:Joi.string().allow(""),
+    isdCode: Joi.string().allow(""),
+    additionalIsdCode: Joi.string().allow(""),
     userId: Joi.number().required(),
     companyKeyId:Joi.number().required(),
     prefix: Joi.string().required(),

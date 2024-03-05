@@ -3266,7 +3266,7 @@ const selectProductId = async (value) => {
     );
 }
 const selectOrderId = async (value) => {
-    return await sequelize.query(`SELECT order_id,created_date FROM order_shipments  WHERE shipment_id = $shipmentId limit 1;`,
+    return await sequelize.query(`SELECT order_id,created_date FROM order_shipments  WHERE shipment_id = $shipment_id limit 1;`,
         {
             bind: value,
             type: QueryTypes.SELECT
@@ -3294,8 +3294,8 @@ const insertIntoExtShipment = async (value) => {
     console.log("insertIntoExtShipment", value)
     return await sequelize.query(`INSERT INTO ext_vendor_shipment (ext_vendor_shipment_id,shipment_id, invoice_number, invoice_date, order_number, 
 shipment_transport_mode, shipment_description,buyer_company_key_id, seller_company_key_id, seller_company_type_name,shipment_date, created_by, created_date, modified_date)
-VALUES ($ext_vendor_shipment_id1,$shipment_id, $invoice_number, $invoice_date, $order_number, 
-$shipment_transport_mode, $shipment_description,$buyer_company_key_id,$sellerCompanyKeyId, $sellerCompanyTypeName,$shipmentDate,$userId,$createdDate,$modifiedDate);`,
+VALUES ($ext_vendor_shipment_id,$shipment_id, $invoice_number, $invoice_date, $order_number, 
+$shipment_transport_mode, $shipment_description,$buyer_company_key_id,$seller_company_key_id, $seller_company_type_name,$shipment_date,$created_by,$createdDate,$modifiedDate);`,
         {
             bind: value,
             type: QueryTypes.INSERT
