@@ -3485,6 +3485,48 @@ WHERE cb.is_deleted = 0 AND ctm.company_key_id = $companyKeyId ;;`,
 
     return res;
 }
+
+const getProductCategoryTypeId = async (value) => {
+    const res = await sequelize.query(`SELECT product_type_id FROM product_type 
+    WHERE product_type_name = $productType AND is_deleted = 0`,
+        {
+            bind: value,
+            type: QueryTypes.SELECT
+        });
+    if(res.length > 0){
+        return res[0].product_type_id
+    }else{
+        return 0
+    }
+    
+}
+
+const checkProductExists = async (value) => {
+    const res = await sequelize.query(`SELECT COUNT(*) INTO CheckExists FROM product
+    WHERE TRIM(product_name) = $productName and is_deleted =0`,
+        {
+            bind: value,
+            type: QueryTypes.SELECT
+        });
+    
+        return res[0].count
+    
+    
+}
+
+const insertProduct = async (value) => {
+    const res = await sequelize.query(`INSERT INTO product (product_name, product_description,  product_type_id,product_uom,created_by)
+    VALUES ($productName, $product_description, $product_categorytype_id, $product_uom,userI$d);`,
+        {
+            bind: value,
+            type: QueryTypes.insert
+        });
+    
+        return true
+    
+    
+}
+
 export default {
     updateShipmentDocument,
     getTotalIncomingShipmentsCount,
@@ -3503,6 +3545,7 @@ export default {
     deleteFromShipmentProduct, getShipmentProductId, deleteFromShipmentProductLots, CheckExistOrderShipment, OrderShipmentId, restoreOrderShipments, insertIntoOrderShipments, selectMaxValue, selectAssetID, linkedShipment
     , CheckExistShipmentProduct, insertIntoShipmentProduct, getShipmentProductLotsByShipmentId, getExternalShipmentDetails, getShipmentProductIdByProduct, insertIntoShipmentProductShipment
     , selectIsReceived, deleteShipmentProductLots, selectProductId, insertIntoTempRec, selectOrderId, insertIntoExtShipment, viewExtShipment, insertIntoShipment, checkDuplicateInvoiceShipment
-    , checkExistCompanyRolesMapping,getUomWithoutType,getUomWithType,getNextIdToInsertShipmentId,getNextIdToInsertExternal,getNextIdToInsertExtVendorShipmentId, getBuyerCompanies, getCompanyBu,//,selectCreatedDate,getShipmentsProductByOrderId
+    , checkExistCompanyRolesMapping,getUomWithoutType,getUomWithType,getNextIdToInsertShipmentId,getNextIdToInsertExternal,getNextIdToInsertExtVendorShipmentId, getBuyerCompanies, getCompanyBu,
+    getProductCategoryTypeId,checkProductExists,insertProduct//,selectCreatedDate,getShipmentsProductByOrderId
     //getNewShipmentCount
 };

@@ -1167,6 +1167,45 @@ console.log('vProductTypeId',vProductTypeId)
 
 }
 
+const uploadProductServices = async (value,companyId,userId) => {
+
+  await sequelize.query(`BEGIN`);
+  const errors = [];
+  const checkExists = value.shipmentEntities.length
+  const data1 = value.shipmentEntities
+   
+  console.log('length',checkExists)
+
+  if (checkExists > 0) {
+
+    for (let i = 0; i < checkExists; i++) {
+
+      const getProductCategoryTypeId = await shipmentDAO.getProductCategoryTypeId({ productType: data1[i].product_type })
+
+      if(getProductCategoryTypeId > 0){
+        const productExist = await shipmentDAO.checkProductExists({ productName: data1[i].product_name })
+          if(productExist > 0){
+
+
+
+          }else{
+
+            await shipmentDAO.insertProduct({ productName: data1[i].product_name,productName: data1[i].product_name,productName: data1[i].product_name,productName: data1[i].product_name,productName: data1[i].product_name,productName: data1[i].product_name })
+
+          }
+
+      }else{
+
+
+      }
+
+    }
+  
+  }
+
+  
+}
+
 
 const uploadShipmentServices = async (value,companyId,userId) => {
   // console.log(value);
@@ -1821,5 +1860,5 @@ export default {
   cancelShipmentServices, placeShipmentServices, addShipmentProductLotsServices, deleteExtVendorShipmentServices, deleteExtVendorShipmentProductServices, validateStockServices, getShipmentProductIdServices, getShipmentProductIdCsvServices, shipmentLotsServices, shipmentTraceByOrderIdServices, shipmentTraceByShipmentIdServices,
   getShipmentIdByInvoiceNumberServices, getShipmentIdByInvoiceNumberCsvServices, getShipmentTraceService, checkShipmentLotsServices, checkProductLotsDuplicateServices, rejectShipmentServices, uploadShipmentServices, updateShipmentDocumentServices, updateReturnShipmentStockServices, updateShipmentProductLotServices, getShipmentCertificateServices, extVendorUpdateServices, extVendorProductUpdateServices, getExportDocumentShipmentIdServices, getShipmentDocumentServices, updateReversalReceRejShipmentServices, getShipmentEmailUsersServices, updateShipmentProductReceQtyServices, validateShipmentLotExistenceServices, getShipmentIdByAssetsIdServices, getShipmentProductsByOrderIdServices, getShipmentGeoTraceService, getShipmentProductByShipmentIdServices
   , getBuyerCompanies,
-  getCompanyBu, createShipmentCsv
+  getCompanyBu, createShipmentCsv,uploadProductServices
 }
