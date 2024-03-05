@@ -1485,7 +1485,7 @@ const createCompany = async (value) => {
     const result = await sequelize.query(`INSERT INTO company ( company_id,company_name, company_address, parent_company_id, company_url, company_desc, company_gst,
     country, state, city, zip, email_address, isd_code,phone_number, referred_name, referred_company_name, referred_email, referred_phone,latitude, longitude, is_external,is_export,is_active, additional_phone,
 created_by, created_date,awards,additional_email,additional_isd_code)
-VALUES ((select MAX(company_id) from company) + 1, $companyName, $address, $parentCompanyId, $companyUrl, $description, $gst, $country, $state, $city, $zip,$emailAddress,$isdCode, $phoneNumber, $referredName, $referredCompanyName, $referredEmail, $referredPhone,
+VALUES ((select MAX(company_id) from company) + 1, $companyName, $address, $parentCompanyId, $url, $description, $gst, $country, $state, $city, $zip,$emailAddress,$isdCode, $phoneNumber, $referredName, $referredCompanyName, $referredEmail, $referredPhone,
 $latitudeNo, $longitudeNo, $isExternal ,$isExport, $isActive, $additionalPhone,$userId, now(),$awards,$additionalEmail,$additionalIsdCode)`,
         {
             bind: value,
@@ -1500,7 +1500,7 @@ const updateCompanyAdmin = async (value) => {
                                             company_name = $companyName,
                                             company_address = $address,
                                             parent_company_id = $parentCompanyId,
-                                            company_url = $companyUrl,
+                                            company_url = $url,
                                             company_desc = $description,
                                             company_gst = $gst,
                                             country = $country,
@@ -1579,7 +1579,7 @@ const checkCompanyExists = async (value) => {
 
 const getCompanyId = async (value) => {
    
-    return await sequelize.query(`SELECT company_id FROM vw_companies WHERE company_key_id = $companyKeyId;`, {
+    return await sequelize.query(`SELECT company_id FROM vw_companies WHERE company_key_id = $companyId;`, {
         type: QueryTypes.SELECT,
         bind: value
     })

@@ -39,6 +39,7 @@ class CompanyDTO {
     rejectedDate
     awards
     additionalEmail
+    additionalPhone
     companyBuName
     companyBuId
     // user = new UserDTO()
