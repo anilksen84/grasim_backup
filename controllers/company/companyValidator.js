@@ -159,7 +159,7 @@ const register = Joi.object().keys({
 
 const updateCompanyAdmin = Joi.object().keys({
     companyName: Joi.string().required(),
-    parentCompanyId: Joi.number().allow(""),
+    parentCompanyId: Joi.string().allow(""),
     companyRolesIds: Joi.array().allow(""),
     productId: Joi.number().allow(""),
     conversionFactor: Joi.string().allow(""),
