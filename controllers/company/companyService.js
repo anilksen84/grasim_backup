@@ -503,6 +503,15 @@ const updateCompanyAdmin = async (value) => {
     if (value.companyRolesIds == '') {
         value.companyRolesIds = value.companyTypeId;
     }
+    
+    value.parentCompanyId = 0
+    value.latitudeNo = 0
+    value.longitudeNo = 0
+    value.isExternal = 0
+
+    if(value.isExport == ''){
+        value.isExport = 0
+    }
 
     value.parentCompanyId = 0
     value.latitudeNo = 0

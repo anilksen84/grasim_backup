@@ -187,7 +187,7 @@ const updateCompanyAdmin = Joi.object().keys({
     additionalIsdCode: Joi.string().allow(null),
     isdCode: Joi.string().allow(null),
     userId: Joi.number().required(),
-    companyKeyId:Joi.number().required(),
+    companyId:Joi.number().required(),
     awards:Joi.string().allow("")
 });
 
