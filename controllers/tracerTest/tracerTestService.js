@@ -366,7 +366,30 @@ const verifyTrf = async (values) => {
   const resp = await tracerTestDAO.verifyTrf(values);
   return resp;
 }
-
+//Service to Verify a TRF
+const trfVerify = async (value) => {
+  console.log("HERE IN", value)
+  let nowDate = new Date(); 
+  let date = nowDate.getDate()+''+(nowDate.getMonth()+1)+''+nowDate.getFullYear();
+  value.date = date
+  const courierId = await tracerTestDAO.getCourierIdByTrfId(value);
+  value.courierId = courierId[0].courier_id
+   await tracerTestDAO.updateVerifiedByTrfId(value)
+  const isVerified = await tracerTestDAO.getIsVerified(value);
+  value.isVerified = isVerified[0].count
+  const isShortlisted = await tracerTestDAO.getIsShortlisted(value);
+  value.isShortlisted = isShortlisted[0].count
+  const tracerRegion = await tracerTestDAO.getTracerRegion(value)
+  value.tracerRegion = tracerRegion[0].tracer_region
+  const referenceNo = await tracerTestDAO.getReferenceNO(value)
+  value.referenceNo = referenceNo[0].reference_no
+  const testReferenceNo = (value.tracerRegion+"/"+value.date+"/"+value.referenceNo);
+  value.testReferenceNo = testReferenceNo
+  await tracerTestDAO.updateTestReferenceNo(value)
+  if(value.isVerified != value.isShortlisted){
+    await tracerTestDAO.updateShortlistedStatus(value)
+  }
+};
 
 export default {
   checkExistTrf,
@@ -396,5 +419,6 @@ export default {
   verifyTrf,
   getTrfCourierIds,
   downloadTrfVcp,
-  downloadTrf
+  downloadTrf,
+  trfVerify
 }

@@ -572,13 +572,16 @@ const setTracerTestStatus = async (req, res) => {
       logger.info(`${LoggerMessages.infoMessages.entered}verifyTrf`, {
         errorContext: errorContext,
       });
-      reqValues.sampleNo = req.body.sampleNo;
-      reqValues.referenceNo = req.body.referenceNo;
+    //  reqValues.testedBy = req.body.userId;
+    
+      reqValues.companyKeyId =req.body.companyKeyId
+      reqValues.testedBy = req.body.testedBy
+      console.log("HERE IN THE TRF VERIFY TO CHECK",reqValues)
       // reqValues.
       // Validate Data
       validatorResult = await tracerTestValidator.validateForTrfVerification.validateAsync(reqValues);
       // Service Call
-      data = await tracerTestService.verifyTrf(validatorResult);
+      data = await tracerTestService.trfVerify(validatorResult);
       // Setting Success Message
       successMessage = tracerTestMessage.success.verifiedTRF;
   }

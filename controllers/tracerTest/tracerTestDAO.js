@@ -1401,6 +1401,82 @@ const verifyTrf = async (values) => {
   return resp;
 }
 
+////////////////////////////////////////////
+
+const getCourierIdByTrfId = async(value)=>{
+  return await sequelize.query(`SELECT courier_id from tracer_trf where trf_id = $trfId and company_key_id = $companyKeyId;`,
+  {
+          bind: value,
+          type: QueryTypes.SELECT
+  }
+  );
+  }
+const updateVerifiedByTrfId = async(value)=>{
+      return await sequelize.query(`
+      UPDATE tracer_trf
+      SET is_verified =1 , 
+      tested_by = $testedBy,
+      tested_date = now()
+      WHERE  trf_id = $trfId and company_key_id = $companyKeyId;`,
+      {
+          bind: value,
+          type: QueryTypes.UPDATE  
+      })
+  }
+const getIsVerified = async(value)=>{
+      return await sequelize.query(`SELECT COUNT(*) FROM tracer_trf where courier_id= $courierId and company_key_id = $companyKeyId and is_verified=1;`,
+      {
+              bind: value,
+              type: QueryTypes.SELECT
+      }
+      );
+      }
+const getIsShortlisted = async(value)=>{
+          return await sequelize.query(`SELECT COUNT(*) FROM tracer_trf where courier_id= $courierId and company_key_id = $companyKeyId and is_shortlisted=1;`,
+          {
+                  bind: value,
+                  type: QueryTypes.SELECT
+          }
+          );
+          }
+const getTracerRegion = async(value)=>{
+              return await sequelize.query(`SELECT tracer_region from tracer_trf where trf_id = $trfId;`,
+              {
+                      bind: value,
+                      type: QueryTypes.SELECT
+              }
+              );
+              }
+const getReferenceNO = async(value)=>{
+                  return await sequelize.query(`  SELECT reference_no from tracer_trf where trf_id = $trfId and company_key_id = $companyKeyId`,{
+                      bind:value,
+                      type:QueryTypes.SELECT
+                  });
+              }
+const updateTestReferenceNo = async(value)=>{
+                  return await sequelize.query(`
+                  UPDATE tracer_trf
+                  SET test_reference_number = $testReferenceNo, 
+                  tested_date = now()
+                  WHERE trf_id=$trfId;`,
+                  {
+                      bind: value,
+                      type: QueryTypes.UPDATE  
+                  });
+              }
+const updateShortlistedStatus = async(value)=>{
+                  return await sequelize.query(`UPDATE tracer_trf
+      SET is_verified=1 , is_shortlisted = 1 , tested_by = $testedBy, tested_date = now(),shortlist_date = now()
+      WHERE courier_id=$courierId AND company_key_id = $companyKeyId AND trf_id = $trfId AND shortlist_date is null
+      AND trf_id > 0;`,
+                  {
+                  bind:value,    
+                  type:QueryTypes.UPDATE           
+               });
+              }
+
+
+
 
 export default {
   checkExistsTrfDoc,
@@ -1446,5 +1522,13 @@ export default {
   downloadTrf,
   fetchRecordCountOfDownloadTrf,
   fetchTotalRecordCountOfTrfInTagging,
-  recordPagination
+  recordPagination,
+  getCourierIdByTrfId,
+  updateVerifiedByTrfId,
+  getIsVerified,
+  getIsShortlisted,
+  getTracerRegion,
+  getReferenceNO,
+  updateTestReferenceNo,
+  updateShortlistedStatus
 };

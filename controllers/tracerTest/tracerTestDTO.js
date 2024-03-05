@@ -19,6 +19,7 @@ class tracerTestDTO {
   warpWeft;
   fabricGsm;
   courierId;
+  sampleNumber;
   isRejected;
   isShortlisted;
   remarks;
@@ -68,7 +69,6 @@ class tracerTestDTO {
   yarnType;
   fromDate;
   userId;
-  sampleNo;
   status;
   tracerDocument = new tracerTestDocumentDTO();
 }

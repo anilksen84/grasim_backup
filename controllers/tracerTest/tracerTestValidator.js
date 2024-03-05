@@ -153,9 +153,9 @@ const validateForTrfCourierId = Joi.object().keys({
 // VALIDATOR FOR verifyTrf Service
 const validateForTrfVerification = Joi.object().keys({
   trfId: Joi.number().required(),
-  sampleNo: Joi.string().required(),
-  referenceNo: Joi.number().required(),
-  userId: Joi.number().required()
+  companyKeyId: Joi.number().required(),
+  testedBy: Joi.string().required(),
+  userId: Joi.number().required(),
 })
 
 
