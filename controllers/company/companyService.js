@@ -423,7 +423,14 @@ const createCompany = async (value) => {
     if (value.companyRolesIds == '') {
         value.companyRolesIds = value.companyTypeId;
     }
+    value.parentCompanyId = 0
+    value.latitudeNo = 0
+    value.longitudeNo = 0
+    value.isExternal = 0
 
+    if(value.isExport == ''){
+        value.isExport = 0
+    }
 
     const t = await sequelize.transaction();
     await sequelize.query(`BEGIN`);
@@ -484,7 +491,7 @@ const createCompany = async (value) => {
     } catch (error) {
 
         await sequelize.query(`ROLLBACK`);
-        throw new APIError(httpStatus.CONFLICT, "Duplicate company business unit name");
+        throw new APIError(httpStatus.CONFLICT, error);
 
     }
 };

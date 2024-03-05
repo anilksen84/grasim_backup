@@ -126,7 +126,7 @@ const validateForForestDocument = Joi.object().keys({
 
 const register = Joi.object().keys({
     companyName: Joi.string().required(),
-    parentCompanyId: Joi.number().allow(""),
+   // parentCompanyId: Joi.number().allow(""),
     companyRolesIds: Joi.array().allow(""),
     productId: Joi.number().allow(""),
     conversionFactor: Joi.string().allow(""),
