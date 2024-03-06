@@ -242,7 +242,14 @@ const getParentCompany = Joi.object().keys({
     pageNumber: Joi.number().required()
 });
 
+const approveCompany = Joi.object().keys({
+    companyId: Joi.number().required(),
+    status: Joi.number().required(), // Validation for page size as a required number
+    
+});
+
 export default {
+    approveCompany,
     companyIDvalidator,
     deleteCompanyValidator,
     updateCompanyValidator,

@@ -16,6 +16,8 @@ company.delete("/:companyId", companyController.deleteCompany)
 // Routes for Link Parent Company, Update External to Normal Company
 company.patch("/:companyId", companyController.patchCompany)
 
+//company.patch("/approveCompany", companyController.approveCompany)
+
 // TODO : TO CHECK IF IT IS CALLED EXTERNALLY IN FUTURE
 // CALLED IN /vcp_company_detail
 // company.get("/:companyKeyId/role-ids", companyController.getCompanyRoleIds)  // called internally to get the roles of an integrated player 

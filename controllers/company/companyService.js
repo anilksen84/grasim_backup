@@ -703,10 +703,26 @@ const updatePendingCompanyAdmin = async (value) => {
     }
 };
 
+const approveCompany = async (value) => {
 
+    const user = await companyDAO.getUserCompanyDetails(value)
+
+    if(user == 0){
+
+        throw new APIError(httpStatus.CONFLICT, 'No User Found');
+
+    }else{
+        value.userId = user.user_id
+        value.password = user.password
+
+        await companyDAO.approveCompany(value)
+    }
+
+}
 
 
 export default {
+    approveCompany,
     getPendingCompaniesCount,
     getPendingCompanies,
     getCompaniesByCompanyTypeId,

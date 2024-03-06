@@ -1740,9 +1740,47 @@ const getpulpConversionFactorId = async (value) => {
      }
  }
 
+ const getUserCompanyDetails = async (value) => {
+    const res = await sequelize.query(`SELECT u.user_id, u.email, u.first_name, u.last_name ,u.notify_users_email, c.company_name, u.password
+	FROM users u, company c 
+	WHERE u.company_key_id = $companyId and c.email_address = u.email and c.company_id = u.company_key_id LIMIT 1`, {
+         type: QueryTypes.SELECT,
+         bind: value
+     })
+ 
+     if(res.length > 0){
+         return res[0]
+     }else{
+         return 0
+     }
+ }
+
+ const approveCompany = async (value) => {
+    console.log('here',value)
+    const res = await sequelize.query(`UPDATE users 
+    SET is_active = $status, password= $password
+    where user_id = $userId;`, {
+         type: QueryTypes.UPDATE,
+         bind: value
+     })
+
+     const res2 = await sequelize.query(`UPDATE company
+     SET is_active = $status,
+        rejected_reason = null,
+        rejected_date = null
+        where  company_id = $companyId;;`, {
+         type: QueryTypes.UPDATE,
+         bind: value
+     })
+ 
+     
+ }
+
 
 
 export default {
+    getUserCompanyDetails,
+    approveCompany,
     getpulpConversionFactorId,
     updateForestProductMap,
     getForestProductMapId,

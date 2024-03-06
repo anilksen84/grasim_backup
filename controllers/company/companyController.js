@@ -155,6 +155,20 @@ const patchCompany = async (req, res) => {
                 data: data1
             });
             break;
+
+    case COMPANIES.APPROVE: 
+    console.log("body",req.body)
+    var toValidate = { companyId: req.params.companyId, status: req.body.status };   
+    const validationData = await companyValidator.approveCompany.validateAsync(toValidate);
+    const result2 = await companyService.approveCompany(validationData);
+    res.status(httpStatus.OK).send({
+        error: 0,
+        msg: COMPANIES.UPDATED_SUCCESS_MESSAGE,
+        data: result2,
+        result:true,
+    });
+break;
+    
     }
     logger.info(`${LoggerMessages.infoMessages.exited} patchCompany`, { filepath: filePath })
 }
@@ -524,6 +538,21 @@ const getParentCompany = async (req, res) => {
     });
 
     logger.info(`${LoggerMessages.infoMessages.exited} getParentCompany`, { filepath: filePath })
+};
+
+const approveCompany = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} approveCompany`, { filepath: filePath })
+    req.body.userId = req.user.userId
+    const validationData = await companyValidator.approveCompany.validateAsync(req.body);
+    const result = await companyService.approveCompany(validationData);
+    res.status(httpStatus.OK).send({
+        error: 0,
+        msg: COMPANIES.UPDATED_SUCCESS_MESSAGE,
+        data: result,
+        result:true,
+    });
+
+    logger.info(`${LoggerMessages.infoMessages.exited} approveCompany`, { filepath: filePath })
 };
 
 
