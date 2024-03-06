@@ -8,6 +8,8 @@ import { shipmentMessage } from "../../utils/Messages.js";
 import httpStatus from "http-status";
 import sequelize from "../../config/config.js";
 import { SHIPMENTS } from "../../helpers/commonStrings.js";
+import orderDAO from "../order/orderDAO.js";
+import { OrderEntityMapper } from "../../utils/entitiesMappers/orderEntityMapper.js";
 
 const getNewShipmentCount = async (value) => {
   return await shipmentDAO.getNewShipmentCount(value);
@@ -71,8 +73,8 @@ const deleteShipment = async (value) => {
   });
 };
 const unlinkShipment = async (value) => {
-console.log(value)
-value.shipmentId = value.shipment_id
+  console.log(value)
+  value.shipmentId = value.shipment_id
   await shipmentDAO.deleteFromOrderShipment(value);
   await shipmentDAO.deleteFromShipment(value);
   await shipmentDAO.deleteFromShipmentProduct(value);
@@ -106,7 +108,7 @@ const linkShipment = async (value) => {
 const createShipmentProductLinkedOrder = async (value) => {
   const checkExist = await shipmentDAO.CheckExistShipmentProduct(value);
   if (checkExist[0].count == 0) {
-    
+
     await shipmentDAO.insertIntoShipmentProduct(value);
   }
   return checkExist;
@@ -124,7 +126,7 @@ const getExternalShipmentDetails = async (value) => {
   return externalShipmentDetails;
 };
 const addShipmentProduct = async (value) => {
-  const addShipmentProduct = await shipmentDAO.getShipmentProductIdByProduct(value); 
+  const addShipmentProduct = await shipmentDAO.getShipmentProductIdByProduct(value);
   if (addShipmentProduct.length != 0) {
     throw new APIError(httpStatus.CONFLICT, shipmentMessage.error.productExist);
   } else {
@@ -157,16 +159,10 @@ const deleteShipmentProduct = async (value) => {
   }
 };
 const createExtShipment = async (value) => {
-  console.log(value)
   const createdDate = await shipmentDAO.selectOrderId(value);
-  if(createdDate.length > 0){
   value.createdDate = createdDate[0].created_date;
   value.modifiedDate = createdDate[0].created_date;
-  }else{
-    value.createdDate = null;
-    value.modifiedDate = null;
-  }
-  const ext_vendor_shipment_id1 = await shipmentDAO.getNextIdToInsertExtVendorShipmentId(value);
+  ext_vendor_shipment_id1 = await shipmentDAO.getNextIdToInsertExtVendorShipmentId(value);
   value.ext_vendor_shipment_id = ext_vendor_shipment_id1
   await shipmentDAO.insertIntoExtShipment(value);
 };
@@ -378,6 +374,9 @@ const createForestShipment = async (results) => {
   }
 
   const generatedShipmentId = await getNextIdToInsert("shipment_id", "shipment");
+
+
+
   // TODO CALL DAO TO INSERT A SHIPMENT
   // await shipmentDAO.addShipment(ShipmentEntity s)
 
@@ -412,15 +411,15 @@ const generateShipmentAutoOrder = async (results) => {
   var orderCompanyKeyId
   var supplierCompanyKeyId
   var companyTypeId
-  var assetId
+  var assetId = ""
 
-  const checkIfShipmentExists = await shipmentDAO.checkIfShipmentOrderExists(results.id)
+  const checkIfShipmentExists = await shipmentDAO.checkIfShipmentOrderExists(results.shipmentId)
   if (checkIfShipmentExists[0].count == 0) {
     throw new APIError(httpStatus.NOT_FOUND, "SHIPMENT NOT PRESENT WITH THE GIVEN SHIPMENT ID")
   }
   orderDescription = 'AUTO-GENERATED Order by system';
   orderStatus = 'Placed';
-  const _ids = await shipmentDAO.getBuyerCompanyKeyIdAndSellerCompanyKeyIdFromShipmentId(results.id)
+  const _ids = await shipmentDAO.getBuyerCompanyKeyIdAndSellerCompanyKeyIdFromShipmentId(results.shipmentId)
   if (_ids.length == 0) {
     throw new APIError(httpStatus.NOT_FOUND, "SHIPMENT NOT PRESENT WITH THE GIVEN SHIPMENT ID")
   }
@@ -435,20 +434,14 @@ const generateShipmentAutoOrder = async (results) => {
   if (companyTypeId[0].company_type_id == 6) {
     assetId = v4()
   }
+  const orderId = await getNextIdToInsert("order_id", "orders");
   // TODO : INSERT ORDER IN THE ORDER TABLE
-  // await orderDAO.addOrder(new OrderEntity)
-
-  // TODO : INSERT ORDER_PRODUCT INFO IN THE ORDER_PRODUCT TABLE
-  // await orderDAO.addOrderProduct(new OrderEntity)
-
-  // TODO : ORDER_SHIPMENT IN THE ORDER_SHIPMENT TABLE
-  // await orderDAO.addOrderShipment(new OrderEntity)
-
-
-  await shipmentDAO.updateShipmentLinkedStatus(results.id, 1)
-
+  const orderEntity = new OrderEntityMapper().map({ orderId: orderId, shipmentId: results.shipmentId, assetId, orderNumber: results.orderNumber, orderDescription, orderStatus, orderCompanyKeyId, supplierCompanyKeyId, userId: results.userId });
+  orderEntity.shipment_id = results.shipmentId
+  orderEntity.created_by = results.userId
+  await orderDAO.generateOrder(orderEntity)
+  await shipmentDAO.updateShipmentLinkedStatus(results.shipmentId, 1, assetId)
   return
-
 }
 
 const receiveShipment = async (results) => {
@@ -562,7 +555,7 @@ const getUom = async (value) => {
 }
 
 const rejectShipmentDocumentServices = async (value) => {
-    
+
   const shipmentDocumentId = value.shipment_document_id
   const rejectRemarks = value.remarks
   const userId = value.created_by
@@ -823,14 +816,14 @@ const addShipmentProductLotsServices = async (value) => {
   const stockLotProductId = await shipmentDAO.getStockLotProductId({ stockLotId })
 
   //check if same product lot is already added for shipment product id
- 
+
   const checkExist = await shipmentDAO.getCountStockLotProduct({ shipmentProductId, stockLotId, stockLotProductId })
 
   if (checkExist > 0) {
     //if its already exist then just update consume product qty
 
     const shipmentProductLotId = await shipmentDAO.getshipmentProductLotId({ shipmentProductId, stockLotId, stockLotProductId })
-console.log('check',shipmentProductLotId)
+    console.log('check', shipmentProductLotId)
     if (shipmentProductLotId > 0) {
       const isUpdated = await shipmentDAO.updateConsumeProductQty({ consumeProductQty, shipmentProductLotId })
 
@@ -1711,7 +1704,7 @@ const getShipmentProductsByOrderIdServices = async (value) => {
 
   const result = await shipmentDAO.getShipmentOrderProduct({ orderId: value.orderId, createdDate: createdDate })
 
-  return  [result];
+  return [result];
 
 }
 
@@ -1802,5 +1795,5 @@ export default {
   cancelShipmentServices, placeShipmentServices, addShipmentProductLotsServices, deleteExtVendorShipmentServices, deleteExtVendorShipmentProductServices, validateStockServices, getShipmentProductIdServices, getShipmentProductIdCsvServices, shipmentLotsServices, shipmentTraceByOrderIdServices, shipmentTraceByShipmentIdServices,
   getShipmentIdByInvoiceNumberServices, getShipmentIdByInvoiceNumberCsvServices, getShipmentTraceService, checkShipmentLotsServices, checkProductLotsDuplicateServices, rejectShipmentServices, uploadShipmentServices, updateShipmentDocumentServices, updateReturnShipmentStockServices, updateShipmentProductLotServices, getShipmentCertificateServices, extVendorUpdateServices, extVendorProductUpdateServices, getExportDocumentShipmentIdServices, getShipmentDocumentServices, updateReversalReceRejShipmentServices, getShipmentEmailUsersServices, updateShipmentProductReceQtyServices, validateShipmentLotExistenceServices, getShipmentIdByAssetsIdServices, getShipmentProductsByOrderIdServices, getShipmentGeoTraceService, getShipmentProductByShipmentIdServices
   , getBuyerCompanies,
-  getCompanyBu, getBuyerOrders
+  getCompanyBu, getBuyerOrders, generateShipmentAutoOrder
 }
