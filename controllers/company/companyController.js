@@ -158,7 +158,7 @@ const patchCompany = async (req, res) => {
 
     case COMPANIES.APPROVE: 
     console.log("body",req.body)
-    var toValidate = { companyId: req.params.companyId, status: req.body.status };   
+    var toValidate = { companyId: req.params.companyId, status: req.body.status,rejectReason:req.body.rejectReason };   
     const validationData = await companyValidator.approveCompany.validateAsync(toValidate);
     const result2 = await companyService.approveCompany(validationData);
     res.status(httpStatus.OK).send({

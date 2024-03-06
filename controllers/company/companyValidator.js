@@ -244,7 +244,8 @@ const getParentCompany = Joi.object().keys({
 
 const approveCompany = Joi.object().keys({
     companyId: Joi.number().required(),
-    status: Joi.number().required(), // Validation for page size as a required number
+    status: Joi.number().required(), 
+    rejectReason:Joi.string().default("").allow(''), // Validation for page size as a required number
     
 });
 

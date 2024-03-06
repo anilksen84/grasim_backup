@@ -1766,8 +1766,8 @@ const getpulpConversionFactorId = async (value) => {
 
      const res2 = await sequelize.query(`UPDATE company
      SET is_active = $status,
-        rejected_reason = null,
-        rejected_date = null
+        rejected_reason = $rejectReason,
+        rejected_date = now()
         where  company_id = $companyId;;`, {
          type: QueryTypes.UPDATE,
          bind: value

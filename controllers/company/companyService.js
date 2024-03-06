@@ -715,6 +715,12 @@ const approveCompany = async (value) => {
         value.userId = user.user_id
         value.password = user.password
 
+        if(value.rejectReason == ''){
+            value.rejectReason = null
+          
+        }
+        
+
         await companyDAO.approveCompany(value)
     }
 
