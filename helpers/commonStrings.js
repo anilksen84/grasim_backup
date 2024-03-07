@@ -205,7 +205,9 @@ const TAGS = {
     DECLINE: "decline",
     DOWNLOAD: "download",
     BRAND: "brand",
-    GARMENT: "garment"
+    GARMENT: "garment",
+    TRACER_CERTIFICATE: "tracer-certificate",
+    FPT_GPT_REPORT: "fpt-gpt-report"
 }
 
 export { ORDERS, USERS, PROCESS_LOSS, PRODUCTS, BANNERS, SHIPMENTS, COMPANIES, BUSINESS_UNIT, AUDIT, TRCER_TESTS, TAGS }

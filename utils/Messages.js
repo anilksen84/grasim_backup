@@ -68,7 +68,9 @@ const tagMessage = {
         "tagSaved": "Tag saved successfully",
         "getTagDispatchDetails": "Returned Tag dispatch details successfully",
         "createTagRequest": "Tag request created successfully",
-        "dispatchTag": "Tag dispatched successfully"
+        "dispatchTag": "Tag dispatched successfully",
+        "declineTag": "Tag declined successfully",
+        "UpdateSuccess": "updated successfully"
     },
     errorMessage: {}
 }

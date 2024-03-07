@@ -30,7 +30,7 @@ class TagDTOMapper extends IDTOMapper {
             tags.contactName = data.contact_name
             tags.email = data.email
             tags.quantityRequested = data.quantity_requested  
-            tags.tracerCertifcateName = data.tracer_certifcate_name
+            tags.tracerCertificateName = data.tracer_certifcate_name
             tags.fptGptReportName = data.fpt_gpt_report_name
             tags.isApproved = data.is_approved
             tags.isDeleted = data.is_deleted
@@ -48,6 +48,7 @@ class TagDTOMapper extends IDTOMapper {
             tags.modifiedDate = data.modified_date
             tags.modifiedBy = data.modified_by
             tags.receiveDate = data.receive_date
+            tags.dispatchId = data.dispatch_id
             tags.dispatchDate = data.dispatch_date
             tags.quantityDispatched = data.quantity_dispatched
             tags.totalDispatched = data.total_dispatched

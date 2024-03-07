@@ -88,6 +88,7 @@ const getTagDispatchDetails = async(value) => {
     })
 }
 
+// Returns the tag count for Tagging team
 const getTotalTags = async() => {
     const totalrecords = await sequelize.query(`SELECT count(*) FROM tagging_request
     LEFT JOIN orders on orders.order_id = tagging_request.order_id
@@ -170,6 +171,98 @@ LIMIT $pageSize OFFSET $recordStartCount;`,
     })
 }
 
+const getTagsByCompany = async(value) => {
+    // Need to check dateFilter, doesn't seems to be working here.
+    return await sequelize.query(`SELECT tagging_request.tag_id,
+    tagging_request.order_id,
+    tagging_request.order_company_key_id,
+    tagging_request.brand_company_key_id,
+    tagging_request.asset_id,
+    tagging_request.liva_id,
+    tagging_request.label,
+    tagging_request.style_no,
+    tagging_request.color,
+    tagging_request.remarks,
+    tagging_request.fibre,
+    tagging_request.garment_type,
+    tagging_request.gst,
+    tagging_request.address,
+    tagging_request.pincode,
+    tagging_request.contact_no,
+    tagging_request.contact_name,
+    tagging_request.quantity_requested,
+    tagging_request.tracer_certifcate_name,
+    tagging_request.fpt_gpt_report_name,
+    tagging_request.is_approved,
+    tagging_request.is_deleted,
+    tagging_request.is_dispatched,
+    -- tagging_request.is_acknowledged,
+    tagging_dispatch_info.is_acknowledge,
+    tagging_request.is_received,
+    tagging_dispatch_info.is_receive,
+    tagging_request.is_cancelled,
+    tagging_request.is_short_closed,
+    tagging_request.cancellation_reason,
+    tagging_request.cancellation_date,
+    tagging_request.short_closed_reason,
+    tagging_request.short_closed_date,
+    tagging_request.created_date,
+    tagging_request.created_by,
+    tagging_request.modified_date,
+    tagging_request.modified_by,
+     -- tagging_request.received_date,
+     tagging_dispatch_info.receive_date,
+    orders.order_number,
+    company.company_name,
+     tagging_dispatch_info.dispatch_id,
+     tagging_dispatch_info.dispatch_date,
+(SELECT sum(tagging_dispatch_info.quantity_dispatched) from tagging_dispatch_info where tagging_dispatch_info.tag_id = tagging_request.tag_id) 
+AS total_dispatched  ,
+ tagging_dispatch_info.quantity_dispatched
+FROM tagging_request
+LEFT JOIN orders on orders.order_id = tagging_request.order_id
+INNER JOIN company on tagging_request.order_company_key_id = company.company_id
+LEFT JOIN tagging_dispatch_info on tagging_dispatch_info.tag_id = tagging_request.tag_id
+
+WHERE 
+tagging_request.is_deleted = 0
+AND (	$searchText :: varchar = '' 
+        OR orders.order_number like concat('%', $searchText, '%')                
+    )
+ AND (
+    	$fromDate :: varchar = '' OR $toDate :: varchar = '' 
+        OR (
+        		tagging_request.created_date >= CAST($fromDate AS DATE)  
+        		AND tagging_request.created_date < DATE_ADD(CAST($toDate AS DATE), INTERVAL '1 DAY')
+        	)				
+     )
+     AND tagging_request.created_by = ANY($userIdList::int[])
+ORDER BY tagging_request.tag_id DESC 
+LIMIT $pageSize OFFSET $recordStartCount;`,
+    {
+        bind: value,
+        type: QueryTypes.SELECT
+    })
+}
+
+// Returns the tag count for Brand and Garment
+const getTotalTagsByCompany = async(value) => {
+    return await sequelize.query(`SELECT count(*)
+    FROM tagging_request
+LEFT JOIN orders on orders.order_id = tagging_request.order_id
+INNER JOIN company on tagging_request.order_company_key_id = company.company_id
+LEFT JOIN tagging_dispatch_info on tagging_dispatch_info.tag_id = tagging_request.tag_id
+
+WHERE 
+tagging_request.is_deleted = 0
+     AND tagging_request.created_by = ANY($userIdList::int[])`,
+     {
+         bind: value,
+         type: QueryTypes.SELECT
+     })
+
+}
+
 const dispatchTag = async(value) => {
     await sequelize.transaction(async (t) => {
         await sequelize.query(`
@@ -194,18 +287,30 @@ const dispatchTag = async(value) => {
 }
 
 const createTagRequest = async(value) => {
+    // console.log("VALUEEE", value);
     // TODO: to check for quantityRequested whether it'll be passed while calling the API from ui or we have to calculate it here as the sum of all the product quantities in that particular order
     await sequelize.query(`INSERT INTO tagging_request (tag_id, order_id, order_number, order_company_key_id, brand_company_key_id, 
                            asset_id, quantity_requested, label, style_no, fibre, color, remarks, garment_type, gst, address, pincode, 
-                           contact_no, contact_name, email, created_date, created_by )
+                           tracer_certifcate_name, fpt_gpt_report_name, contact_no, contact_name, email, created_date, created_by )
 	VALUES 
     ($tag_id, $order_id, $order_number , $order_company_key_id, $brand_company_key_id , $asset_id, $quantity_requested ,$label , 
-    $style_no ,$fibre, $color, $remarks , $garment_type, $gst, $address, $pincode, $contact_no, $contact_name, $email, CURRENT_TIMESTAMP, $created_by );`, 
+    $style_no ,$fibre, $color, $remarks , $garment_type, $gst, $address, $pincode, $contact_no, $tracer_certifcate_name, 
+    $fpt_gpt_report_name, $contact_name, $email, CURRENT_TIMESTAMP, $created_by );`, 
     {
         bind: value,
         type: QueryTypes.SELECT
     });
 }
+
+// DAo to update the fptGptReportName name in the tagging table
+const updateFptGptReportName = async (values) => {
+    await sequelize.query(`UPDATE tagging_request 
+    SET fpt_gpt_report_name = $fptGptReportName
+    WHERE tag_id= $tagId`, {
+      bind: values,
+      type: QueryTypes.UPDATE
+    })
+  }
 
 // DAo to update the Tracer certificate name in the tagging table
 const updateTracerCertificateName = async (values) => {
@@ -219,6 +324,6 @@ const updateTracerCertificateName = async (values) => {
   }
 
 export default {
-    acknowledgeTagRequest, shortCloseTagRequest, saveTagImage, declineTagRequest, getTagDispatchDetails, getTags, getTotalTags, getRequestTagsEmailUsers,
-    getDispatchTagsEmailUsers, dispatchTag, createTagRequest, updateTracerCertificateName
+    acknowledgeTagRequest, shortCloseTagRequest, saveTagImage, declineTagRequest, getTagDispatchDetails, getTags, getTagsByCompany, getTotalTags, getTotalTagsByCompany, getRequestTagsEmailUsers,
+    getDispatchTagsEmailUsers, dispatchTag, createTagRequest, updateFptGptReportName, updateTracerCertificateName
 }

@@ -9,7 +9,7 @@ import productRoute from './productRoute.js';
 import bannerRoute from './bannerRoute.js';
 import businessUnitRoute from './businessUnitRoute.js';
 import orderRoute from './orderRoute.js';
-//import uploadRoute from './uploadRoute.js';
+import uploadRoute from './uploadRoute.js';
 import taggingRoute from './tagRoute.js'
 import shipmentRoute from './shipmentRoute.js'
 //import registerRoute from './registerRoute.js';
@@ -26,7 +26,7 @@ router.use("/banners", bannerRoute)
 router.use("/business-units", businessUnitRoute)
 router.use("/process-loss", processLossRoute)
 router.use("/products", productRoute)
-//router.use("/upload", uploadRoute)
+router.use("/upload", uploadRoute)
 router.use('/tags', taggingRoute)
 router.use('/shipments', shipmentRoute)
 //router.use("/register", registerRoute)

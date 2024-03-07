@@ -110,5 +110,7 @@ export default {
   getAllCompanyTypes,
   getAllCompanyTypesRegister,
   getCompanyAccess,
-  getProductTypes
+  getAllGarmentTypes,
+  getAllLabels,
+  getProductTypes,
 }
