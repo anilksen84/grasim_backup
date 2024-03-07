@@ -126,7 +126,7 @@ const getAllTracerMarketingRegion = async (req, res, next) => {
   //Service Call
   data = await lookupsServices.getAllTracerMarketingRegion();
   //Setting Success Message
-  successMessage = lookupMessage.success.fetchedTracerRegions;
+  successMessage = lookupsMessage.success.fetchedTracerRegions;
   // Send Responce
   if (data.length > 0) {
     res.send({
