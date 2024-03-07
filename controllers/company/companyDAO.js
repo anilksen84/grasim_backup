@@ -649,6 +649,29 @@ const companyRoleWithInditex = async (values) => {
     });
 };
 
+const companyRoleWithInditexDummy = async (values) => {
+    return await sequelize.query(`
+        SELECT crm.company_key_id, c.company_name
+        FROM company_roles_mapping crm
+        INNER JOIN company c ON c.company_id = crm.company_key_id
+        WHERE crm.company_role_id = $companyTypeId 
+            AND c.company_name IS NOT NULL 
+            AND c.is_deleted = 0 
+            AND c.is_active = 1 
+            AND crm.company_key_id <> 1636 
+           
+        UNION
+        SELECT inditex_id, inditex_name FROM inditex_brands WHERE is_deleted = 0 
+        UNION 
+        SELECT '0', 'Others'
+        UNION
+        SELECT '0', 'Others - Unknown'
+    `, {
+        bind: values,
+        type: sequelize.QueryTypes.SELECT
+    });
+};
+
 // Function to retrieve company roles without Inditex and other miscellaneous roles
 const companyRoleWithoutInditex = async (values) => {
     return await sequelize.query(`
@@ -660,6 +683,26 @@ const companyRoleWithoutInditex = async (values) => {
             AND c.is_deleted = 0 
             AND c.is_active = 1 
             AND c.company_id NOT IN (SELECT company_key_id FROM users WHERE is_dummy = 'Yes')
+        UNION 
+        SELECT '0', 'Others'
+        UNION
+        SELECT '0', 'Others - Unknown'
+    `, {
+        bind: values,
+        type: sequelize.QueryTypes.SELECT
+    });
+};
+
+const companyRoleWithoutInditexDummy = async (values) => {
+    return await sequelize.query(`
+        SELECT crm.company_key_id, c.company_name
+        FROM company_roles_mapping crm
+        INNER JOIN company c ON c.company_id = crm.company_key_id
+        WHERE crm.company_role_id = $companyTypeId 
+            AND c.company_name IS NOT NULL 
+            AND c.is_deleted = 0 
+            AND c.is_active = 1 
+            
         UNION 
         SELECT '0', 'Others'
         UNION
@@ -1386,6 +1429,38 @@ const getAllBrandCompanies = async () => {
 
 //DAO to get certificates details by company key id
 const getCertificateDataByCompanyKeyId = async (values) => {
+    if (typeof values.certificateId !== 'undefined') {
+        console.log('here',values)
+        const certificateData = await sequelize.query(
+            `SELECT 
+        c.certificate_id,
+        c.certificate_list_id,
+        cl.certificate_name as certificate_name,
+        c.certificate_issuing_body_id,
+        cib.certificate_issuing_body_name,
+        c.date_of_issue, 
+        c.date_of_expiry,
+        c.credentials_id,
+        c.credentials_url,
+        c.certificate_does_not_expire_yn,
+        c.certificate_path,
+        c.other_cert_name,
+        c.company_key_id,
+        c.is_active
+      FROM certificates c
+      INNER JOIN certificate_list cl ON c.certificate_list_id = cl.certificate_id
+      INNER JOIN certificate_issuing_body cib ON c.certificate_issuing_body_id = cib.certificate_issuing_body_id
+      WHERE c.is_deleted=0 and c.is_active = 1 and c.company_key_id = $companyKeyId and c.certificate_id = $certificateId
+
+      ORDER BY cl.certificate_name `,
+            {
+                type: QueryTypes.SELECT,
+                bind: values,
+            }
+        );
+        return certificateData;
+      }else{
+        console.log('here2',values)
     const certificateData = await sequelize.query(
         `SELECT 
     c.certificate_id,
@@ -1419,6 +1494,7 @@ const getCertificateDataByCompanyKeyId = async (values) => {
         }
     );
     return certificateData;
+    }
 };
 //DAO to get all forest documents of respective company by company key id
 const getForestDoecumentsByCompanyKeyId = async (values) => {
@@ -1451,9 +1527,9 @@ const getExternalCompanyFromCompanyName = async (companyName) => {
 const createCompany = async (value) => {
     const result = await sequelize.query(`INSERT INTO company ( company_id,company_name, company_address, parent_company_id, company_url, company_desc, company_gst,
     country, state, city, zip, email_address, isd_code,phone_number, referred_name, referred_company_name, referred_email, referred_phone,latitude, longitude, is_external,is_export,is_active, additional_phone,
-created_by, created_date)
-VALUES ((select MAX(company_id) from company) + 1, $companyName, $companyAddress, $parentCompanyId, $companyUrl, $companyDesc, $companyGst, $country, $state, $city, $zip,$emailAddress,$uIsdCode, $phoneNumber, $referredName, $referredCompanyName, $referredEmail, $referredPhone,
-$latitudeNo, $longitudeNo, $isExternal ,$isExport, $isActive, $uAdditionalPhone,$userId, now())`,
+created_by, created_date,awards,additional_email,additional_isd_code)
+VALUES ((select MAX(company_id) from company) + 1, $companyName, $address, $parentCompanyId, $url, $description, $gst, $country, $state, $city, $zip,$emailAddress,$isdCode, $phoneNumber, $referredName, $referredCompanyName, $referredEmail, $referredPhone,
+$latitudeNo, $longitudeNo, $isExternal ,$isExport, $isActive, $additionalPhone,$userId, now(),$awards,$additionalEmail,$additionalIsdCode)`,
         {
             bind: value,
             type: QueryTypes.INSERT
@@ -1465,18 +1541,18 @@ const updateCompanyAdmin = async (value) => {
     console.log(value)
     const result = await sequelize.query(`UPDATE  company SET 
                                             company_name = $companyName,
-                                            company_address = $companyAddress,
+                                            company_address = $address,
                                             parent_company_id = $parentCompanyId,
-                                            company_url = $companyUrl,
-                                            company_desc = $companyDesc,
-                                            company_gst = $companyGst,
+                                            company_url = $url,
+                                            company_desc = $description,
+                                            company_gst = $gst,
                                             country = $country,
                                             state = $state,
                                             city = $city,
                                             zip = $zip,
                                             email_address = $emailAddress,
-                                            isd_code = $uIsdCode,
-                                            phone_number = $uIsdCode,
+                                            isd_code = $isdCode,
+                                            phone_number = $phoneNumber,
                                             referred_name = $referredName,
                                             referred_company_name = $referredCompanyName,
                                             referred_email = $referredEmail,
@@ -1486,7 +1562,7 @@ const updateCompanyAdmin = async (value) => {
                                             is_external = $isExternal,
                                             is_export = $isExport,
                                             is_active = $isActive,
-                                            additional_phone = $uAdditionalPhone,
+                                            additional_phone = $additionalPhone,
                                             modified_by = $userId,
                                             modified_date = now()
                                             WHERE company_id = $companyId;`,
@@ -1546,7 +1622,7 @@ const checkCompanyExists = async (value) => {
 
 const getCompanyId = async (value) => {
    
-    return await sequelize.query(`SELECT company_id FROM vw_companies WHERE company_key_id = $companyKeyId;`, {
+    return await sequelize.query(`SELECT company_id FROM vw_companies WHERE company_key_id = $companyId;`, {
         type: QueryTypes.SELECT,
         bind: value
     })
@@ -1613,9 +1689,144 @@ const getCompanyType = async (value) => {
     })
 }
 
+const updatePendingCompanyAdmin = async (value) => {
+    console.log(value)
+    const result = await sequelize.query(`UPDATE  company SET 
+                                            company_name = $companyName,
+                                            company_address = $address,
+                                            parent_company_id = $parentCompanyId,
+                                            company_url = $companyUrl,
+                                            company_desc = $description,
+                                            company_gst = $gst,
+                                            country = $country,
+                                            state = $state,
+                                            city = $city,
+                                            zip = $zip,
+                                            awards= $awards,
+                                            email_address = $emailAddress,
+                                            isd_code = $uIsdCode,
+                                            phone_number = $phoneNumber,
+                                            referred_name = $referredName,
+                                            referred_company_name = $referredCompanyName,
+                                            referred_email = $referredEmail,
+                                            referred_phone = $phoneNumber,
+                                            latitude = $latitudeNo,
+                                            longitude = $longitudeNo,
+                                            is_external = $isExternal,
+                                            is_export = $isExport,
+                                            additional_phone = $additionalPhone,
+                                            referred_name = $referredName,
+                                            referred_company_name = $referredCompanyName,
+                                            referred_email = $referredEmail,
+                                            referred_phone = $referredPhone,
+                                            modified_by = $userId,
+                                            modified_date = now()
+                                            WHERE company_id = $companyId;`,
+
+        {
+            bind: value,
+            type: QueryTypes.UPDATE
+        });
+    return result;
+};
+
+const updatePendingCompanyMap = async (value) => {
+    console.log(value)
+    const result = await sequelize.query(`UPDATE company_type_map
+                                            SET company_type_id = $companyTypeId
+                                            WHERE company_key_id = $companyKeyId       
+                                                    AND company_id = $companyId;`,
+
+        {
+            bind: value,
+            type: QueryTypes.UPDATE
+        });
+    return result;
+};
+
+const getForestProductMapId = async (value) => {
+   const res = await sequelize.query(`SELECT forest_product_map_id FROM forest_product_mapping WHERE forest_company_key_id = $companyKeyId`, {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+
+    if(res.length > 0){
+        return res[0].forest_product_map_id
+    }else{
+        return 0
+    }
+}
+
+const updateForestProductMap = async (value) => {
+    console.log(value)
+    const result = await sequelize.query(`UPDATE forest_product_mapping
+    SET product_id = $productId
+    WHERE forest_product_map_id = $forestProductMapId;`,
+
+        {
+            bind: value,
+            type: QueryTypes.UPDATE
+        });
+    return result;
+};
+
+const getpulpConversionFactorId = async (value) => {
+    const res = await sequelize.query(`SELECT conversion_factor_id FROM pulp_conversion_factor WHERE company_key_id = $companyKeyId`, {
+         type: QueryTypes.SELECT,
+         bind: value
+     })
+ 
+     if(res.length > 0){
+         return res[0].conversion_factor_id
+     }else{
+         return 0
+     }
+ }
+
+ const getUserCompanyDetails = async (value) => {
+    const res = await sequelize.query(`SELECT u.user_id, u.email, u.first_name, u.last_name ,u.notify_users_email, c.company_name, u.password
+	FROM users u, company c 
+	WHERE u.company_key_id = $companyId and c.email_address = u.email and c.company_id = u.company_key_id LIMIT 1`, {
+         type: QueryTypes.SELECT,
+         bind: value
+     })
+ 
+     if(res.length > 0){
+         return res[0]
+     }else{
+         return 0
+     }
+ }
+
+ const approveCompany = async (value) => {
+    console.log('here',value)
+    const res = await sequelize.query(`UPDATE users 
+    SET is_active = $status, password= $password
+    where user_id = $userId;`, {
+         type: QueryTypes.UPDATE,
+         bind: value
+     })
+
+     const res2 = await sequelize.query(`UPDATE company
+     SET is_active = $status,
+        rejected_reason = $rejectReason,
+        rejected_date = now()
+        where  company_id = $companyId;;`, {
+         type: QueryTypes.UPDATE,
+         bind: value
+     })
+ 
+     
+ }
+
 
 
 export default {
+    getUserCompanyDetails,
+    approveCompany,
+    getpulpConversionFactorId,
+    updateForestProductMap,
+    getForestProductMapId,
     getPendingCompanies,
     getCompaniesByCompanyTypeId,
     getMaxVersionFromCompanyHistoryTable,
@@ -1682,5 +1893,9 @@ export default {
     getCompanyId,
     getCompanyPerentList,
     getCompanyType,
-    getCompanyPerentCount
+    getCompanyPerentCount,
+    updatePendingCompanyAdmin,
+    updatePendingCompanyMap,
+    companyRoleWithoutInditexDummy,
+    companyRoleWithInditexDummy
 }

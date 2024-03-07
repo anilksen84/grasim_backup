@@ -642,7 +642,7 @@ const getShipmentProductCsvId = async (value) => {
 
 }
 
-const getShipmentLots = async (value) => { 
+const getShipmentLots = async (value) => {
     console.log(value)
     const res = await sequelize.query(`SELECT 	spl.shipment_product_lot_id,
                                                 spl.consume_lot_number,
@@ -662,13 +662,13 @@ const getShipmentLots = async (value) => {
             type: QueryTypes.SELECT
         });
 
-    if(res.length > 0){
+    if (res.length > 0) {
         return res;
-    }else{
+    } else {
         return 0;
     }
 
-    
+
 
 }
 
@@ -2540,12 +2540,12 @@ const getPulpConversionFactorFromCompanyId = async (companyId) => {
     })
 }
 
-const updateShipmentLinkedStatus = async (id, status) => {
+const updateShipmentLinkedStatus = async (id, status, assetId) => {
     return await sequelize.query(`UPDATE shipment 
 			 SET is_linked =$2, 
-				asset_id = asset_id_temp
+				asset_id = $3
         WHERE shipment_id =$1;`, {
-        bind: [id, status],
+        bind: [id, status, assetId],
         type: QueryTypes.UPDATE
     })
 }
@@ -3094,6 +3094,16 @@ const insertIntoOrderShipments = async (value) => {
         }
     );
 }
+const getMaxOrderShipmentId = async (value) => {
+    const res = await sequelize.query(`select MAX(order_shipment_id)  as id from order_shipments`,
+        {
+            bind: value,
+            type: QueryTypes.SELECT
+        }
+    );
+
+    return res[0].id
+}
 const selectAssetID = async (value) => {
     const assetID = await sequelize.query(`SELECT asset_id from orders WHERE order_id = $orderId limit 1;`,
         {
@@ -3127,8 +3137,10 @@ const CheckExistShipmentProduct = async (value) => {
     return orderShipment;
 }
 const insertIntoShipmentProduct = async (value) => {
-    return await sequelize.query(`INSERT INTO shipment_product(shipment_id, product_id, product_description, product_qty, product_qty_received, product_uom, blend_percentage, created_by)
-    SELECT shipment_id, product_id, product_description, product_qty, product_qty, product_uom, blend_percentage, user_id
+    console.log('Insrt', value)
+    const shipmentId = value.shipment_id
+    return await sequelize.query(`INSERT INTO shipment_product(shipment_product_id,shipment_id, product_id, product_description, product_qty, product_qty_received, product_uom, blend_percentage, created_by)
+    SELECT (select MAX(shipment_product_id) from shipment_product) + 1, ${shipmentId}, product_id, product_description, product_qty, product_qty, product_uom, blend_percentage, ${value.userId}
         FROM order_product where order_id = $orderId AND  product_id NOT IN (select product_id from temp_rec_ship where total = 0 and order_id = $orderId group by product_id);`,
         {
             bind: value,
@@ -3617,5 +3629,5 @@ export default {
     , CheckExistShipmentProduct, insertIntoShipmentProduct, getShipmentProductLotsByShipmentId, getExternalShipmentDetails, getShipmentProductIdByProduct, insertIntoShipmentProductShipment
     , selectIsReceived, deleteShipmentProductLots, selectProductId, insertIntoTempRec, selectOrderId, insertIntoExtShipment, viewExtShipment, insertIntoShipment, checkDuplicateInvoiceShipment
     , checkExistCompanyRolesMapping, getUomWithoutType, getUomWithType, getNextIdToInsertShipmentId, getNextIdToInsertExternal, getNextIdToInsertExtVendorShipmentId, getBuyerCompanies, getCompanyBu,//,selectCreatedDate,getShipmentsProductByOrderId
-    getOrderIdAndOrderNumberByCompanyKeyID, getBuyerOrders, getTotalBuyerOrderCount, deleteShipmentProductLotsByProductLotId//getNewShipmentCount
+    getOrderIdAndOrderNumberByCompanyKeyID, getBuyerOrders, getTotalBuyerOrderCount, deleteShipmentProductLotsByProductLotId, getMaxOrderShipmentId//getNewShipmentCount
 };

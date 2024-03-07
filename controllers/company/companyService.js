@@ -242,6 +242,16 @@ const getCompanyByRoleService = async (values) => {
     }
 }
 
+const getCompanyByRoleDummyService = async (values) => {
+    // Checking company type ID
+    if (values.companyTypeId == 6) {
+        // Calling the DAO function to get companies with Inditex role
+        return companyDAO.companyRoleWithInditexDummy(values);
+    } else {
+        // Calling the DAO function to get companies without Inditex role
+        return companyDAO.companyRoleWithoutInditexDummy(values);
+    }
+}
 // Service to get company listing based on VCP - To take query from Anil sir
 const getCompanyListingBasedOnVCPService = async (values) => {
     // Initializing variables
@@ -423,7 +433,14 @@ const createCompany = async (value) => {
     if (value.companyRolesIds == '') {
         value.companyRolesIds = value.companyTypeId;
     }
+    value.parentCompanyId = 0
+    value.latitudeNo = 0
+    value.longitudeNo = 0
+    value.isExternal = 0
 
+    if(value.isExport == ''){
+        value.isExport = 0
+    }
 
     const t = await sequelize.transaction();
     await sequelize.query(`BEGIN`);
@@ -484,7 +501,7 @@ const createCompany = async (value) => {
     } catch (error) {
 
         await sequelize.query(`ROLLBACK`);
-        throw new APIError(httpStatus.CONFLICT, "Duplicate company business unit name");
+        throw new APIError(httpStatus.CONFLICT, error);
 
     }
 };
@@ -495,6 +512,24 @@ const updateCompanyAdmin = async (value) => {
     value.isActive = 1
     if (value.companyRolesIds == '') {
         value.companyRolesIds = value.companyTypeId;
+    }
+    
+    value.parentCompanyId = 0
+    value.latitudeNo = 0
+    value.longitudeNo = 0
+    value.isExternal = 0
+
+    if(value.isExport == ''){
+        value.isExport = 0
+    }
+
+    value.parentCompanyId = 0
+    value.latitudeNo = 0
+    value.longitudeNo = 0
+    value.isExternal = 0
+
+    if(value.isExport == ''){
+        value.isExport = 0
     }
 
 
@@ -599,8 +634,111 @@ const getCompanyPerentCountService = async (values) => {
     return await companyDAO.getCompanyPerentCount(values);
 };
 
+const updatePendingCompanyAdmin = async (value) => {
+
+    value.isActive = 1
+    if (value.companyRolesIds == '') {
+        value.companyRolesIds = value.companyTypeId;
+    }
+
+
+    const t = await sequelize.transaction();
+    await sequelize.query(`BEGIN`);
+    try {
+
+        const data = await companyDAO.getCompanyId(value);
+
+        console.log('data',data)
+
+        const companyId = data[0].company_id
+
+        console.log('companyKeyId',companyId)
+
+        value.companyId = companyId
+
+        await companyDAO.updateCompanyAdmin(value);
+
+        const forestProductMapId = await companyDAO.getForestProductMapId(value)     
+
+        if (value.companyTypeId == 11) {
+
+            if(forestProductMapId == 0 ){
+                await companyDAO.createForestProductMap(value);
+            }else{
+                value.forestProductMapId = forestProductMapId
+                await companyDAO.updateForestProductMap(value);
+            }          
+
+         }
+
+         const pulpConversionFactorId = await companyDAO.getpulpConversionFactorId(value)  
+
+         if (pulpConversionFactorId == 10) {
+
+             await companyDAO.pulpConversionFactor(value);
+
+        }else{
+
+            
+        }
+
+        // var rolesIds = value.companyRolesIds + ','
+        // var array = new Array();
+
+        // array = rolesIds.split(',');
+
+        // if (array.length > 0) {
+
+        //     for (var i = 0; i < array.length; i++) {
+
+        //         if (array[i] != '') {
+
+        //             value.companyRolesValues = array[i]
+
+        //             await companyDAO.createCompanyRoles(value);
+
+        //         }
+        //     }
+
+        // }
+
+       // console.log(companyKeyId)
+        await sequelize.query(`COMMIT`);
+
+    } catch (error) {
+
+        await sequelize.query(`ROLLBACK`);
+        throw new APIError(httpStatus.CONFLICT, error);
+
+    }
+};
+
+const approveCompany = async (value) => {
+
+    const user = await companyDAO.getUserCompanyDetails(value)
+
+    if(user == 0){
+
+        throw new APIError(httpStatus.CONFLICT, 'No User Found');
+
+    }else{
+        value.userId = user.user_id
+        value.password = user.password
+
+        if(value.rejectReason == ''){
+            value.rejectReason = null
+          
+        }
+        
+
+        await companyDAO.approveCompany(value)
+    }
+
+}
+
 
 export default {
+    approveCompany,
     getPendingCompaniesCount,
     getPendingCompanies,
     getCompaniesByCompanyTypeId,
@@ -632,5 +770,7 @@ export default {
     getAllActiveCompaniesCount,
     updateCompanyAdmin,
     getCompanyPerentService,
-    getCompanyPerentCountService
+    getCompanyPerentCountService,
+    updatePendingCompanyAdmin,
+    getCompanyByRoleDummyService
 }

@@ -86,6 +86,7 @@ const COMPANIES = {
     CREATED_SUCCESS_MESSAGE: "CREATED SUCCESSFULLY",
     LINK_PARENT: "link",
     UPDATE_TO_NORMAL: "update-to-normal",
+    APPROVE: "approve",
     BUYER_COMPANIES: "buyer",
     PARTNER_ROLES: "partner",
     NAME_NOT_FOUND: "COMPANY NAME NOT FOUND",

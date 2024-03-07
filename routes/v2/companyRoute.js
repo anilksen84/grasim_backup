@@ -9,12 +9,14 @@ company.get("/type/:companyTypeId", companyController.getCompaniesByTypeId)
 
 company.delete("/:companyId", companyController.deleteCompany)
 
-company.put("/:companyId", companyController.updateCompany)
+
 
 // --------------------------------------------------------------------
 
 // Routes for Link Parent Company, Update External to Normal Company
 company.patch("/:companyId", companyController.patchCompany)
+
+//company.patch("/approveCompany", companyController.approveCompany)
 
 // TODO : TO CHECK IF IT IS CALLED EXTERNALLY IN FUTURE
 // CALLED IN /vcp_company_detail
@@ -38,6 +40,8 @@ company.get("/brand", companyController.getCompanyListingForBrand)
 
 company.get("/role/:companyTypeId", companyController.getCompanyByRole)
 
+company.get("/role-dummy/:companyTypeId", companyController.getCompanyByRoleDummy)
+
 company.get("/exists", companyController.checkCompanyName)
 
 
@@ -56,6 +60,10 @@ company.get("/", companyController.getCompany); // TO BE COMMON TO THE getCompan
 company.post("/", companyController.createCompany)
 
 company.put("/", companyController.updateCompanyAdmin)
+
+company.put("/pending", companyController.updatePendingCompanyAdmin)
+
+company.put("/:companyId", companyController.updateCompany)
 
 
 export default company

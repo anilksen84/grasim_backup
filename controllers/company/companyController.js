@@ -6,6 +6,7 @@ import { LoggerMessages } from '../../utils/Messages.js';
 import { logger } from '../../config/logger.js';
 import { COMPANIES } from '../../helpers/commonStrings.js';
 import CompanyDTOMapper from '../../utils/dtoMapper/CompanyDTOMapper.js';
+import CertificateDTOMapper from '../../utils/dtoMapper/CertificateDTOMapper.js';
 const filePath = fileURLToPath(import.meta.url);
 
 const getCompaniesByTypeId = async (req, res) => {
@@ -48,22 +49,39 @@ const getCompanyById = async (req, res) => {
     } else if (action.type == COMPANIES.CERTIFICATES) {
         logger.info(`${LoggerMessages.infoMessages.entered}getCompanyCertificates`, { filepath: filePath });
         let values = req.query;
-        const companyId = req.user.companyId;
-        const validatorResult =
+        const companyId = req.params.companyId;
+        let validatorResult = ''
+        if (typeof values.certificateId !== 'undefined') {
+        validatorResult =
+            await companyValidator.validateForCertificateDataFetchWithId.validateAsync(
+                {
+                    pageSize: values.pageSize,
+                    pageNumber: values.pageNumber,
+                    companyKeyId: companyId,
+                    certificateId: values.certificateId
+    
+                }
+            );
+        }else{
+            validatorResult =
             await companyValidator.validateForCertificateDataFetch.validateAsync(
                 {
                     pageSize: values.pageSize,
                     pageNumber: values.pageNumber,
                     companyKeyId: companyId
+    
                 }
             );
+
+        }
         const data = await companyService.getCertificateDataByCompanyKeyId(
             validatorResult
         );
+        const responseData = data.map((certificate) => new CertificateDTOMapper().map(certificate))
         res.status(httpStatus.OK).send({
             error: 0,
             msg: COMPANIES.FETCHED_SUCCESS_MESSAGE,
-            data: data
+            data: responseData
         });
         logger.info(`${LoggerMessages.infoMessages.entered}getCompanyCertificates`, { filepath: filePath });
     }
@@ -137,6 +155,20 @@ const patchCompany = async (req, res) => {
                 data: data1
             });
             break;
+
+    case COMPANIES.APPROVE: 
+    console.log("body",req.body)
+    var toValidate = { companyId: req.params.companyId, status: req.body.status,rejectReason:req.body.rejectReason };   
+    const validationData = await companyValidator.approveCompany.validateAsync(toValidate);
+    const result2 = await companyService.approveCompany(validationData);
+    res.status(httpStatus.OK).send({
+        error: 0,
+        msg: COMPANIES.UPDATED_SUCCESS_MESSAGE,
+        data: result2,
+        result:true,
+    });
+break;
+    
     }
     logger.info(`${LoggerMessages.infoMessages.exited} patchCompany`, { filepath: filePath })
 }
@@ -225,6 +257,22 @@ const getCompanyByRole = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.exited} getCompanyByRole`, { filepath: filePath })
 }
 
+const getCompanyByRoleDummy = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} getCompanyByRoleDummy`, { filepath: filePath })
+    const result = await companyValidator.getCompanyByRoleValidator.validateAsync(req.params);
+    const data = await companyService.getCompanyByRoleDummyService(result);
+    const responseData = data.map((company) => new CompanyDTOMapper().map(company))
+
+    // Sending the response with the fetched data and appropriate status
+    res.status(httpStatus.OK).
+        send({
+            error: 0,
+            msg: COMPANIES.SUCCESS_MESSAGE,
+            data: responseData
+        });
+    logger.info(`${LoggerMessages.infoMessages.exited} getCompanyByRoleDummy`, { filepath: filePath })
+}
+
 
 // Controller to get company listing based on VCP
 const getCompanyListingBasedOnVCP = async (req, res) => {
@@ -259,7 +307,7 @@ const getCompanyListingBasedOnVCP = async (req, res) => {
 //         });
 //         logger.info(`${LoggerMessages.infoMessages.exited} getBuyerCompanies`, { filepath: filePath })
 // }
-
+ 
 const updateCompany = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} updateCompany`, { filepath: filePath })
     const result = await companyValidator.updateCompanyValidator.validateAsync({ companyId: req.params.companyId, companyUrl: req.body.companyUrl, companyDesc: req.body.companyDesc, companyGst: req.body.companyGst, companyLogo: req.body.companyLogo, awards: req.body.awards, additionalIsdCode: req.body.additionalIsdCode, additionalPhone: req.body.additionalPhone, additionalEmail: req.body.additionalEmail, userId: req.user.userId });
@@ -460,6 +508,22 @@ const updateCompanyAdmin = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.exited} updateCompanyAdmin`, { filepath: filePath })
 };
 
+const updatePendingCompanyAdmin = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} updatePendingCompanyAdmin`, { filepath: filePath })
+    req.body.userId = req.user.userId
+    const validationData = await companyValidator.updatePendingCompanyAdmin.validateAsync(req.body);
+    const result = await companyService.updatePendingCompanyAdmin(validationData);
+    res.status(httpStatus.OK).send({
+        error: 0,
+        msg: COMPANIES.UPDATED_SUCCESS_MESSAGE,
+        data: result,
+        result:true,
+    });
+
+    logger.info(`${LoggerMessages.infoMessages.exited} updatePendingCompanyAdmin`, { filepath: filePath })
+};
+
+
 const checkCompanyName = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} checkCompanyName`, { filepath: filePath })
 
@@ -492,6 +556,21 @@ const getParentCompany = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.exited} getParentCompany`, { filepath: filePath })
 };
 
+const approveCompany = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} approveCompany`, { filepath: filePath })
+    req.body.userId = req.user.userId
+    const validationData = await companyValidator.approveCompany.validateAsync(req.body);
+    const result = await companyService.approveCompany(validationData);
+    res.status(httpStatus.OK).send({
+        error: 0,
+        msg: COMPANIES.UPDATED_SUCCESS_MESSAGE,
+        data: result,
+        result:true,
+    });
+
+    logger.info(`${LoggerMessages.infoMessages.exited} approveCompany`, { filepath: filePath })
+};
+
 
 export default {
     getCompaniesByTypeId,
@@ -510,5 +589,7 @@ export default {
     createCompany,
     checkCompanyName,
     updateCompanyAdmin,
-    getParentCompany
+    getParentCompany,
+    updatePendingCompanyAdmin,
+    getCompanyByRoleDummy
 };

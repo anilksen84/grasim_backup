@@ -46,6 +46,7 @@ class CompanyDTOMapper extends IDTOMapper {
         company.rejectedDate = data.rejected_date
         company.awards = data.awards
         company.additionalEmail = data.additional_email
+        company.additionalPhone = data.additional_phone
         company.companyBuName = data.company_bu_name
         company.companyBuId = data.company_bu_id
         company.user.firstName = data.first_name

@@ -26,12 +26,12 @@ const getAuditListing = async(results)=>{
       const companyId = await AuditTrailDAO.getCompanyId(results);
     
       results.recordStartCount=recordStartCount;
-      results.companyId= companyId;
+      results.companyId= companyId; 
       
       const getTotalrecordCount = await AuditTrailDAO.getTotalrecordCount(results);
-      console.log(getTotalrecordCount);
+      
       const result = await AuditTrailDAO.getAuditListing(results); 
-      return [getTotalrecordCount,result];
+      return [result,getTotalrecordCount];
     
 }
 

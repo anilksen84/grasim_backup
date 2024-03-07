@@ -1108,14 +1108,15 @@ const deleteShipmentProduct = async (req, res) => {
   });
   logger.info(`${LoggerMessages.infoMessages.exited} deleteShipmentProduct`, { filepath: filePath })
 };
-
+ 
 const createExtShipment = async (req, res) => {
   const { userId } = req.user
-  const {companyKeyId} = req.user.companyId
+  const companyKeyId = req.user.companyId
+  console.log(companyKeyId)
   logger.info(`${LoggerMessages.infoMessages.entered} createExtShipment`, { filePath: filePath })
-  const { shipmentId, invoiceNumber, invoiceDate, orderNumber, shipmentTransportMode, shipmentDescription, sellerCompanyKeyId, sellerCompanyTypeName, shipmentDate } = req.body;
+  const { shipmentId, invoiceNumber, invoiceDate, orderNumber, shipmentTransportMode, shipmentDescription, sellerCompanyKeyId, sellerCompanyTypeName, shipmentDate ,buyerCompanyKeyId} = req.body;
   const validationData = await shipmentValidator.createExtShipment.validateAsync({
-    shipmentId, invoiceNumber, invoiceDate, orderNumber, shipmentTransportMode, shipmentDescription, companyKeyId, sellerCompanyKeyId, sellerCompanyTypeName, shipmentDate, userId
+    shipmentId, invoiceNumber, invoiceDate, orderNumber, shipmentTransportMode, shipmentDescription, companyKeyId, sellerCompanyKeyId, sellerCompanyTypeName, shipmentDate, userId,buyerCompanyKeyId
   });
   const entityData = new ExternalVendorShipmentEntityMapper().map(validationData)
   const result = await shipmentServices.createExtShipment(entityData);

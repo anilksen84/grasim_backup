@@ -36,13 +36,14 @@ const getAuditListing = async(req,res)=>{
     
     const results = await auditTrailValidator.auditListing.validateAsync({companyKeyid:companyId, searchText: action.searchText, fromDate: action.fromDate, toDate: action.toDate, pageSize: action.pageSize, pageNumber: action.pageNumber})
     
-    const data = await AuditTrailService.getAuditListing(results);
+    const [data,totalRecords] = await AuditTrailService.getAuditListing(results);
     const respData = data.map((result)=> new orderDTOMapper().map(result))
      //send response
      res.send({
         error: 0,
         msg: AUDIT.FETCHED_SUCCESS_MESSAGE,
-        data: respData
+        data: respData,
+        totalRecords:totalRecords
     })
     logger.info(`${LoggerMessages.infoMessages.exited} getAuditListing`, { filepath: filePath });
 
