@@ -177,7 +177,59 @@ const uploadImage = async (req, res) => {
 
 }
 
+const uploadPdf = async (req, res) => {
+    const { companyId, userId, companyTypeId } = req.user
+    if (!req.files) {
+        res.status(httpStatus.NOT_ACCEPTABLE).send({
+            success: false,
+            msg: "PLEASE ATTACH A FILE"
+        })
+        return
+    }
+    var file = req.files.upload
+    var name = file.name
+    var extension = name.substr(name.lastIndexOf("."));
+    var allowedExtensions = /(\.jpg|\.jpeg|\.png|\.pdf)$/i;
+    if (!allowedExtensions.test(extension)) {
+        res.status(httpStatus.UNSUPPORTED_MEDIA_TYPE)
+            .send({
+                success: false,
+                msg: "INVALID FILE TYPE"
+            })
+        return
+    }
+
+    //file size validation
+    let size = file.size ;
+    console.log("size",size)
+    if(size > 2097152) {
+        res.status(httpStatus.NOT_ACCEPTABLE)
+            .send({
+                success: false,
+                msg: "File Size cannot be greater than 2MB"
+            })
+        return;
+    }
+
+    var uploadPath = './uploadFolder/' + "_USER_" + userId + "_COMPANY_" + companyId + "_" + Date.now() + name;
+
+    // 2
+    await uploadService.uploadFile(file, uploadPath)
+    const path = uploadPath.slice(15)
+    console.log(path)
+    res.send({
+        success: true,
+        msg: "Uploaded Successfully",
+        data: {
+            filePath: path
+        }
+    })
+
+
+}
+
 export default {
     uploadFile,
-    uploadImage
+    uploadImage,
+    uploadPdf
 }

@@ -72,6 +72,7 @@ const createTagRequest = async (value) => {
     value.brandCompanyKeyId = await getIdFunc("order_company_key_id","orders","order_id",value.orderId); 
     value.assetId = await getIdFunc("asset_id","orders","order_id",value.orderId); 
     const tagEntity = new TagEntityMapper().map(value); 
+    console.log("TAGENTITY",tagEntity);
     await tagDAO.createTagRequest(tagEntity)
     const supplierCompanyId = await getIdFunc("supplier_company_key_id","orders","order_id",value.orderId); 
     const supplierCompanyName = await getIdFunc("company_name","vw_companies","company_key_id",supplierCompanyId); 
@@ -82,20 +83,28 @@ const createTagRequest = async (value) => {
 const getTagsByCompany = async ( companyKeyId, fromDate = '', toDate = '', searchText ='', pageSize=12 , pageNumber=1 ) => {
         const recordEndCount = pageNumber * pageSize; // SETTING END COUNT
         const recordStartCount = recordEndCount - pageSize; // GETTING START COUNT FROM END COUNT
-        const tags = await tagDAO.getTags({ searchText, fromDate, toDate, pageSize , recordStartCount });
         const userIdList = await getIdList("user_id","users","company_key_id",companyKeyId)
-        const result = tags.filter(tag => 
-             userIdList.includes(tag.created_by));
-        return result.map((item) => new TagDTOMapper().map(item))
+        const result = await tagDAO.getTagsByCompany({ searchText, fromDate, toDate, pageSize , recordStartCount, userIdList });
+        const totalRecords = await tagDAO.getTotalTagsByCompany({ searchText, fromDate, toDate, pageSize , recordStartCount, userIdList });
+        // const result = tags.filter(tag => 
+        //      userIdList.includes(tag.created_by));
+        const tags = result.map((item) => new TagDTOMapper().map(item))
+        return [tags, totalRecords[0].count]
 }
+
+// Service to update the FPT GPT Report name in the tagging table
+const updateFptGptReportName = async (values) => {
+    const resp = await tagDAO.updateFptGptReportName(values);
+    return resp;
+  }
 
 // Service to update the Tracer Certificate name in the tagging table
 const updateTracerCertificateName = async (values) => {
-    const resp = await tracerTestDAO.updateTracerCertificateName(values);
+    const resp = await tagDAO.updateTracerCertificateName(values);
     return resp;
   }
 
 export default {
     acknowledgeTagRequest, shortCloseTagRequest, saveTagImage, declineTagRequest, getTagDispatchDetails, getTags, getRequestTagsEmailUsers,
-    getDispatchTagsEmailUsers, dispatchTag, createTagRequest, getTagsByCompany, updateTracerCertificateName
+    getDispatchTagsEmailUsers, dispatchTag, createTagRequest, getTagsByCompany, updateFptGptReportName, updateTracerCertificateName
 }

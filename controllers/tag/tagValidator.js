@@ -50,26 +50,33 @@ const createTagRequest = Joi.object().keys({
     label:Joi.string().required(), 
     styleNo:Joi.string().required(), 
     color:Joi.string().default(''), 
-    remarks:Joi.string().default(''), 
-    fibre:Joi.string().default(''),
+    remarks:Joi.string().allow(''), 
+    fibre:Joi.number().required(),
     garmentType:Joi.string().default(''), 
     gst:Joi.number().required(),
     address:Joi.string().default(''),
     pincode:Joi.number().default(''),
     contactName:Joi.string().default(''), 
-    email:Joi.string()
-    .email({ minDomainSegments: 2, tlds: { allow: ['com', 'net'] } }).required(), 
+    email:Joi.string(),   
+    // .email({ minDomainSegments: 2, tlds: { allow: ['com', 'net'] } }).required(), 
     contactNo:Joi.string(), 
+    tracerCertificateName:Joi.string().allow(''),
+    fptGptReportName:Joi.string().allow(''),
     userId:Joi.number(),
 }).options({ abortEarly: false })
 
+const updateFptGptReportName = Joi.object().keys({
+    // tagId:Joi.number().required(),
+    fptGptReportName: Joi.string().required()
+  })
+
 // VALIDATOR FOR updateTracerCertificateName Service
 const validateForTracerCertificateName = Joi.object().keys({
-    tagId:Joi.number().required(),
+    // tagId:Joi.number().required(),
     tracerCertificateName: Joi.string().required()
   })
 
 export default {
     patchTagsValidator, tagIdParamValidator, acknowledgeTagValidator, validateReason, saveTagValidator, getTags, dispatchTag,
-    createTagRequest, validateForTracerCertificateName
+    createTagRequest, updateFptGptReportName, validateForTracerCertificateName
 }
