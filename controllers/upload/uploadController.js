@@ -1,22 +1,22 @@
 import path from 'path'
-import * as XLSX from 'xlsx';
+// import * as XLSX from 'xlsx';
 import httpStatus from 'http-status'
 
 /* load 'fs' for readFile and writeFile support */
 import * as fs from 'fs';
-XLSX.set_fs(fs);
+// XLSX.set_fs(fs);
 
 /* load 'stream' for stream support */
 import { Readable } from 'stream';
-XLSX.stream.set_readable(Readable);
+// XLSX.stream.set_readable(Readable);
 
 /* load the codepage support library for extended support with older formats  */
-import * as cpexcel from 'xlsx/dist/cpexcel.full.mjs';
+// import * as cpexcel from 'xlsx/dist/cpexcel.full.mjs';
 import uploadService from './uploadService.js';
 import uploadValidator from './uploadValidator.js';
 import { getColumnNumber } from '../../helpers/commonFunctions.js';
 import UploadOrderEntityMapper from '../../utils/entityMapper/UploadOrderEntityMapper.js';
-XLSX.set_cptable(cpexcel);
+// XLSX.set_cptable(cpexcel);
 
 // 1 CHECK FOR FILE TYPE
 // 2 UPLOAD FILE TO A LOCAL FOLDER : UPLOAD TO AZURE BLOB ARCHIVAL STORAGE
