@@ -109,5 +109,6 @@ export default {
   trfProductTypesList,
   getAllCompanyTypes,
   getAllCompanyTypesRegister,
-  getCompanyAccess
+  getCompanyAccess,
+  getProductTypes
 }

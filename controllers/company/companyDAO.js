@@ -649,6 +649,29 @@ const companyRoleWithInditex = async (values) => {
     });
 };
 
+const companyRoleWithInditexDummy = async (values) => {
+    return await sequelize.query(`
+        SELECT crm.company_key_id, c.company_name
+        FROM company_roles_mapping crm
+        INNER JOIN company c ON c.company_id = crm.company_key_id
+        WHERE crm.company_role_id = $companyTypeId 
+            AND c.company_name IS NOT NULL 
+            AND c.is_deleted = 0 
+            AND c.is_active = 1 
+            AND crm.company_key_id <> 1636 
+           
+        UNION
+        SELECT inditex_id, inditex_name FROM inditex_brands WHERE is_deleted = 0 
+        UNION 
+        SELECT '0', 'Others'
+        UNION
+        SELECT '0', 'Others - Unknown'
+    `, {
+        bind: values,
+        type: sequelize.QueryTypes.SELECT
+    });
+};
+
 // Function to retrieve company roles without Inditex and other miscellaneous roles
 const companyRoleWithoutInditex = async (values) => {
     return await sequelize.query(`
@@ -660,6 +683,26 @@ const companyRoleWithoutInditex = async (values) => {
             AND c.is_deleted = 0 
             AND c.is_active = 1 
             AND c.company_id NOT IN (SELECT company_key_id FROM users WHERE is_dummy = 'Yes')
+        UNION 
+        SELECT '0', 'Others'
+        UNION
+        SELECT '0', 'Others - Unknown'
+    `, {
+        bind: values,
+        type: sequelize.QueryTypes.SELECT
+    });
+};
+
+const companyRoleWithoutInditexDummy = async (values) => {
+    return await sequelize.query(`
+        SELECT crm.company_key_id, c.company_name
+        FROM company_roles_mapping crm
+        INNER JOIN company c ON c.company_id = crm.company_key_id
+        WHERE crm.company_role_id = $companyTypeId 
+            AND c.company_name IS NOT NULL 
+            AND c.is_deleted = 0 
+            AND c.is_active = 1 
+            
         UNION 
         SELECT '0', 'Others'
         UNION
@@ -1852,5 +1895,7 @@ export default {
     getCompanyType,
     getCompanyPerentCount,
     updatePendingCompanyAdmin,
-    updatePendingCompanyMap
+    updatePendingCompanyMap,
+    companyRoleWithoutInditexDummy,
+    companyRoleWithInditexDummy
 }

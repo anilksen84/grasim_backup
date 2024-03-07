@@ -257,6 +257,22 @@ const getCompanyByRole = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.exited} getCompanyByRole`, { filepath: filePath })
 }
 
+const getCompanyByRoleDummy = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} getCompanyByRoleDummy`, { filepath: filePath })
+    const result = await companyValidator.getCompanyByRoleValidator.validateAsync(req.params);
+    const data = await companyService.getCompanyByRoleDummyService(result);
+    const responseData = data.map((company) => new CompanyDTOMapper().map(company))
+
+    // Sending the response with the fetched data and appropriate status
+    res.status(httpStatus.OK).
+        send({
+            error: 0,
+            msg: COMPANIES.SUCCESS_MESSAGE,
+            data: responseData
+        });
+    logger.info(`${LoggerMessages.infoMessages.exited} getCompanyByRoleDummy`, { filepath: filePath })
+}
+
 
 // Controller to get company listing based on VCP
 const getCompanyListingBasedOnVCP = async (req, res) => {
@@ -574,5 +590,6 @@ export default {
     checkCompanyName,
     updateCompanyAdmin,
     getParentCompany,
-    updatePendingCompanyAdmin
+    updatePendingCompanyAdmin,
+    getCompanyByRoleDummy
 };

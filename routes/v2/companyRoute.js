@@ -40,6 +40,8 @@ company.get("/brand", companyController.getCompanyListingForBrand)
 
 company.get("/role/:companyTypeId", companyController.getCompanyByRole)
 
+company.get("/role-dummy/:companyTypeId", companyController.getCompanyByRoleDummy)
+
 company.get("/exists", companyController.checkCompanyName)
 
 

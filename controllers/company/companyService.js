@@ -242,6 +242,16 @@ const getCompanyByRoleService = async (values) => {
     }
 }
 
+const getCompanyByRoleDummyService = async (values) => {
+    // Checking company type ID
+    if (values.companyTypeId == 6) {
+        // Calling the DAO function to get companies with Inditex role
+        return companyDAO.companyRoleWithInditexDummy(values);
+    } else {
+        // Calling the DAO function to get companies without Inditex role
+        return companyDAO.companyRoleWithoutInditexDummy(values);
+    }
+}
 // Service to get company listing based on VCP - To take query from Anil sir
 const getCompanyListingBasedOnVCPService = async (values) => {
     // Initializing variables
@@ -761,5 +771,6 @@ export default {
     updateCompanyAdmin,
     getCompanyPerentService,
     getCompanyPerentCountService,
-    updatePendingCompanyAdmin
+    updatePendingCompanyAdmin,
+    getCompanyByRoleDummyService
 }
