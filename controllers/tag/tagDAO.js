@@ -294,8 +294,8 @@ const createTagRequest = async(value) => {
                            tracer_certifcate_name, fpt_gpt_report_name, contact_no, contact_name, email, created_date, created_by )
 	VALUES 
     ($tag_id, $order_id, $order_number , $order_company_key_id, $brand_company_key_id , $asset_id, $quantity_requested ,$label , 
-    $style_no ,$fibre, $color, $remarks , $garment_type, $gst, $address, $pincode, $contact_no, $tracer_certifcate_name, 
-    $fpt_gpt_report_name, $contact_name, $email, CURRENT_TIMESTAMP, $created_by );`, 
+    $style_no ,$fibre, $color, $remarks , $garment_type, $gst, $address, $pincode, $tracer_certifcate_name, 
+    $fpt_gpt_report_name, $contact_no, $contact_name, $email, CURRENT_TIMESTAMP, $created_by );`, 
     {
         bind: value,
         type: QueryTypes.SELECT
