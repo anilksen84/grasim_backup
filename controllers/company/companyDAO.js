@@ -4,6 +4,7 @@ import { QueryTypes } from "sequelize";
 const getPendingCompanies = async (companyId) => {
     return await sequelize.query(`SELECT 	c.company_id,  
                                             c.company_name,
+                                            c.company_logo,
                                             ct.company_type_id,
                                             ct.company_type_name,    
                                             c.company_address,
@@ -33,6 +34,7 @@ const getPendingCompanies = async (companyId) => {
                                             c.is_active as company_is_active,
                                             c.rejected_reason,
                                             c.rejected_date,
+                                            u.user_id,
                                             u.first_name,
                                             u.last_name,
                                             u.phone_number,
@@ -470,6 +472,7 @@ const fetchCompanyRecordsForAdmin = async () => {
             ctm.company_key_id,
             c.company_id,
             c.company_name,
+            c.company_logo,
             ct.company_type_id,
             ct.company_type_name,    
             c.parent_company_id,
@@ -964,6 +967,7 @@ const getCompanyListingForBrand = async (values, limitQuery) => {
     ctm.company_key_id,
     c.company_id,
     c.company_name,
+    c.company_logo,
     ct.company_type_id,
     ct.company_type_name,
     c.parent_company_id,
@@ -1033,6 +1037,7 @@ const getCompanyListingBasedOnVCP = async (values, limitQuery) => {
     ctm.company_key_id,
     c.company_id,
     c.company_name,
+    c.company_logo,
     ct.company_type_id,
     ct.company_type_name,    
     c.parent_company_id,
@@ -1137,6 +1142,7 @@ const getCompanyListingBasedOnVCPForAdmin = async (values, limitQuery) => {
     ctm.company_key_id,
     c.company_id,
     c.company_name,
+    c.company_logo,
     ct.company_type_id,
     ct.company_type_name,    
     c.parent_company_id,
@@ -1271,6 +1277,7 @@ const getAllActiveCompanies = async (values) => {
       ctm.company_key_id,
       c.company_id,
 			c.company_name,
+            c.company_logo,
 			ct.company_type_id,
 			ct.company_type_name,    
 			c.parent_company_id,
@@ -1344,6 +1351,7 @@ const getAllPendingCompanies = async (values) => {
         ctm.company_key_id,
         c.company_id,
 		c.company_name,
+        c.company_logo,
 		ct.company_type_id,
 		ct.company_type_name,    
 		c.parent_company_id,
@@ -1538,7 +1546,7 @@ $latitudeNo, $longitudeNo, $isExternal ,$isExport, $isActive, $additionalPhone,$
 };
 
 const updateCompanyAdmin = async (value) => {
-    console.log(value)
+
     const result = await sequelize.query(`UPDATE  company SET 
                                             company_name = $companyName,
                                             company_address = $address,
@@ -1557,13 +1565,14 @@ const updateCompanyAdmin = async (value) => {
                                             referred_company_name = $referredCompanyName,
                                             referred_email = $referredEmail,
                                             referred_phone = $phoneNumber,
-                                            latitude = $latitudeNo,
-                                            longitude = $longitudeNo,
+                                            latitude = $latitude,
+                                            longitude = $longitude,
                                             is_external = $isExternal,
                                             is_export = $isExport,
                                             is_active = $isActive,
                                             additional_phone = $additionalPhone,
                                             modified_by = $userId,
+                                            awards = $awards,
                                             modified_date = now()
                                             WHERE company_id = $companyId;`,
 
@@ -1710,8 +1719,8 @@ const updatePendingCompanyAdmin = async (value) => {
                                             referred_company_name = $referredCompanyName,
                                             referred_email = $referredEmail,
                                             referred_phone = $phoneNumber,
-                                            latitude = $latitudeNo,
-                                            longitude = $longitudeNo,
+                                            latitude = $latitude,
+                                            longitude = $longitude,
                                             is_external = $isExternal,
                                             is_export = $isExport,
                                             additional_phone = $additionalPhone,

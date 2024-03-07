@@ -1706,7 +1706,7 @@ const getShipmentIdByAssetsId = async (value) => {
             type: QueryTypes.SELECT
         });
 
-    return res[0];
+    return res;
 }
 
 const getVCompanyType = async (value) => {

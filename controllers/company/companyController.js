@@ -511,6 +511,15 @@ const updateCompanyAdmin = async (req, res) => {
 const updatePendingCompanyAdmin = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} updatePendingCompanyAdmin`, { filepath: filePath })
     req.body.userId = req.user.userId
+
+    console.log(req.body)
+    req.body.firstName = req.body.user.firstName
+    req.body.lastName = req.body.user.lastName
+    req.body.prefix = req.body.user.prefix
+   // console.log('object_value',req.body.user.firstName)
+    delete req.body.user
+   // console.log('object_value2',req.body)
+
     const validationData = await companyValidator.updatePendingCompanyAdmin.validateAsync(req.body);
     const result = await companyService.updatePendingCompanyAdmin(validationData);
     res.status(httpStatus.OK).send({
@@ -591,5 +600,6 @@ export default {
     updateCompanyAdmin,
     getParentCompany,
     updatePendingCompanyAdmin,
-    getCompanyByRoleDummy
+    getCompanyByRoleDummy,
+    approveCompany
 };

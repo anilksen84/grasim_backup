@@ -642,7 +642,7 @@ const validateShipmentLotExistence = async (req, res) => {
     filepath: filePath,
   });
 };
-
+ 
 const getShipmentIdByAssetsId = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} getShipmentIdByAssetsId`, {
     filepath: filePath,
@@ -650,10 +650,12 @@ const getShipmentIdByAssetsId = async (req, res) => {
   const validationData =
     await shipmentValidator.getShipmentIdByAssetsId.validateAsync(req.params);
   const result = await shipmentServices.getShipmentIdByAssetsIdServices(validationData);
+  const responseData = result.map(result=>new ShipmentDTOMapper().map(result))
   res.status(httpStatus.OK).send({
     error: 0,
     msg: SHIPMENTS.FETCHED_SUCCESS_MESSAGE,
-    data: result,
+    data: responseData,
+    result:true
   });
   logger.info(`${LoggerMessages.infoMessages.exited} getShipmentIdByAssetsId`, {
     filepath: filePath,

@@ -193,14 +193,14 @@ const updateCompanyAdmin = Joi.object().keys({
 
 const updatePendingCompanyAdmin = Joi.object().keys({
     companyName: Joi.string().required(),
-    parentCompanyId: Joi.number().allow(""),
+    parentCompanyName: Joi.string().allow(null),
     companyRolesIds: Joi.array().allow(""),
     productId: Joi.number().allow(""),
     conversionFactor: Joi.string().allow(""),
     companyTypeId: Joi.number().required(),
-    address: Joi.string().allow(""),
-    url: Joi.string().allow(""),
-    description: Joi.string().allow(""),
+    address: Joi.string().allow(null),
+    url: Joi.string().allow(null),
+    description: Joi.string().allow(null),
     gst: Joi.string().required(),
     companyBuName: Joi.string().required(),
     companyBuId: Joi.number().required(),
@@ -210,27 +210,27 @@ const updatePendingCompanyAdmin = Joi.object().keys({
     city: Joi.string().required(),
     zip: Joi.number().required(),
     phoneNumber: Joi.number().required(),
-    awards: Joi.string().allow(""),
-    latitude: Joi.string().allow(""),
-    longitude: Joi.string().allow(""),
-    isExport: Joi.number().allow(""),
-    referredName: Joi.string().allow(""),
-    referredCompanyName: Joi.string().allow(""),
-    referredEmail: Joi.string().allow(""),
-    referredPhone: Joi.string().allow(""),
+    awards: Joi.string().allow(null),
+    latitude: Joi.string().allow(null),
+    longitude: Joi.string().allow(null),
+    isExport: Joi.number().allow(null),
+    referredName: Joi.string().allow(null),
+    referredCompanyName: Joi.string().allow(null),
+    referredEmail: Joi.string().allow(null),
+    referredPhone: Joi.string().allow(null),
     isExternal: Joi.number().allow(""),
     emailAddress: Joi.string().required(),
-    additionalPhone: Joi.string().allow(""),
-    additionalEmail:Joi.string().allow(""),
+    additionalPhone: Joi.string().allow(null),
+    additionalEmail:Joi.string().allow(null),
     isdCode: Joi.string().allow(""),
-    additionalIsdCode: Joi.string().allow(""),
+    additionalIsdCode: Joi.string().allow(null),
     userId: Joi.number().required(),
-    companyKeyId:Joi.number().required(),
+    companyId:Joi.number().required(), //companyKeyId
     prefix: Joi.string().required(),
-    fName: Joi.string().required(),
-    lName: Joi.string().required(),
+    firstName: Joi.string().required(), // fName
+    lastName: Joi.string().required(), // lName
+    companyTypeName: Joi.string().allow(""), // added
 });
-
 const companyName = Joi.object().keys({
     companyName: Joi.string().required(),
 });

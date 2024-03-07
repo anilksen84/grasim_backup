@@ -1049,7 +1049,7 @@ const getShipmentGeoTraceService = async (value) => {
 
   const assetsId = await shipmentDAO.getAssetsIdForTrace(value);
 
-  if (assetsId != '') {
+  if (assetsId != '') { 
 
     const resultShip = await shipmentDAO.getViewShipmentsIds({ assetsId: assetsId })
 
@@ -1694,8 +1694,19 @@ const validateShipmentLotExistenceServices = async (value) => {
 const getShipmentIdByAssetsIdServices = async (value) => {
 
   const result = await shipmentDAO.getShipmentIdByAssetsId(value)
+console.log(result)
+  if(result.length > 0){
 
-  return result;
+    const shipmentId = result[0].shipment_id
+
+    return await getShipmentGeoTraceService({shipmentId:shipmentId})
+
+  }else{
+
+    console.log('here')
+  }
+
+  
 
 }
 

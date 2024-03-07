@@ -72,6 +72,8 @@ shipment.get("/", shipmentController.getShipments)
 
 shipment.get('/uom/:id', shipmentController.getUom)
 
+shipment.get('/assetId/:assetsId', shipmentController.getShipmentIdByAssetsId)
+
 shipment.patch("/:shipmentId", shipmentController.patchShipmentById)
 
 // shipment.get('/view-txn-certificate/:id',shipmentController.viewTxnCertificate)

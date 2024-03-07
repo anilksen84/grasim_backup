@@ -45,6 +45,7 @@ class CompanyDTO {
     // user = new UserDTO()
     // TODO : TO MAKE CHANGES TO THIS OBJECT 
     user = {
+        userId:'',
         firstName: '',
         lastName: '',
         additionalPhone: '',
@@ -57,7 +58,7 @@ class CompanyDTO {
     // parentCompanyId;
     // parentCompanyName;
     // companyUrl;
-    // companyDesc;
+    // comp   anyDesc;
     // rejectedReason;
     // rejectedDate;
     // companyGst;
