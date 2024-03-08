@@ -37,7 +37,7 @@ const updateUserValidator = Joi.object().keys({
     prefix: Joi.string().required(),
     firstName: Joi.string().required(),
     lastName: Joi.string().required(),
-    additionalPhone: Joi.string().required(),
+   // additionalPhone: Joi.string().required(),
     userId:Joi.number().required(),
     
 }).options({ abortEarly: false })

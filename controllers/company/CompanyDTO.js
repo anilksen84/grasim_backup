@@ -42,6 +42,8 @@ class CompanyDTO {
     additionalPhone
     companyBuName
     companyBuId
+    isActive
+    rejectedReason
     // user = new UserDTO()
     // TODO : TO MAKE CHANGES TO THIS OBJECT 
     user = {

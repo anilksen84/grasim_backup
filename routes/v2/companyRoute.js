@@ -51,7 +51,7 @@ company.get("/perentCompany", companyController.getParentCompany)
 company.get("/:companyId", companyController.getCompanyById)
 
 
-
+company.post("/upload-certificte", companyController.uploadCertificate)
 
 company.get("/:id/documents", companyController.getForestDocumentsByID);
 

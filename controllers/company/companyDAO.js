@@ -5,6 +5,8 @@ const getPendingCompanies = async (companyId) => {
     return await sequelize.query(`SELECT 	c.company_id,  
                                             c.company_name,
                                             c.company_logo,
+                                            c.is_active,
+                                            c.rejected_reason,
                                             ct.company_type_id,
                                             ct.company_type_name,    
                                             c.company_address,
@@ -473,6 +475,8 @@ const fetchCompanyRecordsForAdmin = async () => {
             c.company_id,
             c.company_name,
             c.company_logo,
+            c.is_active,
+            c.rejected_reason,
             ct.company_type_id,
             ct.company_type_name,    
             c.parent_company_id,
@@ -531,6 +535,8 @@ const getCompanyDetailsById = async (values) => {
         ctm.company_key_id,
         c.company_name,
         c.company_logo,
+        c.is_active,
+        c.rejected_reason,
         ct.company_type_id,
         ct.company_type_name,    
         c.company_address,
@@ -1278,6 +1284,8 @@ const getAllActiveCompanies = async (values) => {
       c.company_id,
 			c.company_name,
             c.company_logo,
+            c.is_active,
+            c.rejected_reason,
 			ct.company_type_id,
 			ct.company_type_name,    
 			c.parent_company_id,
@@ -1352,6 +1360,8 @@ const getAllPendingCompanies = async (values) => {
         c.company_id,
 		c.company_name,
         c.company_logo,
+        c.is_active,
+        c.rejected_reason,
 		ct.company_type_id,
 		ct.company_type_name,    
 		c.parent_company_id,
@@ -1870,10 +1880,59 @@ WHERE certificate_id = $certificateId;`, {
     return true
  }
 
+ const certificateExists = async (value) => {
+    const res = await sequelize.query(`SELECT COUNT(*) INTO CheckExists FROM certificates
+    WHERE company_key_id = $companyId AND certificate_list_id = $certificateListId 
+            AND is_deleted=0`, {
+         type: QueryTypes.SELECT,
+         bind: value
+     })
+ 
+     return res[0].count
+ }
+
+ const addCertificate = async (value) => {
+    const res = await sequelize.query(`INSERT INTO certificates (company_key_id, certificate_list_id, certificate_issuing_body_id, date_of_issue, date_of_expiry, credentials_id,
+    credentials_url,certificate_path, other_cert_name,created_by,certificate_does_not_expire_yn)
+    VALUES ($companyId, $certificateListId, $certificateIssuingBodyId, $dateOfIssue, $dateOfExpiry,$credentialsId,
+    $credentialsUrl,$certificatePath,$otherCertName, $userId,$certificateDoesNotExpireYn)`, {
+         type: QueryTypes.INSERT,
+         bind: value
+     })
+ 
+     return true
+ }
+
+ const updateCertificate = async (value) => {
+    const res = await sequelize.query(`UPDATE certificates SET 
+    company_key_id = $companyId,
+    certificate_list_id = $certificateListId
+    certificate_issuing_body_id =  $certificateIssuingBodyId,
+    date_of_issue = $dateOfIssue,
+    date_of_expiry = $dateOfIssue,
+    credentials_id = $credentialsId,
+    credentials_url = $credentialsUrl,
+    certificate_path = $certificatePath,
+    other_cert_name = $otherCertName,
+    created_by = $userId,
+    certificate_does_not_expire_yn = $certificateDoesNotExpireYn,
+    modified_date = now()
+    where certificate_id = $certificateId
+    `, {
+         type: QueryTypes.INSERT,
+         bind: value
+     })
+ 
+     return true
+ }
+
 
 
 
 export default {
+    updateCertificate,
+    addCertificate,
+    certificateExists,
     getCertBodyList,
     deleteCertificate,
     getCertList,

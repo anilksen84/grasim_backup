@@ -11,7 +11,7 @@ class CertificateDTO {
     certificateDoesNotExpireYn
     certificatePath
     otherCertName 
-    companyKeyId
+    companyId
     createdDate
     modifiedDate
     isDeleted

@@ -751,8 +751,34 @@ const deleteCertificate = async (values) => {
     return await companyDAO.deleteCertificate(values);
 };
 
+const upoadCertificate = async (values) => {
+    
+    const checkExist = await companyDAO.certificateExists(values);
+        if(checkExist > 0) {
+            throw new APIError(httpStatus.NOT_FOUND, COMPANIES.CERTIFICATES_ERROR)
+        }else{
+            //company History 
+
+            await companyDAO.addCertificate(values);
+        }
+};
+
+const updateCertificate = async (values) => {
+    
+    const checkExist = await companyDAO.certificateExists(values);
+        if(checkExist > 0) {
+            throw new APIError(httpStatus.NOT_FOUND, COMPANIES.CERTIFICATES_ERROR)
+        }else{
+            //company History 
+
+            await companyDAO.updateCertificate(values);
+        }
+};
+
 
 export default {
+    updateCertificate,
+    upoadCertificate,
     getCertBodyList,
     deleteCertificate,
     getCertList,

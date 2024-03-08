@@ -49,6 +49,8 @@ class CompanyDTOMapper extends IDTOMapper {
         company.additionalPhone = data.additional_phone
         company.companyBuName = data.company_bu_name
         company.companyBuId = data.company_bu_id
+        company.isActive = data.is_active
+        company.rejectedReason = data.rejected_reason
         company.user.userId = data.user_id == undefined ? data.user_id : data.user_id
         company.user.firstName = data.first_name
         company.user.lastName = data.last_name

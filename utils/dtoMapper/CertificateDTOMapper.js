@@ -20,7 +20,7 @@ class CertificateDTOMapper extends IDTOMapper {
         certificate.certificateDoesNotExpireYn = data.certificate_does_not_expire_yn
         certificate.certificatePath = data.certificate_path
         certificate.otherCertName = data.other_cert_name
-        certificate.companyKeyId = data.company_key_id
+        certificate.companyId = data.company_key_id
         certificate.createdDate = data.created_date
         certificate.modifiedDate = data.modified_date
         certificate.isDeleted = data.is_deleted

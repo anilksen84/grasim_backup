@@ -619,8 +619,26 @@ const getCertList = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.exited} getCertList`, { filepath: filePath })
 }
 
+const uploadCertificate = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} uploadCertificate`, { filepath: filePath })
+    req.body.userId = req.user.userId
+    req.body.companyId = req.user.companyId
+    const validationData = await companyValidator.deleteCertificate.validateAsync(req.body);
+  
+    const data1 = await companyService.getCertList(validationData); 
+
+    res.status(httpStatus.OK).
+        send({
+            error: 0,
+            msg: COMPANIES.SUCCESS_MESSAGE,
+            data: true
+        });
+    logger.info(`${LoggerMessages.infoMessages.exited} uploadCertificate`, { filepath: filePath })
+}
+
 
 export default {
+    uploadCertificate,
     deleteCertificate,
     getCertList,
     getCompaniesByTypeId,

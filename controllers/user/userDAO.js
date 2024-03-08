@@ -87,11 +87,10 @@ const addUser = async (userEntity) => {
 }
 
 const updateUser = async (userEntity) => {
-   // console.log(userEntity)
+  // console.log(userEntity)
     return await sequelize.query(`UPDATE users SET prefix = $prefix,
                                                    first_name = $first_name,
-                                                   last_name = $last_name,
-                                                   additional_phone = $additional_phone
+                                                   last_name = $last_name
                                                     where user_id = $user_id`,
     {
         bind: userEntity,

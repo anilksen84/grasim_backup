@@ -94,6 +94,7 @@ const COMPANIES = {
     NAME_NOT_FOUND: "COMPANY NAME NOT FOUND",
     TYPE_NOT_FOUND: "COMPANY TYPE NOT FOUND",
     CERTIFICATES: "certificates",
+    CERTIFICATES_ERROR: "Certificate already exists. Please update the exisiting certificate",
     ACTIVE: 'active',
     BRANDS: 'brands',
     ERROR_MESSAGE: 'COMPANY NOT FOUND',

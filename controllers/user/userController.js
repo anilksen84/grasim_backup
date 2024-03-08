@@ -65,7 +65,7 @@ const updateUser = async (req, res) => {
     res.send({
         success: USERS.SUCCESS,
         msg: USERS.UPDATED,
-        //data: USERS.CREATED_CODE
+        data: true
     })
     logger.info(`${LoggerMessages.infoMessages.exited} updateUser`, { filepath: filePath })
 }
