@@ -52,6 +52,7 @@ const getCompanyById = async (req, res) => {
         const companyId = req.params.companyId;
         let validatorResult = ''
         if (typeof values.certificateId !== 'undefined') {
+            console.log('here')
         validatorResult =
             await companyValidator.validateForCertificateDataFetchWithId.validateAsync(
                 {
@@ -62,12 +63,12 @@ const getCompanyById = async (req, res) => {
     
                 }
             );
-        }else{
+        }else{ console.log('here1')
             validatorResult =
             await companyValidator.validateForCertificateDataFetch.validateAsync(
                 {
-                    pageSize: values.pageSize,
-                    pageNumber: values.pageNumber,
+                   // pageSize: values.pageSize,
+                    //pageNumber: values.pageNumber,
                     companyKeyId: companyId
     
                 }
@@ -168,6 +169,7 @@ const patchCompany = async (req, res) => {
         result:true,
     });
 break;
+
     
     }
     logger.info(`${LoggerMessages.infoMessages.exited} patchCompany`, { filepath: filePath })
@@ -580,8 +582,47 @@ const approveCompany = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.exited} approveCompany`, { filepath: filePath })
 };
 
+const deleteCertificate = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} deleteCertificate`, { filepath: filePath })
+    req.body.userId = req.user.userId
+    req.body.companyId = req.user.companyId
+    const validationData = await companyValidator.deleteCertificate.validateAsync(req.body);
+    const result = await companyService.deleteCertificate(validationData);
+    res.status(httpStatus.OK).send({
+        error: 0,
+        msg: COMPANIES.DELETED_SUCCESS_MESSAGE,
+        data: result,
+        result:true,
+    });
+
+    logger.info(`${LoggerMessages.infoMessages.exited} deleteCertificate`, { filepath: filePath })
+};
+
+const getCertList = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} getCertList`, { filepath: filePath })
+    let responseData
+   if(req.query.type == COMPANIES.CERTIFICATES && req.query.type !== undefined) {
+    const data1 = await companyService.getCertList();
+      responseData = data1.map((company) => new CertificateDTOMapper().map(company))
+   }else{
+    const data = await companyService.getCertBodyList();
+     responseData = data.map((company) => new CertificateDTOMapper().map(company))
+   }
+   
+
+    res.status(httpStatus.OK).
+        send({
+            error: 0,
+            msg: COMPANIES.SUCCESS_MESSAGE,
+            data: responseData
+        });
+    logger.info(`${LoggerMessages.infoMessages.exited} getCertList`, { filepath: filePath })
+}
+
 
 export default {
+    deleteCertificate,
+    getCertList,
     getCompaniesByTypeId,
     deleteCompany,
     updateCompany,

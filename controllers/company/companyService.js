@@ -736,8 +736,26 @@ const approveCompany = async (value) => {
 
 }
 
+const getCertList = async () => {
+    
+    return await companyDAO.getCertList();
+};
+
+const getCertBodyList = async () => {
+    
+    return await companyDAO.getCertBodyList();
+};
+
+const deleteCertificate = async (values) => {
+    
+    return await companyDAO.deleteCertificate(values);
+};
+
 
 export default {
+    getCertBodyList,
+    deleteCertificate,
+    getCertList,
     approveCompany,
     getPendingCompaniesCount,
     getPendingCompanies,

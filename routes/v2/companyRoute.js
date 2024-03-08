@@ -10,7 +10,7 @@ company.get("/type/:companyTypeId", companyController.getCompaniesByTypeId)
 company.delete("/:companyId", companyController.deleteCompany)
 
 
-
+company.get("/cert-list", companyController.getCertList)
 // --------------------------------------------------------------------
 
 // Routes for Link Parent Company, Update External to Normal Company
@@ -64,6 +64,10 @@ company.put("/", companyController.updateCompanyAdmin)
 company.put("/pending", companyController.updatePendingCompanyAdmin)
 
 company.put("/:companyId", companyController.updateCompany)
+
+company.delete("/", companyController.deleteCertificate)
+
+
 
 
 export default company

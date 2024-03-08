@@ -14,9 +14,9 @@ const companyTypeIDvalidator = Joi.object().keys({
 // VALIDATOR FOR getCompaniesByID CONTROLLER FOR getCertificateDataByCompanyKeyId SERVICE
 const validateForCertificateDataFetch = Joi.object().keys({
     companyKeyId: Joi.number().required(),
-    searchText: Joi.string().default("").allow(""), // allowing empty string to be passed
-    pageSize: Joi.number().required(),
-    pageNumber: Joi.number().required(),
+   // searchText: Joi.string().default("").allow(""), // allowing empty string to be passed
+   // pageSize: Joi.number().required(),
+  //  pageNumber: Joi.number().required(),
 });
 const validateForCertificateDataFetchWithId = Joi.object().keys({
     companyKeyId: Joi.number().required(),
@@ -249,7 +249,15 @@ const approveCompany = Joi.object().keys({
     
 });
 
+const deleteCertificate = Joi.object().keys({
+    companyId: Joi.number().required(),
+   // searchText: Joi.string().default("").allow(""), // allowing empty string to be passed
+    userId: Joi.number().required(),
+   certificateId: Joi.number().required(),
+});
+
 export default {
+    deleteCertificate,
     approveCompany,
     companyIDvalidator,
     deleteCompanyValidator,

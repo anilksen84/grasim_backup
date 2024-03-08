@@ -1828,9 +1828,55 @@ const getpulpConversionFactorId = async (value) => {
      
  }
 
+ const getCertList = async (value) => {
+    const res = await sequelize.query(`SELECT certificate_id,  certificate_name
+    FROM certificate_list where is_deleted = 0;`, {
+         type: QueryTypes.SELECT,
+         bind: value
+     })
+ 
+     if(res.length > 0){
+         return res
+     }else{
+         return 0
+     }
+ }
+
+ const getCertBodyList = async (value) => {
+    const res = await sequelize.query(`SELECT certificate_issuing_body_id,  certificate_issuing_body_name 
+    FROM certificate_issuing_body where is_deleted = 0 ;`, {
+         type: QueryTypes.SELECT,
+         bind: value
+     })
+ 
+     if(res.length > 0){
+         return res
+     }else{
+         return 0
+     }
+ }
+
+ const deleteCertificate = async (value) => {
+    console.log(value)
+    const res = await sequelize.query(`UPDATE certificates 
+    SET is_deleted = 1,
+            modified_date = now(),
+ modified_by = $userId
+WHERE certificate_id = $certificateId;`, {
+         type: QueryTypes.SELECT,
+         bind: value
+     })
+ 
+    return true
+ }
+
+
 
 
 export default {
+    getCertBodyList,
+    deleteCertificate,
+    getCertList,
     getUserCompanyDetails,
     approveCompany,
     getpulpConversionFactorId,
