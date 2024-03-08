@@ -18,7 +18,8 @@ orders.post('/upload_order', orderController.uploadOrder)
 orders.get("/:orderId/order-product", orderController.getOrderProduct) // to get the order product details
 orders.get('/linking-orders', orderController.getLinkingOrders)// need to change this request to GET and change the body.
 orders.get('/', orderController.getOrders) // to get incoming and outgoing order for the user it is still WIP
-orders.get("/supplier-companies", orderController.getSupplierCompanies) // to get incoming and outgoing order for the user it is still WIP
+orders.get("/supplier-companies", orderController.getSupplierCompanies)
+orders.get("/supplier-companiesid", orderController.getSupplierCompaniesByCompanyId)  // to get incoming and outgoing order for the user it is still WIP
 orders.get("/supplier-type", orderController.getSupplierType) // to get incoming and outgoing order for the user it is still WIP
 orders.get("/:orderId", orderController.viewOrder) // this route is called to get a particular order by order_id
 export default orders;

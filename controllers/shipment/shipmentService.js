@@ -1694,7 +1694,7 @@ const validateShipmentLotExistenceServices = async (value) => {
 const getShipmentIdByAssetsIdServices = async (value) => {
 
   const result = await shipmentDAO.getShipmentIdByAssetsId(value)
-console.log(result)
+
   if(result.length > 0){
 
     const shipmentId = result[0].shipment_id
@@ -1703,7 +1703,7 @@ console.log(result)
 
   }else{
 
-    console.log('here')
+    throw new APIError(httpStatus.NOT_FOUND, 'Shipment Id not Found ')
   }
 
   

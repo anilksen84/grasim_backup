@@ -58,6 +58,18 @@ const addUser = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.exited} addUser`, { filepath: filePath })
 }
 
+const updateUser = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} updateUser`, { filepath: filePath })
+    const results = await userValidator.updateUserValidator.validateAsync(req.body)
+    const data = await userService.updateUser(results)
+    res.send({
+        success: USERS.SUCCESS,
+        msg: USERS.UPDATED,
+        //data: USERS.CREATED_CODE
+    })
+    logger.info(`${LoggerMessages.infoMessages.exited} updateUser`, { filepath: filePath })
+}
+
 // CONTROLLER TO CREATE USER
 const deleteUser = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} deleteUser`, { filepath: filePath })
@@ -78,5 +90,6 @@ export default {
     getUserById,
     addUser,
     deleteUser,
-    getUserDetails
+    getUserDetails,
+    updateUser
 }

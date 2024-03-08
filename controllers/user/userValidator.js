@@ -33,5 +33,15 @@ const addUserValidator = Joi.object().keys({
 }).options({ abortEarly: false })
 
 
+const updateUserValidator = Joi.object().keys({
+    prefix: Joi.string().required(),
+    firstName: Joi.string().required(),
+    lastName: Joi.string().required(),
+    additionalPhone: Joi.string().required(),
+    userId:Joi.number().required(),
+    
+}).options({ abortEarly: false })
 
-export default { listUsersValidator, userIDvalidator, addUserValidator }
+
+
+export default { listUsersValidator, userIDvalidator, addUserValidator ,updateUserValidator}

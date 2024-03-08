@@ -416,6 +416,16 @@ const getSupplierCompanies = async (req, res) => {
     .send({ error: 0, msg: "Supplier companies extracted successfully", data: result, totalRecords: result.length });
   logger.info(`${LoggerMessages.infoMessages.exited} getSupplierCompanies`, { filepath: filePath })
 };
+
+const getSupplierCompaniesByCompanyId = async (req, res) => {
+  logger.info(`${LoggerMessages.infoMessages.entered} getSupplierCompanies`, { filepath: filePath })
+  // const validationData = await orderValidator.getSupplierCompanies.validateAsync({companyId});
+  const result = await orderServices.getSupplierCompanies({ companyKeyId: req.query.companyId });
+  res
+    .status(httpStatus.OK)
+    .send({ error: 0, msg: "Supplier companies extracted successfully", data: result, totalRecords: result.length });
+  logger.info(`${LoggerMessages.infoMessages.exited} getSupplierCompanies`, { filepath: filePath })
+};
 // TODO: should be done in company module
 const getSupplierType = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} getSupplierType`, { filepath: filePath })
@@ -433,5 +443,5 @@ export default {
   viewOrder, getOrders,
   getUom, addOrderProduct, createOrder, patchOrder, checkOrderNoDuplicate, uploadOrder, // getOrderEmailUsers, getOrderIdByOrderNumber, 
   updateOrder, updateOrderProduct, deleteOrder, deleteOrderProduct, isOrderShipmentStarted, getOrderProduct, getLinkingOrders,
-  getSupplierCompanies, getSupplierType
+  getSupplierCompanies, getSupplierType,getSupplierCompaniesByCompanyId
 };

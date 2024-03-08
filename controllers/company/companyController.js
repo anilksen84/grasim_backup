@@ -310,7 +310,7 @@ const getCompanyListingBasedOnVCP = async (req, res) => {
  
 const updateCompany = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} updateCompany`, { filepath: filePath })
-    const result = await companyValidator.updateCompanyValidator.validateAsync({ companyId: req.params.companyId, companyUrl: req.body.companyUrl, companyDesc: req.body.companyDesc, companyGst: req.body.companyGst, companyLogo: req.body.companyLogo, awards: req.body.awards, additionalIsdCode: req.body.additionalIsdCode, additionalPhone: req.body.additionalPhone, additionalEmail: req.body.additionalEmail, userId: req.user.userId });
+    const result = await companyValidator.updateCompanyValidator.validateAsync({ companyId: req.params.companyId, companyUrl: req.body.url, companyDesc: req.body.description, companyGst: req.body.gst, companyLogo: req.body.companyLogo, awards: req.body.awards, additionalIsdCode: req.body.additionalIsdCode, additionalPhone: req.body.additionalPhone, additionalEmail: req.body.additionalEmail, userId: req.user.userId });
     await companyService.updateCompany(result)
     res.send(
         {
@@ -512,13 +512,13 @@ const updatePendingCompanyAdmin = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} updatePendingCompanyAdmin`, { filepath: filePath })
     req.body.userId = req.user.userId
 
-    console.log(req.body)
+  
     req.body.firstName = req.body.user.firstName
     req.body.lastName = req.body.user.lastName
     req.body.prefix = req.body.user.prefix
-   // console.log('object_value',req.body.user.firstName)
+   
     delete req.body.user
-   // console.log('object_value2',req.body)
+   
 
     const validationData = await companyValidator.updatePendingCompanyAdmin.validateAsync(req.body);
     const result = await companyService.updatePendingCompanyAdmin(validationData);
