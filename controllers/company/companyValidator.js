@@ -224,11 +224,11 @@ const updatePendingCompanyAdmin = Joi.object().keys({
     additionalEmail:Joi.string().allow(null),
     isdCode: Joi.string().allow(""),
     additionalIsdCode: Joi.string().allow(null),
-    userId: Joi.number().required(),
+    //userId: Joi.number().required(),
     companyId:Joi.number().required(), //companyKeyId
-    prefix: Joi.string().required(),
-    firstName: Joi.string().required(), // fName
-    lastName: Joi.string().required(), // lName
+   // prefix: Joi.string().required(),
+   // firstName: Joi.string().required(), // fName
+   // lastName: Joi.string().required(), // lName
     companyTypeName: Joi.string().allow(""), // added
 });
 const companyName = Joi.object().keys({

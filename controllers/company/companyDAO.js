@@ -1546,7 +1546,7 @@ $latitudeNo, $longitudeNo, $isExternal ,$isExport, $isActive, $additionalPhone,$
 };
 
 const updateCompanyAdmin = async (value) => {
-
+console.log(value)
     const result = await sequelize.query(`UPDATE  company SET 
                                             company_name = $companyName,
                                             company_address = $address,
@@ -1571,7 +1571,7 @@ const updateCompanyAdmin = async (value) => {
                                             is_export = $isExport,
                                             is_active = $isActive,
                                             additional_phone = $additionalPhone,
-                                            modified_by = $userId,
+                                            modified_by = 1,
                                             awards = $awards,
                                             modified_date = now()
                                             WHERE company_id = $companyId;`,
@@ -1754,7 +1754,7 @@ const updatePendingCompanyMap = async (value) => {
 };
 
 const getForestProductMapId = async (value) => {
-   const res = await sequelize.query(`SELECT forest_product_map_id FROM forest_product_mapping WHERE forest_company_key_id = $companyKeyId`, {
+   const res = await sequelize.query(`SELECT forest_product_map_id FROM forest_product_mapping WHERE forest_company_key_id = $companyId`, {
         type: QueryTypes.SELECT,
         bind: value
     })
@@ -1780,7 +1780,7 @@ const updateForestProductMap = async (value) => {
 };
 
 const getpulpConversionFactorId = async (value) => {
-    const res = await sequelize.query(`SELECT conversion_factor_id FROM pulp_conversion_factor WHERE company_key_id = $companyKeyId`, {
+    const res = await sequelize.query(`SELECT conversion_factor_id FROM pulp_conversion_factor WHERE company_key_id = $companyId`, {
          type: QueryTypes.SELECT,
          bind: value
      })

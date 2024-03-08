@@ -510,14 +510,14 @@ const updateCompanyAdmin = async (req, res) => {
 
 const updatePendingCompanyAdmin = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} updatePendingCompanyAdmin`, { filepath: filePath })
-    req.body.userId = req.user.userId
+    //req.body.userId = req.user.userId
 
   
-    req.body.firstName = req.body.user.firstName
-    req.body.lastName = req.body.user.lastName
-    req.body.prefix = req.body.user.prefix
+    //req.body.firstName = req.body.user.firstName
+  //  req.body.lastName = req.body.user.lastName
+  //  req.body.prefix = req.body.user.prefix
    
-    delete req.body.user
+   // delete req.body.user
    
 
     const validationData = await companyValidator.updatePendingCompanyAdmin.validateAsync(req.body);

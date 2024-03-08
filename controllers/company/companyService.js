@@ -539,11 +539,11 @@ const updateCompanyAdmin = async (value) => {
 
         const data = await companyDAO.getCompanyId(value);
 
-        console.log('data',data)
+        //console.log('data',data)
 
         const companyId = data[0].company_id
 
-        console.log('companyKeyId',companyId)
+       // console.log('companyKeyId',companyId)
 
         value.companyId = companyId
 
@@ -657,7 +657,7 @@ const updatePendingCompanyAdmin = async (value) => {
         value.companyId = companyId
 
         await companyDAO.updateCompanyAdmin(value);
-
+        console.log('here')
         const forestProductMapId = await companyDAO.getForestProductMapId(value)     
 
         if (value.companyTypeId == 11) {
