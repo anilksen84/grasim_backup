@@ -134,6 +134,20 @@ const getAllTracerTRF = async (req, res) => {
       // Setting Success Message
       successMessage = tracerTestMessage.success.fetchData;
       break;
+      case TRCER_TESTS.BRAND_DOWNLOAD:
+      logger.info(`${LoggerMessages.infoMessages.entered}downloadTrf for brands`, {
+        errorContext: errorContext,
+      });
+      variableList.companyKeyId = req.user.companyId;
+      validatorResult = await tracerTestValidator.validateDownloadBrandTrf.validateAsync(variableList);
+      responseData = await tracerTestService.downloadBrandTrf(validatorResult);
+      mappedData = responseData.map((tracerTest) =>
+        new tracerTestDTOMapper().map(tracerTest)
+      );
+      data = mappedData
+      // Setting Success Message
+      successMessage = tracerTestMessage.success.fetchData;
+      break;
   }
   // Send Responce
   if (data.length > 0) {
@@ -141,7 +155,7 @@ const getAllTracerTRF = async (req, res) => {
       error: 0,
       message: successMessage,
       data: data,
-      totalRecords: totalRecordsCounts[0].count,
+      totalRecords: totalRecordsCounts[0]?.count,
     });
   } else {
     res.send({
