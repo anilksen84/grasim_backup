@@ -129,6 +129,11 @@ const downloadTrf = async (values) => {
   return [totalRecords[0], resp];
 }
 
+// To download TRF for brands
+const downloadBrandTrf = async(values) => {
+  return await tracerTestDAO.downloadBrandTrf(values)
+}
+
 //Service to get all Tracer TRF (Marketing and Lab Team)
 const getAllTracerTRF = async (values) => {
   const record_end_count = values.pageNumber * values.pageSize - 1; //to set record end index
@@ -420,5 +425,6 @@ export default {
   getTrfCourierIds,
   downloadTrfVcp,
   downloadTrf,
-  trfVerify
+  trfVerify,
+  downloadBrandTrf
 }
