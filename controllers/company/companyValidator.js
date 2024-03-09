@@ -14,9 +14,9 @@ const companyTypeIDvalidator = Joi.object().keys({
 // VALIDATOR FOR getCompaniesByID CONTROLLER FOR getCertificateDataByCompanyKeyId SERVICE
 const validateForCertificateDataFetch = Joi.object().keys({
     companyKeyId: Joi.number().required(),
-   // searchText: Joi.string().default("").allow(""), // allowing empty string to be passed
-   // pageSize: Joi.number().required(),
-  //  pageNumber: Joi.number().required(),
+      searchText: Joi.string().default("").allow(""), // allowing empty string to be passed
+      pageSize: Joi.number().required(),
+      pageNumber: Joi.number().required(),
 });
 const validateForCertificateDataFetchWithId = Joi.object().keys({
     companyKeyId: Joi.number().required(),
@@ -256,7 +256,18 @@ const deleteCertificate = Joi.object().keys({
    certificateId: Joi.number().required(),
 });
 
+const upoadCertificate = Joi.object().keys({
+    companyId: Joi.number().required(),
+    certificateName: Joi.string().required(), // allowing empty string to be passed
+    certificateIssuingBodyId: Joi.number().required(),
+    dateOfIssue: Joi.string().required(), 
+    dateOfExpiry:Joi.string().default("").allow(''),
+    userId: Joi.number().required(),
+    certificateListId: Joi.number().required(),
+});
+
 export default {
+    upoadCertificate,
     deleteCertificate,
     approveCompany,
     companyIDvalidator,

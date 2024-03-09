@@ -67,8 +67,9 @@ const getCompanyById = async (req, res) => {
             validatorResult =
             await companyValidator.validateForCertificateDataFetch.validateAsync(
                 {
-                   // pageSize: values.pageSize,
-                    //pageNumber: values.pageNumber,
+                   pageSize: values.pageSize,
+                    pageNumber: values.pageNumber,
+                    searchText:values.searchText,
                     companyKeyId: companyId
     
                 }
@@ -623,9 +624,9 @@ const uploadCertificate = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} uploadCertificate`, { filepath: filePath })
     req.body.userId = req.user.userId
     req.body.companyId = req.user.companyId
-    const validationData = await companyValidator.deleteCertificate.validateAsync(req.body);
+    const validationData = await companyValidator.upoadCertificate.validateAsync(req.body);
   
-    const data1 = await companyService.getCertList(validationData); 
+    const data1 = await companyService.upoadCertificate(validationData); 
 
     res.status(httpStatus.OK).
         send({
