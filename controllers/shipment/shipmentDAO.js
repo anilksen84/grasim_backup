@@ -3323,7 +3323,7 @@ WHERE ext_vendor_shipment_product_id = $shipmentProductId AND evsp.is_deleted=0;
             type: QueryTypes.SELECT
         });
 
-    return res[0];
+    
 }
 const checkDuplicateInvoiceShipment = async (value) => {
     return await sequelize.query(`SELECT COUNT(*) FROM shipment 
@@ -3610,7 +3610,34 @@ AND (	$searchText::varchar is null
     })
     return count.length > 0 ? count[0].count : 0
 }
+
+const viewExtShipmentProduct = async (value) => {
+    const res = await sequelize.query(`SELECT 
+    ext_vendor_shipment_product_id,
+    ext_vendor_shipment_id,
+    shipment_id,
+    p.product_name,
+    evsp.product_description,
+    evsp.product_uom,
+    evsp.product_qty,
+    evsp.blend_percentage,
+    evsp.created_date,
+    evsp.created_by,
+    evsp.modified_date,
+    evsp.modified_by
+FROM ext_vendor_shipment_product evsp
+INNER JOIN product p ON p.product_id = evsp.product_id
+
+WHERE ext_vendor_shipment_id = $shipmentProductId AND evsp.is_deleted=0;`,
+        {
+            bind: value,
+            type: QueryTypes.SELECT
+        });
+
+    return res;
+}
 export default {
+    viewExtShipmentProduct,
     updateShipmentDocument,
     getTotalIncomingShipmentsCount,
     getTotalOutgoingShipmentsCount, checkShipmentProductDuplicate, updateShipmentProduct, checkCompanyPulp, updateShipment, cancelShipment, getShipmentOrderId, getShipmentPlacedVal, checkStockLotsCount, getCountFromStockTemp, updateStockFirst, getConsumeProductQty, updateStockSecond, updateOrderStatus, extVendorShipmentProductCount, extVendorShipmentCount, updateShipmentStatus, updateAddStockPlace, updateAddStockPlaceSecond, getStockLotProductId, getCountStockLotProduct, getshipmentProductLotId, updateConsumeProductQty, insertShipmentProductLots, deleteExtVendorShipment, deleteExtVendorShipmentProduct, deleteExtVendorShipmentProductFromExt, dropTempTableShipmentConsumeStockQty, createTempTableShipmentConsumeStockQty, getCountShipmentConsumeStock, getShipmentProductId, getShipmentProductCsvId, getShipmentTraceByOrderId, getAssetsId, getShipmentIdByInvoiceNumber, getShipmentIdByInvoiceNumberCsv, getAssetsIdForTrace, getShipmentLots, checkShipmentLotsBlank, checkProductLotsDuplicate, rejectShipment, getBuyerCompanyId, getBuyerCompanyBuId, getSellerCompanyBuId, getCompanyType, getShipmentProductIdValue,

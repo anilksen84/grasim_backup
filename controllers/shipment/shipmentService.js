@@ -1778,7 +1778,14 @@ const getBuyerOrders = async (result) => {
   return [res, totalRecords]
 
 }
+
+const viewExtShipmentProduct = async (value) => {
+  return await shipmentDAO.viewExtShipmentProduct(value)
+}
+
+
 export default {
+  viewExtShipmentProduct,
   getNewShipmentCount, receiveMultipleShipment, receiveShipment,
   getShipmentProducts, addExternalShipmentProduct, getExternalVendorShipmentFromShipmentId,
   getIncomingShipments, getOutgoingShipments, downloadIncomingShipments, downloadOutgoingShipments,

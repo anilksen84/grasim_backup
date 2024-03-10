@@ -16,6 +16,7 @@ import ShipmentProductLotDTOMapper from "../../utils/dtoMapper/ShipmentProductLo
 import ExternalVendorShipmentDTOMapper from "../../utils/dtoMapper/ExternalVendorShipmentDTOMapper.js";
 import ShipmentDocumentDTOMapper from "../../utils/dtoMapper/ShipmentDocumentDTOMapper.js";
 import { getNextIdToInsert, getStatus } from "../../helpers/commonFunctions.js";
+import ExternalVendorShipmentProductDTOMapper from "../../utils/dtoMapper/ExternalVendorShipmentProductDTOMapper.js"
 
 var filePath = fileURLToPath(import.meta.url);
 
@@ -1135,12 +1136,27 @@ const viewExtShipment = async (req, res) => {
   const shipmentProductId = req.params.productId;
   const validationData = await shipmentValidator.viewExtShipment.validateAsync({ shipmentProductId });
   const result = await shipmentServices.viewExtShipment(validationData)
+  const responseData = result.map((shipment) => new ExternalVendorShipmentProductDTOMapper().map(shipment))
   res.status(httpStatus.OK).send({
     error: 0,
     msg: SHIPMENTS.SHIPMENT_VIEW,
-    data: result,
+    data: responseData,
   });
   logger.info(`${LoggerMessages.infoMessages.exited} viewExtShipment`, { filePath: filePath })
+}
+
+const viewExtShipmentProduct = async (req, res) => {
+  logger.info(`${LoggerMessages.infoMessages.entered} viewExtShipmentProduct`, { filePath: filePath })
+  const shipmentProductId = req.params.productId;
+  const validationData = await shipmentValidator.viewExtShipment.validateAsync({ shipmentProductId });
+  const result = await shipmentServices.viewExtShipmentProduct(validationData)
+  const responseData = data.map((shipment) => new ExternalVendorShipmentProductDTOMapper().map(shipment))
+  res.status(httpStatus.OK).send({
+    error: 0,
+    msg: SHIPMENTS.SHIPMENT_VIEW,
+    data: responseData,
+  });
+  logger.info(`${LoggerMessages.infoMessages.exited} viewExtShipmentProduct`, { filePath: filePath })
 }
 
 // const viewTxnCertificate = async (req,res) =>{
@@ -1204,5 +1220,5 @@ export default {
   updateReversalReceRejShipment, updateShipmentProductReceQty, validateShipmentLotExistence, getShipmentIdByAssetsId,
   getShipmentProductsByOrderId, getShipmentById, patchShipment, patchShipmentProduct, updateShipment, addShipmentProductLots
   , deleteExtVendorShipment, deleteExtVendorShipmentProduct, getShipmentProductId, shipmentLots, getUom, patchShipmentDocument, getBuyerCompanies, getCompanyBu//getNewShipmentCount shipmentLots
-,getBuyerOrders};
+,getBuyerOrders,viewExtShipmentProduct};
 //deleteExtVendorShipment,deleteExtVendorShipmentProduct,getShipmentProductId,shipmentLots
