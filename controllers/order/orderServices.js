@@ -768,7 +768,7 @@ console.log('comapcny',userId)
 
       await placeOrder({ orderId: orderId, orderCompanyKeyId: companyId, userId: userId })
 
-      let order_status = 1;
+      let order_status = 1; 
 
     }
  
@@ -800,13 +800,13 @@ console.log('comapcny',userId)
 
       if (b_result_add_order_product == 1) {
 
-              if (entities[i].link_purchase_order != 'NULL' || entities[i].link_purchase_order != '') {
-
+              if (entities[i].link_purchase_order !== '') {
+console.log('codeHere1', entities[i].link_purchase_order)
                 const checkExist4 = await orderDAO.getCountOrderByOrderNumber({ linkPurchaseOrder: entities[i].link_purchase_order, companyKeyId: companyId })
 
                 if (checkExist4 > 0) {
 
-                  const linkedOrderId = await orderDAO.getOrderIdByOrderNumber({ linkPurchaseOrder: entities[i].link_purchase_order, companyKeyId: companyId })
+                  const linkedOrderId = await orderDAO.getOrderIdByOrderNumberCSV({ linkPurchaseOrder: entities[i].link_purchase_order, companyKeyId: companyId })
 
                   const linkedCompanyKeyId = await orderDAO.getOrderCompanyIdBylinkedNumber({ linkedOrderId: linkedOrderId })
 
@@ -815,7 +815,7 @@ console.log('comapcny',userId)
                     await linkOrder(orderId, companyId, linkedOrderId, linkedCompanyKeyId)
 
                   } else {
-
+console.log('err')
                     var err_message = 'Row no # ' + rowcount + ' Link purchase order # ' + entities[i].link_purchase_order + ' does not exists for purchase order # ' + entities[i].purchase_order;
                     err_message = {rowcount:err_message}
                     errors.push(err_message);
@@ -857,8 +857,8 @@ console.log('comapcny',userId)
   } else {
    // await sequelize.query(`ROLLBACK`);
     //  console.log('Found errors')
-    // console.log('Errors',errors)
-    throw new APIError(httpStatus.CONFLICT, errors);
+     console.log('Errors',errors)
+   // throw new APIError(httpStatus.CONFLICT, errors);
 
   }
 
@@ -1008,14 +1008,18 @@ const getOrderIdByOrderNumber = async (order_number, order_companykeyid) => {
   console.log('here11', checkOrderExists)
   if (checkOrderExists[0].count > 0) {  console.log('hre1')
     const checkOrderPlaced = await orderDAO.checkOrderPlaced({ order_number, order_companykeyid });
-      if(checkOrderPlaced.length > 0){  console.log('hre2')
-        if (checkOrderPlaced[0].is_order_placed == 0) { console.log('hre3')
+    console.log('testing here',checkOrderPlaced)
+      if(checkOrderPlaced.length > 0){ console.log('testing here')
+        if (checkOrderPlaced[0].is_order_placed == 0) {
           orderid = await orderDAO.getOrderIdByOrderNumber({ order_number, order_companykeyid });
           orderid = orderid[0].order_id;
         }
         else {
           orderid = -1;
         }
+      }else{
+        console.log('testing here1')
+        orderid = -1
       }
 
   }

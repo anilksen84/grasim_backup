@@ -89,7 +89,7 @@ const checkIsOrderExists = async (order_number, order_companykeyid, table_name, 
         });
 }
 
-const checkOrderPlaced = async (value) => {
+const checkOrderPlaced = async (value) => { console.log('Place',value)
     return await sequelize.query(`SELECT is_order_placed FROM orders 
     WHERE 	order_number = $order_number
            AND order_company_key_id = $order_companykeyid
@@ -130,6 +130,23 @@ const getOrderIdByOrderNumber = async (value) => {
             bind: value,
             type: QueryTypes.SELECT
         });
+}
+
+const getOrderIdByOrderNumberCSV = async (value) => {
+    const res = await sequelize.query(`SELECT order_id FROM orders
+    WHERE 	order_number = $order_number
+    AND order_company_key_id = $order_companykeyid
+    AND is_deleted = 0 AND is_cancelled = 0`,
+        {
+            bind: value,
+            type: QueryTypes.SELECT
+        });
+
+    if(res.length > 0){
+        return res[0].order_id;
+    }else{
+        return 0;
+    }
 }
 
 const updateOrder = async (value) => {
@@ -1366,7 +1383,7 @@ const getProductUomCount = async (value) => {
 }
 
 const getOrderCountWithOrderNumber = async (value) => {
-    
+    console.log('errr',value)
     const res = await sequelize.query(`SELECT COUNT(*) FROM orders
     WHERE order_number = $purchaseOrder and order_company_key_id  =  $companyKeyId and is_csv = 0 and is_deleted=0`,
     {
@@ -1521,7 +1538,7 @@ const getCompanyKeyIdFromCompanyName = async (value) => {
 
 
 
-export default { insertOrderCSV,getOrderEmailUsers, getOrderProduct,  viewOrder, checkIsOrderExists, checkOrderPlaced, getOrderIdByOrderNumber, 
+export default {getOrderIdByOrderNumberCSV, getOrderEmailUsers, getOrderProduct,  viewOrder, checkIsOrderExists, checkOrderPlaced, getOrderIdByOrderNumber, 
     updateOrder, unlinkOrder, deleteOrder, deleteOrderProduct, checkIsGarmenter, checkIsFlatknitterOrYarnDyeing, updateOrderProduct, 
     checkOrderNumberDuplicate, getCompanyKeyId,insertOrder,checkCompanyTypeMapping,checkCompanyTypeMappingFkYd,checkOrderProductCount,
     insertDataOrderProduct, getCompanyTypeShortName, saveProductTypeIds, insertProductByProductName, getProductIdByProductName,
