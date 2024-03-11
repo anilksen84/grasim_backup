@@ -63,7 +63,7 @@ const getCompanyById = async (req, res) => {
     
                 }
             );
-        }else{ console.log('here1')
+        }else{ 
             validatorResult =
             await companyValidator.validateForCertificateDataFetch.validateAsync(
                 {
@@ -626,7 +626,7 @@ const uploadCertificate = async (req, res) => {
     req.body.companyId = req.user.companyId
     const validationData = await companyValidator.upoadCertificate.validateAsync(req.body);
   
-    const data1 = await companyService.upoadCertificate(validationData); 
+    const data1 = await companyService.uploadCertificate(validationData); 
 
     res.status(httpStatus.OK).
         send({
@@ -637,8 +637,26 @@ const uploadCertificate = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.exited} uploadCertificate`, { filepath: filePath })
 }
 
+const updateCertificate = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} updateCertificate`, { filepath: filePath })
+    req.body.userId = req.user.userId
+    req.body.companyId = req.user.companyId
+    const validationData = await companyValidator.updateCertificate.validateAsync(req.body);
+  
+    const data1 = await companyService.updateCertificate(validationData); 
+
+    res.status(httpStatus.OK).
+        send({
+            error: 0,
+            msg: COMPANIES.SUCCESS_MESSAGE,
+            data: true
+        });
+    logger.info(`${LoggerMessages.infoMessages.exited} updateCertificate`, { filepath: filePath })
+}
+
 
 export default {
+    updateCertificate,
     uploadCertificate,
     deleteCertificate,
     getCertList,

@@ -51,7 +51,7 @@ company.get("/perentCompany", companyController.getParentCompany)
 company.get("/:companyId", companyController.getCompanyById)
 
 
-company.post("/upload-certificte", companyController.uploadCertificate)
+company.post("/upload-certificate", companyController.uploadCertificate)
 
 company.get("/:id/documents", companyController.getForestDocumentsByID);
 
@@ -66,6 +66,8 @@ company.put("/pending", companyController.updatePendingCompanyAdmin)
 company.put("/:companyId", companyController.updateCompany)
 
 company.delete("/", companyController.deleteCertificate)
+
+company.put("/update-certificte", companyController.updateCertificate)
 
 
 

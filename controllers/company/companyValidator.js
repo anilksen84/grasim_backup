@@ -258,15 +258,38 @@ const deleteCertificate = Joi.object().keys({
 
 const upoadCertificate = Joi.object().keys({
     companyId: Joi.number().required(),
-    certificateName: Joi.string().required(), // allowing empty string to be passed
+   // certificateName: Joi.string().required(), // allowing empty string to be passed
     certificateIssuingBodyId: Joi.number().required(),
     dateOfIssue: Joi.string().required(), 
-    dateOfExpiry:Joi.string().default("").allow(''),
+    dateOfExpiry:Joi.string().allow(null),
     userId: Joi.number().required(),
     certificateListId: Joi.number().required(),
+    credentialsUrl:Joi.string().default("").allow(''),
+    dateOfExpiry:Joi.string().default("").allow(''),
+    credentialsId: Joi.string().default("").allow(''),
+    certificatePath:Joi.string().default("").allow(''),
+    otherCertName:Joi.string().default("").allow(''),
+    certificateDoesNotExpireYn:Joi.string().default("").allow(''),
+});
+
+const updateCertificate = Joi.object().keys({
+    companyId: Joi.number().required(),
+    certificateId: Joi.number().required(), // allowing empty string to be passed
+    certificateIssuingBodyId: Joi.number().required(),
+    dateOfIssue: Joi.string().required(), 
+    dateOfExpiry:Joi.string().allow(null),
+    userId: Joi.number().required(),
+    certificateListId: Joi.number().required(),
+    credentialsUrl:Joi.string().default("").allow(''),
+    dateOfExpiry:Joi.string().default("").allow(''),
+    credentialsId: Joi.string().default("").allow(''),
+    certificatePath:Joi.string().default("").allow(''),
+    otherCertName:Joi.string().default("").allow(''),
+    certificateDoesNotExpireYn:Joi.string().default("").allow(''),
 });
 
 export default {
+    updateCertificate,
     upoadCertificate,
     deleteCertificate,
     approveCompany,

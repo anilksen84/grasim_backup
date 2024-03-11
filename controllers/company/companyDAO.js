@@ -1881,7 +1881,7 @@ WHERE certificate_id = $certificateId;`, {
  }
 
  const certificateExists = async (value) => {
-    const res = await sequelize.query(`SELECT COUNT(*) INTO CheckExists FROM certificates
+    const res = await sequelize.query(`SELECT COUNT(*) FROM certificates
     WHERE company_key_id = $companyId AND certificate_list_id = $certificateListId 
             AND is_deleted=0`, {
          type: QueryTypes.SELECT,
@@ -1892,9 +1892,10 @@ WHERE certificate_id = $certificateId;`, {
  }
 
  const addCertificate = async (value) => {
-    const res = await sequelize.query(`INSERT INTO certificates (company_key_id, certificate_list_id, certificate_issuing_body_id, date_of_issue, date_of_expiry, credentials_id,
+    console.log(value)
+    const res = await sequelize.query(`INSERT INTO certificates (certificate_id,company_key_id, certificate_list_id, certificate_issuing_body_id, date_of_issue, date_of_expiry, credentials_id,
     credentials_url,certificate_path, other_cert_name,created_by,certificate_does_not_expire_yn)
-    VALUES ($companyId, $certificateListId, $certificateIssuingBodyId, $dateOfIssue, $dateOfExpiry,$credentialsId,
+    VALUES (select MAX(certificate_id) from certificates + 1, $companyId, $certificateListId, $certificateIssuingBodyId, $dateOfIssue, $dateOfExpiry,$credentialsId,
     $credentialsUrl,$certificatePath,$otherCertName, $userId,$certificateDoesNotExpireYn)`, {
          type: QueryTypes.INSERT,
          bind: value

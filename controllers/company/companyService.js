@@ -751,7 +751,7 @@ const deleteCertificate = async (values) => {
     return await companyDAO.deleteCertificate(values);
 };
 
-const upoadCertificate = async (values) => {
+const uploadCertificate = async (values) => {
     
     const checkExist = await companyDAO.certificateExists(values);
         if(checkExist > 0) {
@@ -766,7 +766,7 @@ const upoadCertificate = async (values) => {
 const updateCertificate = async (values) => {
     
     const checkExist = await companyDAO.certificateExists(values);
-        if(checkExist > 0) {
+        if(checkExist < 1) {
             throw new APIError(httpStatus.NOT_FOUND, COMPANIES.CERTIFICATES_ERROR)
         }else{
             //company History 
@@ -778,7 +778,7 @@ const updateCertificate = async (values) => {
 
 export default {
     updateCertificate,
-    upoadCertificate,
+    uploadCertificate,
     getCertBodyList,
     deleteCertificate,
     getCertList,

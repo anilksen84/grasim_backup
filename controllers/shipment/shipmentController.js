@@ -1121,12 +1121,14 @@ const createExtShipment = async (req, res) => {
   const validationData = await shipmentValidator.createExtShipment.validateAsync({
     shipmentId, invoiceNumber, invoiceDate, orderNumber, shipmentTransportMode, shipmentDescription, companyKeyId, sellerCompanyKeyId, sellerCompanyTypeName, shipmentDate, userId,buyerCompanyKeyId
   });
+  
   const entityData = new ExternalVendorShipmentEntityMapper().map(validationData)
+  console.log('here2')
   const result = await shipmentServices.createExtShipment(entityData);
   res.status(httpStatus.OK).send({
     error: 0,
     msg: SHIPMENTS.EXTERNAL_SHIPMENT_CREATED,
-    data: result,
+    data: true,
   });
   logger.info(`${LoggerMessages.infoMessages.exited} createExtShipment`, { filePath: filePath })
 };

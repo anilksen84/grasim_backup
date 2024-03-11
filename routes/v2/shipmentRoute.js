@@ -9,6 +9,7 @@ shipment.get('/buyer-companies',shipmentController.getBuyerCompanies) // TODO to
 shipment.get("/products", shipmentController.getShipmentProducts)
 shipment.get("/buyerOrders",shipmentController.getBuyerOrders)
 shipment.get("/external", shipmentController.getExternalVendorShipment)
+//shipment.get("/externalProduct", shipmentController.getExternalVendorShipment)
 
 shipment.get('/:shipmentId', shipmentController.getShipmentById) 
 shipment.delete("/extVendorShipment", shipmentController.deleteExtVendorShipment)
