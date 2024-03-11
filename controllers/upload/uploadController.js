@@ -187,6 +187,8 @@ const uploadFile = async (req, res) => {
         })
         return
     }
+
+    const result = ''
   
     //6
     // await uploadDAO.insertBulk(entities, type, userId)
@@ -208,7 +210,7 @@ const uploadFile = async (req, res) => {
 
     res.status(httpStatus.OK).send({
         success: true,
-        msg: result
+        msg: "Uploaded Successfully"
     })
 
 }

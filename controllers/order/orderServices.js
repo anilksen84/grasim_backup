@@ -511,6 +511,26 @@ const addProductByProductName = async (value) => {
 
 }
 
+const createOrderCSV = async (orderNumber, orderCompanyKeyId, supplierCompanyKeyId, orderDate, orderStatus, orderDescription, orderExpectedDate, createdBy) => {
+
+  let assetId = null;
+
+  const data1 = await orderDAO.getCompanyKeyId({ orderCompanyKeyId });
+
+  const companytype_id = data1[0].company_type_id;
+
+    if (companytype_id == 6) {
+      assetId = v4();
+    }
+    const orderEntity = new OrderEntityMapper().map({ orderNumber, orderCompanyKeyId, supplierCompanyKeyId, orderDate, orderStatus, orderDescription, orderExpectedDate, assetId, createdBy });
+    const data2 = await orderDAO.insertOrderCSV(orderEntity);
+
+    const orderId = await sequelize.query(`select max(order_id) as orderId from orders`);
+
+    return orderId[0];
+  
+}
+
 // this query for create order
 const createOrder = async (orderNumber, orderCompanyKeyId, supplierCompanyKeyId, orderDate, orderStatus, orderDescription, orderExpectedDate, createdBy) => {
 
@@ -574,7 +594,7 @@ console.log('comapcny',userId)
 
   // const t = await sequelize.transaction();
 
-   await sequelize.query(`BEGIN`);
+   //await sequelize.query(`BEGIN`);
 
   const errors = [];
 
@@ -720,7 +740,7 @@ console.log('comapcny',userId)
     }
 
 
-    var orderId = await getOrderIdByOrderNumber(entities[i].purchase_order, companyId)
+    var orderId = await getOrderIdByOrderNumberCsv(entities[i].purchase_order, companyId)
 
     if (orderId == -1) {
 
@@ -766,7 +786,7 @@ console.log('comapcny',userId)
       }
       console.log('OrderId', orderId)
 
-      const b_result_add_order_product = await addOrderProductForCsv({ order_id: orderId, product_id: 0, product_description: entities[i].product_description, product_qty: entities[i].quantity, product_uom: entities[i].product_unit, GLM: entities[i].glm, MPG: entities[i].mpg, blend_percentage: entities[i].blend_percentage, created_by: userId, GPG: entities[i].gpg }, companyId, entities[i].product); // CALLING ANOTHER SP
+      const b_result_add_order_product = await addOrderProductForCsv({ order_id: orderId, product_id: 0, product_description: entities[i].product_description, product_qty: entities[i].quantity, product_uom: entities[i].product_unit, GLM: entities[i].glm, MPG: entities[i].mpg, blend_percentage: entities[i].blend_percentage, created_by: userId, GPG: entities[i].gpg }, companyId, entities[i].product); 
       console.log('OrderId', orderId)
       console.log('ABCD', b_result_add_order_product)
 
@@ -831,11 +851,11 @@ console.log('comapcny',userId)
   }
 
   if (errors.length == 0) {
-    await orderDAO.updateIsCsv();
-    await sequelize.query(`COMMIT`);
+   // await orderDAO.updateIsCsv();
+   // await sequelize.query(`COMMIT`);
     return true
   } else {
-    await sequelize.query(`ROLLBACK`);
+   // await sequelize.query(`ROLLBACK`);
     //  console.log('Found errors')
     // console.log('Errors',errors)
     throw new APIError(httpStatus.CONFLICT, errors);
@@ -986,18 +1006,16 @@ const getOrderIdByOrderNumber = async (order_number, order_companykeyid) => {
   let orderid;
   const checkOrderExists = await orderDAO.checkIsOrderExists(order_number, order_companykeyid, "orders", "order_number", "order_company_key_id");
   console.log('here11', checkOrderExists)
-  if (checkOrderExists[0].count > 0) {
+  if (checkOrderExists[0].count > 0) {  console.log('hre1')
     const checkOrderPlaced = await orderDAO.checkOrderPlaced({ order_number, order_companykeyid });
-      if(checkOrderPlaced.length > 0){
-        if (checkOrderPlaced[0].is_order_placed == 0) {
+      if(checkOrderPlaced.length > 0){  console.log('hre2')
+        if (checkOrderPlaced[0].is_order_placed == 0) { console.log('hre3')
           orderid = await orderDAO.getOrderIdByOrderNumber({ order_number, order_companykeyid });
           orderid = orderid[0].order_id;
         }
         else {
           orderid = -1;
         }
-      }else{
-        orderid = orderid
       }
 
   }
@@ -1006,6 +1024,35 @@ const getOrderIdByOrderNumber = async (order_number, order_companykeyid) => {
   }
   return orderid;
 }
+
+const getOrderIdByOrderNumberCsv = async (order_number, order_companykeyid) => {
+  console.log('here11', order_number)
+  let orderid;
+  const checkOrderExists = await orderDAO.checkIsOrderExists(order_number, order_companykeyid, "orders", "order_number", "order_company_key_id");
+  console.log('here11', checkOrderExists)
+  if (checkOrderExists[0].count > 0) {  console.log('hre1')
+    const checkOrderPlaced = await orderDAO.checkOrderPlacedCsv({ order_number, order_companykeyid });
+      if(checkOrderPlaced.length > 0){
+        if (checkOrderPlaced[0].is_csv == 1) { 
+
+          orderid = await orderDAO.getOrderIdByOrderNumber({ order_number, order_companykeyid });
+          orderid = orderid[0].order_id;
+
+        }else if (checkOrderPlaced[0].is_order_placed == 0) { console.log('hre3')
+          orderid = await orderDAO.getOrderIdByOrderNumber({ order_number, order_companykeyid });
+          orderid = orderid[0].order_id;
+        } else {
+          orderid = -1;
+        }
+      }
+
+  }
+  else {
+    orderid = 0;
+  }
+  return orderid;
+}
+
 
 //  to update the order
 const updateOrder = async (value) => {
@@ -1162,5 +1209,7 @@ export default {
   getOrderEmailUsers, getOrderIdByOrderNumber, updateOrder, updateOrderProduct,
   deleteOrder, deleteOrderProduct, unlinkOrder, isOrderShipmentStarted, getLinkingOrders, linkOrder,
   getIncomingOrders, getOutgoingOrders, updateIPOrderProcessFlow, generateOrder, getSupplierCompanies, getSupplierType,
-  addOrderProductForCsv
+  addOrderProductForCsv,
+  createOrderCSV,
+  getOrderIdByOrderNumberCsv
 }

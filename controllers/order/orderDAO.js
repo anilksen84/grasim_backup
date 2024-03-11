@@ -100,6 +100,17 @@ const checkOrderPlaced = async (value) => {
         });
 }
 
+const checkOrderPlacedCsv = async (value) => {
+    return await sequelize.query(`SELECT is_order_placed,is_csv FROM orders 
+    WHERE 	order_number = $order_number
+           AND order_company_key_id = $order_companykeyid
+           AND is_deleted = 0 AND is_cancelled = 0`,
+        {
+            bind: value,
+            type: QueryTypes.SELECT
+        });
+}
+
 const updateIsCsv = async (value) => {
     return await sequelize.query(`UPDATE orders
     SET is_csv = 0`,
@@ -368,6 +379,22 @@ const insertOrder = async(value) => {
     );
 }
 
+const insertOrderCSV = async(value) => {
+    console.log(value)
+        return await sequelize.query(`INSERT INTO orders (order_id,
+        order_number, order_company_key_id, supplier_company_key_id, 
+        order_date, order_expected_date, order_description,order_status, asset_id, created_by,is_csv)
+    VALUES (
+(select max(order_id) from orders)+1,$order_number, $order_company_key_id, $supplier_company_key_id,
+        $order_date, $order_expected_date, $order_description, $order_status, $asset_id, $created_by,1 )`,
+
+        //return 
+        {
+            bind: value,
+            type: QueryTypes.INSERT
+        }
+    );
+}
 
 const checkCompanyTypeMapping = async(value) => {
     
@@ -1494,7 +1521,7 @@ const getCompanyKeyIdFromCompanyName = async (value) => {
 
 
 
-export default { getOrderEmailUsers, getOrderProduct,  viewOrder, checkIsOrderExists, checkOrderPlaced, getOrderIdByOrderNumber, 
+export default { insertOrderCSV,getOrderEmailUsers, getOrderProduct,  viewOrder, checkIsOrderExists, checkOrderPlaced, getOrderIdByOrderNumber, 
     updateOrder, unlinkOrder, deleteOrder, deleteOrderProduct, checkIsGarmenter, checkIsFlatknitterOrYarnDyeing, updateOrderProduct, 
     checkOrderNumberDuplicate, getCompanyKeyId,insertOrder,checkCompanyTypeMapping,checkCompanyTypeMappingFkYd,checkOrderProductCount,
     insertDataOrderProduct, getCompanyTypeShortName, saveProductTypeIds, insertProductByProductName, getProductIdByProductName,
@@ -1502,5 +1529,5 @@ export default { getOrderEmailUsers, getOrderProduct,  viewOrder, checkIsOrderEx
     getIncomingOrders, getOutgoingOrders, cancelOrder, placeOrder, getAssetIdByLinkedId, updateOrderForLinkOrder, checkOrderExists,
     getCompanyTypeShortNameFromCompanyKeyID,getOrderStdQtyMeter,getOrderStdQtyKg,getOrderStdQtyPieces,getSupplierCompanyKeyIdFromOrderID,
     getLinkedOrderIDByOrderId,getOrderProcessFlowByOrderID, getNewIncomingOrdersCount,updateOrderRead, generateOrder, downloadIncomingOrders, 
-    downloadOutgoingOrders,getSupplierCompanies,getSupplierType,getUomWithoutType,getUomWithType,getIncomingOrdersCount,getOutgoingOrdersCount,getLinkingOrdersList,getOrderLinkingCount,deleteCsvData,getOrderUploadData,getCsvCount,getOrderCompanyIdBylinkedNumber, getOrderIdByOrderNumber, getCountOrderByOrderNumber,updateCsv, deleteIdsByMinId, updateQtyByMinId, getMinId, getQtyOrderUpload, getOrderUploadCountWithProduct, getOrderUploadCountWithOrderNumber, getOrderCountWithOrderNumber, getProductUomCount,getCompanyKeyIdFromCompanyName,updateIsCsv
+    downloadOutgoingOrders,getSupplierCompanies,getSupplierType,getUomWithoutType,getUomWithType,getIncomingOrdersCount,getOutgoingOrdersCount,getLinkingOrdersList,getOrderLinkingCount,deleteCsvData,getOrderUploadData,getCsvCount,getOrderCompanyIdBylinkedNumber, getOrderIdByOrderNumber, getCountOrderByOrderNumber,updateCsv, deleteIdsByMinId, updateQtyByMinId, getMinId, getQtyOrderUpload, getOrderUploadCountWithProduct, getOrderUploadCountWithOrderNumber, getOrderCountWithOrderNumber, getProductUomCount,getCompanyKeyIdFromCompanyName,updateIsCsv,checkOrderPlacedCsv
 };
