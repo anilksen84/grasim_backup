@@ -587,6 +587,7 @@ const deleteCertificate = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} deleteCertificate`, { filepath: filePath })
     req.body.userId = req.user.userId
     req.body.companyId = req.user.companyId
+    req.body.certificateId = req.params.certificateId
     const validationData = await companyValidator.deleteCertificate.validateAsync(req.body);
     const result = await companyService.deleteCertificate(validationData);
     res.status(httpStatus.OK).send({

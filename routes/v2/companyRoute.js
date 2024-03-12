@@ -65,7 +65,7 @@ company.put("/pending", companyController.updatePendingCompanyAdmin)
 
 company.put("/:companyId", companyController.updateCompany)
 
-company.delete("/", companyController.deleteCertificate)
+company.delete("/:certificateId", companyController.deleteCertificate)
 
 company.put("/update-certificte", companyController.updateCertificate)
 
