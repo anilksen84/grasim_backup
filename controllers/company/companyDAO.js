@@ -1895,7 +1895,7 @@ WHERE certificate_id = $certificateId;`, {
     console.log(value)
     const res = await sequelize.query(`INSERT INTO certificates (certificate_id,company_key_id, certificate_list_id, certificate_issuing_body_id, date_of_issue, date_of_expiry, credentials_id,
     credentials_url,certificate_path, other_cert_name,created_by,certificate_does_not_expire_yn)
-    VALUES (select MAX(certificate_id) from certificates + 1, $companyId, $certificateListId, $certificateIssuingBodyId, $dateOfIssue, $dateOfExpiry,$credentialsId,
+    VALUES ((select MAX(certificate_id) from certificates) + 1, $companyId, $certificateListId, $certificateIssuingBodyId, $dateOfIssue, $dateOfExpiry, $credentialsId,
     $credentialsUrl,$certificatePath,$otherCertName, $userId,$certificateDoesNotExpireYn)`, {
          type: QueryTypes.INSERT,
          bind: value
@@ -1905,12 +1905,13 @@ WHERE certificate_id = $certificateId;`, {
  }
 
  const updateCertificate = async (value) => {
+    console.log(value)
     const res = await sequelize.query(`UPDATE certificates SET 
     company_key_id = $companyId,
-    certificate_list_id = $certificateListId
+    certificate_list_id = $certificateListId,
     certificate_issuing_body_id =  $certificateIssuingBodyId,
     date_of_issue = $dateOfIssue,
-    date_of_expiry = $dateOfIssue,
+    date_of_expiry = $dateOfExpiry,
     credentials_id = $credentialsId,
     credentials_url = $credentialsUrl,
     certificate_path = $certificatePath,
@@ -1918,8 +1919,7 @@ WHERE certificate_id = $certificateId;`, {
     created_by = $userId,
     certificate_does_not_expire_yn = $certificateDoesNotExpireYn,
     modified_date = now()
-    where certificate_id = $certificateId
-    `, {
+    where certificate_id = $certificateId`, {
          type: QueryTypes.INSERT,
          bind: value
      })

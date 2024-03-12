@@ -10,6 +10,7 @@ company.get("/type/:companyTypeId", companyController.getCompaniesByTypeId)
 company.delete("/:companyId", companyController.deleteCompany)
 
 company.delete("/certificate/:certificateId", companyController.deleteCertificate)
+company.put("/update-certificate", companyController.updateCertificate)
 company.get("/cert-list", companyController.getCertList)
 // --------------------------------------------------------------------
 
@@ -64,11 +65,6 @@ company.put("/", companyController.updateCompanyAdmin)
 company.put("/pending", companyController.updatePendingCompanyAdmin)
 
 company.put("/:companyId", companyController.updateCompany)
-
-
-
-company.put("/update-certificte", companyController.updateCertificate)
-
 
 
 

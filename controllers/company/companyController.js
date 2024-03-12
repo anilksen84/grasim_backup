@@ -615,7 +615,7 @@ const getCertList = async (req, res) => {
     res.status(httpStatus.OK).
         send({
             error: 0,
-            msg: COMPANIES.SUCCESS_MESSAGE,
+            msg: COMPANIES.UPDATED_SUCCESS_MESSAGE,
             data: responseData
         });
     logger.info(`${LoggerMessages.infoMessages.exited} getCertList`, { filepath: filePath })
@@ -632,7 +632,7 @@ const uploadCertificate = async (req, res) => {
     res.status(httpStatus.OK).
         send({
             error: 0,
-            msg: COMPANIES.SUCCESS_MESSAGE,
+            msg: COMPANIES.UPDATED_SUCCESS_MESSAGE,
             data: true
         });
     logger.info(`${LoggerMessages.infoMessages.exited} uploadCertificate`, { filepath: filePath })
@@ -649,7 +649,7 @@ const updateCertificate = async (req, res) => {
     res.status(httpStatus.OK).
         send({
             error: 0,
-            msg: COMPANIES.SUCCESS_MESSAGE,
+            msg: COMPANIES.UPDATED_SUCCESS_MESSAGE,
             data: true
         });
     logger.info(`${LoggerMessages.infoMessages.exited} updateCertificate`, { filepath: filePath })

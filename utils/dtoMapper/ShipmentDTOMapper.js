@@ -21,7 +21,18 @@ class ShipmentDTOMapper extends IDTOMapper {
         shipment.buyerCompany.parentCompanyId = shipmentData.buyer_parent_company_id != undefined ? shipmentData.buyer_parent_company_id : null
         shipment.buyerCompany.parentCompanyName = shipmentData.buyer_parent_company_name != undefined ? shipmentData.buyer_parent_company_name : null
         shipment.buyerCompany.companyId = shipmentData.buyer_company_key_id != undefined ? shipmentData.buyer_company_key_id : null
+        shipment.buyerCompany.longitude = shipmentData.buyer_lat != undefined ? shipmentData.buyer_lat : null
+        shipment.buyerCompany.latitude = shipmentData.buyer_lng != undefined ? shipmentData.buyer_lng : null
+        shipment.buyerCompany.city = shipmentData.buyer_city != undefined ? shipmentData.buyer_city : null
+        shipment.buyerCompany.state = shipmentData.buyer_state != undefined ? shipmentData.buyer_state : null
+        shipment.buyerCompany.country = shipmentData.buyer_country != undefined ? shipmentData.buyer_country : null
         shipment.sellerCompany.companyBuId = shipmentData.seller_company_bu_id != undefined ? shipmentData.seller_company_bu_id : null
+        shipment.sellerCompany.latitude = shipmentData.seller_lat != undefined ? shipmentData.seller_lat : null
+        shipment.sellerCompany.longitude = shipmentData.seller_lng != undefined ? shipmentData.seller_lng : null
+        shipment.sellerCompany.city = shipmentData.seller_city != undefined ? shipmentData.seller_city : null
+        shipment.sellerCompany.state = shipmentData.seller_state != undefined ? shipmentData.seller_state : null
+        shipment.sellerCompany.country = shipmentData.seller_country != undefined ? shipmentData.seller_country : null
+
         shipment.buyerCompany.companyBuId = shipmentData.buyer_company_bu_id != undefined ? shipmentData.buyer_company_bu_id : null
         shipment.isLinked = shipmentData.is_linked
         shipment.assetId = shipmentData.asset_id != undefined ? shipmentData.asset_id : null
