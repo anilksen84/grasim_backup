@@ -106,6 +106,7 @@ const getMaxVersionFromCompanyHistoryTable = async (companyKeyId) => {
 }
 
 const getCompanyTypeIdFromCompanyId = async (companyKeyId) => {
+    console.log('companyKeyId',companyKeyId)
     const companyTypeId = await sequelize.query(`SELECT company_type_id from company_type_map where company_id = $1 LIMIT 1;`, {
         bind: [companyKeyId],
         type: QueryTypes.SELECT
@@ -129,6 +130,7 @@ const getCompanyTypeNameFromCompanyTypeId = async (companyTypeId) => {
 }
 
 const updateCompanyHistoryService = async (arr) => {
+    console.log(arr)
     return await sequelize.query(`INSERT INTO company_history 
                     (   company_id, 
                         company_name, 
@@ -278,6 +280,7 @@ const deleteCompany = async (results) => {
 }
 
 const updateCompany = async (results) => {
+    console.log(results)
     return await sequelize.query(`UPDATE company
 											SET	company_url = $companyUrl,
 												company_desc = $companyDesc,

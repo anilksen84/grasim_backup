@@ -50,6 +50,10 @@ const createCompanyHistory = async (companyId) => {
     }
     const id = await getNextIdToInsert("company_history_id", "company_history")
 
+    if(cert_created_date === undefined){
+        cert_created_date = null
+    }
+
     const arr1 = [version, companyTypeId, companyTypeName, ...arr]
     arr1.push(companyId)
     arr1.push(id)
@@ -67,13 +71,16 @@ const checkCertExists = async (companyId, certificateId) => {
 
     // CHECK IF CERT EXISTS FOR THE COMPANY ID
     const temp = await companyDAO.checkCertExists(companyId, certificateId)
-    if (temp.length == 0 || temp.certId == 0) {
+    console.log('temp',temp.length)
+    if (temp.length == 0 ) {  console.log('temp1',temp.length)
         cert_yn = 'N';
+        cert_created_date = null
+        cert_modified_date = null
     }
-    else {
+    else {console.log('temp2',temp[0].created_date)
         cert_yn = 'Y';
-        cert_created_date = temp.cert_created_date,
-            cert_modified_date = temp.cert_modified_date
+        cert_created_date = temp[0].created_date,
+        cert_modified_date = temp[0].modified_date
     }
     return [cert_yn, cert_created_date, cert_modified_date]
 }
