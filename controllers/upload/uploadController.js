@@ -131,6 +131,7 @@ const uploadFile = async (req, res) => {
     rows.map((r, index) => {
         const row = uploadService.toString(r)
         row.companyTypeId = companyTypeId
+        
         //4
         if (type == 'Order') {
             data = uploadValidator.OrderValidator.validate(row)
@@ -141,6 +142,7 @@ const uploadFile = async (req, res) => {
                     validationErrors.push(error)
                 })
             } else {
+                //console.log(data.value)
                 entities.set(data.value, userId)
             }
 

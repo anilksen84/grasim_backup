@@ -354,9 +354,9 @@ const addOrderProductForCsv = async (value, company_key_id, productName) => {
     productIds = await addProductByProductName(value)
 console.log('productIds',productIds)
     if (productIds == 0) {
-      b_result = 0;
-    } else {
       b_result = 1;
+    } else {
+      b_result = 0;
     }
   }
 
@@ -370,7 +370,14 @@ console.log('productIds',productIds)
 
     const checkExist3 = data3[0].total;
 
-    if (checkExist3 == 0) {
+    console.log('eveing',value)
+
+    const checkSameProduct = await orderDAO.checkSameProduct(value)
+
+    if(checkSameProduct > 0){
+      b_result = 1;
+
+    }else if (checkExist3 == 0) {
       data3 = await orderDAO.insertDataOrderProduct(value)
 
       b_result = 1;
@@ -463,6 +470,8 @@ const addProductByProductName = async (value) => {
 
   const data2 = await orderDAO.saveProductTypeIds(value);
 
+  console.log('saveProductTypeIds',data2)
+
   // data2 = await sequelize.query(`SELECT COUNT(*) as total FROM t_product_type_ids`);
 
   const checkExist = data2.length;
@@ -494,7 +503,9 @@ const addProductByProductName = async (value) => {
         value.vProductTypeId = vProductTypeId
         const data6 = await orderDAO.insertProductByProductName(value);
 
-        productId = await sequelize.query(`select MAX(product_id) from product`);
+        productId = await sequelize.query(`select MAX(product_id) as product_id from product`);
+
+        productId = productId[0][0].product_id
 
       } else {
         productId = 0;
@@ -594,7 +605,7 @@ console.log('comapcny',userId)
 
   // const t = await sequelize.transaction();
 
-   //await sequelize.query(`BEGIN`);
+   await sequelize.query(`BEGIN`);
 
   const errors = [];
 
@@ -613,6 +624,10 @@ console.log('comapcny',userId)
     const rowcount = i + 1;
     const order_status = 0;
     // const supplier_companyid = 0;
+    entities[i].supplier_company_name = entities[i].supplier_company_name.trim()
+    entities[i].purchase_order = entities[i].purchase_order.trim()
+    entities[i].product = entities[i].product.trim()
+    entities[i].product_unit = entities[i].product_unit.trim()
 
     const supplierCompanyId = await orderDAO.getCompanyKeyIdFromCompanyName({ supplierCompanyName: entities[i].supplier_company_name })
 
@@ -851,14 +866,14 @@ console.log('err')
   }
 
   if (errors.length == 0) {
-   // await orderDAO.updateIsCsv();
-   // await sequelize.query(`COMMIT`);
+    await orderDAO.updateIsCsv();
+    await sequelize.query(`COMMIT`);
     return true
   } else {
-   // await sequelize.query(`ROLLBACK`);
+    await sequelize.query(`ROLLBACK`);
     //  console.log('Found errors')
      console.log('Errors',errors)
-   // throw new APIError(httpStatus.CONFLICT, errors);
+    throw new APIError(httpStatus.CONFLICT, errors);
 
   }
 
