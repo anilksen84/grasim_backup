@@ -10,7 +10,7 @@ const TWO_YEAR = 2 * 365 * 24 * 60 * 60 * 1000
 //4,8,5,2,3,7
 const OrderValidator = Joi.object().keys({
     companyTypeId: Joi.number().required(),
-    'purchase_order*': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).required().error(errors => {
+    'purchase_order*': Joi.string().regex(/^[+=#?-].*/, { invert: true }).required().error(errors => {
         errors.forEach(err => {
             switch (err.code) {
                 case "string.pattern.invert.base":

@@ -614,6 +614,10 @@ console.log('comapcny',userId)
    
   console.log('length',length)
 
+  var err_message = ' Please fill required fields';
+  err_message = { err_message}
+  errors.push(err_message);
+
   for (let i = 0; i < length; i++) {
 
     console.log('Loop', i)
@@ -624,10 +628,10 @@ console.log('comapcny',userId)
     const rowcount = i + 1;
     const order_status = 0;
     // const supplier_companyid = 0;
-    entities[i].supplier_company_name = entities[i].supplier_company_name.trim()
-    entities[i].purchase_order = entities[i].purchase_order.trim()
-    entities[i].product = entities[i].product.trim()
-    entities[i].product_unit = entities[i].product_unit.trim()
+    //entities[i].supplier_company_name = entities[i].supplier_company_name.trim()
+    //entities[i].purchase_order = entities[i].purchase_order.trim()
+    //entities[i].product = entities[i].product.trim()
+    //entities[i].product_unit = entities[i].product_unit.trim()
 
     const supplierCompanyId = await orderDAO.getCompanyKeyIdFromCompanyName({ supplierCompanyName: entities[i].supplier_company_name })
 
