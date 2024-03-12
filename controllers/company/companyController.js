@@ -440,6 +440,29 @@ const getCompany = async (req, res) => {
             });
             break;
 
+        case COMPANIES.PARTNER:
+                validatedData =
+                    await companyValidator.getCompaniesListingBasedOnVcp.validateAsync(
+                        {
+                            searchText: req.query.searchText,
+                            pageSize: req.query.pageSize,
+                            pageNumber: req.query.pageNumber,
+                            companyTypeName: req.query.companyTypeName,
+                            country: req.query.country,
+                            companyId: req.user.companyId,
+                        }
+                    );
+                data = await companyService.getCompaniesListingBasedOnVcp(validatedData);
+                const totalCount = await companyService.getCompaniesListingBasedOnVcpCount(validatedData);
+                companies = data.map((company) => new CompanyDTOMapper().map(company))
+                res.status(httpStatus.OK).send({
+                    error: 0,
+                    msg: COMPANIES.FETCHED_SUCCESS_MESSAGE,
+                    data: companies,
+                    totalRecords: totalCount
+                });
+                break;
+
         default:
             data = await companyService.getAllCompanyNamesIds();
             companies = data.map((company) => new CompanyDTOMapper().map(company))

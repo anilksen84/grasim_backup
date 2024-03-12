@@ -111,7 +111,8 @@ const COMPANIES = {
     INTEGRATED_PLAYER: 9,
     TRADER: 7,
     PULP: 10,
-    BUYING_HOUSE: 8
+    BUYING_HOUSE: 8,
+    PARTNER: 'vcpPartner',
 }
 
 

@@ -107,6 +107,15 @@ const validateForPendingCompaniesList = Joi.object().keys({
     approvalStatus: Joi.number().required(),
 });
 
+const getCompaniesListingBasedOnVcp = Joi.object().keys({
+    searchText: Joi.string().default("").allow(""), // allowing empty string to be passed
+    pageSize: Joi.number().required(),
+    pageNumber: Joi.number().required(),
+    companyTypeName: Joi.string().default("").allow(""),
+    country: Joi.string().default("").allow(""),
+    companyId: Joi.number().required(),
+});
+
 // Validator for getting company listing for brand
 const getCompanyListingForBrandValidator = Joi.object().keys({
     searchText: Joi.string().default("").allow(''), // Allowing an empty string for search_text with a default value of ''
@@ -315,5 +324,6 @@ export default {
     companyName,
     updateCompanyAdmin,
     getParentCompany,
-    updatePendingCompanyAdmin
+    updatePendingCompanyAdmin,
+    getCompaniesListingBasedOnVcp
 }
