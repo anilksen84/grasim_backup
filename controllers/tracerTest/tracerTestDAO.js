@@ -605,6 +605,7 @@ const getTrfByTracerId = async (values) => {
   tracer_trf.company_address,
   tracer_trf.invoice_number,
   tracer_trf.birla_fibre,
+  tracer_trf.not_verified_reason_text,
    pt.product_type_name,
    tracer_trf.reference_courier_id,
   tracer_trf.fabric_order_number,
