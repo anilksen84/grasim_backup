@@ -151,14 +151,16 @@ const getAllTracerTRF = async (req, res) => {
   }
   // Send Responce
   if (data.length > 0) {
-    res.send({
+    res.status(httpStatus.OK).send({
+      success: true,
       error: 0,
       message: successMessage,
       data: mappedData,
       totalRecords: responseData[0].count,
     });
   } else {
-    res.send({
+    res.status(httpStatus.OK).send({
+      success: true,
       error: 0,
       message: commonMessage.noRecords,
       data: data,
@@ -280,14 +282,16 @@ const getAllTracerTRFById = async (req, res) => {
   }
   // Send Responce
   if (data.length > 0) {
-    res.send({
+    res.status(httpStatus.OK).send({
+      success: true,
       error: 0,
       message: successMessage,
       data: data,
       totalRecords: data.length,
     });
   } else {
-    res.send({
+    res.status(httpStatus.OK).send({
+      success: true,
       error: 0,
       message: commonMessage.noRecords,
       data: data,
@@ -340,7 +344,8 @@ const createTracerTest = async (req, res) => {
   //Setting Success Message
   successMessage = tracerTestMessage.success.createdTRFRecord;
   // Send Responce
-  res.send({
+  res.status(httpStatus.OK).send({
+    success: true,
     error: 0,
     message: successMessage,
   });
@@ -409,7 +414,8 @@ const editTracerTest = async (req, res) => {
   //Setting Success Message
   successMessage = tracerTestMessage.success.editedTRFRecord;
   // Send Responce
-  res.send({
+  res.status(httpStatus.OK).send({
+    success: true,
     error: 0,
     message: successMessage,
   });
@@ -600,7 +606,8 @@ const setTracerTestStatus = async (req, res) => {
       successMessage = tracerTestMessage.success.verifiedTRF;
   }
   // Send Responce
-  res.send({
+  res.status(httpStatus.OK).send({
+    success: true,
     error: 0,
     message: successMessage,
     data: data && data.length > 0 ? data[0] : "",
@@ -645,7 +652,8 @@ const deleteTracerTest = async (req, res) => {
   //Setting Success Message
   successMessage = tracerTestMessage.success.deletedTRF;
   // Send Responce
-  res.send({
+  res.status(httpStatus.OK).send({
+    success: true,
     error: 0,
     message: successMessage,
   });
