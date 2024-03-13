@@ -614,9 +614,13 @@ console.log('comapcny',userId)
    
   console.log('length',length)
 
-  var err_message = ' Please fill required fields';
+  if(length < 1){
+
+  var err_message = ' Please fill all required fields';
   err_message = { err_message}
   errors.push(err_message);
+
+  }
 
   for (let i = 0; i < length; i++) {
 
