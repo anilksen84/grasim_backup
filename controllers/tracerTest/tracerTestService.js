@@ -110,7 +110,7 @@ const downloadTrfVcp = async (values) => {
 const downloadTrf = async (values) => {
   let limitQuery = "";
   // Calculating pagination parameters
-  let recordEndCount = values.pageNo * values.pageSize;
+  let recordEndCount = values.pageNumber * values.pageSize;
   let recordStartCount = recordEndCount - values.pageSize + 1;
   limitQuery = await tracerTestDAO.recordPagination(values.pageSize, recordStartCount);
   //Adding Limit Query as a key to the value object
