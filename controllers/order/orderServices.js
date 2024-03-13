@@ -374,10 +374,10 @@ console.log('productIds',productIds)
 
     const checkSameProduct = await orderDAO.checkSameProduct(value)
 
-    if(checkSameProduct > 0){
-      b_result = 1;
+     if(checkSameProduct > 0 && checkExist3 > 0){
+       b_result = 1;
 
-    }else if (checkExist3 == 0) {
+   }else if (checkExist3 == 0) {
       data3 = await orderDAO.insertDataOrderProduct(value)
 
       b_result = 1;
@@ -632,10 +632,10 @@ console.log('comapcny',userId)
     const rowcount = i + 1;
     const order_status = 0;
     // const supplier_companyid = 0;
-    //entities[i].supplier_company_name = entities[i].supplier_company_name.trim()
-    //entities[i].purchase_order = entities[i].purchase_order.trim()
-    //entities[i].product = entities[i].product.trim()
-    //entities[i].product_unit = entities[i].product_unit.trim()
+    entities[i].supplier_company_name = entities[i].supplier_company_name.trim()
+    entities[i].purchase_order = entities[i].purchase_order.trim()
+    entities[i].product = entities[i].product.trim()
+    entities[i].product_unit = entities[i].product_unit.trim()
 
     const supplierCompanyId = await orderDAO.getCompanyKeyIdFromCompanyName({ supplierCompanyName: entities[i].supplier_company_name })
 
@@ -823,7 +823,7 @@ console.log('comapcny',userId)
 
       if (b_result_add_order_product == 1) {
 
-              if (entities[i].link_purchase_order !== '') {
+              if (entities[i].link_purchase_order != '') {
 console.log('codeHere1', entities[i].link_purchase_order)
                 const checkExist4 = await orderDAO.getCountOrderByOrderNumber({ linkPurchaseOrder: entities[i].link_purchase_order, companyKeyId: companyId })
 
