@@ -154,8 +154,8 @@ const getAllTracerTRF = async (req, res) => {
     res.send({
       error: 0,
       message: successMessage,
-      data: data,
-      totalRecords: totalRecordsCounts[0]?.count,
+      data: mappedData,
+      totalRecords: responseData[0].count,
     });
   } else {
     res.send({

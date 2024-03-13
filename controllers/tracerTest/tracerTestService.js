@@ -116,11 +116,11 @@ const downloadTrf = async (values) => {
   //Adding Limit Query as a key to the value object
   values.limitQuery = limitQuery;
   if (values.searchText == '')
-    values.searchText = NULL;
+    values.searchText = null;
   if (values.fromDate == '')
-    values.fromDate = NULL;
+    values.fromDate = null;
   if (values.toDate == '')
-    values.toDate = NULL;
+    values.toDate = null;
 
   // Getting Download Data for TRF
   const resp = await tracerTestDAO.downloadTrf(values);
