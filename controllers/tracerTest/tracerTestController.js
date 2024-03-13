@@ -556,7 +556,7 @@ const setTracerTestStatus = async (req, res) => {
         errorContext: errorContext,
       });
       //append companyKeyID and userID from session
-      reqValues.companyKeyId = req.body.companyId;
+      reqValues.companyKeyId = req.body.companyKeyId;
       reqValues.notVerifiedReasonText = req.body.notVerifiedReasonText;
       reqValues.testedBy = req.user.userId;
       //Validate Data
