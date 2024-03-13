@@ -49,6 +49,7 @@ const createExtShipment = Joi.object().keys({
     sellerCompanyTypeName: Joi.string().required(),
     shipmentDate: Joi.string().required(),
     userId: Joi.number().required(),
+    companyKeyId: Joi.number().required(),
 });
 const viewExtShipment = Joi.object().keys({
     shipmentProductId: Joi.number().required(),
@@ -291,7 +292,11 @@ const getBuyerOrders = Joi.object().keys({
     fromDate: Joi.date().format('YYYY-MM-DD').raw().allow(""),
     toDate: Joi.date().format('YYYY-MM-DD').raw().allow(""),
 });
-export default {
+
+const getShipmentIdByAssetsId = Joi.object().keys({
+    assetsId: Joi.string().required()
+});
+export default {getShipmentIdByAssetsId,
     viewShipment, patchShipment, deleteShipment,
     addExternalShipmentProductValidator, linkUnlinkShipment, addShipmentProduct, deleteShipmentProduct
     , createExtShipment, viewExtShipment, createShipment,

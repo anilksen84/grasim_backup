@@ -23,7 +23,7 @@ class TagDTO {
     contactName 
     email 
     quantityRequested  
-    tracerCertifcateName 
+    tracerCertificateName 
     fptGptReportName 
     isApproved 
     isDeleted 
@@ -43,6 +43,7 @@ class TagDTO {
     //tagDispatchDetails = new DispatchTagDTO()
     company = new CompanyDTO()
     receiveDate
+    dispatchId
     dispatchDate
     quantityDispatched
     totalDispatched

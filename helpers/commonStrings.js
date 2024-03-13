@@ -25,7 +25,8 @@ const TRCER_TESTS = {
     COURIER: "courier",
     VCP_DOWNLOAD: "vcp-downloads",
     LAB_MARKET_DOWNLOAD: "lab-market-downloads",
-    TRF_ID: "trf-id"
+    TRF_ID: "trf-id",
+    BRAND_DOWNLOAD: "brand-download"
 
 
 }
@@ -47,6 +48,7 @@ const USERS = {
     SUCCESS_MSG: "USERS FETCHED SUCCESSFULLY",
     SUCCESS: 'true',
     CREATED: "USER SUCCESSFULLY CREATED",
+    UPDATED: "USER SUCCESSFULLY UPDATED",
     CREATED_CODE: 1,
     DELETED: "USER SUCCESSFULLY DELETED"
 }
@@ -86,11 +88,13 @@ const COMPANIES = {
     CREATED_SUCCESS_MESSAGE: "CREATED SUCCESSFULLY",
     LINK_PARENT: "link",
     UPDATE_TO_NORMAL: "update-to-normal",
+    APPROVE: "approve",
     BUYER_COMPANIES: "buyer",
     PARTNER_ROLES: "partner",
     NAME_NOT_FOUND: "COMPANY NAME NOT FOUND",
     TYPE_NOT_FOUND: "COMPANY TYPE NOT FOUND",
     CERTIFICATES: "certificates",
+    CERTIFICATES_ERROR: "Certificate already exists. Please update the exisiting certificate",
     ACTIVE: 'active',
     BRANDS: 'brands',
     ERROR_MESSAGE: 'COMPANY NOT FOUND',
@@ -107,7 +111,8 @@ const COMPANIES = {
     INTEGRATED_PLAYER: 9,
     TRADER: 7,
     PULP: 10,
-    BUYING_HOUSE: 8
+    BUYING_HOUSE: 8,
+    PARTNER: 'vcpPartner',
 }
 
 
@@ -204,7 +209,9 @@ const TAGS = {
     DECLINE: "decline",
     DOWNLOAD: "download",
     BRAND: "brand",
-    GARMENT: "garment"
+    GARMENT: "garment",
+    TRACER_CERTIFICATE: "tracer-certificate",
+    FPT_GPT_REPORT: "fpt-gpt-report"
 }
 
 export { ORDERS, USERS, PROCESS_LOSS, PRODUCTS, BANNERS, SHIPMENTS, COMPANIES, BUSINESS_UNIT, AUDIT, TRCER_TESTS, TAGS }

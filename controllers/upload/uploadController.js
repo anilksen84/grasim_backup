@@ -1,22 +1,22 @@
 import path from 'path'
-import * as XLSX from 'xlsx';
+// import * as XLSX from 'xlsx';
 import httpStatus from 'http-status'
 
 /* load 'fs' for readFile and writeFile support */
 import * as fs from 'fs';
-XLSX.set_fs(fs);
+// XLSX.set_fs(fs);
 
 /* load 'stream' for stream support */
 import { Readable } from 'stream';
-XLSX.stream.set_readable(Readable);
+// XLSX.stream.set_readable(Readable);
 
 /* load the codepage support library for extended support with older formats  */
-import * as cpexcel from 'xlsx/dist/cpexcel.full.mjs';
+// import * as cpexcel from 'xlsx/dist/cpexcel.full.mjs';
 import uploadService from './uploadService.js';
 import uploadValidator from './uploadValidator.js';
 import { getColumnNumber } from '../../helpers/commonFunctions.js';
 import UploadOrderEntityMapper from '../../utils/entityMapper/UploadOrderEntityMapper.js';
-XLSX.set_cptable(cpexcel);
+// XLSX.set_cptable(cpexcel);
 
 // 1 CHECK FOR FILE TYPE
 // 2 UPLOAD FILE TO A LOCAL FOLDER : UPLOAD TO AZURE BLOB ARCHIVAL STORAGE
@@ -177,7 +177,59 @@ const uploadImage = async (req, res) => {
 
 }
 
+const uploadPdf = async (req, res) => {
+    const { companyId, userId, companyTypeId } = req.user
+    if (!req.files) {
+        res.status(httpStatus.NOT_ACCEPTABLE).send({
+            success: false,
+            msg: "PLEASE ATTACH A FILE"
+        })
+        return
+    }
+    var file = req.files.upload
+    var name = file.name
+    var extension = name.substr(name.lastIndexOf("."));
+    var allowedExtensions = /(\.jpg|\.jpeg|\.png|\.pdf)$/i;
+    if (!allowedExtensions.test(extension)) {
+        res.status(httpStatus.UNSUPPORTED_MEDIA_TYPE)
+            .send({
+                success: false,
+                msg: "INVALID FILE TYPE"
+            })
+        return
+    }
+
+    //file size validation
+    let size = file.size ;
+    console.log("size",size)
+    if(size > 2097152) {
+        res.status(httpStatus.NOT_ACCEPTABLE)
+            .send({
+                success: false,
+                msg: "File Size cannot be greater than 2MB"
+            })
+        return;
+    }
+
+    var uploadPath = './uploadFolder/' + "_USER_" + userId + "_COMPANY_" + companyId + "_" + Date.now() + name;
+
+    // 2
+    await uploadService.uploadFile(file, uploadPath)
+    const path = uploadPath.slice(15)
+    console.log(path)
+    res.send({
+        success: true,
+        msg: "Uploaded Successfully",
+        data: {
+            filePath: path
+        }
+    })
+
+
+}
+
 export default {
     uploadFile,
-    uploadImage
+    uploadImage,
+    uploadPdf
 }

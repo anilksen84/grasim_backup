@@ -13,6 +13,8 @@ const getProductByID = async (results) => {
 
 // SERVICE TO GET PRODUCT LISTING
 const getAllProducts = async (result) => {
+
+    if(result.pageNumber != 0) {
     const recordEndCount = result.pageNumber * result.pageSize; // SETTING END COUNT
     const recordStartCount = recordEndCount - result.pageSize; // GETTING START COUNT FROM START COUNT
     const data = await productDAO.getAllProducts(result.searchText, result.pageSize, recordStartCount)
@@ -21,6 +23,16 @@ const getAllProducts = async (result) => {
     //console.log("products", products)
     const totalRecords = await productDAO.getTotalProductCount(result.searchText)
     return [products, totalRecords.length]
+    }else{
+
+    const data = await productDAO.getAllProducts(result.searchText, 10000000, 1)
+    //console.log("DATAAAAA Products", data)
+    const products = data.map((p) => new ProductDTOMapper().map(p))
+    //console.log("products", products)
+    
+    return [products, 1]
+
+    }
 }
 
 // SERVICE TO GET PRODUCTS BY COMPANY FKP

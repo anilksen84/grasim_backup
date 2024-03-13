@@ -27,6 +27,8 @@ class TagEntityMapper extends IEntityMapper {
         tagEntity.contact_name = data.contactName
         tagEntity.email = data.email
         tagEntity.quantity_requested = data.quantityRequested
+        tagEntity.tracer_certifcate_name = data.tracerCertificateName
+        tagEntity.fpt_gpt_report_name = data.fptGptReportName
         tagEntity.created_by = data.userId
         return tagEntity
     }

@@ -3,6 +3,7 @@ import processLossDAO from "./processLossDAO.js"
 
 const getActualProcessLoss = async (result) => {
     // SETTING OFFSET AND PAGE NUMBER
+    if(result.pageNumber != 0){ console.log('here')
     const recordEndCount = result.pageNumber * result.pageSize;
     const recordStartCount = recordEndCount - result.pageSize;
     if (result.fromDate == '') {
@@ -15,6 +16,17 @@ const getActualProcessLoss = async (result) => {
     const processLoss = await processLossDAO.getActualProcessLoss(result.searchText, result.fromDate, result.toDate, result.pageSize, recordStartCount)
     const totalRecords = await processLossDAO.getTotalCountActualProcessLoss(result.searchText, result.fromDate, result.toDate)
     return [processLoss, totalRecords[0].count]
+}else{
+    if (result.fromDate == '') {
+        // ASSIGNING DATE AS NULL IF EMPTY
+        result.fromDate = null
+    }
+    if (result.toDate == '') {
+        result.toDate = null
+    }
+    const processLoss = await processLossDAO.getActualProcessLoss(result.searchText, result.fromDate, result.toDate,10000000,1)
+    return [processLoss, 100]
+}
 }
 
 const getDefinedProcessLoss = async () => {

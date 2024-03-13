@@ -14,4 +14,6 @@ user.post("/", userController.addUser)
 
 user.delete("/:userId", userController.deleteUser)
 
+user.patch("/", userController.updateUser)
+
 export default user;

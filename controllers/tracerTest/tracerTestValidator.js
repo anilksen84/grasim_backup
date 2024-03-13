@@ -231,6 +231,13 @@ const validateForDelteTRF = Joi.object().keys({
   userId: Joi.number().required()
 });
 
+const validateDownloadBrandTrf = Joi.object().keys({
+  companyKeyId: Joi.number().required(),
+  searchText: Joi.string().allow(''),
+  fromDate: Joi.date().format("YYYY-MM-DD").raw().allow(''),
+  toDate: Joi.date().format("YYYY-MM-DD").raw().allow(''),
+});
+
 export default {
   validateForCreateTRF,
   validateForCreateTRFDoc,
@@ -250,4 +257,5 @@ export default {
   validateForUpdateReferenceCourierId,
   validateForTRFListByCompanyKeyId,
   validateForNotVerifyTRF,
+  validateDownloadBrandTrf,
 };

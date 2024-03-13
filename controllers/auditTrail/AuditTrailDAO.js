@@ -2,7 +2,7 @@ import sequelize from "../../config/config.js";
 import { QueryTypes } from 'sequelize';
 
 const getCompanyId = async(results)=>{
-    console.log("DAO results",results);
+    
     const res =await sequelize.query(`SELECT company_id FROM vw_companies WHERE company_key_id=$companyKeyid;`,{
         bind: results,
         type:QueryTypes.SELECT
@@ -18,7 +18,7 @@ const getCompanyId = async(results)=>{
 }
 
 const getAuditDisplay = async(results)=>{
-    console.log(results);
+    
     const res = await sequelize.query(`SELECT * FROM audit_display_preference 
     WHERE company_key_id = $companyKeyid AND is_deleted=0`,{
     type: QueryTypes.SELECT,
@@ -30,7 +30,7 @@ return res;
 }
 
 const getTotalrecordCount = async(results)=>{
-    console.log(results);
+    
     const res = await sequelize.query(`SELECT COUNT(*)
                                     FROM orders
                                     INNER JOIN vw_companies vwc ON vwc.company_key_id = orders.supplier_company_key_id
@@ -59,10 +59,11 @@ const getTotalrecordCount = async(results)=>{
     type: QueryTypes.SELECT,
         bind: results
 });
-return res[0];
+return res[0].count;
 }
 
 const getAuditListing = async(results)=>{
+    
     const res = await sequelize.query(`SELECT orders.order_id, orders.order_number, orders.supplier_company_key_id as receiver_company_key_id,
                                         orders.order_company_key_id as sender_company_key_id,
                                         vwc.company_name as receiver_company_name,
@@ -94,9 +95,9 @@ const getAuditListing = async(results)=>{
                                     LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id   
 
                                     WHERE
-                                    order_company_key_id IN (SELECT company_key_id FROM vw_companies WHERE company_key_id=223
+                                    order_company_key_id IN (SELECT company_key_id FROM vw_companies WHERE company_key_id=$companyKeyid
                                     UNION
-                                    SELECT company_key_id FROM vw_companies WHERE parent_company_id=223)
+                                    SELECT company_key_id FROM vw_companies WHERE parent_company_id=$companyKeyid)
                                     AND orders.is_deleted = 0
 
                                             AND (
@@ -113,12 +114,12 @@ const getAuditListing = async(results)=>{
                                             )
                                             
                                             Order by orders.order_id DESC 
-                                        LIMIT $pageSize - 1 OFFSET $recordStartCount ;`,{
+                                        LIMIT $pageSize OFFSET $recordStartCount ;`,{
 
         type: QueryTypes.SELECT,
             bind: results
     });
-    return res[0];
+    return res;
 }
 export default {
     getAuditListing,

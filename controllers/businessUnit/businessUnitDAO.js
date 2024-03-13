@@ -126,6 +126,7 @@ const getAllBusniessUnitsList = async (values) => {
     const businessUnitList = await sequelize.query(
       `SELECT 
           c.company_name,
+          c.company_id,
           cb.company_bu_id,
           cb.company_bu_name,
           cb.company_bu_address,

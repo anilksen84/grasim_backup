@@ -605,6 +605,7 @@ const getTrfByTracerId = async (values) => {
   tracer_trf.company_address,
   tracer_trf.invoice_number,
   tracer_trf.birla_fibre,
+  tracer_trf.not_verified_reason_text,
    pt.product_type_name,
    tracer_trf.reference_courier_id,
   tracer_trf.fabric_order_number,
@@ -1016,6 +1017,97 @@ const uspGetDownloadTrfVcp = async (values) => {
   return resp;
 }
 
+// DAO For download BRAND TRFs
+const downloadBrandTrf = async (values) => {
+  return await sequelize.query(`SELECT 
+	tracer_trf.trf_id,
+    tracer_trf.company_name,
+    tracer_trf.company_address,
+    tracer_trf.reference_courier_id,
+	  tracer_trf.invoice_number,
+    tracer_trf.birla_fibre,
+    tracer_trf.brand_name,
+	  tracer_trf.other_brandname,
+    tracer_trf.other_garmentname,
+    tracer_trf.other_ffmname,
+    tracer_trf.other_gfmname,
+    tracer_trf.other_spinnername,
+    tracer_trf.sample_batch_no,
+    tracer_trf.garmenter,
+    tracer_trf.finished_fabric_manufacturer,
+    tracer_trf.greige_fabric_manufacturer,
+    tracer_trf.spinner,
+    tracer_trf.claimed_composition,
+    tracer_trf.warp_weft,
+    tracer_trf.fabric_gsm,
+    tracer_trf.courier_id, 
+    tracer_trf.is_verified,
+    tracer_trf.is_rejected,
+    tracer_trf.is_shortlisted,
+    tracer_trf.remarks,
+    tracer_trf.is_deleted,
+	  tracer_trf.is_submitted, 
+    tracer_trf.company_key_id,
+   -- tracer_trf.created_date,
+    tracer_trf.created_by,
+   -- tracer_trf.modified_date,
+    tracer_trf.modified_by,
+	  tracer_trf.test_reference_number,
+	  tracer_trf.tracer_region,
+	  tracer_trf.notify_users_email,
+	  tracer_trf.fabric_order_number,
+    pt.product_type_name,
+    tracer_trf.is_reject_reason,
+    tracer_trf.reject_reason_text,
+    tracer_trf.reject_remark,
+    tracer_trf.not_verified_reason_text, -- hashmitha (23-03-2023) to get not_verified reason text
+	  tracer_trf.warp_weft_blend,
+	  tracer_trf.warp_weft_c,  
+	  tracer_trf.warp_weft_width,
+    tracer_trf.product_details,
+	  tracer_trf.yarn_type,
+        to_char(tracer_trf.created_date, 'dd-mm-YYYY') as created_date,
+      	to_char(tracer_trf.shortlist_date, 'dd-mm-YYYY') as shortlist_date,
+        to_char(tracer_trf.tested_date, 'dd-mm-YYYY') as tested_date,
+        to_char(tracer_trf.modified_date, 'dd-mm-YYYY') as modified_date,
+        to_char(tracer_trf.production_date, 'dd-mm-YYYY') as production_date,
+        to_char(tracer_trf.from_date, 'dd-mm-YYYY') as from_date,
+    (CASE 
+		WHEN (tracer_trf.is_submitted = 1 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0) THEN 'Submitted'
+        WHEN (tracer_trf.is_submitted = 0 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0) THEN 'Pending'
+		WHEN (tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0) THEN 'Under Testing'
+		WHEN (tracer_trf.is_verified = 1 AND tracer_trf.is_reject_reason = 0) THEN 'Verified'
+		WHEN  (tracer_trf.is_rejected = 1 AND tracer_trf.is_reject_reason = 0) THEN 'Not Verified'
+        WHEN (tracer_trf.is_submitted = 1 AND  tracer_trf.is_reject_reason = 1) THEN 'Rejected'
+		END) as status
+
+	FROM tracer_trf
+  INNER JOIN vw_companies vwc ON vwc.company_key_id = tracer_trf.company_key_id 
+  LEFT JOIN company pc ON pc.company_id = vwc.parent_company_id    
+LEFT JOIN product_type pt ON pt.product_type_id= tracer_trf.product_type_id 
+  
+WHERE  ((tracer_trf.company_key_id in (SELECT distinct(tracer_trf.company_key_id) as brand_company_id FROM tracer_trf
+--INNER JOIN vw_companies  where tracer_trf.brand_name=  vw_companies.company_name
+where tracer_trf.brand_name = (SELECT company_name FROM vw_companies WHERE company_key_id=$companyKeyId)) and tracer_trf.is_deleted=0 and tracer_trf.brand_name = (SELECT company_name FROM vw_companies WHERE company_key_id=$companyKeyId)) 
+  OR tracer_trf.brand_name in (SELECT company_name FROM vw_companies WHERE parent_company_id = $companyKeyId))-- Added this line to fetch tracer test of child brand company in parent brand company
+  AND (
+    $searchText::varchar IS NULL 
+    OR vwc.company_name LIKE CONCAT('%', $searchText::varchar, '%')
+    OR tracer_trf.courier_id LIKE CONCAT('%', $searchText::varchar, '%')    
+    OR tracer_trf.invoice_number LIKE CONCAT('%', $searchText::varchar, '%')   
+)
+  AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+    OR (
+        tracer_trf.created_date >= CAST($fromDate::date AS DATE)  
+        AND tracer_trf.created_date < DATE_ADD(CAST($toDate::date AS DATE), INTERVAL '1 DAY')
+    )                
+)
+ORDER BY tracer_trf.trf_id DESC`, {
+    bind: values,
+    type: QueryTypes.SELECT
+  })
+}
+
 // DAO for Download TRF
 const downloadTrf = async (values) => {
   const resp = await sequelize.query(`SELECT
@@ -1402,77 +1494,77 @@ const verifyTrf = async (values) => {
 
 ////////////////////////////////////////////
 
-const getCourierIdByTrfId = async(value)=>{
+const getCourierIdByTrfId = async (value) => {
   return await sequelize.query(`SELECT courier_id from tracer_trf where trf_id = $trfId and company_key_id = $companyKeyId;`,
-  {
-          bind: value,
-          type: QueryTypes.SELECT
-  }
+    {
+      bind: value,
+      type: QueryTypes.SELECT
+    }
   );
-  }
-const updateVerifiedByTrfId = async(value)=>{
-      return await sequelize.query(`
+}
+const updateVerifiedByTrfId = async (value) => {
+  return await sequelize.query(`
       UPDATE tracer_trf
       SET is_verified =1 , 
       tested_by = $testedBy,
       tested_date = now()
       WHERE  trf_id = $trfId and company_key_id = $companyKeyId;`,
-      {
-          bind: value,
-          type: QueryTypes.UPDATE  
-      })
-  }
-const getIsVerified = async(value)=>{
-      return await sequelize.query(`SELECT COUNT(*) FROM tracer_trf where courier_id= $courierId and company_key_id = $companyKeyId and is_verified=1;`,
-      {
-              bind: value,
-              type: QueryTypes.SELECT
-      }
-      );
-      }
-const getIsShortlisted = async(value)=>{
-          return await sequelize.query(`SELECT COUNT(*) FROM tracer_trf where courier_id= $courierId and company_key_id = $companyKeyId and is_shortlisted=1;`,
-          {
-                  bind: value,
-                  type: QueryTypes.SELECT
-          }
-          );
-          }
-const getTracerRegion = async(value)=>{
-              return await sequelize.query(`SELECT tracer_region from tracer_trf where trf_id = $trfId;`,
-              {
-                      bind: value,
-                      type: QueryTypes.SELECT
-              }
-              );
-              }
-const getReferenceNO = async(value)=>{
-                  return await sequelize.query(`  SELECT reference_no from tracer_trf where trf_id = $trfId and company_key_id = $companyKeyId`,{
-                      bind:value,
-                      type:QueryTypes.SELECT
-                  });
-              }
-const updateTestReferenceNo = async(value)=>{
-                  return await sequelize.query(`
+    {
+      bind: value,
+      type: QueryTypes.UPDATE
+    })
+}
+const getIsVerified = async (value) => {
+  return await sequelize.query(`SELECT COUNT(*) FROM tracer_trf where courier_id= $courierId and company_key_id = $companyKeyId and is_verified=1;`,
+    {
+      bind: value,
+      type: QueryTypes.SELECT
+    }
+  );
+}
+const getIsShortlisted = async (value) => {
+  return await sequelize.query(`SELECT COUNT(*) FROM tracer_trf where courier_id= $courierId and company_key_id = $companyKeyId and is_shortlisted=1;`,
+    {
+      bind: value,
+      type: QueryTypes.SELECT
+    }
+  );
+}
+const getTracerRegion = async (value) => {
+  return await sequelize.query(`SELECT tracer_region from tracer_trf where trf_id = $trfId;`,
+    {
+      bind: value,
+      type: QueryTypes.SELECT
+    }
+  );
+}
+const getReferenceNO = async (value) => {
+  return await sequelize.query(`  SELECT reference_no from tracer_trf where trf_id = $trfId and company_key_id = $companyKeyId`, {
+    bind: value,
+    type: QueryTypes.SELECT
+  });
+}
+const updateTestReferenceNo = async (value) => {
+  return await sequelize.query(`
                   UPDATE tracer_trf
                   SET test_reference_number = $testReferenceNo, 
                   tested_date = now()
                   WHERE trf_id=$trfId;`,
-                  {
-                      bind: value,
-                      type: QueryTypes.UPDATE  
-                  });
-              }
-const updateShortlistedStatus = async(value)=>{
-                  return await sequelize.query(`UPDATE tracer_trf
+    {
+      bind: value,
+      type: QueryTypes.UPDATE
+    });
+}
+const updateShortlistedStatus = async (value) => {
+  return await sequelize.query(`UPDATE tracer_trf
       SET is_verified=1 , is_shortlisted = 1 , tested_by = $testedBy, tested_date = now(),shortlist_date = now()
       WHERE courier_id=$courierId AND company_key_id = $companyKeyId AND trf_id = $trfId AND shortlist_date is null
       AND trf_id > 0;`,
-                  {
-                  bind:value,    
-                  type:QueryTypes.UPDATE           
-               });
-              }
+    {
+      bind: value,
+      type: QueryTypes.UPDATE
+    });
+}
 
 
 
@@ -1529,5 +1621,6 @@ export default {
   getTracerRegion,
   getReferenceNO,
   updateTestReferenceNo,
-  updateShortlistedStatus
+  updateShortlistedStatus,
+  downloadBrandTrf,
 };

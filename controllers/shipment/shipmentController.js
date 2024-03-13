@@ -16,6 +16,7 @@ import ShipmentProductLotDTOMapper from "../../utils/dtoMapper/ShipmentProductLo
 import ExternalVendorShipmentDTOMapper from "../../utils/dtoMapper/ExternalVendorShipmentDTOMapper.js";
 import ShipmentDocumentDTOMapper from "../../utils/dtoMapper/ShipmentDocumentDTOMapper.js";
 import { getNextIdToInsert, getStatus } from "../../helpers/commonFunctions.js";
+import ExternalVendorShipmentProductDTOMapper from "../../utils/dtoMapper/ExternalVendorShipmentProductDTOMapper.js"
 
 var filePath = fileURLToPath(import.meta.url);
 
@@ -642,7 +643,7 @@ const validateShipmentLotExistence = async (req, res) => {
     filepath: filePath,
   });
 };
-
+ 
 const getShipmentIdByAssetsId = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} getShipmentIdByAssetsId`, {
     filepath: filePath,
@@ -650,10 +651,12 @@ const getShipmentIdByAssetsId = async (req, res) => {
   const validationData =
     await shipmentValidator.getShipmentIdByAssetsId.validateAsync(req.params);
   const result = await shipmentServices.getShipmentIdByAssetsIdServices(validationData);
+  const responseData = result.map(result=>new ShipmentDTOMapper().map(result))
   res.status(httpStatus.OK).send({
     error: 0,
     msg: SHIPMENTS.FETCHED_SUCCESS_MESSAGE,
-    data: result,
+    data: responseData,
+    result:true
   });
   logger.info(`${LoggerMessages.infoMessages.exited} getShipmentIdByAssetsId`, {
     filepath: filePath,
@@ -896,13 +899,13 @@ const addExternalShipmentProduct = async (req, res) => {
   })
   const externalShipmentProduct = new ExternalVendorShipmentProductEntityMapper().map(result)
   logger.info(`${LoggerMessages.infoMessages.entered} addExternalShipmentProduct`, { filepath: filePath })
-  const id = await shipmentServices.addExternalShipmentProduct(externalShipmentProduct)
+  const extShipmentProductId = await shipmentServices.addExternalShipmentProduct(externalShipmentProduct)
   res.status(httpStatus.OK)
     .send({
       success: true,
       msg: SHIPMENTS.ADDED_SUCCESS_MESSAGE,
       data: {
-        id
+        extShipmentProductId
       }
     })
   logger.info(`${LoggerMessages.infoMessages.exited} addExternalShipmentProduct`, { filepath: filePath })
@@ -1108,21 +1111,26 @@ const deleteShipmentProduct = async (req, res) => {
   });
   logger.info(`${LoggerMessages.infoMessages.exited} deleteShipmentProduct`, { filepath: filePath })
 };
-
+ 
 const createExtShipment = async (req, res) => {
   const { userId } = req.user
-  const {companyKeyId} = req.user.companyId
+  const companyKeyId = req.user.companyId
+  console.log(companyKeyId)
   logger.info(`${LoggerMessages.infoMessages.entered} createExtShipment`, { filePath: filePath })
-  const { shipmentId, invoiceNumber, invoiceDate, orderNumber, shipmentTransportMode, shipmentDescription, sellerCompanyKeyId, sellerCompanyTypeName, shipmentDate } = req.body;
+  const { shipmentId, invoiceNumber, invoiceDate, orderNumber, shipmentTransportMode, shipmentDescription, sellerCompanyKeyId, sellerCompanyTypeName, shipmentDate ,buyerCompanyKeyId} = req.body;
   const validationData = await shipmentValidator.createExtShipment.validateAsync({
-    shipmentId, invoiceNumber, invoiceDate, orderNumber, shipmentTransportMode, shipmentDescription, companyKeyId, sellerCompanyKeyId, sellerCompanyTypeName, shipmentDate, userId
+    shipmentId, invoiceNumber, invoiceDate, orderNumber, shipmentTransportMode, shipmentDescription, companyKeyId, sellerCompanyKeyId, sellerCompanyTypeName, shipmentDate, userId,buyerCompanyKeyId
   });
+  
   const entityData = new ExternalVendorShipmentEntityMapper().map(validationData)
-  const result = await shipmentServices.createExtShipment(entityData);
+  console.log('here2')
+  const extVendorShipmentId = await shipmentServices.createExtShipment(entityData);
   res.status(httpStatus.OK).send({
     error: 0,
     msg: SHIPMENTS.EXTERNAL_SHIPMENT_CREATED,
-    data: result,
+    data: {
+      extVendorShipmentId
+    },
   });
   logger.info(`${LoggerMessages.infoMessages.exited} createExtShipment`, { filePath: filePath })
 };
@@ -1132,12 +1140,27 @@ const viewExtShipment = async (req, res) => {
   const shipmentProductId = req.params.productId;
   const validationData = await shipmentValidator.viewExtShipment.validateAsync({ shipmentProductId });
   const result = await shipmentServices.viewExtShipment(validationData)
+  const responseData = result.map((shipment) => new ExternalVendorShipmentProductDTOMapper().map(shipment))
   res.status(httpStatus.OK).send({
     error: 0,
     msg: SHIPMENTS.SHIPMENT_VIEW,
-    data: result,
+    data: responseData,
   });
   logger.info(`${LoggerMessages.infoMessages.exited} viewExtShipment`, { filePath: filePath })
+}
+
+const viewExtShipmentProduct = async (req, res) => {
+  logger.info(`${LoggerMessages.infoMessages.entered} viewExtShipmentProduct`, { filePath: filePath })
+  const shipmentProductId = req.params.productId;
+  const validationData = await shipmentValidator.viewExtShipment.validateAsync({ shipmentProductId });
+  const result = await shipmentServices.viewExtShipmentProduct(validationData)
+  const responseData = data.map((shipment) => new ExternalVendorShipmentProductDTOMapper().map(shipment))
+  res.status(httpStatus.OK).send({
+    error: 0,
+    msg: SHIPMENTS.SHIPMENT_VIEW,
+    data: responseData,
+  });
+  logger.info(`${LoggerMessages.infoMessages.exited} viewExtShipmentProduct`, { filePath: filePath })
 }
 
 // const viewTxnCertificate = async (req,res) =>{
@@ -1201,5 +1224,5 @@ export default {
   updateReversalReceRejShipment, updateShipmentProductReceQty, validateShipmentLotExistence, getShipmentIdByAssetsId,
   getShipmentProductsByOrderId, getShipmentById, patchShipment, patchShipmentProduct, updateShipment, addShipmentProductLots
   , deleteExtVendorShipment, deleteExtVendorShipmentProduct, getShipmentProductId, shipmentLots, getUom, patchShipmentDocument, getBuyerCompanies, getCompanyBu//getNewShipmentCount shipmentLots
-,getBuyerOrders};
+,getBuyerOrders,viewExtShipmentProduct};
 //deleteExtVendorShipment,deleteExtVendorShipmentProduct,getShipmentProductId,shipmentLots
