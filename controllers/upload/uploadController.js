@@ -21,7 +21,11 @@ import UploadShipmentEntityMapper from '../../utils/entityMapper/UploadShipmentE
 import UploadProductEntityMapper from '../../utils/entityMapper/UploadProductEntityMapper.js';
 import orderServices from '../order/orderServices.js';
 import shipmentService from '../shipment/shipmentService.js';
+import { LoggerMessages, orderErrorMessage } from '../../utils/Messages.js'
+import { logger } from "../../config/logger.js"; 
 XLSX.set_cptable(cpexcel);
+
+var filePath = fileURLToPath(import.meta.url);
 
 // 1 CHECK FOR FILE TYPE
 // 2 UPLOAD FILE TO A LOCAL FOLDER : UPLOAD TO AZURE BLOB ARCHIVAL STORAGE
@@ -143,6 +147,7 @@ const uploadFile = async (req, res) => {
         
         //4
         if (type == 'Order') {
+            logger.info(`${LoggerMessages.infoMessages.entered} OrderUpload`,{filepath: filePath})
             data = uploadValidator.OrderValidator.validate(row)
             if (data.error) {
                 data.error.details.map((err) => {
@@ -155,9 +160,13 @@ const uploadFile = async (req, res) => {
                 entities.set(data.value, userId)
             }
 
+            logger.info(`${LoggerMessages.infoMessages.exited} OrderUpload`,{filepath: filePath})
+
         }  
 
         if (type == 'Shipment') { 
+
+            logger.info(`${LoggerMessages.infoMessages.entered} ShipmentUpload`,{filepath: filePath})
             
             data = uploadValidator.ShipmentValidator.validate(row)
             
@@ -170,6 +179,8 @@ const uploadFile = async (req, res) => {
             } else {
                 shipmentEntities.set(data.value, userId)
             }
+
+            logger.info(`${LoggerMessages.infoMessages.exited} ShipmentUpload`,{filepath: filePath})
 
         }  
 
