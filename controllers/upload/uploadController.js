@@ -16,6 +16,7 @@ import uploadService from './uploadService.js';
 import uploadValidator from './uploadValidator.js';
 import { getColumnNumber } from '../../helpers/commonFunctions.js';
 import UploadOrderEntityMapper from '../../utils/entityMapper/UploadOrderEntityMapper.js';
+import UploadOrderEntityMapper2 from '../../utils/entityMapper/UploadOrderEntityMapper.js';
 import UploadShipmentEntityMapper from '../../utils/entityMapper/UploadShipmentEntityMapper.js';
 import UploadProductEntityMapper from '../../utils/entityMapper/UploadProductEntityMapper.js';
 import orderServices from '../order/orderServices.js';
@@ -35,10 +36,12 @@ XLSX.set_cptable(cpexcel);
 
 class Entity {
     entities = []
+    
 
     set(value, userId) {
         const order = new UploadOrderEntityMapper().map(value, userId)
         this.entities.push(order)
+       
     }
 
     getByPurchaseOrder(purchase_order) {
@@ -47,16 +50,19 @@ class Entity {
 
     getByPurchaseOrderAndSupplierCompanyName(purchase_order, supplier_company_name) {
         return this.entities.filter((entity) => entity.purchase_order == purchase_order)
-            .filter((entity) => entity.supplier_company_name = supplier_company_name)
+            .filter((entity) => entity.supplier_company_name == supplier_company_name)
     }
 
     
 
     getByPurchaseOrderAndSupplierCompanyNameAndProduct(purchase_order, supplier_company_name, product) {
-        console.log('manisha5',product)
+                
         return this.entities.filter((entity) => entity.purchase_order == purchase_order)
-            .filter((entity) => entity.supplier_company_name = supplier_company_name)
-            .filter((entity) => entity.product = product)
+            .filter((entity) => entity.supplier_company_name == supplier_company_name)
+            .filter((entity) => entity.product == product)
+            
+            
+
     }
 
 }

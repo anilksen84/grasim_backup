@@ -636,10 +636,10 @@ console.log('comapcny',userId)
     const rowcount = i + 1;
     const order_status = 0;
     // const supplier_companyid = 0;
-    //entities[i].supplier_company_name = entities[i].supplier_company_name.trim()
-    //entities[i].purchase_order = entities[i].purchase_order.trim()
-    //entities[i].product = entities[i].product.trim()
-    //entities[i].product_unit = entities[i].product_unit.trim()
+    entities[i].supplier_company_name = entities[i].supplier_company_name.trim()
+    entities[i].purchase_order = entities[i].purchase_order.trim()
+    entities[i].product = entities[i].product.trim()
+    entities[i].product_unit = entities[i].product_unit.trim()
 
     const supplierCompanyId = await orderDAO.getCompanyKeyIdFromCompanyName({ supplierCompanyName: entities[i].supplier_company_name })
 
@@ -722,6 +722,19 @@ console.log('comapcny',userId)
 
     }
 
+    let checkPurchaseCount = value.getByPurchaseOrder(entities[i].purchase_order)
+
+    if(checkPurchaseCount.length > 1){
+      let checkPurchaseAndSupplierCount = value.getByPurchaseOrderAndSupplierCompanyName(entities[i].purchase_order, entities[i].supplier_company_name)
+
+        if(checkPurchaseAndSupplierCount.length < 2)
+        {
+          var err_message = 'Row no # ' + rowcount + ' Invoice No #' + entities[i].purchase_order + ' already exists # ' + entities[i].supplier_company_name;
+          err_message = {rowcount:err_message}
+          errors.push(err_message);
+        }
+    }
+
     //TODO: Will chekc this
 
     // const checkExists13 = await orderDAO.getOrderUploadCountWithOrderNumber({ purchaseOrder: entities[i].purchase_order, supplierCompanyName: entities[i].supplier_company_name })
@@ -733,20 +746,22 @@ console.log('comapcny',userId)
     //   errors.push(err_message);
 
     // }
+    const productValue =entities[i].product;
 
  
-    // const checkVal = value.getByPurchaseOrderAndSupplierCompanyNameAndProduct(entities[i].purchase_order, entities[i].supplier_company_name, entities[i].product)
-    
+    var checkVal = value.getByPurchaseOrderAndSupplierCompanyNameAndProduct(entities[i].purchase_order, entities[i].supplier_company_name, productValue)
+  
+        if(checkVal.length > 1){
+          let totalQty = 0
+          for(let k =0; k < checkVal.length; k++ ){
+              totalQty += checkVal[k].quantity
+          }
+          entities[i].quantity = totalQty
+        }
 
-    //     if(checkVal.length > 1){
-    //       let totalQty = 0
-    //       for(let k =0; k < checkVal.length; k++ ){
-    //           totalQty += checkVal[k].quantity
-    //       }
-    //       entities[i].quantity = totalQty
-    //     }
-
-        
+       var checkVal = []
+//value.getByPurchaseOrderAndSupplierCompanyNameAndProduct = []
+        //entities[i].product =  productValue
 
     // console.log('checkkkkkkk',Check)
 
