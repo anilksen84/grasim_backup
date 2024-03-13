@@ -152,14 +152,15 @@ const getAllTracerTRF = async (req, res) => {
   // Send Responce
   if (data.length > 0) {
     res.status(httpStatus.OK).send({
+      success: true,
       error: 0,
       message: successMessage,
-      status: successStatus,
       data: data,
       totalRecords: totalRecordsCounts[0]?.count,
     });
   } else {
     res.status(httpStatus.OK).send({
+      success: true,
       error: 0,
       message: commonMessage.noRecords,
       data: data,
@@ -282,6 +283,7 @@ const getAllTracerTRFById = async (req, res) => {
   // Send Responce
   if (data.length > 0) {
     res.status(httpStatus.OK).send({
+      success: true,
       error: 0,
       message: successMessage,
       data: data,
@@ -289,6 +291,7 @@ const getAllTracerTRFById = async (req, res) => {
     });
   } else {
     res.status(httpStatus.OK).send({
+      success: true,
       error: 0,
       message: commonMessage.noRecords,
       data: data,
@@ -342,6 +345,7 @@ const createTracerTest = async (req, res) => {
   successMessage = tracerTestMessage.success.createdTRFRecord;
   // Send Responce
   res.status(httpStatus.OK).send({
+    success: true,
     error: 0,
     message: successMessage,
   });
@@ -411,6 +415,7 @@ const editTracerTest = async (req, res) => {
   successMessage = tracerTestMessage.success.editedTRFRecord;
   // Send Responce
   res.status(httpStatus.OK).send({
+    success: true,
     error: 0,
     message: successMessage,
   });
@@ -602,6 +607,7 @@ const setTracerTestStatus = async (req, res) => {
   }
   // Send Responce
   res.status(httpStatus.OK).send({
+    success: true,
     error: 0,
     message: successMessage,
     data: data && data.length > 0 ? data[0] : "",
@@ -647,6 +653,7 @@ const deleteTracerTest = async (req, res) => {
   successMessage = tracerTestMessage.success.deletedTRF;
   // Send Responce
   res.status(httpStatus.OK).send({
+    success: true,
     error: 0,
     message: successMessage,
   });
