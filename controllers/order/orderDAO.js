@@ -976,7 +976,7 @@ const checkOrderProductCount = async(value) => {
 }
 
 const insertDataOrderProduct = async(value) => {
-    
+    console.log('hereProduct',value)
     return await sequelize.query(`INSERT INTO order_product (order_product_id, order_id, product_id,product_description,product_qty, product_uom,GLM, MPG, GPG, blend_percentage,created_by)
      VALUES ((select max(order_product_id) from order_product) + 1, $order_id, $product_id, $product_description, $product_qty, $product_uom, 
         $GLM, $MPG, $GPG, $blend_percentage, $created_by)`,

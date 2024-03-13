@@ -376,8 +376,10 @@ console.log('productIds',productIds)
 
      if(checkSameProduct > 0 && checkExist3 > 0){
        b_result = 1;
+       console.log('tesyingHere')
 
    }else if (checkExist3 == 0) {
+    console.log('tesyingHere2')
       data3 = await orderDAO.insertDataOrderProduct(value)
 
       b_result = 1;
@@ -612,11 +614,11 @@ console.log('comapcny',userId)
   const length = value.entities.length
   const entities = value.entities
    
-  console.log('length',length)
+  console.log('length',entities)
 
   if(length < 1){
 
-  var err_message = ' Please fill all required fields';
+  var err_message = 'Please fill all required fields';
   err_message = { err_message}
   errors.push(err_message);
 
@@ -624,7 +626,9 @@ console.log('comapcny',userId)
 
   for (let i = 0; i < length; i++) {
 
-    console.log('Loop', i)
+    console.log('Loop54-'+i, entities[i].product)
+    console.log('Loop345-'+i, entities[0].product)
+    console.log('Loop445-'+i, entities[1].product)
 
     //const data2 = await sequelize.query(`SELECT floor(random() * 100 + 89)::int`);
     //const error_id = data2[0][0].floor;
@@ -632,10 +636,10 @@ console.log('comapcny',userId)
     const rowcount = i + 1;
     const order_status = 0;
     // const supplier_companyid = 0;
-    entities[i].supplier_company_name = entities[i].supplier_company_name.trim()
-    entities[i].purchase_order = entities[i].purchase_order.trim()
-    entities[i].product = entities[i].product.trim()
-    entities[i].product_unit = entities[i].product_unit.trim()
+    //entities[i].supplier_company_name = entities[i].supplier_company_name.trim()
+    //entities[i].purchase_order = entities[i].purchase_order.trim()
+    //entities[i].product = entities[i].product.trim()
+    //entities[i].product_unit = entities[i].product_unit.trim()
 
     const supplierCompanyId = await orderDAO.getCompanyKeyIdFromCompanyName({ supplierCompanyName: entities[i].supplier_company_name })
 
@@ -731,39 +735,25 @@ console.log('comapcny',userId)
     // }
 
  
-    const checkVal = value.getByPurchaseOrderAndSupplierCompanyNameAndProduct(entities[i].purchase_order, entities[i].supplier_company_name, entities[i].product)
+    // const checkVal = value.getByPurchaseOrderAndSupplierCompanyNameAndProduct(entities[i].purchase_order, entities[i].supplier_company_name, entities[i].product)
+    
 
-        if(checkVal.length > 1){
-          let totalQty = 0
-          for(let k =0; k < checkVal.length; k++ ){
-              totalQty += checkVal[k].quantity
-          }
-          entities[i].quantity = totalQty
-        }
+    //     if(checkVal.length > 1){
+    //       let totalQty = 0
+    //       for(let k =0; k < checkVal.length; k++ ){
+    //           totalQty += checkVal[k].quantity
+    //       }
+    //       entities[i].quantity = totalQty
+    //     }
 
-   // console.log('length',Check.length)
+        
 
     // console.log('checkkkkkkk',Check)
 
    // const checkExists14 = await orderDAO.getOrderUploadCountWithProduct({ purchaseOrder: entities[i].purchase_order, supplierCompanyName: entities[i].supplier_company_name, product: entities[i].product })
     const checkExists14 = 0
 
-    if (checkExists14 > 0) {
-    //single
-    //  value.getByPurchaseOrder(entities[i].purchase_order)
-
-      const totalqty = await orderDAO.getQtyOrderUpload({ purchaseOrder: entities[i].purchase_order, supplierCompanyName: entities[i].supplier_company_name, product: entities[i].product })
-
-      const minId = await orderDAO.getMinId({ purchaseOrder: entities[i].purchase_order, supplierCompanyName: entities[i].supplier_company_name, product: entities[i].product })
-
-      await orderDAO.updateQtyByMinId({ totalQty: totalqty, minId: minId })
-
-      await orderDAO.deleteIdsByMinId({ purchaseOrder: entities[0][i].purchase_order, supplierCompanyName: entities[i].supplier_company_name, product: entities[i].product })
-
-    }
-
-
-    var orderId = await getOrderIdByOrderNumberCsv(entities[i].purchase_order, companyId)
+    var orderId = await getOrderIdByOrderNumberCsv(entities[i].purchase_order, companyId)    
 
     if (orderId == -1) {
 
@@ -810,7 +800,7 @@ console.log('comapcny',userId)
       console.log('OrderId', orderId)
 
       const b_result_add_order_product = await addOrderProductForCsv({ order_id: orderId, product_id: 0, product_description: entities[i].product_description, product_qty: entities[i].quantity, product_uom: entities[i].product_unit, GLM: entities[i].glm, MPG: entities[i].mpg, blend_percentage: entities[i].blend_percentage, created_by: userId, GPG: entities[i].gpg }, companyId, entities[i].product); 
-      console.log('OrderId', orderId)
+      
       console.log('ABCD', b_result_add_order_product)
 
       if (b_result_add_order_product == -1) {
