@@ -899,13 +899,13 @@ const addExternalShipmentProduct = async (req, res) => {
   })
   const externalShipmentProduct = new ExternalVendorShipmentProductEntityMapper().map(result)
   logger.info(`${LoggerMessages.infoMessages.entered} addExternalShipmentProduct`, { filepath: filePath })
-  const id = await shipmentServices.addExternalShipmentProduct(externalShipmentProduct)
+  const extShipmentProductId = await shipmentServices.addExternalShipmentProduct(externalShipmentProduct)
   res.status(httpStatus.OK)
     .send({
       success: true,
       msg: SHIPMENTS.ADDED_SUCCESS_MESSAGE,
       data: {
-        id
+        extShipmentProductId
       }
     })
   logger.info(`${LoggerMessages.infoMessages.exited} addExternalShipmentProduct`, { filepath: filePath })
@@ -1124,11 +1124,13 @@ const createExtShipment = async (req, res) => {
   
   const entityData = new ExternalVendorShipmentEntityMapper().map(validationData)
   console.log('here2')
-  const result = await shipmentServices.createExtShipment(entityData);
+  const extVendorShipmentId = await shipmentServices.createExtShipment(entityData);
   res.status(httpStatus.OK).send({
     error: 0,
     msg: SHIPMENTS.EXTERNAL_SHIPMENT_CREATED,
-    data: true,
+    data: {
+      extVendorShipmentId
+    },
   });
   logger.info(`${LoggerMessages.infoMessages.exited} createExtShipment`, { filePath: filePath })
 };

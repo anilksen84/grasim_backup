@@ -164,7 +164,8 @@ const createExtShipment = async (value) => {
   value.modifiedDate = createdDate[0].created_date;
   const ext_vendor_shipment_id1 = await shipmentDAO.getNextIdToInsertExtVendorShipmentId(value);
   value.ext_vendor_shipment_id = ext_vendor_shipment_id1
-  await shipmentDAO.insertIntoExtShipment(value);
+  await shipmentDAO.insertIntoExtShipment(value); 
+  return ext_vendor_shipment_id1
 };
 const viewExtShipment = async (value) => {
   return await shipmentDAO.viewExtShipment(value);
