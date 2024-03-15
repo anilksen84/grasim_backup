@@ -136,6 +136,7 @@ const validateForForestDocument = Joi.object().keys({
 const register = Joi.object().keys({
     companyName: Joi.string().required(),
     parentCompanyId: Joi.number().allow(""),
+    parentCompanyName: Joi.string().allow(""),
     companyRolesIds: Joi.array().allow(""),
     productId: Joi.number().allow(""),
     conversionFactor: Joi.string().allow(""),
@@ -169,6 +170,7 @@ const register = Joi.object().keys({
 const updateCompanyAdmin = Joi.object().keys({
     companyName: Joi.string().required(),
     parentCompanyId: Joi.number().allow(""),
+    parentCompanyName: Joi.string().allow(""),
     companyRolesIds: Joi.array().allow(""),
     productId: Joi.number().allow(""),
     conversionFactor: Joi.string().allow(""),
@@ -268,9 +270,9 @@ const deleteCertificate = Joi.object().keys({
 const upoadCertificate = Joi.object().keys({
     companyId: Joi.number().required(),
    // certificateName: Joi.string().required(), // allowing empty string to be passed
+    certificateId : Joi.string().default("").allow(''),
     certificateIssuingBodyId: Joi.number().required(),
     dateOfIssue: Joi.string().required(), 
-    dateOfExpiry:Joi.string().allow(null),
     userId: Joi.number().required(),
     certificateListId: Joi.number().required(),
     credentialsUrl:Joi.string().default("").allow(''),

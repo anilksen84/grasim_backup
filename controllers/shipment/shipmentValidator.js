@@ -105,7 +105,7 @@ const addExternalShipmentProductValidator = Joi.object().keys({
     productId: Joi.number().required(),
     productDescription: Joi.string().allow("").required(),
     productQty: Joi.number().required(),
-    productUom: Joi.number().required(),
+    productUom: Joi.string().required(),
     userId: Joi.number().required()
 })
 
