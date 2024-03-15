@@ -1154,7 +1154,7 @@ const viewExtShipmentProduct = async (req, res) => {
   const shipmentProductId = req.params.productId;
   const validationData = await shipmentValidator.viewExtShipment.validateAsync({ shipmentProductId });
   const result = await shipmentServices.viewExtShipmentProduct(validationData)
-  const responseData = data.map((shipment) => new ExternalVendorShipmentProductDTOMapper().map(shipment))
+  const responseData = result.map((shipment) => new ExternalVendorShipmentProductDTOMapper().map(shipment))
   res.status(httpStatus.OK).send({
     error: 0,
     msg: SHIPMENTS.SHIPMENT_VIEW,

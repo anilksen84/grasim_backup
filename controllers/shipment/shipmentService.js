@@ -160,8 +160,8 @@ const deleteShipmentProduct = async (value) => {
 }; 
 const createExtShipment = async (value) => {
   const createdDate = await shipmentDAO.selectOrderId(value);
-  value.createdDate = createdDate[0].created_date;
-  value.modifiedDate = createdDate[0].created_date;
+  value.createdDate = createdDate[0]?.created_date;
+  value.modifiedDate = createdDate[0]?.created_date;
   const ext_vendor_shipment_id1 = await shipmentDAO.getNextIdToInsertExtVendorShipmentId(value);
   value.ext_vendor_shipment_id = ext_vendor_shipment_id1
   await shipmentDAO.insertIntoExtShipment(value); 

@@ -3316,7 +3316,7 @@ evsp.modified_date,
 evsp.modified_by
 FROM ext_vendor_shipment_product evsp
 INNER JOIN product p ON p.product_id = evsp.product_id
-WHERE ext_vendor_shipment_product_id = $shipmentProductId AND evsp.is_deleted=0;
+WHERE ext_vendor_shipment_id = $shipmentProductId AND evsp.is_deleted=0;
     `,
         {
             bind: value,
