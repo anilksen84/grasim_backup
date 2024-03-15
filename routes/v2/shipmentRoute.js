@@ -48,6 +48,7 @@ shipment.patch("/external-vendor-shipments-product", shipmentController.extVendo
 // // // SHOULD PASS BULK IN THE PARAMETER FOR CSV UPLOAD
 // // shipment.post('/upload', shipmentController.uploadShipmentCsv)
 
+
 shipment.delete("/:shipmentId/product-lots/:shipmentProductLotId", shipmentController.deleteShipmentProductLots)
 
 shipment.post("/", shipmentController.createShipment)
@@ -76,6 +77,8 @@ shipment.get('/uom/:id', shipmentController.getUom)
 shipment.get('/assetId/:assetsId', shipmentController.getShipmentIdByAssetsId)
 
 shipment.patch("/:shipmentId", shipmentController.patchShipmentById)
+
+shipment.get('/extShipmentProduct/:productId', shipmentController.viewExtShipmentProduct)
 
 // shipment.get('/view-txn-certificate/:id',shipmentController.viewTxnCertificate)
 export default shipment;
