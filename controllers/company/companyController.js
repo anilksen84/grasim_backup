@@ -648,7 +648,7 @@ const uploadCertificate = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} uploadCertificate`, { filepath: filePath })
     req.body.userId = req.user.userId
     req.body.companyId = req.user.companyId
-    req.body.certificateListId = req.body.certificateId
+   
     const validationData = await companyValidator.upoadCertificate.validateAsync(req.body);
   
     const data1 = await companyService.uploadCertificate(validationData); 

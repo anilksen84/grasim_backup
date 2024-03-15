@@ -765,7 +765,9 @@ const uploadCertificate = async (values) => {
             throw new APIError(httpStatus.NOT_FOUND, COMPANIES.CERTIFICATES_ERROR)
         }else{
             //company History 
-
+            if(values.dateOfExpiry === ''){
+                values.dateOfExpiry = null
+            }
             await companyDAO.addCertificate(values);
         }
 };
@@ -773,7 +775,7 @@ const uploadCertificate = async (values) => {
 const updateCertificate = async (values) => {
     
     const checkExist = await companyDAO.certificateExists(values);
-        if(checkExist < 1) {
+        if(checkExist > 1) {
             throw new APIError(httpStatus.NOT_FOUND, COMPANIES.CERTIFICATES_ERROR)
         }else{
             //company History 

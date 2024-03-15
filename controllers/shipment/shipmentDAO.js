@@ -492,7 +492,7 @@ const deleteExtVendorShipmentProduct = async (value) => {
 }
 
 const deleteExtVendorShipmentProductFromExt = async (value) => {
-
+console.log(value)
     await sequelize.query(` UPDATE ext_vendor_shipment_product
                                 SET is_deleted = 1,
                                     modified_by = $userId,
@@ -3318,7 +3318,7 @@ evsp.modified_date,
 evsp.modified_by
 FROM ext_vendor_shipment_product evsp
 INNER JOIN product p ON p.product_id = evsp.product_id
-WHERE ext_vendor_shipment_product_id = $shipmentProductId AND evsp.is_deleted=0;
+WHERE ext_vendor_shipment_id = $shipmentProductId AND evsp.is_deleted=0;
     `,
         {
             bind: value,

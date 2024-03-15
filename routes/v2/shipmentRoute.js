@@ -12,7 +12,7 @@ shipment.get("/external", shipmentController.getExternalVendorShipment)
 //shipment.get("/externalProduct", shipmentController.getExternalVendorShipment)
 
 shipment.get('/:shipmentId', shipmentController.getShipmentById) 
-shipment.delete("/extVendorShipment", shipmentController.deleteExtVendorShipment)
+shipment.delete("/extVendorShipment/", shipmentController.deleteExtVendorShipment)
 shipment.delete('/:shipmentId', shipmentController.deleteShipment)
 
 shipment.get('/:shipmentId/products', shipmentController.getShipmentProductsByOrderId) 
@@ -42,7 +42,7 @@ shipment.patch("/external-vendor-shipments-product", shipmentController.extVendo
 
  shipment.post("/shipmentProductLots", shipmentController.addShipmentProductLots) 
 
- shipment.delete("/extVendorShipmentProduct", shipmentController.deleteExtVendorShipmentProduct) // No Need DTO
+ shipment.delete("/extVendorShipmentProduct/:extVendorShipmentProductId", shipmentController.deleteExtVendorShipmentProduct) // No Need DTO
 
  shipment.get('/:orderId/shipment-trace-orderId', shipmentController.shipmentTraceByOrderId) //DTO Done
 // // // SHOULD PASS BULK IN THE PARAMETER FOR CSV UPLOAD

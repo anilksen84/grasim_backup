@@ -130,7 +130,7 @@ const deleteExtVendorShipmentProduct = async (req, res) => {
     filepath: filePath,
   });
   const { userId } = req.user
-  const { extVendorShipmentProductId } = req.body
+  const { extVendorShipmentProductId } = req.params
   const validationData =
     await shipmentValidator.deleteExtVendorShipmentProduct.validateAsync({ extVendorShipmentProductId, userId });
   const result = await shipmentServices.deleteExtVendorShipmentProductServices(validationData);
@@ -1068,7 +1068,7 @@ const patchShipmentById = async (req, res) => {
 
 
 
-const deleteShipment = async (req, res) => {
+const deleteShipment = async (req, res) => {  
   logger.info(`${LoggerMessages.infoMessages.entered} deleteShipment`, { filepath: filePath })
   const shipmentId = req.params.shipmentId;
   const {userId } = req.user
@@ -1154,7 +1154,7 @@ const viewExtShipmentProduct = async (req, res) => {
   const shipmentProductId = req.params.productId;
   const validationData = await shipmentValidator.viewExtShipment.validateAsync({ shipmentProductId });
   const result = await shipmentServices.viewExtShipmentProduct(validationData)
-  const responseData = data.map((shipment) => new ExternalVendorShipmentProductDTOMapper().map(shipment))
+  const responseData = result.map((shipment) => new ExternalVendorShipmentProductDTOMapper().map(shipment))
   res.status(httpStatus.OK).send({
     error: 0,
     msg: SHIPMENTS.SHIPMENT_VIEW,
