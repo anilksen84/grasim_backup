@@ -492,7 +492,7 @@ const deleteExtVendorShipmentProduct = async (value) => {
 }
 
 const deleteExtVendorShipmentProductFromExt = async (value) => {
-
+console.log(value)
     await sequelize.query(` UPDATE ext_vendor_shipment_product
                                 SET is_deleted = 1,
                                     modified_by = $userId,
@@ -3301,6 +3301,8 @@ $shipment_transport_mode, $shipment_description,$buyer_company_key_id,$seller_co
             type: QueryTypes.INSERT
         });
 }
+
+
 const viewExtShipment = async (value) => {
     return await sequelize.query(`SELECT ext_vendor_shipment_product_id,
 ext_vendor_shipment_id,

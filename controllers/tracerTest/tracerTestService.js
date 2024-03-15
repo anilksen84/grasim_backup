@@ -110,17 +110,17 @@ const downloadTrfVcp = async (values) => {
 const downloadTrf = async (values) => {
   let limitQuery = "";
   // Calculating pagination parameters
-  let recordEndCount = values.pageNo * values.pageSize;
+  let recordEndCount = values.pageNumber * values.pageSize;
   let recordStartCount = recordEndCount - values.pageSize + 1;
   limitQuery = await tracerTestDAO.recordPagination(values.pageSize, recordStartCount);
   //Adding Limit Query as a key to the value object
   values.limitQuery = limitQuery;
   if (values.searchText == '')
-    values.searchText = NULL;
+    values.searchText = null;
   if (values.fromDate == '')
-    values.fromDate = NULL;
+    values.fromDate = null;
   if (values.toDate == '')
-    values.toDate = NULL;
+    values.toDate = null;
 
   // Getting Download Data for TRF
   const resp = await tracerTestDAO.downloadTrf(values);

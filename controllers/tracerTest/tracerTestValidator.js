@@ -130,13 +130,13 @@ const validateForSubscribersEmails = Joi.object().keys({
 
 //VALIDATOR FOR downloadTrfInTaggingTeam, downloadTrf SERVICE
 const validateForTrfInTaggingTeam = Joi.object().keys({
-  fromDate: Joi.date().format("YYYY-MM-DD").raw().required(),
-  toDate: Joi.date().format("YYYY-MM-DD").raw().required(),
-  searchText: Joi.string().default("").allow(),
+  fromDate: Joi.date().format("YYYY-MM-DD").raw().allow(""),
+  toDate: Joi.date().format("YYYY-MM-DD").raw().allow(""),
+  searchText: Joi.string().default("").allow(""),
   companyKeyId: Joi.number().required(),
   userId: Joi.number().required(),
   pageSize: Joi.number().required(),
-  pageNo: Joi.number().required()
+  pageNumber: Joi.number().required()
 })
 
 //VALIDATOR FOR trfDocuments, trfByTracerId Service
