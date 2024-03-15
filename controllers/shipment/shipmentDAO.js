@@ -3630,7 +3630,7 @@ const viewExtShipmentProduct = async (value) => {
 FROM ext_vendor_shipment_product evsp
 INNER JOIN product p ON p.product_id = evsp.product_id
 
-WHERE ext_vendor_shipment_id = $shipmentProductId AND evsp.is_deleted=0;`,
+WHERE ext_vendor_shipment_product_id = $shipmentProductId AND evsp.is_deleted=0;`,
         {
             bind: value,
             type: QueryTypes.SELECT

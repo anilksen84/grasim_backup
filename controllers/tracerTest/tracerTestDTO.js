@@ -71,6 +71,10 @@ class tracerTestDTO {
   userId;
   status;
   productTypeName;
+  fromDate;
+  rejectReason1;
+  rejectReason2;
+  rejectReason3;
   tracerDocument = new tracerTestDocumentDTO();
 }
 
