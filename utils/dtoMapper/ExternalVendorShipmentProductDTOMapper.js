@@ -6,6 +6,7 @@ class ExternalVendorShipmentProductDTOMapper extends IDTOMapper {
     }
     map(data) {
         const externalVendorShipmentProduct = new ExternalVendorShipmentProductDTO()
+        externalVendorShipmentProduct.extVendorShipmentProductId=data.ext_vendor_shipment_product_id
         externalVendorShipmentProduct.extVendorShipmentId = data.ext_vendor_shipment_id
         externalVendorShipmentProduct.shipmentId = data.shipment_id 
         externalVendorShipmentProduct.productName = data.product_name // we are doing this inner join on product and getting name
