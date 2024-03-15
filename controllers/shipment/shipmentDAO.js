@@ -3231,10 +3231,10 @@ const selectIsReceived = async (value) => {
 const deleteShipmentProductLots = async (value) => {
     await sequelize.transaction(async (t) => {
         await sequelize.query(`UPDATE shipment_product
-    SET is_deleted = 1,
-        modified_by = $userId,
-        modified_date = now()
-    WHERE shipment_product_id  = $shipmentProductId ;`,
+                SET is_deleted = 1,
+                    modified_by = $userId,
+                    modified_date = now()
+                WHERE shipment_product_id  = $shipmentProductId ;`,
             {
                 bind: value,
                 type: QueryTypes.UPDATE,
@@ -3258,6 +3258,7 @@ const deleteShipmentProductLots = async (value) => {
     )
 }
 const selectProductId = async (value) => {
+   
     return await sequelize.query(`SELECT shipment_id,product_id FROM shipment_product WHERE shipment_product_id  = $shipmentProductId  limit 1;`,
         {
             bind: value,
@@ -3266,7 +3267,7 @@ const selectProductId = async (value) => {
     );
 }
 const selectOrderId = async (value) => {
-    return await sequelize.query(`SELECT order_id,created_date FROM order_shipments  WHERE shipment_id = $shipment_id limit 1;`,
+    return await sequelize.query(`SELECT order_id,created_date FROM order_shipments  WHERE shipment_id = $shipmentId limit 1;`,
         {
             bind: value,
             type: QueryTypes.SELECT
