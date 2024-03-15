@@ -82,7 +82,17 @@ class ShipmentEntity {
 
     getByInvoiceNumber(invoice_number) {
         return this.shipmentEntities.filter((entity) => entity.invoice_number == invoice_number)
+                 .filter((entity) => entity.buyer_order_number != '')
+    }
+
+    getByInvoiceNumberWithBuyerOrderNull(invoice_number) {
+        return this.shipmentEntities.filter((entity) => entity.invoice_number == invoice_number)
                  .filter((entity) => entity.buyer_order_number == '')
+    }
+
+    getByInvoiceNumberByBuyerOrderNumber(buyer_order_number) {
+        return this.shipmentEntities.filter((entity) => entity.buyer_order_number == buyer_order_number)
+                 .filter((entity) => entity.buyer_order_number != '')
     }
 
     getByPurchaseOrderAndSupplierCompanyName1(purchase_order, supplier_company_name) {
