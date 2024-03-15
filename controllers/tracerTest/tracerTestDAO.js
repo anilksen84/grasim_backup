@@ -1159,6 +1159,8 @@ const downloadTrf = async (values) => {
   ttf.tested_date,
   ttf.modified_date,
   ttf.production_date,
+  ttf.reject_reason_text,
+  ttf.from_date,
   CASE
       WHEN (ttf.is_shortlisted = 1 AND ttf.is_verified = 0 AND ttf.is_rejected = 0 AND ttf.is_reject_reason = 0) THEN 'Under Testing'
       WHEN (ttf.is_shortlisted = 1 AND ttf.is_verified = 1 AND ttf.is_rejected = 0 AND ttf.is_reject_reason = 0) THEN 'Verified'
