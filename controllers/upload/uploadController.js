@@ -79,6 +79,17 @@ class ShipmentEntity {
         const order = new UploadShipmentEntityMapper().map(value, userId)
         this.shipmentEntities.push(order)
     }
+
+    getByInvoiceNumber(invoice_number) {
+        return this.shipmentEntities.filter((entity) => entity.invoice_number == invoice_number)
+                 .filter((entity) => entity.buyer_order_number == '')
+    }
+
+    getByPurchaseOrderAndSupplierCompanyName1(purchase_order, supplier_company_name) {
+        return this.shipmentEntities.filter((entity) => entity.purchase_order == purchase_order)
+             .filter((entity) => entity.supplier_company_name == supplier_company_name)
+            .filter((entity) => entity.supplier_company_name == supplier_company_name)
+    }
   
 }
 

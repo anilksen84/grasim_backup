@@ -1373,7 +1373,7 @@ console.log('shipmentId',shipmentId)
                       }else{
 
                         shipmentProductId = await addShipmentProductCsv({shipmentId:shipmentId,productLotNumber:data1[i].product_lot_number,seller_company_key_id:companyId,blendPercentage:data1[i].blend_percentage,productId:productId,productDescription:data1[i].product_description,productQty:data1[i].product_quantity,productQty:data1[i].product_quantity,productUom:data1[i].product_unit,userId:userId})
-
+                        console.log('here',shipmentProductId)
                       }
 
 
@@ -1381,7 +1381,9 @@ console.log('shipmentId',shipmentId)
 
           if (shipmentProductId > 0) {
 
-            const checkExist4 = await shipmentDAO.getShipmentUploadDataCount(data1[i].invoice_number)
+            const checkExist4 =value.getByInvoiceNumber(data1[i].invoice_number)
+
+            console.log('testHere',checkExist4)
 
             if (checkExist4 > 0) {
 
@@ -1572,8 +1574,12 @@ console.log('shipmentId',shipmentId)
 const addShipmentProductCsv = async (value) => {
   
     await shipmentDAO.insertIntoShipmentProductShipment(value);
+
+    const res = await sequelize.query(`SELECT MAX(shipment_product_id) as id from shipment_product`)
+
+    const shipmentId = res[0][0].id
   
-  return addShipmentProduct;
+  return shipmentId;
 };
 
 const createShipmentCsv = async (value) => {
