@@ -328,6 +328,7 @@ const updateCompanyToNormal = async (values) => {
 
 // Function to get company role ID from company roles mapping
 const getCompanyRoleIdFromCompanyRolesMapping = async (values) => {
+    console.log(values)
     return await sequelize.query(
         `
         SELECT company_role_id 
@@ -1559,7 +1560,7 @@ $latitudeNo, $longitudeNo, $isExternal ,$isExport, $isActive, $additionalPhone,$
 };
 
 const updateCompanyAdmin = async (value) => {
-console.log(value)
+console.log(value) 
     const result = await sequelize.query(`UPDATE  company SET 
                                             company_name = $companyName,
                                             company_address = $address,
@@ -1584,6 +1585,7 @@ console.log(value)
                                             is_export = $isExport,
                                             is_active = $isActive,
                                             additional_phone = $additionalPhone,
+                                            additional_isd_code = $additionalIsdCode,
                                             modified_by = 1,
                                             awards = $awards,
                                             modified_date = now()
@@ -1623,7 +1625,7 @@ const pulpConversionFactor = async (value) => {
             bind: value,
             type: QueryTypes.INSERT
         });
-    return result;
+    return result; 
 };
 
 const createCompanyRoles = async (value) => {
@@ -1667,15 +1669,15 @@ FROM company c
 INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
 INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
 LEFT JOIN company pc ON pc.company_id = c.parent_company_id
-WHERE c.is_active = 1 AND c.is_deleted = 0 AND company_key_id != 223
-AND ct.company_type_shortname IN (SELECT company_type_shortname FROM vw_companies WHERE company_key_id = 223)
+WHERE c.is_active = 1 AND c.is_deleted = 0 AND company_key_id != $companyKeyId
+AND ct.company_type_shortname IN (SELECT company_type_shortname FROM vw_companies WHERE company_key_id = $companyKeyId)
     AND (
         $searchText::varchar IS NULL 
         OR c.company_name LIKE CONCAT('%', $searchText::varchar, '%')
         OR pc.company_name LIKE CONCAT('%', $searchText::varchar, '%')
        
     )
-    ORDER BY c.company_name LIMIT $pageSize OFFSET $recordStartCount;
+    ORDER BY c.company_name ASC LIMIT $pageSize OFFSET $recordStartCount;
  `, {
         bind: values,
         type: QueryTypes.SELECT
@@ -1689,8 +1691,8 @@ const getCompanyPerentCount = async (values) => {
         INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
         INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
         LEFT JOIN company pc ON pc.company_id = c.parent_company_id
-        WHERE c.is_active = 1 AND c.is_deleted = 0 AND company_key_id != 223
-        AND ct.company_type_shortname IN (SELECT company_type_shortname FROM vw_companies WHERE company_key_id = 223)
+        WHERE c.is_active = 1 AND c.is_deleted = 0 AND company_key_id != $companyKeyId
+        AND ct.company_type_shortname IN (SELECT company_type_shortname FROM vw_companies WHERE company_key_id = $companyKeyId)
             AND (
                 $searchText::varchar IS NULL 
                 OR c.company_name LIKE CONCAT('%', $searchText::varchar, '%')
