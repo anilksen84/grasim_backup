@@ -10,6 +10,19 @@ import sequelize from '../../config/config.js';
 // GET LIST OF PENDING COMPANIES WITH USER INFORMATION
 const getPendingCompanies = async (result) => {
     const company = await companyDAO.getPendingCompanies(result.companyId)
+    result.companyKeyId = result.companyId
+    const res =  await companyDAO.getCompanyRoleIdFromCompanyRolesMapping(result);
+    const objectsArray = [];
+    if(res.length > 0){
+        for(let i =0; i < res.length; i++) {
+        const obj =
+        {
+            companyRoleId : res[i].company_role_id
+        }
+        objectsArray.push(obj);
+    }
+    company.push(objectsArray)
+    }
     return company.map((company) => new CompanyDTOMapper().map(company))
 }
 
@@ -491,7 +504,7 @@ const createCompany = async (value) => {
 
             for (var i = 0; i < array.length; i++) {
 
-                if (array[i] != '') {
+                if (array[i] != '') { 
 
                     value.companyRolesValues = array[i]
 
