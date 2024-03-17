@@ -1399,7 +1399,7 @@ const getAllPendingCompanies = async (values) => {
             OR ct.company_type_name like concat('%', $searchText :: varchar, '%'))
         AND ( $companyTypeName :: varchar is null or $companyTypeName :: varchar = '' or company_type_name = ANY (String_to_array($companyTypeName :: varchar,',')))
         AND ($country :: varchar is null or $country :: varchar ='' or c.country = ANY (String_to_array($country :: varchar,',')))
-        AND ($approvalStatus :: integer is null or $approvalStatus :: integer is null or c.is_active IN (select is_active from company as c where c.is_active= $approvalStatus :: integer)) 
+        
         ORDER BY c.company_id DESC LIMIT $pageSize OFFSET $recordStartCount`,
         {
             type: QueryTypes.SELECT,
@@ -1578,12 +1578,13 @@ console.log(value)
                                             referred_name = $referredName,
                                             referred_company_name = $referredCompanyName,
                                             referred_email = $referredEmail,
-                                            referred_phone = $phoneNumber,
+                                            referred_phone = $referredPhone,
                                             latitude = $latitude,
                                             longitude = $longitude,
                                             is_external = $isExternal,
                                             is_export = $isExport,
                                             is_active = $isActive,
+                                            additional_email = $additionalEmail,
                                             additional_phone = $additionalPhone,
                                             additional_isd_code = $additionalIsdCode,
                                             modified_by = 1,

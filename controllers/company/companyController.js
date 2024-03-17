@@ -36,6 +36,12 @@ const getCompanyById = async (req, res) => {
         logger.info(`${LoggerMessages.infoMessages.entered} getPendingCompanies`, { filepath: filePath })
         result = await companyValidator.companyIDvalidator.validateAsync({ companyId: req.params.companyId })// WILL BE FETCHED FROM USER DETAILS OBJECT
         const company = await companyService.getPendingCompanies(result);
+        const companyRolesId = await companyService.getCompanyRolesIdArray(result);
+        console.log(companyRolesId)
+        if(company.length > 0){
+        company[0]['companyRolesIds'] = companyRolesId;
+       
+        }
         res.status(httpStatus.OK).
             send(
                 {
@@ -163,12 +169,22 @@ const patchCompany = async (req, res) => {
     var toValidate = { companyId: req.params.companyId, status: req.body.status,rejectReason:req.body.rejectReason };   
     const validationData = await companyValidator.approveCompany.validateAsync(toValidate);
     const result2 = await companyService.approveCompany(validationData);
-    res.status(httpStatus.OK).send({
-        error: 0,
-        msg: COMPANIES.UPDATED_SUCCESS_MESSAGE,
-        data: result2,
-        result:true,
-    });
+    if(req.body.status == 1){    
+        res.status(httpStatus.OK).send({
+            error: 0,
+            msg: COMPANIES.APRROVE_SUCCESS_MESSAGE,
+            data: result2,
+            result:true,
+        });
+    }else{
+        res.status(httpStatus.OK).send({
+            error: 0,
+            msg: COMPANIES.REJECT_SUCCESS_MESSAGE,
+            data: result2,
+            result:true,
+        });
+        }
+    
 break;
 
     
@@ -598,7 +614,7 @@ const approveCompany = async (req, res) => {
     const result = await companyService.approveCompany(validationData);
     res.status(httpStatus.OK).send({
         error: 0,
-        msg: COMPANIES.UPDATED_SUCCESS_MESSAGE,
+        msg: COMPANIES.APRROVE_SUCCESS_MESSAGE,
         data: result,
         result:true,
     });

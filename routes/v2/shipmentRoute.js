@@ -76,7 +76,7 @@ shipment.get('/uom/:id', shipmentController.getUom)
 
 shipment.get('/assetId/:assetsId', shipmentController.getShipmentIdByAssetsId)
 
-shipment.patch("/:shipmentId", shipmentController.patchShipmentById)
+
 
 shipment.get('/extShipmentProduct/:productId', shipmentController.viewExtShipmentProduct)
 
