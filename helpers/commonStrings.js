@@ -147,6 +147,7 @@ const SHIPMENTS = {
     UNLINK: "unlink",
     PRODUCT_LOTS: "product-lots",
     EXTERNAL_SHIPMENT: "external-shipment",
+    EXTERNAL_SHIPMENT_ID: "external-shipment-id",
     COUNT: "count",
     SHIPMENT_CREATED: "Shipment created successfully",
     SHIPMENT_DELETED: "Shipment deleted successfully",

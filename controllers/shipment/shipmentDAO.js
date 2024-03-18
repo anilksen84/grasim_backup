@@ -3171,6 +3171,34 @@ INNER JOIN shipment s2 ON s2.shipment_id = sl.shipment_id
         }
     );
 }
+const getExternalShipmentDetailsById = async (value) => {
+    return await sequelize.query(` SELECT ext_vendor_shipment_id,
+   shipment_id,
+   invoice_number,
+   invoice_date,
+   order_number,
+   shipment_transport_mode,
+   shipment_description,
+   buyer_company_key_id,
+   seller_company_key_id,
+   vwc.company_name as seller_company_name,
+   seller_company_type_name,
+   shipment_date,
+   created_date,
+   created_by,
+   modified_date,
+   modified_by
+FROM ext_vendor_shipment evs
+INNER JOIN vw_companies vwc ON vwc.company_key_id = evs.seller_company_key_id
+
+WHERE ext_vendor_shipment_id = $shipmentId AND evs.is_deleted=0;`,
+        {
+            bind: value,
+            type: QueryTypes.SELECT
+        }
+    );
+}
+
 const getExternalShipmentDetails = async (value) => {
     return await sequelize.query(` SELECT ext_vendor_shipment_id,
    shipment_id,
@@ -3660,5 +3688,5 @@ export default {
     , CheckExistShipmentProduct, insertIntoShipmentProduct, getShipmentProductLotsByShipmentId, getExternalShipmentDetails, getShipmentProductIdByProduct, insertIntoShipmentProductShipment
     , selectIsReceived, deleteShipmentProductLots, selectProductId, insertIntoTempRec, selectOrderId, insertIntoExtShipment, viewExtShipment, insertIntoShipment, checkDuplicateInvoiceShipment
     , checkExistCompanyRolesMapping, getUomWithoutType, getUomWithType, getNextIdToInsertShipmentId, getNextIdToInsertExternal, getNextIdToInsertExtVendorShipmentId, getBuyerCompanies, getCompanyBu,//,selectCreatedDate,getShipmentsProductByOrderId
-    getOrderIdAndOrderNumberByCompanyKeyID, getBuyerOrders, getTotalBuyerOrderCount, deleteShipmentProductLotsByProductLotId, getMaxOrderShipmentId//getNewShipmentCount
+    getOrderIdAndOrderNumberByCompanyKeyID, getBuyerOrders, getTotalBuyerOrderCount, deleteShipmentProductLotsByProductLotId, getMaxOrderShipmentId,getExternalShipmentDetailsById//getNewShipmentCount
 };

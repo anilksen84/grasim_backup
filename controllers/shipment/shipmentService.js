@@ -125,6 +125,12 @@ const getExternalShipmentDetails = async (value) => {
   );
   return externalShipmentDetails;
 };
+const getExternalShipmentDetailsById = async (value) => {
+  const externalShipmentDetails = await shipmentDAO.getExternalShipmentDetailsById(
+    value
+  );
+  return externalShipmentDetails;
+};
 const addShipmentProduct = async (value) => {
   const addShipmentProduct = await shipmentDAO.getShipmentProductIdByProduct(value);
   if (addShipmentProduct.length != 0) {
@@ -1826,6 +1832,6 @@ export default {
   updateShipmentServices,
   cancelShipmentServices, placeShipmentServices, addShipmentProductLotsServices, deleteExtVendorShipmentServices, deleteExtVendorShipmentProductServices, validateStockServices, getShipmentProductIdServices, getShipmentProductIdCsvServices, shipmentLotsServices, shipmentTraceByOrderIdServices, shipmentTraceByShipmentIdServices,
   getShipmentIdByInvoiceNumberServices, getShipmentIdByInvoiceNumberCsvServices, getShipmentTraceService, checkShipmentLotsServices, checkProductLotsDuplicateServices, rejectShipmentServices, uploadShipmentServices, updateShipmentDocumentServices, updateReturnShipmentStockServices, updateShipmentProductLotServices, getShipmentCertificateServices, extVendorUpdateServices, extVendorProductUpdateServices, getExportDocumentShipmentIdServices, getShipmentDocumentServices, updateReversalReceRejShipmentServices, getShipmentEmailUsersServices, updateShipmentProductReceQtyServices, validateShipmentLotExistenceServices, getShipmentIdByAssetsIdServices, getShipmentProductsByOrderIdServices, getShipmentGeoTraceService, getShipmentProductByShipmentIdServices
-  , getBuyerCompanies,
+  , getBuyerCompanies,getExternalShipmentDetailsById,
   getCompanyBu, getBuyerOrders, generateShipmentAutoOrder
 }

@@ -504,6 +504,15 @@ const getShipmentById = async (req, res) => {
       data: result,
     });
   }
+  if (req.query.type == SHIPMENTS.EXTERNAL_SHIPMENT_ID) {
+    const validationData = await shipmentValidator.viewShipment.validateAsync({ shipmentId: req.params.shipmentId });
+    const result = await shipmentServices.getExternalShipmentDetailsById(validationData);
+    res.status(httpStatus.OK).send({
+      error: 0,
+      msg: SHIPMENTS.EXTERNAL_SHIPMENT_DETAILS,
+      data: result,
+    });
+  }
   if (req.query.type == SHIPMENTS.VIEW) {
     //console.log("KHANS1234")
     const validationData = await shipmentValidator.viewShipment.validateAsync({ shipmentId: req.params.shipmentId });
