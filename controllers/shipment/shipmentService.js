@@ -135,15 +135,28 @@ const addShipmentProduct = async (value) => {
   return addShipmentProduct;
 };
 const deleteShipmentProduct = async (value) => {
+  console.log(value)
   // const ShipmentId = await shipmentDAO.selectShipmentId(value)
   // value.shipmentId = ShipmentId[0].shipment_id selectProductId
   const isReceived = await shipmentDAO.selectIsReceived(value);
+  
+  if(isReceived.length > 0) {
   value.isReceived = isReceived[0].is_received;
   value.isShipped = isReceived[0].is_shipped;
+  }else{
+    value.isReceived = 0;
+    value.isShipped = 0;
+  }
   if (value.isReceived == 0 && value.isShipped == 0) {
     await shipmentDAO.deleteShipmentProductLots(value);
     const selectProductId = await shipmentDAO.selectProductId(value);
-    value.productId = selectProductId[0].product_id;
+    if(selectProductId.length > 0) {
+      value.productId = selectProductId[0].product_id;
+      }else{
+        value.productId = 0;
+        
+      }
+    console.log('here111')
     const orderId = await shipmentDAO.selectOrderId(value);
     if (orderId.length == 0) {
       value.orderId = null;

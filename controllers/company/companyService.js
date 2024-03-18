@@ -9,8 +9,31 @@ import sequelize from '../../config/config.js';
 
 // GET LIST OF PENDING COMPANIES WITH USER INFORMATION
 const getPendingCompanies = async (result) => {
-    const company = await companyDAO.getPendingCompanies(result.companyId)
+    console.log('yok',result)
+    const company = await companyDAO.getPendingCompanies(result.companyId)  
+
     return company.map((company) => new CompanyDTOMapper().map(company))
+   //return company
+}
+
+const getCompanyRolesIdArray = async (result) => {
+    result.companyKeyId = result.companyId
+    const res =  await companyDAO.getCompanyRoleIdFromCompanyRolesMapping(result);
+    
+    const objectsArray = [];
+    if(res.length > 0){
+        
+        for(let i =0; i < res.length; i++) {
+       
+            const obj = res[i].company_role_id
+        
+        objectsArray.push(obj);
+    }
+
+   // company.push(objectsArray)
+   
+    }        
+    return objectsArray
 }
 
 const getPendingCompaniesCount = async (result) => {
@@ -491,7 +514,7 @@ const createCompany = async (value) => {
 
             for (var i = 0; i < array.length; i++) {
 
-                if (array[i] != '') {
+                if (array[i] != '') { 
 
                     value.companyRolesValues = array[i]
 
@@ -877,5 +900,6 @@ export default {
     updatePendingCompanyAdmin,
     getCompanyByRoleDummyService,
     getCompaniesListingBasedOnVcp,
-    getCompaniesListingBasedOnVcpCount
+    getCompaniesListingBasedOnVcpCount,
+    getCompanyRolesIdArray
 }

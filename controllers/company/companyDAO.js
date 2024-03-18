@@ -328,6 +328,7 @@ const updateCompanyToNormal = async (values) => {
 
 // Function to get company role ID from company roles mapping
 const getCompanyRoleIdFromCompanyRolesMapping = async (values) => {
+    console.log(values)
     return await sequelize.query(
         `
         SELECT company_role_id 
@@ -1398,7 +1399,7 @@ const getAllPendingCompanies = async (values) => {
             OR ct.company_type_name like concat('%', $searchText :: varchar, '%'))
         AND ( $companyTypeName :: varchar is null or $companyTypeName :: varchar = '' or company_type_name = ANY (String_to_array($companyTypeName :: varchar,',')))
         AND ($country :: varchar is null or $country :: varchar ='' or c.country = ANY (String_to_array($country :: varchar,',')))
-        AND ($approvalStatus :: integer is null or $approvalStatus :: integer is null or c.is_active IN (select is_active from company as c where c.is_active= $approvalStatus :: integer)) 
+        
         ORDER BY c.company_id DESC LIMIT $pageSize OFFSET $recordStartCount`,
         {
             type: QueryTypes.SELECT,
@@ -1559,7 +1560,7 @@ $latitudeNo, $longitudeNo, $isExternal ,$isExport, $isActive, $additionalPhone,$
 };
 
 const updateCompanyAdmin = async (value) => {
-console.log(value)
+console.log(value) 
     const result = await sequelize.query(`UPDATE  company SET 
                                             company_name = $companyName,
                                             company_address = $address,
@@ -1577,13 +1578,15 @@ console.log(value)
                                             referred_name = $referredName,
                                             referred_company_name = $referredCompanyName,
                                             referred_email = $referredEmail,
-                                            referred_phone = $phoneNumber,
+                                            referred_phone = $referredPhone,
                                             latitude = $latitude,
                                             longitude = $longitude,
                                             is_external = $isExternal,
                                             is_export = $isExport,
                                             is_active = $isActive,
+                                            additional_email = $additionalEmail,
                                             additional_phone = $additionalPhone,
+                                            additional_isd_code = $additionalIsdCode,
                                             modified_by = 1,
                                             awards = $awards,
                                             modified_date = now()
@@ -1623,7 +1626,7 @@ const pulpConversionFactor = async (value) => {
             bind: value,
             type: QueryTypes.INSERT
         });
-    return result;
+    return result; 
 };
 
 const createCompanyRoles = async (value) => {
@@ -1667,15 +1670,15 @@ FROM company c
 INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
 INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
 LEFT JOIN company pc ON pc.company_id = c.parent_company_id
-WHERE c.is_active = 1 AND c.is_deleted = 0 AND company_key_id != 223
-AND ct.company_type_shortname IN (SELECT company_type_shortname FROM vw_companies WHERE company_key_id = 223)
+WHERE c.is_active = 1 AND c.is_deleted = 0 AND company_key_id != $companyKeyId
+AND ct.company_type_shortname IN (SELECT company_type_shortname FROM vw_companies WHERE company_key_id = $companyKeyId)
     AND (
         $searchText::varchar IS NULL 
         OR c.company_name LIKE CONCAT('%', $searchText::varchar, '%')
         OR pc.company_name LIKE CONCAT('%', $searchText::varchar, '%')
        
     )
-    ORDER BY c.company_name LIMIT $pageSize OFFSET $recordStartCount;
+    ORDER BY c.company_name ASC LIMIT $pageSize OFFSET $recordStartCount;
  `, {
         bind: values,
         type: QueryTypes.SELECT
@@ -1689,8 +1692,8 @@ const getCompanyPerentCount = async (values) => {
         INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
         INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
         LEFT JOIN company pc ON pc.company_id = c.parent_company_id
-        WHERE c.is_active = 1 AND c.is_deleted = 0 AND company_key_id != 223
-        AND ct.company_type_shortname IN (SELECT company_type_shortname FROM vw_companies WHERE company_key_id = 223)
+        WHERE c.is_active = 1 AND c.is_deleted = 0 AND company_key_id != $companyKeyId
+        AND ct.company_type_shortname IN (SELECT company_type_shortname FROM vw_companies WHERE company_key_id = $companyKeyId)
             AND (
                 $searchText::varchar IS NULL 
                 OR c.company_name LIKE CONCAT('%', $searchText::varchar, '%')

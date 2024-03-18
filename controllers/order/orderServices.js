@@ -430,6 +430,7 @@ const addOrderProduct = async (value, company_key_id, productName) => {
     const checkExist3 = data3[0].total;
 
     if (checkExist3 == 0) {
+      console.log('test here',value)
       data3 = await orderDAO.insertDataOrderProduct(value)
 
       b_result = 1;
