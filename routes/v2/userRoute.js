@@ -16,4 +16,6 @@ user.delete("/:userId", userController.deleteUser)
 
 user.patch("/", userController.updateUser)
 
-export default user;
+user.put("/", userController.updateUserDetails)
+
+export default user; 

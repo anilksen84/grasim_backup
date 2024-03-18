@@ -14,6 +14,23 @@ const userIDvalidator = Joi.object().keys({
 
 
 // VALIDATOR FOR CREATE USER
+const updateUserDetailsValidator = Joi.object().keys({
+    prefix: Joi.string().required(),
+    firstName: Joi.string().required(),
+    lastName: Joi.string().required(),
+    email: Joi.string()
+        .email({ minDomainSegments: 2, tlds: { allow: ['com', 'net'] } }).required(), // EMAIL VALIDATION
+    isdCode: Joi.string().required(),
+    phoneNumber: Joi.string().required(),
+    password: Joi.string().required(),
+    companyKeyId: Joi.number().required(),
+    userId: Joi.number().required(),
+    notifyUsersEmail: Joi.string()
+        .email({ minDomainSegments: 2, tlds: { allow: ['com', 'net'] } }).required(),
+    userType: Joi.string().required(),
+    
+}).options({ abortEarly: false })
+
 const addUserValidator = Joi.object().keys({
     prefix: Joi.string().required(),
     firstName: Joi.string().required(),
@@ -24,9 +41,10 @@ const addUserValidator = Joi.object().keys({
     phoneNumber: Joi.string().required(),
     password: Joi.string().required(),
     companyKeyId: Joi.number().required(),
+    
     notifyUsersEmail: Joi.string()
         .email({ minDomainSegments: 2, tlds: { allow: ['com', 'net'] } }).required(),
-    userType: Joi.number().required(),
+    userType: Joi.string().required(),
     viewAccess: Joi.number().max(1).required(),
     editAccess: Joi.number().max(1).required(),
     deleteAccess: Joi.number().max(1).required()
@@ -44,4 +62,4 @@ const updateUserValidator = Joi.object().keys({
 
 
 
-export default { listUsersValidator, userIDvalidator, addUserValidator ,updateUserValidator}
+export default { listUsersValidator, userIDvalidator, addUserValidator ,updateUserValidator,updateUserDetailsValidator}

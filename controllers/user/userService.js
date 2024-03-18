@@ -42,9 +42,17 @@ const updateUser = async (data) => {
 
 }
 
+const updateUserDetails = async (data) => {
+   
+    const userEntity = new UserEntityMapper().map(data)
+    await userDAO.updateUserDetails(userEntity)
+    return
+
+}
+
 const deleteUser = async (results) => {
     return await userDAO.deleteUser(results)
 }
 
 
-export default { listUsers, getUserById, addUser, deleteUser, updateUser }
+export default { listUsers, getUserById, addUser, deleteUser, updateUser,updateUserDetails }
