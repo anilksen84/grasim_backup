@@ -507,10 +507,11 @@ const getShipmentById = async (req, res) => {
   if (req.query.type == SHIPMENTS.EXTERNAL_SHIPMENT_ID) {
     const validationData = await shipmentValidator.viewShipment.validateAsync({ shipmentId: req.params.shipmentId });
     const result = await shipmentServices.getExternalShipmentDetailsById(validationData);
+    const responseData = result.map(result=>new ExternalVendorShipmentDTOMapper().map(result))
     res.status(httpStatus.OK).send({
       error: 0,
       msg: SHIPMENTS.EXTERNAL_SHIPMENT_DETAILS,
-      data: result,
+      data: responseData,
     });
   }
   if (req.query.type == SHIPMENTS.VIEW) {

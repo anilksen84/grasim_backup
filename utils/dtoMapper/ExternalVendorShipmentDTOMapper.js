@@ -7,6 +7,7 @@ class ExternalVendorShipmentDTOMapper extends IDTOMapper {
     map(data) {
         console.log("DATA MApper", data)
         const externalVendorShipment = new ExternalVendorShipmentDTO()
+        externalVendorShipment.extVendorShipmentId = data.ext_vendor_shipment_id
         externalVendorShipment.shipmentId = data.shipment_id
         externalVendorShipment.invoiceNumber = data.invoice_number 
         externalVendorShipment.invoiceDate = data.invoice_date
