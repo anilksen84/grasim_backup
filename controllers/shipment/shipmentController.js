@@ -111,7 +111,7 @@ const deleteExtVendorShipment = async (req, res) => {
     filepath: filePath,
   });
   const { userId } = req.user
-  const { extVendorShipmentId, shipmentId } = req.body
+  const { shipmentId,extVendorShipmentId} = req.params
   const validationData =
     await shipmentValidator.deleteExtVendorShipment.validateAsync({ extVendorShipmentId, shipmentId, userId });
   const result = await shipmentServices.deleteExtVendorShipmentServices(validationData);
@@ -1009,7 +1009,7 @@ const patchShipment = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.exited} patchShipment`, { filepath: filePath })
 }
 
-const patchShipmentById = async (req, res) => {
+const patchShipmentById = async (req, res) => { 
   const action = req.body
   const receive = req.body
   const { companyId, userId } = req.user

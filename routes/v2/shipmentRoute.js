@@ -12,8 +12,10 @@ shipment.get("/external", shipmentController.getExternalVendorShipment)
 //shipment.get("/externalProduct", shipmentController.getExternalVendorShipment)
 
 shipment.get('/:shipmentId', shipmentController.getShipmentById) 
-shipment.delete("/extVendorShipment/", shipmentController.deleteExtVendorShipment)
+
 shipment.delete('/:shipmentId', shipmentController.deleteShipment)
+
+shipment.delete("/:shipmentId/extVendorShipment/:extVendorShipmentId", shipmentController.deleteExtVendorShipment)
 
 shipment.get('/:shipmentId/products', shipmentController.getShipmentProductsByOrderId) 
 

@@ -2490,7 +2490,7 @@ const checkIfShipmentOrderExists = async (shipmentId) => {
     return await sequelize.query(`SELECT COUNT(*) FROM order_shipments 
 		WHERE shipment_id =$1 AND is_deleted=0;`, {
         bind: [shipmentId],
-        type: QueryTypes.SELECT
+        type: QueryTypes.SELECT 
     })
 }
 

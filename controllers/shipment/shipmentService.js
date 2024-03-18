@@ -428,7 +428,7 @@ const generateShipmentAutoOrder = async (results) => {
   var assetId = ""
 
   const checkIfShipmentExists = await shipmentDAO.checkIfShipmentOrderExists(results.shipmentId)
-  if (checkIfShipmentExists[0].count == 0) {
+  if (checkIfShipmentExists[0].count != 0) {
     throw new APIError(httpStatus.NOT_FOUND, "SHIPMENT NOT PRESENT WITH THE GIVEN SHIPMENT ID")
   }
   orderDescription = 'AUTO-GENERATED Order by system';
@@ -859,14 +859,14 @@ const addShipmentProductLotsServices = async (value) => {
 }
 
 const deleteExtVendorShipmentServices = async (value) => {
-
+console.log(value)
   //delete Ext vandor shipment from Ext shipment table
   const isDeleted = await shipmentDAO.deleteExtVendorShipment(value)
 
   if (isDeleted == 1) {
     //delete shipment products from shipment product tabley
 
-    const isDeletedProduct = await shipmentDAO.deleteExtVendorShipment(value)
+    const isDeletedProduct = await shipmentDAO.deleteExtVendorShipmentProduct(value)
 
     if (isDeletedProduct == 1) {
 
