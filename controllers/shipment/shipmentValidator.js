@@ -254,6 +254,7 @@ const extVendorUpdate = Joi.object().keys({
 });
 
 const extVendorProductUpdate = Joi.object().keys({
+    extVendorShipmentId: Joi.number().required(),
     extVendorShipmentProductId: Joi.number().required(),
     productId: Joi.number().required(),
     productQty: Joi.number().required(),

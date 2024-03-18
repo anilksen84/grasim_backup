@@ -6,7 +6,7 @@ import { APIError } from "../../../utils/api-error.js"
 
 const register = async (value) => {
     
-    value.isActive = 2
+    value.isActive = 0
     if(value.companyRolesIds == '') {
 	    value.companyRolesIds = value.companyTypeId;
     }

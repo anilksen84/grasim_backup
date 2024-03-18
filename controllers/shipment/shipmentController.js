@@ -529,9 +529,9 @@ const extVendorProductUpdate = async (req, res) => {
     filepath: filePath,
   });
   const {userId} = req.user
-  const {extVendorShipmentId,productId,productQty,productUom,productDescription,blendPercentage} = req.body
+  const {extVendorShipmentId,productId,productQty,productUom,productDescription,blendPercentage,extVendorShipmentProductId} = req.body
   const validationData =
-    await shipmentValidator.extVendorProductUpdate.validateAsync({extVendorShipmentId,productId,productQty,productUom,productDescription,blendPercentage,userId});
+    await shipmentValidator.extVendorProductUpdate.validateAsync({extVendorShipmentId,productId,productQty,productUom,productDescription,blendPercentage,userId,extVendorShipmentProductId});
 
   const entityData = new ExternalVendorShipmentProductEntityMapper().map(validationData)
    

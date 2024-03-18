@@ -1490,7 +1490,7 @@ const extVendorUpdate = async (value) => {
 
 
 const extVendorProductUpdate = async (value) => {
-
+console.log(value)
     const res = await sequelize.query(` UPDATE ext_vendor_shipment_product
                                         SET product_id = $product_id,
                                             product_description = $product_description,
@@ -1500,13 +1500,13 @@ const extVendorProductUpdate = async (value) => {
                                             modified_by = $created_by,
                                             modified_date = now()
                                             
-                                        WHERE ext_vendor_shipment_product_id = $ext_vendor_shipment_id;`,
+                                        WHERE ext_vendor_shipment_product_id = $ext_vendor_shipment_product_id;`,
         {
             bind: value,
             type: QueryTypes.UPDATE
         });
 
-    return 1;
+    return res;
 }
 
 const getExportDocumentShipmentId = async (value) => {
@@ -3619,6 +3619,7 @@ const viewExtShipmentProduct = async (value) => {
     ext_vendor_shipment_id,
     shipment_id,
     p.product_name,
+    evsp.product_id,
     evsp.product_description,
     evsp.product_uom,
     evsp.product_qty,

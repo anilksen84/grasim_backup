@@ -1595,8 +1595,8 @@ const extVendorUpdateServices = async (value) => {
 const extVendorProductUpdateServices = async (value) => {
 
   const isUpdated = await shipmentDAO.extVendorProductUpdate(value)
-
-  return isUpdated;
+console.log("IS UPDATEDD",isUpdated)
+  return 1;
 
 }
 

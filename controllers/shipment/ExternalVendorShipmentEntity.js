@@ -1,4 +1,6 @@
 class ExternalVendorShipmentEntity{
+    product_id
+    ext_vendor_shipment_product_id
 ext_vendor_shipment_id
 shipment_id	
 invoice_number	

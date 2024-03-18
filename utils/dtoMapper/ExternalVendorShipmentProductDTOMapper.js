@@ -6,6 +6,7 @@ class ExternalVendorShipmentProductDTOMapper extends IDTOMapper {
     }
     map(data) {
         const externalVendorShipmentProduct = new ExternalVendorShipmentProductDTO()
+        externalVendorShipmentProduct.productId=data.product_id
         externalVendorShipmentProduct.extVendorShipmentProductId=data.ext_vendor_shipment_product_id
         externalVendorShipmentProduct.extVendorShipmentId = data.ext_vendor_shipment_id
         externalVendorShipmentProduct.shipmentId = data.shipment_id 
