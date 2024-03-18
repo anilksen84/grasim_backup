@@ -3295,7 +3295,7 @@ const selectProductId = async (value) => {
     );
 }
 const selectOrderId = async (value) => {
-    return await sequelize.query(`SELECT order_id,created_date FROM order_shipments  WHERE shipment_id = $shipmentId limit 1;`,
+    return await sequelize.query(`SELECT order_id,created_date FROM order_shipments  WHERE shipment_id = $shipment_id limit 1;`,
         {
             bind: value,
             type: QueryTypes.SELECT
