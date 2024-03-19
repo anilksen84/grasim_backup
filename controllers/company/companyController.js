@@ -99,6 +99,13 @@ const getCompanyById = async (req, res) => {
         const result = await companyValidator.getCompanyDetailValidator.validateAsync(req.params);
         const data = await companyService.getCompanyDetailService(result);
         const responseData = data.map((company) => new CompanyDTOMapper().map(company))
+       
+        const companyRolesId = await companyService.getCompanyRolesIdArray(result);
+       
+        if(responseData.length > 0){
+            responseData[0]['companyRolesIds'] = companyRolesId;
+       
+        }
 
         // Sending the response with the fetched data and appropriate status
         res.status(httpStatus.OK).send({
