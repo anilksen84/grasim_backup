@@ -1,6 +1,6 @@
 
  class CompanyRolesDTO{
-  companyRoleId;	
+  companyRoleIds;	
   companyRoleName;	
   companyRoleShortname;	
 }
