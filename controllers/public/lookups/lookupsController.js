@@ -5,6 +5,7 @@ import { fileURLToPath } from "url";
 import lookupsServices from "./lookupsServices.js"
 import apiError from "../../../utils/api-error.js";
 import CompanyDTOMapper from "../../../utils/dtoMapper/CompanyDTOMapper.js";
+import CompanyRolesDTOMapper from  "../../../utils/dtoMapper/CompanyRolesDTOMapper.js";
 /*------------------------to fetch file path from where the log is logged and pass it to logger ----------------------------*/
 var errorContext = fileURLToPath(import.meta.url);
 // import create
@@ -183,10 +184,10 @@ const getCompanyAccess = async (req, res) => {
     errorContext: errorContext,
   });
   const data = await lookupsServices.getCompanyAccess()
-  //const companyTypes = data.map((company) => new CompanyDTOMapper().map(company))
+  const companyTypes = data.map((company) => new CompanyRolesDTOMapper().map(company))
   res.send({
     success: true,
-    data: data
+    data: companyTypes
   })
   logger.info(`${LoggerMessages.infoMessages.exited}getCompanyAccess`, {
     errorContext: errorContext,
