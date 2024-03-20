@@ -54,11 +54,16 @@ console.log('oldBuName',oldBuName)
 }
 
 const getAllBusniessUnitsList = async (values) => {
+    if(values.pageSize != 0){
     const record_end_count = values.pageNumber * values.pageSize-1 //to set record end index
     const record_start_count = record_end_count - values.pageSize+1; //to set record start index
     values.recordStartCount = record_start_count;
     const businessUnitList = await businessUnitDAO.getAllBusniessUnitsList(values);
     return businessUnitList;
+    }else{
+    const businessUnitList = await businessUnitDAO.getAllBusniessUnitsListDownload(values);
+    return businessUnitList;
+    }
   };
 
 const getAllBusniessUnitsListCount = async (values) => {

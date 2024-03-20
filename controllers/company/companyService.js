@@ -16,7 +16,7 @@ const getPendingCompanies = async (result) => {
    //return company
 }
 
-const getCompanyRolesIdArray = async (result) => {
+const getCompanyRolesIdArray = async (result) => { 
     result.companyKeyId = result.companyId
     const res =  await companyDAO.getCompanyRoleIdFromCompanyRolesMapping(result);
     
@@ -336,6 +336,7 @@ const getAllCompanyNamesIds = async () => {
 };
 //Service to get all the avtive companies based on serach_text, page_size, page_number, company_type_name, country_name
 const getAllActiveCompanies = async (values) => {
+    if(values.pageSize != 0) {
     const record_end_count = values.pageNumber * values.pageSize - 1; //to set record end index
     const record_start_count = record_end_count - values.pageSize + 1; //to set record start index
     values.recordEndCount = record_end_count;
@@ -358,6 +359,26 @@ const getAllActiveCompanies = async (values) => {
     }
     const activeCompaniesData = await companyDAO.getAllActiveCompanies(values);
     return activeCompaniesData;
+}else{ console.log('hereee')
+    var restOfTheWorldCountryList =
+        await companyDAO.getRestOftheWorldCountryList();
+    if (values.country !== "") {
+        var temp_restOfWorld = "";
+        if (values.country.indexOf("Rest of World") >= 0) {
+            if (restOfTheWorldCountryList[0].string_agg.indexOf(",") >= 0) {
+                temp_restOfWorld =
+                    values.country + "," + restOfTheWorldCountryList[0].string_agg;
+                temp_restOfWorld = temp_restOfWorld.replace("Rest of World,", "");
+            } else {
+                temp_restOfWorld = restOfTheWorldCountryList[0].string_agg;
+                temp_restOfWorld = temp_restOfWorld.replace("Rest of World,", "");
+            }
+            values.country = temp_restOfWorld;
+        }
+    }
+    const activeCompaniesData = await companyDAO.getAllActiveCompaniesDownload(values);
+    return activeCompaniesData;
+}
 };
 
 const getAllActiveCompaniesCount = async (values) => {
