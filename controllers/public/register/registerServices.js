@@ -83,8 +83,8 @@ const register = async (value) => {
     } catch (error) {
 
         await sequelize.query(`ROLLBACK`);
-       // throw new APIError(httpStatus.CONFLICT, "Duplicate company business unit name");
-        console.log('error',error)
+        throw new APIError(httpStatus.CONFLICT, error);
+        //console.log('error',error)
 
     }
 };
