@@ -41,7 +41,7 @@ const createExtShipment = Joi.object().keys({
     shipmentId: Joi.number().required(),
     invoiceNumber: Joi.string().required(),
     invoiceDate: Joi.string().required(),
-    orderNumber: Joi.number().required(),
+    orderNumber: Joi.string().required(),
     shipmentTransportMode: Joi.string().required(),
     shipmentDescription: Joi.string().allow(''),
     buyerCompanyKeyId: Joi.number().required(),
@@ -291,7 +291,7 @@ const getBuyerOrders = Joi.object().keys({
     pageNumber: Joi.number().required(),
     searchText: Joi.string().required().allow("").default(""),
     fromDate: Joi.date().format('YYYY-MM-DD').raw().allow(""),
-    toDate: Joi.date().format('YYYY-MM-DD').raw().allow(""),
+    toDate: Joi.date().format('YYYY-MM-DD').raw().allow(""), 
 });
 
 const getShipmentIdByAssetsId = Joi.object().keys({

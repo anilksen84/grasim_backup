@@ -10,7 +10,8 @@ const register = async (value) => {
     if (value.companyRolesIds == '') {
         value.companyRolesIds = value.companyTypeId;
     }
-
+    value.parentCompanyId = 0
+    value.userId=1
 
     const t = await sequelize.transaction();
     await sequelize.query(`BEGIN`);
