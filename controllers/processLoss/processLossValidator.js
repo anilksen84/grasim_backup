@@ -7,7 +7,7 @@ const Joi = JoiBase.extend(JoiDate)
 const actualProcessLossValidator = Joi.object().keys({
     pageSize: Joi.number().required(),
     pageNumber: Joi.number().required(),
-    searchText: Joi.string().required().allow("").default(""),
+    searchText: Joi.string().allow("").default(""),
     fromDate: Joi.date().format('YYYY-MM-DD').raw().required().allow(""),
     toDate: Joi.date().format('YYYY-MM-DD').raw().required().allow("")
 }).options({ abortEarly: false })
