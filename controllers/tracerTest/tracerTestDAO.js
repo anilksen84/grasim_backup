@@ -1161,12 +1161,14 @@ const downloadTrf = async (values) => {
   ttf.production_date,
   ttf.reject_reason_text,
   ttf.from_date,
-  CASE
-      WHEN (ttf.is_shortlisted = 1 AND ttf.is_verified = 0 AND ttf.is_rejected = 0 AND ttf.is_reject_reason = 0) THEN 'Under Testing'
-      WHEN (ttf.is_shortlisted = 1 AND ttf.is_verified = 1 AND ttf.is_rejected = 0 AND ttf.is_reject_reason = 0) THEN 'Verified'
-      WHEN (ttf.is_shortlisted = 1 AND ttf.is_verified = 0 AND ttf.is_rejected = 1 AND ttf.is_reject_reason = 0) THEN 'Not Verified'
-      WHEN (ttf.is_submitted = 1 AND ttf.is_reject_reason = 1) THEN 'Rejected'
-  END AS common_status
+  (CASE 
+    WHEN (ttf.is_shortlisted = 1 AND ttf.is_verified = 0 AND ttf.is_rejected = 0 AND  ttf.is_reject_reason = 0) THEN 'Shortlisted'
+    WHEN (ttf.is_shortlisted = 1 AND ttf.is_verified = 1 AND ttf.is_rejected = 0 AND  ttf.is_reject_reason = 0) THEN 'Verified'
+    WHEN (ttf.is_shortlisted = 1 AND ttf.is_verified = 0 AND ttf.is_rejected = 1 AND  ttf.is_reject_reason = 0) THEN 'Not Verified'
+    WHEN (ttf.is_submitted = 1  AND  ttf.is_reject_reason = 1) THEN 'Rejected'
+    ELSE 'Not Shortlisted'
+END) AS status
+
 FROM tracer_trf ttf
 INNER JOIN vw_companies vwc ON vwc.company_key_id = ttf.company_key_id
 LEFT JOIN product_type pt ON pt.product_type_id = ttf.product_type_id

@@ -25,7 +25,30 @@ const getAllProducts = async (searchText, pageSize, recordStartCount) => {
         bind: [searchText, pageSize, recordStartCount]
     })
 }
-
+// GET PRODUCTS BY PASSING IN SEARCH_TEXT , PAGE_SIZE AND RECORD_START_COUNT
+const getAllProducts1 = async (searchText) => {
+    return await sequelize.query(`SELECT	p.product_id, p.product_name, p.product_description,
+                                            pt.product_type_name, 
+                                            string_agg(ct.company_type_name ,', ') as company_type_name,
+                                            p.product_uom             
+                                            FROM product p
+                                            INNER JOIN product_type pt ON pt.product_type_id = p.product_type_id
+                                            INNER JOIN product_access_map pam ON pam.product_type_id = pt.product_type_id
+                                            INNER JOIN company_type ct ON ct.company_type_id = pam.company_type_id            
+                                            WHERE 	p.is_deleted=0 AND pam.map_type = 'SHP' AND ct.company_type_name <> 'Trader'
+                                             AND (
+                                                p.product_name like concat('%', $1::varchar, '%')
+                                                OR p.product_description like concat('%', $1::varchar, '%')
+                                                OR pt.product_type_name like concat('%', $1::varchar, '%')
+                                                OR ct.company_type_name like concat('%', $1::varchar, '%')
+                                            )
+                                            GROUP BY p.product_id, p.product_name, p.product_description,pt.product_type_name
+                                            ORDER BY p.product_id desc 
+                                           ;`, {
+        type: QueryTypes.SELECT,
+        bind: [searchText]
+    })
+}
 
 // GET TOTAL PRODUCT COUNT
 const getTotalProductCount = async (searchText) => {
@@ -236,5 +259,6 @@ export default {
     getProductUom,
     getProductTypeId,
     getProductAllUom,
-    getCompanyType
+    getCompanyType,
+    getAllProducts1
 }
