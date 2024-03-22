@@ -266,6 +266,13 @@ const deleteCertificate = Joi.object().keys({
    certificateId: Joi.number().required(),
 });
 
+const createExtVendorCompany = Joi.object().keys({
+    companyId: Joi.number().required(),
+   // searchText: Joi.string().default("").allow(""), // allowing empty string to be passed
+    userId: Joi.number().required(),
+    companyName: Joi.string().required(),
+});
+
 const upoadCertificate = Joi.object().keys({
     companyId: Joi.number().required(),
    // certificateName: Joi.string().required(), // allowing empty string to be passed
@@ -299,6 +306,7 @@ const updateCertificate = Joi.object().keys({
 });
 
 export default {
+    createExtVendorCompany,
     updateCertificate,
     upoadCertificate,
     deleteCertificate,
