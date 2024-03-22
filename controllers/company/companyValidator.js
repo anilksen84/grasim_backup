@@ -41,8 +41,7 @@ const updateCompanyValidator = Joi.object().keys({
     awards: Joi.string().required().allow(""),
     additionalIsdCode: Joi.string().required().allow(""),
     additionalPhone: Joi.string().required().allow(""),
-    additionalEmail: Joi.string()
-        .email({ minDomainSegments: 2, tlds: { allow: ['com', 'net'] } }).required().allow(""),
+    additionalEmail: Joi.string().required().allow(""),
     userId: Joi.number().required()
 }).options({ abortEarly: false })
 
