@@ -138,7 +138,7 @@ const ShipmentValidator = Joi.object().keys({
         });
         return errors;
     }),
-    'invoice_date*': Joi.date().format(['DD/MM/YYYY', 'DD-MM-YYYY']).raw().min('01-01-2019').max(Date.now() + ONE_YEAR).required(),
+    'invoice_date*': Joi.date().format(['DD/MM/YYYY', 'DD-MM-YYYY']).raw().min('01-01-2019').max(Date.now()).required(),
   
     'supplier_name*': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).required().error(errors => {
         errors.forEach(err => {
@@ -211,11 +211,11 @@ const ShipmentValidator = Joi.object().keys({
     }),
     'product_quantity*': Joi.alternatives().conditional('companyTypeId',
         {
-            is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GARMENT_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.GARMENT_MANUFACTURER, COMPANIES.TRADER),
+            is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GARMENT_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.TRADER),
             then: Joi.number().precision(3).required(),
-            otherwise: Joi.number().precision(0).required()
+            otherwise: Joi.number().positive().required()
         }
-    ),
+    ), 
     'product_unit*': Joi.alternatives().conditional('companyTypeId',
         {
             is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GARMENT_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.TRADER),

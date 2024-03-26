@@ -12,6 +12,7 @@ class UploadShipmentEntity {
     product_unit
     consumed_product
     consumed_unit
+    consumed_quantity
     seller_unit
     blend_percentage
     buyer_unit

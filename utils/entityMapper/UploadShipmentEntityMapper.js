@@ -23,6 +23,7 @@ class UploadShipmentEntityMapper extends IEntityMapper {
         uploadShipmentEntity.product_unit = data['product_unit*']
         uploadShipmentEntity.consumed_product = data['consumed_product*']
         uploadShipmentEntity.consumed_unit = data['consumed_unit*']
+        uploadShipmentEntity.consumed_quantity = data['consumed_quantity*']
         uploadShipmentEntity.blend_percentage = data['blend_percentage*'] != undefined ? data['blend_percentage*'] : null
         uploadShipmentEntity.seller_unit = data['seller_unit'] != undefined ? data['seller_unit'] : null
         uploadShipmentEntity.created_by = userId
