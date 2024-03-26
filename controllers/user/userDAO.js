@@ -43,12 +43,12 @@ const getAllUsersListing = async (search_text, page_size, recordStartCount,compa
     u.is_super_user,
     u.is_active,
     u.view_access,
-    u.edit_access
+    u.edit_access,
     u.delete_access      
                                             FROM users u
                                             INNER JOIN vw_companies vwc ON vwc.company_key_id = u.company_key_id
                                             WHERE 	u.is_deleted=0 
-                                            and vwc.is_active = 1 and u.company_key_id= $companyId
+                                            and vwc.is_active = 1 and u.company_key_id= $4
                                              AND (vwc.company_name like concat('%', $3::varchar, '%')
                                                 OR u.first_name like concat('%', $3::varchar, '%')
                                                 OR u.last_name like concat('%', $3::varchar, '%')
@@ -64,18 +64,17 @@ const getAllUsersListing = async (search_text, page_size, recordStartCount,compa
 
 const getAllUsersListingCount = async (search_text,companyId) => {
     const users = await sequelize.query(`SELECT
-                                         count(u.user_id) 
+                                         COUNT(u.user_id) 
                                             FROM users u
                                             INNER JOIN vw_companies vwc ON vwc.company_key_id = u.company_key_id
                                             WHERE 	u.is_deleted=0 
-                                            and vwc.is_active = 1 and u.company_key_id= $companyId
-                                             AND (vwc.company_name like concat('%', $3::varchar, '%')
-                                                OR u.first_name like concat('%', $3::varchar, '%')
-                                                OR u.last_name like concat('%', $3::varchar, '%')
-                                                OR u.email like concat('%', $3::varchar, '%')
-                                                )
-                                            ORDER BY u.first_name`, {
-        bind: [companyId, search_text],
+                                            and vwc.is_active = 1 and u.company_key_id= $2
+                                             AND (vwc.company_name like concat('%', $1::varchar, '%')
+                                                OR u.first_name like concat('%', $1::varchar, '%')
+                                                OR u.last_name like concat('%', $1::varchar, '%')
+                                                OR u.email like concat('%', $1::varchar, '%')
+                                                )`, {
+        bind: [search_text,companyId],
         type: QueryTypes.SELECT
     })
     return users

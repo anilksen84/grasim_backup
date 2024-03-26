@@ -7,6 +7,14 @@ const listUsersValidator = Joi.object().keys({
     searchText: Joi.string().default("").allow('') // ALLOWING TO PASS '' FOR search_text
 }).options({ abortEarly: false })
 
+const listUsersCompanyValidator = Joi.object().keys({
+    companyId: Joi.number().required(),
+    userId: Joi.number().required(),
+    pageSize: Joi.number().required(),
+    pageNumber: Joi.number().required(),
+    searchText: Joi.string().default("").allow('') // ALLOWING TO PASS '' FOR search_text
+}).options({ abortEarly: false })
+
 // VALIDATOR FOR getUserDetails CONTROLLER 
 const userIDvalidator = Joi.object().keys({
     userId: Joi.number().required()
@@ -61,4 +69,4 @@ const updateUserValidator = Joi.object().keys({
 
 
 
-export default { listUsersValidator, userIDvalidator, addUserValidator ,updateUserValidator,updateUserDetailsValidator}
+export default { listUsersValidator, userIDvalidator, addUserValidator ,updateUserValidator,updateUserDetailsValidator,listUsersCompanyValidator}
