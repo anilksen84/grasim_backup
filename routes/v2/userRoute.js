@@ -6,9 +6,13 @@ user.use(authHandler.checkTokenValidation)
 
 user.get("/details", userController.getUserDetails)
 
+user.get("/listing", userController.getUsersListing)
+
 user.get("/:userId", userController.getUserById)
 
 user.get("/", userController.getUsers)
+
+
 
 user.post("/", userController.addUser)
 

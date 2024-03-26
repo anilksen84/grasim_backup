@@ -22,6 +22,7 @@ class UserDTOMapper extends IDTOMapper {
             user.isSuperUser = data.is_super_user
             user.isActive = data.is_active
             user.company.companyKeyId = data.company_key_id
+            user.company.companyId = data.company_key_id
             user.company.companyName = data.company_name
             user.company.companyTypeName = data.company_type_name
             user.additionalPhone = data.additional_phone

@@ -20,6 +20,19 @@ const getUsers = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.exited} getUsers`, { filepath: filePath })
 }
 
+const getUsersListing = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} getUsersListing`, { filepath: filePath })
+    const results = await userValidator.listUsersValidator.validateAsync(req.query)
+    const [data, totalRecords] = await userService.listUsersforCompany(results)
+    res.send({
+        success: USERS.SUCCESS,
+        msg: USERS.SUCCESS_MSG,
+        data: data,
+        totalRecords: totalRecords
+    })
+    logger.info(`${LoggerMessages.infoMessages.exited} getUsersListing`, { filepath: filePath })
+}
+
 //  CONTROLLER USED TO FETCH USERS BY ID FOR ADMIN
 const getUserById = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} getUserById`, { filepath: filePath })
@@ -104,5 +117,6 @@ export default {
     deleteUser,
     getUserDetails,
     updateUser,
-    updateUserDetails
+    updateUserDetails,
+    getUsersListing
 }

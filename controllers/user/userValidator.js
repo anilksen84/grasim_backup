@@ -15,7 +15,7 @@ const userIDvalidator = Joi.object().keys({
 
 // VALIDATOR FOR CREATE USER
 const updateUserDetailsValidator = Joi.object().keys({
-    prefix: Joi.string().required(),
+    prefix: Joi.string().allow(''),
     firstName: Joi.string().required(),
     lastName: Joi.string().required(),
     email: Joi.string()
@@ -23,10 +23,9 @@ const updateUserDetailsValidator = Joi.object().keys({
     isdCode: Joi.string().required(),
     phoneNumber: Joi.string().required(),
     password: Joi.string().required(),
-    companyKeyId: Joi.number().required(),
+    companyId: Joi.number().required(),
     userId: Joi.number().required(),
-    notifyUsersEmail: Joi.string()
-        .email({ minDomainSegments: 2, tlds: { allow: ['com', 'net'] } }).required(),
+    notifyUsersEmail: Joi.string().allow(''),
     userType: Joi.string().required(),
     
 }).options({ abortEarly: false })
@@ -40,7 +39,7 @@ const addUserValidator = Joi.object().keys({
     isdCode: Joi.string().required(),
     phoneNumber: Joi.string().required(),
     password: Joi.string().required(),
-    companyKeyId: Joi.number().required(),
+    companyId: Joi.number().required(),
     
     notifyUsersEmail: Joi.string()
         .email({ minDomainSegments: 2, tlds: { allow: ['com', 'net'] } }).required(),
@@ -52,7 +51,7 @@ const addUserValidator = Joi.object().keys({
 
 
 const updateUserValidator = Joi.object().keys({
-    prefix: Joi.string().required(),
+    prefix: Joi.string().allow(''),
     firstName: Joi.string().required(),
     lastName: Joi.string().required(),
    // additionalPhone: Joi.string().required(),

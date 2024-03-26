@@ -30,6 +30,57 @@ const getAllUsers = async (search_text, page_size, recordStartCount) => {
     return users
 }
 
+const getAllUsersListing = async (search_text, page_size, recordStartCount,companyId) => {
+    const users = await sequelize.query(`SELECT
+    u.user_id,
+    u.first_name,
+    u.last_name,
+    u.user_type,
+    u.email,
+    u.company_key_id,
+    vwc.company_name,
+    vwc.company_type_name,
+    u.is_super_user,
+    u.is_active,
+    u.view_access,
+    u.edit_access
+    u.delete_access      
+                                            FROM users u
+                                            INNER JOIN vw_companies vwc ON vwc.company_key_id = u.company_key_id
+                                            WHERE 	u.is_deleted=0 
+                                            and vwc.is_active = 1 and u.company_key_id= $companyId
+                                             AND (vwc.company_name like concat('%', $3::varchar, '%')
+                                                OR u.first_name like concat('%', $3::varchar, '%')
+                                                OR u.last_name like concat('%', $3::varchar, '%')
+                                                OR u.email like concat('%', $3::varchar, '%')
+                                                )
+                                            ORDER BY u.first_name
+                                             LIMIT $1 OFFSET $2`, {
+        bind: [page_size, recordStartCount, search_text, companyId],
+        type: QueryTypes.SELECT
+    })
+    return users
+}
+
+const getAllUsersListingCount = async (search_text,companyId) => {
+    const users = await sequelize.query(`SELECT
+                                         count(u.user_id) 
+                                            FROM users u
+                                            INNER JOIN vw_companies vwc ON vwc.company_key_id = u.company_key_id
+                                            WHERE 	u.is_deleted=0 
+                                            and vwc.is_active = 1 and u.company_key_id= $companyId
+                                             AND (vwc.company_name like concat('%', $3::varchar, '%')
+                                                OR u.first_name like concat('%', $3::varchar, '%')
+                                                OR u.last_name like concat('%', $3::varchar, '%')
+                                                OR u.email like concat('%', $3::varchar, '%')
+                                                )
+                                            ORDER BY u.first_name`, {
+        bind: [companyId, search_text],
+        type: QueryTypes.SELECT
+    })
+    return users
+}
+
 const getTotalUsersCount = async (search_text) => {
     return await sequelize.query(`SELECT
                                             COUNT(*)         
@@ -79,7 +130,7 @@ const addUser = async (userEntity) => {
                                                             password, company_key_id, isd_code, phone_number,notify_users_email,
                                                             user_type, view_access, edit_access, delete_access) 
                                                             VALUES ($user_id, $prefix, $first_name, $last_name, $email, $password,
-                                                            $company_key_id, $isd_code, $phone_number, $notify_users_email, $user_type, $view_access,
+                                                            $company_id, $isd_code, $phone_number, $notify_users_email, $user_type, $view_access,
                                                             $edit_access, $delete_access);`, {
         bind: userEntity,
         type: QueryTypes.INSERT
@@ -109,7 +160,7 @@ const updateUserDetails = async (userEntity) => {
                                                      password = $password,
                                                      notify_users_email = $notify_users_email,
                                                      user_type = $user_type,
-                                                     company_key_id = $company_key_id
+                                                     company_key_id = $company_id
                                                       where user_id = $user_id`,
       {
           bind: userEntity,
@@ -134,5 +185,7 @@ export default {
     addUser,
     deleteUser,
     updateUser,
-    updateUserDetails
+    updateUserDetails,
+    getAllUsersListing,
+    getAllUsersListingCount
 }

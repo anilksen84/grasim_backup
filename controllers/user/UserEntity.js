@@ -9,6 +9,7 @@ class UserEntity {
     prefix
     additional_phone
     company_key_id
+    company_id
     notify_users_email
     is_active
     is_deleted
