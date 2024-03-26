@@ -22,4 +22,6 @@ user.patch("/", userController.updateUser)
 
 user.put("/", userController.updateUserDetails)
 
+user.patch("/user-managment", userController.updateUserManagementDetails)
+
 export default user; 

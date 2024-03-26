@@ -67,6 +67,15 @@ const updateUserValidator = Joi.object().keys({
     
 }).options({ abortEarly: false })
 
+const updateUserManagementDetails = Joi.object().keys({
+ 
+    deleteAccess: Joi.number().required(),
+    editAccess: Joi.number().required(),
+    userId: Joi.number().required(),
+    userType: Joi.string().required(),
+    
+}).options({ abortEarly: false })
 
 
-export default { listUsersValidator, userIDvalidator, addUserValidator ,updateUserValidator,updateUserDetailsValidator,listUsersCompanyValidator}
+
+export default { listUsersValidator, userIDvalidator, addUserValidator ,updateUserValidator,updateUserDetailsValidator,listUsersCompanyValidator,updateUserManagementDetails}

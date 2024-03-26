@@ -167,6 +167,21 @@ const updateUserDetails = async (userEntity) => {
       })
   }
 
+  const updateUserManagementDetails = async (userEntity) => {
+    // console.log(userEntity)
+      return await sequelize.query(`UPDATE users
+      SET
+          user_type= $user_type, 
+          view_access = 1,
+          edit_access = $edit_access,
+          delete_access = $delete_access
+           where user_id = $user_id`,
+      {
+          bind: userEntity,
+          type: QueryTypes.UPDATE
+      })
+  }
+
 const deleteUser = async (results) => {
     return await sequelize.query(`UPDATE users 
                                         SET is_deleted = 1,
@@ -186,5 +201,6 @@ export default {
     updateUser,
     updateUserDetails,
     getAllUsersListing,
-    getAllUsersListingCount
+    getAllUsersListingCount,
+    updateUserManagementDetails
 }
