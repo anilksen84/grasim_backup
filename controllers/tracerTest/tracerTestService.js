@@ -108,20 +108,21 @@ const downloadTrfVcp = async (values) => {
 
 //Sevice to Download TRF
 const downloadTrf = async (values) => {
-  let limitQuery = "";
-  // Calculating pagination parameters
-  let recordEndCount = values.pageNumber * values.pageSize;
-  let recordStartCount = recordEndCount - values.pageSize + 1;
-  limitQuery = await tracerTestDAO.recordPagination(values.pageSize, recordStartCount);
+  // let limitQuery = "";
+  // // Calculating pagination parameters
+  // let recordEndCount = values.pageNumber * values.pageSize;
+  // let recordStartCount = recordEndCount - values.pageSize + 1;
+  // limitQuery = await tracerTestDAO.recordPagination(values.pageSize, recordStartCount);
   //Adding Limit Query as a key to the value object
-  values.limitQuery = limitQuery;
+  // values.limitQuery = limitQuery;
   if (values.searchText == '')
     values.searchText = null;
   if (values.fromDate == '')
     values.fromDate = null;
   if (values.toDate == '')
     values.toDate = null;
-
+  if(values.status=='')
+  values.status = null;
   // Getting Download Data for TRF
   var resp = await tracerTestDAO.downloadTrf(values);
   const resultArray= []
@@ -156,9 +157,9 @@ for (let i = 0; i < resp.length; i++){
   production_date: resp[i].production_date != null ? resp[i].production_date?.toISOString().split("T")[0] : "",
   tested_date: resp[i].tested_date != null ? resp[i].tested_date?.toISOString().split("T")[0] : "",
   notify_users_email: resp[i].notify_users_email != null ? resp[i].notify_users_email : "",
-  reject_reason_text1 : (reject_reason_text) ? reject_reason_text[0] : "",
-  reject_reason_text2 : (reject_reason_text) ? reject_reason_text[1] : "",
-  reject_reason_text3 : (reject_reason_text) ? reject_reason_text[2] : "",
+  reject_reason_text1 : (reject_reason_text) ? reject_reason_text[0] : "", 
+  reject_reason_text2 : (reject_reason_text) ? reject_reason_text[1] : "", 
+  reject_reason_text3 : (reject_reason_text) ? reject_reason_text[2] : "", 
   not_verified_reason_text: resp[i].not_verified_reason_text != null ? resp[i].not_verified_reason_text : "",
   sanitized_brandame: resp[i].sanitized_brandame != null ? resp[i].sanitized_brandame : "",
   warp_weft_blend: resp[i].warp_weft_blend != null ? resp[i].warp_weft_blend : "",
@@ -170,7 +171,7 @@ for (let i = 0; i < resp.length; i++){
 }
   resultArray.push(objValue)
 }
-console.log("resultArray", resultArray)
+// console.log("resultArray", resultArray)
   // Fetching Total Record Count
   const totalRecords = await tracerTestDAO.fetchRecordCountOfDownloadTrf(values);
   return [totalRecords[0], resultArray];

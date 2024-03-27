@@ -136,7 +136,8 @@ const validateForTrfInTaggingTeam = Joi.object().keys({
   companyKeyId: Joi.number().required(),
   userId: Joi.number().required(),
   pageSize: Joi.number().required(),
-  pageNumber: Joi.number().required()
+  pageNumber: Joi.number().required(),
+  status:Joi.string().default("").allow("")
 })
 
 //VALIDATOR FOR trfDocuments, trfByTracerId Service

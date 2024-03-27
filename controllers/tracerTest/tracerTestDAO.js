@@ -1110,7 +1110,8 @@ ORDER BY tracer_trf.trf_id DESC`, {
 
 // DAO for Download TRF
 const downloadTrf = async (values) => {
-  const resp = await sequelize.query(`SELECT
+  const resp = await sequelize.query(
+    `SELECT
   ttf.courier_id,
   ttf.company_name,
   ttf.invoice_number,
@@ -1174,19 +1175,31 @@ INNER JOIN vw_companies vwc ON vwc.company_key_id = ttf.company_key_id
 LEFT JOIN product_type pt ON pt.product_type_id = ttf.product_type_id
 LEFT JOIN company cc ON cc.company_id = ttf.company_key_id
 WHERE
-  ttf.company_key_id IN (SELECT company_key_id FROM vw_companies WHERE is_deleted = 0)
-  AND ($searchText::varchar IS NULL OR vwc.company_name LIKE CONCAT('%', $searchText::varchar, '%'))
+  ttf.company_key_id IN (SELECT company_key_id FROM vw_companies WHERE is_deleted = 0) AND ttf.is_deleted=0 AND courier_id is not null
+  AND ($searchText::varchar IS NULL OR vwc.company_name LIKE CONCAT('%', $searchText::varchar, '%')
+  OR vwc.company_name LIKE CONCAT('%', $searchText::varchar, '%')
+    OR ttf.courier_id LIKE CONCAT('%', $searchText::varchar, '%')    
+    OR ttf.invoice_number LIKE CONCAT('%', $searchText::varchar, '%')  )
+    AND (    $status:: varchar is null OR $status:: varchar = ''          
+                    OR $status:: varchar = 'Shortlisted' AND ttf.is_shortlisted = 1  AND ttf.is_verified = 0 AND ttf.is_rejected = 0 AND ttf.is_reject_reason = 0
+                    OR $status:: varchar = 'Not Shortlisted' AND ttf.is_shortlisted = 0 AND ttf.is_verified = 0 AND ttf.is_rejected = 0 AND  ttf.is_reject_reason = 0
+                    OR $status:: varchar = 'Under Testing' AND ttf.is_shortlisted = 1 AND ttf.is_verified = 0 AND ttf.is_rejected = 0 AND ttf.is_reject_reason = 0
+                    OR $status:: varchar = 'Verified' AND ttf.is_verified = 1 AND ttf.is_reject_reason = 0
+                    OR $status:: varchar = 'Not Verified' AND ttf.is_rejected = 1 AND ttf.is_reject_reason = 0
+                    OR $status:: varchar = 'Rejected' AND ttf.is_submitted = 1 AND ttf.is_reject_reason = 1               
+            )
   AND (
-      $fromDate::date IS NULL
-      OR ttf.created_date >= CAST($fromDate::date AS DATE)  
-      AND ttf.created_date < DATE_ADD(CAST($toDate::date AS DATE), INTERVAL '1 DAY')
+      $fromDate :: varchar is null OR $toDate :: varchar is null OR $fromDate :: varchar = '' OR $toDate :: varchar = ''
+      OR ttf.created_date >= CAST($fromDate::varchar AS DATE)  
+      AND ttf.created_date < DATE_ADD(CAST($toDate::varchar AS DATE), INTERVAL '1 DAY')
   )
+  
   AND (
       $userId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1) AND
       ttf.tracer_region = (SELECT country FROM company WHERE company_id = $companyKeyId)
       OR ttf.tracer_region IS NOT NULL
   )
-ORDER BY ttf.trf_id DESC ${values.limitQuery};`, {
+ORDER BY ttf.trf_id DESC ;`, {
     bind: values,
     type: QueryTypes.SELECT
   })
@@ -1201,13 +1214,20 @@ const fetchRecordCountOfDownloadTrf = async (values) => {
   LEFT JOIN product_type pt ON pt.product_type_id = ttf.product_type_id
   LEFT JOIN company cc ON cc.company_id = ttf.company_key_id
   WHERE
-    ttf.company_key_id IN (SELECT company_key_id FROM vw_companies WHERE is_deleted = 0)
+    ttf.company_key_id IN (SELECT company_key_id FROM vw_companies WHERE is_deleted = 0) AND ttf.is_deleted=0 AND courier_id is not null
     AND ($searchText::varchar IS NULL OR vwc.company_name LIKE CONCAT('%', $searchText::varchar, '%'))
     AND (
-        $fromDate::date IS NULL
-        OR ttf.created_date >= CAST($fromDate::date AS DATE)  
-        AND ttf.created_date < DATE_ADD(CAST($toDate::date AS DATE), INTERVAL '1 DAY')
-    )
+      $fromDate :: varchar is null OR $toDate :: varchar is null OR $fromDate :: varchar = '' OR $toDate :: varchar = ''
+      OR ttf.created_date >= CAST($fromDate::varchar AS DATE)  
+      AND ttf.created_date < DATE_ADD(CAST($toDate::varchar AS DATE), INTERVAL '1 DAY')
+  )
+    AND (    $status:: varchar is null OR $status:: varchar = ''          
+    OR $status:: varchar = 'Shortlisted' AND ttf.is_shortlisted = 1  AND ttf.is_verified = 0 AND ttf.is_rejected = 0 AND ttf.is_reject_reason = 0
+    OR $status:: varchar = 'Not Shortlisted' AND ttf.is_shortlisted = 0 AND ttf.is_verified = 0 AND ttf.is_rejected = 0 AND  ttf.is_reject_reason = 0
+    OR $status:: varchar = 'Verified' AND ttf.is_verified = 1 AND ttf.is_reject_reason = 0
+    OR $status:: varchar = 'Not Verified' AND ttf.is_rejected = 1 AND ttf.is_reject_reason = 0
+    OR $status:: varchar = 'Rejected' AND ttf.is_submitted = 1 AND ttf.is_reject_reason = 1               
+)
     AND (
         $userId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1) AND
         ttf.tracer_region = (SELECT country FROM company WHERE company_id = $companyKeyId)
