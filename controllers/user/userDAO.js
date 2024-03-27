@@ -156,9 +156,12 @@ const updateUserDetails = async (userEntity) => {
                                                      email = $email,
                                                      phone_number = $phone_number,
                                                      isd_code = $isd_code,
-                                                     password = $password,
+                                                     is_active = $is_active,
                                                      notify_users_email = $notify_users_email,
                                                      user_type = $user_type,
+                                                     view_access = $view_access,
+                                                     edit_access = $edit_access,
+                                                     delete_access = $delete_access,
                                                      company_key_id = $company_id
                                                       where user_id = $user_id`,
       {

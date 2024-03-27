@@ -30,11 +30,14 @@ const updateUserDetailsValidator = Joi.object().keys({
         .email({ minDomainSegments: 2, tlds: { allow: ['com', 'net'] } }).required(), // EMAIL VALIDATION
     isdCode: Joi.string().required(),
     phoneNumber: Joi.string().required(),
-    password: Joi.string().required(),
     companyId: Joi.number().required(),
     userId: Joi.number().required(),
     notifyUsersEmail: Joi.string().allow(''),
     userType: Joi.string().required(),
+    viewAccess: Joi.number().max(1).required(),
+    editAccess: Joi.number().max(1).required(),
+    isActive: Joi.number().max(1).required(),
+    deleteAccess: Joi.number().max(1).required()
     
 }).options({ abortEarly: false })
 
