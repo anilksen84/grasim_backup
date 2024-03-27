@@ -51,7 +51,7 @@ const addUserValidator = Joi.object().keys({
     phoneNumber: Joi.string().required(),
     password: Joi.string().required(),
     companyId: Joi.number().required(),
-    
+    isActive: Joi.number().max(1).required(),
     notifyUsersEmail: Joi.string()
         .email({ minDomainSegments: 2, tlds: { allow: ['com', 'net'] } }).required(),
     userType: Joi.string().required(),
