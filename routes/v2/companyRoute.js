@@ -60,6 +60,8 @@ company.get("/", companyController.getCompany); // TO BE COMMON TO THE getCompan
 
 company.post("/", companyController.createCompany)
 
+company.post("/create-ext-vendor-company", companyController.createExtVendorCompany)
+
 company.put("/", companyController.updateCompanyAdmin)
 
 company.put("/pending", companyController.updatePendingCompanyAdmin)

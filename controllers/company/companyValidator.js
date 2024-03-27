@@ -41,8 +41,7 @@ const updateCompanyValidator = Joi.object().keys({
     awards: Joi.string().required().allow(""),
     additionalIsdCode: Joi.string().required().allow(""),
     additionalPhone: Joi.string().required().allow(""),
-    additionalEmail: Joi.string()
-        .email({ minDomainSegments: 2, tlds: { allow: ['com', 'net'] } }).required().allow(""),
+    additionalEmail: Joi.string().required().allow(""),
     userId: Joi.number().required()
 }).options({ abortEarly: false })
 
@@ -267,6 +266,13 @@ const deleteCertificate = Joi.object().keys({
    certificateId: Joi.number().required(),
 });
 
+const createExtVendorCompany = Joi.object().keys({
+    companyId: Joi.number().required(),
+   // searchText: Joi.string().default("").allow(""), // allowing empty string to be passed
+    userId: Joi.number().required(),
+    companyName: Joi.string().required(),
+});
+
 const upoadCertificate = Joi.object().keys({
     companyId: Joi.number().required(),
    // certificateName: Joi.string().required(), // allowing empty string to be passed
@@ -300,6 +306,7 @@ const updateCertificate = Joi.object().keys({
 });
 
 export default {
+    createExtVendorCompany,
     updateCertificate,
     upoadCertificate,
     deleteCertificate,

@@ -6,9 +6,13 @@ user.use(authHandler.checkTokenValidation)
 
 user.get("/details", userController.getUserDetails)
 
+user.get("/listing", userController.getUsersListing)
+
 user.get("/:userId", userController.getUserById)
 
 user.get("/", userController.getUsers)
+
+
 
 user.post("/", userController.addUser)
 
@@ -17,5 +21,7 @@ user.delete("/:userId", userController.deleteUser)
 user.patch("/", userController.updateUser)
 
 user.put("/", userController.updateUserDetails)
+
+user.patch("/user-managment", userController.updateUserManagementDetails)
 
 export default user; 

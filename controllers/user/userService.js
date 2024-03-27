@@ -14,6 +14,16 @@ const listUsers = async (results) => {
     return [usersDTO, totalRecords[0].count]
 }
 
+const listUsersforCompany = async (results) => {
+    console.log(results)
+    const recordEndCount = results.pageNumber * results.pageSize; // SETTING END COUNT
+    const recordStartCount = recordEndCount - results.pageSize; // GETTING START COUNT FROM START COUNT
+    const users = await userDAO.getAllUsersListing(results.searchText, results.pageSize, recordStartCount,results.companyId)
+    const usersDTO = users.map((user) => new UserDTOMapper().map(user))
+    const totalRecords = await userDAO.getAllUsersListingCount(results.searchText,results.companyId)
+    return [usersDTO, totalRecords[0].count]
+}
+
 // SERVICE TO GET USER DETAILS BY USER ID
 const getUserById = async (results) => {
     const user = await userDAO.getUserById(results.userId)
@@ -50,9 +60,18 @@ const updateUserDetails = async (data) => {
 
 }
 
+const updateUserManagementDetails = async (data) => {
+   
+    const userEntity = new UserEntityMapper().map(data)
+    await userDAO.updateUserManagementDetails(userEntity)
+    return
+
+}
+
+
 const deleteUser = async (results) => {
     return await userDAO.deleteUser(results)
 }
 
 
-export default { listUsers, getUserById, addUser, deleteUser, updateUser,updateUserDetails }
+export default { listUsers, getUserById, addUser, deleteUser, updateUser,updateUserDetails,listUsersforCompany,updateUserManagementDetails }

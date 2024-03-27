@@ -1596,6 +1596,7 @@ const getExternalCompanyFromCompanyName = async (companyName) => {
 }
 
 const createCompany = async (value) => {
+    console.log(value)
     const result = await sequelize.query(`INSERT INTO company ( company_id,company_name, company_address, parent_company_id, company_url, company_desc, company_gst,
     country, state, city, zip, email_address, isd_code,phone_number, referred_name, referred_company_name, referred_email, referred_phone,latitude, longitude, is_external,is_export,is_active, additional_phone,
 created_by, created_date,awards,additional_email,additional_isd_code)
@@ -2064,10 +2065,41 @@ const getCompaniesListingBasedOnVcpCount = async (values) => {
     return pendingcompaniesdata[0].count;
 };
 
+const getCompanyTypeForExtCompany = async (value) => {
+    console.log(value)
+    const res = await sequelize.query(`SELECT company_type_id FROM company_type_access_map 
+    WHERE access_company_type_id IN (        
+        SELECT company_role_id FROM company_roles_mapping 
+            WHERE company_key_id=$companyId)
+    limit 1`, {
+         type: QueryTypes.SELECT,
+         bind: value
+     })
+ 
+    if(res.length > 0){
+        return res[0].company_type_id
+    }else{
+        return 0;
+    }
+ }
+
+
+ const createVendorMapping = async (value) => {
+    console.log(value)
+    const result = await sequelize.query(`INSERT INTO company_vendor_mapping (company_vendor_mapping_id, company_key_id, vendor_company_key_id, created_by)
+    VALUES ((select MAX(company_vendor_mapping_id) from company_vendor_mapping) + 1,$companyId, $vendorCompanyId, $userId)    `,
+        {
+            bind: value,
+            type: QueryTypes.INSERT
+        });
+    return result;
+};
 
 
 
 export default {
+    createVendorMapping,
+    getCompanyTypeForExtCompany,
     updateCertificate,
     addCertificate,
     certificateExists,

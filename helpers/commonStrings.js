@@ -115,6 +115,7 @@ const COMPANIES = {
     PULP: 10,
     BUYING_HOUSE: 8,
     PARTNER: 'vcpPartner',
+    ALREADY_EXISTS:'Company Name already exists.'
 }
 
 

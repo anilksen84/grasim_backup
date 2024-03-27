@@ -478,6 +478,32 @@ const getForestDoecumentsByCompanyKeyId = async (values) => {
     return forestDocData;
 };
 
+const createExtCompany = async (value) => {
+console.log('value',value)
+    var isExternalCompany = await companyDAO.checkCompanyExists(value)    
+    if (isExternalCompany[0].count > 0) {
+
+        throw new APIError(httpStatus.CONFLICT, COMPANIES.ALREADY_EXISTS);
+
+    }
+    const companyTypeId = await companyDAO.getCompanyTypeForExtCompany(value)
+    // value.parentCompanyId = 0
+    // value.latitudeNo = 0
+    // value.longitudeNo = 0
+    // value.isExternal = 0
+
+    await createCompany({companyName:value.companyName,companyRolesIds:'',productId:0,companyTypeId:companyTypeId,address:'',url:'',description:'',gst:'',country:'',city:'',state:'',isExport:1,zip:'',emailAddress:'',isdCode:'',awards:'',phoneNumber:'',referredName:'',referredCompanyName:'',referredEmail:'',referredPhone:'',additionalPhone:'',additionalEmail:'',additionalIsdCode:'',userId:value.userId,companyId:value.companyId})
+
+    const data = await sequelize.query(`SELECT MAX(company_id) as company_id FROM company`);
+
+    const companyVendorId = data[0][0].company_id
+
+    await companyDAO.createVendorMapping({companyId:value.companyId, vendorCompanyId:companyVendorId,userId:value.userId})
+
+    return companyVendorId;
+
+}
+
 const createCompany = async (value) => {
 
     value.isActive = 1
@@ -880,6 +906,7 @@ const getCompaniesListingBasedOnVcpCount = async (values) => {
 
 
 export default {
+    createExtCompany,
     updateCertificate,
     uploadCertificate,
     getCertBodyList,
