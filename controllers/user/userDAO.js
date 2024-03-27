@@ -98,12 +98,12 @@ const getTotalUsersCount = async (search_text) => {
 }
 
 const getUserById = async (userId) => {
-    return await sequelize.query(`SELECT u.prefix,up.prefix_name,u.first_name, u.last_name, u.email, u.isd_code,u.phone_number, u.is_super_user, -- Shivani
+    return await sequelize.query(`SELECT u.prefix,up.prefix_name,u.first_name, u.last_name, u.email, u.isd_code,u.phone_number, u.is_super_user, 
                                             u.company_key_id, c.company_name,
                                             u.is_marketing_tracer,u.is_active,
                                             u.user_type,u.view_access,u.edit_access,u.delete_access,
                                             u.is_marketing_lab,u.is_accounts,u.is_tagging_team,c.is_export,
-                                            ct.company_type_id, ct.company_type_name, u.notify_users_email,u.is_dummy, -- added is_dummy
+                                            ct.company_type_id, ct.company_type_name, u.notify_users_email,u.is_dummy, 
                                             string_agg(company_role_shortname,',') as company_roles
                                             FROM company c
                                             INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
@@ -127,10 +127,10 @@ const getUserById = async (userId) => {
 const addUser = async (userEntity) => {
     return await sequelize.query(`INSERT INTO users (user_id, prefix,first_name, last_name, email, 
                                                             password, company_key_id, isd_code, phone_number,notify_users_email,
-                                                            user_type, view_access, edit_access, delete_access) 
+                                                            user_type, view_access, edit_access, delete_access,is_active) 
                                                             VALUES ($user_id, $prefix, $first_name, $last_name, $email, $password,
                                                             $company_id, $isd_code, $phone_number, $notify_users_email, $user_type, $view_access,
-                                                            $edit_access, $delete_access);`, {
+                                                            $edit_access, $delete_access,$is_active);`, {
         bind: userEntity,
         type: QueryTypes.INSERT
     })
