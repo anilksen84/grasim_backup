@@ -431,6 +431,64 @@ const updateConsumeProductQty = async (value) => {
     return 1;
 }
 
+const updateConsumeProductQtyCsv = async (value) => {
+
+    await sequelize.query(`UPDATE shipment_product_lots
+                            SET consume_product_qty = $totalQty
+                            WHERE shipment_product_lot_id = $shipmentProductLotId`,
+        {
+            bind: value,
+            type: QueryTypes.UPDATE
+        });
+
+    return 1;
+}
+
+const updateStockConsumeProductQtyCsv = async (value) => {   
+
+    await sequelize.query(`Update stock_lots 
+    SET product_consume_qty = $stockConsumeQty
+    where stock_lot_id = $stockLotId;`,
+        {
+            bind: value,
+            type: QueryTypes.UPDATE
+        });
+
+    return 1;
+}
+
+const totalConsumeProductQtyCsv = async (value) => {
+
+    const res = await sequelize.query(`SELECT sum(consume_product_qty) as total FROM shipment_product_lots 
+    WHERE shipment_product_id = $shipmentProductId AND
+    consume_stock_lot_id = $stockLotId
+        AND consume_product_id = $stockLotProductId
+               AND is_deleted = 0`,
+        {
+            bind: value,
+            type: QueryTypes.SELECT
+        });
+
+    return res[0].total;
+}
+
+const checkStockConsumeQtyCsv = async (value) => {
+
+    const res = await sequelize.query(`Select product_consume_qty from stock_lots where stock_lot_id = $stockLotId`,
+        {
+            bind: value,
+            type: QueryTypes.SELECT
+        });
+
+    if(res.length > 0) {
+        return res[0].product_consume_qty;
+    }else{
+        return 0;
+    }
+
+    
+}
+
 const insertShipmentProductLots = async (value) => {
 console.log(value)
     await sequelize.query(`INSERT INTO shipment_product_lots 
@@ -620,17 +678,9 @@ const getShipmentProductCsvId = async (value) => {
                 });
             const requestProductQty = value.productQty
 
-            console.log('requestProductQty',requestProductQty)
-
             const totalProductQty = res2[0].product_qty;
 
-            console.log('totalProductQty',totalProductQty)
-
             const finalProductQty = Number(totalProductQty) + Number(requestProductQty)
-
-            console.log('finalProductQty',finalProductQty)
-
-
 
             await sequelize.query(`update shipment_product set product_qty = ${finalProductQty} WHERE  shipment_id = $shipmentId AND product_id= $productId AND is_deleted = 0 `,
                 {
@@ -3125,6 +3175,7 @@ const CheckExistShipmentProduct = async (value) => {
     return orderShipment;
 }
 const insertIntoShipmentProduct = async (value) => {
+    console.log(value)
     return await sequelize.query(`INSERT INTO shipment_product(shipment_id, product_id, product_description, product_qty, product_qty_received, product_uom, blend_percentage, created_by)
     SELECT shipmentid, product_id, product_description, product_qty, product_qty, product_uom, blend_percentage, user_id
         FROM order_product where order_id = $orderId AND  product_id NOT IN (select product_id from temp_rec_ship where total = 0 and order_id = $orderId group by product_id);`,
@@ -3569,6 +3620,6 @@ export default {
     , CheckExistShipmentProduct, insertIntoShipmentProduct, getShipmentProductLotsByShipmentId, getExternalShipmentDetails, getShipmentProductIdByProduct, insertIntoShipmentProductShipment
     , selectIsReceived, deleteShipmentProductLots, selectProductId, insertIntoTempRec, selectOrderId, insertIntoExtShipment, viewExtShipment, insertIntoShipment, checkDuplicateInvoiceShipment
     , checkExistCompanyRolesMapping,getUomWithoutType,getUomWithType,getNextIdToInsertShipmentId,getNextIdToInsertExternal,getNextIdToInsertExtVendorShipmentId, getBuyerCompanies, getCompanyBu,
-    getProductCategoryTypeId,checkProductExists,insertProduct,insertIntoShipmentCsv//,selectCreatedDate,getShipmentsProductByOrderId
+    getProductCategoryTypeId,checkProductExists,insertProduct,insertIntoShipmentCsv,checkStockConsumeQtyCsv,totalConsumeProductQtyCsv,updateConsumeProductQtyCsv,updateStockConsumeProductQtyCsv//,selectCreatedDate,getShipmentsProductByOrderId
     //getNewShipmentCount
 };

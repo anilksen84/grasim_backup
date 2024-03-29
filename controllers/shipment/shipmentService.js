@@ -786,6 +786,114 @@ const placeShipmentServices = async (value) => {
 
 }
 
+const placeShipmentCsvServices = async (value) => {
+  const userId = value.userId
+  const shipmentId = value.shipmentId
+
+  var b_result = 0;
+
+  const checkExist = await shipmentDAO.extVendorShipmentCount({ shipmentId })
+
+  if (checkExist > 0) {
+
+    const checkExist2 = await shipmentDAO.extVendorShipmentProductCount({ shipmentId })
+
+    if (checkExist2 < 1) {
+
+      var b_result = 2;
+    }
+
+  }
+
+  if (b_result == 0) {
+
+    // update shipment flag ans shipment date against shipment id
+
+    await shipmentDAO.updateShipmentStatus({ userId, shipmentId });
+
+    
+
+  }
+
+}
+
+const addShipmentProductLotsCsvServices = async (value) => {
+
+  const shipmentProductId = value.shipmentProductId
+  const companyKeyId = value.companyId
+  const stockLotId = value.stockLotId
+  const consumeProductQty = value.consumeProductQty
+  const userId = value.userId
+  
+  //get stock product id from stock lot id
+  const stockLotProductId = await shipmentDAO.getStockLotProductId({ stockLotId })
+
+  //check if same product lot is already added for shipment product id
+
+  const checkExist = await shipmentDAO.getCountStockLotProduct({ shipmentProductId, stockLotId, stockLotProductId })
+
+  if (checkExist > 0) {
+    //if its already exist then just update consume product qty
+
+    const shipmentProductLotId = await shipmentDAO.getshipmentProductLotId({ shipmentProductId, stockLotId, stockLotProductId })
+
+    if (shipmentProductLotId > 0) {
+
+      const totalConsumeProductQty = await shipmentDAO.totalConsumeProductQtyCsv({ shipmentProductId, stockLotId, stockLotProductId })
+
+      const totalQty = Number(totalConsumeProductQty) + Number(consumeProductQty)
+
+      const checkStockConsumeQty = await shipmentDAO.checkStockConsumeQtyCsv({ shipmentProductId, stockLotId, stockLotProductId })
+console.log('ANIL1',checkStockConsumeQty)
+      if(checkStockConsumeQty > 0) {
+
+        const stockConsumeQty = Number(checkStockConsumeQty) - Number(consumeProductQty)
+        console.log('ANIL2',stockConsumeQty)
+        if(stockConsumeQty < 0) {
+          return -1
+        }
+
+        await shipmentDAO.updateStockConsumeProductQtyCsv({ stockConsumeQty, stockLotId })
+
+        const isUpdated = await shipmentDAO.updateConsumeProductQtyCsv({ totalQty, shipmentProductLotId })
+
+      if (isUpdated == 1) {
+        return shipmentProductLotId; 
+      }
+
+    }else{
+      return -1
+    }
+    }
+
+  } else {
+
+    // else create a new record in shipment product lot table
+    var shipmentProductLotId = value.shipmentProductLotId
+    await shipmentDAO.insertShipmentProductLots({shipmentProductLotId, shipmentProductId, stockLotId, consumeProductQty, userId });
+    const id = await sequelize.query(`select max(shipment_product_lot_id) as id from shipment_product_lots`)
+
+    var shipmentProductLotId = id[0][0].id
+
+    const checkStockConsumeQty = await shipmentDAO.checkStockConsumeQtyCsv({ shipmentProductId, stockLotId, stockLotProductId })
+console.log('ANIL3',checkStockConsumeQty)
+      if(checkStockConsumeQty > 0) {
+
+        const stockConsumeQty = Number(checkStockConsumeQty) - Number(consumeProductQty)
+        console.log('ANIL2',stockConsumeQty)
+        if(stockConsumeQty < 0) {
+          return -2
+        }
+
+        await shipmentDAO.updateStockConsumeProductQtyCsv({ stockConsumeQty, stockLotId })
+      }
+
+    return shipmentProductLotId;
+
+  }
+
+}
+
 const addShipmentProductLotsServices = async (value) => {
 
   const shipmentProductId = value.shipmentProductId
@@ -810,7 +918,7 @@ const addShipmentProductLotsServices = async (value) => {
       const isUpdated = await shipmentDAO.updateConsumeProductQty({ consumeProductQty, shipmentProductLotId })
 
       if (isUpdated == 1) {
-        return shipmentProductLotId;
+        return shipmentProductLotId; 
       }
     }
 
@@ -1474,7 +1582,14 @@ console.log('shipmentId1',shipmentId)
 
                               const shipmentProductLotId = res5[0][0].shipment_product_lot_id + 1
 
-                              const shipmentProductlotId = await addShipmentProductLotsServices({shipmentProductLotId:shipmentProductLotId,shipmentProductId:shipmentProductId,companyKeyId:companyId,stockLotId:stockLotId,consumeProductQty:data1[i].consumed_quantity,userId:userId})
+                              const shipmentProductlotId = await addShipmentProductLotsCsvServices({shipmentProductLotId:shipmentProductLotId,shipmentProductId:shipmentProductId,companyKeyId:companyId,stockLotId:stockLotId,consumeProductQty:data1[i].consumed_quantity,userId:userId})
+
+                              if(shipmentProductlotId == -1){
+                                const err_message = 'Row no # ' + rowcount + ' stock is 0 for consume product # ' + data1[i].consumed_product;
+                              errors.push({err_message});
+                              }
+
+                              await placeShipmentCsvServices({shipmentId:shipmentId,userId:userId})
 
                             //  CALL usp_add_shipment_product_lots_csv(shipment_product_id, companykey_id, stock_lotid, consumedquantity, user_id, is_add,shipment_productlot_id);
 
@@ -1521,19 +1636,20 @@ console.log('shipmentId1',shipmentId)
 
               const linkOrderId = await shipmentDAO.getLinkOrderId({buyerOrderNumber:data1[i].buyer_order_number, companyKeyId:companyId})
 
+
               if (linkOrderId > 0) {
 
-                await linkShipment({shipmentId:shipmentId,orderId:linkOrderId,userId:userId})
+                await linkShipment({shipment_id:shipmentId,shipmentId:shipmentId,order_id:linkOrderId,orderId:linkOrderId,created_by:userId,userId:userId})
+                
 
                 // CALL `usp_link_shipment` (shipmentid ,linkedorder_id , user_id, b_result );
-              }
-              // } else {
+              } else {
 
-              //   const err_message = 'Row no # ' + rowcount + ' Buyer Order Number #' + data1[i].buyer_order_number + ' does not exist';
-              //   errors.push({err_message});
+                 const err_message = 'Row no # ' + rowcount + ' Buyer Order Number #' + data1[i].buyer_order_number + ' does not exist';
+                 errors.push({err_message});
               
 
-              // }
+               }
 
 
             } else {
@@ -1891,8 +2007,8 @@ export default {
   rejectShipmentDocumentServices,
   updateShipmentProductServices,
   updateShipmentServices,
-  cancelShipmentServices, placeShipmentServices, addShipmentProductLotsServices, deleteExtVendorShipmentServices, deleteExtVendorShipmentProductServices, validateStockServices, getShipmentProductIdServices, getShipmentProductIdCsvServices, shipmentLotsServices, shipmentTraceByOrderIdServices, shipmentTraceByShipmentIdServices,
+  cancelShipmentServices, placeShipmentServices, addShipmentProductLotsServices, addShipmentProductLotsCsvServices,deleteExtVendorShipmentServices, deleteExtVendorShipmentProductServices, validateStockServices, getShipmentProductIdServices, getShipmentProductIdCsvServices, shipmentLotsServices, shipmentTraceByOrderIdServices, shipmentTraceByShipmentIdServices,
   getShipmentIdByInvoiceNumberServices, getShipmentIdByInvoiceNumberCsvServices, getShipmentTraceService, checkShipmentLotsServices, checkProductLotsDuplicateServices, rejectShipmentServices, uploadShipmentServices, updateShipmentDocumentServices, updateReturnShipmentStockServices, updateShipmentProductLotServices, getShipmentCertificateServices, extVendorUpdateServices, extVendorProductUpdateServices, getExportDocumentShipmentIdServices, getShipmentDocumentServices, updateReversalReceRejShipmentServices, getShipmentEmailUsersServices, updateShipmentProductReceQtyServices, validateShipmentLotExistenceServices, getShipmentIdByAssetsIdServices, getShipmentProductsByOrderIdServices, getShipmentGeoTraceService, getShipmentProductByShipmentIdServices
   , getBuyerCompanies,
-  getCompanyBu, createShipmentCsv,uploadProductServices
+  getCompanyBu, createShipmentCsv,uploadProductServices,placeShipmentCsvServices
 }
