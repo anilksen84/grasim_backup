@@ -22,6 +22,8 @@ const getUsers = async (req, res) => {
 
 const getUsersListing = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} getUsersListing`, { filepath: filePath })
+    req.query.userId=req.user.userId
+    req.query.companyId= req.user.companyId
     const results = await userValidator.listUsersCompanyValidator.validateAsync(req.query)
     const [data, totalRecords] = await userService.listUsersforCompany(results)
     res.send({
