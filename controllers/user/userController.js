@@ -97,6 +97,7 @@ const updateUserDetails = async (req, res) => {
 
 const updateUserManagementDetails = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} updateUserManagementDetails`, { filepath: filePath })
+    req.body.userId = req.user.userId
     const results = await userValidator.updateUserManagementDetails.validateAsync(req.body)
     const data = await userService.updateUserManagementDetails(results)
     res.send({
