@@ -1282,10 +1282,10 @@ const uploadProductServices = async (value,companyId,userId) => {
 
   await sequelize.query(`BEGIN`);
   const errors = [];
-  const checkExists = value.shipmentEntities.length
-  const data1 = value.shipmentEntities
+  const checkExists = value.productEntities.length
+  const data1 = value.productEntities
    
-  console.log('length',checkExists)
+  console.log('length',data1)
 
   if (checkExists > 0) {
 
@@ -1302,11 +1302,11 @@ const uploadProductServices = async (value,companyId,userId) => {
             // console.log('buyer1 ', err_message)
             
             errors.push({err_message});
-
+ 
 
           }else{
 
-            await shipmentDAO.insertProduct({ productName: data1[i].product_name,product_description: data1[i].product_description,product_categorytype_id: getProductCategoryTypeId,product_uom: data1[i].product_uom,userId: userId })
+            await shipmentDAO.insertProduct({ productName: data1[i].product_name,product_description: data1[i].product_description,product_categorytype_id: getProductCategoryTypeId,product_uom: data1[i].product_unit,userId: userId })
 
           }
 
@@ -1322,6 +1322,18 @@ const uploadProductServices = async (value,companyId,userId) => {
 
     }
   
+  }
+
+  if (errors.length == 0) {
+   
+    await sequelize.query(`COMMIT`);
+    return true
+  } else {
+    await sequelize.query(`ROLLBACK`);
+    //  console.log('Found errors')
+    // console.log('Errors',errors)
+    throw new APIError(httpStatus.CONFLICT, errors);
+
   }
 
   

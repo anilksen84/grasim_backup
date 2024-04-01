@@ -13,7 +13,7 @@ class UploadProductEntityMapper extends IEntityMapper {
         uploadProductEntity.product_name = data['product_name*']
         uploadProductEntity.product_type = data['product_type*']
         uploadProductEntity.product_unit = data['product_unit*']
-        uploadProductEntity.order_description = data['product_description'] != undefined ? data['product_description'] : null
+        uploadProductEntity.product_description = data['product_description'] != undefined ? data['product_description'] : null
         uploadProductEntity.created_by = userId
         
         return uploadProductEntity

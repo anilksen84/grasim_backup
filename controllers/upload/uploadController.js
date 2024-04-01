@@ -244,7 +244,7 @@ const uploadFile = async (req, res) => {
     }
 
     if (type == 'Product') {
-        
+        console.log('hereeee')
         const result = await shipmentService.uploadProductServices(productEntities,companyId,userId)
     }
    

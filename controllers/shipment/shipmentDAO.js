@@ -3599,7 +3599,7 @@ const getProductCategoryTypeId = async (value) => {
 }
 
 const checkProductExists = async (value) => {
-    const res = await sequelize.query(`SELECT COUNT(*) INTO CheckExists FROM product
+    const res = await sequelize.query(`SELECT COUNT(*) FROM product
     WHERE TRIM(product_name) = $productName and is_deleted =0`,
         {
             bind: value,
@@ -3612,8 +3612,9 @@ const checkProductExists = async (value) => {
 }
 
 const insertProduct = async (value) => {
-    const res = await sequelize.query(`INSERT INTO product (product_name, product_description,  product_type_id,product_uom,created_by)
-    VALUES ($productName, $product_description, $product_categorytype_id, $product_uom,$userId);`,
+    console.log(value)
+    const res = await sequelize.query(`INSERT INTO product (product_id,product_name, product_description,  product_type_id,product_uom,created_by)
+    VALUES ((select MAX(product_id) from product) + 1, $productName, $product_description, $product_categorytype_id, $product_uom,$userId);`,
         {
             bind: value,
             type: QueryTypes.INSERT
