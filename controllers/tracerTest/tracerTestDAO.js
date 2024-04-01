@@ -176,7 +176,7 @@ const getAllTracerTRF = async (values) => {
             )
             AND (
             $fromDate :: varchar is null OR $toDate :: varchar is null OR $fromDate :: varchar = '' OR $toDate :: varchar = ''
-              OR (tracer_trf.created_date >= CAST($fromDate :: varchar AS DATE)  
+              OR (tracer_trf.created_date >= CAST($fromDate :: varchar AS DATE)  )
               AND tracer_trf.created_date < DATE_ADD(CAST($toDate :: varchar AS DATE), INTERVAL '1 DAY')
             )
             AND
@@ -184,7 +184,7 @@ const getAllTracerTRF = async (values) => {
                   WHEN $userId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1) THEN
                   tracer_trf.tracer_region = (SELECT country FROM company WHERE company_id=$companyKeyId)
                   ELSE tracer_trf.tracer_region is not null            
-              END)))ORDER BY tracer_trf.trf_id DESC LIMIT $pageSize OFFSET $recordStartCount;`,
+              END))ORDER BY tracer_trf.trf_id DESC LIMIT $pageSize OFFSET $recordStartCount;`,
     {
       type: QueryTypes.SELECT,
       bind: values,
@@ -1175,7 +1175,7 @@ INNER JOIN vw_companies vwc ON vwc.company_key_id = ttf.company_key_id
 LEFT JOIN product_type pt ON pt.product_type_id = ttf.product_type_id
 LEFT JOIN company cc ON cc.company_id = ttf.company_key_id
 WHERE
-  ttf.company_key_id IN (SELECT company_key_id FROM vw_companies WHERE is_deleted = 0) AND ttf.is_deleted=0 AND courier_id is not null
+  (ttf.company_key_id IN (SELECT company_key_id FROM vw_companies WHERE is_deleted = 0) AND ttf.is_deleted=0 AND courier_id is not null
   AND ($searchText::varchar IS NULL OR vwc.company_name LIKE CONCAT('%', $searchText::varchar, '%')
   OR vwc.company_name LIKE CONCAT('%', $searchText::varchar, '%')
     OR ttf.courier_id LIKE CONCAT('%', $searchText::varchar, '%')    
@@ -1190,15 +1190,15 @@ WHERE
             )
   AND (
       $fromDate :: varchar is null OR $toDate :: varchar is null OR $fromDate :: varchar = '' OR $toDate :: varchar = ''
-      OR ttf.created_date >= CAST($fromDate::varchar AS DATE)  
+      OR (ttf.created_date >= CAST($fromDate::varchar AS DATE)  )
       AND ttf.created_date < DATE_ADD(CAST($toDate::varchar AS DATE), INTERVAL '1 DAY')
   )
   
-  AND (
-      $userId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1) AND
-      ttf.tracer_region = (SELECT country FROM company WHERE company_id = $companyKeyId)
-      OR ttf.tracer_region IS NOT NULL
-  )
+  (CASE 
+    WHEN $userId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1) THEN
+    ttf.tracer_region = (SELECT country FROM company WHERE company_id=$companyKeyId)
+    ELSE ttf.tracer_region is not null            
+END))
 ORDER BY ttf.trf_id DESC ;`, {
     bind: values,
     type: QueryTypes.SELECT
