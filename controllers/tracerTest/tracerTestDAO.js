@@ -196,8 +196,7 @@ const getAllTracerTRF = async (values) => {
 //DAO to get record count of all Tracer TRF (Marketing and Lab Team)
 const getRecordCountAllTracerTRF = async (values) => {
   const allTracerTRFCount = await sequelize.query(
-    `
-  SELECT COUNT(*)
+    `SELECT count(*)     
   FROM tracer_trf 
   INNER JOIN vw_companies vwc ON vwc.company_key_id = tracer_trf.company_key_id 
   WHERE  (tracer_trf.company_key_id IN (SELECT company_key_id FROM vw_companies WHERE is_deleted=0) AND tracer_trf.is_deleted=0 AND courier_id is not null
@@ -213,11 +212,11 @@ const getRecordCountAllTracerTRF = async (values) => {
                     OR $trfStatus:: varchar = 'Under Testing' AND tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
                     OR $trfStatus:: varchar = 'Verified' AND tracer_trf.is_verified = 1 AND tracer_trf.is_reject_reason = 0
                     OR $trfStatus:: varchar = 'Not Verified' AND tracer_trf.is_rejected = 1 AND tracer_trf.is_reject_reason = 0
-                    OR $trfStatus:: varchar = 'Rejected' AND tracer_trf.is_submitted = 1 AND tracer_trf.is_reject_reason = 1                
+                    OR $trfStatus:: varchar = 'Rejected' AND tracer_trf.is_submitted = 1 AND tracer_trf.is_reject_reason = 1               
             )
             AND (
             $fromDate :: varchar is null OR $toDate :: varchar is null OR $fromDate :: varchar = '' OR $toDate :: varchar = ''
-              OR (tracer_trf.created_date >= CAST($fromDate :: varchar AS DATE)  
+              OR (tracer_trf.created_date >= CAST($fromDate :: varchar AS DATE)  )
               AND tracer_trf.created_date < DATE_ADD(CAST($toDate :: varchar AS DATE), INTERVAL '1 DAY')
             )
             AND
@@ -225,7 +224,7 @@ const getRecordCountAllTracerTRF = async (values) => {
                   WHEN $userId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1) THEN
                   tracer_trf.tracer_region = (SELECT country FROM company WHERE company_id=$companyKeyId)
                   ELSE tracer_trf.tracer_region is not null            
-              END)));`,
+              END));`,
     {
       type: QueryTypes.SELECT,
       bind: values,
@@ -1110,6 +1109,7 @@ ORDER BY tracer_trf.trf_id DESC`, {
 
 // DAO for Download TRF
 const downloadTrf = async (values) => {
+  console.log("KHANS Download", values)
   const resp = await sequelize.query(
     `SELECT
   ttf.courier_id,
