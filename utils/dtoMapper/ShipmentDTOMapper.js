@@ -42,6 +42,8 @@ class ShipmentDTOMapper extends IDTOMapper {
         shipment.rInvoiceNumber = shipmentData.r_invoice_number != undefined ? shipmentData.r_invoice_number : null
         shipment.consumeProductUom = shipmentData.consume_product_uom != undefined ? shipmentData.consume_product_uom : null
         shipment.consumeProductQty = shipmentData.consume_product_qty != undefined ? shipmentData.consume_product_qty : null
+        shipment.tempWrapWeftConsume = shipmentData.temp_wrap_weft_consume != undefined ? shipmentData.temp_wrap_weft_consume : null
+        shipment.supplierCompanyKeyId2 = shipmentData.supplier_company_key_id != undefined ? shipmentData.supplier_company_key_id : null
         shipment.status = shipmentData.status
         shipment.isShipped = shipmentData.is_shipped
         shipment.shipmentDate = shipmentData.shipment_date

@@ -2118,6 +2118,7 @@ const downloadIncomingShipments = async (buyerCompanyId, searchText) => {
                                     sp.product_uom,
                                     sp.blend_percentage,
                                     sp.product_qty_received,
+                                    
                                     sp.product_received_description                         
                                 FROM shipment     
                                 INNER JOIN shipment_product sp ON sp.shipment_id = shipment.shipment_id AND sp.is_deleted=0
@@ -2187,7 +2188,9 @@ const downloadOutgoingShipments = async (sellerCompanyId, searchText) => {
                                             sp.product_received_description,
                                             s.invoice_number as r_invoice_number,
                                             sl.product_uom as consume_product_uom,
-                                            spl.consume_product_qty
+                                            spl.consume_product_qty,
+                                            p.product_name as temp_wrap_weft_consume,
+                                            c.company_name as supplier_company_key_id
                                             
                                     FROM shipment
 
@@ -2199,6 +2202,7 @@ const downloadOutgoingShipments = async (sellerCompanyId, searchText) => {
                                     inner join shipment_product_lots spl ON sp.shipment_product_id = spl.shipment_product_id
                                     inner join stock_lots sl ON sl.stock_lot_id= spl.consume_stock_lot_id
                                     inner join shipment s ON sl.shipment_id= s.shipment_id
+                                    inner join company c on c.company_id = sl.supplier_company_key_id
                                     LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id   
                                     LEFT JOIN order_shipments os ON os.shipment_id = shipment.shipment_id AND os.is_deleted=0
                                     LEFT JOIN orders o ON o.order_id = os.order_id
