@@ -52,8 +52,7 @@ const addUserValidator = Joi.object().keys({
     password: Joi.string().required(),
     companyId: Joi.number().required(),
     isActive: Joi.number().max(1).required(),
-    notifyUsersEmail: Joi.string()
-        .email({ minDomainSegments: 2, tlds: { allow: ['com', 'net'] } }).required(),
+    notifyUsersEmail: Joi.string().allow(''),
     userType: Joi.string().required(),
     viewAccess: Joi.number().max(1).required(),
     editAccess: Joi.number().max(1).required(),

@@ -22,7 +22,7 @@ const getAllUsers = async (search_text, page_size, recordStartCount) => {
                                                 OR u.last_name like concat('%', $3::varchar, '%')
                                                 OR u.email like concat('%', $3::varchar, '%')
                                                 )
-                                            ORDER BY u.first_name
+                                            ORDER BY u.user_id desc
                                              LIMIT $1 OFFSET $2`, {
         bind: [page_size, recordStartCount, search_text],
         type: QueryTypes.SELECT
