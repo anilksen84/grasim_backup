@@ -145,23 +145,23 @@ const deleteShipmentProduct = async (value) => {
   // const ShipmentId = await shipmentDAO.selectShipmentId(value)
   // value.shipmentId = ShipmentId[0].shipment_id selectProductId
   const isReceived = await shipmentDAO.selectIsReceived(value);
-  
-  if(isReceived.length > 0) {
-  value.isReceived = isReceived[0].is_received;
-  value.isShipped = isReceived[0].is_shipped;
-  }else{
+
+  if (isReceived.length > 0) {
+    value.isReceived = isReceived[0].is_received;
+    value.isShipped = isReceived[0].is_shipped;
+  } else {
     value.isReceived = 0;
     value.isShipped = 0;
   }
   if (value.isReceived == 0 && value.isShipped == 0) {
     await shipmentDAO.deleteShipmentProductLots(value);
     const selectProductId = await shipmentDAO.selectProductId(value);
-    if(selectProductId.length > 0) {
+    if (selectProductId.length > 0) {
       value.productId = selectProductId[0].product_id;
-      }else{
-        value.productId = 0;
-        
-      }
+    } else {
+      value.productId = 0;
+
+    }
     console.log('here111')
     const orderId = await shipmentDAO.selectOrderId(value);
     if (orderId.length == 0) {
@@ -176,14 +176,14 @@ const deleteShipmentProduct = async (value) => {
   else {
     throw new APIError(httpStatus.CONFLICT, shipmentMessage.error.productAlreadyDeleted);
   }
-}; 
+};
 const createExtShipment = async (value) => {
-  const createdDate = await shipmentDAO.selectOrderId(value); 
+  const createdDate = await shipmentDAO.selectOrderId(value);
   value.createdDate = createdDate[0]?.created_date;
   value.modifiedDate = createdDate[0]?.created_date;
   const ext_vendor_shipment_id1 = await shipmentDAO.getNextIdToInsertExtVendorShipmentId(value);
   value.ext_vendor_shipment_id = ext_vendor_shipment_id1
-  await shipmentDAO.insertIntoExtShipment(value); 
+  await shipmentDAO.insertIntoExtShipment(value);
   return ext_vendor_shipment_id1
 };
 const viewExtShipment = async (value) => {
@@ -470,6 +470,9 @@ const generateShipmentAutoOrder = async (results) => {
   }
   const orderId = await getNextIdToInsert("order_id", "orders");
   // TODO : INSERT ORDER IN THE ORDER TABLE
+  if (results.orderNumber == '') {
+    results.orderNumber = 'SYS-'.concat(Math.floor(Math.random() * 100000))
+  }
   const orderEntity = new OrderEntityMapper().map({ orderId: orderId, shipmentId: results.shipmentId, assetId, orderNumber: results.orderNumber, orderDescription, orderStatus, orderCompanyKeyId, supplierCompanyKeyId, userId: results.userId });
   orderEntity.shipment_id = results.shipmentId
   orderEntity.created_by = results.userId
@@ -879,7 +882,7 @@ const addShipmentProductLotsServices = async (value) => {
 }
 
 const deleteExtVendorShipmentServices = async (value) => {
-console.log(value)
+  console.log(value)
   //delete Ext vandor shipment from Ext shipment table
   const isDeleted = await shipmentDAO.deleteExtVendorShipment(value)
 
@@ -1083,7 +1086,7 @@ const getShipmentGeoTraceService = async (value) => {
 
   const assetsId = await shipmentDAO.getAssetsIdForTrace(value);
 
-  if (assetsId != '') { 
+  if (assetsId != '') {
 
     const resultShip = await shipmentDAO.getViewShipmentsIds({ assetsId: assetsId })
 
@@ -1628,7 +1631,7 @@ const extVendorUpdateServices = async (value) => {
 const extVendorProductUpdateServices = async (value) => {
 
   const isUpdated = await shipmentDAO.extVendorProductUpdate(value)
-console.log("IS UPDATEDD",isUpdated)
+  console.log("IS UPDATEDD", isUpdated)
   return 1;
 
 }
@@ -1729,18 +1732,18 @@ const getShipmentIdByAssetsIdServices = async (value) => {
 
   const result = await shipmentDAO.getShipmentIdByAssetsId(value)
 
-  if(result.length > 0){
+  if (result.length > 0) {
 
     const shipmentId = result[0].shipment_id
 
-    return await getShipmentGeoTraceService({shipmentId:shipmentId})
+    return await getShipmentGeoTraceService({ shipmentId: shipmentId })
 
-  }else{
+  } else {
 
     throw new APIError(httpStatus.NOT_FOUND, 'Shipment Id not Found ')
   }
 
-  
+
 
 }
 
@@ -1846,6 +1849,6 @@ export default {
   updateShipmentServices,
   cancelShipmentServices, placeShipmentServices, addShipmentProductLotsServices, deleteExtVendorShipmentServices, deleteExtVendorShipmentProductServices, validateStockServices, getShipmentProductIdServices, getShipmentProductIdCsvServices, shipmentLotsServices, shipmentTraceByOrderIdServices, shipmentTraceByShipmentIdServices,
   getShipmentIdByInvoiceNumberServices, getShipmentIdByInvoiceNumberCsvServices, getShipmentTraceService, checkShipmentLotsServices, checkProductLotsDuplicateServices, rejectShipmentServices, uploadShipmentServices, updateShipmentDocumentServices, updateReturnShipmentStockServices, updateShipmentProductLotServices, getShipmentCertificateServices, extVendorUpdateServices, extVendorProductUpdateServices, getExportDocumentShipmentIdServices, getShipmentDocumentServices, updateReversalReceRejShipmentServices, getShipmentEmailUsersServices, updateShipmentProductReceQtyServices, validateShipmentLotExistenceServices, getShipmentIdByAssetsIdServices, getShipmentProductsByOrderIdServices, getShipmentGeoTraceService, getShipmentProductByShipmentIdServices
-  , getBuyerCompanies,getExternalShipmentDetailsById,
+  , getBuyerCompanies, getExternalShipmentDetailsById,
   getCompanyBu, getBuyerOrders, generateShipmentAutoOrder
 }
