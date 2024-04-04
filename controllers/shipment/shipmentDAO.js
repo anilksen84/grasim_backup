@@ -2079,7 +2079,7 @@ const getChildCompanyIdFromParentCompanyId = async (id) => {
         })
 }
 
-const downloadIncomingShipments = async (buyerCompanyId, searchText) => {
+const downloadIncomingShipments = async (buyerCompanyId, searchText,fromDate, toDate) => {
     return await sequelize.query(`SELECT 	shipment.shipment_id,
                                     shipment.invoice_number,
                                     shipment.invoice_date,
@@ -2139,14 +2139,22 @@ const downloadIncomingShipments = async (buyerCompanyId, searchText) => {
                                             OR invoice_number like concat('%', $2::varchar, '%')
                                             OR o.order_number like concat('%', $2::varchar, '%')                
                                         )
+
+                                        AND ( 
+                                            $3::varchar is null
+                                             OR (
+                                                shipment.shipment_date >= CAST($3::varchar AS DATE)  
+                                                        AND shipment.shipment_date < DATE_ADD(CAST($4::varchar AS DATE), INTERVAL '1 DAY')
+                                                ) 
+                                             )
                                 
                                 ORDER BY shipment.created_date DESC ;`, {
-        bind: [buyerCompanyId, searchText],
+        bind: [buyerCompanyId, searchText,fromDate, toDate],
         type: QueryTypes.SELECT
     })
 }
 
-const downloadOutgoingShipments = async (sellerCompanyId, searchText) => {
+const downloadOutgoingShipments = async (sellerCompanyId, searchText,fromDate, toDate) => {
     return await sequelize.query(`SELECT 	shipment.shipment_id,
                                             shipment.invoice_number,
                                             shipment.invoice_date,
@@ -2215,9 +2223,16 @@ const downloadOutgoingShipments = async (sellerCompanyId, searchText) => {
                                                 OR vwc.company_name like concat('%', $2::varchar, '%')
                                                 OR shipment.invoice_number like concat('%', $2::varchar, '%')
                                                 OR o.order_number like concat('%', $2::varchar, '%')                
-                                            )		
+                                            )	
+                                            AND ( 
+                                                $3::varchar is null
+                                                 OR (
+                                                    shipment.shipment_date >= CAST($3::varchar AS DATE)  
+                                                            AND shipment.shipment_date < DATE_ADD(CAST($4::varchar AS DATE), INTERVAL '1 DAY')
+                                                    ) 
+                                                 )
                                     ORDER BY shipment.created_date DESC ;`, {
-        bind: [sellerCompanyId, searchText],
+        bind: [sellerCompanyId, searchText,fromDate, toDate],
         type: QueryTypes.SELECT
     })
 }

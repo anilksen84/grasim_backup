@@ -84,7 +84,9 @@ const createShipment = Joi.object().keys({
 const downloadShipmentsValidator = Joi.object().keys({
     companyId: Joi.number().required(), // TODO : TO REMOVE THIS VALIDATION AND GET COMPANY ID FROM LOGIN INFO 
     searchText: Joi.string().allow("").required(),
-    shipmentStatus: Joi.string().allow("").required()
+    shipmentStatus: Joi.string().allow("").required(),
+    fromDate: Joi.date().format('YYYY-MM-DD').raw().allow(""),
+    toDate: Joi.date().format('YYYY-MM-DD').raw().allow(""),
 }).options({ abortEarly: false });
 
 const getShipmentsValidator = Joi.object().keys({

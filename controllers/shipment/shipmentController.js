@@ -748,7 +748,7 @@ const getShipments = async (req, res) => {
     });
   }
   else if (action.action == SHIPMENTS.DOWNLOAD) {
-    const result = await shipmentValidator.downloadShipmentsValidator.validateAsync({ companyId, searchText: action.searchText, shipmentStatus: action.shipmentStatus })
+    const result = await shipmentValidator.downloadShipmentsValidator.validateAsync({ companyId, searchText: action.searchText, shipmentStatus: action.shipmentStatus,fromDate: action.fromDate,toDate: action.toDate })
     let data
     if (action.type == SHIPMENTS.INCOMING) {
       logger.info(`${LoggerMessages.infoMessages.entered} downloadIncomingShipments`, { filepath: filePath })
@@ -761,7 +761,7 @@ const getShipments = async (req, res) => {
       logger.info(`${LoggerMessages.infoMessages.exited} downloadOutgoingShipments`, { filepath: filePath })
     }
 
-    res.status(httpStatus.OK)
+    res.status(httpStatus.OK) 
       .send({
         success: true,
         msg: SHIPMENTS.FETCHED_SUCCESS_MESSAGE,

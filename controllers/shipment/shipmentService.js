@@ -229,6 +229,12 @@ const downloadIncomingShipments = async (result) => {
   if (result.searchText == '') {
     result.searchText = null
   }
+  if (result.fromDate == '') {
+    result.fromDate = null
+  }
+  if (result.toDate == '') {
+    result.toDate = null
+  }
   const parentCompanyId = await shipmentDAO.getChildCompanyIdFromParentCompanyId(result.companyId)
   const _ids = [];
   _ids.push(result.companyId)
@@ -238,7 +244,7 @@ const downloadIncomingShipments = async (result) => {
       _ids.push(parentCompanyId[i].company_key_id)
     }
   }
-  const temp = await shipmentDAO.downloadIncomingShipments(_ids, result.searchText)
+  const temp = await shipmentDAO.downloadIncomingShipments(_ids, result.searchText,result.fromDate, result.toDate)
   res.push(...temp)
   return res.filter((shipment) => getStatus(shipment.status, result.shipmentStatus)).map((shipment) => new ShipmentDTOMapper().map(shipment))
 }
@@ -303,8 +309,16 @@ const getOutgoingShipments = async (result) => {
 }
 
 const downloadOutgoingShipments = async (result) => {
+  console.log(result)
   if (result.searchText == '') {
     result.searchText = null
+  }
+  
+  if (result.fromDate == '') {
+    result.fromDate = null
+  }
+  if (result.toDate == '') {
+    result.toDate = null
   }
   const parentCompanyId = await shipmentDAO.getChildCompanyIdFromParentCompanyId(result.companyId)
   const _ids = [];
@@ -315,7 +329,7 @@ const downloadOutgoingShipments = async (result) => {
       _ids.push(parentCompanyId[i].company_key_id)
     }
   }
-  const temp = await shipmentDAO.downloadOutgoingShipments(_ids, result.searchText)
+  const temp = await shipmentDAO.downloadOutgoingShipments(_ids, result.searchText,result.fromDate,result.toDate) 
   res.push(...temp)
   return res.filter((shipment) => getStatus(shipment.status, result.shipmentStatus)).map((shipment) => new ShipmentDTOMapper().map(shipment))
 }
