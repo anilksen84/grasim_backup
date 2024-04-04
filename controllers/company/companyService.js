@@ -616,57 +616,61 @@ const updateCompanyAdmin = async (value) => {
 
         const data = await companyDAO.getCompanyId(value);
 
-        //console.log('data',data)
+        if(data.length > 0) {
 
-        const companyId = data[0].company_id
+                    //console.log('data',data)
 
-       // console.log('companyKeyId',companyId)
+                    const companyId = data[0].company_id
 
-        value.companyId = companyId
+                    console.log('companyKeyId',companyId)
 
-        await companyDAO.updateCompanyAdmin(value);
+                    value.companyId = companyId
 
-        // await companyDAO.createCompanyTypeMap(value);
+                    await companyDAO.updateCompanyAdmin(value);
 
-        // const data2 = await sequelize.query(`SELECT MAX(company_key_id) as company_key_id FROM company_type_map`);
+                    // await companyDAO.createCompanyTypeMap(value);
 
-        // const companyKeyId = data2[0][0].company_key_id
+                    // const data2 = await sequelize.query(`SELECT MAX(company_key_id) as company_key_id FROM company_type_map`);
 
-        // value.companyKeyId = companyKeyId
+                    // const companyKeyId = data2[0][0].company_key_id
+
+                    // value.companyKeyId = companyKeyId
 
 
-        // if (value.companyTypeId == 11) {
+                    // if (value.companyTypeId == 11) {
 
-        //     await companyDAO.createForestProductMap(value);
+                    //     await companyDAO.createForestProductMap(value);
 
-        // }
+                    // }
 
-        // if (value.companyTypeId == 10) {
+                    // if (value.companyTypeId == 10) {
 
-        //     await companyDAO.pulpConversionFactor(value);
+                    //     await companyDAO.pulpConversionFactor(value);
 
-        // }
+                    // }
 
-        // var rolesIds = value.companyRolesIds + ','
-        // var array = new Array();
+                    // var rolesIds = value.companyRolesIds + ','
+                    // var array = new Array();
 
-        // array = rolesIds.split(',');
+                    // array = rolesIds.split(',');
 
-        // if (array.length > 0) {
+                    // if (array.length > 0) {
 
-        //     for (var i = 0; i < array.length; i++) {
+                    //     for (var i = 0; i < array.length; i++) {
 
-        //         if (array[i] != '') {
+                    //         if (array[i] != '') {
 
-        //             value.companyRolesValues = array[i]
+                    //             value.companyRolesValues = array[i]
 
-        //             await companyDAO.createCompanyRoles(value);
+                    //             await companyDAO.createCompanyRoles(value);
 
-        //         }
-        //     }
+                    //         }
+                    //     }
 
-        // }
-
+                    // }
+        }else{
+            throw new APIError(httpStatus.CONFLICT, 'Company Id not Exists');
+        }
        // console.log(companyKeyId)
         await sequelize.query(`COMMIT`);
 

@@ -1696,7 +1696,7 @@ const checkCompanyExists = async (value) => {
 }
 
 const getCompanyId = async (value) => {
-   
+   console.log(value)
     return await sequelize.query(`SELECT company_id FROM vw_companies WHERE company_key_id = $companyId;`, {
         type: QueryTypes.SELECT,
         bind: value
