@@ -1620,7 +1620,7 @@ console.log('shipmentId1',shipmentId)
 
                 } else {
 
-                  if (data1[i].consumed_product != null || data1[i].consumed_product != '') {
+                  if (data1[i].consumed_product != '') {
 
                     const err_message = 'Row no # ' + rowcount + ' Found issue in validation of consume product # ' + data1[i].consumed_product;
                     errors.push({err_message});
@@ -1648,7 +1648,7 @@ console.log('shipmentId1',shipmentId)
             }
 
             if (data1[i].buyer_order_number != '') {
-
+              console.log('wehere1',autoOrderNumber)
               const linkOrderId = await shipmentDAO.getLinkOrderId({buyerOrderNumber:data1[i].buyer_order_number, companyKeyId:companyId})
 
 
@@ -1669,10 +1669,12 @@ console.log('shipmentId1',shipmentId)
 
             } else { 
 
-              const autoOrderNumber = await orderServices.generateOrder({shipmentId:shipmentId, orderNumber:data1[i].buyer_order_number,userId:userId})
+              const autoOrderNumber = await orderServices.generateOrder(shipmentId, data1[i].buyer_order_number,userId)
+
+              //console.log('wehere',autoOrderNumber)
 
               //CALL `usp_generate_shipment_auto_order` (shipmentid, '', user_id, b_result,  auto_order_number);
-             // const autoOrderNumber = 1;
+              //const autoOrderNumber = 1;
 
               if (autoOrderNumber == 0) {
 

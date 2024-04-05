@@ -160,8 +160,9 @@ const uploadFile = async (req, res) => {
         //3
         rows.push(...temp)
         headers.push(...header)
+        console.log('Data1',temp)
     })
-
+    console.log('Data',rows)
     rows.map((r, index) => {
         const row = uploadService.toString(r)
         row.companyTypeId = companyTypeId
@@ -190,6 +191,8 @@ const uploadFile = async (req, res) => {
             logger.info(`${LoggerMessages.infoMessages.entered} ShipmentUpload`,{filepath: filePath})
             
             data = uploadValidator.ShipmentValidator.validate(row)
+
+            
             
             if (data.error) {
                 data.error.details.map((err) => {

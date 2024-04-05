@@ -1,4 +1,5 @@
 import sequelize from "../config/config.js";
+import { QueryTypes } from "sequelize";
 
 // CHECK IF SOMETHING WITH THE NAME EXISTS IN THE SYSTEM
 export const checkIfSomethingExists = async (table_name, column_name, value) => {
@@ -39,7 +40,7 @@ export const getId = async (id, columnValue1, tableName, columnName1) => {
             bind: value,
             type: QueryTypes.SELECT
         });
-    }
+}
 // HELPER SERVICE TO FILTER ON STATUS
 export const getStatus = (status, compare_status) => {
     if (compare_status == "") {

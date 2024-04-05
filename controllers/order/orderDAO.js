@@ -1117,6 +1117,7 @@ const getNewIncomingOrdersCount = async (value) => {
   };
 
   const generateOrder = async (value) => {
+    console.log(value)
     await sequelize.transaction(async (t) => {
         // Create order
         await sequelize.query( `INSERT INTO orders (
@@ -1126,7 +1127,7 @@ const getNewIncomingOrdersCount = async (value) => {
           ) VALUES (
             $order_number, $order_company_key_id, $supplier_company_key_id,
             NOW(), NOW() + INTERVAL '1 DAY', $order_description, $order_status, 
-            1, 1, 1, $asset_id_temp, $created_by
+            1, 1, 1, $asset_id, $created_by
           );
           `,
           {
@@ -1163,7 +1164,7 @@ const getNewIncomingOrdersCount = async (value) => {
         // Update shipmment table for is_linked column to 1
         await sequelize.query(
             `UPDATE shipment 
-            SET is_linked =1, asset_id = asset_id_temp
+            SET is_linked =1, asset_id = $asset_id
             WHERE shipment_id = $shipment_id;
             `,
             {
@@ -1171,7 +1172,7 @@ const getNewIncomingOrdersCount = async (value) => {
               type: QueryTypes.UPDATE,
               transaction: t,
           });
-        
+         
     })
   };
   const getSupplierCompanies = async(value)=>{

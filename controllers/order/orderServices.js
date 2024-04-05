@@ -1,6 +1,6 @@
 import sequelize from "../../config/config.js"
 import { v4 } from 'uuid';
-import { QueryTypes } from 'sequelize';
+//import { QueryTypes } from 'sequelize';
 import orderDAO from "./orderDAO.js";
 // import { UomDTO } from "../../utils/DTO/uomDTO.js";
 import { UomDTOMapper } from "../../utils/dtoMappers/uomDTOMapper.js"
@@ -1202,19 +1202,27 @@ const getLinkingOrders = async (result) => {
 
 const generateOrder = async (shipmentId, orderNumber, userId) => {
   const checkExists = await checkIfSomethingExists("order_shipments", "shipment_id", shipmentId);
+  const text1 = "SYS-";
+  const assetId = ''
+  const text2 = Math.floor((Math.random())*(90000-50000+1))+50000;
   if (!checkExists) {
-    if (orderNumber = '')
-      orderNumber = concat('SYS-', FLOOR(rand() * 90000 + 10000));
+    if (orderNumber == '')
+   //concat('SYS-', FLOOR(rand() * 90000 + 10000));
+    orderNumber = text1.concat(text2);
     const orderDescription = 'AUTO-GENERATED Order by system';
     const orderStatus = 'Placed';
     const orderCompanyKeyId = await getId("buyer_company_key_id", shipmentId, "shipment", "shipment_id");
+    orderCompanyKeyId = orderCompanyKeyId[0].buyer_company_key_id
+    
     const supplierCompanyKeyId = await getId("seller_company_key_id", shipmentId, "shipment", "shipment_id");
-    const companyTypeId = await getId("company_type_id", orderCompanyKeyId[0], "company_type_map", "company_key_id");
-    if (companyTypeId = 6)
-      assetIdTemp = 90704;
+    supplierCompanyKeyId = supplierCompanyKeyId[0].seller_company_key_id
+    const companyTypeId = await getId("company_type_id", orderCompanyKeyId, "company_type_map", "company_key_id");
+    if (companyTypeId == 6)
+     assetId = 90704;
     // assetIdTemp = (SELECT uuid_generate_v4());
-    const orderId = getNextIdToInsert("order_id", "orders");
-    const orderEntity = new OrderEntityMapper().map({ shipmentId, orderId, orderNumber, orderDescription, orderStatus, orderCompanyKeyId, supplierCompanyKeyId, userId });
+    const orderId = await getNextIdToInsert("order_id", "orders");
+    console.log('orderNumber',orderNumber)
+    const orderEntity = new OrderEntityMapper().map({ shipmentId, orderId, orderNumber, orderDescription, orderStatus, id_1, supplierCompanyKeyId,assetId, userId });
     //const orderProductEntity = new OrderProductEntityMapper().map({ orderId, orderNumber, orderDescription, orderStatus, orderCompanyKeyId, supplierCompanyKeyId, userId});
     await orderDAO.generateOrder(orderEntity);
   }

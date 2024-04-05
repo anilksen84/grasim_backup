@@ -138,7 +138,7 @@ const ShipmentValidator = Joi.object().keys({
                     break;
             }
         });
-        return errors;
+        return errors; 
     }),
     'invoice_date*': Joi.date().format(['DD/MM/YYYY', 'DD-MM-YYYY']).raw().min('01-01-2019').max(Date.now() + ONE_YEAR).required(),
   
