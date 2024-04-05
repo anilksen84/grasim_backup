@@ -1664,12 +1664,12 @@ console.log('shipmentId1',shipmentId)
                }
 
 
-            } else {
+            } else { 
 
-             // const autoOrderNumber = await orderServices.generateOrder({shipmentId:shipmentId, orderNumber:data1[i].buyer_order_number,userId:userId})
+              const autoOrderNumber = await orderServices.generateOrder({shipmentId:shipmentId, orderNumber:data1[i].buyer_order_number,userId:userId})
 
               //CALL `usp_generate_shipment_auto_order` (shipmentid, '', user_id, b_result,  auto_order_number);
-              const autoOrderNumber = 1;
+             // const autoOrderNumber = 1;
 
               if (autoOrderNumber == 0) {
 
