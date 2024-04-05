@@ -160,9 +160,9 @@ const uploadFile = async (req, res) => {
         //3
         rows.push(...temp)
         headers.push(...header)
-        console.log('Data1',temp)
+       // console.log('Data1',temp)
     })
-    console.log('Data',rows)
+    //console.log('Data',rows)
     rows.map((r, index) => {
         const row = uploadService.toString(r)
         row.companyTypeId = companyTypeId

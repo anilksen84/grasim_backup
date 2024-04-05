@@ -1120,12 +1120,12 @@ const getNewIncomingOrdersCount = async (value) => {
     console.log(value)
     await sequelize.transaction(async (t) => {
         // Create order
-        await sequelize.query( `INSERT INTO orders (
+        await sequelize.query( `INSERT INTO orders (order_id,
             order_number, order_company_key_id, supplier_company_key_id, 
             order_date, order_expected_date, order_description, order_status, 
             is_order_placed, is_linked, is_read, asset_id, created_by
           ) VALUES (
-            $order_number, $order_company_key_id, $supplier_company_key_id,
+            (select MAX(order_id) from orders) + 1, $order_number, $order_company_key_id, $supplier_company_key_id,
             NOW(), NOW() + INTERVAL '1 DAY', $order_description, $order_status, 
             1, 1, 1, $asset_id, $created_by
           );

@@ -1203,7 +1203,7 @@ const getLinkingOrders = async (result) => {
 const generateOrder = async (shipmentId, orderNumber, userId) => {
   const checkExists = await checkIfSomethingExists("order_shipments", "shipment_id", shipmentId);
   const text1 = "SYS-";
-  const assetId = ''
+  const assetId = null
   const text2 = Math.floor((Math.random())*(90000-50000+1))+50000;
   if (!checkExists) {
     if (orderNumber == '')
@@ -1212,18 +1212,20 @@ const generateOrder = async (shipmentId, orderNumber, userId) => {
     const orderDescription = 'AUTO-GENERATED Order by system';
     const orderStatus = 'Placed';
     const orderCompanyKeyId = await getId("buyer_company_key_id", shipmentId, "shipment", "shipment_id");
-    orderCompanyKeyId = orderCompanyKeyId[0].buyer_company_key_id
+    const id_1 = orderCompanyKeyId[0].buyer_company_key_id
     
     const supplierCompanyKeyId = await getId("seller_company_key_id", shipmentId, "shipment", "shipment_id");
-    supplierCompanyKeyId = supplierCompanyKeyId[0].seller_company_key_id
-    const companyTypeId = await getId("company_type_id", orderCompanyKeyId, "company_type_map", "company_key_id");
+    
+    const companyTypeId = await getId("company_type_id", id_1, "company_type_map", "company_key_id");
     if (companyTypeId == 6)
      assetId = 90704;
     // assetIdTemp = (SELECT uuid_generate_v4());
     const orderId = await getNextIdToInsert("order_id", "orders");
     console.log('orderNumber',orderNumber)
-    const orderEntity = new OrderEntityMapper().map({ shipmentId, orderId, orderNumber, orderDescription, orderStatus, id_1, supplierCompanyKeyId,assetId, userId });
+    const orderEntity = new OrderEntityMapper().map({ shipmentId, orderId, orderNumber, orderDescription, orderStatus, orderCompanyKeyId : orderCompanyKeyId[0].buyer_company_key_id, supplierCompanyKeyId:supplierCompanyKeyId[0].seller_company_key_id,assetId, userId });
     //const orderProductEntity = new OrderProductEntityMapper().map({ orderId, orderNumber, orderDescription, orderStatus, orderCompanyKeyId, supplierCompanyKeyId, userId});
+    orderEntity.shipment_id = shipmentId
+    orderEntity.user_id = userId
     await orderDAO.generateOrder(orderEntity);
   }
 }
