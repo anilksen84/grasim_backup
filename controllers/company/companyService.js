@@ -263,12 +263,20 @@ const getCompanyListingForBrandService = async (values) => {
 // Service to get companies by role
 const getCompanyByRoleService = async (values) => {
     // Checking company type ID
+
+    // if (values.companyTypeId == 6) {
+    //     // Calling the DAO function to get companies with Inditex role
+    //     return companyDAO.companyRoleWithInditex(values);
+    // } else {
+    //     // Calling the DAO function to get companies without Inditex role
+    //     return companyDAO.companyRoleWithoutInditex(values);
+    // }
     if (values.companyTypeId == 6) {
         // Calling the DAO function to get companies with Inditex role
-        return companyDAO.companyRoleWithInditex(values);
+        return companyDAO.companyRoleWithInditexDummy(values);
     } else {
         // Calling the DAO function to get companies without Inditex role
-        return companyDAO.companyRoleWithoutInditex(values);
+        return companyDAO.companyRoleWithoutInditexDummy(values);
     }
 }
 

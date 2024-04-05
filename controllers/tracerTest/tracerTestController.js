@@ -115,7 +115,7 @@ const getAllTracerTRF = async (req, res) => {
         new tracerTestDTOMapper().map(tracerTest)
       );
       data = [responseData[0], mappedData]
-      // Setting Success Message
+      // Setting Success Message 
       successMessage = tracerTestMessage.success.fetchData;
       break;
 
@@ -159,7 +159,7 @@ const getAllTracerTRF = async (req, res) => {
       error: 0,
       message: successMessage,
       data: mappedData,
-      totalRecords: responseData[0].count,
+      totalRecords: parseInt(responseData[0].count), 
     });
   } else {
     res.status(httpStatus.OK).send({

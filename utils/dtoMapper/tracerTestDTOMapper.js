@@ -82,6 +82,7 @@ class tracerTestDTOMapper extends IDTOMapper {
     tracerTest.status=data.status;
     tracerTest.country=data.country;
     tracerTest.productTypeName = data.product_type_name;
+    tracerTest.productTypeId = data.product_type_id!=undefined?data.product_type_id:'';
     tracerTest.tracerDocument.documentName = data.document_name;
     tracerTest.tracerDocument.documentFileName = data.document_file_name;
     return tracerTest;
