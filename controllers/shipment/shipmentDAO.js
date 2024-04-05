@@ -489,6 +489,23 @@ const checkStockConsumeQtyCsv = async (value) => {
     
 }
 
+const checkStockProductQtyCsv = async (value) => {
+
+    const res = await sequelize.query(`Select product_qty from stock_lots where stock_lot_id = $stockLotId`,
+        {
+            bind: value,
+            type: QueryTypes.SELECT
+        });
+
+    if(res.length > 0) {
+        return res[0].product_qty;
+    }else{
+        return 0;
+    }
+
+    
+}
+
 const insertShipmentProductLots = async (value) => {
 console.log(value)
     await sequelize.query(`INSERT INTO shipment_product_lots 
@@ -3644,6 +3661,6 @@ export default {
     , CheckExistShipmentProduct, insertIntoShipmentProduct, getShipmentProductLotsByShipmentId, getExternalShipmentDetails, getShipmentProductIdByProduct, insertIntoShipmentProductShipment
     , selectIsReceived, deleteShipmentProductLots, selectProductId, insertIntoTempRec, selectOrderId, insertIntoExtShipment, viewExtShipment, insertIntoShipment, checkDuplicateInvoiceShipment
     , checkExistCompanyRolesMapping,getUomWithoutType,getUomWithType,getNextIdToInsertShipmentId,getNextIdToInsertExternal,getNextIdToInsertExtVendorShipmentId, getBuyerCompanies, getCompanyBu,
-    getProductCategoryTypeId,checkProductExists,insertProduct,insertIntoShipmentCsv,checkStockConsumeQtyCsv,totalConsumeProductQtyCsv,updateConsumeProductQtyCsv,updateStockConsumeProductQtyCsv//,selectCreatedDate,getShipmentsProductByOrderId
+    getProductCategoryTypeId,checkProductExists,insertProduct,insertIntoShipmentCsv,checkStockConsumeQtyCsv,totalConsumeProductQtyCsv,updateConsumeProductQtyCsv,updateStockConsumeProductQtyCsv,checkStockProductQtyCsv//,selectCreatedDate,getShipmentsProductByOrderId
     //getNewShipmentCount
 };

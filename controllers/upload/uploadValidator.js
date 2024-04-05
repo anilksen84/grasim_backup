@@ -1,8 +1,10 @@
 import JoiBase from 'joi'
 import JoiDate from '@joi/date'
+const Joi = JoiBase.extend(JoiDate)
 import { COMPANIES } from "../../helpers/commonStrings.js"
 
-const Joi = JoiBase.extend(JoiDate)
+
+
 
 const ONE_YEAR = 365 * 24 * 60 * 60 * 1000
 const TWO_YEAR = 2 * 365 * 24 * 60 * 60 * 1000

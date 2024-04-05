@@ -824,6 +824,8 @@ const addShipmentProductLotsCsvServices = async (value) => {
   const stockLotId = value.stockLotId
   const consumeProductQty = value.consumeProductQty
   const userId = value.userId
+
+  
   
   //get stock product id from stock lot id
   const stockLotProductId = await shipmentDAO.getStockLotProductId({ stockLotId })
@@ -832,11 +834,13 @@ const addShipmentProductLotsCsvServices = async (value) => {
 
   const checkExist = await shipmentDAO.getCountStockLotProduct({ shipmentProductId, stockLotId, stockLotProductId })
 
+  console.log('checkExistV',checkExist)
+
   if (checkExist > 0) {
     //if its already exist then just update consume product qty
 
     const shipmentProductLotId = await shipmentDAO.getshipmentProductLotId({ shipmentProductId, stockLotId, stockLotProductId })
-
+    console.log('checkExistV1',shipmentProductLotId)
     if (shipmentProductLotId > 0) {
 
       const totalConsumeProductQty = await shipmentDAO.totalConsumeProductQtyCsv({ shipmentProductId, stockLotId, stockLotProductId })
@@ -844,12 +848,12 @@ const addShipmentProductLotsCsvServices = async (value) => {
       const totalQty = Number(totalConsumeProductQty) + Number(consumeProductQty)
 
       const checkStockConsumeQty = await shipmentDAO.checkStockConsumeQtyCsv({ shipmentProductId, stockLotId, stockLotProductId })
-console.log('ANIL1',checkStockConsumeQty)
-      if(checkStockConsumeQty > 0) {
+      const checkStockProductQty = await shipmentDAO.checkStockProductQtyCsv({ shipmentProductId, stockLotId, stockLotProductId })
+    
 
-        const stockConsumeQty = Number(checkStockConsumeQty) - Number(consumeProductQty)
-        console.log('ANIL2',stockConsumeQty)
-        if(stockConsumeQty < 0) {
+        const stockConsumeQty = Number(checkStockConsumeQty) + Number(consumeProductQty)
+       
+        if( Number(stockConsumeQty) > Number(checkStockProductQty)) {
           return -1
         }
 
@@ -861,9 +865,7 @@ console.log('ANIL1',checkStockConsumeQty)
         return shipmentProductLotId; 
       }
 
-    }else{
-      return -1
-    }
+    
     }
 
   } else {
@@ -876,17 +878,18 @@ console.log('ANIL1',checkStockConsumeQty)
     var shipmentProductLotId = id[0][0].id
 
     const checkStockConsumeQty = await shipmentDAO.checkStockConsumeQtyCsv({ shipmentProductId, stockLotId, stockLotProductId })
-console.log('ANIL3',checkStockConsumeQty)
-      if(checkStockConsumeQty > 0) {
-
-        const stockConsumeQty = Number(checkStockConsumeQty) - Number(consumeProductQty)
-        console.log('ANIL2',stockConsumeQty)
-        if(stockConsumeQty < 0) {
-          return -2
-        }
-
+    const checkStockProductQty = await shipmentDAO.checkStockProductQtyCsv({ shipmentProductId, stockLotId, stockLotProductId })
+    
+         
+    
+          const stockConsumeQty = Number(checkStockConsumeQty) + Number(consumeProductQty)
+           
+            if( Number(stockConsumeQty) > Number(checkStockProductQty)) {
+              return -1
+            }
+    
         await shipmentDAO.updateStockConsumeProductQtyCsv({ stockConsumeQty, stockLotId })
-      }
+      
 
     return shipmentProductLotId;
 
@@ -1365,7 +1368,7 @@ const uploadShipmentServices = async (value,companyId,userId) => {
 
   if (checkExists > 0) {
 
-    for (let i = 0; i < checkExists; i++) {
+    for (let i = 0; i < checkExists; i++) { 
 
       const rowcount = i + 1;
       const order_status = 0;
@@ -1597,7 +1600,7 @@ console.log('shipmentId1',shipmentId)
                               const shipmentProductlotId = await addShipmentProductLotsCsvServices({shipmentProductLotId:shipmentProductLotId,shipmentProductId:shipmentProductId,companyKeyId:companyId,stockLotId:stockLotId,consumeProductQty:data1[i].consumed_quantity,userId:userId})
 
                               if(shipmentProductlotId == -1){
-                                const err_message = 'Row no # ' + rowcount + ' stock is 0 for consume product # ' + data1[i].consumed_product;
+                                const err_message = 'Row no # ' + rowcount + ' Stock Product Consume Qty is same to Product Qty for consume product # ' + data1[i].consumed_product;
                               errors.push({err_message});
                               }
 
@@ -1644,7 +1647,7 @@ console.log('shipmentId1',shipmentId)
 
             }
 
-            if (data1[i].buyer_order_number != null || data1[i].buyer_order_number != '') {
+            if (data1[i].buyer_order_number != '') {
 
               const linkOrderId = await shipmentDAO.getLinkOrderId({buyerOrderNumber:data1[i].buyer_order_number, companyKeyId:companyId})
 
