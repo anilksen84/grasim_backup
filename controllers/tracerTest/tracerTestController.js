@@ -518,22 +518,64 @@ const setTracerTestStatus = async (req, res) => {
     case TRCER_TESTS.SUBMIT:
       logger.info("Inside Submit TRF Case", { errorContext: errorContext });
       //Validate Data
-      validatorResult =
-        await tracerTestValidator.validateForUpdateDeleteTRF.validateAsync(
-          reqValues
-        );
-      //calling Entity mapper for Tracer Test Entity (to convert the keys from camel case to snake case)
-      requestData = new tracerTestEntityMapper().map(validatorResult);
-      //Service Call
-      trfIdExistCount = await tracerTestService.checkExistTrf(requestData); //check is TRF doc alreday exists
-      if (trfIdExistCount[0].count != 0) {
-        data = await tracerTestService.submitTracerTRF(requestData); //If TRF exists then the submit TRF Service is called
-      } else {
-        throw new apiError.APIError(
-          httpStatus.CONFLICT,
-          tracerTestMessage.error.trfNotExists
-        ); //If TRF does not exists throws error
-      }
+      var trfIds = req.body.trfIds
+      var myArray = new Array();
+      
+      console.log('trfIds',trfIds)
+      if (trfIds.indexOf(',') > -1){ 
+          myArray = trfIds.split(",");
+          
+          if(myArray.length > 0) {
+            console.log('length',myArray.length)
+            for(let i = 0; i < myArray.length; i++){
+              
+              var reqValues1 = { trfId: parseInt(myArray[i]), userId: req.user.userId };
+          validatorResult =
+            await tracerTestValidator.validateForUpdateDeleteTRF.validateAsync(
+              reqValues1
+            );
+          // 
+            console.log('reqValues',reqValues)
+          //calling Entity mapper for Tracer Test Entity (to convert the keys from camel case to snake case)
+          requestData = new tracerTestEntityMapper().map(validatorResult);
+          //Service Call
+          trfIdExistCount = await tracerTestService.checkExistTrf(requestData); //check is TRF doc alreday exists
+          if (trfIdExistCount[0].count != 0) {
+            data = await tracerTestService.submitTracerTRF(requestData); //If TRF exists then the submit TRF Service is called
+          } else {
+            throw new apiError.APIError(
+              httpStatus.CONFLICT,
+              tracerTestMessage.error.trfNotExists
+            ); //If TRF does not exists throws error
+          }
+    }
+  }
+  }else{
+    
+    
+    var reqValues1 = { trfId: parseInt(trfIds), userId: req.user.userId };
+    validatorResult =
+    await tracerTestValidator.validateForUpdateDeleteTRF.validateAsync(
+      reqValues1
+    );
+
+    requestData = new tracerTestEntityMapper().map(validatorResult);
+    //Service Call
+    console.log('requestData',requestData)
+    trfIdExistCount = await tracerTestService.checkExistTrf(requestData); //check is TRF doc alreday exists
+    if (trfIdExistCount[0].count != 0) {
+      data = await tracerTestService.submitTracerTRF(requestData); //If TRF exists then the submit TRF Service is called
+    } else {
+      throw new apiError.APIError(
+        httpStatus.CONFLICT,
+        tracerTestMessage.error.trfNotExists
+      ); //If TRF does not exists throws error
+    }
+
+
+
+  }
+    
       successMessage = tracerTestMessage.success.submittedTRFRecord;
       break;
     case TRCER_TESTS.UPDATE_REFERNCE_COURIER:

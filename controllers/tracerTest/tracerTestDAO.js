@@ -1290,14 +1290,15 @@ const recordPagination = async (pageSize, recordStartCount) => {
 
 //DAO to INSERT an new trf document
 const createTRF = async (values) => {
+  // removed courier_id
   await sequelize.query(
     `INSERT INTO tracer_trf 
   (trf_id,invoice_number,company_name,company_address,birla_fibre, product_type_id, fabric_order_number, brand_name,sanitized_brandame,other_brandname, sample_batch_no, garmenter, other_garmentname,finished_fabric_manufacturer,other_ffmname,
-    greige_fabric_manufacturer,other_gfmname, spinner,other_spinnername, claimed_composition, warp_weft, fabric_gsm , courier_id,  company_key_id,created_by,tracer_region, production_date, product_details,notify_users_email,reference_no,claimed_composition1,
+    greige_fabric_manufacturer,other_gfmname, spinner,other_spinnername, claimed_composition, warp_weft, fabric_gsm , company_key_id,created_by,tracer_region, production_date, product_details,notify_users_email,reference_no,claimed_composition1,
     claimed_composition2,claimed_composition3,claimed_composition4,claimed_composition_text1,claimed_composition_text2,claimed_composition_text3,claimed_composition_text4,other_claimed_composition_text1,other_claimed_composition_text2,other_claimed_composition_text3,
     other_claimed_composition_text4,warp_weft_blend,warp_weft_c,warp_weft_width,yarn_type,from_date)
   VALUES ($trf_id, $invoice_number, $company_name,  COALESCE($company_address,(SELECT company_address from company where company_id = $company_key_id)), $birla_fibre, $product_type_id , $fabric_order_number , $brand_name ,$sanitized_brandame, $other_brandname ,
-    $sample_batch_no, $garmenter , $other_garmentname,$finished_fabric_manufacturer,$other_ffmname, $greige_fabric_manufacturer, $other_gfmname, $spinner ,$other_spinnername , $claimed_composition , $warp_weft , $fabric_gsm , $courier_id , $company_key_id, $created_by,$tracer_region,$production_date,$product_details,$notify_users_email,$reference_no,
+    $sample_batch_no, $garmenter , $other_garmentname,$finished_fabric_manufacturer,$other_ffmname, $greige_fabric_manufacturer, $other_gfmname, $spinner ,$other_spinnername , $claimed_composition , $warp_weft , $fabric_gsm  , $company_key_id, $created_by,$tracer_region,$production_date,$product_details,$notify_users_email,$reference_no,
     $claimed_composition1,$claimed_composition2,$claimed_composition3,$claimed_composition4,$claimed_composition_text1,$claimed_composition_text2,$claimed_composition_text3,$claimed_composition_text4,
     $other_claimed_composition_text1,$other_claimed_composition_text2,$other_claimed_composition_text3,$other_claimed_composition_text4,$warp_weft_blend,$warp_weft_c,$warp_weft_width,$yarn_type,$from_date);`,
     {
@@ -1439,7 +1440,7 @@ const unshortlistTracerTRF = async (values) => {
 //DAO for Submitting TRF (Done by VCP)
 const submitTracerTRF = async (values) => {
   await sequelize.query(
-    ` UPDATE tracer_trf 
+    `UPDATE tracer_trf 
   SET is_submitted = 1,
       courier_id = $courier_id,
       modified_date = now(),

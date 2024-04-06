@@ -384,7 +384,7 @@ const submitTracerTRF = async (values) => {
   values.courier_id = courier_id; //appending courier Id to the varible list
   await tracerTestDAO.submitTracerTRF({trf_id:values.trf_id,courier_id:values.courier_id,modified_by:values.modified_by}); //calling submit TRF DAO
   const trfSubmitEmailData = await tracerTestDAO.getTrfEmailData({trf_id:values.trf_id}); //get  Email Data requied after sbmitting of TRF
-  return trfSubmitEmailData;
+  return trfSubmitEmailData; 
 };
 
 //Service for udating the reference courier Id of TRF (Done by VCP)
