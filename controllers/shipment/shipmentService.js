@@ -1836,7 +1836,8 @@ const viewTxnCertificate = async (value) =>{
   else {
     value.orderId = OrderIdObj[0].order_id;
   }
-  await getShipmentProductsByOrderIdServices(value)
+  const productData = await getShipmentProductsByOrderIdServices(value)
+  return { shipment: invoices, products: productData };
 };
 
 

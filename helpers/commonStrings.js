@@ -189,7 +189,8 @@ const SHIPMENTS = {
     TRUE: "true",
     CHECK_LOT_EXISTS: "checkLotExists",
     VIEW: "view",
-    DOWNLOAD_CERTIFICATE:"download certificate"
+    DOWNLOAD_CERTIFICATE:"download certificate",
+    SHIPMENT_CERTIFICATE_DETAILS: "Shipment certificate details successfully"
     // SHIPMENT_CREATED: "Shipment created successfully",
     // SHIPMENT_DELETED: "Shipment deleted successfully",
     // EXTERNAL_SHIPMENT_CREATED: "External vendor shipment successfully",
