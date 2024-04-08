@@ -218,12 +218,7 @@ const createShipment = async (value) => {
   }
   return { shipment_id: shipment_id1 }
 };
-// const viewTxnCertificate = async (value) =>{
-//   const createdDate = await shipmentDAO.selectCreatedDate(value);
-//    value.createdDate=createdDate[0].created_date;
-//   // console.log("createdDate",value)
-// return  await shipmentDAO.getShipmentsProductByOrderId(value)
-// };
+
 
 const downloadIncomingShipments = async (result) => {
   if (result.searchText == '') {
@@ -1820,6 +1815,30 @@ const viewExtShipmentProduct = async (value) => {
   return await shipmentDAO.viewExtShipmentProduct(value)
 }
 
+const viewTxnCertificate = async (value) =>{
+  let data;
+  let receivedShipmentIds = "";
+  let tempInvoices = await shipmentDAO.getShipmentDetailsInvoice(value);
+  if (tempInvoices.length != 0) {
+    tempInvoices.map((i) => (receivedShipmentIds = receivedShipmentIds + i.r_invoice_number + ","));
+  }
+  receivedShipmentIds = receivedShipmentIds.slice(0, receivedShipmentIds.length - 1);
+  let invoices = await shipmentDAO.getShipmentDetailsReceivedInvoice(value);
+  if (invoices.length == 0) {
+    throw new APIError(httpStatus.NOT_FOUND, "SHIPMENT INVOICE NOT FOUND");
+  }
+  invoices[0].r_invoice_number = receivedShipmentIds.length > 0 ? receivedShipmentIds : null;
+  value.shipmentId = invoices[0].shipment_id;
+  const OrderIdObj = await shipmentDAO.getShipmentOrderIDShip(value);
+  if (OrderIdObj.length == 0) {
+    value.orderId = null;
+  }
+  else {
+    value.orderId = OrderIdObj[0].order_id;
+  }
+  await getShipmentProductsByOrderIdServices(value)
+};
+
 
 export default {
   viewExtShipmentProduct,
@@ -1850,5 +1869,5 @@ export default {
   cancelShipmentServices, placeShipmentServices, addShipmentProductLotsServices, deleteExtVendorShipmentServices, deleteExtVendorShipmentProductServices, validateStockServices, getShipmentProductIdServices, getShipmentProductIdCsvServices, shipmentLotsServices, shipmentTraceByOrderIdServices, shipmentTraceByShipmentIdServices,
   getShipmentIdByInvoiceNumberServices, getShipmentIdByInvoiceNumberCsvServices, getShipmentTraceService, checkShipmentLotsServices, checkProductLotsDuplicateServices, rejectShipmentServices, uploadShipmentServices, updateShipmentDocumentServices, updateReturnShipmentStockServices, updateShipmentProductLotServices, getShipmentCertificateServices, extVendorUpdateServices, extVendorProductUpdateServices, getExportDocumentShipmentIdServices, getShipmentDocumentServices, updateReversalReceRejShipmentServices, getShipmentEmailUsersServices, updateShipmentProductReceQtyServices, validateShipmentLotExistenceServices, getShipmentIdByAssetsIdServices, getShipmentProductsByOrderIdServices, getShipmentGeoTraceService, getShipmentProductByShipmentIdServices
   , getBuyerCompanies, getExternalShipmentDetailsById,
-  getCompanyBu, getBuyerOrders, generateShipmentAutoOrder
+  getCompanyBu, getBuyerOrders, generateShipmentAutoOrder,viewTxnCertificate
 }

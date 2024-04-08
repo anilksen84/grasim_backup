@@ -188,7 +188,8 @@ const SHIPMENTS = {
     GET_COMPANY_BU: "Company BU list extracted successfully",
     TRUE: "true",
     CHECK_LOT_EXISTS: "checkLotExists",
-    VIEW: "view"
+    VIEW: "view",
+    DOWNLOAD_CERTIFICATE:"download certificate"
     // SHIPMENT_CREATED: "Shipment created successfully",
     // SHIPMENT_DELETED: "Shipment deleted successfully",
     // EXTERNAL_SHIPMENT_CREATED: "External vendor shipment successfully",

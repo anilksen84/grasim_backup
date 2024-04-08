@@ -514,6 +514,15 @@ const getShipmentById = async (req, res) => {
       data: responseData,
     });
   }
+  if (req.query.type == SHIPMENTS.DOWNLOAD_CERTIFICATE) {
+    const validationData = await shipmentValidator.viewShipment.validateAsync({ shipmentId: req.params.shipmentId });
+    const result = await shipmentServices.viewTxnCertificate(validationData);
+    res.status(httpStatus.OK).send({
+      error: 0,
+      msg: SHIPMENTS.EXTERNAL_SHIPMENT_DETAILS,
+      data: result,
+    });
+  }
   if (req.query.type == SHIPMENTS.VIEW) {
     //console.log("KHANS1234")
     const validationData = await shipmentValidator.viewShipment.validateAsync({ shipmentId: req.params.shipmentId });
