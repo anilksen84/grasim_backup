@@ -516,11 +516,12 @@ const getShipmentById = async (req, res) => {
   }
   if (req.query.type == SHIPMENTS.DOWNLOAD_CERTIFICATE) {
     const validationData = await shipmentValidator.viewShipment.validateAsync({ shipmentId: req.params.shipmentId });
-    const result = await shipmentServices.viewTxnCertificate(validationData);
+    const data = await shipmentServices.viewTxnCertificate(validationData);
+    const responseData = new ShipmentDTOMapper().map(data.shipment[0], data.products)
     res.status(httpStatus.OK).send({
       error: 0,
-      msg: SHIPMENTS.EXTERNAL_SHIPMENT_DETAILS,
-      data: result,
+      msg: SHIPMENTS.SHIPMENT_CERTIFICATE_DETAILS,
+      data: responseData,
     });
   }
   if (req.query.type == SHIPMENTS.VIEW) {
