@@ -152,15 +152,18 @@ const uploadFile = async (req, res) => {
     // 2
     await uploadService.uploadFile(file, uploadPath)
 
-    const workbook = XLSX.readFile(uploadPath);
+    const workbook = XLSX.readFile(uploadPath, {header: 1});
 
     workbook.SheetNames.forEach((sheetName) => {
-        var header = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header: 1 })[0]
-        var temp = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { defval: "" })
+        var header = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header:1,raw: false,
+            dateNF: ['DD-MM-YYYY']})[0]
+        
+        var temp = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { defval: "" , header: 0,
+        raw: false})
         //3
         rows.push(...temp)
         headers.push(...header)
-       // console.log('Data1',temp)
+        console.log('Data5010',temp)
     })
     //console.log('Data',rows)
     rows.map((r, index) => {
