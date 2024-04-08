@@ -874,8 +874,10 @@ const getTracerResult = async (value) => {
 
 const getCountConsusmeShipmentIds = async (value) => {
 
+const temp_restOfWorld = value.inVal.replace("'", "");
+console.log('temp_restOfWorld', temp_restOfWorld)
     const res = await sequelize.query(`SELECT consume_shipment_id FROM vw_shipment_product_data
-    WHERE shipment_id in ($inVal)`,
+    WHERE shipment_id in (${temp_restOfWorld})`,
         {
             bind: value,
             type: QueryTypes.SELECT

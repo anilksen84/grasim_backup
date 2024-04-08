@@ -1028,29 +1028,37 @@ const getShipmentTraceService = async (value) => {
 
     }
 
+    
+
     let bRunLoop = 1;
 
     while (bRunLoop === 1) {
 
-      var inVal = shpIds.toString();
+    var inVal = shpIds.toString();
 
-      const data1 = await shipmentDAO.getCountConsusmeShipmentIds({ inVal: inVal })
+     
+     const data1 = await shipmentDAO.getCountConsusmeShipmentIds({ inVal: inVal })
+
+      console.log('data1',data1)
 
       if (data1.length > 0) {
 
         var oldVal = oldVal.concat(shpIds)
 
         var shpIds = new Array();
-
+        console.log('weHere1',data1.length)
         for (var i = 0; i < data1.length; i++) {
           // console.log(data1[0].consume_shipment_id)
           if (data1[i].consume_shipment_id != null) {
-
-            shpIds = data1[i].consume_shipment_id
+            // shpIds = data1[i].consume_shipment_id
+            
+            shpIds.push(data1[i].consume_shipment_id);
 
           }
-
+          
         }
+
+        console.log('ANILSS',shpIds)
 
         if (Array.isArray(shpIds)) {
           if (shpIds.length == 0) {
@@ -1067,6 +1075,7 @@ const getShipmentTraceService = async (value) => {
 
     //var shipmentIdVals = oldVal.toString();
     var shipmentIdVals = oldVal.map(d => `'${d}'`).join();
+    console.log('shipmentIdVals1',shipmentIdVals)
 
     const result = await shipmentDAO.getTracerResult({ shipmentIdVals: shipmentIdVals })
 
@@ -1134,6 +1143,8 @@ const getShipmentGeoTraceService = async (value) => {
 
     //var shipmentIdVals = oldVal.toString();
     var shipmentIdVals = oldVal.map(d => `'${d}'`).join();
+
+    console.log('shipmentIdVals',shipmentIdVals)
 
     const result = await shipmentDAO.getTracerGeoResult({ shipmentIdVals: shipmentIdVals })
 
@@ -1731,7 +1742,7 @@ const getShipmentIdByAssetsIdServices = async (value) => {
 
     const shipmentId = result[0].shipment_id
 
-    return await getShipmentGeoTraceService({ shipmentId: shipmentId })
+    return await getShipmentTraceService({ shipmentId: shipmentId }) 
 
   } else {
 
