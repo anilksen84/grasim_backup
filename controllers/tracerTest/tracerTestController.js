@@ -277,7 +277,7 @@ const getAllTracerTRFById = async (req, res) => {
       // Service Call
       data = await tracerTestService.trfByTracerId(validatorResult);
       data = data.map((tracerTest) =>
-        new tracerTestDTOMapper().map(tracerTest)
+        new tracerTestDTOMapper().map(tracerTest) 
       );
       // Setting Success Message
       successMessage = tracerTestMessage.success.fetchData;
@@ -351,6 +351,7 @@ const createTracerTest = async (req, res) => {
     success: true,
     error: 0,
     message: successMessage,
+    data:trfIdData
   });
   // Log exit
   logger.info(`${LoggerMessages.infoMessages.exited}createTracerTest`, {
