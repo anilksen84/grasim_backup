@@ -11,7 +11,7 @@ import { SHIPMENTS } from "../../helpers/commonStrings.js";
 import orderDAO from "../order/orderDAO.js";
 import { OrderEntityMapper } from "../../utils/entitiesMappers/orderEntityMapper.js";
 
-const getNewShipmentCount = async (value) => {
+const getNewShipmentCount = async (value) => { 
   return await shipmentDAO.getNewShipmentCount(value);
 };
 
@@ -1079,7 +1079,42 @@ const getShipmentTraceService = async (value) => {
 
     const result = await shipmentDAO.getTracerResult({ shipmentIdVals: shipmentIdVals })
 
-    return result;
+        var arr=[];
+        var map={};
+ 
+        for( var i=0;i<result.length;i++){
+        if (result[i].seller_company_type_name === "Birla Cellulose"){
+        var temp={};
+        var temp2 = {};
+        var product={};
+        var fibre = {};
+            if(map[result[i].shipment_id]===undefined){
+                temp2=fibre[i]
+                temp=result[i];
+                temp.product=[];
+ 
+            
+             console.log("in 1");
+ 
+             console.log(result[i].product_name);
+                arr.push(result[i].product_name);
+                map[result[i].shipment_id]=arr.length-1;
+               
+            }else{
+                console.log("in here ");
+     
+                arr.push(result[i].product_name);
+                map[result[i].shipment_id]=arr.length-1;
+ 
+            }
+ 
+        }
+     
+    }
+
+    
+
+    return [result,arr];
 
 
   }
@@ -1122,7 +1157,8 @@ const getShipmentGeoTraceService = async (value) => {
           // console.log(data1[0].consume_shipment_id)
           if (data1[i].consume_shipment_id != null) {
 
-            shpIds = data1[i].consume_shipment_id
+            //shpIds = data1[i].consume_shipment_id
+            shpIds.push(data1[i].consume_shipment_id);
 
           }
 
@@ -1816,7 +1852,7 @@ const getBuyerOrders = async (result) => {
   const orderId = await shipmentDAO.getOrderIdAndOrderNumberByCompanyKeyID(result)
   const orderIds = orderId.map(order => { return order.order_id })
   let res = await shipmentDAO.getBuyerOrders({ orderIds: orderIds, companyKeyId: result.companyKeyId, buyerCompanyKeyId: result.buyerCompanyKeyId, searchText: result.searchText, fromDate: result.fromDate, toDate: result.toDate, pageSize: result.pageSize, pageNumber: result.pageNumber, recordStartCount })
-  console.log("RES", res)
+  //console.log("RES", res)
   const totalRecords = await shipmentDAO.getTotalBuyerOrderCount({ orderIds: orderIds, companyKeyId: result.companyKeyId, buyerCompanyKeyId: result.buyerCompanyKeyId, searchText: result.searchText, fromDate: result.fromDate, toDate: result.toDate, pageSize: result.pageSize, pageNumber: result.pageNumber, recordStartCount })
   return [res, totalRecords]
 

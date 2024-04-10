@@ -393,27 +393,17 @@ const getShipmentById = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} shipmentTraceByShipmentId`, {
       filepath: filePath,
     });
-    const result = await shipmentServices.getShipmentTraceService(req.params);
+    const [result,fiberDetails] = await shipmentServices.getShipmentTraceService(req.params);
+    //console.log('fiberDetails',fiberDetails)
     //const responseData = new ShipmentDTOMapper().map(result)
     const responseData = result.map(result=>new ShipmentDTOMapper().map(result))
     res.status(httpStatus.OK).send({
       error: 0,
       msg: SHIPMENTS.FETCHED_SUCCESS_MESSAGE,
       data: responseData,
+      fiberDetails:fiberDetails
     });
-  }
-
-  if (req.query.type == SHIPMENTS.CERTIFICATE_TRACE) {
-    logger.info(`${LoggerMessages.infoMessages.entered} shipmentTraceByShipmentId`, {
-      filepath: filePath,
-    });
-    const result = await shipmentServices.getShipmentTraceService(req.params);
-    res.status(httpStatus.OK).send({
-      error: 0,
-      msg: SHIPMENTS.FETCHED_SUCCESS_MESSAGE,
-      data: result,
-    });
-  }
+  }  
 
   if (req.query.type == SHIPMENTS.GEO_TRACE) {
     logger.info(`${LoggerMessages.infoMessages.entered} geoTraceByShipmentId`, {

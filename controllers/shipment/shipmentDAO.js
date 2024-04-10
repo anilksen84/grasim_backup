@@ -873,7 +873,7 @@ const getTracerResult = async (value) => {
 
 
 const getCountConsusmeShipmentIds = async (value) => {
-
+ 
 const temp_restOfWorld = value.inVal.replace("'", "");
 console.log('temp_restOfWorld', temp_restOfWorld)
     const res = await sequelize.query(`SELECT consume_shipment_id FROM vw_shipment_product_data
@@ -3604,7 +3604,7 @@ ORDER BY orders.created_date DESC ;`,
     return res;
 }
 
-const getBuyerOrders = async (value) => {
+const getBuyerOrders = async (value) => { console.log(value)
     return await sequelize.query(`SELECT
     orders.order_id as orderId, 
     orders.order_number as orderNumber, 
@@ -3628,13 +3628,13 @@ AND (	$searchText::varchar is null
         OR orders.order_number like concat('%',$searchText::varchar, '%')
         OR orders.order_description like concat('%',$searchText::varchar, '%')                
     )
---AND ( 
---		from_date is null
-    --    OR (
-    --		orders.order_date >= CAST(from_date AS DATE)  
-       --     AND orders.order_date < DATE_ADD(CAST(to_date AS DATE), INTERVAL '1 DAY')
-    ----	)				
---	)
+    AND (
+        $fromDate::varchar is null
+         OR (
+            orders.order_date >= CAST($fromDate::varchar AS DATE)  
+                    AND orders.order_date < DATE_ADD(CAST($toDate::varchar AS DATE), INTERVAL '1 DAY')
+            ) 
+         )
 ORDER BY orders.created_date DESC
 
     LIMIT $pageSize OFFSET $recordStartCount; `, {
@@ -3657,12 +3657,13 @@ AND (	$searchText::varchar is null
         OR orders.order_number like concat('%',$searchText::varchar, '%')
         OR orders.order_description like concat('%',$searchText::varchar, '%')                
     )
---AND ( 
---		from_date is null
-    --    OR (
-    --		orders.order_date >= CAST(from_date AS DATE)  
-       --     AND orders.order_date < DATE_ADD(CAST(to_date AS DATE), INTERVAL '1 DAY')
-    ----	)				
+    AND (
+        $fromDate::varchar is null
+         OR (
+            orders.order_date >= CAST($fromDate::varchar AS DATE)  
+                    AND orders.order_date < DATE_ADD(CAST($toDate::varchar AS DATE), INTERVAL '1 DAY')
+            ) 
+         )				
 --	) ; `, {
         bind: value,
         type: QueryTypes.SELECT
