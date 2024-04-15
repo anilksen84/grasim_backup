@@ -28,6 +28,7 @@ const listUsersforCompany = async (results) => {
 const getUserById = async (results) => {
     const user = await userDAO.getUserById(results.userId)
     const userDTO = user.map((user) => new UserDTOMapper().map(user))
+    userDTO[0].userId= results.userId;
     return userDTO;
 }
 
