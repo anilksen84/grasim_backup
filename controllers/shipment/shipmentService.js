@@ -1010,6 +1010,84 @@ const getShipmentIdByInvoiceNumberCsvServices = async (value) => {
 
 }
 
+const getShipmentTraceForAssetIdService = async (value) => {
+
+  const assetsId = await shipmentDAO.getAssetsIdForTrace(value);
+
+  if (assetsId != '') {
+
+    const resultShip = await shipmentDAO.getViewShipmentsIds({ assetsId: assetsId })
+
+    var shpIds = new Array();
+    var oldVal = new Array();
+
+    if (resultShip.length > 0) {
+      for (var k = 0; k < resultShip.length; k++) {
+        var shpIds = resultShip[k].shipment_id
+      }
+
+    }
+
+    
+
+    let bRunLoop = 1;
+
+    while (bRunLoop === 1) {
+
+    var inVal = shpIds.toString();
+
+     
+     const data1 = await shipmentDAO.getCountConsusmeShipmentIds({ inVal: inVal })
+
+      console.log('data1',data1)
+
+      if (data1.length > 0) {
+
+        var oldVal = oldVal.concat(shpIds)
+
+        var shpIds = new Array();
+       
+        for (var i = 0; i < data1.length; i++) {
+          // console.log(data1[0].consume_shipment_id)
+          if (data1[i].consume_shipment_id != null) {
+            // shpIds = data1[i].consume_shipment_id
+            
+            shpIds.push(data1[i].consume_shipment_id);
+
+          }
+          
+        }
+
+        
+
+        if (Array.isArray(shpIds)) {
+          if (shpIds.length == 0) {
+            bRunLoop = 0;
+          }
+        }
+
+
+      } else {
+        bRunLoop = 0;
+      }
+
+    }
+
+    //var shipmentIdVals = oldVal.toString();
+    var shipmentIdVals = oldVal.map(d => `'${d}'`).join();
+    
+
+    const result = await shipmentDAO.getTracerResult({ shipmentIdVals: shipmentIdVals })
+
+    
+
+    return result
+
+
+  }
+
+}
+
 const getShipmentTraceService = async (value) => {
 
   const assetsId = await shipmentDAO.getAssetsIdForTrace(value);
@@ -1046,7 +1124,7 @@ const getShipmentTraceService = async (value) => {
         var oldVal = oldVal.concat(shpIds)
 
         var shpIds = new Array();
-        console.log('weHere1',data1.length)
+       
         for (var i = 0; i < data1.length; i++) {
           // console.log(data1[0].consume_shipment_id)
           if (data1[i].consume_shipment_id != null) {
@@ -1058,7 +1136,7 @@ const getShipmentTraceService = async (value) => {
           
         }
 
-        console.log('ANILSS',shpIds)
+        
 
         if (Array.isArray(shpIds)) {
           if (shpIds.length == 0) {
@@ -1075,7 +1153,7 @@ const getShipmentTraceService = async (value) => {
 
     //var shipmentIdVals = oldVal.toString();
     var shipmentIdVals = oldVal.map(d => `'${d}'`).join();
-    console.log('shipmentIdVals1',shipmentIdVals)
+    
 
     const result = await shipmentDAO.getTracerResult({ shipmentIdVals: shipmentIdVals })
 
@@ -1778,7 +1856,7 @@ const getShipmentIdByAssetsIdServices = async (value) => {
 
     const shipmentId = result[0].shipment_id
 
-    return await getShipmentTraceService({ shipmentId: shipmentId }) 
+    return await getShipmentTraceForAssetIdService({ shipmentId: shipmentId })  
 
   } else {
 
@@ -1917,5 +1995,5 @@ export default {
   cancelShipmentServices, placeShipmentServices, addShipmentProductLotsServices, deleteExtVendorShipmentServices, deleteExtVendorShipmentProductServices, validateStockServices, getShipmentProductIdServices, getShipmentProductIdCsvServices, shipmentLotsServices, shipmentTraceByOrderIdServices, shipmentTraceByShipmentIdServices,
   getShipmentIdByInvoiceNumberServices, getShipmentIdByInvoiceNumberCsvServices, getShipmentTraceService, checkShipmentLotsServices, checkProductLotsDuplicateServices, rejectShipmentServices, uploadShipmentServices, updateShipmentDocumentServices, updateReturnShipmentStockServices, updateShipmentProductLotServices, getShipmentCertificateServices, extVendorUpdateServices, extVendorProductUpdateServices, getExportDocumentShipmentIdServices, getShipmentDocumentServices, updateReversalReceRejShipmentServices, getShipmentEmailUsersServices, updateShipmentProductReceQtyServices, validateShipmentLotExistenceServices, getShipmentIdByAssetsIdServices, getShipmentProductsByOrderIdServices, getShipmentGeoTraceService, getShipmentProductByShipmentIdServices
   , getBuyerCompanies, getExternalShipmentDetailsById,
-  getCompanyBu, getBuyerOrders, generateShipmentAutoOrder,viewTxnCertificate
+  getCompanyBu, getBuyerOrders, generateShipmentAutoOrder,viewTxnCertificate,getShipmentTraceForAssetIdService
 }
