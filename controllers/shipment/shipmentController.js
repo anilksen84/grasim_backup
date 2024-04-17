@@ -507,7 +507,10 @@ const getShipmentById = async (req, res) => {
   if (req.query.type == SHIPMENTS.DOWNLOAD_CERTIFICATE) {
     const validationData = await shipmentValidator.viewShipment.validateAsync({ shipmentId: req.params.shipmentId });
     const data = await shipmentServices.viewTxnCertificate(validationData);
-    const responseData = new ShipmentDTOMapper().map(data.shipment[0], data.products)
+   // const responseData = new ShipmentDTOMapper().map(data.shipment[0], data.products)
+  
+   const responseData = new ShipmentDTOMapper().map(data.shipment[0], data.products)
+    //const responseData = data.map(result=>new ShipmentDTOMapper().map(data))
     res.status(httpStatus.OK).send({
       error: 0,
       msg: SHIPMENTS.SHIPMENT_CERTIFICATE_DETAILS,
@@ -732,7 +735,7 @@ const viewShipment = async (req, res) => {
     });
   }
   logger.info(`${LoggerMessages.infoMessages.exited} viewShipment`, { filepath: filePath })
-};
+};`b2`
 
 const getShipments = async (req, res) => {
   const action = req.query;

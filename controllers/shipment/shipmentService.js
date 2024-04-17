@@ -1948,7 +1948,7 @@ const viewTxnCertificate = async (value) =>{
     tempInvoices.map((i) => (receivedShipmentIds = receivedShipmentIds + i.r_invoice_number + ","));
   }
   receivedShipmentIds = receivedShipmentIds.slice(0, receivedShipmentIds.length - 1);
-  let invoices = await shipmentDAO.getShipmentDetailsReceivedInvoice(value);
+  let invoices = await shipmentDAO.getShipmentDetailsReceivedInvoice(value); 
   if (invoices.length == 0) {
     throw new APIError(httpStatus.NOT_FOUND, "SHIPMENT INVOICE NOT FOUND");
   }
@@ -1962,7 +1962,8 @@ const viewTxnCertificate = async (value) =>{
     value.orderId = OrderIdObj[0].order_id;
   }
   const productData = await getShipmentProductsByOrderIdServices(value)
-  return { shipment: invoices, products: productData };
+  console.log('final',productData[0])
+  return { shipment: invoices, products: productData[0] };
 };
 
 
