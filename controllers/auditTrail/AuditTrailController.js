@@ -49,7 +49,29 @@ const getAuditListing = async(req,res)=>{
 
 }
 
+const updateAuditListing = async(req,res)=>{
+    logger.info(`${LoggerMessages.infoMessages.entered} updateAuditListing`, { filepath: filePath }); 
+    req.body.companyId = req.user.companyId
+    req.body.userId = req.user.userId
+    
+    const results = await auditTrailValidator.updateAuditListing.validateAsync(req.body)
+    
+    const result = await AuditTrailService.updateAuditListing(results);
+   
+     //send response
+     res.send({
+        error: 0,
+        msg: AUDIT.UPDATED_SUCCESS_MESSAGE,
+        data: true,
+        
+    })
+    logger.info(`${LoggerMessages.infoMessages.exited} updateAuditListing`, { filepath: filePath });
+
+}
+
+
 export default {
     getAuditDisplay,
-    getAuditListing
+    getAuditListing,
+    updateAuditListing
 }

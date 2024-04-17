@@ -35,8 +35,24 @@ const getAuditListing = async(results)=>{
     
 }
 
+const updateAuditListing = async(results)=>{ 
+     
+
+      const companyId = await AuditTrailDAO.getAuditDisplayCount(results);
+    
+      if(companyId > 0){
+         await AuditTrailDAO.insertAuditTrail(results); 
+      }else{
+        await AuditTrailDAO.updateAuditTrail(results); 
+      }
+      
+      return true;
+    
+}
+
 export default {
     getAuditDisplay,
-    getAuditListing
+    getAuditListing,
+    updateAuditListing
     
 }

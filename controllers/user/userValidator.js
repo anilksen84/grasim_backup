@@ -26,9 +26,8 @@ const updateUserDetailsValidator = Joi.object().keys({
     prefix: Joi.string().allow(''),
     firstName: Joi.string().required(),
     lastName: Joi.string().required(),
-    email: Joi.string()
-        .email({ minDomainSegments: 2, tlds: { allow: ['com', 'net'] } }).required(), // EMAIL VALIDATION
-    isdCode: Joi.string().required(),
+    email: Joi.string().required(), // EMAIL VALIDATION
+    isdCode: Joi.string().allow('',null),
     phoneNumber: Joi.string().required(),
     companyId: Joi.number().required(),
     userId: Joi.number().required(),

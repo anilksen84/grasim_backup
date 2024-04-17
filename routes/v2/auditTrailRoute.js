@@ -10,5 +10,7 @@ auditTrailRoute.get("/",AuditTrailController.getAuditListing) ;
 //endpoint for getAllstocksLotforCompany
 auditTrailRoute.get("/auditDisplay",AuditTrailController.getAuditDisplay);
 
+auditTrailRoute.put("/auditDisplay",AuditTrailController.updateAuditListing);
+
 
 export default auditTrailRoute;
