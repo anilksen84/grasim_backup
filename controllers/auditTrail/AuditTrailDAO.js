@@ -223,6 +223,30 @@ WHERE company_key_id = $companyId AND is_deleted=0;`,
     return 1;
 }
 
+const getCompanyIdByAssetsId = async(results)=>{
+    
+    const res = await sequelize.query(`SELECT o.order_company_key_id as companyId    
+    FROM orders o
+		INNER JOIN vw_companies vwc ON vwc.company_key_id = o.order_company_key_id
+		WHERE o.asset_id = $assetId 
+			AND vwc.company_type_shortname = 'BR'
+			AND o.is_deleted=0 AND vwc.is_deleted=0 ;`,{
+    type: QueryTypes.SELECT,
+    bind: results
+});
+
+
+if(res.length > 0){
+    
+    return res[0].companyid;
+}else{
+    return 0;
+}
+
+
+
+}
+
 export default {
     getAuditListing,
     getAuditDisplay,
@@ -230,5 +254,6 @@ export default {
     getCompanyId,
     getAuditDisplayCount,
     updateAuditTrail,
-    insertAuditTrail
+    insertAuditTrail,
+    getCompanyIdByAssetsId
 }

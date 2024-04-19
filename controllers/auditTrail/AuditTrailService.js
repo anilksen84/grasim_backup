@@ -1,6 +1,6 @@
 import AuditTrailDAO from "./AuditTrailDAO.js";
-// import { APIError } from "../../utils/api-error.js";
-// import httpStatus from 'http-status';
+import { APIError } from "../../utils/api-error.js";
+import httpStatus from 'http-status';
 
 
 const getAuditDisplay = async(results)=>{
@@ -51,9 +51,24 @@ const updateAuditListing = async(results)=>{
     
 }
 
+const getCompanyIdByAssetsId = async(results)=>{     
+
+  const companyId = await AuditTrailDAO.getCompanyIdByAssetsId(results);
+console.log('companyId',companyId)
+  if(companyId > 0){
+    return companyId
+  }else{
+    throw new APIError(httpStatus.NOT_FOUND, "COMPANY NOT FOUND");
+    
+  }
+  
+
+}
+
 export default {
     getAuditDisplay,
     getAuditListing,
-    updateAuditListing
+    updateAuditListing,
+    getCompanyIdByAssetsId
     
 }
