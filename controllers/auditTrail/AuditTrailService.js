@@ -5,7 +5,7 @@ import AuditTrailDAO from "./AuditTrailDAO.js";
 
 const getAuditDisplay = async(results)=>{
     
-    const result=  await AuditTrailDAO.getAuditDisplay(results)          
+    const result=  await AuditTrailDAO.getAuditDisplay(results)           
     return result;
 }
 
@@ -41,9 +41,10 @@ const updateAuditListing = async(results)=>{
       const companyId = await AuditTrailDAO.getAuditDisplayCount(results);
     
       if(companyId > 0){
-         await AuditTrailDAO.insertAuditTrail(results); 
+        await AuditTrailDAO.updateAuditTrail(results);
       }else{
-        await AuditTrailDAO.updateAuditTrail(results); 
+        await AuditTrailDAO.insertAuditTrail(results);
+        
       }
       
       return true;
