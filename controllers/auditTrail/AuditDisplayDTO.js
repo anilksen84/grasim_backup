@@ -1,7 +1,7 @@
 
 
 class AuditDisplayDTO {
-    auditDisplayPreferenceId
+    auditDisplayPreferenceId 
     companyKeyId
     sdSellerCol
     sdBuyerCol 
@@ -33,6 +33,7 @@ class AuditDisplayDTO {
     tierSellerCountryCol
     tierSellerStateCol
     tierSellerCityCol
+    tierbuyerCountryCol
     tierBuyerStateCol
     tierBuyerCityCol
     tierShipmentDateCol

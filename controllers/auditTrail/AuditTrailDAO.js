@@ -135,7 +135,7 @@ return res[0].count;
 }
 
 const insertAuditTrail = async (value) => {
-    await sequelize.query(`INSERT INTO  audit_display_preference  ( company_key_id ,  sd_seller_col ,  sd_buyer_col , 
+    await sequelize.query(`INSERT INTO  audit_display_preference  ( audit_display_preference_id,company_key_id ,  sd_seller_col ,  sd_buyer_col , 
         sd_invoice_number_col ,  sd_MoT_col , sd_country_col ,
         sd_state_col , sd_city_col , sd_buyer_country_col ,
         sd_buyer_state_col , sd_buyer_city_col , sd_shipment_date_col , 
@@ -147,7 +147,7 @@ const insertAuditTrail = async (value) => {
         tier_received_date_col ,  tier_product_col ,  tier_quantity_col , 
         tier_unit_col ,  tier_description_col , 
         modified_by ,  modified_date )
-VALUES ($companyKeyId, $sdSellerCol, $sdBuyerCol, 
+VALUES ((Select MAX(audit_display_preference_id) from audit_display_preference)+1, $companyId, $sdSellerCol, $sdBuyerCol, 
        $sdInvoiceNumberCol, $sdMotCol,$sdCountryCol,
        $sdStateCol,$sdCityCol,$sdBuyerCountryCol,
        $sdBuyerStateCol,$sdBuyerCityCol,$sdShipmentDateCol, 
