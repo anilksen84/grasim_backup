@@ -35,7 +35,7 @@ class AuditDisplayDTOMapper extends IDTOMapper {
         audit.tierForest = data.tier_forest
         audit.tierBirla = data.tier_birla
         audit.tierInvoiceNumberCol = data.tier_invoice_number_col
-        audit.tierMotCol = data.tier_MoT_col
+        audit.tierMotCol = data.tier_mot_col
         audit.tierSellerCountryCol = data.tier_seller_country_col
         audit.tierSellerStateCol = data.tier_seller_state_col
         audit.tierSellerCityCol = data.tier_seller_city_col
