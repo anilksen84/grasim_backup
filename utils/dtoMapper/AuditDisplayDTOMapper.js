@@ -12,7 +12,7 @@ class AuditDisplayDTOMapper extends IDTOMapper {
         audit.companyKeyId = data.company_key_id
         audit.sdSellerCol = data.sd_seller_col
         audit.sdBuyerCol = data.sd_buyer_col
-        audit.sdInvoiceCumberCol = data.sd_invoice_number_col
+        audit.sdInvoiceNumberCol = data.sd_invoice_number_col
         audit.sdMotCol = data.sd_mot_col
         audit.sdCountryCol = data.sd_country_col
         audit.sdStateCol = data.sd_state_col

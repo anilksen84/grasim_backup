@@ -5,7 +5,7 @@ class AuditDisplayDTO {
     companyKeyId
     sdSellerCol
     sdBuyerCol 
-    sdInvoiceCumberCol
+    sdInvoiceNumberCol
     sdMotCol
     sdCountryCol
     sdStateCol
