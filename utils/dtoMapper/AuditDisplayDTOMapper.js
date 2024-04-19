@@ -39,7 +39,7 @@ class AuditDisplayDTOMapper extends IDTOMapper {
         audit.tierSellerCountryCol = data.tier_seller_country_col
         audit.tierSellerStateCol = data.tier_seller_state_col
         audit.tierSellerCityCol = data.tier_seller_city_col
-        audit.tierbuyerCountryCol = data.tier_buyer_country_col
+        audit.tierBuyerCountryCol = data.tier_buyer_country_col
         audit.tierBuyerStateCol = data.tier_buyer_state_col
         audit.tierBuyerCityCol = data.tier_buyer_city_col
         audit.tierShipmentDateCol = data.tier_shipment_date_col

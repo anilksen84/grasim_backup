@@ -33,7 +33,7 @@ class AuditDisplayDTO {
     tierSellerCountryCol
     tierSellerStateCol
     tierSellerCityCol
-    tierbuyerCountryCol
+    tierBuyerCountryCol
     tierBuyerStateCol
     tierBuyerCityCol
     tierShipmentDateCol
