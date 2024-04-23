@@ -11,7 +11,7 @@ import { SHIPMENTS } from "../../helpers/commonStrings.js";
 import orderDAO from "../order/orderDAO.js";
 import { OrderEntityMapper } from "../../utils/entitiesMappers/orderEntityMapper.js";
 
-const getNewShipmentCount = async (value) => { 
+const getNewShipmentCount = async (value) => {
   return await shipmentDAO.getNewShipmentCount(value);
 };
 
@@ -239,7 +239,7 @@ const downloadIncomingShipments = async (result) => {
       _ids.push(parentCompanyId[i].company_key_id)
     }
   }
-  const temp = await shipmentDAO.downloadIncomingShipments(_ids, result.searchText,result.fromDate, result.toDate)
+  const temp = await shipmentDAO.downloadIncomingShipments(_ids, result.searchText, result.fromDate, result.toDate)
   res.push(...temp)
   return res.filter((shipment) => getStatus(shipment.status, result.shipmentStatus)).map((shipment) => new ShipmentDTOMapper().map(shipment))
 }
@@ -308,7 +308,7 @@ const downloadOutgoingShipments = async (result) => {
   if (result.searchText == '') {
     result.searchText = null
   }
-  
+
   if (result.fromDate == '') {
     result.fromDate = null
   }
@@ -324,7 +324,7 @@ const downloadOutgoingShipments = async (result) => {
       _ids.push(parentCompanyId[i].company_key_id)
     }
   }
-  const temp = await shipmentDAO.downloadOutgoingShipments(_ids, result.searchText,result.fromDate,result.toDate) 
+  const temp = await shipmentDAO.downloadOutgoingShipments(_ids, result.searchText, result.fromDate, result.toDate)
   res.push(...temp)
   return res.filter((shipment) => getStatus(shipment.status, result.shipmentStatus)).map((shipment) => new ShipmentDTOMapper().map(shipment))
 }
@@ -482,7 +482,7 @@ const receiveShipment = async (results) => {
   let shippedProductQuantity
 
   const result = await sequelize.transaction(async (t) => {
-    await shipmentDAO.updateShipmentReceivedStatus(results.shipmentId, results.userId)
+    await shipmentDAO.updateShipmentReceivedStatus(results.shipmentId, results.userId, t)
 
     // TODO CALL THE BELOW SP/API
     // CALL usp_get_shipment_certificate SP TO FETCH THE CERTIFICATE DETAILS
@@ -499,8 +499,16 @@ const receiveShipment = async (results) => {
 
     await shipmentDAO.updateShipmentProductOrderIdFromShipmentId(results.shipmentId, orderId, t)
 
-    const stockLotsId = await getNextIdToInsert("stock_lot_id", "stock_lots")
-    await shipmentDAO.insertStockLotDataFromShipmentProductTableByShipmentId(results.shipmentId, results.userId, stockLotsId, t)
+    // const stockLotsId = await getNextIdToInsert("stock_lot_id", "stock_lots")
+
+    const shipmentProducts = await shipmentDAO.getShipmentProductsFromShipmentId(results.shipmentId)
+    let stockLotsId = await getNextIdToInsert("stock_lot_id", "stock_lots")
+    shipmentProducts.map(async (prod, index) => {
+      stockLotsId += index
+      await shipmentDAO.insertStockLotDataFromShipmentProductTableByShipmentId(stockLotsId, prod.shipment_product_lot_no, prod.shipment_id, prod.product_id, prod.product_qty_received, prod.product_uom, prod.blend_percentage, prod.buyer_company_key_id, prod.seller_company_key_id, results.userId, t)
+    })
+
+    // await shipmentDAO.insertStockLotDataFromShipmentProductTableByShipmentId(results.shipmentId, results.userId, stockLotsId, t)
     //     --after doing shipment, we need to update order fulfilled status if its delivered completely....
 
 
@@ -1028,37 +1036,37 @@ const getShipmentTraceForAssetIdService = async (value) => {
 
     }
 
-    
+
 
     let bRunLoop = 1;
 
     while (bRunLoop === 1) {
 
-    var inVal = shpIds.toString();
+      var inVal = shpIds.toString();
 
-     
-     const data1 = await shipmentDAO.getCountConsusmeShipmentIds({ inVal: inVal })
 
-      console.log('data1',data1)
+      const data1 = await shipmentDAO.getCountConsusmeShipmentIds({ inVal: inVal })
+
+      console.log('data1', data1)
 
       if (data1.length > 0) {
 
         var oldVal = oldVal.concat(shpIds)
 
         var shpIds = new Array();
-       
+
         for (var i = 0; i < data1.length; i++) {
           // console.log(data1[0].consume_shipment_id)
           if (data1[i].consume_shipment_id != null) {
             // shpIds = data1[i].consume_shipment_id
-            
+
             shpIds.push(data1[i].consume_shipment_id);
 
           }
-          
+
         }
 
-        
+
 
         if (Array.isArray(shpIds)) {
           if (shpIds.length == 0) {
@@ -1075,11 +1083,11 @@ const getShipmentTraceForAssetIdService = async (value) => {
 
     //var shipmentIdVals = oldVal.toString();
     var shipmentIdVals = oldVal.map(d => `'${d}'`).join();
-    
+
 
     const result = await shipmentDAO.getTracerResult({ shipmentIdVals: shipmentIdVals })
 
-    
+
 
     return result
 
@@ -1106,37 +1114,37 @@ const getShipmentTraceService = async (value) => {
 
     }
 
-    
+
 
     let bRunLoop = 1;
 
     while (bRunLoop === 1) {
 
-    var inVal = shpIds.toString();
+      var inVal = shpIds.toString();
 
-     
-     const data1 = await shipmentDAO.getCountConsusmeShipmentIds({ inVal: inVal })
 
-      console.log('data1',data1)
+      const data1 = await shipmentDAO.getCountConsusmeShipmentIds({ inVal: inVal })
+
+      console.log('data1', data1)
 
       if (data1.length > 0) {
 
         var oldVal = oldVal.concat(shpIds)
 
         var shpIds = new Array();
-       
+
         for (var i = 0; i < data1.length; i++) {
           // console.log(data1[0].consume_shipment_id)
           if (data1[i].consume_shipment_id != null) {
             // shpIds = data1[i].consume_shipment_id
-            
+
             shpIds.push(data1[i].consume_shipment_id);
 
           }
-          
+
         }
 
-        
+
 
         if (Array.isArray(shpIds)) {
           if (shpIds.length == 0) {
@@ -1153,46 +1161,46 @@ const getShipmentTraceService = async (value) => {
 
     //var shipmentIdVals = oldVal.toString();
     var shipmentIdVals = oldVal.map(d => `'${d}'`).join();
-    
+
 
     const result = await shipmentDAO.getTracerResult({ shipmentIdVals: shipmentIdVals })
 
-        var arr=[];
-        var map={};
- 
-        for( var i=0;i<result.length;i++){
-        if (result[i].seller_company_type_name === "Birla Cellulose"){
-        var temp={};
+    var arr = [];
+    var map = {};
+
+    for (var i = 0; i < result.length; i++) {
+      if (result[i].seller_company_type_name === "Birla Cellulose") {
+        var temp = {};
         var temp2 = {};
-        var product={};
+        var product = {};
         var fibre = {};
-            if(map[result[i].shipment_id]===undefined){
-                temp2=fibre[i]
-                temp=result[i];
-                temp.product=[];
- 
-            
-             console.log("in 1");
- 
-             console.log(result[i].product_name);
-                arr.push(result[i].product_name);
-                map[result[i].shipment_id]=arr.length-1;
-               
-            }else{
-                console.log("in here ");
-     
-                arr.push(result[i].product_name);
-                map[result[i].shipment_id]=arr.length-1;
- 
-            }
- 
+        if (map[result[i].shipment_id] === undefined) {
+          temp2 = fibre[i]
+          temp = result[i];
+          temp.product = [];
+
+
+          console.log("in 1");
+
+          console.log(result[i].product_name);
+          arr.push(result[i].product_name);
+          map[result[i].shipment_id] = arr.length - 1;
+
+        } else {
+          console.log("in here ");
+
+          arr.push(result[i].product_name);
+          map[result[i].shipment_id] = arr.length - 1;
+
         }
-     
+
+      }
+
     }
 
-    
 
-    return [result,arr];
+
+    return [result, arr];
 
 
   }
@@ -1258,7 +1266,7 @@ const getShipmentGeoTraceService = async (value) => {
     //var shipmentIdVals = oldVal.toString();
     var shipmentIdVals = oldVal.map(d => `'${d}'`).join();
 
-    console.log('shipmentIdVals',shipmentIdVals)
+    console.log('shipmentIdVals', shipmentIdVals)
 
     const result = await shipmentDAO.getTracerGeoResult({ shipmentIdVals: shipmentIdVals })
 
@@ -1856,7 +1864,7 @@ const getShipmentIdByAssetsIdServices = async (value) => {
 
     const shipmentId = result[0].shipment_id
 
-    return await getShipmentTraceForAssetIdService({ shipmentId: shipmentId })  
+    return await getShipmentTraceForAssetIdService({ shipmentId: shipmentId })
 
   } else {
 
@@ -1940,7 +1948,7 @@ const viewExtShipmentProduct = async (value) => {
   return await shipmentDAO.viewExtShipmentProduct(value)
 }
 
-const viewTxnCertificate = async (value) =>{
+const viewTxnCertificate = async (value) => {
   let data;
   let receivedShipmentIds = "";
   let tempInvoices = await shipmentDAO.getShipmentDetailsInvoice(value);
@@ -1948,7 +1956,7 @@ const viewTxnCertificate = async (value) =>{
     tempInvoices.map((i) => (receivedShipmentIds = receivedShipmentIds + i.r_invoice_number + ","));
   }
   receivedShipmentIds = receivedShipmentIds.slice(0, receivedShipmentIds.length - 1);
-  let invoices = await shipmentDAO.getShipmentDetailsReceivedInvoice(value); 
+  let invoices = await shipmentDAO.getShipmentDetailsReceivedInvoice(value);
   if (invoices.length == 0) {
     throw new APIError(httpStatus.NOT_FOUND, "SHIPMENT INVOICE NOT FOUND");
   }
@@ -1962,7 +1970,7 @@ const viewTxnCertificate = async (value) =>{
     value.orderId = OrderIdObj[0].order_id;
   }
   const productData = await getShipmentProductsByOrderIdServices(value)
-  console.log('final',productData[0])
+  console.log('final', productData[0])
   return { shipment: invoices, products: productData[0] };
 };
 
@@ -1996,5 +2004,5 @@ export default {
   cancelShipmentServices, placeShipmentServices, addShipmentProductLotsServices, deleteExtVendorShipmentServices, deleteExtVendorShipmentProductServices, validateStockServices, getShipmentProductIdServices, getShipmentProductIdCsvServices, shipmentLotsServices, shipmentTraceByOrderIdServices, shipmentTraceByShipmentIdServices,
   getShipmentIdByInvoiceNumberServices, getShipmentIdByInvoiceNumberCsvServices, getShipmentTraceService, checkShipmentLotsServices, checkProductLotsDuplicateServices, rejectShipmentServices, uploadShipmentServices, updateShipmentDocumentServices, updateReturnShipmentStockServices, updateShipmentProductLotServices, getShipmentCertificateServices, extVendorUpdateServices, extVendorProductUpdateServices, getExportDocumentShipmentIdServices, getShipmentDocumentServices, updateReversalReceRejShipmentServices, getShipmentEmailUsersServices, updateShipmentProductReceQtyServices, validateShipmentLotExistenceServices, getShipmentIdByAssetsIdServices, getShipmentProductsByOrderIdServices, getShipmentGeoTraceService, getShipmentProductByShipmentIdServices
   , getBuyerCompanies, getExternalShipmentDetailsById,
-  getCompanyBu, getBuyerOrders, generateShipmentAutoOrder,viewTxnCertificate,getShipmentTraceForAssetIdService
+  getCompanyBu, getBuyerOrders, generateShipmentAutoOrder, viewTxnCertificate, getShipmentTraceForAssetIdService
 }
