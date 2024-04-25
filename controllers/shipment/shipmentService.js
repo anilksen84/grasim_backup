@@ -49,7 +49,9 @@ const viewShipment = async (value) => {
       data = await shipmentDAO.getProductDetailsByOrderProduct(value);
     } else {
 
-      data = await shipmentDAO.getProductDetailsByOrderProducts(value);
+      // data = await shipmentDAO.getProductDetailsByOrderProducts(value);   // TODO: TO CHECK ON WHICH DAO SHOULD BE CALLED IN WHICH CASE.
+      data = await shipmentDAO.getProductDetailsByOrderShipment(value);
+      // console.log("DATAAAAAAAA", data);
     }
   } else {
 

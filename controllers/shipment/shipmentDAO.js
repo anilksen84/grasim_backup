@@ -1830,7 +1830,6 @@ const getShipmentOrderProduct = async (value) => {
                                         sp.product_qty_received,
                                         sp.product_uom,
                                         sp.blend_percentage, 
-                                        od.product_qty  as original_product_qty,
                                         sp.product_qty  as product_qty,
                                         od.order_id,
                                         s.shipment_date,
@@ -1850,9 +1849,8 @@ const getShipmentOrderProduct = async (value) => {
                                     RIGHT JOIN shipment s on s.shipment_id = sp.shipment_id and s.is_deleted = 0 and s.is_received = 1                       
                                         
                                         			
-                                    WHERE sp.is_deleted = 0 and s.created_date <= $createdDate::timestamp
+                                    WHERE sp.is_deleted = 0 
                                     and sp.shipment_id in (select  CAST(STRING_AGG(shipment_id::TEXT, ', ') AS INTEGER) from order_shipments where order_id = $orderId group by shipment_id) group by  sp.shipment_product_id,
-                                    od.product_qty,
                                     od.order_id, 
                                     s.shipment_date,  
                                     s.invoice_number,
@@ -1863,7 +1861,7 @@ const getShipmentOrderProduct = async (value) => {
             type: QueryTypes.SELECT
         });
 
-    return res[0];
+    return res;
 }
 
 const getCountShipmentProduct = async (value) => {
@@ -2894,18 +2892,14 @@ const getProductDetailsByOrderProducts = async (value) => {
    sp.shipment_product_lot_no,				
    sp.product_id,
    sp.product_description,
-   -- sp.product_qty,
    sp.product_qty_received,
    sp.product_uom,
    sp.blend_percentage, 
    od.product_qty  as original_product_qty,
    sp.product_qty  as product_qty,
    od.order_id
-   --  (od.product_qty) as product_qty_requested
 FROM shipment_product sp 
    INNER JOIN product p ON p.product_id = sp.product_id
---   LEFT JOIN order_shipments os 
--- on os.shipment_id = sp.shipment_id AND os.is_deleted = 0
 JOIN order_product od   
      on od.product_id = sp.product_id AND od.is_deleted=0
  WHERE sp.is_deleted = 0
@@ -2931,11 +2925,11 @@ JOIN order_product od
 }
 const getProductDetailsByOrderShipment = async (value) => {
     return await sequelize.query(`SELECT 
+        distinct sp.product_id,
         p.product_name,                
         sp.shipment_product_id,
         sp.shipment_id,
         sp.shipment_product_lot_no,				
-        sp.product_id,
         sp.product_description,
         -- sp.product_qty,
         sp.product_qty_received,
