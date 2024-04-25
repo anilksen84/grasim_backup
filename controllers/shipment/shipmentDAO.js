@@ -178,7 +178,7 @@ const getShipmentOrderId = async (value) => {
     }
 }
 
-const checkStockLotsCount = async (value) => {
+const checkStockLotsCount = async (value, t) => {
     // // console.log(value)
     const res = await sequelize.query(`select sl.stock_lot_id from stock_lots as sl
 
@@ -190,7 +190,8 @@ const checkStockLotsCount = async (value) => {
                                                     WHERE shipment_id = $shipmentId and is_deleted=0 ) group by stock_lot_id;`,
         {
             bind: value,
-            type: QueryTypes.SELECT
+            type: QueryTypes.SELECT,
+            transaction: t
         });
 
     return res;
@@ -228,7 +229,7 @@ const updateStockFirst = async (value) => {
 
 }
 
-const getConsumeProductQty = async (value) => {
+const getConsumeProductQty = async (value, t) => {
 
     const res = await sequelize.query(`select sum(spl4.consume_product_qty) as pqty from stock_lots as sl7
                                         INNER JOIN shipment_product_lots as spl4 
@@ -238,7 +239,8 @@ const getConsumeProductQty = async (value) => {
                                                 WHERE shipment_id = $shipmentId and is_deleted=0)`,
         {
             bind: value,
-            type: QueryTypes.SELECT
+            type: QueryTypes.SELECT,
+            transaction: t
         });
 
     if (res.length > 0) {
@@ -309,7 +311,7 @@ const extVendorShipmentProductCount = async (value) => {
     return res[0].count;
 }
 
-const updateShipmentStatus = async (value) => {
+const updateShipmentStatus = async (value, t) => {
 
     await sequelize.query(`UPDATE shipment
                                 SET is_shipped = 1,
@@ -319,34 +321,33 @@ const updateShipmentStatus = async (value) => {
                                         WHERE shipment_id = $shipmentId;`,
         {
             bind: value,
-            type: QueryTypes.UPDATE
+            type: QueryTypes.UPDATE,
+            transaction: t
         });
 
     return 1;
 
 }
 
-const updateAddStockPlace = async (value) => {
+const updateAddStockPlace = async (value, t) => {
 
-    await sequelize.query(`UPDATE stock_lots as sl1
-                            SET sl1.product_consume_qty = (sl1.product_consume_qty + spl.consume_product_qty)  
-                            from shipment_product_lots as spl1
-                            INNER JOIN shipment_product_lots as spl1 
-                                ON spl1.consume_stock_lot_id = sl.stock_lot_id AND spl1.is_deleted=0
-                                
-                            WHERE spl1.shipment_product_id IN 
-                                    (SELECT shipment_product_id FROM shipment_product
-                                            WHERE shipment_id = $shipmentId and is_deleted=0);
+    await sequelize.query(`UPDATE stock_lots as sl
+    SET product_consume_qty = (sl.product_consume_qty + spl.consume_product_qty)  
+    from shipment_product_lots as spl   
+    WHERE spl.consume_stock_lot_id = sl.stock_lot_id AND spl.is_deleted=0 AND spl.shipment_product_id IN 
+            (SELECT shipment_product_id FROM shipment_product
+                    WHERE shipment_id = $shipmentId and is_deleted=0);
                             `,
         {
             bind: value,
-            type: QueryTypes.UPDATE
+            type: QueryTypes.UPDATE,
+            transaction: t
         });
 
     return 1;
 }
 
-const updateAddStockPlaceSecond = async (value) => {
+const updateAddStockPlaceSecond = async (value, t) => {
 
     await sequelize.query(`UPDATE stock_lots as sl5
                             SET product_consume_qty = (sl5.product_consume_qty + $consumeProductQty)
@@ -358,7 +359,8 @@ const updateAddStockPlaceSecond = async (value) => {
                                             WHERE shipment_id = $shipmentId);`,
         {
             bind: value,
-            type: QueryTypes.UPDATE
+            type: QueryTypes.UPDATE,
+            transaction: t
         });
 
     return 1;
