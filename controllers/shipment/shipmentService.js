@@ -490,6 +490,7 @@ const generateShipmentAutoOrder = async (results) => {
       // console.log("product is",products[i],"id",id)
       await shipmentDAO.addProductsInGeneratedOrder({ order_product_id: id++, order_id: orderEntity.order_id, product_id: products[i].product_id, product_description: products[i].product_description, product_qty: products[i].product_qty, product_uom: products[i].product_uom, blend_percentage: products[i].blend_percentage, created_by: orderEntity.created_by }, t)
     }
+    await shipmentDAO.linkGeneratedOrderToShipment({order_id: orderEntity.order_id, shipment_id:results.shipmentId, created_by: orderEntity.created_by}, t)
     await shipmentDAO.updateShipmentLinkedStatus(results.shipmentId, 1, assetId, t)
   });
 }
