@@ -108,11 +108,21 @@ const linkShipment = async (value) => {
 const createShipmentProductLinkedOrder = async (value) => {
   const checkExist = await shipmentDAO.CheckExistShipmentProduct(value);
   if (checkExist[0].count == 0) {
-
-    await shipmentDAO.insertIntoShipmentProduct(value);
+    const products = await shipmentDAO.getCountInsertIntoShipmentProduct(value);
+    if(products.length>0){
+      for(let i=0; i<products.length;i++){
+        value.product_id = products[i].product_id;
+        value.product_description = products[i].product_description;
+        value.product_qty = products[i].product_qty;
+        value.product_uom = products[i].product_uom;
+        value.blend_percentage = products[i].blend_percentage;
+        await shipmentDAO.insertIntoShipmentProduct(value);
+      }
+    }
   }
   return checkExist;
 };
+
 const getShipmentProductLotsByShipmentId = async (value) => {
   const shipmentProduct = await shipmentDAO.getShipmentProductLotsByShipmentId(
     value
@@ -471,9 +481,17 @@ const generateShipmentAutoOrder = async (results) => {
   const orderEntity = new OrderEntityMapper().map({ orderId: orderId, shipmentId: results.shipmentId, assetId, orderNumber: results.orderNumber, orderDescription, orderStatus, orderCompanyKeyId, supplierCompanyKeyId, userId: results.userId });
   orderEntity.shipment_id = results.shipmentId
   orderEntity.created_by = results.userId
-  await orderDAO.generateOrder(orderEntity)
-  await shipmentDAO.updateShipmentLinkedStatus(results.shipmentId, 1, assetId)
-  return
+  // await orderDAO.generateOrder(orderEntity)
+  await sequelize.transaction(async (t) => {
+    await shipmentDAO.generateOrder(orderEntity, t)
+    let id = await getNextIdToInsert("order_product_id", "order_product");
+    const products = await shipmentDAO.getProductsToBeInsertedInGeneratedOrder(orderEntity, t)
+    for (let i = 0; i < products.length; i++) {
+      // console.log("product is",products[i],"id",id)
+        await shipmentDAO.addProductsInGeneratedOrder({order_product_id: id++, order_id: orderEntity.order_id, product_id: products[i].product_id, product_description: products[i].product_description, product_qty: products[i].product_qty, product_uom: products[i].product_uom, blend_percentage: products[i].blend_percentage, created_by: orderEntity.created_by}, t)
+    }
+    await shipmentDAO.updateShipmentLinkedStatus(results.shipmentId, 1, assetId, t)
+});
 }
 
 const receiveShipment = async (results) => {
@@ -531,7 +549,7 @@ const receiveShipment = async (results) => {
       throw new APIError(httpStatus.NOT_FOUND, "NO PRODUCTS FOR THE GIVEN ORDER ID")
     }
     shippedProductQuantity = _shippedProductQuantity[0].sum
-
+   
     if (Math.round(shippedProductQuantity) >= Math.round(orderProductQuantity)) {
       await shipmentDAO.updateOrderStatusToFulfilledFromOrderId(orderId, t)
     } else {
@@ -794,7 +812,7 @@ const placeShipmentServices = async (value) => {
   const userId = value.userId
   const shipmentId = value.shipmentId
 
-  var b_result = 0;
+  let b_result = 0;
 
   const checkExist = await shipmentDAO.extVendorShipmentCount({ shipmentId })
 
@@ -804,7 +822,7 @@ const placeShipmentServices = async (value) => {
 
     if (checkExist2 < 1) {
 
-      var b_result = 2;
+       b_result = 2;
     }
 
   }
@@ -812,17 +830,18 @@ const placeShipmentServices = async (value) => {
   if (b_result == 0) {
 
     // update shipment flag ans shipment date against shipment id
+    await sequelize.transaction(async (t) => {
 
-    const updateStatus = await shipmentDAO.updateShipmentStatus({ userId, shipmentId });
+    const updateStatus = await shipmentDAO.updateShipmentStatus({ userId, shipmentId }, t);  // UPDATING SHIPMENT STATUS TO SHIPPED
 
     if (updateStatus == 1) {
 
 
-      const checkExist2 = await shipmentDAO.checkStockLotsCount({ shipmentId })
+      const checkExist2 = await shipmentDAO.checkStockLotsCount({ shipmentId }, t)
 
-      if (checkExist2.length > 1) {
+      if (checkExist2.length > 1) { //EXECUTES IF THERE IS MULTIPLE STOCKS CONSUMED IN THE SHIPMENT
 
-        const result = await shipmentDAO.updateAddStockPlace({ shipmentId })
+        const result = await shipmentDAO.updateAddStockPlace({ shipmentId }, t)
 
         if (result == 1) {
           return 1;
@@ -830,9 +849,9 @@ const placeShipmentServices = async (value) => {
 
       } else {
 
-        const consumeProductQty = await shipmentDAO.getConsumeProductQty({ shipmentId })
+        const consumeProductQty = await shipmentDAO.getConsumeProductQty({ shipmentId }, t)
 
-        const result = await shipmentDAO.updateAddStockPlaceSecond({ consumeProductQty, shipmentId })
+        const result = await shipmentDAO.updateAddStockPlaceSecond({ consumeProductQty, shipmentId }, t)
 
         if (result == 1) {
           return 1;
@@ -840,6 +859,7 @@ const placeShipmentServices = async (value) => {
       }
 
     }
+  })
 
   }
 
@@ -863,7 +883,7 @@ const addShipmentProductLotsServices = async (value) => {
     //if its already exist then just update consume product qty
 
     const shipmentProductLotId = await shipmentDAO.getshipmentProductLotId({ shipmentProductId, stockLotId, stockLotProductId })
-    console.log('check', shipmentProductLotId)
+    // console.log('check', shipmentProductLotId)
     if (shipmentProductLotId > 0) {
       const isUpdated = await shipmentDAO.updateConsumeProductQty({ consumeProductQty, shipmentProductLotId })
 
@@ -885,7 +905,7 @@ const addShipmentProductLotsServices = async (value) => {
 }
 
 const deleteExtVendorShipmentServices = async (value) => {
-  console.log(value)
+  // console.log(value)
   //delete Ext vandor shipment from Ext shipment table
   const isDeleted = await shipmentDAO.deleteExtVendorShipment(value)
 
@@ -1047,7 +1067,7 @@ const getShipmentTraceForAssetIdService = async (value) => {
 
       const data1 = await shipmentDAO.getCountConsusmeShipmentIds({ inVal: inVal })
 
-      console.log('data1', data1)
+      // console.log('data1', data1)
 
       if (data1.length > 0) {
 
