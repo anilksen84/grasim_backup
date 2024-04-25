@@ -503,8 +503,10 @@ const receiveShipment = async (results) => {
 
     const shipmentProducts = await shipmentDAO.getShipmentProductsFromShipmentId(results.shipmentId)
     let stockLotsId = await getNextIdToInsert("stock_lot_id", "stock_lots")
+    let temp = 0
     shipmentProducts.map(async (prod, index) => {
       stockLotsId += index
+      temp += prod.product_qty_received
       await shipmentDAO.insertStockLotDataFromShipmentProductTableByShipmentId(stockLotsId, prod.shipment_product_lot_no, prod.shipment_id, prod.product_id, prod.product_qty_received, prod.product_uom, prod.blend_percentage, prod.buyer_company_key_id, prod.seller_company_key_id, results.userId, t)
     })
 
@@ -526,13 +528,12 @@ const receiveShipment = async (results) => {
       throw new APIError(httpStatus.NOT_FOUND, "NO PRODUCTS FOR THE GIVEN ORDER ID")
     }
     orderProductQuantity = _orderProductQuantity[0].sum
-    const _shippedProductQuantity = await shipmentDAO.getSumOfProductQuantityFromShipmentProductByOrderId(orderId)
-    if (_shippedProductQuantity.length == 0) {
-      throw new APIError(httpStatus.NOT_FOUND, "NO PRODUCTS FOR THE GIVEN ORDER ID")
-    }
-    shippedProductQuantity = _shippedProductQuantity[0].sum
-
-    if (Math.round(shippedProductQuantity) >= Math.round(orderProductQuantity)) {
+    // const _shippedProductQuantity = await shipmentDAO.getSumOfProductQuantityFromShipmentProductByOrderId(orderId)
+    // if (_shippedProductQuantity.length == 0) {
+    //   throw new APIError(httpStatus.NOT_FOUND, "NO PRODUCTS FOR THE GIVEN ORDER ID")
+    // }
+    // shippedProductQuantity = _shippedProductQuantity[0].sum
+    if (Math.round(temp) >= Math.round(orderProductQuantity)) {
       await shipmentDAO.updateOrderStatusToFulfilledFromOrderId(orderId, t)
     } else {
       // TODO : IMPLEMENT ELSE CONDITION
