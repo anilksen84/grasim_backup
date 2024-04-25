@@ -1852,7 +1852,7 @@ const getShipmentOrderProduct = async (value) => {
                                     WHERE sp.is_deleted = 0 
                                     and sp.shipment_id in (select  CAST(STRING_AGG(shipment_id::TEXT, ', ') AS INTEGER) from order_shipments where order_id = $orderId group by shipment_id) group by  sp.shipment_product_id,
                                     od.order_id, 
-                                    s.shipment_date, 
+                                    s.shipment_date,  
                                     s.invoice_number,
                                     p.product_name 
                                     ORDER BY sp.created_date DESC`,
