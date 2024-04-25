@@ -108,11 +108,21 @@ const linkShipment = async (value) => {
 const createShipmentProductLinkedOrder = async (value) => {
   const checkExist = await shipmentDAO.CheckExistShipmentProduct(value);
   if (checkExist[0].count == 0) {
-
-    await shipmentDAO.insertIntoShipmentProduct(value);
+    const products = await shipmentDAO.getCountInsertIntoShipmentProduct(value);
+    if(products.length>0){
+      for(let i=0; i<products.length;i++){
+        value.product_id = products[i].product_id;
+        value.product_description = products[i].product_description;
+        value.product_qty = products[i].product_qty;
+        value.product_uom = products[i].product_uom;
+        value.blend_percentage = products[i].blend_percentage;
+        await shipmentDAO.insertIntoShipmentProduct(value);
+      }
+    }
   }
   return checkExist;
 };
+
 const getShipmentProductLotsByShipmentId = async (value) => {
   const shipmentProduct = await shipmentDAO.getShipmentProductLotsByShipmentId(
     value
@@ -471,9 +481,17 @@ const generateShipmentAutoOrder = async (results) => {
   const orderEntity = new OrderEntityMapper().map({ orderId: orderId, shipmentId: results.shipmentId, assetId, orderNumber: results.orderNumber, orderDescription, orderStatus, orderCompanyKeyId, supplierCompanyKeyId, userId: results.userId });
   orderEntity.shipment_id = results.shipmentId
   orderEntity.created_by = results.userId
-  await orderDAO.generateOrder(orderEntity)
-  await shipmentDAO.updateShipmentLinkedStatus(results.shipmentId, 1, assetId)
-  return
+  // await orderDAO.generateOrder(orderEntity)
+  await sequelize.transaction(async (t) => {
+    await shipmentDAO.generateOrder(orderEntity, t)
+    let id = await getNextIdToInsert("order_product_id", "order_product");
+    const products = await shipmentDAO.getProductsToBeInsertedInGeneratedOrder(orderEntity, t)
+    for (let i = 0; i < products.length; i++) {
+      // console.log("product is",products[i],"id",id)
+        await shipmentDAO.addProductsInGeneratedOrder({order_product_id: id++, order_id: orderEntity.order_id, product_id: products[i].product_id, product_description: products[i].product_description, product_qty: products[i].product_qty, product_uom: products[i].product_uom, blend_percentage: products[i].blend_percentage, created_by: orderEntity.created_by}, t)
+    }
+    await shipmentDAO.updateShipmentLinkedStatus(results.shipmentId, 1, assetId, t)
+});
 }
 
 const receiveShipment = async (results) => {
