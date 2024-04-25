@@ -59,7 +59,7 @@ const getOutgoingOrders = async (companyKeyId, fromDate = '', toDate = '', searc
   const orderCompanyKeyIds = orderCompanyKeyIdArray.map(company => company.company_key_id);
   if (orderCompanyKeyIds != undefined && action === ORDERS.DOWNLOAD) {
     const orders = await orderDAO.downloadOutgoingOrders({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText });
-    orderDTO = orders.map((order) => new OrderDTOMapper().map(order))
+    orderDTO = orders.map((orders) => new OrderDTOMapper().map(orders))
   }
   else if (orderCompanyKeyIds) {
     const recordEndCount = pageNumber * pageSize; // SETTING END COUNT
