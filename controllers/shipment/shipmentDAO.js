@@ -2285,8 +2285,8 @@ const getIncomingShipments = async (buyerCompanyId, searchText, fromDate, toDate
 	INNER JOIN vw_companies vwc ON vwc.company_key_id = shipment.seller_company_key_id
     INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = shipment.buyer_company_key_id
     LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id     
-    LEFT JOIN order_shipments os ON os.shipment_id = shipment.shipment_id
-    LEFT JOIN orders o ON o.order_id = os.order_id
+    LEFT JOIN order_shipments os ON os.shipment_id = shipment.shipment_id and os.is_deleted = 0
+    LEFT JOIN orders o ON o.order_id = os.order_id and o.is_deleted = 0 and o.is_cancelled = 0
 	
     WHERE 
 		buyer_company_key_id = ANY($1::int[])
