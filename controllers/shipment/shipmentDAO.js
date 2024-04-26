@@ -2575,24 +2575,24 @@ const updateShipmentLinkedStatus = async (id, status, assetId, t) => {
         WHERE shipment_id =$1;`, {
         bind: [id, status, assetId],
         type: QueryTypes.UPDATE,
-        transaction:t
+        transaction: t
     })
 }
 
 
 // TODO MOVE THIS DAO FUNCTION TO THE ORDER MODULE
 const updateOrderStatusToPartiallyFulfilledFromShipmentId = async (id, userId) => {
-    return await sequelize.query(`UPDATE orders 
-                                SET  is_fulfilled_enabled = 1,
-                                                    order_status = 'Partially Fulfilled',
-                                                    modified_date = now(),
-                                                    modified_by = $2
-                                                    from orders as o1
-                                    INNER JOIN order_shipments as os1
-                                        ON o1.order_id = os1.order_id
-
-                                            WHERE
-                                                    os1.shipment_id=$1;`, {
+    return await sequelize.query(`UPDATE orders
+                                SET
+                                    is_fulfilled_enabled = 1,
+                                    order_status = 'Partially Fulfilled',
+                                    modified_date = NOW(),
+                                    modified_by = $2
+                                FROM
+                                    order_shipments
+                                WHERE
+                                    orders.order_id = order_shipments.order_id
+                                    AND order_shipments.shipment_id = $1;;`, {
         bind: [id, userId],
         type: QueryTypes.UPDATE
     })
@@ -3712,11 +3712,11 @@ const generateOrder = async (value, t) => {
     1, 1, 1, $asset_id, $created_by
   );
   `,
-    {
-        bind: value,
-        type: QueryTypes.INSERT,
-        transaction: t,
-    });
+        {
+            bind: value,
+            type: QueryTypes.INSERT,
+            transaction: t,
+        });
 }
 
 const getProductsToBeInsertedInGeneratedOrder = async (value, t) => {
@@ -3730,7 +3730,7 @@ const getProductsToBeInsertedInGeneratedOrder = async (value, t) => {
             type: QueryTypes.SELECT,
             transaction: t,
         });
-        return res;
+    return res;
 }
 
 const addProductsInGeneratedOrder = async (value, t) => {
@@ -3746,21 +3746,21 @@ const addProductsInGeneratedOrder = async (value, t) => {
         });
 }
 
-const linkGeneratedOrderToShipment = async (value, t) => { 
-await sequelize.query(
-    `
+const linkGeneratedOrderToShipment = async (value, t) => {
+    await sequelize.query(
+        `
   INSERT INTO order_shipments (order_shipment_id, order_id, shipment_id, created_by)
   VALUES ((SELECT MAX(order_shipment_id) from order_shipments) + 1, $order_id, $shipment_id, $created_by);
   `,
-    {
-        bind: value,
-        type: QueryTypes.INSERT,
-        transaction: t,
-    });
+        {
+            bind: value,
+            type: QueryTypes.INSERT,
+            transaction: t,
+        });
 }
 
 const getCountInsertIntoShipmentProduct = async (value) => {
-    console.log('Insrt',value)
+    console.log('Insrt', value)
     const shipmentId = value.shipment_id
     return await sequelize.query(`
     SELECT product_id, product_description, product_qty, product_qty, product_uom, blend_percentage
@@ -3808,6 +3808,6 @@ export default {
     , CheckExistShipmentProduct, insertIntoShipmentProduct, getShipmentProductLotsByShipmentId, getExternalShipmentDetails, getShipmentProductIdByProduct, insertIntoShipmentProductShipment
     , selectIsReceived, deleteShipmentProductLots, selectProductId, insertIntoTempRec, selectOrderId, insertIntoExtShipment, viewExtShipment, insertIntoShipment, checkDuplicateInvoiceShipment
     , checkExistCompanyRolesMapping, getUomWithoutType, getUomWithType, getNextIdToInsertShipmentId, getNextIdToInsertExternal, getNextIdToInsertExtVendorShipmentId, getBuyerCompanies, getCompanyBu,//,selectCreatedDate,getShipmentsProductByOrderId
-    getOrderIdAndOrderNumberByCompanyKeyID, getBuyerOrders, getTotalBuyerOrderCount, deleteShipmentProductLotsByProductLotId, getMaxOrderShipmentId,getExternalShipmentDetailsById,
+    getOrderIdAndOrderNumberByCompanyKeyID, getBuyerOrders, getTotalBuyerOrderCount, deleteShipmentProductLotsByProductLotId, getMaxOrderShipmentId, getExternalShipmentDetailsById,
     generateOrder, getProductsToBeInsertedInGeneratedOrder, addProductsInGeneratedOrder, linkGeneratedOrderToShipment, getCountInsertIntoShipmentProduct//getNewShipmentCount
 };
