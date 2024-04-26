@@ -492,7 +492,7 @@ const generateShipmentAutoOrder = async (results) => {
       // console.log("product is",products[i],"id",id)
       await shipmentDAO.addProductsInGeneratedOrder({ order_product_id: id++, order_id: orderEntity.order_id, product_id: products[i].product_id, product_description: products[i].product_description, product_qty: products[i].product_qty, product_uom: products[i].product_uom, blend_percentage: products[i].blend_percentage, created_by: orderEntity.created_by }, t)
     }
-    await shipmentDAO.linkGeneratedOrderToShipment({order_id: orderEntity.order_id, shipment_id:results.shipmentId, created_by: orderEntity.created_by}, t)
+    await shipmentDAO.linkGeneratedOrderToShipment({ order_id: orderEntity.order_id, shipment_id: results.shipmentId, created_by: orderEntity.created_by }, t)
     await shipmentDAO.updateShipmentLinkedStatus(results.shipmentId, 1, assetId, t)
   });
 }
@@ -503,6 +503,7 @@ const receiveShipment = async (results) => {
   let shippedProductQuantity
 
   const result = await sequelize.transaction(async (t) => {
+
     await shipmentDAO.updateShipmentReceivedStatus(results.shipmentId, results.userId, t)
 
     // TODO CALL THE BELOW SP/API
@@ -516,7 +517,10 @@ const receiveShipment = async (results) => {
       throw new APIError(httpStatus.NOT_FOUND, "NO ORDER ID FOUND WITH THE GIVEN SHIPMENT ID")
     }
 
+
+
     orderId = _orderId[0].order_id
+
 
     await shipmentDAO.updateShipmentProductOrderIdFromShipmentId(results.shipmentId, orderId, t)
 
@@ -524,10 +528,11 @@ const receiveShipment = async (results) => {
 
     const shipmentProducts = await shipmentDAO.getShipmentProductsFromShipmentId(results.shipmentId)
     let stockLotsId = await getNextIdToInsert("stock_lot_id", "stock_lots")
-    let temp = 0
+    let shipmentProductQty = 0
+    // ADDING THE SUM OF QUANTITY OF PRODUCT QUANTITY IN SHIPMENT PRODUCT TABLE
     shipmentProducts.map(async (prod, index) => {
       stockLotsId += index
-      temp += prod.product_qty_received
+      shipmentProductQty += parseInt(prod.product_qty_received)
       await shipmentDAO.insertStockLotDataFromShipmentProductTableByShipmentId(stockLotsId, prod.shipment_product_lot_no, prod.shipment_id, prod.product_id, prod.product_qty_received, prod.product_uom, prod.blend_percentage, prod.buyer_company_key_id, prod.seller_company_key_id, results.userId, t)
     })
 
@@ -549,12 +554,14 @@ const receiveShipment = async (results) => {
       throw new APIError(httpStatus.NOT_FOUND, "NO PRODUCTS FOR THE GIVEN ORDER ID")
     }
     orderProductQuantity = _orderProductQuantity[0].sum
+
+
     // const _shippedProductQuantity = await shipmentDAO.getSumOfProductQuantityFromShipmentProductByOrderId(orderId)
     // if (_shippedProductQuantity.length == 0) {
     //   throw new APIError(httpStatus.NOT_FOUND, "NO PRODUCTS FOR THE GIVEN ORDER ID")
     // }
     // shippedProductQuantity = _shippedProductQuantity[0].sum
-    if (Math.round(temp) >= Math.round(orderProductQuantity)) {
+    if (Math.round(shipmentProductQty) >= Math.round(orderProductQuantity)) {
       await shipmentDAO.updateOrderStatusToFulfilledFromOrderId(orderId, t)
     } else {
       // TODO : IMPLEMENT ELSE CONDITION
