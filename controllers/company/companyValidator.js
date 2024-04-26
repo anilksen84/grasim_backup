@@ -34,14 +34,14 @@ const deleteCompanyValidator = Joi.object().keys({
 
 const updateCompanyValidator = Joi.object().keys({
     companyId: Joi.number().required(),
-    companyUrl: Joi.string().required().allow(""),
-    companyDesc: Joi.string().required().allow(""),
-    companyGst: Joi.string().required().allow(""),
-    companyLogo: Joi.string().required().allow(""),
-    awards: Joi.string().required().allow(""),
-    additionalIsdCode: Joi.string().required().allow(""),
-    additionalPhone: Joi.string().required().allow(""),
-    additionalEmail: Joi.string().required().allow(""),
+    companyUrl: Joi.string().required().allow("",null),
+    companyDesc: Joi.string().required().allow("",null),
+    companyGst: Joi.string().required().allow("",null),
+    companyLogo: Joi.string().required().allow("",null),
+    awards: Joi.string().required().allow("",null),
+    additionalIsdCode: Joi.string().required().allow("",null),
+    additionalPhone: Joi.string().required().allow("",null),
+    additionalEmail: Joi.string().required().allow("",null),
     userId: Joi.number().required()
 }).options({ abortEarly: false })
 
