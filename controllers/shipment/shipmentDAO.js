@@ -1802,10 +1802,10 @@ const getProductIdByProductName = async (value) => {
 
 const getShipmentCreatedDate = async (value) => {
 
-    const res = await sequelize.query(`select created_date from shipment where shipment_id = $shipmentId and is_deleted = 0 limit 1`,
+    const res = await sequelize.query(`select created_date::text AS created_date from shipment where shipment_id = $shipmentId and is_deleted = 0 limit 1`,
         {
             bind: value,
-            type: QueryTypes.SELECT
+            type: QueryTypes.SELECT,
         });
 
     if (res.length > 0) {
@@ -1819,43 +1819,49 @@ const getShipmentCreatedDate = async (value) => {
 }
 
 const getShipmentOrderProduct = async (value) => {
+// console.log("value",value)
+    const res = await sequelize.query(` SELECT distinct on (sp.product_id) sp.product_id,
+				p.product_name,                
+				sp.shipment_product_id,
+				sp.shipment_id,
+				sp.shipment_product_lot_no,				
+				sp.product_description,
+				-- sp.product_qty,
+				sp.product_qty_received,
+				sp.product_uom,
+				sp.blend_percentage, 
+				sp.created_date,
+                od.product_qty  as original_product_qty,
+                sp.product_qty  as product_qty,
+				od.order_id,
+                s.shipment_date,
+                s.invoice_number
+                
+              
+				--  (od.product_qty) as product_qty_requested
+			 
+			FROM shipment_product sp 
+            INNER JOIN product p ON p.product_id = sp.product_id 
+           -- LEFT JOIN order_shipments os 
+					-- on os.shipment_id = sp.shipment_id AND os.is_deleted = 0
+            
+           -- inner JOIN order_product od   
+				-- on od.order_id = orderid AND od.is_deleted=0
+               
+			inner JOIN order_shipments os 
+			on os.shipment_id = sp.shipment_id AND os.is_deleted = 0
+            
+            
+			LEFT JOIN order_product od   
+				on od.order_id = os.order_id AND od.is_deleted=0
+                
+		RIGHT JOIN shipment s on s.shipment_id = sp.shipment_id and s.is_deleted = 0 and s.is_received = 1
+					  
+				
+				WHERE sp.is_deleted = 0 and s.created_date <= $createdDate
+         and sp.shipment_id in (select  CAST(STRING_AGG(shipment_id::TEXT, ', ') AS INTEGER) from order_shipments where order_id = $orderId group by shipment_id)
 
-    const res = await sequelize.query(`SELECT distinct
-                                        p.product_name,                
-                                        sp.shipment_product_id,
-                                        sp.shipment_id,
-                                        sp.shipment_product_lot_no,				
-                                        sp.product_id,
-                                        sp.product_description,
-                                        sp.product_qty_received,
-                                        sp.product_uom,
-                                        sp.blend_percentage, 
-                                        sp.product_qty  as product_qty,
-                                        od.order_id,
-                                        s.shipment_date,
-                                        s.invoice_number,
-                                        sp.created_date                                       
-                                    
-                                    FROM shipment_product sp 
-                                    INNER JOIN product p ON p.product_id = sp.product_id 
-                                    
-                                    INNER JOIN order_shipments os 
-                                    on os.shipment_id = sp.shipment_id AND os.is_deleted = 0
-
-
-                                    LEFT JOIN order_product od   
-                                        on od.order_id = os.order_id AND od.is_deleted=0
-                                        
-                                    RIGHT JOIN shipment s on s.shipment_id = sp.shipment_id and s.is_deleted = 0 and s.is_received = 1                       
-                                        
-                                        			
-                                    WHERE sp.is_deleted = 0 
-                                    and sp.shipment_id in (select  CAST(STRING_AGG(shipment_id::TEXT, ', ') AS INTEGER) from order_shipments where order_id = $orderId group by shipment_id) group by  sp.shipment_product_id,
-                                    od.order_id, 
-                                    s.shipment_date,  
-                                    s.invoice_number,
-                                    p.product_name 
-                                    ORDER BY sp.created_date DESC`,
+		 ORDER BY sp.product_id, sp.created_date DESC;`,
         {
             bind: value,
             type: QueryTypes.SELECT
@@ -2925,7 +2931,7 @@ JOIN order_product od
 }
 const getProductDetailsByOrderShipment = async (value) => {
     return await sequelize.query(`SELECT 
-        distinct sp.product_id,
+        distinct on (sp.product_id) sp.product_id,
         p.product_name,                
         sp.shipment_product_id,
         sp.shipment_id,
@@ -2947,17 +2953,7 @@ const getProductDetailsByOrderShipment = async (value) => {
           on od.order_id = os.order_id AND od.is_deleted=0				  
          WHERE sp.is_deleted = 0
                 AND sp.shipment_id = $shipmentId     
-             GROUP BY sp.product_id, p.product_name , 
-             sp.shipment_product_id,
-             sp.shipment_id,
-             sp.shipment_product_lot_no,				
-             sp.product_id,
-             sp.product_description,
-             sp.product_qty_received,
-             sp.product_uom,
-             sp.blend_percentage, 
-             od.product_qty,
-             sp.product_qty;`,
+             ORDER BY sp.product_id;`,
         {
             bind: value,
             type: QueryTypes.SELECT

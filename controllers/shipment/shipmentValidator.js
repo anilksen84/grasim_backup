@@ -24,7 +24,7 @@ const linkUnlinkShipment = Joi.object().keys({
 });
 const addShipmentProduct = Joi.object().keys({
     shipmentId: Joi.number().required(),
-    shipmentProductLotNo: Joi.number().allow(''),
+    shipmentProductLotNo: Joi.string().allow(''),
     productId: Joi.number().required(),
     productDescription: Joi.string().allow(''),
     productQty: Joi.number().required(),
