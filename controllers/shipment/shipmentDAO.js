@@ -1820,9 +1820,9 @@ const getShipmentCreatedDate = async (value) => {
 
 const getShipmentOrderProduct = async (value) => {
 // console.log("value",value)
-    const res = await sequelize.query(` SELECT distinct on (sp.product_id) sp.product_id,
+    const res = await sequelize.query(` SELECT distinct on (sp.shipment_product_id) sp.shipment_product_id,
+                sp.product_id,
 				p.product_name,                
-				sp.shipment_product_id,
 				sp.shipment_id,
 				sp.shipment_product_lot_no,				
 				sp.product_description,
@@ -1861,7 +1861,7 @@ const getShipmentOrderProduct = async (value) => {
 				WHERE sp.is_deleted = 0 and s.created_date <= $createdDate
          and sp.shipment_id in (select  CAST(STRING_AGG(shipment_id::TEXT, ', ') AS INTEGER) from order_shipments where order_id = $orderId group by shipment_id)
 
-		 ORDER BY sp.product_id, sp.created_date DESC;`,
+		 ORDER BY sp.shipment_product_id DESC;`,
         {
             bind: value,
             type: QueryTypes.SELECT
