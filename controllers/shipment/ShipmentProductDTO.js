@@ -1,6 +1,7 @@
 class ShipmentProductDTO {
     shipmentProductId
     shipmentId
+    invoiceNumber
     shipmentProductLotNo
     productId
     productName // these 2 are not present 
