@@ -1694,11 +1694,20 @@ const pulpConversionFactor = async (value) => {
 };
 
 const createCompanyRoles = async (value) => {
+   
     await sequelize.query(`INSERT INTO company_roles_mapping(company_roles_map_id,company_key_id,
                               company_role_id) VALUES ((select MAX(company_roles_map_id) from company_roles_mapping) + 1,$companyKeyId, $companyRolesValues);`, {
         bind: value,
         query: QueryTypes.INSERT
     })
+}
+
+const deleteCompanyRoles = async (value) => {
+    await sequelize.query(`DELETE FROM company_roles_mapping WHERE company_key_id = $companyKeyId`, {
+bind: value,
+query: QueryTypes.DELETE
+})
+   
 }
 
 const checkCompanyExists = async (value) => {
@@ -2199,5 +2208,6 @@ export default {
     getCompaniesListingBasedOnVcp,
     getCompaniesListingBasedOnVcpCount,
     getAllActiveCompaniesDownload,
-    updateCompanyTypeMap
+    updateCompanyTypeMap,
+    deleteCompanyRoles
 }

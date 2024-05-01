@@ -776,25 +776,29 @@ const updatePendingCompanyAdmin = async (value) => {
             
         }
 
-        // var rolesIds = value.companyRolesIds + ','
-        // var array = new Array();
+        await companyDAO.deleteCompanyRoles(value);
 
-        // array = rolesIds.split(',');
+        var rolesIds = value.companyRolesIds
+        var array = new Array();
 
-        // if (array.length > 0) {
+       // array = rolesIds.split(',');
 
-        //     for (var i = 0; i < array.length; i++) {
+        if (rolesIds.length > 0) {
 
-        //         if (array[i] != '') {
+            for (var i = 0; i < rolesIds.length; i++) {
 
-        //             value.companyRolesValues = array[i]
+                if (array[i] != '') { 
 
-        //             await companyDAO.createCompanyRoles(value);
+                    value.companyRolesValues = rolesIds[i]
 
-        //         }
-        //     }
+                    console.log('ANILSEN',rolesIds[i])
 
-        // }
+                    await companyDAO.createCompanyRoles(value);
+
+                }
+            }
+
+        }
 
        // console.log(companyKeyId)
         await sequelize.query(`COMMIT`);
