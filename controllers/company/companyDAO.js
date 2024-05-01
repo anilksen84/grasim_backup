@@ -1437,7 +1437,7 @@ const getAllPendingCompanies = async (values) => {
 		INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
         INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
         LEFT JOIN company pc ON pc.company_id = c.parent_company_id
-        WHERE c.is_deleted=0 AND c.is_active <> 1
+        WHERE c.is_deleted=0 
         AND ($searchText :: varchar is null 
             OR c.company_name like concat('%', $searchText :: varchar, '%')
             OR pc.company_name like concat('%', $searchText :: varchar, '%')
@@ -1448,7 +1448,7 @@ const getAllPendingCompanies = async (values) => {
             OR ct.company_type_name like concat('%', $searchText :: varchar, '%'))
         AND ( $companyTypeName :: varchar is null or $companyTypeName :: varchar = '' or company_type_name = ANY (String_to_array($companyTypeName :: varchar,',')))
         AND ($country :: varchar is null or $country :: varchar ='' or c.country = ANY (String_to_array($country :: varchar,',')))
-        
+        AND ($approvalStatus :: integer is null or $approvalStatus :: integer is null or c.is_active IN (select is_active from company as c where c.is_active= $approvalStatus :: integer))        
         ORDER BY c.company_id DESC LIMIT $pageSize OFFSET $recordStartCount`,
         {
             type: QueryTypes.SELECT,
@@ -1466,7 +1466,7 @@ const getAllPendingCompaniesCount = async (values) => {
 		INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
         INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
         LEFT JOIN company pc ON pc.company_id = c.parent_company_id
-        WHERE c.is_deleted=0 AND c.is_active <> 1
+        WHERE c.is_deleted=0 
         AND ($searchText :: varchar is null 
             OR c.company_name like concat('%', $searchText :: varchar, '%')
             OR pc.company_name like concat('%', $searchText :: varchar, '%')
