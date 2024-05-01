@@ -1659,6 +1659,19 @@ const createCompanyTypeMap = async (value) => {
     return result;
 };
 
+const updateCompanyTypeMap = async (value) => {
+    const result = await sequelize.query(`
+  UPDATE company_type_map
+                                                SET company_type_id = $companyTypeId
+                                                WHERE company_key_id = $companyKeyId       
+                                                        AND company_id = $companyId;`,
+        {
+            bind: value,
+            type: QueryTypes.INSERT
+        });
+    return result;
+};
+
 const createForestProductMap = async (value) => {
     const result = await sequelize.query(`INSERT INTO forest_product_mapping (forest_product_map_id, forest_company_key_id, product_id) 
   VALUES ((select MAX(forest_product_map_id) from forest_product_mapping) + 1, $companyTypeId, $productId);`,
@@ -2184,5 +2197,6 @@ export default {
     companyRoleWithInditexDummy,
     getCompaniesListingBasedOnVcp,
     getCompaniesListingBasedOnVcpCount,
-    getAllActiveCompaniesDownload
+    getAllActiveCompaniesDownload,
+    updateCompanyTypeMap
 }

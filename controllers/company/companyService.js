@@ -725,7 +725,7 @@ const getCompanyPerentCountService = async (values) => {
 
 const updatePendingCompanyAdmin = async (value) => {
 
-    value.isActive = 1
+    value.isActive = 2
     if (value.companyRolesIds == '') {
         value.companyRolesIds = value.companyTypeId;
     }
@@ -744,7 +744,7 @@ const updatePendingCompanyAdmin = async (value) => {
         console.log('companyKeyId',companyId)
 
         value.companyId = companyId
-
+        
         await companyDAO.updateCompanyAdmin(value);
         console.log('here')
         const forestProductMapId = await companyDAO.getForestProductMapId(value)     

@@ -214,7 +214,7 @@ const updatePendingCompanyAdmin = Joi.object().keys({
     gst: Joi.string().required(),
     companyBuName: Joi.string().required(),
     companyBuId: Joi.number().required(),
-    parentCompanyId: Joi.number().required(),
+    parentCompanyId: Joi.string().required().allow('',null),
     country: Joi.string().allow(null,''),
     state: Joi.string().required(),
     city: Joi.string().required(),
