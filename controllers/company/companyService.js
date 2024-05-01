@@ -743,10 +743,15 @@ const updatePendingCompanyAdmin = async (value) => {
 
         console.log('companyKeyId',companyId)
 
+        value.companyKeyId = value.companyId
+
         value.companyId = companyId
         
         await companyDAO.updateCompanyAdmin(value);
         console.log('here')
+
+        await companyDAO.updateCompanyTypeMap(value);
+
         const forestProductMapId = await companyDAO.getForestProductMapId(value)     
 
         if (value.companyTypeId == 11) {
@@ -861,7 +866,9 @@ const updateCertificate = async (values) => {
             throw new APIError(httpStatus.NOT_FOUND, COMPANIES.CERTIFICATES_ERROR)
         }else{
             //company History 
-
+            if(values.dateOfExpiry==""){
+                values.dateOfExpiry = null;
+            }
             await companyDAO.updateCertificate(values);
         }
 };

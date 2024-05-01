@@ -1660,6 +1660,7 @@ const createCompanyTypeMap = async (value) => {
 };
 
 const updateCompanyTypeMap = async (value) => {
+    console.log('companyType',value)
     const result = await sequelize.query(`
   UPDATE company_type_map
                                                 SET company_type_id = $companyTypeId
