@@ -5,6 +5,8 @@ import tagService from "./tagService.js"
 import TagEntityMapper from "../../utils/entitiesMappers/TagEntityMapper.js";
 import { fileURLToPath } from "url";
 import { logger } from "../../config/logger.js";
+import path from 'path'
+
 const filePath = fileURLToPath(import.meta.url);
 
 const patchTags = async (req, res) => {
@@ -100,12 +102,12 @@ const getTags = async (req, res) => {
         })
     } else {
         await tagValidator.getTags.validateAsync({ fromDate, toDate, searchText, pageSize, pageNumber });
-        const data = await tagService.getTags(action, fromDate, toDate, searchText, pageSize, pageNumber);
+        const [data, totalRecords] = await tagService.getTags(action, fromDate, toDate, searchText, pageSize, pageNumber);
         res.send({
             success: tagMessage.successMessage.success,
             msg: tagMessage.successMessage.getTagDispatchDetails,
             data: data,
-            totalRecords: data?.length
+            totalRecords: totalRecords
         })
     }
     logger.info(`${LoggerMessages.infoMessages.exited} getTags`, { filepath: filePath })
@@ -128,9 +130,9 @@ const postTags = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} postTags`, { filepath: filePath })
     const action = req.body.action;
     if (action === TAGS.DISPATCH) {
-        const { tagId, quantityDispatched, courierService, tagWeight, dContactNo, dContactName, dispatchDate } = req.body;
+        const { tagId, quantityDispatched, courierService, tagWeight, dContactNo, dContactName, dispatchDate, livaId } = req.body;
         const userId = req.user.userId;
-        const validationData = await tagValidator.dispatchTag.validateAsync({ tagId, quantityDispatched, courierService, tagWeight, dContactNo, dContactName, dispatchDate, userId });
+        const validationData = await tagValidator.dispatchTag.validateAsync({ livaId, tagId, quantityDispatched, courierService, tagWeight, dContactNo, dContactName, dispatchDate, userId });
         const data = await tagService.dispatchTag(validationData);
         res.send({
             success: tagMessage.successMessage.success,
@@ -181,7 +183,68 @@ const updateCertificateName = async (req, res, next) => {
         errorContext: errorContext,
     });
 };
+const getTagLivaLogo = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} getTagLivaLogo`, { filepath: filePath })
+    const tagId = req.params.tagId;
+    const livaId = req.params.livaId;
+    await tagValidator.saveTagValidator.validateAsync({ livaId });
+    const data = await tagService.getTagLivaLogo({ "tag_id": tagId, "liva_id": livaId });
+    res.send({
+        success: tagMessage.successMessage.success,
+        msg: tagMessage.successMessage,
+        data: data
+    })
+    logger.info(`${LoggerMessages.infoMessages.exited} getTagLivaLogo`, { filepath: filePath })
+}
+
+const getPdfFileName = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} getTagLivaLogo`, { filepath: filePath })
+    let data;
+    const tagId = req.params.tagId;
+    const type = req.query.type;
+    switch(type){
+        case TAGS.FPT_GPT_REPORT:
+                await tagValidator.tagIdParamValidator.validateAsync({ tagId });
+                data = await tagService.getFptGptReportName({ "tag_id": tagId});
+                res.send({
+                    success: tagMessage.successMessage.success,
+                    msg: tagMessage.successMessage,
+                    data: data
+                })
+            break;
+        case TAGS.TRACER_CERTIFICATE:
+                await tagValidator.tagIdParamValidator.validateAsync({ tagId });
+                data = await tagService.getTracerCertificateName({ "tag_id": tagId});
+                res.send({
+                    success: tagMessage.successMessage.success,
+                    msg: tagMessage.successMessage,
+                    data: data
+                })
+            break;
+    }
+    logger.info(`${LoggerMessages.infoMessages.exited} getTagLivaLogo`, { filepath: filePath })
+}
+
+const downloadPdf = (req, res) => {
+    let documentFileName = req.query.documentFileName;
+    console.log(documentFileName,"REQQQQQQQQ");
+  try {
+    const __dirname = path.dirname(new URL(import.meta.url).pathname);
+    const decodedDirname = decodeURIComponent(__dirname);
+    let filePath = path.join(decodedDirname, "../../uploadFolder/") + documentFileName;
+    if (filePath.charAt(0) === '\\') {
+        filePath = filePath.substring(1);
+    }
+
+    // const filePath= 'C:\\Users\\Shivani Tyagi\\Documents\\Project\\grasim\\uploadFolder\\_USER_62_COMPANY_224_1713767063027transaction-certificate (14).pdf'
+    console.log(filePath,"dirname",__dirname)
+    /*console.log(filePath);*/
+    res.status(200).download(filePath); // Set disposition and send it.
+  } catch (err) {
+    console.log(err);
+  }
+}
 
 export default {
-    patchTags, getTagDispatchDetails, getTags, postTags, updateCertificateName
+    patchTags, getTagDispatchDetails, getTags, postTags, updateCertificateName, getTagLivaLogo, getPdfFileName, downloadPdf
 }

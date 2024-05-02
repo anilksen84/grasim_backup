@@ -194,6 +194,20 @@ const getCompanyAccess = async (req, res) => {
   });
 }
 
+const getAllLivaLogos = async (req, res) => {
+  logger.info(`${LoggerMessages.infoMessages.entered}getAllLivaLogos`, {
+    errorContext: errorContext,
+  });
+  const data = await lookupsServices.getAllLivaLogos()
+  res.send({
+    success: true,
+    data: data
+  })
+  logger.info(`${LoggerMessages.infoMessages.exited}getAllLivaLogos`, {
+    errorContext: errorContext,
+  });
+}
+
 
 export default {
   getAllTracerMarketingRegion,
@@ -203,5 +217,6 @@ export default {
   getAllGarmentTypes, getAllLabels, getProductTypes,
   getCompanyTypes,
   getCompanyTypesRegister,
-  getCompanyAccess
+  getCompanyAccess,
+  getAllLivaLogos
 };
