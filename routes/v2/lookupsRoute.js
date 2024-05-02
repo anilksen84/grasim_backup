@@ -10,6 +10,8 @@ lookUpsRoute.get('/company-types-register', lookUpsController.getCompanyTypesReg
 lookUpsRoute.get('/company-access', lookUpsController.getCompanyAccess)
 lookUpsRoute.get('/tracer-region',lookUpsController.getAllTracerMarketingRegion)// to get all trcaer region
 lookUpsRoute.get('/birla-fibre', lookUpsController.getBirlaFibre)
+lookUpsRoute.get('/liva-logos', lookUpsController.getAllLivaLogos) //to get the logos list type for tag
+
 
 
 export default lookUpsRoute;
