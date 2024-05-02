@@ -1437,7 +1437,7 @@ const getAllPendingCompanies = async (values) => {
 		INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
         INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
         LEFT JOIN company pc ON pc.company_id = c.parent_company_id
-        WHERE c.is_deleted=0 AND c.is_active <> 1
+        WHERE c.is_deleted=0 
         AND ($searchText :: varchar is null 
             OR c.company_name like concat('%', $searchText :: varchar, '%')
             OR pc.company_name like concat('%', $searchText :: varchar, '%')
@@ -1448,7 +1448,7 @@ const getAllPendingCompanies = async (values) => {
             OR ct.company_type_name like concat('%', $searchText :: varchar, '%'))
         AND ( $companyTypeName :: varchar is null or $companyTypeName :: varchar = '' or company_type_name = ANY (String_to_array($companyTypeName :: varchar,',')))
         AND ($country :: varchar is null or $country :: varchar ='' or c.country = ANY (String_to_array($country :: varchar,',')))
-        
+        AND ($approvalStatus :: integer is null or $approvalStatus :: integer is null or c.is_active IN (select is_active from company as c where c.is_active= $approvalStatus :: integer))        
         ORDER BY c.company_id DESC LIMIT $pageSize OFFSET $recordStartCount`,
         {
             type: QueryTypes.SELECT,
@@ -1466,7 +1466,7 @@ const getAllPendingCompaniesCount = async (values) => {
 		INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
         INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
         LEFT JOIN company pc ON pc.company_id = c.parent_company_id
-        WHERE c.is_deleted=0 AND c.is_active <> 1
+        WHERE c.is_deleted=0 
         AND ($searchText :: varchar is null 
             OR c.company_name like concat('%', $searchText :: varchar, '%')
             OR pc.company_name like concat('%', $searchText :: varchar, '%')
@@ -1659,6 +1659,20 @@ const createCompanyTypeMap = async (value) => {
     return result;
 };
 
+const updateCompanyTypeMap = async (value) => {
+    console.log('companyType',value)
+    const result = await sequelize.query(`
+  UPDATE company_type_map
+                                                SET company_type_id = $companyTypeId
+                                                WHERE company_key_id = $companyKeyId       
+                                                        AND company_id = $companyId;`,
+        {
+            bind: value,
+            type: QueryTypes.INSERT
+        });
+    return result;
+};
+
 const createForestProductMap = async (value) => {
     const result = await sequelize.query(`INSERT INTO forest_product_mapping (forest_product_map_id, forest_company_key_id, product_id) 
   VALUES ((select MAX(forest_product_map_id) from forest_product_mapping) + 1, $companyTypeId, $productId);`,
@@ -1680,11 +1694,20 @@ const pulpConversionFactor = async (value) => {
 };
 
 const createCompanyRoles = async (value) => {
+   
     await sequelize.query(`INSERT INTO company_roles_mapping(company_roles_map_id,company_key_id,
                               company_role_id) VALUES ((select MAX(company_roles_map_id) from company_roles_mapping) + 1,$companyKeyId, $companyRolesValues);`, {
         bind: value,
         query: QueryTypes.INSERT
     })
+}
+
+const deleteCompanyRoles = async (value) => {
+    await sequelize.query(`DELETE FROM company_roles_mapping WHERE company_key_id = $companyKeyId`, {
+bind: value,
+query: QueryTypes.DELETE
+})
+   
 }
 
 const checkCompanyExists = async (value) => {
@@ -2184,5 +2207,7 @@ export default {
     companyRoleWithInditexDummy,
     getCompaniesListingBasedOnVcp,
     getCompaniesListingBasedOnVcpCount,
-    getAllActiveCompaniesDownload
+    getAllActiveCompaniesDownload,
+    updateCompanyTypeMap,
+    deleteCompanyRoles
 }

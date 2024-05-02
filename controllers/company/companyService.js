@@ -725,7 +725,7 @@ const getCompanyPerentCountService = async (values) => {
 
 const updatePendingCompanyAdmin = async (value) => {
 
-    value.isActive = 1
+    value.isActive = 2
     if (value.companyRolesIds == '') {
         value.companyRolesIds = value.companyTypeId;
     }
@@ -743,10 +743,15 @@ const updatePendingCompanyAdmin = async (value) => {
 
         console.log('companyKeyId',companyId)
 
-        value.companyId = companyId
+        value.companyKeyId = value.companyId
 
+        value.companyId = companyId
+        
         await companyDAO.updateCompanyAdmin(value);
         console.log('here')
+
+        await companyDAO.updateCompanyTypeMap(value);
+
         const forestProductMapId = await companyDAO.getForestProductMapId(value)     
 
         if (value.companyTypeId == 11) {
@@ -771,25 +776,29 @@ const updatePendingCompanyAdmin = async (value) => {
             
         }
 
-        // var rolesIds = value.companyRolesIds + ','
-        // var array = new Array();
+        await companyDAO.deleteCompanyRoles(value);
 
-        // array = rolesIds.split(',');
+        var rolesIds = value.companyRolesIds
+        var array = new Array();
 
-        // if (array.length > 0) {
+       // array = rolesIds.split(',');
 
-        //     for (var i = 0; i < array.length; i++) {
+        if (rolesIds.length > 0) {
 
-        //         if (array[i] != '') {
+            for (var i = 0; i < rolesIds.length; i++) {
 
-        //             value.companyRolesValues = array[i]
+                if (array[i] != '') { 
 
-        //             await companyDAO.createCompanyRoles(value);
+                    value.companyRolesValues = rolesIds[i]
 
-        //         }
-        //     }
+                    console.log('ANILSEN',rolesIds[i])
 
-        // }
+                    await companyDAO.createCompanyRoles(value);
+
+                }
+            }
+
+        }
 
        // console.log(companyKeyId)
         await sequelize.query(`COMMIT`);
@@ -861,7 +870,9 @@ const updateCertificate = async (values) => {
             throw new APIError(httpStatus.NOT_FOUND, COMPANIES.CERTIFICATES_ERROR)
         }else{
             //company History 
-
+            if(values.dateOfExpiry==""){
+                values.dateOfExpiry = null;
+            }
             await companyDAO.updateCertificate(values);
         }
 };
