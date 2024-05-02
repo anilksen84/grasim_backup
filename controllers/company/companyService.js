@@ -791,13 +791,26 @@ const updatePendingCompanyAdmin = async (value) => {
 
                     value.companyRolesValues = rolesIds[i]
 
-                    console.log('ANILSEN',rolesIds[i])
-
                     await companyDAO.createCompanyRoles(value);
 
                 }
             }
 
+        }
+
+        
+
+        var checkBuCompany = await companyDAO.checkBuCompany(value)
+
+        if(checkBuCompany > 0){
+            await companyDAO.updateBuCompany(value)
+        }else{
+            var isExternalCompany = await companyDAO.checkCompanyExists(value)
+
+        if(isExternalCompany[0].count > 0){
+            throw new APIError(httpStatus.CONFLICT, 'Duplicate company business unit name');
+        }
+            await companyDAO.createBuCompany(value)
         }
 
        // console.log(companyKeyId)

@@ -1856,7 +1856,7 @@ const getForestProductMapId = async (value) => {
 }
 
 const updateForestProductMap = async (value) => {
-    console.log(value)
+    
     const result = await sequelize.query(`UPDATE forest_product_mapping
     SET product_id = $productId
     WHERE forest_product_map_id = $forestProductMapId;`,
@@ -2118,6 +2118,52 @@ const getCompanyTypeForExtCompany = async (value) => {
     return result;
 };
 
+const checkBuCompany = async (value) => {
+    const res = await sequelize.query(`SELECT COUNT(*) FROM company_bu where company_bu_id=$companyBuId`, {
+         type: QueryTypes.SELECT,
+         bind: value
+     })
+ 
+     return res[0].count
+ }
+
+ const updateBuCompany = async (value) => {
+    
+    const res = await sequelize.query(`UPDATE company_bu
+    SET company_bu_name = $companyBuName,
+        company_id= $companyId,
+        company_bu_address = $address,
+        country = $country,
+        state = $state,
+        city = $city,
+        zip = $zip,
+        isd_code = $isdCode,
+        phone_number = $phoneNumber,
+        email_address = $emailAddress,
+        modified_date = now(),
+        modified_by = 1
+    WHERE company_bu_id = $companyBuId`, {
+         type: QueryTypes.UPDATE,
+         bind: value
+     })
+ 
+     return true
+ }
+
+ const createBuCompany = async (value) => {
+    const res = await sequelize.query(`INSERT INTO company_bu (company_bu_id,company_id,company_bu_name, company_bu_address,
+    country, state, city, zip, email_address, isd_code , phone_number,
+    created_by, created_date)
+VALUES ((select max(company_bu_id) from company_bu) + 1, $companyId, $companyBuName, $address,
+    $country, $state, $city, $zip, $emailAddress, $isdCode , $phoneNumber,
+    1, now());`, {
+         type: QueryTypes.INSERT,
+         bind: value
+     })
+ 
+     return true
+ }
+
 
 
 export default {
@@ -2209,5 +2255,8 @@ export default {
     getCompaniesListingBasedOnVcpCount,
     getAllActiveCompaniesDownload,
     updateCompanyTypeMap,
-    deleteCompanyRoles
+    deleteCompanyRoles,
+    checkBuCompany,
+    updateBuCompany,
+    createBuCompany
 }
