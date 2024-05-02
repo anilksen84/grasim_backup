@@ -102,6 +102,13 @@ const getCompanyAccess = async () => {
     })
 }
 
+const getAllLivaLogos = async () => {
+  return await sequelize.query(`SELECT liva_id, document_name FROM tagging_liva_images WHERE is_deleted = 0; ;`,
+    {
+      type: QueryTypes.SELECT,
+    })
+}
+
 export default {
   getAllTracerMarketingRegion,
   fetchBirlaFibre,
@@ -113,4 +120,5 @@ export default {
   getAllGarmentTypes,
   getAllLabels,
   getProductTypes,
+  getAllLivaLogos,
 }

@@ -47,6 +47,12 @@ class TagDTO {
     dispatchDate
     quantityDispatched
     totalDispatched
+    dContactName
+    dContactNo 
+    tagStatus
+    courierService
+    documentName
+    // dispatchTags = []  //TODO: TO CHECK AND ADD IF REQUIRED
 }
 
 export default TagDTO;
