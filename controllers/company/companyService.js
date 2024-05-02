@@ -727,7 +727,18 @@ const updatePendingCompanyAdmin = async (value) => {
 
     value.isActive = 2
     if (value.companyRolesIds == '') {
+        if (value.companyTypeId == 9) {
+                throw new APIError(httpStatus.CONFLICT, 'Please select atleast 2 VCPs for IP');
+        }
         value.companyRolesIds = value.companyTypeId;
+    }
+ 
+    if (value.companyTypeId == 9) {
+ 
+        if(value.companyRolesIds.length < 2){
+            throw new APIError(httpStatus.CONFLICT, 'Please select atleast 2 VCPs for IP');
+        }
+ 
     }
 
 

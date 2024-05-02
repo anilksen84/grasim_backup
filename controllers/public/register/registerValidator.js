@@ -36,6 +36,7 @@ const register = Joi.object().keys({
     uAdditionalPhone: Joi.string().allow(""),
     uNotifyUsersEmail: Joi.string().allow(""),
     uIsdCode: Joi.string().allow(""),
+    additionalIsdCode: Joi.string().allow(""),
        
     
 });
