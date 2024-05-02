@@ -92,8 +92,19 @@ const checkIsOrderExists = async (order_number, order_companykeyid, table_name, 
         });
 }
 
-const checkOrderPlaced = async (value) => {
+const checkOrderPlaced = async (value) => { console.log('Place',value)
     return await sequelize.query(`SELECT is_order_placed FROM orders 
+    WHERE 	order_number = $order_number
+           AND order_company_key_id = $order_companykeyid
+           AND is_deleted = 0 AND is_cancelled = 0 and is_csv = 0`,
+        {
+            bind: value,
+            type: QueryTypes.SELECT
+        });
+}
+
+const checkOrderPlacedCsv = async (value) => {
+    return await sequelize.query(`SELECT is_order_placed,is_csv FROM orders 
     WHERE 	order_number = $order_number
            AND order_company_key_id = $order_companykeyid
            AND is_deleted = 0 AND is_cancelled = 0`,
@@ -102,6 +113,16 @@ const checkOrderPlaced = async (value) => {
             type: QueryTypes.SELECT
         });
 }
+
+const updateIsCsv = async (value) => {
+    return await sequelize.query(`UPDATE orders
+    SET is_csv = 0`,
+        {
+            bind: value,
+            type: QueryTypes.UPDATE
+        });
+}
+
 
 const getOrderIdByOrderNumber = async (value) => {
     return await sequelize.query(`SELECT order_id FROM orders
@@ -112,6 +133,23 @@ const getOrderIdByOrderNumber = async (value) => {
             bind: value,
             type: QueryTypes.SELECT
         });
+}
+
+const getOrderIdByOrderNumberCSV = async (value) => {
+    const res = await sequelize.query(`SELECT order_id FROM orders
+    WHERE 	order_number = $order_number
+    AND order_company_key_id = $order_companykeyid
+    AND is_deleted = 0 AND is_cancelled = 0`,
+        {
+            bind: value,
+            type: QueryTypes.SELECT
+        });
+
+    if(res.length > 0){
+        return res[0].order_id;
+    }else{
+        return 0;
+    }
 }
 
 const updateOrder = async (value) => {
@@ -361,6 +399,22 @@ const insertOrder = async (value) => {
     );
 }
 
+const insertOrderCSV = async(value) => {
+    console.log(value)
+        return await sequelize.query(`INSERT INTO orders (order_id,
+        order_number, order_company_key_id, supplier_company_key_id, 
+        order_date, order_expected_date, order_description,order_status, asset_id, created_by,is_csv)
+    VALUES (
+(select max(order_id) from orders)+1,$order_number, $order_company_key_id, $supplier_company_key_id,
+        $order_date, $order_expected_date, $order_description, $order_status, $asset_id, $created_by,1 )`,
+
+        //return 
+        {
+            bind: value,
+            type: QueryTypes.INSERT
+        }
+    );
+}
 
 const checkCompanyTypeMapping = async (value) => {
 
@@ -987,7 +1041,22 @@ const getCountProductByProductName = async (value) => {
 }
 
 
+
 const getProductIdByProductName = async (value) => {
+
+    if(value.company_key_id == null){
+
+        return await sequelize.query(`SELECT product_id FROM product 
+        WHERE product_name = $product_name  AND is_deleted = 0`,
+    
+        {
+            bind: value,
+            type: QueryTypes.SELECT
+        }
+    );
+    
+    
+    }else{
 
     return await sequelize.query(`SELECT product_id FROM product 
     WHERE product_name = $product_name
@@ -1007,8 +1076,12 @@ const getProductIdByProductName = async (value) => {
 
 }
 
-const insertProductByProductName = async (value) => {
-    console.log('here', value)
+}
+
+
+
+const insertProductByProductName = async(value) => {
+
     return await sequelize.query(`INSERT INTO product (product_id,product_name, product_description,  product_type_id, product_uom, company_key_id, created_by)
     VALUES ((select max(product_id) from product) + 1, $product_name, $product_description,  $vProductTypeId, $product_uom,$company_key_id, $created_by)`,
 
@@ -1217,7 +1290,7 @@ const getLinkingOrdersList = async (value) => {
 }
 
 const getOrderLinkingCount = async (value) => {
-    console.log(value)
+    
     const result = await sequelize.query(`SELECT COUNT(*)
 
     FROM orders
@@ -1315,6 +1388,8 @@ const getOrderCountWithOrderNumber = async (value) => {
 
     return res[0].count;
 }
+
+
 
 const getOrderUploadCountWithOrderNumber = async (value) => {
     console.log(value)
@@ -1448,21 +1523,36 @@ const getCompanyKeyIdFromCompanyName = async (value) => {
             type: QueryTypes.SELECT
         });
 
-    return res[0].company_key_id;
+    if(res.length > 0){
+        return res[0].company_key_id;
+    }else{
+        return 0;
+    }
+}
+
+
+const checkSameProduct = async (value) => {
+    
+    const res = await sequelize.query(`SELECT COUNT(*) from orders 
+                                        WHERE order_id = $order_id         
+                                        AND is_csv= 1 and is_deleted =0`,
+    {
+         bind: value,
+         type: QueryTypes.SELECT
+    });
+
+    return res[0].count;
 }
 
 
 
-
-
-export default {
-    getOrderEmailUsers, getOrderProduct, viewOrder, checkIsOrderExists, checkOrderPlaced, getOrderIdByOrderNumber,
-    updateOrder, unlinkOrder, deleteOrder, deleteOrderProduct, checkIsGarmenter, checkIsFlatknitterOrYarnDyeing, updateOrderProduct,
-    checkOrderNumberDuplicate, getCompanyKeyId, insertOrder, checkCompanyTypeMapping, checkCompanyTypeMappingFkYd, checkOrderProductCount,
+export default {getOrderIdByOrderNumberCSV, getOrderEmailUsers, getOrderProduct,  viewOrder, checkIsOrderExists, checkOrderPlaced, getOrderIdByOrderNumber, 
+    updateOrder, unlinkOrder, deleteOrder, deleteOrderProduct, checkIsGarmenter, checkIsFlatknitterOrYarnDyeing, updateOrderProduct, 
+    checkOrderNumberDuplicate, getCompanyKeyId,insertOrder,checkCompanyTypeMapping,checkCompanyTypeMappingFkYd,checkOrderProductCount,
     insertDataOrderProduct, getCompanyTypeShortName, saveProductTypeIds, insertProductByProductName, getProductIdByProductName,
     getOrderLinkingId, updateOrderLinking, insertOrderLinking, getId, getOrderCompanyKeyId, getCountProductByProductName,
     getIncomingOrders, getOutgoingOrders, cancelOrder, placeOrder, getAssetIdByLinkedId, updateOrderForLinkOrder, checkOrderExists,
-    getCompanyTypeShortNameFromCompanyKeyID, getOrderStdQtyMeter, getOrderStdQtyKg, getOrderStdQtyPieces, getSupplierCompanyKeyIdFromOrderID,
-    getLinkedOrderIDByOrderId, getOrderProcessFlowByOrderID, getNewIncomingOrdersCount, updateOrderRead, generateOrder, downloadIncomingOrders,
-    downloadOutgoingOrders, getSupplierCompanies, getSupplierType, getUomWithoutType, getUomWithType, getIncomingOrdersCount, getOutgoingOrdersCount, getLinkingOrdersList, getOrderLinkingCount, deleteCsvData, getOrderUploadData, getCsvCount, getOrderCompanyIdBylinkedNumber, getOrderIdByOrderNumber, getCountOrderByOrderNumber, updateCsv, deleteIdsByMinId, updateQtyByMinId, getMinId, getQtyOrderUpload, getOrderUploadCountWithProduct, getOrderUploadCountWithOrderNumber, getOrderCountWithOrderNumber, getProductUomCount, getCompanyKeyIdFromCompanyName
+    getCompanyTypeShortNameFromCompanyKeyID,getOrderStdQtyMeter,getOrderStdQtyKg,getOrderStdQtyPieces,getSupplierCompanyKeyIdFromOrderID,
+    getLinkedOrderIDByOrderId,getOrderProcessFlowByOrderID, getNewIncomingOrdersCount,updateOrderRead, generateOrder, downloadIncomingOrders, 
+    downloadOutgoingOrders,getSupplierCompanies,getSupplierType,getUomWithoutType,getUomWithType,getIncomingOrdersCount,getOutgoingOrdersCount,getLinkingOrdersList,getOrderLinkingCount,deleteCsvData,getOrderUploadData,getCsvCount,getOrderCompanyIdBylinkedNumber, getOrderIdByOrderNumber, getCountOrderByOrderNumber,updateCsv, deleteIdsByMinId, updateQtyByMinId, getMinId, getQtyOrderUpload, getOrderUploadCountWithProduct, getOrderUploadCountWithOrderNumber, getOrderCountWithOrderNumber, getProductUomCount,getCompanyKeyIdFromCompanyName,updateIsCsv,checkOrderPlacedCsv,checkSameProduct
 };

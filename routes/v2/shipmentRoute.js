@@ -48,7 +48,7 @@ shipment.patch("/external-vendor-shipments-product", shipmentController.extVendo
 
  shipment.get('/:orderId/shipment-trace-orderId', shipmentController.shipmentTraceByOrderId) //DTO Done
 // // // SHOULD PASS BULK IN THE PARAMETER FOR CSV UPLOAD
-// // shipment.post('/upload', shipmentController.uploadShipmentCsv)
+ shipment.post('/upload', shipmentController.uploadShipmentCsv)
 
 
 shipment.delete("/:shipmentId/product-lots/:shipmentProductLotId", shipmentController.deleteShipmentProductLots)
