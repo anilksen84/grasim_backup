@@ -1,14 +1,14 @@
 import path from 'path'
-// import * as XLSX from 'xlsx';
+ import * as XLSX from 'xlsx';
 import httpStatus from 'http-status'
 
 /* load 'fs' for readFile and writeFile support */
 import * as fs from 'fs';
-// XLSX.set_fs(fs);
+ XLSX.set_fs(fs);
 
 /* load 'stream' for stream support */
 import { Readable } from 'stream';
-// XLSX.stream.set_readable(Readable);
+ XLSX.stream.set_readable(Readable);
 
 /* load the codepage support library for extended support with older formats  */
 // import * as cpexcel from 'xlsx/dist/cpexcel.full.mjs';
@@ -24,7 +24,7 @@ import shipmentService from '../shipment/shipmentService.js';
 import { LoggerMessages, orderErrorMessage } from '../../utils/Messages.js'
 import { logger } from "../../config/logger.js"; 
 import { fileURLToPath } from "url";
-XLSX.set_cptable(cpexcel);
+//XLSX.set_cptable(cpexcel);
 
 var filePath = fileURLToPath(import.meta.url);
 
