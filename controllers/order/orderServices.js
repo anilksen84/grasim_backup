@@ -524,7 +524,7 @@ const addProductByProductName = async (value) => {
 
 }
 
-const createOrderCSV = async (orderNumber, orderCompanyKeyId, supplierCompanyKeyId, orderDate, orderStatus, orderDescription, orderExpectedDate, createdBy) => {
+const createOrderCSV = async (orderNumber, orderCompanyKeyId, supplierCompanyKeyId, orderDate, orderStatus, orderDescription, orderExpectedDate, userId) => {
 
   let assetId = null;
 
@@ -535,7 +535,7 @@ const createOrderCSV = async (orderNumber, orderCompanyKeyId, supplierCompanyKey
     if (companytype_id == 6) {
       assetId = v4();
     }
-    const orderEntity = new OrderEntityMapper().map({ orderNumber, orderCompanyKeyId, supplierCompanyKeyId, orderDate, orderStatus, orderDescription, orderExpectedDate, assetId, createdBy });
+    const orderEntity = new OrderEntityMapper().map({ orderNumber, orderCompanyKeyId, supplierCompanyKeyId, orderDate, orderStatus, orderDescription, orderExpectedDate, assetId, userId });
     const data2 = await orderDAO.insertOrderCSV(orderEntity);
 
     const orderId = await sequelize.query(`select max(order_id) as orderId from orders`);
@@ -626,9 +626,9 @@ console.log('comapcny',userId)
 
   for (let i = 0; i < length; i++) {
 
-    console.log('Loop54-'+i, entities[i].product)
-    console.log('Loop345-'+i, entities[0].product)
-    console.log('Loop445-'+i, entities[1].product)
+    //console.log('Loop54-'+i, entities[i].product)
+   // console.log('Loop345-'+i, entities[0].product)
+   // console.log('Loop445-'+i, entities[1].product)
 
     //const data2 = await sequelize.query(`SELECT floor(random() * 100 + 89)::int`);
     //const error_id = data2[0][0].floor;
@@ -788,7 +788,7 @@ console.log('comapcny',userId)
            entities[i].order_description = " ";
       }
 
-      const orderIdInsert = await createOrder(entities[i].purchase_order, companyId, supplierCompanyId, entities[i].order_date, 'Open', entities[i].order_description, entities[i].order_expected_date, userId);
+      const orderIdInsert = await createOrderCSV(entities[i].purchase_order, companyId, supplierCompanyId, entities[i].order_date, 'Open', entities[i].order_description, entities[i].order_expected_date, userId);
 
       orderId = orderIdInsert[0].orderid
 
