@@ -1475,7 +1475,7 @@ console.log('vProductTypeId',vProductTypeId)
   if (vProductTypeId > 0) {
 
     if (vCompanyType != 'BR') {
-      value.companyKeyId = null;
+      value.companyKeyId = null; 
     }
 
     const checkExist = await shipmentDAO.getProductCountByProductName({ vProductTypeId: vProductTypeId, companyKeyId: value.companyKeyId, productName: value.productName })
@@ -1722,6 +1722,8 @@ console.log('shipmentId1',shipmentId)
                         errors.push({err_message});
                        // throw new APIError(httpStatus.CONFLICT, shipmentMessage.error.productExist);
                       }else{
+
+                        console.log('here07',shipmentProductId)
 
                         shipmentProductId = await addShipmentProductCsv({shipmentId:shipmentId,productLotNumber:data1[i].product_lot_number,seller_company_key_id:companyId,blendPercentage:data1[i].blend_percentage,productId:productId,productDescription:data1[i].product_description,productQty:data1[i].product_quantity,productQty:data1[i].product_quantity,productUom:data1[i].product_unit,userId:userId})
                         console.log('here',shipmentProductId)
