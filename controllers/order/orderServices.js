@@ -829,7 +829,8 @@ console.log('comapcny',userId)
 
       if (b_result_add_order_product == 1) {
 
-              if (entities[i].link_purchase_order != '') {
+              if (entities[i].link_purchase_order != null)  {
+                if(entities[i].link_purchase_order != '') {
 console.log('codeHere1', entities[i].link_purchase_order)
                 const checkExist4 = await orderDAO.getCountOrderByOrderNumber({ linkPurchaseOrder: entities[i].link_purchase_order, companyKeyId: companyId })
 
@@ -853,6 +854,7 @@ console.log('err')
                 }
 
               }
+            }
 
       } else {
 

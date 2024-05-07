@@ -1377,8 +1377,8 @@ const getProductUomCount = async (value) => {
     return res[0].count;
 }
 
-const getOrderCountWithOrderNumber = async (value) => {
-
+const getOrderCountWithOrderNumber = async (value) => { 
+console.log('weHere',value)
     const res = await sequelize.query(`SELECT COUNT(*) FROM orders
     WHERE order_number = $purchaseOrder and order_company_key_id  =  $companyKeyId and is_deleted=0`,
         {
@@ -1482,8 +1482,8 @@ const updateCsv = async (value) => {
 const getCountOrderByOrderNumber = async (value) => {
 
     const res = await sequelize.query(`SELECT COUNT(*) from orders 
-                                        WHERE order_number = $linkPurchaseOrder}'
-                                        AND supplier_company_key_id=$companyKeyId} and is_deleted =0`,
+                                        WHERE order_number = $linkPurchaseOrder'
+                                        AND supplier_company_key_id=$companyKeyId and is_deleted =0`,
         {
             bind: value,
             type: QueryTypes.SELECT
