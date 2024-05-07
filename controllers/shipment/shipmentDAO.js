@@ -3893,6 +3893,47 @@ const getShipmentProductsFromShipmentId = async (shipmentId) => {
         type: QueryTypes.SELECT
     })
 }
+const getProductCategoryTypeId = async (value) => {
+    const res = await sequelize.query(`SELECT product_type_id FROM product_type 
+    WHERE product_type_name = $productType AND is_deleted = 0`,
+        {
+            bind: value,
+            type: QueryTypes.SELECT
+        });
+    if(res.length > 0){
+        return res[0].product_type_id
+    }else{
+        return 0
+    }
+    
+}
+
+const checkProductExists = async (value) => {
+    const res = await sequelize.query(`SELECT COUNT(*) FROM product
+    WHERE TRIM(product_name) = $productName and is_deleted =0`,
+        {
+            bind: value,
+            type: QueryTypes.SELECT
+        });
+    
+        return res[0].count
+    
+    
+}
+
+const insertProduct = async (value) => {
+    console.log(value)
+    const res = await sequelize.query(`INSERT INTO product (product_id,product_name, product_description,  product_type_id,product_uom,created_by)
+    VALUES ((select MAX(product_id) from product) + 1, $productName, $product_description, $product_categorytype_id, $product_uom,$userId);`,
+        {
+            bind: value,
+            type: QueryTypes.INSERT
+        });
+    
+        return true
+    
+    
+}
 
 export default {
     viewExtShipmentProduct,
@@ -3918,6 +3959,6 @@ export default {
     getOrderIdAndOrderNumberByCompanyKeyID, getBuyerOrders, getTotalBuyerOrderCount, deleteShipmentProductLotsByProductLotId, getMaxOrderShipmentId, getExternalShipmentDetailsById,
     generateOrder, getProductsToBeInsertedInGeneratedOrder, addProductsInGeneratedOrder, linkGeneratedOrderToShipment, getCountInsertIntoShipmentProduct//getNewShipmentCount
     , checkExistCompanyRolesMapping,getUomWithoutType,getUomWithType,getNextIdToInsertShipmentId,getNextIdToInsertExternal,getNextIdToInsertExtVendorShipmentId, getBuyerCompanies, getCompanyBu
-    ,insertIntoShipmentCsv,checkStockConsumeQtyCsv,totalConsumeProductQtyCsv,updateConsumeProductQtyCsv,updateStockConsumeProductQtyCsv,checkStockProductQtyCsv//,selectCreatedDate,getShipmentsProductByOrderId
+    ,insertIntoShipmentCsv,checkStockConsumeQtyCsv,totalConsumeProductQtyCsv,updateConsumeProductQtyCsv,updateStockConsumeProductQtyCsv,checkStockProductQtyCsv,getProductCategoryTypeId,checkProductExists,insertProduct//,selectCreatedDate,getShipmentsProductByOrderId
     //getNewShipmentCount
 };
