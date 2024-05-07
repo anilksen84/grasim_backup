@@ -5,10 +5,14 @@ import httpStatus from "http-status";
 import { APIError } from "../../../utils/api-error.js"
 
 const register = async (value) => {
-
+    
     value.isActive = 2
+    value.additionalIsdCode = 2
     if (value.companyRolesIds == '') {
-        value.companyRolesIds = value.companyTypeId;
+        var singleVal = value.companyTypeId;
+        var rolesIds = [singleVal]
+    }else{
+        rolesIds = value.companyTypeId;
     }
     value.parentCompanyId = 0
     value.userId=1
@@ -47,9 +51,9 @@ const register = async (value) => {
 
         }
 
-        var rolesIds = value.companyRolesIds
+       // var rolesIds = value.companyRolesIds 
         //var array = new Array();
-
+        console.log('meHere2',rolesIds)
         //array = rolesIds.split(',');
 
         if (rolesIds.length > 0) {

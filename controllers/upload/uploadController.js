@@ -217,7 +217,7 @@ const uploadPdf = async (req, res) => {
     await uploadService.uploadFile(file, uploadPath)
     const path = uploadPath.slice(15)
     console.log(path)
-    res.send({
+    res.status(412).send({
         success: true,
         msg: "Uploaded Successfully",
         data: {
