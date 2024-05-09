@@ -230,7 +230,7 @@ const uploadFile = async (req, res) => {
         
     })
     if (validationErrors.length > 0) {
-        res.send({
+        res.status(412).send({
             success: false,
             errors: [...validationErrors]
         })
@@ -245,7 +245,7 @@ const uploadFile = async (req, res) => {
         const result = await orderServices.uploadOrder(entities,companyId,userId)
 
         if(result.status == false){
-            res.send({
+            res.status(412).send({
                 success: false,
                 errors: result.errors
             })
