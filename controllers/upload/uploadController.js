@@ -243,6 +243,15 @@ const uploadFile = async (req, res) => {
     // await uploadDAO.insertBulk(entities, type, userId)
     if (type == 'Order') {
         const result = await orderServices.uploadOrder(entities,companyId,userId)
+
+        if(result.status == false){
+            res.send({
+                success: false,
+                errors: result.errors
+            })
+        }
+
+       
     }
     if (type == 'Shipment') {
         

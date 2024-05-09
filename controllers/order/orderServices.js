@@ -889,9 +889,10 @@ console.log('err')
     await sequelize.query(`ROLLBACK`);
     //  console.log('Found errors')
      console.log('Errors',errors)
-    throw new APIError(httpStatus.CONFLICT, errors);
+    //throw new APIError(httpStatus.CONFLICT, errors);
+    return { status: false, errors: errors };
 
-  }
+    }
 
 
 
