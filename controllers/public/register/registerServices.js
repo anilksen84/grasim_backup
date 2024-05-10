@@ -12,7 +12,7 @@ const register = async (value) => {
         var singleVal = value.companyTypeId;
         var rolesIds = [singleVal]
     }else{
-        rolesIds = value.companyTypeId;
+        rolesIds = value.companyRolesIds;
     }
     value.parentCompanyId = 0
     value.userId=1

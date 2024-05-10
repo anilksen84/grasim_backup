@@ -602,7 +602,7 @@ const updateCompanyAdmin = async (value) => {
         var singleVal = value.companyTypeId;
         var rolesIds = [singleVal]
     }else{
-        rolesIds = value.companyTypeId;
+        rolesIds = value.companyRolesIds;
     }
     
  
@@ -755,7 +755,7 @@ const updatePendingCompanyAdmin = async (value) => {
         var singleVal = value.companyTypeId;
         var rolesIds = [singleVal]
     }else{
-        rolesIds = value.companyTypeId;
+        rolesIds = value.companyRolesIds;
     }
     
  
