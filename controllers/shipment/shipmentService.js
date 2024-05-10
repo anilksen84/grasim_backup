@@ -1552,7 +1552,8 @@ const uploadProductServices = async (value,companyId,userId) => {
     await sequelize.query(`ROLLBACK`);
     //  console.log('Found errors')
     // console.log('Errors',errors)
-    throw new APIError(httpStatus.CONFLICT, errors);
+    //throw new APIError(httpStatus.CONFLICT, errors);
+    return { status: false, errors: errors };
 
   }
 
@@ -1941,7 +1942,8 @@ console.log('shipmentId1',shipmentId)
     await sequelize.query(`ROLLBACK`);
     //  console.log('Found errors')
     // console.log('Errors',errors)
-    throw new APIError(httpStatus.CONFLICT, errors);
+    //throw new APIError(httpStatus.CONFLICT, errors);
+    return { status: false, errors: errors };
 
   }
 }

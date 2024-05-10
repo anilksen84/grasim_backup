@@ -256,11 +256,25 @@ const uploadFile = async (req, res) => {
     if (type == 'Shipment') {
         
         const result = await shipmentService.uploadShipmentServices(shipmentEntities,companyId,userId)
+
+        if(result.status == false){
+            res.status(412).send({
+                success: false,
+                errors: result.errors
+            })
+        }
     }
 
     if (type == 'Product') {
         console.log('hereeee')
         const result = await shipmentService.uploadProductServices(productEntities,companyId,userId)
+
+        if(result.status == false){
+            res.status(412).send({
+                success: false,
+                errors: result.errors
+            })
+        }
     }
    
     // DUMMY CALL
