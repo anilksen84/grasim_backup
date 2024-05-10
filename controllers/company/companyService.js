@@ -596,7 +596,18 @@ const updateCompanyAdmin = async (value) => {
 
     value.isActive = 1
     if (value.companyRolesIds == '') {
+        if (value.companyTypeId == 9) {
+                throw new APIError(httpStatus.CONFLICT, 'Please select atleast 2 VCPs for IP');
+        }
         value.companyRolesIds = value.companyTypeId;
+    }
+ 
+    if (value.companyTypeId == 9) {
+ 
+        if(value.companyRolesIds.length < 2){
+            throw new APIError(httpStatus.CONFLICT, 'Please select atleast 2 VCPs for IP');
+        }
+ 
     }
     
     value.parentCompanyId = 0
@@ -657,25 +668,27 @@ const updateCompanyAdmin = async (value) => {
 
                     // }
 
-                    // var rolesIds = value.companyRolesIds + ','
-                    // var array = new Array();
+                    await companyDAO.deleteCompanyRoles(value);
 
-                    // array = rolesIds.split(',');
+        var rolesIds = value.companyRolesIds
+        var array = new Array();
 
-                    // if (array.length > 0) {
+       // array = rolesIds.split(',');
 
-                    //     for (var i = 0; i < array.length; i++) {
+        if (rolesIds.length > 0) {
 
-                    //         if (array[i] != '') {
+            for (var i = 0; i < rolesIds.length; i++) {
 
-                    //             value.companyRolesValues = array[i]
+                if (array[i] != '') { 
 
-                    //             await companyDAO.createCompanyRoles(value);
+                    value.companyRolesValues = rolesIds[i]
 
-                    //         }
-                    //     }
+                    await companyDAO.createCompanyRoles(value);
 
-                    // }
+                }
+            }
+
+        }
         }else{
             throw new APIError(httpStatus.CONFLICT, 'Company Id not Exists');
         }
