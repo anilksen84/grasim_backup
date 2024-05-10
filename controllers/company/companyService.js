@@ -643,6 +643,8 @@ const updateCompanyAdmin = async (value) => {
 
                     console.log('companyKeyId',companyId)
 
+                    value.companyKeyId = value.companyId
+
                     value.companyId = companyId
 
                     await companyDAO.updateCompanyAdmin(value);
