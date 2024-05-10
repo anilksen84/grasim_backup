@@ -599,8 +599,12 @@ const updateCompanyAdmin = async (value) => {
         if (value.companyTypeId == 9) {
                 throw new APIError(httpStatus.CONFLICT, 'Please select atleast 2 VCPs for IP');
         }
-        value.companyRolesIds = value.companyTypeId;
+        var singleVal = value.companyTypeId;
+        var rolesIds = [singleVal]
+    }else{
+        rolesIds = value.companyTypeId;
     }
+    
  
     if (value.companyTypeId == 9) {
  
@@ -672,16 +676,18 @@ const updateCompanyAdmin = async (value) => {
 
                     await companyDAO.deleteCompanyRoles(value);
 
-        var rolesIds = value.companyRolesIds
-        var array = new Array();
+       // var rolesIds = value.companyRolesIds
+       // var array = new Array();
 
        // array = rolesIds.split(',');
+
+       console.log('dfdgfdgg',rolesIds.length)
 
         if (rolesIds.length > 0) {
 
             for (var i = 0; i < rolesIds.length; i++) {
 
-                if (array[i] != '') { 
+                if (rolesIds[i] != '') { 
 
                     value.companyRolesValues = rolesIds[i]
 
@@ -745,8 +751,13 @@ const updatePendingCompanyAdmin = async (value) => {
         if (value.companyTypeId == 9) {
                 throw new APIError(httpStatus.CONFLICT, 'Please select atleast 2 VCPs for IP');
         }
-        value.companyRolesIds = value.companyTypeId;
+        
+        var singleVal = value.companyTypeId;
+        var rolesIds = [singleVal]
+    }else{
+        rolesIds = value.companyTypeId;
     }
+    
  
     if (value.companyTypeId == 9) {
  
@@ -804,8 +815,8 @@ const updatePendingCompanyAdmin = async (value) => {
 
         await companyDAO.deleteCompanyRoles(value);
 
-        var rolesIds = value.companyRolesIds
-        var array = new Array();
+       // var rolesIds = value.companyRolesIds
+       // var array = new Array();
 
        // array = rolesIds.split(',');
 
@@ -813,7 +824,7 @@ const updatePendingCompanyAdmin = async (value) => {
 
             for (var i = 0; i < rolesIds.length; i++) {
 
-                if (array[i] != '') { 
+                if (rolesIds[i] != '') { 
 
                     value.companyRolesValues = rolesIds[i]
 
