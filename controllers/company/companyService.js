@@ -653,7 +653,7 @@ const updateCompanyAdmin = async (value) => {
 
                     await companyDAO.updateCompanyAdmin(value);
 
-                    // await companyDAO.createCompanyTypeMap(value);
+                    await companyDAO.updateCompanyTypeMap(value);
 
                     // const data2 = await sequelize.query(`SELECT MAX(company_key_id) as company_key_id FROM company_type_map`);
 
