@@ -21,25 +21,23 @@ stages:
       inputs:
         versionSpec: '20.x'
       displayName: 'Install Node.js'
-    #- task: DownloadSecureFile@1
-    #  displayName: 'Download Secure File $(environmentFileName)'
-    #  inputs:
-    #    secureFile: $(environmentFileName)
+    - task: DownloadSecureFile@1
+      displayName: 'Download Secure File $(environmentFileName)'
+      inputs:
+        secureFile: $(environmentFileName)
 
-    #- task: CopyFiles@2
-     # displayName: 'Copy secure file with name $(environmentFileName) to $(Build.SourcesDirectory)'
-      #inputs:
-       # SourceFolder: '$(Agent.TempDirectory)'
-        #Contents: $(environmentFileName)
-        #TargetFolder: '$(Build.SourcesDirectory)'
+    - task: CopyFiles@2
+      displayName: 'Copy secure file with name $(environmentFileName) to $(Build.SourcesDirectory)'
+      inputs:
+        SourceFolder: '$(Agent.TempDirectory)'
+        Contents: $(environmentFileName)
+        TargetFolder: '$(Build.SourcesDirectory)'
 
 
     - script: |
         echo Running NPM INSTALL...
         npm install
-        echo Running NPM RUN BUILD
-        npm run build
-      displayName: 'Install and build'
+      displayName: 'npm install'
     
     - task: ArchiveFiles@2
       displayName: 'Archive files'
