@@ -82,5 +82,13 @@ stages:
               archiveFilePatterns: '$(System.ArtifactsDirectory)/$(Build.BuildId)-Site.zip'
               destinationFolder: '$(System.DefaultWorkingDirectory)/unzip/$(Build.BuildId)-Site'
               cleanDestinationFolder: true
-          
+          - task: AzureRmWebAppDeployment@4
+            inputs:
+              ConnectionType: 'AzureRM'
+              azureSubscription: 'Azure-Service-Connection-1'
+              appType: 'webAppLinux'
+              WebAppName: 'grasim-api-free-n'
+              packageForLinux: '$(System.DefaultWorkingDirectory)/unzip/$(Build.BuildId)-Site'
+              RuntimeStack: 'NODE|20-lts'
+              StartupCommand: 'npm run start'
             
