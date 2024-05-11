@@ -35,6 +35,9 @@ stages:
 
 
     - script: |
+        test -e $(environmentFileName) && echo $(environmentFileName) found || echo $(environmentFileName) not found
+        mv $(environmentFileName) .env
+        test -e .env && echo .env found || echo .env not found
         echo Running NPM INSTALL...
         npm install
       displayName: 'npm install'
