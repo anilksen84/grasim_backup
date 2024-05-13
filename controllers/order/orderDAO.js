@@ -653,9 +653,9 @@ const getOutgoingOrders = async (value) => {
                 AND orders.is_deleted = 0
                 AND (
                     $searchText::varchar = ''
-                    OR vwc.company_name LIKE concat('%', $searchText::varchar, '%')
-                    OR orders.order_number LIKE concat('%', $searchText::varchar, '%')
-                    OR orders.order_description LIKE concat('%', $searchText::varchar, '%')
+                    OR vwc.company_name ILIKE  concat( $searchText::varchar, '%')
+                    OR orders.order_number ILIKE  concat( $searchText::varchar, '%')
+                    OR orders.order_description ILIKE  concat( $searchText::varchar, '%')
                 )
                 AND (
                     $fromDate::VARCHAR = '' OR $toDate::VARCHAR = ''
@@ -726,9 +726,9 @@ const getOutgoingOrdersCount = async (value) => {
                 AND orders.is_deleted = 0
                 AND (
                     $searchText::varchar = ''
-                    OR vwc.company_name LIKE concat('%', $searchText::varchar, '%')
-                    OR orders.order_number LIKE concat('%', $searchText::varchar, '%')
-                    OR orders.order_description LIKE concat('%', $searchText::varchar, '%')
+                    OR vwc.company_name ILIKE  concat( $searchText::varchar, '%')
+                    OR orders.order_number ILIKE  concat( $searchText::varchar, '%')
+                    OR orders.order_description ILIKE  concat( $searchText::varchar, '%')
                 )
                 AND (
                     $fromDate::VARCHAR = '' OR $toDate::VARCHAR = ''
