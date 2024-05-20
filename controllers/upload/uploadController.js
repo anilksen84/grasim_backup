@@ -16,6 +16,17 @@ import uploadService from './uploadService.js';
 import uploadValidator from './uploadValidator.js';
 import { getColumnNumber } from '../../helpers/commonFunctions.js';
 import UploadOrderEntityMapper from '../../utils/entityMapper/UploadOrderEntityMapper.js';
+import UploadOrderEntityMapper2 from '../../utils/entityMapper/UploadOrderEntityMapper.js';
+import UploadShipmentEntityMapper from '../../utils/entityMapper/UploadShipmentEntityMapper.js';
+import UploadProductEntityMapper from '../../utils/entityMapper/UploadProductEntityMapper.js';
+import orderServices from '../order/orderServices.js';
+import shipmentService from '../shipment/shipmentService.js';
+import { LoggerMessages, orderErrorMessage } from '../../utils/Messages.js'
+import { logger } from "../../config/logger.js"; 
+import { fileURLToPath } from "url";
+//XLSX.set_cptable(cpexcel);
+
+var filePath = fileURLToPath(import.meta.url);
 XLSX.set_cptable(cpexcel);
 
 // 1 CHECK FOR FILE TYPE
@@ -31,10 +42,12 @@ XLSX.set_cptable(cpexcel);
 
 class Entity {
     entities = []
+    
 
     set(value, userId) {
         const order = new UploadOrderEntityMapper().map(value, userId)
         this.entities.push(order)
+       
     }
 
     getByPurchaseOrder(purchase_order) {
@@ -43,17 +56,63 @@ class Entity {
 
     getByPurchaseOrderAndSupplierCompanyName(purchase_order, supplier_company_name) {
         return this.entities.filter((entity) => entity.purchase_order == purchase_order)
-            .filter((entity) => entity.supplier_company_name = supplier_company_name)
+            .filter((entity) => entity.supplier_company_name == supplier_company_name)
     }
 
+    
+
     getByPurchaseOrderAndSupplierCompanyNameAndProduct(purchase_order, supplier_company_name, product) {
+                
         return this.entities.filter((entity) => entity.purchase_order == purchase_order)
-            .filter((entity) => entity.supplier_company_name = supplier_company_name)
-            .filter((entity) => entity.product = product)
+            .filter((entity) => entity.supplier_company_name == supplier_company_name)
+            .filter((entity) => entity.product == product)
+            
+            
+
     }
 
 }
 
+class ShipmentEntity {
+    shipmentEntities = []
+
+    set(value, userId) {
+        const order = new UploadShipmentEntityMapper().map(value, userId)
+        this.shipmentEntities.push(order)
+    }
+
+    getByInvoiceNumber(invoice_number) {
+        return this.shipmentEntities.filter((entity) => entity.invoice_number == invoice_number)
+                 .filter((entity) => entity.buyer_order_number != '')
+    }
+
+    getByInvoiceNumberWithBuyerOrderNull(invoice_number) {
+        return this.shipmentEntities.filter((entity) => entity.invoice_number == invoice_number)
+                 .filter((entity) => entity.buyer_order_number == '')
+    }
+
+    getByInvoiceNumberByBuyerOrderNumber(buyer_order_number) {
+        return this.shipmentEntities.filter((entity) => entity.buyer_order_number == buyer_order_number)
+                 .filter((entity) => entity.buyer_order_number != '')
+    }
+
+    getBuyerOrderNull(purchase_order, supplier_company_name) {
+        return this.shipmentEntities.filter((entity) => entity.buyer_order_number == '')
+            
+    }
+  
+}
+
+class ProductEntity {
+    productEntities = []
+
+    set(value, userId) {
+        const order = new UploadProductEntityMapper().map(value, userId)
+        this.productEntities.push(order)
+    }
+   
+}
+//TODO: errors should be logs
 const uploadFile = async (req, res) => {
     const { companyId, userId, companyTypeId } = req.user
     const validationErrors = []
@@ -61,6 +120,9 @@ const uploadFile = async (req, res) => {
     const headers = []
     let data
     const entities = new Entity()
+    const shipmentEntities = new ShipmentEntity()
+    const productEntities = new ProductEntity()
+    
 
     if (!req.files.uploadFile) {
         res.status(httpStatus.NOT_ACCEPTABLE).send({
@@ -72,6 +134,9 @@ const uploadFile = async (req, res) => {
     const { type } = req.body
     var file = req.files.uploadFile
     var name = file.name
+
+   
+    
 
     // 1
     if (name.slice(name.length - 3, name.length) !== 'csv') {
@@ -88,21 +153,27 @@ const uploadFile = async (req, res) => {
     // 2
     await uploadService.uploadFile(file, uploadPath)
 
-    const workbook = XLSX.readFile(uploadPath);
+    const workbook = XLSX.readFile(uploadPath, {header: 1});
 
     workbook.SheetNames.forEach((sheetName) => {
-        var header = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header: 1 })[0]
-        var temp = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { defval: "" })
+        var header = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header:1,raw: false,
+            dateNF: ['DD-MM-YYYY']})[0]
+        
+        var temp = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { defval: "" , header: 0,
+        raw: false})
         //3
         rows.push(...temp)
         headers.push(...header)
+        console.log('Data5010',temp)
     })
-
+    //console.log('Data',rows)
     rows.map((r, index) => {
         const row = uploadService.toString(r)
         row.companyTypeId = companyTypeId
+        
         //4
         if (type == 'Order') {
+            logger.info(`${LoggerMessages.infoMessages.entered} OrderUpload`,{filepath: filePath})
             data = uploadValidator.OrderValidator.validate(row)
             if (data.error) {
                 data.error.details.map((err) => {
@@ -111,10 +182,53 @@ const uploadFile = async (req, res) => {
                     validationErrors.push(error)
                 })
             } else {
+                //console.log(data.value)
                 entities.set(data.value, userId)
             }
 
-        }
+            logger.info(`${LoggerMessages.infoMessages.exited} OrderUpload`,{filepath: filePath})
+
+        }  
+
+        if (type == 'Shipment') { 
+
+            logger.info(`${LoggerMessages.infoMessages.entered} ShipmentUpload`,{filepath: filePath})
+            
+            data = uploadValidator.ShipmentValidator.validate(row)
+
+            
+            
+            if (data.error) {
+                data.error.details.map((err) => {
+                    let columnNumber = getColumnNumber(headers.indexOf(err.path[0]))
+                    const error = uploadService.createError(index, columnNumber, err.message)
+                    validationErrors.push(error)
+                })
+            } else {
+                shipmentEntities.set(data.value, userId)
+            }
+
+            logger.info(`${LoggerMessages.infoMessages.exited} ShipmentUpload`,{filepath: filePath})
+
+        }  
+
+        if (type == 'Product') { 
+            
+            data = uploadValidator.ProductValidator.validate(row)
+            
+            if (data.error) {
+                data.error.details.map((err) => {
+                    let columnNumber = getColumnNumber(headers.indexOf(err.path[0]))
+                    const error = uploadService.createError(index, columnNumber, err.message)
+                    validationErrors.push(error)
+                })
+            } else {
+                productEntities.set(data.value, userId)
+            }
+
+        }  
+
+        
     })
     if (validationErrors.length > 0) {
         res.status(412).send({
@@ -123,17 +237,53 @@ const uploadFile = async (req, res) => {
         })
         return
     }
-    const resp = entities.getByPurchaseOrder("PO1")
-    console.log(resp)
+
+    const result = ''
+  
     //6
     // await uploadDAO.insertBulk(entities, type, userId)
+    if (type == 'Order') {
+        const result = await orderServices.uploadOrder(entities,companyId,userId)
 
+        if(result.status == false){
+            res.status(412).send({
+                success: false,
+                errors: result.errors
+            })
+        }
+
+       
+    }
+    if (type == 'Shipment') {
+        
+        const result = await shipmentService.uploadShipmentServices(shipmentEntities,companyId,userId)
+
+        if(result.status == false){
+            res.status(412).send({
+                success: false,
+                errors: result.errors
+            })
+        }
+    }
+
+    if (type == 'Product') {
+        console.log('hereeee')
+        const result = await shipmentService.uploadProductServices(productEntities,companyId,userId)
+
+        if(result.status == false){
+            res.status(412).send({
+                success: false,
+                errors: result.errors
+            })
+        }
+    }
+   
     // DUMMY CALL
     // await sequelize.query(`CALL usp_upload_order_data(${userId}, ${companyId},'')`)
 
     res.status(httpStatus.OK).send({
         success: true,
-        msg: entities
+        msg: "Uploaded Successfully"
     })
 
 }
