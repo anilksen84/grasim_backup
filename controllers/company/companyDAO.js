@@ -378,13 +378,13 @@ const searchQuery = async (search_text) => {
     const query = `
         AND (
           '${search_text}' is null 
-          OR c.company_name like concat('%', '${search_text}', '%')
-          OR pc.company_name like concat('%', '${search_text}', '%')
-          OR c.state like concat('%', '${search_text}', '%')
-          OR c.city like concat('%', '${search_text}', '%')   
-          OR c.email_address like concat('%', '${search_text}', '%') 
-          OR c.country like concat('%', '${search_text}', '%') 
-          OR ct.company_type_name like concat('%', '${search_text}', '%') 
+          OR c.company_name ILIKE concat('${search_text}', '%')
+          OR pc.company_name ILIKE concat('${search_text}', '%')
+          OR c.state ILIKE concat( '${search_text}', '%')
+          OR c.city ILIKE concat('${search_text}', '%')   
+          OR c.email_address ILIKE concat('${search_text}', '%') 
+          OR c.country ILIKE concat( '${search_text}', '%') 
+          OR ct.company_type_name ILIKE concat( '${search_text}', '%') 
         )
       `;
     return query;
@@ -505,13 +505,13 @@ const fetchCompanyRecordsForAdmin = async () => {
         AND c.is_active = 1 
         AND (
             $searchText IS NULL 
-            OR c.company_name LIKE CONCAT('%', $searchText, '%')
-            OR pc.company_name LIKE CONCAT('%', $searchText, '%')
-            OR c.state LIKE CONCAT('%', $searchText, '%')
-            OR c.city LIKE CONCAT('%',$searchText, '%')   
-            OR c.email_address LIKE CONCAT('%', $searchText, '%') 
-            OR c.country LIKE CONCAT('%', $searchText, '%') 
-            OR ct.company_type_name LIKE CONCAT('%', $searchText, '%') 
+            OR c.company_name ILIKE CONCAT($searchText, '%')
+            OR pc.company_name ILIKE CONCAT( $searchText, '%')
+            OR c.state ILIKE CONCAT( $searchText, '%')
+            OR c.city ILIKE CONCAT($searchText, '%')   
+            OR c.email_address ILIKE CONCAT( $searchText, '%') 
+            OR c.country ILIKE CONCAT($searchText, '%') 
+            OR ct.company_type_name ILIKE CONCAT( $searchText, '%') 
         )
         AND ($in_company_type IS NULL OR $in_company_type = '' OR FIND_IN_SET(ct.company_type_name, in_company_type))
         AND ($in_country IS NULL OR $in_country = '' OR FIND_IN_SET(c.country, $in_country))

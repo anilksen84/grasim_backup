@@ -17,10 +17,10 @@ const getAllUsers = async (search_text, page_size, recordStartCount) => {
                                             INNER JOIN vw_companies vwc ON vwc.company_key_id = u.company_key_id
                                             WHERE 	u.is_deleted=0 
                                             and vwc.is_active = 1 
-                                             AND (vwc.company_name like concat('%', $3::varchar, '%')
-                                                OR u.first_name like concat('%', $3::varchar, '%')
-                                                OR u.last_name like concat('%', $3::varchar, '%')
-                                                OR u.email like concat('%', $3::varchar, '%')
+                                             AND (vwc.company_name ILIKE concat( $3::varchar, '%')
+                                                OR u.first_name ILIKE concat( $3::varchar, '%')
+                                                OR u.last_name ILIKE concat( $3::varchar, '%')
+                                                OR u.email ILIKE concat( $3::varchar, '%')
                                                 )
                                             ORDER BY u.user_id desc
                                              LIMIT $1 OFFSET $2`, {
@@ -49,10 +49,10 @@ const getAllUsersListing = async (search_text, page_size, recordStartCount,compa
                                             INNER JOIN vw_companies vwc ON vwc.company_key_id = u.company_key_id
                                             WHERE 	u.is_deleted=0 
                                             and vwc.is_active = 1 and u.company_key_id= $4
-                                             AND (vwc.company_name like concat('%', $3::varchar, '%')
-                                                OR u.first_name like concat('%', $3::varchar, '%')
-                                                OR u.last_name like concat('%', $3::varchar, '%')
-                                                OR u.email like concat('%', $3::varchar, '%')
+                                             AND (vwc.company_name ILIKE concat( $3::varchar, '%')
+                                                OR u.first_name ILIKE concat($3::varchar, '%')
+                                                OR u.last_name ILIKE concat($3::varchar, '%')
+                                                OR u.email ILIKE concat($3::varchar, '%')
                                                 )
                                             ORDER BY u.first_name
                                              LIMIT $1 OFFSET $2`, {
@@ -69,10 +69,10 @@ const getAllUsersListingCount = async (search_text,companyId) => {
                                             INNER JOIN vw_companies vwc ON vwc.company_key_id = u.company_key_id
                                             WHERE 	u.is_deleted=0 
                                             and vwc.is_active = 1 and u.company_key_id= $2
-                                             AND (vwc.company_name like concat('%', $1::varchar, '%')
-                                                OR u.first_name like concat('%', $1::varchar, '%')
-                                                OR u.last_name like concat('%', $1::varchar, '%')
-                                                OR u.email like concat('%', $1::varchar, '%')
+                                             AND (vwc.company_name ILIKE concat( $1::varchar, '%')
+                                                OR u.first_name ILIKE concat( $1::varchar, '%')
+                                                OR u.last_name ILIKE concat( $1::varchar, '%')
+                                                OR u.email ILIKE concat( $1::varchar, '%')
                                                 )`, {
         bind: [search_text,companyId],
         type: QueryTypes.SELECT
@@ -87,10 +87,10 @@ const getTotalUsersCount = async (search_text) => {
                                             INNER JOIN vw_companies vwc ON vwc.company_key_id = u.company_key_id
                                             WHERE 	u.is_deleted=0 
                                             and vwc.is_active = 1 
-                                             AND (vwc.company_name like concat('%', $1::varchar, '%')
-                                                OR u.first_name like concat('%', $1::varchar, '%')
-                                                OR u.last_name like concat('%', $1::varchar, '%')
-                                                OR u.email like concat('%', $1::varchar, '%')
+                                             AND (vwc.company_name ILIKE concat($1::varchar, '%')
+                                                OR u.first_name ILIKE concat($1::varchar, '%')
+                                                OR u.last_name ILIKE concat($1::varchar, '%')
+                                                OR u.email ILIKE concat($1::varchar, '%')
                                                 );`, {
         bind: [search_text],
         type: QueryTypes.SELECT

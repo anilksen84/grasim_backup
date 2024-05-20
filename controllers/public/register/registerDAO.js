@@ -5,9 +5,9 @@ const createCompany = async (value) => {
   console.log('vvvv',value)
     const result =  await sequelize.query(`INSERT INTO company ( company_id,company_name, company_address, parent_company_id, company_url, company_desc, company_gst,
     country, state, city, zip, email_address, isd_code,phone_number, referred_name, referred_company_name, referred_email, referred_phone,is_active, additional_phone,
-created_by, created_date)
+created_by, created_date,additional_isd_code)
 VALUES ((select MAX(company_id) from company) + 1, $companyName, $companyAddress, $parentCompanyId, $companyUrl, $companyDesc, $companyGst, $country, $state, $city, $zip,$emailAddress,$uIsdCode, $phoneNumber, $referredName, $referredCompanyName, $referredEmail, $referredPhone,
-  $isActive, $uAdditionalPhone,1, now())`,
+  $isActive, $uAdditionalPhone,1, now(),$additionalIsdCode)`,
   {
     bind: value,
     type: QueryTypes.INSERT

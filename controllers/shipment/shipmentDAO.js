@@ -2375,9 +2375,9 @@ const getIncomingShipments = async (buyerCompanyId, searchText, fromDate, toDate
 		AND shipment.is_deleted = 0 
 		AND (is_shipped = 1 )
 		AND (	$2::varchar is null 
-				OR vwc.company_name like concat('%', $2::varchar, '%')
-                OR invoice_number like concat('%', $2::varchar, '%')
-                OR o.order_number like concat('%', $2::varchar, '%')                
+				OR vwc.company_name ILIKE concat($2::varchar, '%')
+                OR invoice_number ILIKE concat($2::varchar, '%')
+                OR o.order_number ILIKE concat( $2::varchar, '%')                
 			)
             AND (
 				$3::DATE is null
@@ -2454,9 +2454,9 @@ const getOutgoingShipments = async (buyerCompanyIds, searchText, fromDate, toDat
 		AND shipment.is_deleted = 0 
     
 		AND (	$2::varchar is null 
-				OR vwc.company_name like concat('%', $2::varchar, '%')
-                OR invoice_number like concat('%', $2::varchar, '%')
-                OR o.order_number like concat('%', $2::varchar, '%')                
+				OR vwc.company_name ILIKE concat( $2::varchar, '%')
+                OR invoice_number ILIKE concat( $2::varchar, '%')
+                OR o.order_number ILIKE concat( $2::varchar, '%')                
 			)
 		AND ( 
 			$3::varchar is null
@@ -2495,9 +2495,9 @@ const getTotalOutgoingShipmentsCount = async (buyerCompanyIds, searchText, fromD
 		AND shipment.is_deleted = 0 
     
 		AND (	$2::varchar is null 
-				OR vwc.company_name like concat('%', $2::varchar, '%')
-                OR invoice_number like concat('%', $2::varchar, '%')
-                OR o.order_number like concat('%', $2::varchar, '%')                
+				OR vwc.company_name ILIKE concat( $2::varchar, '%')
+                OR invoice_number ILIKE concat( $2::varchar, '%')
+                OR o.order_number ILIKE concat( $2::varchar, '%')                
 			)
 		AND (
 			$3::varchar is null
@@ -2536,9 +2536,9 @@ const getTotalIncomingShipmentsCount = async (buyerCompanyId, searchText, fromDa
 		AND shipment.is_deleted = 0 
     
 		AND (	$2::varchar is null 
-				OR vwc.company_name like concat('%', $2::varchar, '%')
-                OR invoice_number like concat('%', $2::varchar, '%')
-                OR o.order_number like concat('%', $2::varchar, '%')                
+				OR vwc.company_name ILIKE concat( $2::varchar, '%')
+                OR invoice_number ILIKE concat( $2::varchar, '%')
+                OR o.order_number ILIKE concat( $2::varchar, '%')                
 			)
 		AND (
 			$3::varchar is null

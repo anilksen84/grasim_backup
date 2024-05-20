@@ -518,9 +518,9 @@ orders.supplier_company_key_id = ANY($orderCompanyKeyIds::int[])
     AND orders.is_deleted = 0 
     AND (orders.order_status != 'Open') 
     AND (	$searchText :: varchar is NULL 
-            OR vwc.company_name like concat('%', $searchText :: varchar, '%')
-            OR orders.order_number like concat('%', $searchText :: varchar, '%')
-            OR orders.order_description like concat('%', $searchText :: varchar, '%')                
+        OR vwc.company_name ILIKE  concat( $searchText::varchar, '%')
+        OR orders.order_number ILIKE  concat( $searchText::varchar, '%')
+        OR orders.order_description ILIKE  concat( $searchText::varchar, '%')                
         )
             AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
             OR (orders.order_date >= CAST($fromDate::DATE AS DATE)  
@@ -551,9 +551,9 @@ orders.supplier_company_key_id = ANY($orderCompanyKeyIds::int[])
     AND orders.is_deleted = 0 
     AND (orders.order_status != 'Open') 
     AND (	$searchText :: varchar is NULL 
-            OR vwc.company_name like concat('%', $searchText :: varchar, '%')
-            OR orders.order_number like concat('%', $searchText :: varchar, '%')
-            OR orders.order_description like concat('%', $searchText :: varchar, '%')                
+        OR vwc.company_name ILIKE  concat( $searchText::varchar, '%')
+        OR orders.order_number ILIKE  concat( $searchText::varchar, '%')
+        OR orders.order_description ILIKE  concat( $searchText::varchar, '%')             
         )
             AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
             OR (orders.order_date >= CAST($fromDate::DATE AS DATE)  
@@ -673,6 +673,7 @@ const getOutgoingOrders = async (value) => {
                 orders.order_status,
                 orders.cancellation_reason,
                 orders.cancellation_date,
+                (select product_name from product where product_id in (select product_id from order_product where order_id = orders.order_id) limit 1),
                 (CASE
                     WHEN order_status = 'Fulfilled' THEN 'Completed'
                     WHEN order_status = 'Cancelled' THEN 'Cancelled'
@@ -700,14 +701,15 @@ const getOutgoingOrders = async (value) => {
             INNER JOIN vw_companies vwc ON vwc.company_key_id = orders.supplier_company_key_id
             INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = orders.order_company_key_id
             LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id
+           
             WHERE
                 orders.order_company_key_id = ANY($orderCompanyKeyIds)
                 AND orders.is_deleted = 0
                 AND (
                     $searchText::varchar = ''
-                    OR vwc.company_name LIKE concat('%', $searchText::varchar, '%')
-                    OR orders.order_number LIKE concat('%', $searchText::varchar, '%')
-                    OR orders.order_description LIKE concat('%', $searchText::varchar, '%')
+                    OR vwc.company_name ILIKE  concat( $searchText::varchar, '%')
+                    OR orders.order_number ILIKE  concat( $searchText::varchar, '%')
+                    OR orders.order_description ILIKE  concat( $searchText::varchar, '%')
                 )
                 AND (
                     $fromDate::VARCHAR = '' OR $toDate::VARCHAR = ''
@@ -749,7 +751,7 @@ const getOutgoingOrdersCount = async (value) => {
                     WHEN order_status = 'Fulfilled' THEN 'Completed'
                     WHEN order_status = 'Cancelled' THEN 'Cancelled'
                     WHEN (
-                        SELECT COUNT(shipment_id)
+                        SELECT COUNT(shipment_id) 
                         FROM shipment
                         WHERE asset_id = orders.asset_id
                             AND is_shipped = 1 AND is_deleted = 0 AND is_cancelled = 0
@@ -772,14 +774,15 @@ const getOutgoingOrdersCount = async (value) => {
             INNER JOIN vw_companies vwc ON vwc.company_key_id = orders.supplier_company_key_id
             INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = orders.order_company_key_id
             LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id
+          
             WHERE
                 orders.order_company_key_id = ANY($orderCompanyKeyIds)
                 AND orders.is_deleted = 0
                 AND (
                     $searchText::varchar = ''
-                    OR vwc.company_name LIKE concat('%', $searchText::varchar, '%')
-                    OR orders.order_number LIKE concat('%', $searchText::varchar, '%')
-                    OR orders.order_description LIKE concat('%', $searchText::varchar, '%')
+                    OR vwc.company_name ILIKE  concat( $searchText::varchar, '%')
+                    OR orders.order_number ILIKE  concat( $searchText::varchar, '%')
+                    OR orders.order_description ILIKE  concat( $searchText::varchar, '%')
                 )
                 AND (
                     $fromDate::VARCHAR = '' OR $toDate::VARCHAR = ''

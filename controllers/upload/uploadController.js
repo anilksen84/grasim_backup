@@ -11,7 +11,7 @@ import { Readable } from 'stream';
  XLSX.stream.set_readable(Readable);
 
 /* load the codepage support library for extended support with older formats  */
-// import * as cpexcel from 'xlsx/dist/cpexcel.full.mjs';
+ import * as cpexcel from 'xlsx/dist/cpexcel.full.mjs';
 import uploadService from './uploadService.js';
 import uploadValidator from './uploadValidator.js';
 import { getColumnNumber } from '../../helpers/commonFunctions.js';
@@ -27,6 +27,7 @@ import { fileURLToPath } from "url";
 //XLSX.set_cptable(cpexcel);
 
 var filePath = fileURLToPath(import.meta.url);
+XLSX.set_cptable(cpexcel);
 
 // 1 CHECK FOR FILE TYPE
 // 2 UPLOAD FILE TO A LOCAL FOLDER : UPLOAD TO AZURE BLOB ARCHIVAL STORAGE
@@ -366,7 +367,7 @@ const uploadPdf = async (req, res) => {
     await uploadService.uploadFile(file, uploadPath)
     const path = uploadPath.slice(15)
     console.log(path)
-    res.send({
+    res.status(412).send({
         success: true,
         msg: "Uploaded Successfully",
         data: {

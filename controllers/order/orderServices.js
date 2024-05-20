@@ -68,6 +68,7 @@ const getOutgoingOrders = async (companyKeyId, fromDate = '', toDate = '', searc
     const recordEndCount = pageNumber * pageSize; // SETTING END COUNT
     const recordStartCount = recordEndCount - pageSize; // GETTING START COUNT FROM END COUNT
     const orders = await orderDAO.getOutgoingOrders({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText, pageSize, recordStartCount });
+    //console.log(orders)
     orderDTO = orders.map((order) => new OrderDTOMapper().map(order))
     totalLength = await orderDAO.getOutgoingOrdersCount({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText })
   }
