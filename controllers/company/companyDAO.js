@@ -106,7 +106,7 @@ const getMaxVersionFromCompanyHistoryTable = async (companyKeyId) => {
 }
 
 const getCompanyTypeIdFromCompanyId = async (companyKeyId) => {
-    console.log('companyKeyId',companyKeyId)
+    console.log('companyKeyId', companyKeyId)
     const companyTypeId = await sequelize.query(`SELECT company_type_id from company_type_map where company_id = $1 LIMIT 1;`, {
         bind: [companyKeyId],
         type: QueryTypes.SELECT
@@ -1501,7 +1501,7 @@ const getAllBrandCompanies = async () => {
 //DAO to get certificates details by company key id
 const getCertificateDataByCompanyKeyId = async (values) => {
     if (typeof values.certificateId !== 'undefined') {
-        console.log('here',values)
+        console.log('here', values)
         const certificateData = await sequelize.query(
             `SELECT 
         c.certificate_id,
@@ -1530,10 +1530,10 @@ const getCertificateDataByCompanyKeyId = async (values) => {
             }
         );
         return certificateData;
-      }else{
-        console.log('here2',values)
-    const certificateData = await sequelize.query(
-        `SELECT 
+    } else {
+        console.log('here2', values)
+        const certificateData = await sequelize.query(
+            `SELECT 
     c.certificate_id,
     c.certificate_list_id,
     cl.certificate_name as certificate_name,
@@ -1559,12 +1559,12 @@ const getCertificateDataByCompanyKeyId = async (values) => {
     OR c.credentials_url like concat('%', $searchText :: varchar, '%')   
     OR c.credentials_id like concat('%', $searchText :: varchar, '%') )
   ORDER BY cl.certificate_name `,
-        {
-            type: QueryTypes.SELECT,
-            bind: values,
-        }
-    );
-    return certificateData;
+            {
+                type: QueryTypes.SELECT,
+                bind: values,
+            }
+        );
+        return certificateData;
     }
 };
 //DAO to get all forest documents of respective company by company key id
@@ -1610,7 +1610,7 @@ $latitudeNo, $longitudeNo, $isExternal ,$isExport, $isActive, $additionalPhone,$
 };
 
 const updateCompanyAdmin = async (value) => {
-console.log(value) 
+    console.log(value)
     const result = await sequelize.query(`UPDATE  company SET 
                                             company_name = $companyName,
                                             company_address = $address,
@@ -1660,7 +1660,7 @@ const createCompanyTypeMap = async (value) => {
 };
 
 const updateCompanyTypeMap = async (value) => {
-    console.log('companyType',value)
+    console.log('companyType', value)
     const result = await sequelize.query(`
   UPDATE company_type_map
                                                 SET company_type_id = $companyTypeId
@@ -1690,11 +1690,11 @@ const pulpConversionFactor = async (value) => {
             bind: value,
             type: QueryTypes.INSERT
         });
-    return result; 
+    return result;
 };
 
 const createCompanyRoles = async (value) => {
-   
+
     await sequelize.query(`INSERT INTO company_roles_mapping(company_roles_map_id,company_key_id,
                               company_role_id) VALUES ((select MAX(company_roles_map_id) from company_roles_mapping) + 1,$companyKeyId, $companyRolesValues);`, {
         bind: value,
@@ -1704,10 +1704,10 @@ const createCompanyRoles = async (value) => {
 
 const deleteCompanyRoles = async (value) => {
     await sequelize.query(`DELETE FROM company_roles_mapping WHERE company_key_id = $companyKeyId`, {
-bind: value,
-query: QueryTypes.DELETE
-})
-   
+        bind: value,
+        query: QueryTypes.DELETE
+    })
+
 }
 
 const checkCompanyExists = async (value) => {
@@ -1719,7 +1719,7 @@ const checkCompanyExists = async (value) => {
 }
 
 const getCompanyId = async (value) => {
-   console.log(value)
+    console.log(value)
     return await sequelize.query(`SELECT company_id FROM vw_companies WHERE company_key_id = $companyId;`, {
         type: QueryTypes.SELECT,
         bind: value
@@ -1780,7 +1780,7 @@ const getCompanyPerentCount = async (values) => {
 }
 
 const getCompanyType = async (value) => {
-   
+
     return await sequelize.query(`SELECT company_type_shortname FROM vw_companies WHERE company_key_id=companykey_id;`, {
         type: QueryTypes.SELECT,
         bind: value
@@ -1843,20 +1843,20 @@ const updatePendingCompanyMap = async (value) => {
 };
 
 const getForestProductMapId = async (value) => {
-   const res = await sequelize.query(`SELECT forest_product_map_id FROM forest_product_mapping WHERE forest_company_key_id = $companyId`, {
+    const res = await sequelize.query(`SELECT forest_product_map_id FROM forest_product_mapping WHERE forest_company_key_id = $companyId`, {
         type: QueryTypes.SELECT,
         bind: value
     })
 
-    if(res.length > 0){
+    if (res.length > 0) {
         return res[0].forest_product_map_id
-    }else{
+    } else {
         return 0
     }
 }
 
 const updateForestProductMap = async (value) => {
-    
+
     const result = await sequelize.query(`UPDATE forest_product_mapping
     SET product_id = $productId
     WHERE forest_product_map_id = $forestProductMapId;`,
@@ -1870,120 +1870,120 @@ const updateForestProductMap = async (value) => {
 
 const getpulpConversionFactorId = async (value) => {
     const res = await sequelize.query(`SELECT conversion_factor_id FROM pulp_conversion_factor WHERE company_key_id = $companyId`, {
-         type: QueryTypes.SELECT,
-         bind: value
-     })
- 
-     if(res.length > 0){
-         return res[0].conversion_factor_id
-     }else{
-         return 0
-     }
- }
+        type: QueryTypes.SELECT,
+        bind: value
+    })
 
- const getUserCompanyDetails = async (value) => {
+    if (res.length > 0) {
+        return res[0].conversion_factor_id
+    } else {
+        return 0
+    }
+}
+
+const getUserCompanyDetails = async (value) => {
     const res = await sequelize.query(`SELECT u.user_id, u.email, u.first_name, u.last_name ,u.notify_users_email, c.company_name, u.password
 	FROM users u, company c 
 	WHERE u.company_key_id = $companyId and c.email_address = u.email and c.company_id = u.company_key_id LIMIT 1`, {
-         type: QueryTypes.SELECT,
-         bind: value
-     })
- 
-     if(res.length > 0){
-         return res[0]
-     }else{
-         return 0
-     }
- }
+        type: QueryTypes.SELECT,
+        bind: value
+    })
 
- const approveCompany = async (value) => {
-    console.log('here',value)
+    if (res.length > 0) {
+        return res[0]
+    } else {
+        return 0
+    }
+}
+
+const approveCompany = async (value) => {
+    console.log('here', value)
     const res = await sequelize.query(`UPDATE users 
-    SET is_active = $status, password= $password
+    SET is_active = $status, password= $hash
     where user_id = $userId;`, {
-         type: QueryTypes.UPDATE,
-         bind: value
-     })
+        type: QueryTypes.UPDATE,
+        bind: value
+    })
 
-     const res2 = await sequelize.query(`UPDATE company
+    const res2 = await sequelize.query(`UPDATE company
      SET is_active = $status,
         rejected_reason = $rejectReason,
         rejected_date = now()
         where  company_id = $companyId;;`, {
-         type: QueryTypes.UPDATE,
-         bind: value
-     })
- 
-     
- }
+        type: QueryTypes.UPDATE,
+        bind: value
+    })
 
- const getCertList = async (value) => {
+
+}
+
+const getCertList = async (value) => {
     const res = await sequelize.query(`SELECT certificate_id,  certificate_name
     FROM certificate_list where is_deleted = 0;`, {
-         type: QueryTypes.SELECT,
-         bind: value
-     })
- 
-     if(res.length > 0){
-         return res
-     }else{
-         return 0
-     }
- }
+        type: QueryTypes.SELECT,
+        bind: value
+    })
 
- const getCertBodyList = async (value) => {
+    if (res.length > 0) {
+        return res
+    } else {
+        return 0
+    }
+}
+
+const getCertBodyList = async (value) => {
     const res = await sequelize.query(`SELECT certificate_issuing_body_id,  certificate_issuing_body_name 
     FROM certificate_issuing_body where is_deleted = 0 ;`, {
-         type: QueryTypes.SELECT,
-         bind: value
-     })
- 
-     if(res.length > 0){
-         return res
-     }else{
-         return 0
-     }
- }
+        type: QueryTypes.SELECT,
+        bind: value
+    })
 
- const deleteCertificate = async (value) => {
+    if (res.length > 0) {
+        return res
+    } else {
+        return 0
+    }
+}
+
+const deleteCertificate = async (value) => {
     console.log(value)
     const res = await sequelize.query(`UPDATE certificates 
     SET is_deleted = 1,
             modified_date = now(),
  modified_by = $userId
 WHERE certificate_id = $certificateId;`, {
-         type: QueryTypes.SELECT,
-         bind: value
-     })
- 
-    return true
- }
+        type: QueryTypes.SELECT,
+        bind: value
+    })
 
- const certificateExists = async (value) => {
+    return true
+}
+
+const certificateExists = async (value) => {
     const res = await sequelize.query(`SELECT COUNT(*) FROM certificates
     WHERE company_key_id = $companyId AND certificate_list_id = $certificateListId 
             AND is_deleted=0`, {
-         type: QueryTypes.SELECT,
-         bind: value
-     })
- 
-     return res[0].count
- }
+        type: QueryTypes.SELECT,
+        bind: value
+    })
 
- const addCertificate = async (value) => {
+    return res[0].count
+}
+
+const addCertificate = async (value) => {
     console.log(value)
     const res = await sequelize.query(`INSERT INTO certificates (certificate_id,company_key_id, certificate_list_id, certificate_issuing_body_id, date_of_issue, date_of_expiry, credentials_id,
     credentials_url,certificate_path, other_cert_name,created_by,certificate_does_not_expire_yn)
     VALUES ((select MAX(certificate_id) from certificates) + 1, $companyId, $certificateListId, $certificateIssuingBodyId, $dateOfIssue, $dateOfExpiry, $credentialsId,
     $credentialsUrl,$certificatePath,$otherCertName, $userId,$certificateDoesNotExpireYn)`, {
-         type: QueryTypes.INSERT,
-         bind: value
-     })
- 
-     return true
- }
+        type: QueryTypes.INSERT,
+        bind: value
+    })
 
- const updateCertificate = async (value) => {
+    return true
+}
+
+const updateCertificate = async (value) => {
     console.log(value)
     const res = await sequelize.query(`UPDATE certificates SET 
     company_key_id = $companyId,
@@ -1999,14 +1999,14 @@ WHERE certificate_id = $certificateId;`, {
     certificate_does_not_expire_yn = $certificateDoesNotExpireYn,
     modified_date = now()
     where certificate_id = $certificateId`, {
-         type: QueryTypes.INSERT,
-         bind: value
-     })
- 
-     return true
- }
+        type: QueryTypes.INSERT,
+        bind: value
+    })
 
- const getCompaniesListingBasedOnVcp = async (values) => {
+    return true
+}
+
+const getCompaniesListingBasedOnVcp = async (values) => {
     const pendingcompaniesdata = await sequelize.query(
         `SELECT
         ctm.company_key_id,
@@ -2095,19 +2095,19 @@ const getCompanyTypeForExtCompany = async (value) => {
         SELECT company_role_id FROM company_roles_mapping 
             WHERE company_key_id=$companyId)
     limit 1`, {
-         type: QueryTypes.SELECT,
-         bind: value
-     })
- 
-    if(res.length > 0){
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+
+    if (res.length > 0) {
         return res[0].company_type_id
-    }else{
+    } else {
         return 0;
     }
- }
+}
 
 
- const createVendorMapping = async (value) => {
+const createVendorMapping = async (value) => {
     console.log(value)
     const result = await sequelize.query(`INSERT INTO company_vendor_mapping (company_vendor_mapping_id, company_key_id, vendor_company_key_id, created_by)
     VALUES ((select MAX(company_vendor_mapping_id) from company_vendor_mapping) + 1,$companyId, $vendorCompanyId, $userId)    `,
@@ -2120,15 +2120,15 @@ const getCompanyTypeForExtCompany = async (value) => {
 
 const checkBuCompany = async (value) => {
     const res = await sequelize.query(`SELECT COUNT(*) FROM company_bu where company_bu_id=$companyBuId`, {
-         type: QueryTypes.SELECT,
-         bind: value
-     })
- 
-     return res[0].count
- }
+        type: QueryTypes.SELECT,
+        bind: value
+    })
 
- const updateBuCompany = async (value) => {
-    
+    return res[0].count
+}
+
+const updateBuCompany = async (value) => {
+
     const res = await sequelize.query(`UPDATE company_bu
     SET company_bu_name = $companyBuName,
         company_id= $companyId,
@@ -2143,26 +2143,26 @@ const checkBuCompany = async (value) => {
         modified_date = now(),
         modified_by = 1
     WHERE company_bu_id = $companyBuId`, {
-         type: QueryTypes.UPDATE,
-         bind: value
-     })
- 
-     return true
- }
+        type: QueryTypes.UPDATE,
+        bind: value
+    })
 
- const createBuCompany = async (value) => {
+    return true
+}
+
+const createBuCompany = async (value) => {
     const res = await sequelize.query(`INSERT INTO company_bu (company_bu_id,company_id,company_bu_name, company_bu_address,
     country, state, city, zip, email_address, isd_code , phone_number,
     created_by, created_date)
 VALUES ((select max(company_bu_id) from company_bu) + 1, $companyId, $companyBuName, $address,
     $country, $state, $city, $zip, $emailAddress, $isdCode , $phoneNumber,
     1, now());`, {
-         type: QueryTypes.INSERT,
-         bind: value
-     })
- 
-     return true
- }
+        type: QueryTypes.INSERT,
+        bind: value
+    })
+
+    return true
+}
 
 
 

@@ -3,9 +3,10 @@ import "dotenv"
 import mustache from 'mustache'
 import fs from 'fs'
 import path from 'path'
+import { EMAIL_SUBJECTS } from '../../helpers/commonStrings.js'
 
 // IMPORTING THE TEMPLATE
-const template = fs.readFileSync(path.join(__dirname, '../template.hjs'), 'utf-8');
+const template = fs.readFileSync(path.join('controllers/email/template.hjs'), 'utf-8');
 
 // CREATING A TRANSPORT USING NODE MAILER AND ADDING CREDENTIALS
 const transport = nodemailer.createTransport({
@@ -19,7 +20,6 @@ const transport = nodemailer.createTransport({
 
 // FUNCTION TO SEND EMAIL
 const sendEmail = async (data) => {
-
     // ADDING CC MAIL LIST 
     var indiaCcMaillist = 'birlatest.in@adityabirla.com,greentrack@adityabirla.com,gt.support@adityabirla.com';
 
@@ -30,13 +30,14 @@ const sendEmail = async (data) => {
     var mailOptions = {}
 
 
+    // SENDING DIFFERENT EMAILS ON THE BASIS OF THE SUBJECT
     switch (data.subject) {
         case "TRF Tested & Verified":
             if (data.tracer_region === "India") {
                 mailOptions = {
-                    to: data.companyData.recv_email,
+                    to: data.email,
                     from: '"Green Track" <greentrack@adityabirla.com>',
-                    cc: indiaCcMaillist,
+                    // cc: india//ccMaillist,
                     subject: data.subject,
                     html: mustache.render(template, data),
                     attachments: [{
@@ -48,9 +49,9 @@ const sendEmail = async (data) => {
             } else {
                 //  for china tracer region
                 mailOptions = {
-                    to: data.companyData.recv_email,
+                    to: data.email,
                     from: '"Green Track" <greentrack@adityabirla.com>',
-                    cc: chinaCcMaillist,
+                    //cc: china//ccMaillist,
                     subject: data.subject,
                     html: mustache.render(template, data),
                     attachments: [{
@@ -66,57 +67,57 @@ const sendEmail = async (data) => {
                 mailOptions = {
                     to: data.companyData.recv_email,
                     from: '"Green Track" <greentrack@adityabirla.com>',
-                    cc: indiaCcMaillist,
+                    //cc: india//ccMaillist,
                     subject: data.subject,
                     html: mustache.render(template, data),
-                    attachments: [{
-                        filename: 'logo.png',
-                        path: `${__dirname}/../images/logo.png`,
-                        cid: 'logo1' //same cid value as in the html img src
-                    }]
+                    // attachments: [{
+                    //     filename: 'logo.png',
+                    //     path: `${__dirname}/../images/logo.png`,
+                    //     cid: 'logo1' //same cid value as in the html img src
+                    // }]
                 };
             } else {
                 //  for china tracer region
                 mailOptions = {
                     to: data.companyData.recv_email,
                     from: '"Green Track" <greentrack@adityabirla.com>',
-                    cc: chinaCcMaillist,
+                    //cc: china//ccMaillist,
                     subject: data.subject,
                     html: mustache.render(template, data),
-                    attachments: [{
-                        filename: 'logo.png',
-                        path: `${__dirname}/../images/logo.png`,
-                        cid: 'logo1' //same cid value as in the html img src
-                    }]
+                    // attachments: [{
+                    //     filename: 'logo.png',
+                    //     path: `${__dirname}/../images/logo.png`,
+                    //     cid: 'logo1' //same cid value as in the html img src
+                    // }]
                 };
             }
             break
         case "TRF created and submitted":
             if (data.tracer_region === "India") {
                 mailOptions = {
-                    to: data.companyData.recv_email,
+                    to: data.email,
                     from: '"Green Track" <greentrack@adityabirla.com>',
-                    cc: indiaCcMaillist,
+                    //cc: india//ccMaillist,
                     subject: data.subject,
-                    html: compiled.render(data),
-                    attachments: [{
-                        filename: 'logo.png',
-                        path: `${__dirname}/../images/logo.png`,
-                        cid: 'logo1' //same cid value as in the html img src
-                    }]
+                    html: mustache.render(template, data),
+                    // attachments: [{
+                    //     filename: 'logo.png',
+                    //     path: `${__dirname}/../images/logo.png`,
+                    //     cid: 'logo1' //same cid value as in the html img src
+                    // }]
                 };
             } else {
                 mailOptions = {
-                    to: data.companyData.recv_email,
+                    to: data.email,
                     from: '"Green Track" <greentrack@adityabirla.com>',
-                    cc: chinaCcMaillist,
+                    //cc: china//ccMaillist,
                     subject: data.subject,
-                    html: compiled.render(data),
-                    attachments: [{
-                        filename: 'logo.png',
-                        path: `${__dirname}/../images/logo.png`,
-                        cid: 'logo1' //same cid value as in the html img src
-                    }]
+                    html: mustache.render(template, data),
+                    // attachments: [{
+                    //     filename: 'logo.png',
+                    //     path: `${__dirname}/../images/logo.png`,
+                    //     cid: 'logo1' //same cid value as in the html img src
+                    // }]
                 };
             }
             break
@@ -125,77 +126,88 @@ const sendEmail = async (data) => {
                 mailOptions = {
                     to: data.companyData.recv_email,
                     from: '"Green Track" <greentrack@adityabirla.com>',
-                    cc: indiaCcMaillist,
+                    //cc: india//ccMaillist,
                     subject: data.subject,
-                    html: compiled.render(data),
-                    attachments: [{
-                        filename: 'logo.png',
-                        path: `${__dirname}/../images/logo.png`,
-                        cid: 'logo1' //same cid value as in the html img src
-                    }]
+                    html: mustache.render(template, data),
+                    // attachments: [{
+                    //     filename: 'logo.png',
+                    //     path: `${__dirname}/../images/logo.png`,
+                    //     cid: 'logo1' //same cid value as in the html img src
+                    // }]
                 };
             } else {
                 // for china
                 mailOptions = {
                     to: data.companyData.recv_email,
                     from: '"Green Track" <greentrack@adityabirla.com>',
-                    cc: chinaCcMaillist,
+                    //cc: china//ccMaillist,
                     subject: data.subject,
-                    html: compiled.render(data),
-                    attachments: [{
-                        filename: 'logo.png',
-                        path: `${__dirname}/../images/logo.png`,
-                        cid: 'logo1' //same cid value as in the html img src
-                    }]
+                    html: mustache.render(template, data),
+                    // attachments: [{
+                    //     filename: 'logo.png',
+                    //     path: `${__dirname}/../images/logo.png`,
+                    //     cid: 'logo1' //same cid value as in the html img src
+                    // }]
                 };
             }
             break
-        case "GreenTrack™ - Registration request pending approval":
+        case EMAIL_SUBJECTS.USER_REJECTED:
             var mailOptions = {
-                to: data.companyData.recv_email,
+                to: data.email,
                 from: '"Green Track" <greentrack@adityabirla.com>',
-                cc: registerCcMaillist,
+                //cc: register//ccMaillist,
                 subject: data.subject,
-                html: compiled.render(data),
-                attachments: [{
-                    filename: 'logo.png',
-                    path: `${__dirname}/../images/logo.png`,
-                    cid: 'logo1' //same cid value as in the html img src
-                }]
+                html: mustache.render(template, data),
+                // attachments: [{
+                //     filename: 'logo.png',
+                //     path: `${__dirname}/../images/logo.png`,
+                //     cid: 'logo1' //same cid value as in the html img src
+                // }]
             };
             break;
-        case "Welcome to Green Track™ | Account approved":
+        case EMAIL_SUBJECTS.USER_APPROVED:
             mailOptions = {
-                to: data.companyData.recv_email,
+                to: data.email,
                 from: '"Green Track" <greentrack@adityabirla.com>',
-                cc: registerCcMaillist,
+                // //cc: register//ccMaillist,
                 subject: data.subject,
-                html: compiled.render(data),
-                attachments: [{
-                    filename: 'logo.png',
-                    path: `${__dirname}/../images/logo.png`,
-                    cid: 'logo1' //same cid value as in the html img src
-                }]
+                html: mustache.render(template, data),
+                // attachments: [{
+                //     filename: 'logo.png',
+                //     path: `${__dirname}/../images/logo.png`,
+                //     cid: 'logo1' //same cid value as in the html img src
+                // }]
             };
             break
+        case EMAIL_SUBJECTS.USER_REGISTERED:
+            mailOptions = {
+                to: data.email,
+                from: '"Green Track" <greentrack@adityabirla.com>',
+                // //cc: register//ccMaillist,
+                subject: data.subject,
+                html: mustache.render(template, data),
+            }
         default:
             mailOptions = {
-                to: data.companyData.recv_email,
+                to: data.email,
                 from: '"Green Track" <greentrack@adityabirla.com>',
-                cc: '"Green Track" <greentrack@adityabirla.com>',
+                //cc: '"Green Track" <greentrack@adityabirla.com>',
                 subject: data.subject,
-                html: compiled.render(data),
-                attachments: [{
-                    filename: 'logo.png',
-                    path: `${__dirname}/../images/logo.png`,
-                    cid: 'logo1' //same cid value as in the html img src
-                }]
+                html: mustache.render(template, data),
+                // attachments: [{
+                //     filename: 'logo.png',
+                //     path: `${__dirname}/../images/logo.png`,
+                //     cid: 'logo1' //same cid value as in the html img src
+                // }]
             };
             break;
     }
 
+    console.log("mailOptions", mailOptions)
 
-    return await transport.sendMail(mailOptions)
+    // TODO : FUNCTION TO SEND EMAIL
+    // return await transport.sendMail(mailOptions)
+    return
 }
 
 

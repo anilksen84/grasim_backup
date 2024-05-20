@@ -115,7 +115,7 @@ const COMPANIES = {
     PULP: 10,
     BUYING_HOUSE: 8,
     PARTNER: 'vcpPartner',
-    ALREADY_EXISTS:'Company Name already exists.'
+    ALREADY_EXISTS: 'Company Name already exists.'
 }
 
 
@@ -190,7 +190,7 @@ const SHIPMENTS = {
     TRUE: "true",
     CHECK_LOT_EXISTS: "checkLotExists",
     VIEW: "view",
-    DOWNLOAD_CERTIFICATE:"downloadCertificate",
+    DOWNLOAD_CERTIFICATE: "downloadCertificate",
     SHIPMENT_CERTIFICATE_DETAILS: "Shipment certificate details successfully"
     // SHIPMENT_CREATED: "Shipment created successfully",
     // SHIPMENT_DELETED: "Shipment deleted successfully",
@@ -221,5 +221,13 @@ const TAGS = {
     FPT_GPT_REPORT: "fpt-gpt-report"
 }
 
-export { ORDERS, USERS, PROCESS_LOSS, PRODUCTS, BANNERS, SHIPMENTS, COMPANIES, BUSINESS_UNIT, AUDIT, TRCER_TESTS, TAGS }
+const EMAIL_SUBJECTS = {
+    USER_APPROVED: "Welcome to Green Track™ | Account approved",
+    USER_REJECTED: "GreenTrack™ - Registration request pending approval",
+    USER_REGISTERED: "Welcome to Green Track™ | Account created",
+    TRF_SUBMITTED: "TRF created and submitted",
+    TRF_SHORTLISTED: 'TRF shortlisted'
+}
+
+export { ORDERS, USERS, PROCESS_LOSS, PRODUCTS, BANNERS, SHIPMENTS, COMPANIES, BUSINESS_UNIT, AUDIT, TRCER_TESTS, TAGS, EMAIL_SUBJECTS }
 

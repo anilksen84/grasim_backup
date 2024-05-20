@@ -4,20 +4,20 @@ import authHandler from '../../middlewares/authHandler.js'
 
 const shipment = express.Router();
 shipment.use(authHandler.checkTokenValidation)
-shipment.get('/company-bu',shipmentController.getCompanyBu) // TODO to be moved to company module
-shipment.get('/buyer-companies',shipmentController.getBuyerCompanies) // TODO to be moved to company module
+shipment.get('/company-bu', shipmentController.getCompanyBu) // TODO to be moved to company module
+shipment.get('/buyer-companies', shipmentController.getBuyerCompanies) // TODO to be moved to company module
 shipment.get("/products", shipmentController.getShipmentProducts)
-shipment.get("/buyerOrders",shipmentController.getBuyerOrders)
+shipment.get("/buyerOrders", shipmentController.getBuyerOrders)
 shipment.get("/external", shipmentController.getExternalVendorShipment)
 //shipment.get("/externalProduct", shipmentController.getExternalVendorShipment)
 
-shipment.get('/:shipmentId', shipmentController.getShipmentById) 
+shipment.get('/:shipmentId', shipmentController.getShipmentById)
 
 shipment.delete('/:shipmentId', shipmentController.deleteShipment)
 
 shipment.delete("/:shipmentId/extVendorShipment/:extVendorShipmentId", shipmentController.deleteExtVendorShipment)
 
-shipment.get('/:shipmentId/products', shipmentController.getShipmentProductsByOrderId) 
+shipment.get('/:shipmentId/products', shipmentController.getShipmentProductsByOrderId)
 
 
 shipment.get('/:shipmentProductId/shipment-lots', shipmentController.shipmentLots) // DTO Done
@@ -30,23 +30,23 @@ shipment.patch("/productQuantity/:shipmentProductId", shipmentController.updateS
 
 shipment.patch("/:shipmentId/products/:shipmentProductId", shipmentController.patchShipmentProduct) //DTO done
 
-shipment.put("/:shipmentId", shipmentController.updateShipment) 
+shipment.put("/:shipmentId", shipmentController.updateShipment)
 
 shipment.patch("/:shipmentId/return-shipment-stock", shipmentController.updateReturnShipmentStock) //NoNeedDTO
 
 shipment.patch("/productLot", shipmentController.patchShipmentProductLot) // DTO done
 
- shipment.patch("/", shipmentController.patchShipment) 
+shipment.patch("/", shipmentController.patchShipment)
 
 shipment.patch("/external-vendor-shipments", shipmentController.extVendorUpdate) // DTO done
 
 shipment.patch("/external-vendor-shipments-product", shipmentController.extVendorProductUpdate) // DTO done
 
- shipment.post("/shipmentProductLots", shipmentController.addShipmentProductLots) 
+shipment.post("/shipmentProductLots", shipmentController.addShipmentProductLots)
 
- shipment.delete("/extVendorShipmentProduct/:extVendorShipmentProductId", shipmentController.deleteExtVendorShipmentProduct) // No Need DTO
+shipment.delete("/extVendorShipmentProduct/:extVendorShipmentProductId", shipmentController.deleteExtVendorShipmentProduct) // No Need DTO
 
- shipment.get('/:orderId/shipment-trace-orderId', shipmentController.shipmentTraceByOrderId) //DTO Done
+shipment.get('/:orderId/shipment-trace-orderId', shipmentController.shipmentTraceByOrderId) //DTO Done
 // // // SHOULD PASS BULK IN THE PARAMETER FOR CSV UPLOAD
 // // shipment.post('/upload', shipmentController.uploadShipmentCsv)
 

@@ -427,7 +427,7 @@ const subscriberEmails = async (values) => {
     UNION 
     SELECT notify_users_email as email FROM tracer_trf WHERE trf_id IN ($id)
     UNION 
-    SELECT email as email FROM users WHERE is_marketing_tracer=1 and is_deleted=0 and is_active= 1 and email not in ('tracer@marketing.com') ;`,
+    SELECT email as email FROM users WHERE is_marketing_tracer=1 and is_deleted=0 and is_active= 1 and email not in ('tracer@marketing.com', 'admin@admin.com') ;`,
     {
       type: QueryTypes.SELECT,
       bind: values

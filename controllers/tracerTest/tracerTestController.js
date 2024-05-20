@@ -9,10 +9,12 @@ import {
 } from "../../utils/Messages.js";
 import tracerTestService from "./tracerTestService.js";
 import tracerTestValidator from "./tracerTestValidator.js";
-import { TRCER_TESTS } from "../../helpers/commonStrings.js";
+import { EMAIL_SUBJECTS, TRCER_TESTS } from "../../helpers/commonStrings.js";
 import tracerTestDTOMapper from "../../utils/dtoMapper/tracerTestDTOMapper.js";
 import tracerTestEntityMapper from "../../utils/entityMapper/tracerTestEntityMapper.js";
 import tracerTestDocumentEntityMapper from "../../utils/entityMapper/tracerTestDocumentEntityMapper.js";
+import tracerTestDAO from "./tracerTestDAO.js";
+import emailController from "../email/emailController.js";
 
 /*------------------------to fetch file path from where the log is logged and pass it to logger ----------------------------*/
 var errorContext = fileURLToPath(import.meta.url);
@@ -48,7 +50,7 @@ const getAllTracerTRF = async (req, res) => {
           variableList
         );
       //Service Call
-      [data,responseData] = await tracerTestService.getAllTracerTRF(validatorResult);
+      [data, responseData] = await tracerTestService.getAllTracerTRF(validatorResult);
       //calling DTO mapper (to convert the keys from snake case to camel case)
       data = data.map((tracerTest) =>
         new tracerTestDTOMapper().map(tracerTest)
@@ -69,7 +71,7 @@ const getAllTracerTRF = async (req, res) => {
           variableList
         );
       //Service Call
-      [data,responseData] = await tracerTestService.getTracerTRFListForNonBrand(
+      [data, responseData] = await tracerTestService.getTracerTRFListForNonBrand(
         validatorResult
       );
       //calling DTO mapper (to convert the keys from snake case to camel case)
@@ -137,7 +139,7 @@ const getAllTracerTRF = async (req, res) => {
       // Setting Success Message
       successMessage = tracerTestMessage.success.fetchData;
       break;
-      case TRCER_TESTS.BRAND_DOWNLOAD:
+    case TRCER_TESTS.BRAND_DOWNLOAD:
       logger.info(`${LoggerMessages.infoMessages.entered}downloadTrf for brands`, {
         errorContext: errorContext,
       });
@@ -147,7 +149,7 @@ const getAllTracerTRF = async (req, res) => {
       mappedData = responseData.map((tracerTest) =>
         new tracerTestDTOMapper().map(tracerTest)
       );
-     // data = mappedData
+      // data = mappedData
       // Setting Success Message
       successMessage = tracerTestMessage.success.fetchData;
       break;
@@ -159,7 +161,7 @@ const getAllTracerTRF = async (req, res) => {
       error: 0,
       message: successMessage,
       data: mappedData,
-      totalRecords: parseInt(responseData[0].count), 
+      totalRecords: parseInt(responseData[0].count),
     });
   } else {
     res.status(httpStatus.OK).send({
@@ -277,7 +279,7 @@ const getAllTracerTRFById = async (req, res) => {
       // Service Call
       data = await tracerTestService.trfByTracerId(validatorResult);
       data = data.map((tracerTest) =>
-        new tracerTestDTOMapper().map(tracerTest) 
+        new tracerTestDTOMapper().map(tracerTest)
       );
       // Setting Success Message
       successMessage = tracerTestMessage.success.fetchData;
@@ -351,7 +353,7 @@ const createTracerTest = async (req, res) => {
     success: true,
     error: 0,
     message: successMessage,
-    data:trfIdData
+    data: trfIdData
   });
   // Log exit
   logger.info(`${LoggerMessages.infoMessages.exited}createTracerTest`, {
@@ -485,6 +487,17 @@ const setTracerTestStatus = async (req, res) => {
       trfIdExistCount = await tracerTestService.checkExistTrf(requestData); //check is TRF doc alreday exists
       if (trfIdExistCount[0].count != 0) {
         data = await tracerTestService.shortlistTracerTRF(requestData); //If TRF exists then the shortlist TRF Service is called
+        let emailData = {
+          shortlistTrf: true, // ADDING KEY
+          invoiceNumber: data[0].invoice_number === null ? '0' : data[0].invoice_number,
+          companyName: data[0].company_name,
+          courierId: data[0].courier_id,
+          tracerRegion: data[0].tracer_region,
+          brandName: data[0].brand_name ? data[0].brand_name : null,
+          subject: EMAIL_SUBJECTS.TRF_SHORTLISTED,
+          companyId: req.user.companyId
+        };
+        emailController.sendEmail(emailData)
       } else {
         throw new apiError.APIError(
           httpStatus.CONFLICT,
@@ -521,62 +534,142 @@ const setTracerTestStatus = async (req, res) => {
       //Validate Data
       var trfIds = req.body.trfIds
       var myArray = new Array();
-      
-      console.log('trfIds',trfIds)
-      if (trfIds.indexOf(',') > -1){ 
-          myArray = trfIds.split(",");
-          
-          if(myArray.length > 0) {
-            console.log('length',myArray.length)
-            for(let i = 0; i < myArray.length; i++){
-              
-              var reqValues1 = { trfId: parseInt(myArray[i]), userId: req.user.userId };
-          validatorResult =
-            await tracerTestValidator.validateForUpdateDeleteTRF.validateAsync(
-              reqValues1
-            );
-          // 
-            console.log('reqValues',reqValues)
-          //calling Entity mapper for Tracer Test Entity (to convert the keys from camel case to snake case)
-          requestData = new tracerTestEntityMapper().map(validatorResult);
-          //Service Call
-          trfIdExistCount = await tracerTestService.checkExistTrf(requestData); //check is TRF doc alreday exists
-          if (trfIdExistCount[0].count != 0) {
-            data = await tracerTestService.submitTracerTRF(requestData); //If TRF exists then the submit TRF Service is called
-          } else {
-            throw new apiError.APIError(
-              httpStatus.CONFLICT,
-              tracerTestMessage.error.trfNotExists
-            ); //If TRF does not exists throws error
+
+      console.log('trfIds', trfIds)
+      if (trfIds.indexOf(',') > -1) {
+        myArray = trfIds.split(",");
+
+        if (myArray.length > 0) {
+          console.log('length', myArray.length)
+          for (let i = 0; i < myArray.length; i++) {
+
+            var reqValues1 = { trfId: parseInt(myArray[i]), userId: req.user.userId };
+            validatorResult =
+              await tracerTestValidator.validateForUpdateDeleteTRF.validateAsync(
+                reqValues1
+              );
+            // 
+            console.log('reqValues', reqValues)
+            //calling Entity mapper for Tracer Test Entity (to convert the keys from camel case to snake case)
+            requestData = new tracerTestEntityMapper().map(validatorResult);
+            //Service Call
+            trfIdExistCount = await tracerTestService.checkExistTrf(requestData); //check is TRF doc alreday exists
+            if (trfIdExistCount[0].count != 0) {
+              data = await tracerTestService.submitTracerTRF(requestData); //If TRF exists then the submit TRF Service is called
+
+              // let iv_num;
+              // if (dataRecv.invoice_number === null) {
+              //   iv_num = '0';
+              // }
+              // else {
+              //   iv_num = dataRecv.invoice_number;
+              // }
+              // data.SubmitTrf = true;
+              // data.invoice_number = iv_num;
+              // //data.invoice_number = dataRecv.invoice_number;
+              // data.company_name = dataRecv.company_name;
+              // data.courier_id = dataRecv.courier_id;
+              // data.tracer_region = dataRecv.tracer_region;
+              // data.email = req.session.usrData.email;
+              // data.brand_name = dataRecv.brand_name
+              //   ? `${dataRecv.brand_name}`
+              //   : null;
+              // let tracer1;
+              // //   if (dataRecv.tracer_region == "India") {
+              // //     console.log("<p>Birla Jingwei Fibres Co., Ltd.\nAttn: BJFC Lab Manager (Ms. Jiang Fang)\n Chenjiahu, Taiping Town, Fancheng District, Xiangyang City\nHubei Province, PRC. Post code: 441133\nPhone No: 0710-2105555-8070\n </p>")
+              // //     tracer1 = '<p>'+'Grasim Industries Ltd.'+<br/>+'Unit : Pulp & Fibre Innovation Center'+<br/>+' Attn: PFIC Lab Manager(Mr. Nilesh Waghmare)'+<br/>+'Plot No. 1 & 1-A/1, MIDC Taloja, Section NC-1 & NC-2'+<br/>+'Taluka Panvel'+<br/>+'Dist. Raigad 410208, Maharastra, India'+'</p>';
+              // //   }
+              // //   else {
+              // //   tracer1 =  '<p>Birla Jingwei Fibres Co., Ltd.\nAttn: BJFC Lab Manager (Ms. Jiang Fang)\n Chenjiahu, Taiping Town, Fancheng District, Xiangyang City\nHubei Province, PRC. Post code: 441133\nPhone No: 0710-2105555-8070\n </p>'
+              // //     console.log("PRINTING_CHINA")
+              // //   } 
+              // // data.tracer_region = tracer1; 
+              // data.subject = "TRF created and submitted";
+              // data.procedure = ".usp_get_trfsub_mailusers"; 
+              // // CALL THE SP TO FETCH EMAILS subscriberEmails BY PASSING INDIVIDUAL EMAIL IDs
+              // data.id = "'" + req.body.trf_id + "'";
+              // data.usrData = req.session.usrData;
+              // data.company_key_id = req.session.usrData.company_key_id;
+              // data.tracer_region = dataRecv.tracer_region;
+              // data.recv_company_key_id = req.session.usrData.company_key_id;
+
+              // PREPARATION OF DATA
+              var address5, address6, address4, address3, address2, address1, tracer1
+              let emailData = {
+                SubmitTrf: true, // ADDING KEY
+                invoiceNumber: data[0].invoice_number === null ? '0' : data[0].invoice_number,
+                companyName: data[0].company_name,
+                courierId: data[0].courier_id,
+                tracerRegion: data[0].tracer_region,
+                brandName: data[0].brand_name ? data[0].brand_name : null,
+                subject: EMAIL_SUBJECTS.TRF_SUBMITTED,
+                id: requestData.trf_id,
+                companyId: req.user.companyId
+              };
+
+              if (emailData.tracerRegion === "India") {
+                tracer1 = "India lab :";
+                address1 = "Grasim Industries Ltd."
+                address2 = "Unit : Pulp & Fibre Innovation Center"
+                address3 = "Attn: PFIC Lab Manager(Mr. Nilesh Waghmare)"
+                address4 = "Plot No. 1 & 1-A/1, MIDC Taloja, Section NC-1 & NC-2"
+                address5 = "Taluka Panvel"
+                address6 = "Dist. Raigad 410208, Maharastra, India"
+              }
+              else {
+                tracer1 = "China lab :";
+                address1 = "Birla Jingwei Fibres Co., Ltd."
+                address2 = "Attn: BJFC Lab Manager (Ms. Jiang Fang)"
+                address3 = "Chenjiahu, Taiping Town, Fancheng District, Xiangyang City"
+                address4 = "Hubei Province, PRC. Post code: 441133"
+                address5 = "Phone No: 0710-2105555-8070"
+                address6 = ""
+              }
+              emailData.address1 = address1;
+              emailData.address2 = address2;
+              emailData.address3 = address3;
+              emailData.address4 = address4;
+              emailData.address5 = address5;
+              emailData.address6 = address6;
+
+              const emails = await tracerTestDAO.subscriberEmails({ id: emailData.id })
+              const emailLists = emails.map((email) => email.email)
+              emailData.email = emailLists
+              emailController.sendEmail(emailData)
+            } else {
+              throw new apiError.APIError(
+                httpStatus.CONFLICT,
+                tracerTestMessage.error.trfNotExists
+              ); //If TRF does not exists throws error
+            }
           }
-    }
-  }
-  }else{
-    
-    
-    var reqValues1 = { trfId: parseInt(trfIds), userId: req.user.userId };
-    validatorResult =
-    await tracerTestValidator.validateForUpdateDeleteTRF.validateAsync(
-      reqValues1
-    );
-
-    requestData = new tracerTestEntityMapper().map(validatorResult);
-    //Service Call
-    console.log('requestData',requestData)
-    trfIdExistCount = await tracerTestService.checkExistTrf(requestData); //check is TRF doc alreday exists
-    if (trfIdExistCount[0].count != 0) {
-      data = await tracerTestService.submitTracerTRF(requestData); //If TRF exists then the submit TRF Service is called
-    } else {
-      throw new apiError.APIError(
-        httpStatus.CONFLICT,
-        tracerTestMessage.error.trfNotExists
-      ); //If TRF does not exists throws error
-    }
+        }
+      } else {
 
 
+        var reqValues1 = { trfId: parseInt(trfIds), userId: req.user.userId };
+        validatorResult =
+          await tracerTestValidator.validateForUpdateDeleteTRF.validateAsync(
+            reqValues1
+          );
 
-  }
-    
+        requestData = new tracerTestEntityMapper().map(validatorResult);
+        //Service Call
+        console.log('requestData', requestData)
+        trfIdExistCount = await tracerTestService.checkExistTrf(requestData); //check is TRF doc alreday exists
+        if (trfIdExistCount[0].count != 0) {
+          data = await tracerTestService.submitTracerTRF(requestData); //If TRF exists then the submit TRF Service is called
+        } else {
+          throw new apiError.APIError(
+            httpStatus.CONFLICT,
+            tracerTestMessage.error.trfNotExists
+          ); //If TRF does not exists throws error
+        }
+
+
+
+      }
+
       successMessage = tracerTestMessage.success.submittedTRFRecord;
       break;
     case TRCER_TESTS.UPDATE_REFERNCE_COURIER:
@@ -638,11 +731,11 @@ const setTracerTestStatus = async (req, res) => {
       logger.info(`${LoggerMessages.infoMessages.entered}verifyTrf`, {
         errorContext: errorContext,
       });
-    //  reqValues.testedBy = req.body.userId;
-    
-      reqValues.companyKeyId =req.body.companyKeyId
+      //  reqValues.testedBy = req.body.userId;
+
+      reqValues.companyKeyId = req.body.companyKeyId
       reqValues.testedBy = req.body.testedBy
-      console.log("HERE IN THE TRF VERIFY TO CHECK",reqValues)
+      console.log("HERE IN THE TRF VERIFY TO CHECK", reqValues)
       // reqValues.
       // Validate Data
       validatorResult = await tracerTestValidator.validateForTrfVerification.validateAsync(reqValues);

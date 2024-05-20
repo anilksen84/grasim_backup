@@ -2,6 +2,9 @@
 {{!-- SECTION STARTS WITH #someValue AND ENDS ON /someValue
 THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
 
+{{!-- TODO : 1) CHANGE THE SECTION KEY  
+       2) CHANGE THE ACCESSOR KEY  --}}
+
 <html xmlns="http://www.w3.org/1999/xhtml">
     <head>
         <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
@@ -425,6 +428,7 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                         </td>
                                                                         {{/user_action}}
                                                                         
+                                                                        
                                                                         {{!-- SECTION 2 : FOR CHANGE PASSWORD --}}
                                                                         {{#pass_reset}}
                                                                         <td
@@ -551,7 +555,7 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                     text-align: left;
                                                                                 "
                                                                             >
-                                                                                Dear {{first_name}},
+                                                                                Dear {{firstName}},
                                                                             </p>
                                                                             <p
                                                                                 style="
@@ -716,13 +720,13 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                     text-align: left;
                                                                                 "
                                                                             >
-                                                                                The Sample TRF with item number <b>{{invoice_number}}</b> is
-																				submitted by <b>{{company_name}}</b> against reference number <b>{{courier_id}}</b>.
-																				<br />Brand Name:<b>{{brand_name}}</b>
+                                                                                The Sample TRF with item number <b>{{invoiceNumber}}</b> is
+																				submitted by <b>{{companyName}}</b> against reference number <b>{{courierId}}</b>.
+																				<br />Brand Name:<b>{{brandName}}</b>
                                                                                 <p><u>Please read the below instructions carefully:</u></p>
                                                                             </p> 
                                                                             <p>a.  Request to send samples to following address:</p>
-                                                                            <p>{{tracer_region}}<br/></p>
+                                                                            <p>{{tracerRegion}}<br/></p>
 																			<p>{{address1}}<br/>{{address2}}<br/>{{address3}}<br/>{{address4}}<br/>{{address5}}<br/>{{address6}}
                                                                             </p>
                                                                             <p>
@@ -805,10 +809,10 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                     text-align: left;
                                                                                 "
                                                                             >
-                                                                                 The <b>{{brand_name}}</b> Sample TRF with item number <b>{{invoice_number}}</b> 
-																				submitted by <b>{{company_name}}</b> against reference number <b>{{courier_id}}</b>
+                                                                                 The <b>{{brandName}}</b> Sample TRF with item number <b>{{invoiceNumber}}</b> 
+																				submitted by <b>{{companyName}}</b> against reference number <b>{{courierId}}</b>
 																				is shortlisted.
-																				<br />Brand Name:{{brand_name}}
+																				<br />Brand Name:{{brandName}}
                                                                             </p>
                                                                             <p
                                                                                 style="
@@ -1410,7 +1414,7 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                         </td>
                                                                         {{/TagDispatch}}
                                                                         
-                                                                        {{!-- SECTION 12 : REJECT REASON--}}
+                                                                        {{!-- SECTION 12 : REJECT USER/COMPANY--}}
                                                                         {{#RejectReason}}
                                                                         <td
                                                                             style="
@@ -1443,7 +1447,7 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                     text-align: left;
                                                                                 "
                                                                             >
-                                                                                Dear {{first_name}},
+                                                                                Dear {{firstName}},
                                                                             </p>
                                                                             <b
                                                                                 style="
@@ -1458,7 +1462,7 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                     text-align: left;
                                                                                 "
                                                                             >
-                                                                                Your GreenTrack™ registration request for Company <b>{{company_name}}</b>. with userid: <b>{{email}}</b> has not been approved for the following reason:
+                                                                                Your GreenTrack™ registration request for Company <b>{{companyName}}</b>. with userid: <b>{{email}}</b> has not been approved for the following reason:
                                                                                 
                                                                             </p>
                                                                             <p
@@ -1475,7 +1479,7 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 "
                                                                             >   
                                                                                 
-                                                                                <b>{{reject_reason}}</b><br />
+                                                                                <b>{{rejectReason}}</b><br />
                                                                                 <br />
                                                                                 We will be in touch with you shortly.<br />
                                                                                 <br />
@@ -1539,7 +1543,7 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                     text-align: left;
                                                                                 "
                                                                             >
-                                                                                Dear {{first_name}},
+                                                                                Dear {{firstName}},
                                                                             </p>
                                                                             <p
                                                                                 style="
