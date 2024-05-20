@@ -22,7 +22,7 @@ const validateForCreateTRF = Joi.object().keys({
   otherSpinnerName: Joi.string().allow("").default(""),
   claimedComposition: Joi.number().required(),
   warpWeft: Joi.string().required(),
-  warpWeftBlend: Joi.number().required(),
+  warpWeftBlend: Joi.string().required(),
   warpWeftConstruction: Joi.string().required(),
   warpWeftWidth: Joi.string().required(),
   fabricGsm: Joi.number().required(),
