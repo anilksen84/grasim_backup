@@ -26,7 +26,7 @@ app.use(express.static('uploadFolder'))
 // enable cors
 //app.use(cors());
 app.use(cors({
-  origin: ['http://localhost:3000', 'https://kind-flower-0b089e700.5.azurestaticapps.net/'], // Allow only specific origin
+  origin: ['http://localhost:3000', 'https://kind-flower-0b089e700.5.azurestaticapps.net'], // Allow only specific origin
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'], // Allowed methods
   allowedHeaders: ['Content-Type', 'Accept', 'Host', 'Access-Control-Allow-Origin', 'Authorization'], // Allowed custom headers
   credentials: true, // Allow credentials
