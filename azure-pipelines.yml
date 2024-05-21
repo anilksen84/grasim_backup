@@ -90,9 +90,5 @@ stages:
               WebAppName: 'grasim-api-free-n'
               packageForLinux: '$(System.ArtifactsDirectory)/$(Build.BuildId)-Site.zip'
               RuntimeStack: 'NODE|20-lts'
-              AppSettings: |
-                -WEBSITE_RUN_FROM_PACKAGE true
-                -SCM_CREATE_APP_OFFLINE false
-              enableCustomDeployment: true
               StartupCommand: 'npm run start'
             
