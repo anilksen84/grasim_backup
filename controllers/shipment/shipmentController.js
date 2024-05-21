@@ -245,7 +245,7 @@ const checkProductLotsDuplicate = async (req, res) => {
 
 const uploadShipmentCsv = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} uploadShipmentCsv`, {
-    filepath: filePath,
+    filepath: filePath, 
   });
   const validationData =
     await shipmentValidator.uploadShipmentCsv.validateAsync(req.body);

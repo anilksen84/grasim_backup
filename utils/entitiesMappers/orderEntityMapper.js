@@ -17,7 +17,7 @@ export class OrderEntityMapper extends IEntityMapper {
         orderEntity.order_description = data.orderDescription
         orderEntity.asset_id = data.assetId
         orderEntity.modified_by = data.userId
-        orderEntity.created_by = data.createdBy
+        orderEntity.created_by = data.userId
         return orderEntity
     }
 }
