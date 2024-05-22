@@ -3254,6 +3254,9 @@ const insertIntoShipmentProduct = async (value) => {
     if(res.length > 0) {
 
         for(let i = 0; i < res.length; i++){
+            if(res[i].product_description===''){
+                res[i].product_description=null
+            }
 console.log('hereeee')
             await sequelize.query(`INSERT INTO shipment_product(shipment_product_id,shipment_id, product_id, product_description, product_qty, product_qty_received, product_uom, blend_percentage, created_by)
     VALUES ((select MAX(shipment_product_id) from shipment_product) +1 , $shipment_id, ${res[i].product_id}, ${res[i].product_description}, ${res[i].product_qty}, ${res[i].product_qty}, '${res[i].product_uom}', ${res[i].blend_percentage}, $userId)

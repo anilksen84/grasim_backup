@@ -114,14 +114,15 @@ const createShipmentProductLinkedOrder = async (value) => {
   if (checkExist[0].count == 0) {
     const products = await shipmentDAO.getCountInsertIntoShipmentProduct(value);
     if (products.length > 0) {
-      for (let i = 0; i < products.length; i++) {
-        value.product_id = products[i].product_id;
-        value.product_description = products[i].product_description;
-        value.product_qty = products[i].product_qty;
-        value.product_uom = products[i].product_uom;
-        value.blend_percentage = products[i].blend_percentage;
-        await shipmentDAO.insertIntoShipmentProduct(value);
-      }
+      await shipmentDAO.insertIntoShipmentProduct(value);
+      //for (let i = 0; i < products.length; i++) {
+       // value.product_id = products[i].product_id;
+       // value.product_description = products[i].product_description;
+       // value.product_qty = products[i].product_qty;
+       // value.product_uom = products[i].product_uom;
+       // value.blend_percentage = products[i].blend_percentage;
+       // await shipmentDAO.insertIntoShipmentProduct(value);
+     // }
     }
   }
   return checkExist;

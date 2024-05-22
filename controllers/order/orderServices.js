@@ -549,6 +549,7 @@ const createOrderCSV = async (orderNumber, orderCompanyKeyId, supplierCompanyKey
 const createOrder = async (orderNumber, orderCompanyKeyId, supplierCompanyKeyId, orderDate, orderStatus, orderDescription, orderExpectedDate, createdBy) => {
 
   let assetId = null;
+  let userId = createdBy
 
   const data1 = await orderDAO.getCompanyKeyId({ orderCompanyKeyId });
 
@@ -561,7 +562,7 @@ const createOrder = async (orderNumber, orderCompanyKeyId, supplierCompanyKeyId,
     if (companytype_id == 6) {
       assetId = v4();
     }
-    const orderEntity = new OrderEntityMapper().map({ orderNumber, orderCompanyKeyId, supplierCompanyKeyId, orderDate, orderStatus, orderDescription, orderExpectedDate, assetId, createdBy });
+    const orderEntity = new OrderEntityMapper().map({ orderNumber, orderCompanyKeyId, supplierCompanyKeyId, orderDate, orderStatus, orderDescription, orderExpectedDate, assetId, userId });
     const data2 = await orderDAO.insertOrder(orderEntity);
 
     const orderId = await sequelize.query(`select max(order_id) as orderId from orders`);
