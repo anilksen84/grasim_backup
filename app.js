@@ -25,12 +25,15 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.static('uploadFolder'))
 // enable cors
 //app.use(cors());
-app.use(cors({
-  origin: ['http://localhost:3000', 'https://kind-flower-0b089e700.5.azurestaticapps.net'], // Allow only specific origin
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'], // Allowed methods
-  allowedHeaders: ['Content-Type', 'Accept', 'Host', 'Access-Control-Allow-Origin', 'Authorization'], // Allowed custom headers
-  credentials: true, // Allow credentials
-}));
+if(process.env.CORS_ENABLED == 'Y') {
+  app.use(cors({
+    origin: [process.env.CORS_DOMAIN], // Allow only specific origin
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'], // Allowed methods
+    allowedHeaders: ['Content-Type', 'Accept', 'Host', 'Access-Control-Allow-Origin', 'Authorization'], // Allowed custom headers
+    credentials: true, // Allow credentials
+  }));
+}
+
 //app.options('*', cors());
 app.use(cookieParser(process.env.COOKIE_SECRET_STRING))
 
