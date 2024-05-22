@@ -2,7 +2,7 @@ trigger:
 - release/deploy_1.0_abg_prod
 
 variables:
-- group: dev-api-group
+- group: prod-api-group
 - name: vmImageName
   value: 'ubuntu-latest'
 

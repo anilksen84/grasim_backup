@@ -2,7 +2,7 @@ trigger:
 - release/deploy_1.0_abg_uat
 
 variables:
-- group: dev-api-group
+- group: uat-api-group
 - name: vmImageName
   value: 'ubuntu-latest'
 
