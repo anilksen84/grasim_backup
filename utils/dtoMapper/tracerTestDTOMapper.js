@@ -84,13 +84,13 @@ class tracerTestDTOMapper extends IDTOMapper {
     tracerTest.country=data.country;
     tracerTest.productTypeName = data.product_type_name;
     tracerTest.productTypeId = data.product_type_id!=undefined?data.product_type_id:'';
-    if(data.trf_document_id != undefined){ // this condition is executed in the case of view Shipment
-      //tracerTest.tracerDocument = documentData.map((data) => new tracerTestDocumentDTO().map(data))
+    if(documentData != undefined){ // this condition is executed in the case of view Shipment
+      tracerTest.tracerDocument = documentData.map((documentData) => new tracerTestDocumentDTOMapper().map(documentData))
 
-      const productArray = [ {trf_document_id:data.trf_document_id, 
-        document_name:data.document_name, 
-        document_file_name:data.document_file_name}]
-        tracerTest.tracerDocument = productArray.map((data) => new tracerTestDocumentDTOMapper().map(data))
+     // const productArray = [ {trf_document_id:data.trf_document_id, 
+     //   document_name:data.document_name, 
+      //  document_file_name:data.document_file_name}]
+      //  tracerTest.tracerDocument = productArray.map((data) => new tracerTestDocumentDTOMapper().map(data))
   } else { // this condition is executed in the case of Incoming Shipment
 
     tracerTest.tracerDocument = []

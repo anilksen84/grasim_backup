@@ -599,7 +599,7 @@ FROM tracer_trf,product_type , company
 
 const getdocumentByTracerId = async (values) => {
   console.log(values)
-  const resp = await sequelize.query(`SELECT  * FROM trf_image WHERE  trf_id = 353 `,
+  const resp = await sequelize.query(`SELECT  * FROM trf_image WHERE  trf_id = $id `,
     {
       bind: values,
       type: QueryTypes.SELECT
@@ -670,14 +670,10 @@ const getTrfByTracerId = async (values) => {
   tracer_trf.product_details,
   tracer_trf.yarn_type,
   tracer_trf.from_date, 
-  crm.company_role_id,
-  ti.trf_document_id,
-  ti.document_name,
-  ti.document_file_name
+  crm.company_role_id
 FROM tracer_trf
 inner join company_roles_mapping crm ON crm.company_key_id=tracer_trf.company_key_id
-left join product_type pt ON pt.product_type_id= tracer_trf.product_type_id 
-left join trf_image ti ON ti.trf_id= tracer_trf.trf_id 
+left join product_type pt ON pt.product_type_id= tracer_trf.product_type_id  
 WHERE tracer_trf.trf_id = $id and tracer_trf.is_deleted=0;`, {
     bind: values,
     type: QueryTypes.SELECT

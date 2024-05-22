@@ -20,6 +20,6 @@ publicRoute.use("/register", registerRoute)
 publicRoute.get("/audit-trail/:assetsId", shipmentController.getShipmentIdByAssetsId)
 
 //TracerTest Qr code
-publicRoute.get("/tracer-test/:id", tracerTestController.viewTracerTest);
+//publicRoute.get("/tracer-test/:id", tracerTestController.viewTracerTest);
 
 export default publicRoute;
