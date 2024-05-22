@@ -1,5 +1,5 @@
 trigger:
-- release/GR_1.0_Pipeline_Deploy
+- $(branchName)
 
 variables:
 
@@ -48,14 +48,14 @@ stages:
         rootFolderOrFile: '$(System.DefaultWorkingDirectory)'
         includeRootFolder: false
         archiveType: zip
-        archiveFile: $(Build.ArtifactStagingDirectory)/$(Build.BuildId)-Site.zip
+        archiveFile: $(Build.ArtifactStagingDirectory)/$(Build.BuildId)-API-Site.zip
         replaceExistingArchive: true
 
     - task: PublishPipelineArtifact@0
       displayName: 'Publish site pipeline artifacts'
       inputs:
-        artifactName: "$(Build.BuildId)-Site"
-        targetPath: $(Build.ArtifactStagingDirectory)/$(Build.BuildId)-Site.zip
+        artifactName: "$(Build.BuildId)-API-Site"
+        targetPath: $(Build.ArtifactStagingDirectory)/$(Build.BuildId)-API-Site.zip
 
 
 - stage: Deploy
@@ -75,20 +75,15 @@ stages:
           - task: DownloadPipelineArtifact@1
             displayName: 'Download Pipeline Artifacts'
             inputs:
-              artifactName: "$(Build.BuildId)-Site"
+              artifactName: "$(Build.BuildId)-API-Site"
               buildType: 'current'
-          #- task: ExtractFiles@1
-          #  inputs:
-          #    archiveFilePatterns: '$(System.ArtifactsDirectory)/$(Build.BuildId)-Site.zip'
-          #    destinationFolder: '$(System.DefaultWorkingDirectory)/unzip/$(Build.BuildId)-Site'
-          #    cleanDestinationFolder: true
           - task: AzureRmWebAppDeployment@4
             inputs:
               ConnectionType: 'AzureRM'
-              azureSubscription: 'Azure-Service-Connection-1'
+              azureSubscription: $(subscriptionName)
               appType: 'webAppLinux'
-              WebAppName: 'grasim-api-free-n'
-              packageForLinux: '$(System.ArtifactsDirectory)/$(Build.BuildId)-Site.zip'
+              WebAppName: $(appServiceResourceName)
+              packageForLinux: '$(System.ArtifactsDirectory)/$(Build.BuildId)-API-Site.zip'
               RuntimeStack: 'NODE|20-lts'
               StartupCommand: 'npm run start'
             
