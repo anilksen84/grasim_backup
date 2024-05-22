@@ -1099,7 +1099,7 @@ const getAssetsIdForTrace = async (value) => {
 const checkProductLotsDuplicate = async (value) => {
 
     const res = await sequelize.query(`SELECT COUNT(*) FROM shipment_product 
-                                        WHERE 	shipment_id = $shipmentId AND shipment_product_lot_no = $productLotNumber 
+                                        WHERE 	shipment_id = $shipmentId AND shipment_product_lot_no = $shipmentProductLotNo 
                                         and is_deleted = 0
                                         AND ( shipment_product_id = null OR shipment_product_id != $shipmentProductId)`,
         {
@@ -3365,7 +3365,7 @@ const insertIntoShipmentProductShipment = async (value) => {
     console.log('till',value)
     return await sequelize.query(`INSERT INTO shipment_product(shipment_product_id,shipment_id, shipment_product_lot_no, blend_percentage,
     product_id, product_description, product_qty, product_qty_received, product_uom, created_by)
-VALUES ((SELECT MAX(shipment_product_id) from shipment_product)+1,$shipmentId, $productLotNumber, $blendPercentage,
+VALUES ((SELECT MAX(shipment_product_id) from shipment_product)+1,$shipmentId, $shipmentProductLotNo, $blendPercentage,
     $productId, $productDescription, $productQty, $productQty, $productUom, $userId);`,
         {
             bind: value,

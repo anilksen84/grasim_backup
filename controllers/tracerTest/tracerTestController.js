@@ -712,7 +712,34 @@ const deleteTracerTest = async (req, res) => {
 };
 
 
-
+// public API for QR code
+const viewTracerTest = async (req, res) => {
+  let data;
+  logger.info(`${LoggerMessages.infoMessages.entered}viewTracerTest`, {
+    errorContext: errorContext,
+  });
+  // Validate Data
+  const validatorResult = await tracerTestValidator.validateForTrfId.validateAsync(req.params);
+  // Service Call
+  data = await tracerTestService.trfByTracerId(validatorResult);
+  data = data.map((tracerTest) =>
+    new tracerTestDTOMapper().map(tracerTest) 
+  );
+  // Setting Success Message
+  const successMessage = tracerTestMessage.success.fetchData;
+   // Send Responce
+   res.status(httpStatus.OK).send({
+    success: true,
+    error: 0,
+    message: successMessage,
+    data: data,
+    totalRecords: data.length,
+  });
+  // Log exit
+  logger.info(`${LoggerMessages.infoMessages.exited}viewTracerTest`, {
+    errorContext: errorContext,
+  });
+}
 
 
 export default {
@@ -721,5 +748,6 @@ export default {
   createTracerTest,
   editTracerTest,
   setTracerTestStatus,
-  deleteTracerTest
+  deleteTracerTest,
+  viewTracerTest
 };
