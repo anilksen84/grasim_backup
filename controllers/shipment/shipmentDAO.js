@@ -3717,7 +3717,7 @@ ORDER BY orders.created_date DESC ;`,
 }
 
 const getBuyerOrders = async (value) => {
-    console.log(value)
+    console.log('ANIL',value)
     return await sequelize.query(`SELECT
     orders.order_id as orderId, 
     orders.order_number as orderNumber, 
