@@ -599,7 +599,22 @@ const updateCompanyAdmin = async (value) => {
 
     value.isActive = 1
     if (value.companyRolesIds == '') {
-        value.companyRolesIds = value.companyTypeId;
+        if (value.companyTypeId == 9) {
+            throw new APIError(httpStatus.CONFLICT, 'Please select atleast 2 VCPs for IP');
+        }
+        var singleVal = value.companyTypeId;
+        var rolesIds = [singleVal]
+    } else {
+        rolesIds = value.companyRolesIds;
+    }
+
+
+    if (value.companyTypeId == 9) {
+
+        if (value.companyRolesIds.length < 2) {
+            throw new APIError(httpStatus.CONFLICT, 'Please select atleast 2 VCPs for IP');
+        }
+
     }
 
     value.parentCompanyId = 0
@@ -635,11 +650,13 @@ const updateCompanyAdmin = async (value) => {
 
             console.log('companyKeyId', companyId)
 
+            value.companyKeyId = value.companyId
+
             value.companyId = companyId
 
             await companyDAO.updateCompanyAdmin(value);
 
-            // await companyDAO.createCompanyTypeMap(value);
+            await companyDAO.updateCompanyTypeMap(value);
 
             // const data2 = await sequelize.query(`SELECT MAX(company_key_id) as company_key_id FROM company_type_map`);
 
@@ -660,25 +677,29 @@ const updateCompanyAdmin = async (value) => {
 
             // }
 
-            // var rolesIds = value.companyRolesIds + ','
+            await companyDAO.deleteCompanyRoles(value);
+
+            // var rolesIds = value.companyRolesIds
             // var array = new Array();
 
             // array = rolesIds.split(',');
 
-            // if (array.length > 0) {
+            console.log('dfdgfdgg', rolesIds.length)
 
-            //     for (var i = 0; i < array.length; i++) {
+            if (rolesIds.length > 0) {
 
-            //         if (array[i] != '') {
+                for (var i = 0; i < rolesIds.length; i++) {
 
-            //             value.companyRolesValues = array[i]
+                    if (rolesIds[i] != '') {
 
-            //             await companyDAO.createCompanyRoles(value);
+                        value.companyRolesValues = rolesIds[i]
 
-            //         }
-            //     }
+                        await companyDAO.createCompanyRoles(value);
 
-            // }
+                    }
+                }
+
+            }
         } else {
             throw new APIError(httpStatus.CONFLICT, 'Company Id not Exists');
         }
@@ -733,8 +754,13 @@ const updatePendingCompanyAdmin = async (value) => {
         if (value.companyTypeId == 9) {
             throw new APIError(httpStatus.CONFLICT, 'Please select atleast 2 VCPs for IP');
         }
-        value.companyRolesIds = value.companyTypeId;
+
+        var singleVal = value.companyTypeId;
+        var rolesIds = [singleVal]
+    } else {
+        rolesIds = value.companyRolesIds;
     }
+
 
     if (value.companyTypeId == 9) {
 
@@ -792,8 +818,8 @@ const updatePendingCompanyAdmin = async (value) => {
 
         await companyDAO.deleteCompanyRoles(value);
 
-        var rolesIds = value.companyRolesIds
-        var array = new Array();
+        // var rolesIds = value.companyRolesIds
+        // var array = new Array();
 
         // array = rolesIds.split(',');
 
@@ -801,7 +827,7 @@ const updatePendingCompanyAdmin = async (value) => {
 
             for (var i = 0; i < rolesIds.length; i++) {
 
-                if (array[i] != '') {
+                if (rolesIds[i] != '') {
 
                     value.companyRolesValues = rolesIds[i]
 

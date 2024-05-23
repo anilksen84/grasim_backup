@@ -226,7 +226,10 @@ const EMAIL_SUBJECTS = {
     USER_REJECTED: "GreenTrack™ - Registration request pending approval",
     USER_REGISTERED: "Welcome to Green Track™ | Account created",
     TRF_SUBMITTED: "TRF created and submitted",
-    TRF_SHORTLISTED: 'TRF shortlisted'
+    TRF_SHORTLISTED: 'TRF shortlisted',
+    TRF_VERIFIED: "TRF Tested & Verified",
+    TRF_NOT_VERIFIED: 'TRF Tested & Not Verified',
+    TRF_REJECTED: 'TRF application REJECTED'
 }
 
 export { ORDERS, USERS, PROCESS_LOSS, PRODUCTS, BANNERS, SHIPMENTS, COMPANIES, BUSINESS_UNIT, AUDIT, TRCER_TESTS, TAGS, EMAIL_SUBJECTS }

@@ -32,7 +32,7 @@ const sendEmail = async (data) => {
 
     // SENDING DIFFERENT EMAILS ON THE BASIS OF THE SUBJECT
     switch (data.subject) {
-        case "TRF Tested & Verified":
+        case EMAIL_SUBJECTS.TRF_VERIFIED:
             if (data.tracer_region === "India") {
                 mailOptions = {
                     to: data.email,
@@ -40,11 +40,11 @@ const sendEmail = async (data) => {
                     // cc: india//ccMaillist,
                     subject: data.subject,
                     html: mustache.render(template, data),
-                    attachments: [{
-                        filename: 'logo.png',
-                        path: `${__dirname}/../images/logo.png`,
-                        cid: 'logo1' //same cid value as in the html img src
-                    }]
+                    // attachments: [{
+                    //     filename: 'logo.png',
+                    //     path: `${__dirname}/../images/logo.png`,
+                    //     cid: 'logo1' //same cid value as in the html img src
+                    // }]
                 };
             } else {
                 //  for china tracer region
@@ -54,36 +54,6 @@ const sendEmail = async (data) => {
                     //cc: china//ccMaillist,
                     subject: data.subject,
                     html: mustache.render(template, data),
-                    attachments: [{
-                        filename: 'logo.png',
-                        path: `${__dirname}/../images/logo.png`,
-                        cid: 'logo1' //same cid value as in the html img src
-                    }]
-                };
-            }
-            break
-        case "TRF Tested & Not Verified":
-            if (data.tracer_region === "India") {
-                mailOptions = {
-                    to: data.companyData.recv_email,
-                    from: '"Green Track" <greentrack@adityabirla.com>',
-                    //cc: india//ccMaillist,
-                    subject: data.subject,
-                    html: mustache.render(template, data),
-                    // attachments: [{
-                    //     filename: 'logo.png',
-                    //     path: `${__dirname}/../images/logo.png`,
-                    //     cid: 'logo1' //same cid value as in the html img src
-                    // }]
-                };
-            } else {
-                //  for china tracer region
-                mailOptions = {
-                    to: data.companyData.recv_email,
-                    from: '"Green Track" <greentrack@adityabirla.com>',
-                    //cc: china//ccMaillist,
-                    subject: data.subject,
-                    html: mustache.render(template, data),
                     // attachments: [{
                     //     filename: 'logo.png',
                     //     path: `${__dirname}/../images/logo.png`,
@@ -92,7 +62,7 @@ const sendEmail = async (data) => {
                 };
             }
             break
-        case "TRF created and submitted":
+        case EMAIL_SUBJECTS.TRF_NOT_VERIFIED:
             if (data.tracer_region === "India") {
                 mailOptions = {
                     to: data.email,
@@ -107,6 +77,7 @@ const sendEmail = async (data) => {
                     // }]
                 };
             } else {
+                //  for china tracer region
                 mailOptions = {
                     to: data.email,
                     from: '"Green Track" <greentrack@adityabirla.com>',
@@ -121,10 +92,39 @@ const sendEmail = async (data) => {
                 };
             }
             break
-        case "TRF application REJECTED":
+        case EMAIL_SUBJECTS.TRF_SUBMITTED:
             if (data.tracer_region === "India") {
                 mailOptions = {
-                    to: data.companyData.recv_email,
+                    to: data.email,
+                    from: '"Green Track" <greentrack@adityabirla.com>',
+                    //cc: india//ccMaillist,
+                    subject: data.subject,
+                    html: mustache.render(template, data),
+                    // attachments: [{
+                    //     filename: 'logo.png',
+                    //     path: `${__dirname}/../images/logo.png`,
+                    //     cid: 'logo1' //same cid value as in the html img src
+                    // }]
+                };
+            } else {
+                mailOptions = {
+                    to: data.email,
+                    from: '"Green Track" <greentrack@adityabirla.com>',
+                    //cc: china//ccMaillist,
+                    subject: data.subject,
+                    html: mustache.render(template, data),
+                    // attachments: [{
+                    //     filename: 'logo.png',
+                    //     path: `${__dirname}/../images/logo.png`,
+                    //     cid: 'logo1' //same cid value as in the html img src
+                    // }]
+                };
+            }
+            break
+        case EMAIL_SUBJECTS.TRF_REJECTED:
+            if (data.tracer_region === "India") {
+                mailOptions = {
+                    to: data.email,
                     from: '"Green Track" <greentrack@adityabirla.com>',
                     //cc: india//ccMaillist,
                     subject: data.subject,
@@ -138,7 +138,7 @@ const sendEmail = async (data) => {
             } else {
                 // for china
                 mailOptions = {
-                    to: data.companyData.recv_email,
+                    to: data.email,
                     from: '"Green Track" <greentrack@adityabirla.com>',
                     //cc: china//ccMaillist,
                     subject: data.subject,
@@ -152,6 +152,20 @@ const sendEmail = async (data) => {
             }
             break
         case EMAIL_SUBJECTS.USER_REJECTED:
+            var mailOptions = {
+                to: data.email,
+                from: '"Green Track" <greentrack@adityabirla.com>',
+                //cc: register//ccMaillist,
+                subject: data.subject,
+                html: mustache.render(template, data),
+                // attachments: [{
+                //     filename: 'logo.png',
+                //     path: `${__dirname}/../images/logo.png`,
+                //     cid: 'logo1' //same cid value as in the html img src
+                // }]
+            };
+            break;
+        case EMAIL_SUBJECTS.TRF_SHORTLISTED:
             var mailOptions = {
                 to: data.email,
                 from: '"Green Track" <greentrack@adityabirla.com>',

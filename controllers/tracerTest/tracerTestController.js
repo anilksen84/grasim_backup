@@ -450,6 +450,7 @@ const setTracerTestStatus = async (req, res) => {
   var reqValues = { trfId: req.params.id, userId: req.user.userId };
 
   //Switch to call respective service based on Type
+  // UNSHORTLIST
   switch (queryType) {
     case TRCER_TESTS.REJECT:
       logger.info("Inside Reject TRF Case", { errorContext: errorContext });
@@ -466,6 +467,20 @@ const setTracerTestStatus = async (req, res) => {
       trfIdExistCount = await tracerTestService.checkExistTrf(requestData); //check is TRF doc alreday exists
       if (trfIdExistCount[0].count != 0) {
         data = await tracerTestService.rejectTracerTRF(requestData); //If TRF exists then the reject TRF Service is called
+        const emails = await tracerTestDAO.getLabUsersEmailForRejectCase(requestData)
+        const emailLists = emails.map((email) => email.email)
+        let emailData = {
+          rejectTrf: true, // ADDING KEY
+          invoiceNumber: data[0].invoice_number === null ? '0' : data[0].invoice_number,
+          companyName: data[0].company_name,
+          courierId: data[0].courier_id,
+          tracerRegion: data[0].tracer_region,
+          brandName: data[0].brand_name ? data[0].brand_name : null,
+          subject: EMAIL_SUBJECTS.TRF_REJECTED,
+          companyId: req.user.companyId,
+          email: emailLists
+        };
+        emailController.sendEmail(emailData)
       } else {
         throw new apiError.APIError(
           httpStatus.CONFLICT,
@@ -487,6 +502,10 @@ const setTracerTestStatus = async (req, res) => {
       trfIdExistCount = await tracerTestService.checkExistTrf(requestData); //check is TRF doc alreday exists
       if (trfIdExistCount[0].count != 0) {
         data = await tracerTestService.shortlistTracerTRF(requestData); //If TRF exists then the shortlist TRF Service is called
+
+        const emails = await tracerTestDAO.getMarketingUsersEmail()
+        const emailLists = emails.map((email) => email.email)
+        // EMAIL AFTER SHORTLISTING TRG
         let emailData = {
           shortlistTrf: true, // ADDING KEY
           invoiceNumber: data[0].invoice_number === null ? '0' : data[0].invoice_number,
@@ -495,7 +514,8 @@ const setTracerTestStatus = async (req, res) => {
           tracerRegion: data[0].tracer_region,
           brandName: data[0].brand_name ? data[0].brand_name : null,
           subject: EMAIL_SUBJECTS.TRF_SHORTLISTED,
-          companyId: req.user.companyId
+          companyId: req.user.companyId,
+          email: emailLists
         };
         emailController.sendEmail(emailData)
       } else {
@@ -557,44 +577,10 @@ const setTracerTestStatus = async (req, res) => {
             if (trfIdExistCount[0].count != 0) {
               data = await tracerTestService.submitTracerTRF(requestData); //If TRF exists then the submit TRF Service is called
 
-              // let iv_num;
-              // if (dataRecv.invoice_number === null) {
-              //   iv_num = '0';
-              // }
-              // else {
-              //   iv_num = dataRecv.invoice_number;
-              // }
-              // data.SubmitTrf = true;
-              // data.invoice_number = iv_num;
-              // //data.invoice_number = dataRecv.invoice_number;
-              // data.company_name = dataRecv.company_name;
-              // data.courier_id = dataRecv.courier_id;
-              // data.tracer_region = dataRecv.tracer_region;
-              // data.email = req.session.usrData.email;
-              // data.brand_name = dataRecv.brand_name
-              //   ? `${dataRecv.brand_name}`
-              //   : null;
-              // let tracer1;
-              // //   if (dataRecv.tracer_region == "India") {
-              // //     console.log("<p>Birla Jingwei Fibres Co., Ltd.\nAttn: BJFC Lab Manager (Ms. Jiang Fang)\n Chenjiahu, Taiping Town, Fancheng District, Xiangyang City\nHubei Province, PRC. Post code: 441133\nPhone No: 0710-2105555-8070\n </p>")
-              // //     tracer1 = '<p>'+'Grasim Industries Ltd.'+<br/>+'Unit : Pulp & Fibre Innovation Center'+<br/>+' Attn: PFIC Lab Manager(Mr. Nilesh Waghmare)'+<br/>+'Plot No. 1 & 1-A/1, MIDC Taloja, Section NC-1 & NC-2'+<br/>+'Taluka Panvel'+<br/>+'Dist. Raigad 410208, Maharastra, India'+'</p>';
-              // //   }
-              // //   else {
-              // //   tracer1 =  '<p>Birla Jingwei Fibres Co., Ltd.\nAttn: BJFC Lab Manager (Ms. Jiang Fang)\n Chenjiahu, Taiping Town, Fancheng District, Xiangyang City\nHubei Province, PRC. Post code: 441133\nPhone No: 0710-2105555-8070\n </p>'
-              // //     console.log("PRINTING_CHINA")
-              // //   } 
-              // // data.tracer_region = tracer1; 
-              // data.subject = "TRF created and submitted";
-              // data.procedure = ".usp_get_trfsub_mailusers"; 
-              // // CALL THE SP TO FETCH EMAILS subscriberEmails BY PASSING INDIVIDUAL EMAIL IDs
-              // data.id = "'" + req.body.trf_id + "'";
-              // data.usrData = req.session.usrData;
-              // data.company_key_id = req.session.usrData.company_key_id;
-              // data.tracer_region = dataRecv.tracer_region;
-              // data.recv_company_key_id = req.session.usrData.company_key_id;
-
-              // PREPARATION OF DATA
+              // ADDING THE ADDRESSES
               var address5, address6, address4, address3, address2, address1, tracer1
+
+              // EMAIL FOR SUBMITTING THE TRF
               let emailData = {
                 SubmitTrf: true, // ADDING KEY
                 invoiceNumber: data[0].invoice_number === null ? '0' : data[0].invoice_number,
@@ -719,6 +705,19 @@ const setTracerTestStatus = async (req, res) => {
         data = responseData.map((tracerTest) =>
           new tracerTestDTOMapper().map(tracerTest)
         );
+        const emails = await tracerTestDAO.labEmails({ id: validatorResult.trfId })
+        const emailLists = emails.map((email) => email.email)
+        const emailData = {
+          verifyTrf: true,
+          subject: EMAIL_SUBJECTS.TRF_NOT_VERIFIED,
+          brandName: data[0].brandName,
+          invoiceNumber: data[0].invoiceNumber,
+          companyName: data[0].companyName,
+          courierId: data[0].courierId,
+          email: emailLists,
+          tracer_region: data[0].tracerRegion
+        }
+        emailController.sendEmail(emailData)
       } else {
         throw new apiError.APIError(
           httpStatus.CONFLICT,
@@ -740,7 +739,28 @@ const setTracerTestStatus = async (req, res) => {
       // Validate Data
       validatorResult = await tracerTestValidator.validateForTrfVerification.validateAsync(reqValues);
       // Service Call
-      data = await tracerTestService.trfVerify(validatorResult);
+      await tracerTestService.trfVerify(validatorResult);
+      responseData = await tracerTestDAO.getTrfEmailData({ trf_id: validatorResult.trfId })
+      data = responseData.map((tracerTest) =>
+        new tracerTestDTOMapper().map(tracerTest)
+      );
+      const emails = await tracerTestDAO.labEmails({ id: validatorResult.trfId })
+      const emailLists = emails.map((email) => email.email)
+      console.log(data)
+      if (data.length > 0) {
+        const emailData = {
+          verifyTrf: true,
+          subject: EMAIL_SUBJECTS.TRF_VERIFIED,
+          brandName: data[0].brandName,
+          invoiceNumber: data[0].invoiceNumber,
+          companyName: data[0].companyName,
+          courierId: data[0].courierId,
+          email: emailLists,
+          tracer_region: data[0].tracerRegion
+        }
+        emailController.sendEmail(emailData)
+      }
+
       // Setting Success Message
       successMessage = tracerTestMessage.success.verifiedTRF;
   }
