@@ -3,7 +3,7 @@ import jwt from "jsonwebtoken"
 import httpStatus from "http-status";
 
 const checkTokenValidation = (req, res, next) => {
-    let token = req.headers['authorization'];
+    let token = req.cookies.access_token || req.headers['authorization'];
     if (!token) {
         res.status(httpStatus.UNAUTHORIZED).send({
             success: false,
