@@ -79,8 +79,11 @@ const trfByCourierId = async (values) => {
 
 //Service to get TRF by tracer id
 const trfByTracerId = async (values) => {
-  const resp = tracerTestDAO.getTrfByTracerId(values);
-  return resp;
+  console.log(values)
+  const resp = await tracerTestDAO.getTrfByTracerId(values);
+  const documentData = await tracerTestDAO.getdocumentByTracerId(values);
+  return { data: resp, documentData: documentData };
+  //return resp;
 }
 
 //Service to get tracer trf courier

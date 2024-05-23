@@ -622,6 +622,16 @@ FROM tracer_trf,product_type , company
   return resp;
 }
 
+const getdocumentByTracerId = async (values) => {
+  console.log(values)
+  const resp = await sequelize.query(`SELECT  * FROM trf_image WHERE  trf_id = $id `,
+    {
+      bind: values,
+      type: QueryTypes.SELECT
+    })
+  return resp;
+}
+
 // DAO to get TRF by Tracer Id
 const getTrfByTracerId = async (values) => {
   const resp = await sequelize.query(`SELECT  tracer_trf.trf_id,
@@ -681,14 +691,14 @@ const getTrfByTracerId = async (values) => {
   tracer_trf.tested_by,
   tracer_trf.warp_weft_blend,
   tracer_trf.warp_weft_c, 
-  tracer_trf.warp_weft_width,
+  tracer_trf.warp_weft_width, 
   tracer_trf.product_details,
   tracer_trf.yarn_type,
   tracer_trf.from_date, 
   crm.company_role_id
 FROM tracer_trf
 inner join company_roles_mapping crm ON crm.company_key_id=tracer_trf.company_key_id
-left join product_type pt ON pt.product_type_id= tracer_trf.product_type_id 
+left join product_type pt ON pt.product_type_id= tracer_trf.product_type_id  
 WHERE tracer_trf.trf_id = $id and tracer_trf.is_deleted=0;`, {
     bind: values,
     type: QueryTypes.SELECT
@@ -1691,5 +1701,6 @@ export default {
   updateTestReferenceNo,
   updateShortlistedStatus,
   downloadBrandTrf,
+  getdocumentByTracerId,
   getLabUsersEmailForRejectCase
 };

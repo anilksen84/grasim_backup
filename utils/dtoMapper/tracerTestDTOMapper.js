@@ -1,12 +1,13 @@
 
 import tracerTestDTO from "../../controllers/tracerTest/tracerTestDTO.js";
 import IDTOMapper from "./IDTOMapper.js";
+import tracerTestDocumentDTOMapper from "./tracerTestDocumentDTOMapper.js"
 
 class tracerTestDTOMapper extends IDTOMapper {
   constructor() {
     super();
   }
-  map(data) {
+  map(data,documentData) {
     const tracerTest = new tracerTestDTO()
     tracerTest.trfId = data.trf_id;
     tracerTest.companyName = data.company_name;
@@ -83,8 +84,19 @@ class tracerTestDTOMapper extends IDTOMapper {
     tracerTest.country=data.country;
     tracerTest.productTypeName = data.product_type_name;
     tracerTest.productTypeId = data.product_type_id!=undefined?data.product_type_id:'';
-    tracerTest.tracerDocument.documentName = data.document_name;
-    tracerTest.tracerDocument.documentFileName = data.document_file_name;
+    if(documentData != undefined){ // this condition is executed in the case of view Shipment
+      tracerTest.tracerDocument = documentData.map((documentData) => new tracerTestDocumentDTOMapper().map(documentData))
+
+     // const productArray = [ {trf_document_id:data.trf_document_id, 
+     //   document_name:data.document_name, 
+      //  document_file_name:data.document_file_name}]
+      //  tracerTest.tracerDocument = productArray.map((data) => new tracerTestDocumentDTOMapper().map(data))
+  } else { // this condition is executed in the case of Incoming Shipment
+
+    tracerTest.tracerDocument = []
+      }
+  //  tracerTest.tracerDocument.documentName = data.document_name;
+   // tracerTest.tracerDocument.documentFileName = data.document_file_name;
     return tracerTest;
   }
 }

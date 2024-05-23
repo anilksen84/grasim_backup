@@ -1099,7 +1099,7 @@ const getAssetsIdForTrace = async (value) => {
 const checkProductLotsDuplicate = async (value) => {
 
     const res = await sequelize.query(`SELECT COUNT(*) FROM shipment_product 
-                                        WHERE 	shipment_id = $shipmentId AND shipment_product_lot_no = $productLotNumber 
+                                        WHERE 	shipment_id = $shipmentId AND shipment_product_lot_no = $shipmentProductLotNo 
                                         and is_deleted = 0
                                         AND ( shipment_product_id = null OR shipment_product_id != $shipmentProductId)`,
         {
@@ -3254,6 +3254,9 @@ const insertIntoShipmentProduct = async (value) => {
     if(res.length > 0) {
 
         for(let i = 0; i < res.length; i++){
+            if(res[i].product_description===''){
+                res[i].product_description=null
+            }
 console.log('hereeee')
             await sequelize.query(`INSERT INTO shipment_product(shipment_product_id,shipment_id, product_id, product_description, product_qty, product_qty_received, product_uom, blend_percentage, created_by)
     VALUES ((select MAX(shipment_product_id) from shipment_product) +1 , $shipment_id, ${res[i].product_id}, ${res[i].product_description}, ${res[i].product_qty}, ${res[i].product_qty}, '${res[i].product_uom}', ${res[i].blend_percentage}, $userId)
@@ -3365,7 +3368,7 @@ const insertIntoShipmentProductShipment = async (value) => {
     console.log('till',value)
     return await sequelize.query(`INSERT INTO shipment_product(shipment_product_id,shipment_id, shipment_product_lot_no, blend_percentage,
     product_id, product_description, product_qty, product_qty_received, product_uom, created_by)
-VALUES ((SELECT MAX(shipment_product_id) from shipment_product)+1,$shipmentId, $productLotNumber, $blendPercentage,
+VALUES ((SELECT MAX(shipment_product_id) from shipment_product)+1,$shipmentId, $shipmentProductLotNo, $blendPercentage,
     $productId, $productDescription, $productQty, $productQty, $productUom, $userId);`,
         {
             bind: value,
