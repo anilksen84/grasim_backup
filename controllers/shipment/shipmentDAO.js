@@ -2726,11 +2726,19 @@ const insertStockLotDataFromShipmentProductTableByShipmentId = async (stockLotsI
 
 // TODO MOVE TO ORDER 
 const getSumOfProductQuantityFromOrderProductByOrderId = async (orderId) => {
-    return await sequelize.query(`SELECT SUM(product_qty) FROM order_product WHERE order_id = $1`, {
+    return await sequelize.query(`SELECT SUM(product_qty) as product_qty  , product_id FROM order_product WHERE order_id = $1 group by product_id order by product_id asc;`, {
         bind: [orderId],
         type: QueryTypes.SELECT
     })
 }
+
+const getSumOfProductQuantityFromOrderProductByShipmentId = async (shipmentId) => {
+    return await sequelize.query(`SELECT product_id , SUM(product_qty_received) as product_qty_received  FROM shipment_product WHERE shipment_id = $1 group by product_id order by product_id asc;`, {
+        bind: [shipmentId],
+        type: QueryTypes.SELECT
+    })
+}
+
 
 // TODO : MOVE TO PRODUCT MODULE
 const getShipmentProducts = async (companyId) => {
@@ -3952,7 +3960,7 @@ export default {
     getPulpConversionFactorFromCompanyId,
     addExternalShipmentProduct, getShipmentProducts,
     getExternalVendorShipmentFromShipmentId,
-    updateOrderStatusToFulfilledFromOrderId, getSumProductQuantity, getChildCompanyIdFromParentCompanyId, getSumOfProductQuantityFromShipmentProductByOrderId, getSumOfProductQuantityFromOrderProductByOrderId, downloadIncomingShipments, updateShipmentProductOrderIdFromShipmentId, downloadOutgoingShipments, updateOrderStatusToPartiallyFulfilledFromShipmentId, getCompanyTypeFromCompanyId, updateShipmentLinkedStatus, getIncomingShipments, updateShipmentReceivedStatus, checkIfShipmentOrderExists, insertStockLotDataFromShipmentProductTableByShipmentId, getOrderIdFromShipmentId, getOutgoingShipments, getShipmentProductIdFromShipmentProductLotId, deleteShipmentProductLots, getReceivedStatusAndShippedStatusFromShipmentId, getPreviousModifiedDateFromShipmentId, getBuyerCompanyKeyIdAndSellerCompanyKeyIdFromShipmentId
+    updateOrderStatusToFulfilledFromOrderId, getSumProductQuantity, getChildCompanyIdFromParentCompanyId, getSumOfProductQuantityFromShipmentProductByOrderId, getSumOfProductQuantityFromOrderProductByOrderId, getSumOfProductQuantityFromOrderProductByShipmentId,downloadIncomingShipments, updateShipmentProductOrderIdFromShipmentId, downloadOutgoingShipments, updateOrderStatusToPartiallyFulfilledFromShipmentId, getCompanyTypeFromCompanyId, updateShipmentLinkedStatus, getIncomingShipments, updateShipmentReceivedStatus, checkIfShipmentOrderExists, insertStockLotDataFromShipmentProductTableByShipmentId, getOrderIdFromShipmentId, getOutgoingShipments, getShipmentProductIdFromShipmentProductLotId, deleteShipmentProductLots, getReceivedStatusAndShippedStatusFromShipmentId, getPreviousModifiedDateFromShipmentId, getBuyerCompanyKeyIdAndSellerCompanyKeyIdFromShipmentId
     , getShipmentDetailsInvoice, getShipmentDetailsReceivedInvoice, getShipmentOrderIDShip
     , getShipmentCheckExist, getShipmentCheckExistTemp, getProductDetailsByOrderProduct, getProductDetailsByOrderProducts, getProductDetailsByOrderShipment, patchShipment, deleteShipment, deleteShipmentProducts, deleteShipmentLots, deleteFromOrderShipment, deleteFromShipment,
     deleteFromShipmentProduct, getShipmentProductId, deleteFromShipmentProductLots, CheckExistOrderShipment, OrderShipmentId, restoreOrderShipments, insertIntoOrderShipments, selectMaxValue, selectAssetID, linkedShipment

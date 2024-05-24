@@ -550,28 +550,49 @@ const receiveShipment = async (results) => {
     // TODO CALL THE BELOW SP/API 
     //  usp_update_return_shipment_stock(shipmentid, userid);
     // updateShipmentStock(results.id, results.userId)
-
+    const _shipmentProductQuantity = await shipmentDAO.getSumOfProductQuantityFromOrderProductByShipmentId(results.shipmentId)
     // TODO : UPDATE THE LOGIC OF THE BELOW FUNCTIONS 
     const _orderProductQuantity = await shipmentDAO.getSumOfProductQuantityFromOrderProductByOrderId(orderId)
+
+    let orderFulfillStatus = 0
     if (_orderProductQuantity.length == 0) {
       throw new APIError(httpStatus.NOT_FOUND, "NO PRODUCTS FOR THE GIVEN ORDER ID")
     }
-    orderProductQuantity = _orderProductQuantity[0].sum
+   // orderProductQuantity = _orderProductQuantity[0].sum
+ console.log("_shipmentProductQuantity", _shipmentProductQuantity)
+    console.log("_orderProductQuantity", _orderProductQuantity)
+    console.log("HERE IN THE orderFulfillStatus", orderFulfillStatus)
 
-
+    // for(let i=0;i<=_orderProductQuantity.length;i++){
+    //   console.log("IF ",_orderProductQuantity[i].product_qty , _shipmentProductQuantity[i].product_qty_received )
+    //   if(parseInt(_orderProductQuantity[i].product_qty) == parseInt(_shipmentProductQuantity[i].product_qty_received)){
+    //     orderFulfillStatus = 1
+    // console.log("INSIDE IF", orderFulfillStatus)
+    //   }
+    //   else
+    //   {
+    //     orderFulfillStatus =  0
+    //   }
+    // }
+   
+    console.log("_shipmentProductQuantity2", _shipmentProductQuantity)
+    console.log("_orderProductQuantity2", _orderProductQuantity)
+    console.log("HERE IN THE orderFulfillStatu2s", orderFulfillStatus)
+    //orderProductQuantity = _orderProductQuantity[0].sum
     // const _shippedProductQuantity = await shipmentDAO.getSumOfProductQuantityFromShipmentProductByOrderId(orderId)
     // if (_shippedProductQuantity.length == 0) {
     //   throw new APIError(httpStatus.NOT_FOUND, "NO PRODUCTS FOR THE GIVEN ORDER ID")
     // }
     // shippedProductQuantity = _shippedProductQuantity[0].sum
-    if (Math.round(shipmentProductQty) >= Math.round(orderProductQuantity)) {
+    if (orderFulfillStatus ==  1) {
+      console.log("INSIDE UPDATE", orderFulfillStatus)
       await shipmentDAO.updateOrderStatusToFulfilledFromOrderId(orderId, t)
     } else {
       // TODO : IMPLEMENT ELSE CONDITION
 
     }
     // TODO : UNDERSTAND THE FUNCTIONALITY AND NAME THE FUNCTION
-    await shipmentDAO.getSumProductQuantity(orderId)
+    // await shipmentDAO.getSumProductQuantity(orderId)
     return 1;
   });
   return result;
@@ -2147,6 +2168,9 @@ const validateShipmentLotExistenceServices = async (value) => {
   const countProductsLots = await shipmentDAO.countProductsLots(value)
 
   const countShipmentProducts = await shipmentDAO.countShipmentProducts(value)
+   
+console.log("KHANS", checkExist , countProductsLots , countShipmentProducts)
+
 
   if (checkExist > 0) {
 
