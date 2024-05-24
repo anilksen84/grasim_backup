@@ -2534,25 +2534,25 @@ const getTotalIncomingShipmentsCount = async (buyerCompanyId, searchText, fromDa
     WHERE 
         buyer_company_key_id = ANY($1::int[])
 		AND shipment.is_deleted = 0 
-    
+        AND (is_shipped = 1 )
 		AND (	$2::varchar is null 
 				OR vwc.company_name ILIKE concat( $2::varchar, '%')
                 OR invoice_number ILIKE concat( $2::varchar, '%')
                 OR o.order_number ILIKE concat( $2::varchar, '%')                
 			)
-		AND (
-			$3::varchar is null
-			 OR (
-					shipment_date >= CAST($3::varchar AS DATE)  
-						AND shipment_date < DATE_ADD(CAST($4::varchar AS DATE), INTERVAL '1 DAY')
-				) 
-			 )
-              AND (	$5::varchar is null 			
+            AND (
+				$3::DATE is null
+                OR (
+						shipment_date >= CAST($3::DATE AS DATE)  
+						AND shipment_date < DATE_ADD(CAST($4::DATE AS DATE), INTERVAL '1 DAY')
+					)				
+			)
+             AND (	$5::varchar is null 			
                
                 OR $5::varchar = 'Cancelled' AND shipment.is_cancelled = 1  
                 OR $5::varchar = 'Rejected' AND shipment.is_rejected = 1 
                 OR $5::varchar = 'Received' AND shipment.is_received = 1 
-                OR $5::varchar = 'Shipped' AND shipment.is_shipped = 1 AND shipment.is_received = 0 AND shipment.is_cancelled = 0 AND shipment.is_rejected = 0 -- Shivani                           
+                OR $5::varchar = 'Shipped' AND shipment.is_shipped = 1 AND shipment.is_received = 0 AND shipment.is_cancelled = 0 AND shipment.is_rejected = 0                          
 			)`, {
         bind: [buyerCompanyId, searchText, fromDate, toDate, status],
         type: QueryTypes.SELECT
@@ -3702,7 +3702,7 @@ INNER JOIN shipment s ON   sp.shipment_id = s.shipment_id
 
 WHERE supplier_company_key_id = $companyKeyId
 AND orders.order_company_key_id = $buyerCompanyKeyId
--- AND op.product_qty < added_qty
+
 AND orders.is_deleted = 0 AND s.is_shipped = 1 
 AND s.is_cancelled = 0 and s.is_rejected = 0 and s.is_deleted = 0 
 GROUP BY orders.order_id,op.order_id  having (Select sum(shipment_product.product_qty) from shipment_product where shipment_id in (select order_shipments.shipment_id from order_shipments inner join shipment 

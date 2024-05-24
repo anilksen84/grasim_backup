@@ -1946,7 +1946,7 @@ const getpulpConversionFactorId = async (value) => {
  }
 
  const deleteCertificate = async (value) => {
-    console.log(value)
+    
     const res = await sequelize.query(`UPDATE certificates 
     SET is_deleted = 1,
             modified_date = now(),
