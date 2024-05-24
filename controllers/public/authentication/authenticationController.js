@@ -42,8 +42,22 @@ const refreshToken = async (req, res) => {
                 companyId: user.companyId,
                 userType: user.userType,
             }, process.env.JWT_SECRET_STRING, { expiresIn: '1h' });
-            res
+            const refreshToken = jwt.sign({
+                userId: user.userId,
+                companyTypeId: user.companyTypeId,
+                companyId: user.companyId,
+                userType: user.userType,
+            }, process.env.JWT_SECRET_STRING, {
+                expiresIn: '24h'
+            })
+            res.status(httpStatus.OK)
+                .cookie("refresh_token", refreshToken, {
+                    httpOnly: true,
+                    maxAge: 3600000 * 24
+                })
                 .send({
+                    success: true,
+                    msg: "User logged in successfully",
                     token: accessToken
                 });
         }
