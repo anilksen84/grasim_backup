@@ -15,10 +15,13 @@ const getStocklotByid = async(results)=>{
 }
 
 const getStocklots = async(results)=>{
-    if (results.searchText == '') {
+
+    
+      if (results.searchText == '') {
         results.searchText = null
       }
-           
+    if(results.pageSize != 0) {
+       
       const recordEndCount = results.pageNumber * results.pageSize;
       const recordStartCount = recordEndCount - results.pageSize;
 
@@ -29,6 +32,14 @@ const getStocklots = async(results)=>{
      
       const result = await stocksDAO.getStocklots(results); 
       return result;
+    }else{ 
+        const companyId = await stocksDAO.getCompanyidOfstocksLot(results);     
+      
+        results.companyId= companyId
+
+        const result = await stocksDAO.getStocklotsDownload(results); 
+        return result;
+    }
     
 }
 

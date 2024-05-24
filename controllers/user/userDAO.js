@@ -17,14 +17,64 @@ const getAllUsers = async (search_text, page_size, recordStartCount) => {
                                             INNER JOIN vw_companies vwc ON vwc.company_key_id = u.company_key_id
                                             WHERE 	u.is_deleted=0 
                                             and vwc.is_active = 1 
-                                             AND (vwc.company_name like concat('%', $3::varchar, '%')
-                                                OR u.first_name like concat('%', $3::varchar, '%')
-                                                OR u.last_name like concat('%', $3::varchar, '%')
-                                                OR u.email like concat('%', $3::varchar, '%')
+                                             AND (vwc.company_name ILIKE concat( $3::varchar, '%')
+                                                OR u.first_name ILIKE concat( $3::varchar, '%')
+                                                OR u.last_name ILIKE concat( $3::varchar, '%')
+                                                OR u.email ILIKE concat( $3::varchar, '%')
+                                                )
+                                            ORDER BY u.user_id desc
+                                             LIMIT $1 OFFSET $2`, {
+        bind: [page_size, recordStartCount, search_text],
+        type: QueryTypes.SELECT
+    })
+    return users
+}
+
+const getAllUsersListing = async (search_text, page_size, recordStartCount,companyId) => {
+    const users = await sequelize.query(`SELECT
+    u.user_id,
+    u.first_name,
+    u.last_name,
+    u.user_type,
+    u.email,
+    u.company_key_id,
+    vwc.company_name,
+    vwc.company_type_name,
+    u.is_super_user,
+    u.is_active,
+    u.view_access,
+    u.edit_access,
+    u.delete_access      
+                                            FROM users u
+                                            INNER JOIN vw_companies vwc ON vwc.company_key_id = u.company_key_id
+                                            WHERE 	u.is_deleted=0 
+                                            and vwc.is_active = 1 and u.company_key_id= $4
+                                             AND (vwc.company_name ILIKE concat( $3::varchar, '%')
+                                                OR u.first_name ILIKE concat($3::varchar, '%')
+                                                OR u.last_name ILIKE concat($3::varchar, '%')
+                                                OR u.email ILIKE concat($3::varchar, '%')
                                                 )
                                             ORDER BY u.first_name
                                              LIMIT $1 OFFSET $2`, {
-        bind: [page_size, recordStartCount, search_text],
+        bind: [page_size, recordStartCount, search_text, companyId],
+        type: QueryTypes.SELECT
+    })
+    return users
+}
+
+const getAllUsersListingCount = async (search_text,companyId) => {
+    const users = await sequelize.query(`SELECT
+                                         COUNT(u.user_id) 
+                                            FROM users u
+                                            INNER JOIN vw_companies vwc ON vwc.company_key_id = u.company_key_id
+                                            WHERE 	u.is_deleted=0 
+                                            and vwc.is_active = 1 and u.company_key_id= $2
+                                             AND (vwc.company_name ILIKE concat( $1::varchar, '%')
+                                                OR u.first_name ILIKE concat( $1::varchar, '%')
+                                                OR u.last_name ILIKE concat( $1::varchar, '%')
+                                                OR u.email ILIKE concat( $1::varchar, '%')
+                                                )`, {
+        bind: [search_text,companyId],
         type: QueryTypes.SELECT
     })
     return users
@@ -37,10 +87,10 @@ const getTotalUsersCount = async (search_text) => {
                                             INNER JOIN vw_companies vwc ON vwc.company_key_id = u.company_key_id
                                             WHERE 	u.is_deleted=0 
                                             and vwc.is_active = 1 
-                                             AND (vwc.company_name like concat('%', $1::varchar, '%')
-                                                OR u.first_name like concat('%', $1::varchar, '%')
-                                                OR u.last_name like concat('%', $1::varchar, '%')
-                                                OR u.email like concat('%', $1::varchar, '%')
+                                             AND (vwc.company_name ILIKE concat($1::varchar, '%')
+                                                OR u.first_name ILIKE concat($1::varchar, '%')
+                                                OR u.last_name ILIKE concat($1::varchar, '%')
+                                                OR u.email ILIKE concat($1::varchar, '%')
                                                 );`, {
         bind: [search_text],
         type: QueryTypes.SELECT
@@ -48,12 +98,12 @@ const getTotalUsersCount = async (search_text) => {
 }
 
 const getUserById = async (userId) => {
-    return await sequelize.query(`SELECT u.prefix,up.prefix_name,u.first_name, u.last_name, u.email, u.isd_code,u.phone_number, u.is_super_user, -- Shivani
+    return await sequelize.query(`SELECT u.prefix,up.prefix_name,u.first_name, u.last_name, u.email, u.isd_code,u.phone_number, u.is_super_user, 
                                             u.company_key_id, c.company_name,
                                             u.is_marketing_tracer,u.is_active,
                                             u.user_type,u.view_access,u.edit_access,u.delete_access,
                                             u.is_marketing_lab,u.is_accounts,u.is_tagging_team,c.is_export,
-                                            ct.company_type_id, ct.company_type_name, u.notify_users_email,u.is_dummy, -- added is_dummy
+                                            ct.company_type_id, ct.company_type_name, u.notify_users_email,u.is_dummy, 
                                             string_agg(company_role_shortname,',') as company_roles
                                             FROM company c
                                             INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
@@ -77,10 +127,10 @@ const getUserById = async (userId) => {
 const addUser = async (userEntity) => {
     return await sequelize.query(`INSERT INTO users (user_id, prefix,first_name, last_name, email, 
                                                             password, company_key_id, isd_code, phone_number,notify_users_email,
-                                                            user_type, view_access, edit_access, delete_access) 
+                                                            user_type, view_access, edit_access, delete_access,is_active) 
                                                             VALUES ($user_id, $prefix, $first_name, $last_name, $email, $password,
-                                                            $company_key_id, $isd_code, $phone_number, $notify_users_email, $user_type, $view_access,
-                                                            $edit_access, $delete_access);`, {
+                                                            $company_id, $isd_code, $phone_number, $notify_users_email, $user_type, $view_access,
+                                                            $edit_access, $delete_access,$is_active);`, {
         bind: userEntity,
         type: QueryTypes.INSERT
     })
@@ -98,11 +148,48 @@ const updateUser = async (userEntity) => {
     })
 }
 
+const updateUserDetails = async (userEntity) => {
+    // console.log(userEntity)
+      return await sequelize.query(`UPDATE users SET prefix = $prefix,
+                                                     first_name = $first_name,
+                                                     last_name = $last_name,
+                                                     email = $email,
+                                                     phone_number = $phone_number,
+                                                     isd_code = $isd_code,
+                                                     is_active = $is_active,
+                                                     notify_users_email = $notify_users_email,
+                                                     user_type = $user_type,
+                                                     view_access = $view_access,
+                                                     edit_access = $edit_access,
+                                                     delete_access = $delete_access,
+                                                     company_key_id = $company_id
+                                                      where user_id = $user_id`,
+      {
+          bind: userEntity,
+          type: QueryTypes.UPDATE
+      })
+  }
+
+  const updateUserManagementDetails = async (userEntity) => {
+    // console.log(userEntity)
+      return await sequelize.query(`UPDATE users
+      SET
+          user_type= $user_type, 
+          view_access = 1,
+          edit_access = $edit_access,
+          delete_access = $delete_access
+           where user_id = $user_id`,
+      {
+          bind: userEntity,
+          type: QueryTypes.UPDATE
+      })
+  }
+
 const deleteUser = async (results) => {
     return await sequelize.query(`UPDATE users 
                                         SET is_deleted = 1,
                                         modified_date = now()
-                                        WHERE user_id =$id;`, {
+                                        WHERE user_id =$userId;`, {
         type: QueryTypes.DELETE,
         bind: results
     })
@@ -114,5 +201,9 @@ export default {
     getUserById,
     addUser,
     deleteUser,
-    updateUser
+    updateUser,
+    updateUserDetails,
+    getAllUsersListing,
+    getAllUsersListingCount,
+    updateUserManagementDetails
 }

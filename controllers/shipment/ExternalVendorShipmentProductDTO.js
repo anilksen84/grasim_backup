@@ -2,6 +2,7 @@ import CompanyDTO from "../company/CompanyDTO";
 
 
 class ExternalVendorShipmentProductDTO {
+    extVendorShipmentProductId
     extVendorShipmentId
     shipmentId
     productId

@@ -64,7 +64,8 @@ const createCompanyBusinessUnit = async (req, res) => {
         msg: BUSINESS_UNIT.INSERTED_SUCCESS_MESSAGE,
         data: {
             id: data
-        }
+        },
+        success:true
     });
 };
 

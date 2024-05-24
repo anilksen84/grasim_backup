@@ -24,7 +24,7 @@ const linkUnlinkShipment = Joi.object().keys({
 });
 const addShipmentProduct = Joi.object().keys({
     shipmentId: Joi.number().required(),
-    shipmentProductLotNo: Joi.number().allow(''),
+    shipmentProductLotNo: Joi.string().allow(''),
     productId: Joi.number().required(),
     productDescription: Joi.string().allow(''),
     productQty: Joi.number().required(),
@@ -41,7 +41,7 @@ const createExtShipment = Joi.object().keys({
     shipmentId: Joi.number().required(),
     invoiceNumber: Joi.string().required(),
     invoiceDate: Joi.string().required(),
-    orderNumber: Joi.number().required(),
+    orderNumber: Joi.string().required(),
     shipmentTransportMode: Joi.string().required(),
     shipmentDescription: Joi.string().allow(''),
     buyerCompanyKeyId: Joi.number().required(),
@@ -84,7 +84,9 @@ const createShipment = Joi.object().keys({
 const downloadShipmentsValidator = Joi.object().keys({
     companyId: Joi.number().required(), // TODO : TO REMOVE THIS VALIDATION AND GET COMPANY ID FROM LOGIN INFO 
     searchText: Joi.string().allow("").required(),
-    shipmentStatus: Joi.string().allow("").required()
+    shipmentStatus: Joi.string().allow("").required(),
+    fromDate: Joi.date().format('YYYY-MM-DD').raw().allow(""),
+    toDate: Joi.date().format('YYYY-MM-DD').raw().allow(""),
 }).options({ abortEarly: false });
 
 const getShipmentsValidator = Joi.object().keys({
@@ -209,7 +211,7 @@ const checkProductLotsDuplicate = Joi.object().keys({
 });
 
 const uploadShipmentCsv = Joi.object().keys({
-    companykey_id: Joi.number().required(),
+    companyKeyId: Joi.number().required(),
     userId: Joi.number().required(),
 });
 
@@ -254,6 +256,7 @@ const extVendorUpdate = Joi.object().keys({
 });
 
 const extVendorProductUpdate = Joi.object().keys({
+    extVendorShipmentId: Joi.number().required(),
     extVendorShipmentProductId: Joi.number().required(),
     productId: Joi.number().required(),
     productQty: Joi.number().required(),
@@ -290,7 +293,7 @@ const getBuyerOrders = Joi.object().keys({
     pageNumber: Joi.number().required(),
     searchText: Joi.string().required().allow("").default(""),
     fromDate: Joi.date().format('YYYY-MM-DD').raw().allow(""),
-    toDate: Joi.date().format('YYYY-MM-DD').raw().allow(""),
+    toDate: Joi.date().format('YYYY-MM-DD').raw().allow(""), 
 });
 
 const getShipmentIdByAssetsId = Joi.object().keys({

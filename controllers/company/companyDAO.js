@@ -328,6 +328,7 @@ const updateCompanyToNormal = async (values) => {
 
 // Function to get company role ID from company roles mapping
 const getCompanyRoleIdFromCompanyRolesMapping = async (values) => {
+    console.log(values)
     return await sequelize.query(
         `
         SELECT company_role_id 
@@ -377,13 +378,13 @@ const searchQuery = async (search_text) => {
     const query = `
         AND (
           '${search_text}' is null 
-          OR c.company_name like concat('%', '${search_text}', '%')
-          OR pc.company_name like concat('%', '${search_text}', '%')
-          OR c.state like concat('%', '${search_text}', '%')
-          OR c.city like concat('%', '${search_text}', '%')   
-          OR c.email_address like concat('%', '${search_text}', '%') 
-          OR c.country like concat('%', '${search_text}', '%') 
-          OR ct.company_type_name like concat('%', '${search_text}', '%') 
+          OR c.company_name ILIKE concat('${search_text}', '%')
+          OR pc.company_name ILIKE concat('${search_text}', '%')
+          OR c.state ILIKE concat( '${search_text}', '%')
+          OR c.city ILIKE concat('${search_text}', '%')   
+          OR c.email_address ILIKE concat('${search_text}', '%') 
+          OR c.country ILIKE concat( '${search_text}', '%') 
+          OR ct.company_type_name ILIKE concat( '${search_text}', '%') 
         )
       `;
     return query;
@@ -504,13 +505,13 @@ const fetchCompanyRecordsForAdmin = async () => {
         AND c.is_active = 1 
         AND (
             $searchText IS NULL 
-            OR c.company_name LIKE CONCAT('%', $searchText, '%')
-            OR pc.company_name LIKE CONCAT('%', $searchText, '%')
-            OR c.state LIKE CONCAT('%', $searchText, '%')
-            OR c.city LIKE CONCAT('%',$searchText, '%')   
-            OR c.email_address LIKE CONCAT('%', $searchText, '%') 
-            OR c.country LIKE CONCAT('%', $searchText, '%') 
-            OR ct.company_type_name LIKE CONCAT('%', $searchText, '%') 
+            OR c.company_name ILIKE CONCAT($searchText, '%')
+            OR pc.company_name ILIKE CONCAT( $searchText, '%')
+            OR c.state ILIKE CONCAT( $searchText, '%')
+            OR c.city ILIKE CONCAT($searchText, '%')   
+            OR c.email_address ILIKE CONCAT( $searchText, '%') 
+            OR c.country ILIKE CONCAT($searchText, '%') 
+            OR ct.company_type_name ILIKE CONCAT( $searchText, '%') 
         )
         AND ($in_company_type IS NULL OR $in_company_type = '' OR FIND_IN_SET(ct.company_type_name, in_company_type))
         AND ($in_country IS NULL OR $in_country = '' OR FIND_IN_SET(c.country, $in_country))
@@ -1127,13 +1128,13 @@ const fetchCompanyRecordsForVCP = async (values) => {
             )
             AND (
                 $searchText::varchar IS NULL 
-                OR c.company_name LIKE CONCAT('%', $searchText::varchar, '%')
-                OR pc.company_name LIKE CONCAT('%', $searchText::varchar, '%')
-                OR c.state LIKE CONCAT('%', $searchText::varchar, '%')
-                OR c.city LIKE CONCAT('%', $searchText::varchar, '%')   
-                OR c.email_address LIKE CONCAT('%', $searchText::varchar, '%') 
-                OR c.country LIKE CONCAT('%', $searchText::varchar, '%') 
-                OR ct.company_type_name LIKE CONCAT('%', $searchText::varchar, '%') 
+                OR c.company_name ILIKE CONCAT($searchText::varchar, '%')
+                OR pc.company_name ILIKE CONCAT($searchText::varchar, '%')
+                OR c.state ILIKE CONCAT($searchText::varchar, '%')
+                OR c.city ILIKE CONCAT($searchText::varchar, '%')   
+                OR c.email_address ILIKE CONCAT($searchText::varchar, '%') 
+                OR c.country ILIKE CONCAT($searchText::varchar, '%') 
+                OR ct.company_type_name ILIKE CONCAT($searchText::varchar, '%') 
             )
             AND ($inCompanyType::varchar IS NULL OR $inCompanyType::varchar = '' OR ct.company_type_name = ANY(string_to_array($inCompanyType, ',')))
             AND ($inCountry::varchar IS NULL OR $inCountry::varchar = '' OR c.country = ANY(string_to_array($inCountry, ',')))
@@ -1311,15 +1312,64 @@ const getAllActiveCompanies = async (values) => {
         LEFT JOIN company pc ON pc.company_id = c.parent_company_id
         WHERE c.is_active = 1 AND c.is_deleted=0
     AND (   $searchText :: varchar is null
-            OR c.company_name like concat('%', $searchText :: varchar, '%')
-            OR pc.company_name like concat('%', $searchText :: varchar, '%')
-            OR c.state like concat('%', $searchText :: varchar, '%')
-            OR c.city like concat('%', $searchText :: varchar, '%')
-            OR c.email_address like concat('%', $searchText :: varchar, '%')
-            OR c.country like concat('%', $searchText :: varchar, '%') )
+            OR c.company_name ILIKE concat( $searchText :: varchar, '%')
+            OR pc.company_name ILIKE concat($searchText :: varchar, '%')
+            OR c.state ILIKE concat($searchText :: varchar, '%')
+            OR c.city ILIKE concat($searchText :: varchar, '%')
+            OR c.email_address ILIKE concat($searchText :: varchar, '%')
+            OR c.country ILIKE concat($searchText :: varchar, '%') )
     AND ( $companyTypeName :: varchar is null or $companyTypeName :: varchar = '' or company_type_name = ANY (String_to_array($companyTypeName :: varchar,',')))
     AND ($country :: varchar is null or $country :: varchar ='' or c.country = ANY (String_to_array($country :: varchar,',')))
     ORDER BY c.company_id DESC LIMIT $pageSize OFFSET $recordStartCount`,
+        {
+            type: QueryTypes.SELECT,
+            bind: values,
+        }
+    );
+
+    return activecompaniesdata;
+};
+
+const getAllActiveCompaniesDownload = async (values) => {
+    const activecompaniesdata = await sequelize.query(
+        `SELECT 
+      ctm.company_key_id,
+      c.company_id,
+			c.company_name,
+            c.company_logo,
+            c.is_active,
+            c.rejected_reason,
+			ct.company_type_id,
+			ct.company_type_name,    
+			c.parent_company_id,
+      pc.company_name as parent_company_name,
+      c.company_address,            
+			c.country,
+			c.state,
+			c.city,
+			c.zip,
+			c.email_address,
+			c.phone_number,
+			c.latitude,
+			c.longitude,
+			c.created_date,
+			c.modified_date,
+      c.is_active
+	FROM company c
+		INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
+        INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
+        LEFT JOIN company pc ON pc.company_id = c.parent_company_id
+        WHERE c.is_active = 1 AND c.is_deleted=0
+    AND (   $searchText :: varchar is null
+            OR c.company_name ILIKE concat($searchText :: varchar, '%')
+            OR pc.company_name ILIKE concat($searchText :: varchar, '%')
+            OR c.state ILIKE concat($searchText :: varchar, '%')
+            OR c.city ILIKE concat($searchText :: varchar, '%')
+            OR c.email_address ILIKE concat($searchText :: varchar, '%')
+            OR c.country ILIKE concat($searchText :: varchar, '%') )
+    AND ( $companyTypeName :: varchar is null or $companyTypeName :: varchar = '' or company_type_name = ANY (String_to_array($companyTypeName :: varchar,',')))
+    AND ($country :: varchar is null or $country :: varchar ='' or c.country = ANY (String_to_array($country :: varchar,',')))
+    ORDER BY c.company_id DESC`,
         {
             type: QueryTypes.SELECT,
             bind: values,
@@ -1339,12 +1389,12 @@ const getAllActiveCompaniesCount = async (values) => {
         LEFT JOIN company pc ON pc.company_id = c.parent_company_id
         WHERE c.is_active = 1 AND c.is_deleted=0
     AND (   $searchText :: varchar is null
-            OR c.company_name like concat('%', $searchText :: varchar, '%')
-            OR pc.company_name like concat('%', $searchText :: varchar, '%')
-            OR c.state like concat('%', $searchText :: varchar, '%')
-            OR c.city like concat('%', $searchText :: varchar, '%')
-            OR c.email_address like concat('%', $searchText :: varchar, '%')
-            OR c.country like concat('%', $searchText :: varchar, '%') )
+            OR c.company_name ILIKE concat($searchText :: varchar, '%')
+            OR pc.company_name ILIKE concat($searchText :: varchar, '%')
+            OR c.state ILIKE concat($searchText :: varchar, '%')
+            OR c.city ILIKE concat($searchText :: varchar, '%')
+            OR c.email_address ILIKE concat($searchText :: varchar, '%')
+            OR c.country ILIKE concat($searchText :: varchar, '%') )
     AND ( $companyTypeName :: varchar is null or $companyTypeName :: varchar = '' or company_type_name = ANY (String_to_array($companyTypeName :: varchar,',')))
     AND ($country :: varchar is null or $country :: varchar ='' or c.country = ANY (String_to_array($country :: varchar,',')))`,
         {
@@ -1387,18 +1437,18 @@ const getAllPendingCompanies = async (values) => {
 		INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
         INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
         LEFT JOIN company pc ON pc.company_id = c.parent_company_id
-        WHERE c.is_deleted=0 AND c.is_active <> 1
+        WHERE c.is_deleted=0 
         AND ($searchText :: varchar is null 
-            OR c.company_name like concat('%', $searchText :: varchar, '%')
-            OR pc.company_name like concat('%', $searchText :: varchar, '%')
-            OR c.state like concat('%', $searchText :: varchar, '%')
-            OR c.city like concat('%', $searchText :: varchar, '%')   
-            OR c.email_address like concat('%', $searchText :: varchar, '%') 
-            OR c.country like concat('%', $searchText :: varchar, '%') 
-            OR ct.company_type_name like concat('%', $searchText :: varchar, '%'))
+            OR c.company_name ILIKE concat($searchText :: varchar, '%')
+            OR pc.company_name ILIKE concat($searchText :: varchar, '%')
+            OR c.state ILIKE concat($searchText :: varchar, '%')
+            OR c.city ILIKE concat($searchText :: varchar, '%')   
+            OR c.email_address ILIKE concat($searchText :: varchar, '%') 
+            OR c.country ILIKE concat($searchText :: varchar, '%') 
+            OR ct.company_type_name ILIKE concat($searchText :: varchar, '%'))
         AND ( $companyTypeName :: varchar is null or $companyTypeName :: varchar = '' or company_type_name = ANY (String_to_array($companyTypeName :: varchar,',')))
         AND ($country :: varchar is null or $country :: varchar ='' or c.country = ANY (String_to_array($country :: varchar,',')))
-        AND ($approvalStatus :: integer is null or $approvalStatus :: integer is null or c.is_active IN (select is_active from company as c where c.is_active= $approvalStatus :: integer)) 
+        AND ($approvalStatus :: integer is null or $approvalStatus :: integer is null or c.is_active IN (select is_active from company as c where c.is_active= $approvalStatus :: integer))        
         ORDER BY c.company_id DESC LIMIT $pageSize OFFSET $recordStartCount`,
         {
             type: QueryTypes.SELECT,
@@ -1416,15 +1466,15 @@ const getAllPendingCompaniesCount = async (values) => {
 		INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
         INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
         LEFT JOIN company pc ON pc.company_id = c.parent_company_id
-        WHERE c.is_deleted=0 AND c.is_active <> 1
+        WHERE c.is_deleted=0 
         AND ($searchText :: varchar is null 
-            OR c.company_name like concat('%', $searchText :: varchar, '%')
-            OR pc.company_name like concat('%', $searchText :: varchar, '%')
-            OR c.state like concat('%', $searchText :: varchar, '%')
-            OR c.city like concat('%', $searchText :: varchar, '%')   
-            OR c.email_address like concat('%', $searchText :: varchar, '%') 
-            OR c.country like concat('%', $searchText :: varchar, '%') 
-            OR ct.company_type_name like concat('%', $searchText :: varchar, '%'))
+            OR c.company_name ILIKE concat($searchText :: varchar, '%')
+            OR pc.company_name ILIKE concat($searchText :: varchar, '%')
+            OR c.state ILIKE concat($searchText :: varchar, '%')
+            OR c.city ILIKE concat($searchText :: varchar, '%')   
+            OR c.email_address ILIKE concat($searchText :: varchar, '%') 
+            OR c.country ILIKE concat($searchText :: varchar, '%') 
+            OR ct.company_type_name ILIKE concat($searchText :: varchar, '%'))
         AND ( $companyTypeName :: varchar is null or $companyTypeName :: varchar = '' or company_type_name = ANY (String_to_array($companyTypeName :: varchar,',')))
         AND ($country :: varchar is null or $country :: varchar ='' or c.country = ANY (String_to_array($country :: varchar,',')))
         AND ($approvalStatus :: integer is null or $approvalStatus :: integer is null or c.is_active IN (select is_active from company as c where c.is_active= $approvalStatus :: integer))`,
@@ -1503,11 +1553,11 @@ const getCertificateDataByCompanyKeyId = async (values) => {
   INNER JOIN certificate_issuing_body cib ON c.certificate_issuing_body_id = cib.certificate_issuing_body_id
   WHERE c.is_deleted=0 and c.is_active = 1 and c.company_key_id = $companyKeyId
   AND ( $searchText :: varchar is null 
-    OR cib.certificate_issuing_body_name like concat('%', $searchText, '%')
-    OR cl.certificate_name like concat('%', $searchText :: varchar, '%')
-    OR c.other_cert_name like concat('%', $searchText :: varchar, '%')
-    OR c.credentials_url like concat('%', $searchText :: varchar, '%')   
-    OR c.credentials_id like concat('%', $searchText :: varchar, '%') )
+    OR cib.certificate_issuing_body_name ILIKE concat($searchText, '%')
+    OR cl.certificate_name ILIKE concat($searchText :: varchar, '%')
+    OR c.other_cert_name ILIKE concat($searchText :: varchar, '%')
+    OR c.credentials_url ILIKE concat($searchText :: varchar, '%')   
+    OR c.credentials_id ILIKE concat($searchText :: varchar, '%') )
   ORDER BY cl.certificate_name `,
         {
             type: QueryTypes.SELECT,
@@ -1546,6 +1596,7 @@ const getExternalCompanyFromCompanyName = async (companyName) => {
 }
 
 const createCompany = async (value) => {
+    console.log(value)
     const result = await sequelize.query(`INSERT INTO company ( company_id,company_name, company_address, parent_company_id, company_url, company_desc, company_gst,
     country, state, city, zip, email_address, isd_code,phone_number, referred_name, referred_company_name, referred_email, referred_phone,latitude, longitude, is_external,is_export,is_active, additional_phone,
 created_by, created_date,awards,additional_email,additional_isd_code)
@@ -1559,7 +1610,7 @@ $latitudeNo, $longitudeNo, $isExternal ,$isExport, $isActive, $additionalPhone,$
 };
 
 const updateCompanyAdmin = async (value) => {
-console.log(value)
+console.log(value) 
     const result = await sequelize.query(`UPDATE  company SET 
                                             company_name = $companyName,
                                             company_address = $address,
@@ -1577,13 +1628,15 @@ console.log(value)
                                             referred_name = $referredName,
                                             referred_company_name = $referredCompanyName,
                                             referred_email = $referredEmail,
-                                            referred_phone = $phoneNumber,
+                                            referred_phone = $referredPhone,
                                             latitude = $latitude,
                                             longitude = $longitude,
                                             is_external = $isExternal,
                                             is_export = $isExport,
                                             is_active = $isActive,
+                                            additional_email = $additionalEmail,
                                             additional_phone = $additionalPhone,
+                                            additional_isd_code = $additionalIsdCode,
                                             modified_by = 1,
                                             awards = $awards,
                                             modified_date = now()
@@ -1599,6 +1652,20 @@ console.log(value)
 const createCompanyTypeMap = async (value) => {
     const result = await sequelize.query(`INSERT INTO company_type_map (company_key_id, company_id, company_type_id) 
   VALUES ((select MAX(company_key_id) from company_type_map) + 1, $companyId, $companyTypeId);`,
+        {
+            bind: value,
+            type: QueryTypes.INSERT
+        });
+    return result;
+};
+
+const updateCompanyTypeMap = async (value) => {
+    console.log('companyType',value)
+    const result = await sequelize.query(`
+  UPDATE company_type_map
+                                                SET company_type_id = $companyTypeId
+                                                WHERE company_key_id = $companyKeyId       
+                                                        AND company_id = $companyId;`,
         {
             bind: value,
             type: QueryTypes.INSERT
@@ -1623,15 +1690,24 @@ const pulpConversionFactor = async (value) => {
             bind: value,
             type: QueryTypes.INSERT
         });
-    return result;
+    return result; 
 };
 
 const createCompanyRoles = async (value) => {
+   
     await sequelize.query(`INSERT INTO company_roles_mapping(company_roles_map_id,company_key_id,
                               company_role_id) VALUES ((select MAX(company_roles_map_id) from company_roles_mapping) + 1,$companyKeyId, $companyRolesValues);`, {
         bind: value,
         query: QueryTypes.INSERT
     })
+}
+
+const deleteCompanyRoles = async (value) => {
+    await sequelize.query(`DELETE FROM company_roles_mapping WHERE company_key_id = $companyKeyId`, {
+bind: value,
+query: QueryTypes.DELETE
+})
+   
 }
 
 const checkCompanyExists = async (value) => {
@@ -1643,7 +1719,7 @@ const checkCompanyExists = async (value) => {
 }
 
 const getCompanyId = async (value) => {
-   
+   console.log(value)
     return await sequelize.query(`SELECT company_id FROM vw_companies WHERE company_key_id = $companyId;`, {
         type: QueryTypes.SELECT,
         bind: value
@@ -1667,15 +1743,15 @@ FROM company c
 INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
 INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
 LEFT JOIN company pc ON pc.company_id = c.parent_company_id
-WHERE c.is_active = 1 AND c.is_deleted = 0 AND company_key_id != 223
-AND ct.company_type_shortname IN (SELECT company_type_shortname FROM vw_companies WHERE company_key_id = 223)
+WHERE c.is_active = 1 AND c.is_deleted = 0 AND company_key_id != $companyKeyId
+AND ct.company_type_shortname IN (SELECT company_type_shortname FROM vw_companies WHERE company_key_id = $companyKeyId)
     AND (
         $searchText::varchar IS NULL 
-        OR c.company_name LIKE CONCAT('%', $searchText::varchar, '%')
-        OR pc.company_name LIKE CONCAT('%', $searchText::varchar, '%')
+        OR c.company_name ILIKE CONCAT($searchText::varchar, '%')
+        OR pc.company_name ILIKE CONCAT($searchText::varchar, '%')
        
     )
-    ORDER BY c.company_name LIMIT $pageSize OFFSET $recordStartCount;
+    ORDER BY c.company_name ASC LIMIT $pageSize OFFSET $recordStartCount;
  `, {
         bind: values,
         type: QueryTypes.SELECT
@@ -1689,12 +1765,12 @@ const getCompanyPerentCount = async (values) => {
         INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
         INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
         LEFT JOIN company pc ON pc.company_id = c.parent_company_id
-        WHERE c.is_active = 1 AND c.is_deleted = 0 AND company_key_id != 223
-        AND ct.company_type_shortname IN (SELECT company_type_shortname FROM vw_companies WHERE company_key_id = 223)
+        WHERE c.is_active = 1 AND c.is_deleted = 0 AND company_key_id != $companyKeyId
+        AND ct.company_type_shortname IN (SELECT company_type_shortname FROM vw_companies WHERE company_key_id = $companyKeyId)
             AND (
                 $searchText::varchar IS NULL 
-                OR c.company_name LIKE CONCAT('%', $searchText::varchar, '%')
-                OR pc.company_name LIKE CONCAT('%', $searchText::varchar, '%')
+                OR c.company_name ILIKE CONCAT($searchText::varchar, '%')
+                OR pc.company_name ILIKE CONCAT($searchText::varchar, '%')
             
             )`, {
         bind: values,
@@ -1780,7 +1856,7 @@ const getForestProductMapId = async (value) => {
 }
 
 const updateForestProductMap = async (value) => {
-    console.log(value)
+    
     const result = await sequelize.query(`UPDATE forest_product_mapping
     SET product_id = $productId
     WHERE forest_product_map_id = $forestProductMapId;`,
@@ -1870,7 +1946,7 @@ const getpulpConversionFactorId = async (value) => {
  }
 
  const deleteCertificate = async (value) => {
-    console.log(value)
+    
     const res = await sequelize.query(`UPDATE certificates 
     SET is_deleted = 1,
             modified_date = now(),
@@ -2012,10 +2088,87 @@ const getCompaniesListingBasedOnVcpCount = async (values) => {
     return pendingcompaniesdata[0].count;
 };
 
+const getCompanyTypeForExtCompany = async (value) => {
+    console.log(value)
+    const res = await sequelize.query(`SELECT company_type_id FROM company_type_access_map 
+    WHERE access_company_type_id IN (        
+        SELECT company_role_id FROM company_roles_mapping 
+            WHERE company_key_id=$companyId)
+    limit 1`, {
+         type: QueryTypes.SELECT,
+         bind: value
+     })
+ 
+    if(res.length > 0){
+        return res[0].company_type_id
+    }else{
+        return 0;
+    }
+ }
+
+
+ const createVendorMapping = async (value) => {
+    console.log(value)
+    const result = await sequelize.query(`INSERT INTO company_vendor_mapping (company_vendor_mapping_id, company_key_id, vendor_company_key_id, created_by)
+    VALUES ((select MAX(company_vendor_mapping_id) from company_vendor_mapping) + 1,$companyId, $vendorCompanyId, $userId)    `,
+        {
+            bind: value,
+            type: QueryTypes.INSERT
+        });
+    return result;
+};
+
+const checkBuCompany = async (value) => {
+    const res = await sequelize.query(`SELECT COUNT(*) FROM company_bu where company_bu_id=$companyBuId`, {
+         type: QueryTypes.SELECT,
+         bind: value
+     })
+ 
+     return res[0].count
+ }
+
+ const updateBuCompany = async (value) => {
+    
+    const res = await sequelize.query(`UPDATE company_bu
+    SET company_bu_name = $companyBuName,
+        company_id= $companyId,
+        company_bu_address = $address,
+        country = $country,
+        state = $state,
+        city = $city,
+        zip = $zip,
+        isd_code = $isdCode,
+        phone_number = $phoneNumber,
+        email_address = $emailAddress,
+        modified_date = now(),
+        modified_by = 1
+    WHERE company_bu_id = $companyBuId`, {
+         type: QueryTypes.UPDATE,
+         bind: value
+     })
+ 
+     return true
+ }
+
+ const createBuCompany = async (value) => {
+    const res = await sequelize.query(`INSERT INTO company_bu (company_bu_id,company_id,company_bu_name, company_bu_address,
+    country, state, city, zip, email_address, isd_code , phone_number,
+    created_by, created_date)
+VALUES ((select max(company_bu_id) from company_bu) + 1, $companyId, $companyBuName, $address,
+    $country, $state, $city, $zip, $emailAddress, $isdCode , $phoneNumber,
+    1, now());`, {
+         type: QueryTypes.INSERT,
+         bind: value
+     })
+ 
+     return true
+ }
 
 
 
 export default {
+    createVendorMapping,
+    getCompanyTypeForExtCompany,
     updateCertificate,
     addCertificate,
     certificateExists,
@@ -2099,5 +2252,11 @@ export default {
     companyRoleWithoutInditexDummy,
     companyRoleWithInditexDummy,
     getCompaniesListingBasedOnVcp,
-    getCompaniesListingBasedOnVcpCount
+    getCompaniesListingBasedOnVcpCount,
+    getAllActiveCompaniesDownload,
+    updateCompanyTypeMap,
+    deleteCompanyRoles,
+    checkBuCompany,
+    updateBuCompany,
+    createBuCompany
 }

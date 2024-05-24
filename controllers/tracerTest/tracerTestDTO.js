@@ -71,6 +71,7 @@ class tracerTestDTO {
   userId;
   status;
   productTypeName;
+  productTypeId;
   fromDate;
   rejectReason1;
   rejectReason2;

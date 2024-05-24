@@ -20,6 +20,21 @@ const getUsers = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.exited} getUsers`, { filepath: filePath })
 }
 
+const getUsersListing = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} getUsersListing`, { filepath: filePath })
+    req.query.userId=req.user.userId
+    req.query.companyId= req.user.companyId
+    const results = await userValidator.listUsersCompanyValidator.validateAsync(req.query)
+    const [data, totalRecords] = await userService.listUsersforCompany(results)
+    res.send({
+        success: USERS.SUCCESS,
+        msg: USERS.SUCCESS_MSG,
+        data: data,
+        totalRecords: totalRecords
+    })
+    logger.info(`${LoggerMessages.infoMessages.exited} getUsersListing`, { filepath: filePath })
+}
+
 //  CONTROLLER USED TO FETCH USERS BY ID FOR ADMIN
 const getUserById = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} getUserById`, { filepath: filePath })
@@ -70,6 +85,31 @@ const updateUser = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.exited} updateUser`, { filepath: filePath })
 }
 
+const updateUserDetails = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} updateUser`, { filepath: filePath })
+    const results = await userValidator.updateUserDetailsValidator.validateAsync(req.body)
+    const data = await userService.updateUserDetails(results)
+    res.send({
+        success: USERS.SUCCESS,
+        msg: USERS.UPDATED,
+        data: true
+    })
+    logger.info(`${LoggerMessages.infoMessages.exited} updateUser`, { filepath: filePath })
+}
+
+const updateUserManagementDetails = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} updateUserManagementDetails`, { filepath: filePath })
+   // req.body.userId = req.user.userId
+    const results = await userValidator.updateUserManagementDetails.validateAsync(req.body)
+    const data = await userService.updateUserManagementDetails(results)
+    res.send({
+        success: USERS.SUCCESS,
+        msg: USERS.UPDATED,
+        data: true
+    })
+    logger.info(`${LoggerMessages.infoMessages.exited} updateUserManagementDetails`, { filepath: filePath })
+}
+
 // CONTROLLER TO CREATE USER
 const deleteUser = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} deleteUser`, { filepath: filePath })
@@ -91,5 +131,8 @@ export default {
     addUser,
     deleteUser,
     getUserDetails,
-    updateUser
+    updateUser,
+    updateUserDetails,
+    getUsersListing,
+    updateUserManagementDetails
 }

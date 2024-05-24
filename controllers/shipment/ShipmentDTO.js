@@ -25,8 +25,14 @@ class ShipmentDTO {
     isRejected
     rejectedDate
     rejectedReason
-    isRead
+    isRead 
     linkedPo
+    certificate
+    rInvoiceNumber
+    consumeProductUom
+    consumeProductQty
+    tempWrapWeftConsume
+    supplierCompanyKeyId2
     sellerCompany = new CompanyDTO()
     buyerCompany = new CompanyDTO()
    // shipmentProduct = new ShipmentProductDTO()

@@ -111,7 +111,7 @@ const deleteExtVendorShipment = async (req, res) => {
     filepath: filePath,
   });
   const { userId } = req.user
-  const { extVendorShipmentId, shipmentId } = req.body
+  const { shipmentId,extVendorShipmentId} = req.params
   const validationData =
     await shipmentValidator.deleteExtVendorShipment.validateAsync({ extVendorShipmentId, shipmentId, userId });
   const result = await shipmentServices.deleteExtVendorShipmentServices(validationData);
@@ -245,7 +245,7 @@ const checkProductLotsDuplicate = async (req, res) => {
 
 const uploadShipmentCsv = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} uploadShipmentCsv`, {
-    filepath: filePath,
+    filepath: filePath, 
   });
   const validationData =
     await shipmentValidator.uploadShipmentCsv.validateAsync(req.body);
@@ -393,27 +393,17 @@ const getShipmentById = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} shipmentTraceByShipmentId`, {
       filepath: filePath,
     });
-    const result = await shipmentServices.getShipmentTraceService(req.params);
+    const [result,fiberDetails] = await shipmentServices.getShipmentTraceService(req.params);
+    //console.log('fiberDetails',fiberDetails)
     //const responseData = new ShipmentDTOMapper().map(result)
     const responseData = result.map(result=>new ShipmentDTOMapper().map(result))
     res.status(httpStatus.OK).send({
       error: 0,
       msg: SHIPMENTS.FETCHED_SUCCESS_MESSAGE,
       data: responseData,
+      fiberDetails:fiberDetails
     });
-  }
-
-  if (req.query.type == SHIPMENTS.CERTIFICATE_TRACE) {
-    logger.info(`${LoggerMessages.infoMessages.entered} shipmentTraceByShipmentId`, {
-      filepath: filePath,
-    });
-    const result = await shipmentServices.getShipmentTraceService(req.params);
-    res.status(httpStatus.OK).send({
-      error: 0,
-      msg: SHIPMENTS.FETCHED_SUCCESS_MESSAGE,
-      data: result,
-    });
-  }
+  }  
 
   if (req.query.type == SHIPMENTS.GEO_TRACE) {
     logger.info(`${LoggerMessages.infoMessages.entered} geoTraceByShipmentId`, {
@@ -504,6 +494,29 @@ const getShipmentById = async (req, res) => {
       data: result,
     });
   }
+  if (req.query.type == SHIPMENTS.EXTERNAL_SHIPMENT_ID) {
+    const validationData = await shipmentValidator.viewShipment.validateAsync({ shipmentId: req.params.shipmentId });
+    const result = await shipmentServices.getExternalShipmentDetailsById(validationData);
+    const responseData = result.map(result=>new ExternalVendorShipmentDTOMapper().map(result))
+    res.status(httpStatus.OK).send({
+      error: 0,
+      msg: SHIPMENTS.EXTERNAL_SHIPMENT_DETAILS,
+      data: responseData,
+    });
+  }
+  if (req.query.type == SHIPMENTS.DOWNLOAD_CERTIFICATE) {
+    const validationData = await shipmentValidator.viewShipment.validateAsync({ shipmentId: req.params.shipmentId });
+    const data = await shipmentServices.viewTxnCertificate(validationData);
+   // const responseData = new ShipmentDTOMapper().map(data.shipment[0], data.products)
+  
+   const responseData = new ShipmentDTOMapper().map(data.shipment[0], data.products)
+    //const responseData = data.map(result=>new ShipmentDTOMapper().map(data))
+    res.status(httpStatus.OK).send({
+      error: 0,
+      msg: SHIPMENTS.SHIPMENT_CERTIFICATE_DETAILS,
+      data: responseData,
+    });
+  }
   if (req.query.type == SHIPMENTS.VIEW) {
     //console.log("KHANS1234")
     const validationData = await shipmentValidator.viewShipment.validateAsync({ shipmentId: req.params.shipmentId });
@@ -529,9 +542,9 @@ const extVendorProductUpdate = async (req, res) => {
     filepath: filePath,
   });
   const {userId} = req.user
-  const {extVendorShipmentId,productId,productQty,productUom,productDescription,blendPercentage} = req.body
+  const {extVendorShipmentId,productId,productQty,productUom,productDescription,blendPercentage,extVendorShipmentProductId} = req.body
   const validationData =
-    await shipmentValidator.extVendorProductUpdate.validateAsync({extVendorShipmentId,productId,productQty,productUom,productDescription,blendPercentage,userId});
+    await shipmentValidator.extVendorProductUpdate.validateAsync({extVendorShipmentId,productId,productQty,productUom,productDescription,blendPercentage,userId,extVendorShipmentProductId});
 
   const entityData = new ExternalVendorShipmentProductEntityMapper().map(validationData)
    
@@ -722,7 +735,7 @@ const viewShipment = async (req, res) => {
     });
   }
   logger.info(`${LoggerMessages.infoMessages.exited} viewShipment`, { filepath: filePath })
-};
+};`b2`
 
 const getShipments = async (req, res) => {
   const action = req.query;
@@ -738,7 +751,7 @@ const getShipments = async (req, res) => {
     });
   }
   else if (action.action == SHIPMENTS.DOWNLOAD) {
-    const result = await shipmentValidator.downloadShipmentsValidator.validateAsync({ companyId, searchText: action.searchText, shipmentStatus: action.shipmentStatus })
+    const result = await shipmentValidator.downloadShipmentsValidator.validateAsync({ companyId, searchText: action.searchText, shipmentStatus: action.shipmentStatus,fromDate: action.fromDate,toDate: action.toDate })
     let data
     if (action.type == SHIPMENTS.INCOMING) {
       logger.info(`${LoggerMessages.infoMessages.entered} downloadIncomingShipments`, { filepath: filePath })
@@ -751,7 +764,7 @@ const getShipments = async (req, res) => {
       logger.info(`${LoggerMessages.infoMessages.exited} downloadOutgoingShipments`, { filepath: filePath })
     }
 
-    res.status(httpStatus.OK)
+    res.status(httpStatus.OK) 
       .send({
         success: true,
         msg: SHIPMENTS.FETCHED_SUCCESS_MESSAGE,
@@ -918,12 +931,10 @@ const patchShipment = async (req, res) => {
   const {reason,shipmentId,type} = req.body
   logger.info(`${LoggerMessages.infoMessages.entered} patchShipment`, { filepath: filePath })
 
-  const validationData = await shipmentValidator.cancelShipment.validateAsync({userId,reason,shipmentId,action});
-
   if(req.body.action == SHIPMENTS.CANCEL_SHIPMENT){
 
     logger.info(`${LoggerMessages.infoMessages.entered} cancelShipment`, { filepath: filePath })
-
+    const validationData = await shipmentValidator.cancelShipment.validateAsync({userId,reason,shipmentId,action});
       const result = await shipmentServices.cancelShipmentServices(validationData);
       res.status(httpStatus.OK).send({
         error: 0,
@@ -934,6 +945,7 @@ const patchShipment = async (req, res) => {
     }
     else if(req.body.action == SHIPMENTS.REJECT_SHIPMENT){
       logger.info(`${LoggerMessages.infoMessages.entered} rejectShipment`, { filepath: filePath })
+      const validationData = await shipmentValidator.cancelShipment.validateAsync({userId,reason,shipmentId,action});
       const result = await shipmentServices.rejectShipmentServices(validationData)
       res.status(httpStatus.OK).send({
         error: 0,
@@ -945,6 +957,7 @@ const patchShipment = async (req, res) => {
 
     else if(req.body.action == SHIPMENTS.PLACE_SHIPMENT){
       logger.info(`${LoggerMessages.infoMessages.entered} placeShipment`, { filepath: filePath })
+      const validationData = await shipmentValidator.cancelShipment.validateAsync({userId,reason,shipmentId,action});
       const result = await shipmentServices.placeShipmentServices(validationData)
       res.status(httpStatus.OK).send({
         error: 0,
@@ -955,7 +968,7 @@ const patchShipment = async (req, res) => {
     else if(req.body.action == SHIPMENTS.REVERSAL){
 
       logger.info(`${LoggerMessages.infoMessages.entered} reversalShipment`, { filepath: filePath })
-  
+      const validationData = await shipmentValidator.cancelShipment.validateAsync({userId,reason,shipmentId,action});
         const result = await shipmentServices.updateReversalReceRejShipmentServices(validationData);
         res.status(httpStatus.OK).send({
           error: 0,
@@ -1009,7 +1022,7 @@ const patchShipment = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.exited} patchShipment`, { filepath: filePath })
 }
 
-const patchShipmentById = async (req, res) => {
+const patchShipmentById = async (req, res) => { 
   const action = req.body
   const receive = req.body
   const { companyId, userId } = req.user

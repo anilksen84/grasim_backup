@@ -25,8 +25,7 @@ const createCompanyBusinessUnitValidator = Joi.object().keys({
     state: Joi.string().required(),
     city: Joi.string().required(),
     zip: Joi.string().required(),
-    emailAddress: Joi.string()
-        .email({ minDomainSegments: 2, tlds: { allow: ['com', 'net'] } }), // EMAIL VALIDATION
+    emailAddress: Joi.string().required(), // EMAIL VALIDATION
     isdCode: Joi.string().required(),
     phoneNumber: Joi.string().required(),
 }).options({ abortEarly: false })

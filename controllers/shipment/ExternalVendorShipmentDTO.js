@@ -6,6 +6,9 @@ import CompanyDTO from "../company/CompanyDTO.js"
 
 
 class ExternalVendorShipmentDTO {
+    extVendorShipmentId
+    productId
+    extVendorShipmentProductId
     shipmentId
     invoiceNumber
     invoiceDate

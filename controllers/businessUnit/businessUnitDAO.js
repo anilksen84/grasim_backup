@@ -142,13 +142,49 @@ const getAllBusniessUnitsList = async (values) => {
       INNER JOIN company c ON c.company_id = cb.company_id    
       WHERE 	c.is_active = 1 AND c.is_deleted=0 AND cb.is_deleted=0
       AND (	$searchText :: varchar is null 
-            OR c.company_name like concat('%', $searchText :: varchar, '%')
-            OR cb.company_bu_name like concat('%', $searchText :: varchar, '%')
-            OR cb.state like concat('%', $searchText :: varchar, '%')
-            OR cb.city like concat('%', $searchText :: varchar, '%')   
-            OR cb.email_address like concat('%', $searchText :: varchar, '%') 
-            OR cb.country like concat('%', $searchText :: varchar, '%') )
+            OR c.company_name ILIKE concat($searchText :: varchar, '%')
+            OR cb.company_bu_name ILIKE concat($searchText :: varchar, '%')
+            OR cb.state ILIKE concat($searchText :: varchar, '%')
+            OR cb.city ILIKE concat( $searchText :: varchar, '%')   
+            OR cb.email_address ILIKE concat($searchText :: varchar, '%') 
+            OR cb.country ILIKE concat( $searchText :: varchar, '%') )
       ORDER BY cb.company_bu_id desc LIMIT $pageSize OFFSET $recordStartCount ;`,
+      {
+        type: QueryTypes.SELECT,
+        bind: values,
+      }
+    );
+  
+    return businessUnitList;
+  };
+
+  const getAllBusniessUnitsListDownload = async (values) => {
+    const businessUnitList = await sequelize.query(
+      `SELECT 
+          c.company_name,
+          c.company_id,
+          cb.company_bu_id,
+          cb.company_bu_name,
+          cb.company_bu_address,
+          cb.country,
+          cb.state,
+          cb.city,
+          cb.zip,
+          cb.email_address,
+          cb.phone_number,
+          cb.created_date,
+          cb.modified_date
+      FROM company_bu cb
+      INNER JOIN company c ON c.company_id = cb.company_id    
+      WHERE 	c.is_active = 1 AND c.is_deleted=0 AND cb.is_deleted=0
+      AND (	$searchText :: varchar is null 
+            OR c.company_name ILIKE concat($searchText :: varchar, '%')
+            OR cb.company_bu_name ILIKE concat( $searchText :: varchar, '%')
+            OR cb.state ILIKE concat( $searchText :: varchar, '%')
+            OR cb.city ILIKE concat($searchText :: varchar, '%')   
+            OR cb.email_address ILIKE concat($searchText :: varchar, '%') 
+            OR cb.country ILIKE concat($searchText :: varchar, '%') )
+      ORDER BY cb.company_bu_id desc;`,
       {
         type: QueryTypes.SELECT,
         bind: values,
@@ -167,12 +203,12 @@ const getAllBusniessUnitsList = async (values) => {
         INNER JOIN company c ON c.company_id = cb.company_id    
         WHERE 	c.is_active = 1 AND c.is_deleted=0 AND cb.is_deleted=0
         AND (	$searchText :: varchar is null 
-              OR c.company_name like concat('%', $searchText :: varchar, '%')
-              OR cb.company_bu_name like concat('%', $searchText :: varchar, '%')
-              OR cb.state like concat('%', $searchText :: varchar, '%')
-              OR cb.city like concat('%', $searchText :: varchar, '%')   
-              OR cb.email_address like concat('%', $searchText :: varchar, '%') 
-              OR cb.country like concat('%', $searchText :: varchar, '%') )`,
+              OR c.company_name ILIKE concat($searchText :: varchar, '%')
+              OR cb.company_bu_name ILIKE concat($searchText :: varchar, '%')
+              OR cb.state ILIKE concat($searchText :: varchar, '%')
+              OR cb.city ILIKE concat($searchText :: varchar, '%')   
+              OR cb.email_address ILIKE concat($searchText :: varchar, '%') 
+              OR cb.country ILIKE concat($searchText :: varchar, '%') )`,
         {
           type: QueryTypes.SELECT,
           bind: values,
@@ -239,5 +275,6 @@ export default {
     checkIfBUExists,
     getAllBusniessUnitsListCount,
     updateInCompanyBusinessUnitTable,
-    getCompanyBuName
+    getCompanyBuName,
+    getAllBusniessUnitsListDownload
 }

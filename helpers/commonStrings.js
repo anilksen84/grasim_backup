@@ -86,6 +86,8 @@ const COMPANIES = {
     UPDATED_SUCCESS_MESSAGE: "UPDATED SUCCESSFULLY",
     DELETED_SUCCESS_MESSAGE: "DELETED SUCCESSFULLY",
     CREATED_SUCCESS_MESSAGE: "CREATED SUCCESSFULLY",
+    APRROVE_SUCCESS_MESSAGE: "COMPANY APPROVED SUCCESSFULLY",
+    REJECT_SUCCESS_MESSAGE: "COMPANY REJECTED SUCCESSFULLY",
     LINK_PARENT: "link",
     UPDATE_TO_NORMAL: "update-to-normal",
     APPROVE: "approve",
@@ -113,6 +115,7 @@ const COMPANIES = {
     PULP: 10,
     BUYING_HOUSE: 8,
     PARTNER: 'vcpPartner',
+    ALREADY_EXISTS:'Company Name already exists.'
 }
 
 
@@ -127,6 +130,7 @@ const BANNERS = {
 const AUDIT = {
 
     FETCHED_SUCCESS_MESSAGE: "FETCHED SUCCESSFULLY",
+    UPDATED_SUCCESS_MESSAGE: "UPDATED SUCCESSFULLY"
 }
 
 
@@ -145,6 +149,7 @@ const SHIPMENTS = {
     UNLINK: "unlink",
     PRODUCT_LOTS: "product-lots",
     EXTERNAL_SHIPMENT: "external-shipment",
+    EXTERNAL_SHIPMENT_ID: "external-shipment-id",
     COUNT: "count",
     SHIPMENT_CREATED: "Shipment created successfully",
     SHIPMENT_DELETED: "Shipment deleted successfully",
@@ -184,7 +189,9 @@ const SHIPMENTS = {
     GET_COMPANY_BU: "Company BU list extracted successfully",
     TRUE: "true",
     CHECK_LOT_EXISTS: "checkLotExists",
-    VIEW: "view"
+    VIEW: "view",
+    DOWNLOAD_CERTIFICATE:"downloadCertificate",
+    SHIPMENT_CERTIFICATE_DETAILS: "Shipment certificate details successfully"
     // SHIPMENT_CREATED: "Shipment created successfully",
     // SHIPMENT_DELETED: "Shipment deleted successfully",
     // EXTERNAL_SHIPMENT_CREATED: "External vendor shipment successfully",

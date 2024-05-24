@@ -121,9 +121,139 @@ const getAuditListing = async(results)=>{
     });
     return res;
 }
+
+const getAuditDisplayCount = async(results)=>{
+    
+    const res = await sequelize.query(`SELECT COUNT(*) FROM audit_display_preference 
+    WHERE company_key_id = $companyId AND is_deleted=0`,{
+    type: QueryTypes.SELECT,
+    bind: results
+});
+
+return res[0].count;
+
+}
+
+const insertAuditTrail = async (value) => {
+    await sequelize.query(`INSERT INTO  audit_display_preference  ( audit_display_preference_id,company_key_id ,  sd_seller_col ,  sd_buyer_col , 
+        sd_invoice_number_col ,  sd_MoT_col , sd_country_col ,
+        sd_state_col , sd_city_col , sd_buyer_country_col ,
+        sd_buyer_state_col , sd_buyer_city_col , sd_shipment_date_col , 
+        sd_received_date_col ,  pd_product_col ,  pd_quantity_col , 
+         pd_description_col ,  tier_brand , tier_garmentor , tier_ffm , tier_gfm , tier_pulp , tier_forest , tier_birla , tier_spinner , tier_trader , tier_integrated_player , tier_buying_house , tier_yarn_dyer ,
+        tier_invoice_number_col ,  tier_MoT_col , tier_seller_country_col ,
+        tier_seller_state_col , tier_seller_city_col , tier_buyer_country_col ,
+        tier_buyer_state_col , tier_buyer_city_col , tier_shipment_date_col , 
+        tier_received_date_col ,  tier_product_col ,  tier_quantity_col , 
+          tier_description_col , 
+        modified_by ,  modified_date )
+VALUES ((Select MAX(audit_display_preference_id) from audit_display_preference)+1, $companyId, $sdSellerCol, $sdBuyerCol, 
+       $sdInvoiceNumberCol, $sdMotCol,$sdCountryCol,
+       $sdStateCol,$sdCityCol,$sdBuyerCountryCol,
+       $sdBuyerStateCol,$sdBuyerCityCol,$sdShipmentDateCol, 
+       $sdReceivedDateCol, $pdProductCol, $pdQuantityCol, 
+        $pdDescriptionCol, $tierBrand,$tierGarmentor,$tierFfm,$tierGfm,$tierPulp,$tierForest,$tierBirla,$tierSpinner,$tierTrader,$tierIntegratedPlayer,$tierBuyingHouse,$tierYarnDyer,
+       $tierInvoiceNumberCol, $tierMotCol,$tierSellerCountryCol,
+       $tierSellerStateCol,$tierSellerCityCol,$tierBuyerCountryCol,
+       $tierBuyerStateCol,$tierBuyerCityCol,$tierShipmentDateCol, 
+       $tierReceivedDateCol, $tierProductCol, $tierQuantityCol, 
+        $tierDescriptionCol,
+       $userId, now()
+       );`,
+       
+        {
+            bind: value,
+            type: QueryTypes.INSERT
+        }
+    );
+}
+
+const updateAuditTrail = async (value) => {
+    await sequelize.query(`UPDATE audit_display_preference
+    SET sd_seller_col = $sdSellerCol,
+        sd_buyer_col = $sdBuyerCol,
+        sd_invoice_number_col = $sdInvoiceNumberCol,
+        sd_MoT_col = $sdMotCol,
+        sd_country_col = $sdCountryCol,
+        sd_state_col = $sdStateCol,
+        sd_city_col = $sdCityCol,
+        sd_buyer_country_col = $sdBuyerCountryCol,
+        sd_buyer_state_col = $sdBuyerStateCol,
+        sd_buyer_city_col = $sdBuyerCityCol,
+        sd_shipment_date_col = $sdShipmentDateCol,
+        sd_received_date_col = $sdReceivedDateCol,
+        pd_product_col = $pdProductCol,
+        pd_quantity_col = $pdQuantityCol,
+        pd_description_col = $pdDescriptionCol,
+        tier_brand = $tierBrand,
+        tier_garmentor = $tierGarmentor,
+        tier_ffm = $tierFfm,
+        tier_gfm = $tierGfm,
+        tier_forest = $tierForest,
+        tier_birla = $tierBirla,
+        tier_pulp = $tierPulp,
+        tier_spinner = $tierSpinner,
+        tier_trader = $tierTrader,
+        tier_integrated_player = $tierIntegratedPlayer,
+        tier_buying_house = $tierBuyingHouse,
+        tier_yarn_dyer = $tierYarnDyer,                
+        tier_invoice_number_col = $tierInvoiceNumberCol,
+        tier_MoT_col = $tierMotCol,
+        tier_seller_country_col = $tierSellerCountryCol,
+        tier_seller_state_col = $tierSellerStateCol,
+        tier_seller_city_col = $tierSellerCityCol,
+        tier_buyer_country_col = $tierBuyerCountryCol,
+        tier_buyer_state_col = $tierBuyerStateCol,
+        tier_buyer_city_col = $tierBuyerCityCol,
+        tier_shipment_date_col = $tierShipmentDateCol,
+        tier_received_date_col = $tierReceivedDateCol,
+        tier_product_col = $tierProductCol,
+        tier_quantity_col = $tierQuantityCol,
+        tier_description_col = $tierDescriptionCol,
+        
+        modified_by = $userId,
+        modified_date = now()
+        
+        
+WHERE company_key_id = $companyId AND is_deleted=0;`,
+        {
+            bind: value,
+            type: QueryTypes.UPDATE
+        });
+    return 1;
+}
+
+const getCompanyIdByAssetsId = async(results)=>{
+    
+    const res = await sequelize.query(`SELECT o.order_company_key_id as companyId    
+    FROM orders o
+		INNER JOIN vw_companies vwc ON vwc.company_key_id = o.order_company_key_id
+		WHERE o.asset_id = $assetId 
+			AND vwc.company_type_shortname = 'BR'
+			AND o.is_deleted=0 AND vwc.is_deleted=0 ;`,{
+    type: QueryTypes.SELECT,
+    bind: results
+});
+
+
+if(res.length > 0){
+    
+    return res[0].companyid;
+}else{
+    return 0;
+}
+
+
+
+}
+
 export default {
     getAuditListing,
     getAuditDisplay,
     getTotalrecordCount,
-    getCompanyId
+    getCompanyId,
+    getAuditDisplayCount,
+    updateAuditTrail,
+    insertAuditTrail,
+    getCompanyIdByAssetsId
 }

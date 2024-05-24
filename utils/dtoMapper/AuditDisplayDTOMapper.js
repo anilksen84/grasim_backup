@@ -12,8 +12,8 @@ class AuditDisplayDTOMapper extends IDTOMapper {
         audit.companyKeyId = data.company_key_id
         audit.sdSellerCol = data.sd_seller_col
         audit.sdBuyerCol = data.sd_buyer_col
-        audit.sdInvoiceCumberCol = data.sd_invoice_number_col
-        audit.sdMotCol = data.sd_MoT_col
+        audit.sdInvoiceNumberCol = data.sd_invoice_number_col
+        audit.sdMotCol = data.sd_mot_col
         audit.sdCountryCol = data.sd_country_col
         audit.sdStateCol = data.sd_state_col
         audit.sdCityCol = data.sd_city_col
@@ -35,11 +35,12 @@ class AuditDisplayDTOMapper extends IDTOMapper {
         audit.tierForest = data.tier_forest
         audit.tierBirla = data.tier_birla
         audit.tierInvoiceNumberCol = data.tier_invoice_number_col
-        audit.tierMotCol = data.tier_MoT_col
+        audit.tierMotCol = data.tier_mot_col
         audit.tierSellerCountryCol = data.tier_seller_country_col
         audit.tierSellerStateCol = data.tier_seller_state_col
         audit.tierSellerCityCol = data.tier_seller_city_col
-        audit.tierBuyerStateCol = data.tier_buyer_country_col
+        audit.tierBuyerCountryCol = data.tier_buyer_country_col
+        audit.tierBuyerStateCol = data.tier_buyer_state_col
         audit.tierBuyerCityCol = data.tier_buyer_city_col
         audit.tierShipmentDateCol = data.tier_shipment_date_col
         audit.tierReceivedDateCol = data.tier_received_date_col

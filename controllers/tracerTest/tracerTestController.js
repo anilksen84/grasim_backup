@@ -69,13 +69,15 @@ const getAllTracerTRF = async (req, res) => {
           variableList
         );
       //Service Call
-      [responseData,totalRecordsCounts] = await tracerTestService.getTracerTRFListForNonBrand(
+      [data,responseData] = await tracerTestService.getTracerTRFListForNonBrand(
         validatorResult
       );
       //calling DTO mapper (to convert the keys from snake case to camel case)
-      data = responseData.map((tracerTest) =>
+      var mappedData = data.map((tracerTest) =>
         new tracerTestDTOMapper().map(tracerTest)
       );
+
+      data = [responseData[0], mappedData]
       successMessage = tracerTestMessage.success.fetchedTRFRecords;
       break;
 
@@ -113,7 +115,7 @@ const getAllTracerTRF = async (req, res) => {
         new tracerTestDTOMapper().map(tracerTest)
       );
       data = [responseData[0], mappedData]
-      // Setting Success Message
+      // Setting Success Message 
       successMessage = tracerTestMessage.success.fetchData;
       break;
 
@@ -157,7 +159,7 @@ const getAllTracerTRF = async (req, res) => {
       error: 0,
       message: successMessage,
       data: mappedData,
-      totalRecords: responseData[0].count,
+      totalRecords: parseInt(responseData[0].count), 
     });
   } else {
     res.status(httpStatus.OK).send({
@@ -274,9 +276,12 @@ const getAllTracerTRFById = async (req, res) => {
       validatorResult = await tracerTestValidator.validateForTrfId.validateAsync(req.params);
       // Service Call
       data = await tracerTestService.trfByTracerId(validatorResult);
-      data = data.map((tracerTest) =>
-        new tracerTestDTOMapper().map(tracerTest)
-      );
+      const responseData = new tracerTestDTOMapper().map(data.data[0], data.documentData)
+      //console.log(data)
+      data = responseData
+     // data = data.map((tracerTest) =>
+      //  new tracerTestDTOMapper().map(tracerTest) 
+     // ); 
       // Setting Success Message
       successMessage = tracerTestMessage.success.fetchData;
 
@@ -349,6 +354,7 @@ const createTracerTest = async (req, res) => {
     success: true,
     error: 0,
     message: successMessage,
+    data:trfIdData
   });
   // Log exit
   logger.info(`${LoggerMessages.infoMessages.exited}createTracerTest`, {
@@ -516,22 +522,64 @@ const setTracerTestStatus = async (req, res) => {
     case TRCER_TESTS.SUBMIT:
       logger.info("Inside Submit TRF Case", { errorContext: errorContext });
       //Validate Data
-      validatorResult =
-        await tracerTestValidator.validateForUpdateDeleteTRF.validateAsync(
-          reqValues
-        );
-      //calling Entity mapper for Tracer Test Entity (to convert the keys from camel case to snake case)
-      requestData = new tracerTestEntityMapper().map(validatorResult);
-      //Service Call
-      trfIdExistCount = await tracerTestService.checkExistTrf(requestData); //check is TRF doc alreday exists
-      if (trfIdExistCount[0].count != 0) {
-        data = await tracerTestService.submitTracerTRF(requestData); //If TRF exists then the submit TRF Service is called
-      } else {
-        throw new apiError.APIError(
-          httpStatus.CONFLICT,
-          tracerTestMessage.error.trfNotExists
-        ); //If TRF does not exists throws error
-      }
+      var trfIds = req.body.trfIds
+      var myArray = new Array();
+      
+      console.log('trfIds',trfIds)
+      if (trfIds.indexOf(',') > -1){ 
+          myArray = trfIds.split(",");
+          
+          if(myArray.length > 0) {
+            console.log('length',myArray.length)
+            for(let i = 0; i < myArray.length; i++){
+              
+              var reqValues1 = { trfId: parseInt(myArray[i]), userId: req.user.userId };
+          validatorResult =
+            await tracerTestValidator.validateForUpdateDeleteTRF.validateAsync(
+              reqValues1
+            );
+          // 
+            console.log('reqValues',reqValues)
+          //calling Entity mapper for Tracer Test Entity (to convert the keys from camel case to snake case)
+          requestData = new tracerTestEntityMapper().map(validatorResult);
+          //Service Call
+          trfIdExistCount = await tracerTestService.checkExistTrf(requestData); //check is TRF doc alreday exists
+          if (trfIdExistCount[0].count != 0) {
+            data = await tracerTestService.submitTracerTRF(requestData); //If TRF exists then the submit TRF Service is called
+          } else {
+            throw new apiError.APIError(
+              httpStatus.CONFLICT,
+              tracerTestMessage.error.trfNotExists
+            ); //If TRF does not exists throws error
+          }
+    }
+  }
+  }else{
+    
+    
+    var reqValues1 = { trfId: parseInt(trfIds), userId: req.user.userId };
+    validatorResult =
+    await tracerTestValidator.validateForUpdateDeleteTRF.validateAsync(
+      reqValues1
+    );
+
+    requestData = new tracerTestEntityMapper().map(validatorResult);
+    //Service Call
+    console.log('requestData',requestData)
+    trfIdExistCount = await tracerTestService.checkExistTrf(requestData); //check is TRF doc alreday exists
+    if (trfIdExistCount[0].count != 0) {
+      data = await tracerTestService.submitTracerTRF(requestData); //If TRF exists then the submit TRF Service is called
+    } else {
+      throw new apiError.APIError(
+        httpStatus.CONFLICT,
+        tracerTestMessage.error.trfNotExists
+      ); //If TRF does not exists throws error
+    }
+
+
+
+  }
+    
       successMessage = tracerTestMessage.success.submittedTRFRecord;
       break;
     case TRCER_TESTS.UPDATE_REFERNCE_COURIER:

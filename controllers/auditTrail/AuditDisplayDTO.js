@@ -3,13 +3,13 @@
 class AuditDisplayDTO {
     auditDisplayPreferenceId
     companyKeyId
+    sdInvoiceNumberCol
     sdSellerCol
-    sdBuyerCol 
-    sdInvoiceCumberCol
     sdMotCol
     sdCountryCol
     sdStateCol
     sdCityCol
+    sdBuyerCol
     sdBuyerCountryCol
     sdBuyerStateCol
     sdBuyerStateCol
@@ -33,6 +33,7 @@ class AuditDisplayDTO {
     tierSellerCountryCol
     tierSellerStateCol
     tierSellerCityCol
+    tierBuyerCountryCol
     tierBuyerStateCol
     tierBuyerCityCol
     tierShipmentDateCol
@@ -45,7 +46,7 @@ class AuditDisplayDTO {
     tierBuyingHouse
     tierIntegratedPlayer
     tierYarnDyer
-        
+
 }
 
 export default AuditDisplayDTO

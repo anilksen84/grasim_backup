@@ -89,14 +89,28 @@ const getTagDispatchDetails = async(value) => {
 }
 
 // Returns the tag count for Tagging team
-const getTotalTags = async() => {
+const getTotalTags = async(value) => {
     const totalrecords = await sequelize.query(`SELECT count(*) FROM tagging_request
     LEFT JOIN orders on orders.order_id = tagging_request.order_id
     INNER JOIN company on tagging_request.order_company_key_id = company.company_id
     LEFT JOIN tagging_dispatch_info on tagging_dispatch_info.tag_id = tagging_request.tag_id
     WHERE 
-    tagging_request.is_deleted = 0;`);
-    return totalrecords[0][0].count;
+    tagging_request.is_deleted = 0 
+    AND (	$searchText :: varchar = '' 
+    OR orders.order_number like concat('%', $searchText, '%')                
+)
+AND (
+    $fromDate :: varchar = '' OR $toDate :: varchar = '' 
+    OR (
+            tagging_request.created_date >= CAST($fromDate AS DATE)  
+            AND tagging_request.created_date < DATE_ADD(CAST($toDate AS DATE), INTERVAL '1 DAY')
+        )				
+ )`,
+{
+    bind: value,
+    type: QueryTypes.SELECT
+})
+    return totalrecords[0].count;
 }
 
 const getTags = async(value) => {
@@ -154,7 +168,53 @@ LEFT JOIN tagging_dispatch_info on tagging_dispatch_info.tag_id = tagging_reques
 WHERE 
 tagging_request.is_deleted = 0
 AND (	$searchText :: varchar = '' 
-        OR orders.order_number like concat('%', $searchText, '%')                
+        OR orders.order_number ILIKE concat($searchText, '%')                
+    )
+ AND (
+    	$fromDate :: varchar = '' OR $toDate :: varchar = '' 
+        OR (
+        		tagging_request.created_date >= CAST($fromDate AS DATE)  
+        		AND tagging_request.created_date < DATE_ADD(CAST($toDate AS DATE), INTERVAL '1 DAY')
+        	)				
+     )
+ORDER BY tagging_request.tag_id DESC 
+LIMIT $pageSize OFFSET $recordStartCount;`,
+    {
+        bind: value,
+        type: QueryTypes.SELECT
+    })
+}
+
+const getTagsDownload = async(value) => {
+    // Need to check dateFilter, doesn't seems to be working here.
+    return await sequelize.query(`SELECT style_no,
+    company.company_name,tagging_liva_images.document_name,
+    (CASE 
+		WHEN (is_cancelled = 1) THEN 'Cancelled'
+		WHEN ( tagging_dispatch_info.is_acknowledge = 1 and tagging_request.is_short_closed = 1) THEN 'Short Closed Acknowledged'
+        WHEN (tagging_dispatch_info.is_acknowledge = 1) THEN 'Acknowledged'
+		WHEN (is_short_closed = 1) THEN 'Short Closed'
+       
+       WHEN ((SELECT sum(tagging_dispatch_info.quantity_dispatched) from tagging_dispatch_info where tagging_dispatch_info.tag_id = tagging_request.tag_id) 
+        < quantity_requested and tagging_dispatch_info.is_acknowledge <> 1) THEN 'Partially Dispatched'
+		WHEN (is_dispatched = 1) THEN 'Dispatched'
+		ELSE 'Not Dispatched'
+	END) AS status ,
+    fibre,label,garment_type,color,remarks,quantity_requested,
+    tagging_dispatch_info. quantity_dispatched,tagging_dispatch_info.courier_service,tagging_dispatch_info.d_contact_name,tagging_dispatch_info.d_contact_no,tagging_dispatch_info.dispatch_date,
+        tagging_request.contact_name,
+        tagging_request.contact_no,
+        tagging_dispatch_info.receive_date,
+        address,users.email, tagging_request.tag_id
+    FROM 
+    tagging_request
+    LEFT JOIN company on tagging_request.order_company_key_id = company.company_id
+    LEFT JOIN tagging_dispatch_info on tagging_request.tag_id = tagging_dispatch_info.tag_id
+    LEFT JOIN tagging_liva_images on tagging_request.liva_id = tagging_liva_images.liva_id
+    LEFT JOIN users on tagging_request.created_by = users.user_id 
+    WHERE tagging_request.is_deleted = 0 
+AND (	$searchText :: varchar = '' 
+        OR style_no like concat('%', $searchText, '%')                
     )
  AND (
     	$fromDate :: varchar = '' OR $toDate :: varchar = '' 
@@ -227,7 +287,7 @@ LEFT JOIN tagging_dispatch_info on tagging_dispatch_info.tag_id = tagging_reques
 WHERE 
 tagging_request.is_deleted = 0
 AND (	$searchText :: varchar = '' 
-        OR orders.order_number like concat('%', $searchText, '%')                
+        OR orders.order_number ILIKE concat( $searchText, '%')                
     )
  AND (
     	$fromDate :: varchar = '' OR $toDate :: varchar = '' 
@@ -248,13 +308,23 @@ LIMIT $pageSize OFFSET $recordStartCount;`,
 // Returns the tag count for Brand and Garment
 const getTotalTagsByCompany = async(value) => {
     return await sequelize.query(`SELECT count(*)
-    FROM tagging_request
+FROM tagging_request
 LEFT JOIN orders on orders.order_id = tagging_request.order_id
 INNER JOIN company on tagging_request.order_company_key_id = company.company_id
 LEFT JOIN tagging_dispatch_info on tagging_dispatch_info.tag_id = tagging_request.tag_id
 
 WHERE 
 tagging_request.is_deleted = 0
+AND (	$searchText :: varchar = '' 
+        OR orders.order_number ILIKE concat( $searchText, '%')                
+    )
+ AND (
+    	$fromDate :: varchar = '' OR $toDate :: varchar = '' 
+        OR (
+        		tagging_request.created_date >= CAST($fromDate AS DATE)  
+        		AND tagging_request.created_date < DATE_ADD(CAST($toDate AS DATE), INTERVAL '1 DAY')
+        	)				
+     )
      AND tagging_request.created_by = ANY($userIdList::int[])`,
      {
          bind: value,
@@ -264,6 +334,7 @@ tagging_request.is_deleted = 0
 }
 
 const dispatchTag = async(value) => {
+    // console.log("VALUEEEEEEEE is",value)
     await sequelize.transaction(async (t) => {
         await sequelize.query(`
         INSERT INTO tagging_dispatch_info (dispatch_id, tag_id, quantity_dispatched, courier_service, tag_weight, d_contact_name, d_contact_no, dispatch_date, created_by)
@@ -276,7 +347,9 @@ const dispatchTag = async(value) => {
     
         await sequelize.query(`
         UPDATE tagging_request 
-		SET is_dispatched = 1
+		SET is_dispatched = 1,
+        liva_id = $liva_id,
+        is_approved = 1
 	    WHERE tag_id = $tag_id; 
         `, {
           bind: value,
@@ -323,7 +396,43 @@ const updateTracerCertificateName = async (values) => {
     return resp;
   }
 
+// Return the path of selected liva logo for tag
+const getTagLivaLogo = async(value) => {
+    return await sequelize.query(`SELECT document_file_name
+    FROM tagging_liva_images 
+    WHERE liva_id = $liva_id AND is_deleted = 0 ;`,
+     {
+         bind: value,
+         type: QueryTypes.SELECT
+     })
+
+}
+
+// Return the path of FPT/GPT Report
+const getFptGptReportName = async(value) => {
+    return await sequelize.query(`SELECT fpt_gpt_report_name
+    FROM tagging_request
+    WHERE tag_id = $tag_id AND is_deleted = 0 ;`,
+     {
+         bind: value,
+         type: QueryTypes.SELECT
+     })
+
+}
+
+// Return the path of Tracer Certificate Name
+const getTracerCertificateName = async(value) => {
+    return await sequelize.query(`SELECT tracer_certifcate_name
+    FROM tagging_request 
+    WHERE tag_id = $tag_id AND is_deleted = 0 ;`,
+     {
+         bind: value,
+         type: QueryTypes.SELECT
+     })
+
+}
+
 export default {
-    acknowledgeTagRequest, shortCloseTagRequest, saveTagImage, declineTagRequest, getTagDispatchDetails, getTags, getTagsByCompany, getTotalTags, getTotalTagsByCompany, getRequestTagsEmailUsers,
-    getDispatchTagsEmailUsers, dispatchTag, createTagRequest, updateFptGptReportName, updateTracerCertificateName
+    acknowledgeTagRequest, shortCloseTagRequest, saveTagImage, declineTagRequest, getTagDispatchDetails, getTags, getTagsDownload, getTagsByCompany, getTotalTags, getTotalTagsByCompany, getRequestTagsEmailUsers,
+    getDispatchTagsEmailUsers, dispatchTag, createTagRequest, updateFptGptReportName, updateTracerCertificateName, getTagLivaLogo, getFptGptReportName, getTracerCertificateName
 }

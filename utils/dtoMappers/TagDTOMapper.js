@@ -52,6 +52,11 @@ class TagDTOMapper extends IDTOMapper {
             tags.dispatchDate = data.dispatch_date
             tags.quantityDispatched = data.quantity_dispatched
             tags.totalDispatched = data.total_dispatched
+            tags.dContactName = data.d_contact_name
+            tags.dContactNo = data.d_contact_no
+            tags.tagStatus = data.status
+            tags.courierService = data.courier_service
+            tags.documentName = data.document_name
             return tags
         }
 

@@ -42,20 +42,25 @@ const getTagDispatchDetails = async (value) => {
 
 const getTags = async ( action, fromDate = '', toDate = '', searchText ='', pageSize=12 , pageNumber=1 ) => {
     if( action === TAGS.DOWNLOAD) {
-        const totalRecords = await tagDAO.getTotalTags();
-        const tags = await tagDAO.getTags({ searchText, fromDate, toDate, "pageSize":totalRecords , "recordStartCount":0 });
-        return tags.map((tag) => new TagDTOMapper().map(tag))
+        const totalRecords = await tagDAO.getTotalTags({ searchText, fromDate, toDate });
+        const tags = await tagDAO.getTagsDownload({ searchText, fromDate, toDate, "pageSize":totalRecords , "recordStartCount":0 });
+        const result = tags.map((tag) => new TagDTOMapper().map(tag))
+        return [result, totalRecords]
     } else {
         const recordEndCount = pageNumber * pageSize; // SETTING END COUNT
         const recordStartCount = recordEndCount - pageSize; // GETTING START COUNT FROM END COUNT
+        const totalRecords = await tagDAO.getTotalTags({ searchText, fromDate, toDate });
         const tags = await tagDAO.getTags({ searchText, fromDate, toDate, pageSize , recordStartCount });
-        return tags.map((tag) => new TagDTOMapper().map(tag))
+        const result = tags.map((tag) => new TagDTOMapper().map(tag))
+        // console.log("TOTAL RECORDS IS", totalRecords)
+        return [result, totalRecords]
     }
 }
 
 const dispatchTag = async (value) => {
     value.dispatchId = await getNextIdToInsert("dispatch_id","tagging_dispatch_info");
     const dispatchTagEntity = new DispatchTagEntityMapper().map(value);
+    dispatchTagEntity.liva_id = value.livaId;
      const orderId = await getIdFunc("order_id","tagging_request","tag_id",dispatchTagEntity.tag_id);
      const brandCompanyId = await getIdFunc("order_company_key_id","orders","order_id",orderId);
      const supplierCompanyId = await getIdFunc("supplier_company_key_id","orders","order_id",orderId);
@@ -104,7 +109,20 @@ const updateTracerCertificateName = async (values) => {
     return resp;
   }
 
+const getTagLivaLogo = async (values) => {
+    return await tagDAO.getTagLivaLogo(values);
+}
+
+const getFptGptReportName = async (values) => {
+    return await tagDAO.getFptGptReportName(values);
+}
+
+const getTracerCertificateName = async (values) => {
+    return await tagDAO.getTracerCertificateName(values);
+}
+
 export default {
     acknowledgeTagRequest, shortCloseTagRequest, saveTagImage, declineTagRequest, getTagDispatchDetails, getTags, getRequestTagsEmailUsers,
-    getDispatchTagsEmailUsers, dispatchTag, createTagRequest, getTagsByCompany, updateFptGptReportName, updateTracerCertificateName
+    getDispatchTagsEmailUsers, dispatchTag, createTagRequest, getTagsByCompany, updateFptGptReportName, updateTracerCertificateName, getTagLivaLogo,
+    getFptGptReportName, getTracerCertificateName
 }

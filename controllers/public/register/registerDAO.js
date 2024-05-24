@@ -4,16 +4,16 @@ import { QueryTypes } from 'sequelize';
 const createCompany = async (value) => {
   console.log('vvvv',value)
     const result =  await sequelize.query(`INSERT INTO company ( company_id,company_name, company_address, parent_company_id, company_url, company_desc, company_gst,
-    country, state, city, zip, email_address, isd_code,phone_number, referred_name, referred_company_name, referred_email, referred_phone,latitude, longitude, is_external,is_export,is_active, additional_phone,
-created_by, created_date)
+    country, state, city, zip, email_address, isd_code,phone_number, referred_name, referred_company_name, referred_email, referred_phone,is_active, additional_phone,
+created_by, created_date,additional_isd_code)
 VALUES ((select MAX(company_id) from company) + 1, $companyName, $companyAddress, $parentCompanyId, $companyUrl, $companyDesc, $companyGst, $country, $state, $city, $zip,$emailAddress,$uIsdCode, $phoneNumber, $referredName, $referredCompanyName, $referredEmail, $referredPhone,
-$latitudeNo, $longitudeNo, $isExternal ,$isExport, $isActive, $uAdditionalPhone,$userId, now())`,
+  $isActive, $uAdditionalPhone,1, now(),$additionalIsdCode)`,
   {
     bind: value,
     type: QueryTypes.INSERT
 });
 return result;
-};      
+};           
 
 const createCompanyTypeMap = async (value) => {
   console.log('map',value)
@@ -56,8 +56,8 @@ const createCompanyRoles = async (value) => {
 }
 
 const createUser = async (value) => {
-  const result =  await sequelize.query(`INSERT INTO users (user_id,first_name, last_name, email,  phone_number, password, prefix, additional_phone, company_key_id,isd_code,notify_users_email,is_active)
-  VALUES ((select MAX(user_id) from users) + 1, $uFirstName, $uLastName, $emailAddress, $phoneNumber, 123456,  $uPrefix, $uAdditionalPhone, $companyKeyId,$uIsdCode,$uNotifyUsersEmail, $isActive);`,
+  const result =  await sequelize.query(`INSERT INTO users (user_id,first_name, last_name, email,  phone_number, password, prefix, additional_phone, company_key_id,isd_code,is_active)
+  VALUES ((select MAX(user_id) from users) + 1, $uFirstName, $uLastName, $emailAddress, $phoneNumber, 123456,  $uPrefix, $uAdditionalPhone, $companyKeyId,$uIsdCode, $isActive);`,
 {
   bind: value,
   type: QueryTypes.INSERT

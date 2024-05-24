@@ -12,8 +12,10 @@ shipment.get("/external", shipmentController.getExternalVendorShipment)
 //shipment.get("/externalProduct", shipmentController.getExternalVendorShipment)
 
 shipment.get('/:shipmentId', shipmentController.getShipmentById) 
-shipment.delete("/extVendorShipment/", shipmentController.deleteExtVendorShipment)
+
 shipment.delete('/:shipmentId', shipmentController.deleteShipment)
+
+shipment.delete("/:shipmentId/extVendorShipment/:extVendorShipmentId", shipmentController.deleteExtVendorShipment)
 
 shipment.get('/:shipmentId/products', shipmentController.getShipmentProductsByOrderId) 
 
@@ -46,7 +48,7 @@ shipment.patch("/external-vendor-shipments-product", shipmentController.extVendo
 
  shipment.get('/:orderId/shipment-trace-orderId', shipmentController.shipmentTraceByOrderId) //DTO Done
 // // // SHOULD PASS BULK IN THE PARAMETER FOR CSV UPLOAD
-// // shipment.post('/upload', shipmentController.uploadShipmentCsv)
+ shipment.post('/upload', shipmentController.uploadShipmentCsv)
 
 
 shipment.delete("/:shipmentId/product-lots/:shipmentProductLotId", shipmentController.deleteShipmentProductLots)
@@ -76,7 +78,7 @@ shipment.get('/uom/:id', shipmentController.getUom)
 
 shipment.get('/assetId/:assetsId', shipmentController.getShipmentIdByAssetsId)
 
-shipment.patch("/:shipmentId", shipmentController.patchShipmentById)
+
 
 shipment.get('/extShipmentProduct/:productId', shipmentController.viewExtShipmentProduct)
 
