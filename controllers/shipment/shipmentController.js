@@ -930,10 +930,8 @@ const patchShipment = async (req, res) => {
   const { reason, shipmentId, type } = req.body
   logger.info(`${LoggerMessages.infoMessages.entered} patchShipment`, { filepath: filePath })
 
-  const validationData = await shipmentValidator.cancelShipment.validateAsync({ userId, reason, shipmentId, action });
-
   if (req.body.action == SHIPMENTS.CANCEL_SHIPMENT) {
-
+    const validationData = await shipmentValidator.cancelShipment.validateAsync({ userId, reason, shipmentId, action });
     logger.info(`${LoggerMessages.infoMessages.entered} cancelShipment`, { filepath: filePath })
 
     const result = await shipmentServices.cancelShipmentServices(validationData);
@@ -962,6 +960,7 @@ const patchShipment = async (req, res) => {
 
   }
   else if (req.body.action == SHIPMENTS.REJECT_SHIPMENT) {
+    const validationData = await shipmentValidator.cancelShipment.validateAsync({ userId, reason, shipmentId, action });
     logger.info(`${LoggerMessages.infoMessages.entered} rejectShipment`, { filepath: filePath })
     const result = await shipmentServices.rejectShipmentServices(validationData)
     res.status(httpStatus.OK).send({
@@ -973,6 +972,7 @@ const patchShipment = async (req, res) => {
   }
 
   else if (req.body.action == SHIPMENTS.PLACE_SHIPMENT) {
+    const validationData = await shipmentValidator.cancelShipment.validateAsync({ userId, reason, shipmentId, action });
     logger.info(`${LoggerMessages.infoMessages.entered} placeShipment`, { filepath: filePath })
     const result = await shipmentServices.placeShipmentServices(validationData)
     res.status(httpStatus.OK).send({
@@ -982,7 +982,7 @@ const patchShipment = async (req, res) => {
     });
   }
   else if (req.body.action == SHIPMENTS.REVERSAL) {
-
+    const validationData = await shipmentValidator.cancelShipment.validateAsync({ userId, reason, shipmentId, action });
     logger.info(`${LoggerMessages.infoMessages.entered} reversalShipment`, { filepath: filePath })
 
     const result = await shipmentServices.updateReversalReceRejShipmentServices(validationData);
