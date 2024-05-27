@@ -56,7 +56,7 @@ const checkExistsBrandName = async (values) => {
 const checkExistsOtherBrandName = async (values) => {
   const exisitCount = await sequelize.query(
     `SELECT COUNT(*) FROM tracer_trf 
-  WHERE other_brandname LIKE CONCAT('%', otherBrandName :: varchar, '%') and other_brandname is not null; `,
+  WHERE other_brandname LIKE CONCAT('%', $other_brandname :: varchar, '%') and other_brandname is not null; `,
     {
       type: QueryTypes.SELECT,
       bind: values,
@@ -92,7 +92,7 @@ const getSanitizedBrandName = async (values) => {
 // DAO to get Sanitized Brand Name for an Other-Brand Name
 const getSanitizedOtherBrandName = async (values) => {
   const sanitizedOtherBrandName = await sequelize.query(
-    `SELECT sanitized_brandame from tracer_trf where other_brandname LIKE CONCAT('%', $otherBrandName :: varchar , '%') limit 1`,
+    `SELECT sanitized_brandame from tracer_trf where other_brandname LIKE CONCAT('%', $other_brandname :: varchar , '%') limit 1`,
     {
       type: QueryTypes.SELECT,
       bind: values,
@@ -1331,6 +1331,7 @@ const createTRF = async (values) => {
 };
 
 const createTRFDocument = async (values) => {
+  console.log("value in doc",values);
   await sequelize.query(
     `INSERT INTO trf_image (trf_document_id,trf_id,document_name, document_file_name, created_by)
     VALUES ((SELECT MAX(trf_document_id) from trf_image)+1,$trf_id,$document_name,$document_file_name,$created_by);`,

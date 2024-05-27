@@ -85,7 +85,7 @@ class tracerTestDTOMapper extends IDTOMapper {
     tracerTest.productTypeName = data.product_type_name;
     tracerTest.productTypeId = data.product_type_id!=undefined?data.product_type_id:'';
     if(documentData != undefined){ // this condition is executed in the case of view Shipment
-      tracerTest.tracerDocument = documentData.map((documentData) => new tracerTestDocumentDTOMapper().map(documentData))
+      tracerTest.tracerDocument = new tracerTestDocumentDTOMapper().map(documentData)
 
      // const productArray = [ {trf_document_id:data.trf_document_id, 
      //   document_name:data.document_name, 

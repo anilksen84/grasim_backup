@@ -276,7 +276,7 @@ const getAllTracerTRFById = async (req, res) => {
       validatorResult = await tracerTestValidator.validateForTrfId.validateAsync(req.params);
       // Service Call
       data = await tracerTestService.trfByTracerId(validatorResult);
-      const responseData = new tracerTestDTOMapper().map(data.data[0], data.documentData)
+      const responseData = new tracerTestDTOMapper().map(data.data[0], data.documentData[0])
       //console.log(data)
       data = responseData
      // data = data.map((tracerTest) =>
