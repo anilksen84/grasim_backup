@@ -906,14 +906,16 @@ const getTracerResult = async (value) => {
                                         vwc.latitude as seller_lat,
                                         vwc.longitude as seller_lng,
                                         vwc1.latitude as buyer_lat,
-                                        vwc1.longitude as buyer_lng
+                                        vwc1.longitude as buyer_lng,
+                                        sc.certificate
 
                                     FROM shipment s
                                     inner join vw_shipment_product_data st ON st.shipment_id = s.shipment_id
                                     INNER JOIN users u ON u.user_id = s.created_by
                                     INNER JOIN vw_companies vwc ON vwc.company_key_id = s.seller_company_key_id
                                     INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = s.buyer_company_key_id    
-                                    LEFT OUTER JOIN order_shipments os on os.shipment_id = s.shipment_id AND os.is_deleted = 0			
+                                    LEFT OUTER JOIN order_shipments os on os.shipment_id = s.shipment_id AND os.is_deleted = 0	
+                                    LEFT JOIN shipment_certificate sc on sc.shipment_id = s.shipment_id AND sc.is_deleted = 0				
                                     LEFT OUTER JOIN orders o on o.order_id = os.order_id
                                     where st.shipment_id IN (${value.shipmentIdVals})
 
@@ -934,7 +936,8 @@ const getTracerResult = async (value) => {
                                         seller_lat,
                                         seller_lng,
                                         buyer_lat,
-                                        buyer_lng
+                                        buyer_lng,
+                                        ''
                                     FROM vw_ext_shipment_product_data
                                     WHERE shipment_id IN (${value.shipmentIdVals})
                                     ORDER BY modified_date DESC, seller_company_type_name;`,
