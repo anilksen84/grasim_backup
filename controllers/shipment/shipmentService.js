@@ -561,19 +561,20 @@ const receiveShipment = async (results) => {
    // orderProductQuantity = _orderProductQuantity[0].sum
  console.log("_shipmentProductQuantity", _shipmentProductQuantity)
     console.log("_orderProductQuantity", _orderProductQuantity)
-    console.log("HERE IN THE orderFulfillStatus", orderFulfillStatus)
+    console.log("HERE IN THE orderFulfillStatus", _orderProductQuantity.length)
 
-    // for(let i=0;i<=_orderProductQuantity.length;i++){
-    //   console.log("IF ",_orderProductQuantity[i].product_qty , _shipmentProductQuantity[i].product_qty_received )
-    //   if(parseInt(_orderProductQuantity[i].product_qty) == parseInt(_shipmentProductQuantity[i].product_qty_received)){
-    //     orderFulfillStatus = 1
-    // console.log("INSIDE IF", orderFulfillStatus)
-    //   }
-    //   else
-    //   {
-    //     orderFulfillStatus =  0
-    //   }
-    // }
+    for(let i=0;i<_orderProductQuantity.length;i++){
+      console.log("IF ",_orderProductQuantity[i].product_qty , _shipmentProductQuantity[i].product_qty_received )
+      if(parseInt(_orderProductQuantity[i].product_qty) == parseInt(_shipmentProductQuantity[i].product_qty_received)){
+        orderFulfillStatus = 1
+    console.log("INSIDE IF", orderFulfillStatus)
+    console.log("PRODUCT ID IF", _orderProductQuantity[i].product_id)
+      }
+      else
+      {
+        orderFulfillStatus =  0
+      }
+    }
    
     console.log("_shipmentProductQuantity2", _shipmentProductQuantity)
     console.log("_orderProductQuantity2", _orderProductQuantity)

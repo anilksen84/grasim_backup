@@ -1027,7 +1027,7 @@ const patchShipmentById = async (req, res) => {
   const receive = req.body
   const { companyId, userId } = req.user
   console.log("linkShipment",req.params)
-  console.log("linkShipment",req.body)
+  console.log("linkShipment",SHIPMENTS.TRUE)
   if (req.body.action == SHIPMENTS.LINK) {
     logger.info(`${LoggerMessages.infoMessages.entered} linkShipment`, { filepath: filePath })
     const validationData = await shipmentValidator.linkUnlinkShipment.validateAsync({action,shipment_id: req.params.shipmentId,orderId: req.body.orderId,userId});
@@ -1052,7 +1052,7 @@ const patchShipmentById = async (req, res) => {
     });
     logger.info(`${LoggerMessages.infoMessages.exited} unLinkShipment`, { filepath: filePath })
   }
- else if (req.body.receive == SHIPMENTS.TRUE) {
+ else if (req.body.receive === SHIPMENTS.TRUE) {
     console.log("HERE",receive)
   logger.info(`${LoggerMessages.infoMessages.entered} receiveShipment`, { filepath: filePath })
   const result = await shipmentValidator.receiveShipmentValidator.validateAsync({receive:req.body.receive, shipmentId: req.params.shipmentId,userId })
