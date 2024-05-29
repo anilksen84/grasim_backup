@@ -4,7 +4,7 @@ import UserEntityMapper from "../../utils/entityMapper/UserEntityMapper.js";
 import userDAO from "./userDAO.js";
 import { APIError } from "../../utils/api-error.js";
 import httpStatus from 'http-status';
-import bcrypt from 'bcryptjs'
+import bcrypt from 'bcryptjs';
 
 const listUsers = async (results) => {
     const recordEndCount = results.pageNumber * results.pageSize; // SETTING END COUNT
@@ -78,5 +78,67 @@ const deleteUser = async (results) => {
     return await userDAO.deleteUser(results)
 }
 
+const changePassword = async (data) => {
 
-export default { listUsers, getUserById, addUser, deleteUser, updateUser, updateUserDetails, listUsersforCompany, updateUserManagementDetails }
+
+    const userDetails = await userDAO.getPassword(data)
+    console.log(userDetails[0].password)
+    if (!bcrypt.compareSync(data.oldPassword, userDetails[0].password)) {
+        throw new APIError(httpStatus.UNAUTHORIZED, "OLD PASSWORD NOT CORRECT")
+    }
+
+    if (data.newPassword != data.confirmPassword) {
+        throw new APIError(httpStatus.UNAUTHORIZED, "NEW PASSWORD AND CONFIRM PASSWORD NOT MATCHED")
+    }
+
+    // const password = "Admin@123"
+
+    const pass = data.newPassword; // Replace with the actual password
+
+    var salt = bcrypt.genSaltSync(10);
+    var hash = bcrypt.hashSync(pass, salt);
+
+
+    console.log('password hash', hash)
+
+    data.hashPassword = hash
+
+    //const userEntity = new UserEntityMapper().map(data)
+    await userDAO.changePassword(data)
+    return
+
+}
+
+const changePassword = async (data) => {
+
+
+    const userDetails = await userDAO.getPassword(data)
+    console.log(userDetails[0].password)
+    if (!bcrypt.compareSync(data.oldPassword, userDetails[0].password)) {
+        throw new APIError(httpStatus.UNAUTHORIZED, "OLD PASSWORD NOT CORRECT")
+    }
+
+    if (data.newPassword != data.confirmPassword) {
+        throw new APIError(httpStatus.UNAUTHORIZED, "NEW PASSWORD AND CONFIRM PASSWORD NOT MATCHED")
+    }
+
+    // const password = "Admin@123"
+
+    const pass = data.newPassword; // Replace with the actual password
+
+    var salt = bcrypt.genSaltSync(10);
+    var hash = bcrypt.hashSync(pass, salt);
+
+
+    console.log('password hash', hash)
+
+    data.hashPassword = hash
+
+    //const userEntity = new UserEntityMapper().map(data)
+    await userDAO.changePassword(data)
+    return
+
+}
+
+
+export default { listUsers, getUserById, addUser, deleteUser, updateUser, updateUserDetails, listUsersforCompany, updateUserManagementDetails, changePassword }
