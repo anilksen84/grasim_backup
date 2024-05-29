@@ -195,6 +195,25 @@ const deleteUser = async (results) => {
     })
 }
 
+const changePassword = async (userEntity) => {
+    // console.log(userEntity)
+      return await sequelize.query(`UPDATE users SET password = $hashPassword
+                                                    where user_id = $userId`,
+      {
+          bind: userEntity,
+          type: QueryTypes.UPDATE
+      })
+  }
+
+  const getPassword = async (userEntity) => {
+    // console.log(userEntity)
+      return await sequelize.query(`select password from users where user_id = $userId`,
+      {
+          bind: userEntity,
+          type: QueryTypes.SELECT
+      })
+  }
+
 export default {
     getAllUsers,
     getTotalUsersCount,
@@ -205,5 +224,7 @@ export default {
     updateUserDetails,
     getAllUsersListing,
     getAllUsersListingCount,
-    updateUserManagementDetails
+    updateUserManagementDetails,
+    changePassword,
+    getPassword
 }
