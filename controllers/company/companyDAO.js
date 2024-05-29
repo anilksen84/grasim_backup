@@ -1128,13 +1128,13 @@ const fetchCompanyRecordsForVCP = async (values) => {
             )
             AND (
                 $searchText::varchar IS NULL 
-                OR c.company_name LIKE CONCAT('%', $searchText::varchar, '%')
-                OR pc.company_name LIKE CONCAT('%', $searchText::varchar, '%')
-                OR c.state LIKE CONCAT('%', $searchText::varchar, '%')
-                OR c.city LIKE CONCAT('%', $searchText::varchar, '%')   
-                OR c.email_address LIKE CONCAT('%', $searchText::varchar, '%') 
-                OR c.country LIKE CONCAT('%', $searchText::varchar, '%') 
-                OR ct.company_type_name LIKE CONCAT('%', $searchText::varchar, '%') 
+                OR c.company_name ILIKE CONCAT($searchText::varchar, '%')
+                OR pc.company_name ILIKE CONCAT($searchText::varchar, '%')
+                OR c.state ILIKE CONCAT($searchText::varchar, '%')
+                OR c.city ILIKE CONCAT($searchText::varchar, '%')   
+                OR c.email_address ILIKE CONCAT($searchText::varchar, '%') 
+                OR c.country ILIKE CONCAT($searchText::varchar, '%') 
+                OR ct.company_type_name ILIKE CONCAT($searchText::varchar, '%') 
             )
             AND ($inCompanyType::varchar IS NULL OR $inCompanyType::varchar = '' OR ct.company_type_name = ANY(string_to_array($inCompanyType, ',')))
             AND ($inCountry::varchar IS NULL OR $inCountry::varchar = '' OR c.country = ANY(string_to_array($inCountry, ',')))
@@ -1312,12 +1312,12 @@ const getAllActiveCompanies = async (values) => {
         LEFT JOIN company pc ON pc.company_id = c.parent_company_id
         WHERE c.is_active = 1 AND c.is_deleted=0
     AND (   $searchText :: varchar is null
-            OR c.company_name like concat('%', $searchText :: varchar, '%')
-            OR pc.company_name like concat('%', $searchText :: varchar, '%')
-            OR c.state like concat('%', $searchText :: varchar, '%')
-            OR c.city like concat('%', $searchText :: varchar, '%')
-            OR c.email_address like concat('%', $searchText :: varchar, '%')
-            OR c.country like concat('%', $searchText :: varchar, '%') )
+            OR c.company_name ILIKE concat( $searchText :: varchar, '%')
+            OR pc.company_name ILIKE concat($searchText :: varchar, '%')
+            OR c.state ILIKE concat($searchText :: varchar, '%')
+            OR c.city ILIKE concat($searchText :: varchar, '%')
+            OR c.email_address ILIKE concat($searchText :: varchar, '%')
+            OR c.country ILIKE concat($searchText :: varchar, '%') )
     AND ( $companyTypeName :: varchar is null or $companyTypeName :: varchar = '' or company_type_name = ANY (String_to_array($companyTypeName :: varchar,',')))
     AND ($country :: varchar is null or $country :: varchar ='' or c.country = ANY (String_to_array($country :: varchar,',')))
     ORDER BY c.company_id DESC LIMIT $pageSize OFFSET $recordStartCount`,
@@ -1361,12 +1361,12 @@ const getAllActiveCompaniesDownload = async (values) => {
         LEFT JOIN company pc ON pc.company_id = c.parent_company_id
         WHERE c.is_active = 1 AND c.is_deleted=0
     AND (   $searchText :: varchar is null
-            OR c.company_name like concat('%', $searchText :: varchar, '%')
-            OR pc.company_name like concat('%', $searchText :: varchar, '%')
-            OR c.state like concat('%', $searchText :: varchar, '%')
-            OR c.city like concat('%', $searchText :: varchar, '%')
-            OR c.email_address like concat('%', $searchText :: varchar, '%')
-            OR c.country like concat('%', $searchText :: varchar, '%') )
+            OR c.company_name ILIKE concat($searchText :: varchar, '%')
+            OR pc.company_name ILIKE concat($searchText :: varchar, '%')
+            OR c.state ILIKE concat($searchText :: varchar, '%')
+            OR c.city ILIKE concat($searchText :: varchar, '%')
+            OR c.email_address ILIKE concat($searchText :: varchar, '%')
+            OR c.country ILIKE concat($searchText :: varchar, '%') )
     AND ( $companyTypeName :: varchar is null or $companyTypeName :: varchar = '' or company_type_name = ANY (String_to_array($companyTypeName :: varchar,',')))
     AND ($country :: varchar is null or $country :: varchar ='' or c.country = ANY (String_to_array($country :: varchar,',')))
     ORDER BY c.company_id DESC`,
@@ -1389,12 +1389,12 @@ const getAllActiveCompaniesCount = async (values) => {
         LEFT JOIN company pc ON pc.company_id = c.parent_company_id
         WHERE c.is_active = 1 AND c.is_deleted=0
     AND (   $searchText :: varchar is null
-            OR c.company_name like concat('%', $searchText :: varchar, '%')
-            OR pc.company_name like concat('%', $searchText :: varchar, '%')
-            OR c.state like concat('%', $searchText :: varchar, '%')
-            OR c.city like concat('%', $searchText :: varchar, '%')
-            OR c.email_address like concat('%', $searchText :: varchar, '%')
-            OR c.country like concat('%', $searchText :: varchar, '%') )
+            OR c.company_name ILIKE concat($searchText :: varchar, '%')
+            OR pc.company_name ILIKE concat($searchText :: varchar, '%')
+            OR c.state ILIKE concat($searchText :: varchar, '%')
+            OR c.city ILIKE concat($searchText :: varchar, '%')
+            OR c.email_address ILIKE concat($searchText :: varchar, '%')
+            OR c.country ILIKE concat($searchText :: varchar, '%') )
     AND ( $companyTypeName :: varchar is null or $companyTypeName :: varchar = '' or company_type_name = ANY (String_to_array($companyTypeName :: varchar,',')))
     AND ($country :: varchar is null or $country :: varchar ='' or c.country = ANY (String_to_array($country :: varchar,',')))`,
         {
@@ -1439,13 +1439,13 @@ const getAllPendingCompanies = async (values) => {
         LEFT JOIN company pc ON pc.company_id = c.parent_company_id
         WHERE c.is_deleted=0 
         AND ($searchText :: varchar is null 
-            OR c.company_name like concat('%', $searchText :: varchar, '%')
-            OR pc.company_name like concat('%', $searchText :: varchar, '%')
-            OR c.state like concat('%', $searchText :: varchar, '%')
-            OR c.city like concat('%', $searchText :: varchar, '%')   
-            OR c.email_address like concat('%', $searchText :: varchar, '%') 
-            OR c.country like concat('%', $searchText :: varchar, '%') 
-            OR ct.company_type_name like concat('%', $searchText :: varchar, '%'))
+            OR c.company_name ILIKE concat($searchText :: varchar, '%')
+            OR pc.company_name ILIKE concat($searchText :: varchar, '%')
+            OR c.state ILIKE concat($searchText :: varchar, '%')
+            OR c.city ILIKE concat($searchText :: varchar, '%')   
+            OR c.email_address ILIKE concat($searchText :: varchar, '%') 
+            OR c.country ILIKE concat($searchText :: varchar, '%') 
+            OR ct.company_type_name ILIKE concat($searchText :: varchar, '%'))
         AND ( $companyTypeName :: varchar is null or $companyTypeName :: varchar = '' or company_type_name = ANY (String_to_array($companyTypeName :: varchar,',')))
         AND ($country :: varchar is null or $country :: varchar ='' or c.country = ANY (String_to_array($country :: varchar,',')))
         AND ($approvalStatus :: integer is null or $approvalStatus :: integer is null or c.is_active IN (select is_active from company as c where c.is_active= $approvalStatus :: integer))        
@@ -1468,13 +1468,13 @@ const getAllPendingCompaniesCount = async (values) => {
         LEFT JOIN company pc ON pc.company_id = c.parent_company_id
         WHERE c.is_deleted=0 
         AND ($searchText :: varchar is null 
-            OR c.company_name like concat('%', $searchText :: varchar, '%')
-            OR pc.company_name like concat('%', $searchText :: varchar, '%')
-            OR c.state like concat('%', $searchText :: varchar, '%')
-            OR c.city like concat('%', $searchText :: varchar, '%')   
-            OR c.email_address like concat('%', $searchText :: varchar, '%') 
-            OR c.country like concat('%', $searchText :: varchar, '%') 
-            OR ct.company_type_name like concat('%', $searchText :: varchar, '%'))
+            OR c.company_name ILIKE concat($searchText :: varchar, '%')
+            OR pc.company_name ILIKE concat($searchText :: varchar, '%')
+            OR c.state ILIKE concat($searchText :: varchar, '%')
+            OR c.city ILIKE concat($searchText :: varchar, '%')   
+            OR c.email_address ILIKE concat($searchText :: varchar, '%') 
+            OR c.country ILIKE concat($searchText :: varchar, '%') 
+            OR ct.company_type_name ILIKE concat($searchText :: varchar, '%'))
         AND ( $companyTypeName :: varchar is null or $companyTypeName :: varchar = '' or company_type_name = ANY (String_to_array($companyTypeName :: varchar,',')))
         AND ($country :: varchar is null or $country :: varchar ='' or c.country = ANY (String_to_array($country :: varchar,',')))
         AND ($approvalStatus :: integer is null or $approvalStatus :: integer is null or c.is_active IN (select is_active from company as c where c.is_active= $approvalStatus :: integer))`,
@@ -1553,11 +1553,11 @@ const getCertificateDataByCompanyKeyId = async (values) => {
   INNER JOIN certificate_issuing_body cib ON c.certificate_issuing_body_id = cib.certificate_issuing_body_id
   WHERE c.is_deleted=0 and c.is_active = 1 and c.company_key_id = $companyKeyId
   AND ( $searchText :: varchar is null 
-    OR cib.certificate_issuing_body_name like concat('%', $searchText, '%')
-    OR cl.certificate_name like concat('%', $searchText :: varchar, '%')
-    OR c.other_cert_name like concat('%', $searchText :: varchar, '%')
-    OR c.credentials_url like concat('%', $searchText :: varchar, '%')   
-    OR c.credentials_id like concat('%', $searchText :: varchar, '%') )
+    OR cib.certificate_issuing_body_name ILIKE concat($searchText, '%')
+    OR cl.certificate_name ILIKE concat($searchText :: varchar, '%')
+    OR c.other_cert_name ILIKE concat($searchText :: varchar, '%')
+    OR c.credentials_url ILIKE concat($searchText :: varchar, '%')   
+    OR c.credentials_id ILIKE concat($searchText :: varchar, '%') )
   ORDER BY cl.certificate_name `,
             {
                 type: QueryTypes.SELECT,
@@ -1747,8 +1747,8 @@ WHERE c.is_active = 1 AND c.is_deleted = 0 AND company_key_id != $companyKeyId
 AND ct.company_type_shortname IN (SELECT company_type_shortname FROM vw_companies WHERE company_key_id = $companyKeyId)
     AND (
         $searchText::varchar IS NULL 
-        OR c.company_name LIKE CONCAT('%', $searchText::varchar, '%')
-        OR pc.company_name LIKE CONCAT('%', $searchText::varchar, '%')
+        OR c.company_name ILIKE CONCAT($searchText::varchar, '%')
+        OR pc.company_name ILIKE CONCAT($searchText::varchar, '%')
        
     )
     ORDER BY c.company_name ASC LIMIT $pageSize OFFSET $recordStartCount;
@@ -1769,8 +1769,8 @@ const getCompanyPerentCount = async (values) => {
         AND ct.company_type_shortname IN (SELECT company_type_shortname FROM vw_companies WHERE company_key_id = $companyKeyId)
             AND (
                 $searchText::varchar IS NULL 
-                OR c.company_name LIKE CONCAT('%', $searchText::varchar, '%')
-                OR pc.company_name LIKE CONCAT('%', $searchText::varchar, '%')
+                OR c.company_name ILIKE CONCAT($searchText::varchar, '%')
+                OR pc.company_name ILIKE CONCAT($searchText::varchar, '%')
             
             )`, {
         bind: values,
@@ -1946,7 +1946,7 @@ const getCertBodyList = async (value) => {
 }
 
 const deleteCertificate = async (value) => {
-    console.log(value)
+
     const res = await sequelize.query(`UPDATE certificates 
     SET is_deleted = 1,
             modified_date = now(),

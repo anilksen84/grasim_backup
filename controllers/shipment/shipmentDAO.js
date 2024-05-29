@@ -906,14 +906,16 @@ const getTracerResult = async (value) => {
                                         vwc.latitude as seller_lat,
                                         vwc.longitude as seller_lng,
                                         vwc1.latitude as buyer_lat,
-                                        vwc1.longitude as buyer_lng
+                                        vwc1.longitude as buyer_lng,
+                                        sc.certificate
 
                                     FROM shipment s
                                     inner join vw_shipment_product_data st ON st.shipment_id = s.shipment_id
                                     INNER JOIN users u ON u.user_id = s.created_by
                                     INNER JOIN vw_companies vwc ON vwc.company_key_id = s.seller_company_key_id
                                     INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = s.buyer_company_key_id    
-                                    LEFT OUTER JOIN order_shipments os on os.shipment_id = s.shipment_id AND os.is_deleted = 0			
+                                    LEFT OUTER JOIN order_shipments os on os.shipment_id = s.shipment_id AND os.is_deleted = 0	
+                                    LEFT JOIN shipment_certificate sc on sc.shipment_id = s.shipment_id AND sc.is_deleted = 0				
                                     LEFT OUTER JOIN orders o on o.order_id = os.order_id
                                     where st.shipment_id IN (${value.shipmentIdVals})
 
@@ -934,7 +936,8 @@ const getTracerResult = async (value) => {
                                         seller_lat,
                                         seller_lng,
                                         buyer_lat,
-                                        buyer_lng
+                                        buyer_lng,
+                                        ''
                                     FROM vw_ext_shipment_product_data
                                     WHERE shipment_id IN (${value.shipmentIdVals})
                                     ORDER BY modified_date DESC, seller_company_type_name;`,
@@ -2534,25 +2537,25 @@ const getTotalIncomingShipmentsCount = async (buyerCompanyId, searchText, fromDa
     WHERE 
         buyer_company_key_id = ANY($1::int[])
 		AND shipment.is_deleted = 0 
-    
+        AND (is_shipped = 1 )
 		AND (	$2::varchar is null 
 				OR vwc.company_name ILIKE concat( $2::varchar, '%')
                 OR invoice_number ILIKE concat( $2::varchar, '%')
                 OR o.order_number ILIKE concat( $2::varchar, '%')                
 			)
-		AND (
-			$3::varchar is null
-			 OR (
-					shipment_date >= CAST($3::varchar AS DATE)  
-						AND shipment_date < DATE_ADD(CAST($4::varchar AS DATE), INTERVAL '1 DAY')
-				) 
-			 )
-              AND (	$5::varchar is null 			
+            AND (
+				$3::DATE is null
+                OR (
+						shipment_date >= CAST($3::DATE AS DATE)  
+						AND shipment_date < DATE_ADD(CAST($4::DATE AS DATE), INTERVAL '1 DAY')
+					)				
+			)
+             AND (	$5::varchar is null 			
                
                 OR $5::varchar = 'Cancelled' AND shipment.is_cancelled = 1  
                 OR $5::varchar = 'Rejected' AND shipment.is_rejected = 1 
                 OR $5::varchar = 'Received' AND shipment.is_received = 1 
-                OR $5::varchar = 'Shipped' AND shipment.is_shipped = 1 AND shipment.is_received = 0 AND shipment.is_cancelled = 0 AND shipment.is_rejected = 0 -- Shivani                           
+                OR $5::varchar = 'Shipped' AND shipment.is_shipped = 1 AND shipment.is_received = 0 AND shipment.is_cancelled = 0 AND shipment.is_rejected = 0                          
 			)`, {
         bind: [buyerCompanyId, searchText, fromDate, toDate, status],
         type: QueryTypes.SELECT
@@ -2726,11 +2729,19 @@ const insertStockLotDataFromShipmentProductTableByShipmentId = async (stockLotsI
 
 // TODO MOVE TO ORDER 
 const getSumOfProductQuantityFromOrderProductByOrderId = async (orderId) => {
-    return await sequelize.query(`SELECT SUM(product_qty) FROM order_product WHERE order_id = $1`, {
+    return await sequelize.query(`SELECT SUM(product_qty) as product_qty  , product_id FROM order_product WHERE order_id = $1 group by product_id order by product_id asc;`, {
         bind: [orderId],
         type: QueryTypes.SELECT
     })
 }
+
+const getSumOfProductQuantityFromOrderProductByShipmentId = async (shipmentId) => {
+    return await sequelize.query(`SELECT product_id , SUM(product_qty_received) as product_qty_received  FROM shipment_product WHERE shipment_id = $1 group by product_id order by product_id asc;`, {
+        bind: [shipmentId],
+        type: QueryTypes.SELECT
+    })
+}
+
 
 // TODO : MOVE TO PRODUCT MODULE
 const getShipmentProducts = async (companyId) => {
@@ -3702,7 +3713,7 @@ INNER JOIN shipment s ON   sp.shipment_id = s.shipment_id
 
 WHERE supplier_company_key_id = $companyKeyId
 AND orders.order_company_key_id = $buyerCompanyKeyId
--- AND op.product_qty < added_qty
+
 AND orders.is_deleted = 0 AND s.is_shipped = 1 
 AND s.is_cancelled = 0 and s.is_rejected = 0 and s.is_deleted = 0 
 GROUP BY orders.order_id,op.order_id  having (Select sum(shipment_product.product_qty) from shipment_product where shipment_id in (select order_shipments.shipment_id from order_shipments inner join shipment 
@@ -3717,7 +3728,7 @@ ORDER BY orders.created_date DESC ;`,
 }
 
 const getBuyerOrders = async (value) => {
-    console.log(value)
+    console.log('ANIL',value)
     return await sequelize.query(`SELECT
     orders.order_id as orderId, 
     orders.order_number as orderNumber, 
@@ -3952,7 +3963,7 @@ export default {
     getPulpConversionFactorFromCompanyId,
     addExternalShipmentProduct, getShipmentProducts,
     getExternalVendorShipmentFromShipmentId,
-    updateOrderStatusToFulfilledFromOrderId, getSumProductQuantity, getChildCompanyIdFromParentCompanyId, getSumOfProductQuantityFromShipmentProductByOrderId, getSumOfProductQuantityFromOrderProductByOrderId, downloadIncomingShipments, updateShipmentProductOrderIdFromShipmentId, downloadOutgoingShipments, updateOrderStatusToPartiallyFulfilledFromShipmentId, getCompanyTypeFromCompanyId, updateShipmentLinkedStatus, getIncomingShipments, updateShipmentReceivedStatus, checkIfShipmentOrderExists, insertStockLotDataFromShipmentProductTableByShipmentId, getOrderIdFromShipmentId, getOutgoingShipments, getShipmentProductIdFromShipmentProductLotId, deleteShipmentProductLots, getReceivedStatusAndShippedStatusFromShipmentId, getPreviousModifiedDateFromShipmentId, getBuyerCompanyKeyIdAndSellerCompanyKeyIdFromShipmentId
+    updateOrderStatusToFulfilledFromOrderId, getSumProductQuantity, getChildCompanyIdFromParentCompanyId, getSumOfProductQuantityFromShipmentProductByOrderId, getSumOfProductQuantityFromOrderProductByOrderId, getSumOfProductQuantityFromOrderProductByShipmentId,downloadIncomingShipments, updateShipmentProductOrderIdFromShipmentId, downloadOutgoingShipments, updateOrderStatusToPartiallyFulfilledFromShipmentId, getCompanyTypeFromCompanyId, updateShipmentLinkedStatus, getIncomingShipments, updateShipmentReceivedStatus, checkIfShipmentOrderExists, insertStockLotDataFromShipmentProductTableByShipmentId, getOrderIdFromShipmentId, getOutgoingShipments, getShipmentProductIdFromShipmentProductLotId, deleteShipmentProductLots, getReceivedStatusAndShippedStatusFromShipmentId, getPreviousModifiedDateFromShipmentId, getBuyerCompanyKeyIdAndSellerCompanyKeyIdFromShipmentId
     , getShipmentDetailsInvoice, getShipmentDetailsReceivedInvoice, getShipmentOrderIDShip
     , getShipmentCheckExist, getShipmentCheckExistTemp, getProductDetailsByOrderProduct, getProductDetailsByOrderProducts, getProductDetailsByOrderShipment, patchShipment, deleteShipment, deleteShipmentProducts, deleteShipmentLots, deleteFromOrderShipment, deleteFromShipment,
     deleteFromShipmentProduct, getShipmentProductId, deleteFromShipmentProductLots, CheckExistOrderShipment, OrderShipmentId, restoreOrderShipments, insertIntoOrderShipments, selectMaxValue, selectAssetID, linkedShipment
