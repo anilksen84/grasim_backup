@@ -78,11 +78,13 @@ const deleteUser = async (results) => {
     return await userDAO.deleteUser(results)
 }
 
+
+
+
 const changePassword = async (data) => {
 
-
     const userDetails = await userDAO.getPassword(data)
-    console.log(userDetails[0].password)
+   
     if (!bcrypt.compareSync(data.oldPassword, userDetails[0].password)) {
         throw new APIError(httpStatus.UNAUTHORIZED, "OLD PASSWORD NOT CORRECT")
     }
@@ -97,18 +99,12 @@ const changePassword = async (data) => {
 
     var salt = bcrypt.genSaltSync(10);
     var hash = bcrypt.hashSync(pass, salt);
-
-
-    console.log('password hash', hash)
-
     data.hashPassword = hash
-
     //const userEntity = new UserEntityMapper().map(data)
     await userDAO.changePassword(data)
     return
 
 }
-
 
 
 export default { listUsers, getUserById, addUser, deleteUser, updateUser, updateUserDetails, listUsersforCompany, updateUserManagementDetails, changePassword }
