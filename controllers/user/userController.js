@@ -1,9 +1,10 @@
 import userValidator from "./userValidator.js";
 import userService from "./userService.js";
-import { USERS } from "../../helpers/commonStrings.js";
+import { EMAIL_SUBJECTS, USERS } from "../../helpers/commonStrings.js";
 import { LoggerMessages } from '../../utils/Messages.js'
 import { fileURLToPath } from "url";
 import { logger } from "../../config/logger.js";
+import emailController from "../email/emailController.js";
 const filePath = fileURLToPath(import.meta.url);
 
 //  CONTROLLER USED TO FETCH ALL THE USERS FOR ADMIN
@@ -22,8 +23,8 @@ const getUsers = async (req, res) => {
 
 const getUsersListing = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} getUsersListing`, { filepath: filePath })
-    req.query.userId=req.user.userId
-    req.query.companyId= req.user.companyId
+    req.query.userId = req.user.userId
+    req.query.companyId = req.user.companyId
     const results = await userValidator.listUsersCompanyValidator.validateAsync(req.query)
     const [data, totalRecords] = await userService.listUsersforCompany(results)
     res.send({
@@ -70,6 +71,14 @@ const addUser = async (req, res) => {
         msg: USERS.CREATED,
         data: USERS.CREATED_CODE
     })
+    let emailData = {
+        firstName: results.firstName,
+        password: results.lastName,
+        email: results.email,
+        user_create: true,
+        subject: EMAIL_SUBJECTS.USER_REGISTERED
+    }
+    emailController.sendEmail(emailData)
     logger.info(`${LoggerMessages.infoMessages.exited} addUser`, { filepath: filePath })
 }
 
@@ -99,7 +108,7 @@ const updateUserDetails = async (req, res) => {
 
 const updateUserManagementDetails = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} updateUserManagementDetails`, { filepath: filePath })
-   // req.body.userId = req.user.userId
+    // req.body.userId = req.user.userId
     const results = await userValidator.updateUserManagementDetails.validateAsync(req.body)
     const data = await userService.updateUserManagementDetails(results)
     res.send({

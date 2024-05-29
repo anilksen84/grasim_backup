@@ -427,7 +427,7 @@ const subscriberEmails = async (values) => {
     UNION 
     SELECT notify_users_email as email FROM tracer_trf WHERE trf_id IN ($id)
     UNION 
-    SELECT email as email FROM users WHERE is_marketing_tracer=1 and is_deleted=0 and is_active= 1 and email not in ('tracer@marketing.com') ;`,
+    SELECT email as email FROM users WHERE is_marketing_tracer=1 and is_deleted=0 and is_active= 1 and email not in ('tracer@marketing.com', 'admin@admin.com') ;`,
     {
       type: QueryTypes.SELECT,
       bind: values
@@ -446,6 +446,31 @@ const marketingEmails = async (values) => {
       bind: values
     })
   return resp;
+}
+
+const getMarketingUsersEmail = async () => {
+  return await sequelize.query(`SELECT email FROM users WHERE is_marketing_tracer=1 and is_active= 1 and email not in ('tracer@marketing.com')
+    UNION 
+    SELECT email FROM users WHERE is_marketing_lab=1 and is_active= 1 and email not in ('labindia@marketing.com','labchina@marketing.com','vinaya.ghodake@adityabirla.com')`, {
+    type: QueryTypes.SELECT
+  })
+}
+
+const getLabUsersEmailForRejectCase = async (values) => {
+  return await sequelize.query(`SELECT (case when notify_users_email is not null then concat(email, ',', notify_users_email) 
+    else email end) as email
+    FROM users WHERE is_deleted=0 and is_active= 1 AND company_key_id IN 
+    (SELECT company_key_id FROM tracer_trf WHERE trf_id=$trf_id)
+    UNION 
+    SELECT notify_users_email as email FROM tracer_trf WHERE trf_id=$trf_id
+    UNION 
+    SELECT email FROM users WHERE is_marketing_tracer=1 and is_deleted=0 and is_active= 1 and email not in ('tracer@marketing.com','shweta.tandyekkal@adityabirla.com','jiang.fang@adityabirla.com')
+    UNION 
+    SELECT email FROM users WHERE is_marketing_lab=1 and is_deleted=0 and is_active= 1 and email not in ('labindia@marketing.com','labchina@marketing.com','vinaya.ghodake@adityabirla.com','shweta.tandyekkal@adityabirla.com','jiang.fang@adityabirla.com')
+    ;`, {
+    type: QueryTypes.SELECT,
+    bind: values
+  })
 }
 
 // DAO for emails of rejected labs
@@ -1625,6 +1650,7 @@ const updateShortlistedStatus = async (value) => {
 export default {
   checkExistsTrfDoc,
   checkExistTrf,
+  getMarketingUsersEmail,
   checkTrfSubmitted,
   checkExistsBrandName,
   checkExistsOtherBrandName,
@@ -1676,5 +1702,6 @@ export default {
   updateTestReferenceNo,
   updateShortlistedStatus,
   downloadBrandTrf,
-  getdocumentByTracerId
+  getdocumentByTracerId,
+  getLabUsersEmailForRejectCase
 };
