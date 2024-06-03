@@ -131,6 +131,7 @@ const getAllTracerTRF = async (req, res) => {
       validatorResult = await tracerTestValidator.validateForTrfInTaggingTeam.validateAsync(variableList);
       // Service Call
       responseData = await tracerTestService.downloadTrf(validatorResult);
+      //console.log('responseData',responseData[1])
       //calling DTO mapper (to convert the keys snake case to camel case)
       var mappedData = responseData[1].map((tracerTest) =>
         new tracerTestDTOMapper().map(tracerTest)
@@ -145,11 +146,17 @@ const getAllTracerTRF = async (req, res) => {
       });
       variableList.companyKeyId = req.user.companyId;
       validatorResult = await tracerTestValidator.validateDownloadBrandTrf.validateAsync(variableList);
-      responseData = await tracerTestService.downloadBrandTrf(validatorResult);
+     const responseData = await tracerTestService.downloadBrandTrf(validatorResult); 
+     
+     console.log('data',data.length)
+     
       mappedData = responseData.map((tracerTest) =>
         new tracerTestDTOMapper().map(tracerTest)
       );
-      // data = mappedData
+
+      console.log('responseData',mappedData)
+       data = mappedData
+       
       // Setting Success Message
       successMessage = tracerTestMessage.success.fetchData;
       break;
@@ -161,7 +168,7 @@ const getAllTracerTRF = async (req, res) => {
       error: 0,
       message: successMessage,
       data: mappedData,
-      totalRecords: parseInt(responseData[0].count),
+     // totalRecords: parseInt(responseData[0].count),
     });
   } else {
     res.status(httpStatus.OK).send({
