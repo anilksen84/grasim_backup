@@ -61,7 +61,8 @@ const downloadTrfInTaggingTeam = async (values) => {
 
   const data = await tracerTestDAO.getTrfDetailsInTaggingTeam(values);
   const totalRecords = await tracerTestDAO.fetchTotalRecordCountOfTrfInTagging(values);
-  return [totalRecords, data];
+  console.log("downloadTrfInTaggingTeam", totalRecords)
+  return [totalRecords[0], data];
 }
 
 
@@ -96,16 +97,66 @@ const getTrfCourierIds = async (values) => {
 //Service to download TRF VCP
 const downloadTrfVcp = async (values) => {
   if (values.searchText == '')
-    values.searchText = NULL;
+    values.searchText = null;
   if (values.fromDate == '')
-    values.fromDate = NULL;
+    values.fromDate = null;
   if (values.toDate == '')
-    values.toDate = NULL;
+    values.toDate = null;
+   
+    const resp = await tracerTestDAO.uspGetDownloadTrfVcp(values);
+ 
 
-  const fetchTotalRecordCount = await tracerTestDAO.fetchTotalRecordCount(values);
+    const resultArray = []
+    for (let i = 0; i < resp.length; i++) {
+      let reject_reason_text = resp[i].reject_reason_text != null ? resp[i].reject_reason_text.split(",") : ""
+  
+      const objValue = {
+        courier_id: resp[i].courier_id != null ? resp[i].courier_id : '',
+        invoice_number: resp[i].invoice_number != null ? resp[i].invoice_number : " ",
+        company_name: resp[i].company_name != null ? resp[i].company_name : "",
+        birla_fibre: resp[i].birla_fibre != null ? resp[i].birla_fibre : "",
+        reference_courier_id: resp[i].reference_courier_id != null ? resp[i].reference_courier_id : "",
+        applicant_company_name: resp[i].applicant_company_name != null ? resp[i].applicant_company_name : "",
+        company_address: resp[i].company_address != null ? resp[i].company_address : "",
+        country: resp[i].country != null ? resp[i].country : "",
+        sample_batch_no: resp[i].sample_batch_no != null ? resp[i].sample_batch_no : "",
+        brand_name: resp[i].brand_name != "Others" ? resp[i].brand_name : ((resp[i].other_brandname != "null") ? resp[i].brand_name + " - " + resp[i].other_brandname : resp[i].brand_name + ""),
+        garmenter: resp[i].garmenter != "Others" ? resp[i].garmenter : ((resp[i].other_brandname != "null") ? resp[i].garmenter + " - " + resp[i].other_brandname : resp[i].garmenter + ""),
+        brand_name: resp[i].brand_name != "Others" ? resp[i].brand_name : ((resp[i].other_garmentname != "null") ? resp[i].brand_name + " - " + resp[i].other_garmentname : resp[i].brand_name + ""),
+        fabric_order_number: resp[i].fabric_order_number != "Others" ? resp[i].fabric_order_number : ((resp[i].other_ffmname != "null") ? resp[i].fabric_order_number + " - " + resp[i].other_ffmname : resp[i].fabric_order_number + ""),
+        greige_fabric_manufacturer: resp[i].greige_fabric_manufacturer != "Others" ? resp[i].greige_fabric_manufacturer : ((resp[i].other_gfmname != "null") ? resp[i].greige_fabric_manufacturer + " - " + resp[i].other_gfmname : resp[i].greige_fabric_manufacturer + ""),
+        spinner: resp[i].spinner != "Others" ? resp[i].spinner : ((resp[i].other_spinnername != "null") ? resp[i].spinner + " - " + resp[i].other_spinnername : resp[i].spinner + ""),
+        claimed_composition: resp[i].claimed_composition != null ? resp[i].claimed_composition : "",
+        warp_weft: resp[i].warp_weft != null ? resp[i].warp_weft : "",
+        fabric_gsm: resp[i].fabric_gsm != null ? resp[i].fabric_gsm : "",
+        test_reference_number: resp[i].test_reference_number != null ? resp[i].test_reference_number : "",
+        product_type_name: resp[i].product_type_name != null ? resp[i].product_type_name : "",
+        tracer_region: resp[i].tracer_region != null ? resp[i].tracer_region : "",
+        created_date: resp[i].created_date != null ? resp[i].created_date?.toISOString().split("T")[0] : "",
+        modified_date: resp[i].modified_date != null ? resp[i].modified_date?.toISOString().split("T")[0] : "",
+        from_date: resp[i].from_date != '' || resp[i].from_date != null ? resp[i]?.from_date?.toISOString().split("T")[0] : "",
+        production_date: resp[i].production_date != null ? resp[i].production_date?.toISOString().split("T")[0] : "",
+        tested_date: resp[i].tested_date != null ? resp[i].tested_date?.toISOString().split("T")[0] : "",
+        notify_users_email: resp[i].notify_users_email != null ? resp[i].notify_users_email : "",
+        reject_reason_text1: (reject_reason_text) ? reject_reason_text[0] : "",
+        reject_reason_text2: (reject_reason_text) ? reject_reason_text[1] : "",
+        reject_reason_text3: (reject_reason_text) ? reject_reason_text[2] : "",
+        not_verified_reason_text: resp[i].not_verified_reason_text != null ? resp[i].not_verified_reason_text : "",
+        sanitized_brandame: resp[i].sanitized_brandame != null ? resp[i].sanitized_brandame : "",
+        warp_weft_blend: resp[i].warp_weft_blend != null ? resp[i].warp_weft_blend : "",
+        warp_weft_c: resp[i].warp_weft_c != null ? resp[i].warp_weft_c : "",
+        warp_weft_width: resp[i].warp_weft_width != null ? resp[i].warp_weft_width : "",
+        product_details: resp[i].product_details != null || resp[i].product_details != undefined ? resp[i].product_details : "",
+        yarn_type: resp[i].yarn_type != null && resp[i].yarn_type != undefined ? resp[i].yarn_type : "",
+        status: resp[i].status != null && resp[i].status != undefined ? resp[i].status : "",
+      }
+      resultArray.push(objValue)
+    }
+    const totalRecords = await tracerTestDAO.uspGetDownloadTrfVcpCount(values);
+    return [totalRecords[0], resultArray];
 
-  const resp = await tracerTestDAO.uspGetDownloadTrfVcp(values);
-  return [fetchTotalRecordCount, resp];
+  // const resp = await tracerTestDAO.uspGetDownloadTrfVcp(values);
+  // return [fetchTotalRecordCount, resp];
 
 }
 
@@ -182,7 +233,64 @@ const downloadTrf = async (values) => {
 
 // To download TRF for brands
 const downloadBrandTrf = async (values) => {
-  return await tracerTestDAO.downloadBrandTrf(values)
+  var resp = await tracerTestDAO.downloadBrandTrf(values)
+  if (values.searchText == '')
+  values.searchText = null;
+if (values.fromDate == '')
+  values.fromDate = null;
+if (values.toDate == '')
+  values.toDate = null;
+if (values.status == '')
+  values.status = null;
+ // var resp = await tracerTestDAO.downloadTrf(values);
+  const resultArray = []
+  for (let i = 0; i < resp.length; i++) {
+    let reject_reason_text = resp[i].reject_reason_text != null ? resp[i].reject_reason_text.split(",") : ""
+
+    const objValue = {
+      courier_id: resp[i].courier_id != null ? resp[i].courier_id : '',
+      invoice_number: resp[i].invoice_number != null ? resp[i].invoice_number : " ",
+      company_name: resp[i].company_name != null ? resp[i].company_name : "",
+      birla_fibre: resp[i].birla_fibre != null ? resp[i].birla_fibre : "",
+      reference_courier_id: resp[i].reference_courier_id != null ? resp[i].reference_courier_id : "",
+      applicant_company_name: resp[i].applicant_company_name != null ? resp[i].applicant_company_name : "",
+      company_address: resp[i].company_address != null ? resp[i].company_address : "",
+      country: resp[i].country != null ? resp[i].country : "",
+      sample_batch_no: resp[i].sample_batch_no != null ? resp[i].sample_batch_no : "",
+      brand_name: resp[i].brand_name != "Others" ? resp[i].brand_name : ((resp[i].other_brandname != "null") ? resp[i].brand_name + " - " + resp[i].other_brandname : resp[i].brand_name + ""),
+      garmenter: resp[i].garmenter != "Others" ? resp[i].garmenter : ((resp[i].other_brandname != "null") ? resp[i].garmenter + " - " + resp[i].other_brandname : resp[i].garmenter + ""),
+      brand_name: resp[i].brand_name != "Others" ? resp[i].brand_name : ((resp[i].other_garmentname != "null") ? resp[i].brand_name + " - " + resp[i].other_garmentname : resp[i].brand_name + ""),
+      fabric_order_number: resp[i].fabric_order_number != "Others" ? resp[i].fabric_order_number : ((resp[i].other_ffmname != "null") ? resp[i].fabric_order_number + " - " + resp[i].other_ffmname : resp[i].fabric_order_number + ""),
+      greige_fabric_manufacturer: resp[i].greige_fabric_manufacturer != "Others" ? resp[i].greige_fabric_manufacturer : ((resp[i].other_gfmname != "null") ? resp[i].greige_fabric_manufacturer + " - " + resp[i].other_gfmname : resp[i].greige_fabric_manufacturer + ""),
+      spinner: resp[i].spinner != "Others" ? resp[i].spinner : ((resp[i].other_spinnername != "null") ? resp[i].spinner + " - " + resp[i].other_spinnername : resp[i].spinner + ""),
+      claimed_composition: resp[i].claimed_composition != null ? resp[i].claimed_composition : "",
+      warp_weft: resp[i].warp_weft != null ? resp[i].warp_weft : "",
+      fabric_gsm: resp[i].fabric_gsm != null ? resp[i].fabric_gsm : "",
+      test_reference_number: resp[i].test_reference_number != null ? resp[i].test_reference_number : "",
+      product_type_name: resp[i].product_type_name != null ? resp[i].product_type_name : "",
+      tracer_region: resp[i].tracer_region != null ? resp[i].tracer_region : "",
+      created_date: resp[i].created_date != null ? resp[i].created_date?.toISOString().split("T")[0] : "",
+      modified_date: resp[i].modified_date != null ? resp[i].modified_date?.toISOString().split("T")[0] : "",
+      from_date: resp[i].from_date != '' || resp[i].from_date != null ? resp[i]?.from_date?.toISOString().split("T")[0] : "",
+      production_date: resp[i].production_date != null ? resp[i].production_date?.toISOString().split("T")[0] : "",
+      tested_date: resp[i].tested_date != null ? resp[i].tested_date?.toISOString().split("T")[0] : "",
+      notify_users_email: resp[i].notify_users_email != null ? resp[i].notify_users_email : "",
+      reject_reason_text1: (reject_reason_text) ? reject_reason_text[0] : "",
+      reject_reason_text2: (reject_reason_text) ? reject_reason_text[1] : "",
+      reject_reason_text3: (reject_reason_text) ? reject_reason_text[2] : "",
+      not_verified_reason_text: resp[i].not_verified_reason_text != null ? resp[i].not_verified_reason_text : "",
+      sanitized_brandame: resp[i].sanitized_brandame != null ? resp[i].sanitized_brandame : "",
+      warp_weft_blend: resp[i].warp_weft_blend != null ? resp[i].warp_weft_blend : "",
+      warp_weft_c: resp[i].warp_weft_c != null ? resp[i].warp_weft_c : "",
+      warp_weft_width: resp[i].warp_weft_width != null ? resp[i].warp_weft_width : "",
+      product_details: resp[i].product_details != null || resp[i].product_details != undefined ? resp[i].product_details : "",
+      yarn_type: resp[i].yarn_type != null && resp[i].yarn_type != undefined ? resp[i].yarn_type : "",
+      status: resp[i].status != null && resp[i].status != undefined ? resp[i].status : "",
+    }
+    resultArray.push(objValue)
+  }
+  const totalRecords = await tracerTestDAO.downloadBrandTrfCount(values);
+  return [totalRecords[0], resultArray];
 }
 
 //Service to get all Tracer TRF (Marketing and Lab Team)

@@ -186,7 +186,7 @@ const validateForDownloadTrfVcp = Joi.object().keys({
   companyKeyId: Joi.number().required(),
   fromDate: Joi.string().required(),
   toDate: Joi.string().required(),
-  searchText: Joi.string().required()
+  searchText: Joi.string().required().allow(''),
 })
 
 // VALIDATOR FOR getTrfCourierIds Service

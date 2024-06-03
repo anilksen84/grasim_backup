@@ -146,17 +146,15 @@ const getAllTracerTRF = async (req, res) => {
       });
       variableList.companyKeyId = req.user.companyId;
       validatorResult = await tracerTestValidator.validateDownloadBrandTrf.validateAsync(variableList);
-     const responseData = await tracerTestService.downloadBrandTrf(validatorResult); 
+       responseData = await tracerTestService.downloadBrandTrf(validatorResult); 
      
-     console.log('data',data.length)
+   
      
-      mappedData = responseData.map((tracerTest) =>
+      mappedData = responseData[1].map((tracerTest) =>
         new tracerTestDTOMapper().map(tracerTest)
       );
-
-      console.log('responseData',mappedData)
-       data = mappedData
-       
+      data = [responseData[0], mappedData]
+            
       // Setting Success Message
       successMessage = tracerTestMessage.success.fetchData;
       break;
@@ -168,7 +166,7 @@ const getAllTracerTRF = async (req, res) => {
       error: 0,
       message: successMessage,
       data: mappedData,
-     // totalRecords: parseInt(responseData[0].count),
+      totalRecords: parseInt(responseData[0].count),
     });
   } else {
     res.status(httpStatus.OK).send({
@@ -340,7 +338,6 @@ const createTracerTest = async (req, res) => {
     await tracerTestValidator.validateForCreateTRF.validateAsync(reqValues);
   //calling Entity mapper for Tracer Test Entity (to convert the keys from camel case to snake case)
   requestData = new tracerTestEntityMapper().map(validatorResult);
-  console.log("requestData: ", requestData);
   //Service Call to create Tracer Test
   const trfIdData = await tracerTestService.createTRF(requestData);
   const trfDocData = {
@@ -565,12 +562,12 @@ const setTracerTestStatus = async (req, res) => {
       var trfIds = req.body.trfIds
       var myArray = new Array();
 
-      console.log('trfIds', trfIds)
+    
       if (trfIds.indexOf(',') > -1) {
         myArray = trfIds.split(",");
 
         if (myArray.length > 0) {
-          console.log('length', myArray.length)
+          
           for (let i = 0; i < myArray.length; i++) {
 
             var reqValues1 = { trfId: parseInt(myArray[i]), userId: req.user.userId };
