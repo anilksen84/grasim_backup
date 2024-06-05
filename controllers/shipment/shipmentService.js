@@ -501,6 +501,7 @@ const generateShipmentAutoOrder = async (results) => {
 }
 
 const receiveShipment = async (results) => {
+  
   let orderId
   let orderProductQuantity
   let shippedProductQuantity
@@ -519,9 +520,6 @@ const receiveShipment = async (results) => {
     if (_orderId.length == 0) {
       throw new APIError(httpStatus.NOT_FOUND, "NO ORDER ID FOUND WITH THE GIVEN SHIPMENT ID")
     }
-
-
-
     orderId = _orderId[0].order_id
 
 
@@ -542,7 +540,6 @@ const receiveShipment = async (results) => {
     // await shipmentDAO.insertStockLotDataFromShipmentProductTableByShipmentId(results.shipmentId, results.userId, stockLotsId, t)
     //     --after doing shipment, we need to update order fulfilled status if its delivered completely....
 
-
     // ----In case of partial acceptance where some shipment - products items are going to return back to supplier
     // ----then we need to make a call to below procedure to add back raw material to supplier raw - stock so that
     // ----they can consume this returned stock to make another new shipment....
@@ -559,26 +556,25 @@ const receiveShipment = async (results) => {
       throw new APIError(httpStatus.NOT_FOUND, "NO PRODUCTS FOR THE GIVEN ORDER ID")
     }
    // orderProductQuantity = _orderProductQuantity[0].sum
- console.log("_shipmentProductQuantity", _shipmentProductQuantity)
-    console.log("_orderProductQuantity", _orderProductQuantity)
-    console.log("HERE IN THE orderFulfillStatus", _orderProductQuantity.length)
+//  console.log("_shipmentProductQuantity", _shipmentProductQuantity)
+//     console.log("_orderProductQuantity", _orderProductQuantity)
+//     console.log("HERE IN THE orderFulfillStatus", _orderProductQuantity.length)
 
     for(let i=0;i<_orderProductQuantity.length;i++){
       console.log("IF ",_orderProductQuantity[i].product_qty , _shipmentProductQuantity[i].product_qty_received )
       if(parseInt(_orderProductQuantity[i].product_qty) == parseInt(_shipmentProductQuantity[i].product_qty_received)){
         orderFulfillStatus = 1
-    console.log("INSIDE IF", orderFulfillStatus)
-    console.log("PRODUCT ID IF", _orderProductQuantity[i].product_id)
+    // console.log("INSIDE IF", orderFulfillStatus)
+    // console.log("PRODUCT ID IF", _orderProductQuantity[i].product_id)
       }
       else
       {
         orderFulfillStatus =  0
       }
     }
-   
-    console.log("_shipmentProductQuantity2", _shipmentProductQuantity)
-    console.log("_orderProductQuantity2", _orderProductQuantity)
-    console.log("HERE IN THE orderFulfillStatu2s", orderFulfillStatus)
+    // console.log("_shipmentProductQuantity2", _shipmentProductQuantity)
+    // console.log("_orderProductQuantity2", _orderProductQuantity)
+    // console.log("HERE IN THE orderFulfillStatus", orderFulfillStatus)
     //orderProductQuantity = _orderProductQuantity[0].sum
     // const _shippedProductQuantity = await shipmentDAO.getSumOfProductQuantityFromShipmentProductByOrderId(orderId)
     // if (_shippedProductQuantity.length == 0) {
@@ -586,12 +582,29 @@ const receiveShipment = async (results) => {
     // }
     // shippedProductQuantity = _shippedProductQuantity[0].sum
     if (orderFulfillStatus ==  1) {
-      console.log("INSIDE UPDATE", orderFulfillStatus)
+      // console.log("INSIDE UPDATE", orderFulfillStatus)
       await shipmentDAO.updateOrderStatusToFulfilledFromOrderId(orderId, t)
     } else {
-      // TODO : IMPLEMENT ELSE CONDITION
-
+      // console.log("IN ELSE")
+     const totalReceive =  await shipmentDAO.checkTotalReceiveQty({orderId:orderId})
+     // console.log("totalReceive ",totalReceive )
+     if(totalReceive.length>0){
+     for(let i=0;i<_orderProductQuantity.length;i++){
+      // console.log("totalReceive2 ",_orderProductQuantity[i].product_qty , totalReceive[i].product_qty_received )
+      if(parseInt(_orderProductQuantity[i].product_qty) == parseInt(totalReceive[i].product_qty_received)){
+        orderFulfillStatus =  1
+      }
+      else{
+        orderFulfillStatus =  0
+      }
     }
+    if (orderFulfillStatus ==  1) {
+      // console.log("INSIDE UPDATE 604", orderFulfillStatus)
+      await shipmentDAO.updateOrderStatusToFulfilledFromOrderId(orderId, t)
+    } 
+  }
+}
+// console.log("HERE5")
     // TODO : UNDERSTAND THE FUNCTIONALITY AND NAME THE FUNCTION
     // await shipmentDAO.getSumProductQuantity(orderId)
     return 1;
