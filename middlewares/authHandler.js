@@ -9,6 +9,7 @@ const checkTokenValidation = (req, res, next) => {
             success: false,
             msg: "PLEASE SEND THE AUTHORIZATION TOKEN"
         })
+        return
     }
     if (token.startsWith('Bearer ')) {
         // Remove Bearer from string

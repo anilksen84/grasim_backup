@@ -59,6 +59,8 @@ class ShipmentDTOMapper extends IDTOMapper {
         shipment.isRead = shipmentData.is_read
         shipment.orderId = shipmentData.order_id
         shipment.orderNumber = shipmentData.order_number
+        shipment.linkForestKeyId = shipmentData.linked_forest_key_id
+        shipment.linkForestCompanyName = shipmentData.linked_forest_name
         shipment.linkedPo=shipmentData.linked_po != undefined ? shipmentData.linked_po : null
         if(productData != undefined){ // this condition is executed in the case of view Shipment
             shipment.shipmentProducts = productData.map((product) => new ShipmentProductDTOMapper().map(product))
