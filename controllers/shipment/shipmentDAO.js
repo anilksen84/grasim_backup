@@ -3270,7 +3270,7 @@ const insertIntoShipmentProduct = async (value) => {
             }
 console.log('hereeee')
             await sequelize.query(`INSERT INTO shipment_product(shipment_product_id,shipment_id, product_id, product_description, product_qty, product_qty_received, product_uom, blend_percentage, created_by)
-    VALUES ((select MAX(shipment_product_id) from shipment_product) +1 , $shipment_id, ${res[i].product_id}, ${res[i].product_description}, ${res[i].product_qty}, ${res[i].product_qty}, '${res[i].product_uom}', ${res[i].blend_percentage}, $userId)
+    VALUES ((select MAX(shipment_product_id) from shipment_product) +1 , $shipment_id, ${res[i].product_id}, '${res[i].product_description}', ${res[i].product_qty}, ${res[i].product_qty}, '${res[i].product_uom}', ${res[i].blend_percentage}, $userId)
        `,
         {
             bind: value,
@@ -3944,9 +3944,20 @@ const insertProduct = async (value) => {
             type: QueryTypes.INSERT
         });
     
-        return true
+        return true   
+}
+
+
+const checkTotalReceiveQty = async (value) => {
+    console.log(value)
+    const res = await sequelize.query(`select sum(product_qty_received) as product_qty_received, product_id from shipment_product where shipment_id in 
+    (SELECT shipment_id FROM order_shipments where order_id = $orderId and is_deleted=0) and is_deleted = 0 group by product_id order by product_id asc;`,
+        {
+            bind: value,
+            type: QueryTypes.SELECT
+        });
     
-    
+        return res   
 }
 
 export default {
@@ -3974,5 +3985,5 @@ export default {
     generateOrder, getProductsToBeInsertedInGeneratedOrder, addProductsInGeneratedOrder, linkGeneratedOrderToShipment, getCountInsertIntoShipmentProduct//getNewShipmentCount
     , checkExistCompanyRolesMapping,getUomWithoutType,getUomWithType,getNextIdToInsertShipmentId,getNextIdToInsertExternal,getNextIdToInsertExtVendorShipmentId, getBuyerCompanies, getCompanyBu
     ,insertIntoShipmentCsv,checkStockConsumeQtyCsv,totalConsumeProductQtyCsv,updateConsumeProductQtyCsv,updateStockConsumeProductQtyCsv,checkStockProductQtyCsv,getProductCategoryTypeId,checkProductExists,insertProduct//,selectCreatedDate,getShipmentsProductByOrderId
-    //getNewShipmentCount
+    ,checkTotalReceiveQty//getNewShipmentCount
 };
