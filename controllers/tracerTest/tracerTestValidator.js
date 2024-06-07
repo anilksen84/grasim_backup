@@ -187,7 +187,7 @@ const validateForDownloadTrfVcp = Joi.object().keys({
   fromDate: Joi.string().required(),
   toDate: Joi.string().required(),
   searchText: Joi.string().required().allow(''),
-  status: Joi.string().allow(''),
+  trfStatus: Joi.string().allow(''),
 })
 
 // VALIDATOR FOR getTrfCourierIds Service
@@ -259,7 +259,7 @@ const validateDownloadBrandTrf = Joi.object().keys({
   searchText: Joi.string().allow(''),
   fromDate: Joi.date().format("YYYY-MM-DD").raw().allow(''),
   toDate: Joi.date().format("YYYY-MM-DD").raw().allow(''),
-  status: Joi.string().allow(''),
+  trfStatus: Joi.string().allow(''),
 });
 
 export default {
