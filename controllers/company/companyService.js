@@ -906,7 +906,7 @@ const uploadCertificate = async (values) => {
 
     const checkExist = await companyDAO.certificateExists(values);
     if (checkExist > 0) {
-        throw new APIError(httpStatus.NOT_FOUND, COMPANIES.CERTIFICATES_ERROR)
+        throw new APIError(httpStatus.CONFLICT, COMPANIES.CERTIFICATES_ERROR)
     } else {
         //company History 
         if (values.dateOfExpiry === '') {
