@@ -297,6 +297,8 @@ const getTracerTRFListForNonBrand = async (values) => {
       tracer_trf.yarn_type,
       tracer_trf.from_date,
       pt.product_type_name,
+      trf1.document_name,
+      trf1.document_file_name,
       (CASE 
         WHEN ( tracer_trf.is_submitted = 1 AND  tracer_trf.is_shortlisted = 0 AND  tracer_trf.is_verified = 0 AND  tracer_trf.is_rejected = 0 AND  tracer_trf.is_reject_reason = 0) THEN 'Submitted'
         WHEN ( tracer_trf.is_submitted = 0 AND  tracer_trf.is_shortlisted = 0 AND  tracer_trf.is_verified = 0 AND  tracer_trf.is_rejected = 0 AND  tracer_trf.is_reject_reason = 0) THEN 'Pending'
@@ -306,6 +308,7 @@ const getTracerTRFListForNonBrand = async (values) => {
         WHEN ( tracer_trf.is_submitted = 1 AND   tracer_trf.is_reject_reason = 1) THEN 'Rejected'
     END) as status
     FROM tracer_trf 
+    LEFT JOIN trf_image trf1 ON trf1.trf_id = tracer_trf.trf_id
     INNER JOIN vw_companies vwc ON vwc.company_key_id = tracer_trf.company_key_id
     INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = tracer_trf.company_key_id
     LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id    
