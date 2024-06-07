@@ -560,11 +560,13 @@ const setTracerTestStatus = async (req, res) => {
       logger.info("Inside Submit TRF Case", { errorContext: errorContext });
       //Validate Data
       var trfIds = req.body.trfIds
-      var myArray = new Array();
+      // var myArray = new Array();
+      var myArray = req.body.trfIds;
+      console.log("req.body.trfIds",req.body.trfIds)
 
-    
-      if (trfIds.indexOf(',') > -1) {
-        myArray = trfIds.split(",");
+      // console.log('trfIds', trfIds)
+      // if (trfIds.indexOf(',') > -1) {
+      //   myArray = trfIds.split(",");
 
         if (myArray.length > 0) {
           
@@ -637,31 +639,32 @@ const setTracerTestStatus = async (req, res) => {
             }
           }
         }
-      } else {
+      // }
+      //  else {
 
 
-        var reqValues1 = { trfId: parseInt(trfIds), userId: req.user.userId };
-        validatorResult =
-          await tracerTestValidator.validateForUpdateDeleteTRF.validateAsync(
-            reqValues1
-          );
+      //   var reqValues1 = { trfId: parseInt(trfIds), userId: req.user.userId };
+      //   validatorResult =
+      //     await tracerTestValidator.validateForUpdateDeleteTRF.validateAsync(
+      //       reqValues1
+      //     );
 
-        requestData = new tracerTestEntityMapper().map(validatorResult);
-        //Service Call
-        console.log('requestData', requestData)
-        trfIdExistCount = await tracerTestService.checkExistTrf(requestData); //check is TRF doc alreday exists
-        if (trfIdExistCount[0].count != 0) {
-          data = await tracerTestService.submitTracerTRF(requestData); //If TRF exists then the submit TRF Service is called
-        } else {
-          throw new apiError.APIError(
-            httpStatus.CONFLICT,
-            tracerTestMessage.error.trfNotExists
-          ); //If TRF does not exists throws error
-        }
+      //   requestData = new tracerTestEntityMapper().map(validatorResult);
+      //   //Service Call
+      //   console.log('requestData', requestData)
+      //   trfIdExistCount = await tracerTestService.checkExistTrf(requestData); //check is TRF doc alreday exists
+      //   if (trfIdExistCount[0].count != 0) {
+      //     data = await tracerTestService.submitTracerTRF(requestData); //If TRF exists then the submit TRF Service is called
+      //   } else {
+      //     throw new apiError.APIError(
+      //       httpStatus.CONFLICT,
+      //       tracerTestMessage.error.trfNotExists
+      //     ); //If TRF does not exists throws error
+      //   }
 
 
 
-      }
+      // }
 
       successMessage = tracerTestMessage.success.submittedTRFRecord;
       break;
