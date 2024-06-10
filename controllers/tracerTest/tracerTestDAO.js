@@ -1205,6 +1205,15 @@ where tracer_trf.brand_name = (SELECT company_name FROM vw_companies WHERE compa
     OR tracer_trf.courier_id LIKE CONCAT('%', $searchText::varchar, '%')    
     OR tracer_trf.invoice_number LIKE CONCAT('%', $searchText::varchar, '%')   
 )
+AND (    $trfStatus:: varchar is null OR  $trfStatus:: varchar = ''          
+OR $trfStatus:: varchar = 'Submitted' AND tracer_trf.is_submitted = 1  AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
+OR $trfStatus:: varchar = 'Pending' AND tracer_trf.is_submitted = 0 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
+OR $trfStatus:: varchar = 'Under Testing' AND tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
+OR $trfStatus:: varchar = 'Verified' AND tracer_trf.is_verified = 1 AND tracer_trf.is_reject_reason = 0
+OR $trfStatus:: varchar = 'Not Verified' AND tracer_trf.is_rejected = 1 AND tracer_trf.is_reject_reason = 0
+OR $trfStatus:: varchar = 'Rejected' AND tracer_trf.is_submitted = 1 AND tracer_trf.is_reject_reason = 1
+              
+)
   AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
     OR (
         tracer_trf.created_date >= CAST($fromDate::date AS DATE)  
@@ -1233,6 +1242,15 @@ where tracer_trf.brand_name = (SELECT company_name FROM vw_companies WHERE compa
     OR vwc.company_name LIKE CONCAT('%', $searchText::varchar, '%')
     OR tracer_trf.courier_id LIKE CONCAT('%', $searchText::varchar, '%')    
     OR tracer_trf.invoice_number LIKE CONCAT('%', $searchText::varchar, '%')   
+)
+AND (    $trfStatus:: varchar is null OR  $trfStatus:: varchar = ''          
+OR $trfStatus:: varchar = 'Submitted' AND tracer_trf.is_submitted = 1  AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
+OR $trfStatus:: varchar = 'Pending' AND tracer_trf.is_submitted = 0 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
+OR $trfStatus:: varchar = 'Under Testing' AND tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
+OR $trfStatus:: varchar = 'Verified' AND tracer_trf.is_verified = 1 AND tracer_trf.is_reject_reason = 0
+OR $trfStatus:: varchar = 'Not Verified' AND tracer_trf.is_rejected = 1 AND tracer_trf.is_reject_reason = 0
+OR $trfStatus:: varchar = 'Rejected' AND tracer_trf.is_submitted = 1 AND tracer_trf.is_reject_reason = 1
+              
 )
   AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
     OR (
