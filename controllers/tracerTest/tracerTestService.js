@@ -240,8 +240,8 @@ if (values.fromDate == '')
   values.fromDate = null;
 if (values.toDate == '')
   values.toDate = null;
-if (values.status == '')
-  values.status = null;
+if (values.trfStatus == '')
+  values.trfStatus = null;
  // var resp = await tracerTestDAO.downloadTrf(values);
   const resultArray = []
   for (let i = 0; i < resp.length; i++) {
@@ -310,6 +310,15 @@ const getTracerTRFListForNonBrand = async (values) => {
   values.recordStartCount = record_start_count;
   const trfListForNonBrand = await tracerTestDAO.getTracerTRFListForNonBrand(values);
   const trfCountForNonBrand = await tracerTestDAO.getTracerTRFCountForNonBrand(values);
+  return [trfListForNonBrand, trfCountForNonBrand];
+}
+
+const getTracerTRFListForBrand = async (values) => {
+  const record_end_count = values.pageNumber * values.pageSize - 1; //to set record end index
+  const record_start_count = record_end_count - values.pageSize + 1; //to set record start index
+  values.recordStartCount = record_start_count;
+  const trfListForNonBrand = await tracerTestDAO.getTracerTRFListForBrand(values);
+  const trfCountForNonBrand = await tracerTestDAO.downloadBrandTrfCount(values);
   return [trfListForNonBrand, trfCountForNonBrand];
 }
 
@@ -586,5 +595,6 @@ export default {
   downloadTrfVcp,
   downloadTrf,
   trfVerify,
-  downloadBrandTrf
+  downloadBrandTrf,
+  getTracerTRFListForBrand
 }

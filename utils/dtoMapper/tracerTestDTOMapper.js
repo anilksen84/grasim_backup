@@ -91,7 +91,11 @@ class tracerTestDTOMapper extends IDTOMapper {
      //   document_name:data.document_name, 
       //  document_file_name:data.document_file_name}]
       //  tracerTest.tracerDocument = productArray.map((data) => new tracerTestDocumentDTOMapper().map(data))
-  } else { // this condition is executed in the case of Incoming Shipment
+  } else if(data.document_name != undefined){
+    tracerTest.tracerDocument = data.document_name
+    tracerTest.tracerDocumentFileName = data.document_file_name
+  }
+  else { // this condition is executed in the case of Incoming Shipment
 
     tracerTest.tracerDocument = []
       }

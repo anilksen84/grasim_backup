@@ -146,7 +146,7 @@ const getAllTracerTRF = async (req, res) => {
       });
       variableList.companyKeyId = req.user.companyId;
       validatorResult = await tracerTestValidator.validateDownloadBrandTrf.validateAsync(variableList);
-       responseData = await tracerTestService.downloadBrandTrf(validatorResult); 
+       responseData = await tracerTestService.downloadBrandTrf(validatorResult);  
      
    
      
@@ -157,6 +157,31 @@ const getAllTracerTRF = async (req, res) => {
             
       // Setting Success Message
       successMessage = tracerTestMessage.success.fetchData;
+      break;
+
+      case TRCER_TESTS.BRAND_COMPANY_TRF:
+      logger.info(
+        "Inside get all TRF list for Brand VCP based on companyKeyID case",
+        { errorContext: errorContext }
+      );
+      //append companyKeyID from session
+      variableList.companyKeyId = req.user.companyId;
+      //Validate Data
+      validatorResult =
+        await tracerTestValidator.validateForTRFListByCompanyKeyId.validateAsync(
+          variableList
+        );
+      //Service Call
+      [data, responseData] = await tracerTestService.getTracerTRFListForBrand(
+        validatorResult
+      );
+      //calling DTO mapper (to convert the keys from snake case to camel case)
+      var mappedData = data.map((tracerTest) =>
+        new tracerTestDTOMapper().map(tracerTest)
+      );
+
+      data = [responseData[0], mappedData]
+      successMessage = tracerTestMessage.success.fetchedTRFRecords;
       break;
   }
   // Send Responce
@@ -560,11 +585,13 @@ const setTracerTestStatus = async (req, res) => {
       logger.info("Inside Submit TRF Case", { errorContext: errorContext });
       //Validate Data
       var trfIds = req.body.trfIds
-      var myArray = new Array();
+      // var myArray = new Array();
+      var myArray = req.body.trfIds;
+      console.log("req.body.trfIds",req.body.trfIds)
 
-    
-      if (trfIds.indexOf(',') > -1) {
-        myArray = trfIds.split(",");
+      // console.log('trfIds', trfIds)
+      // if (trfIds.indexOf(',') > -1) {
+      //   myArray = trfIds.split(",");
 
         if (myArray.length > 0) {
           
@@ -637,31 +664,32 @@ const setTracerTestStatus = async (req, res) => {
             }
           }
         }
-      } else {
+      // }
+      //  else {
 
 
-        var reqValues1 = { trfId: parseInt(trfIds), userId: req.user.userId };
-        validatorResult =
-          await tracerTestValidator.validateForUpdateDeleteTRF.validateAsync(
-            reqValues1
-          );
+      //   var reqValues1 = { trfId: parseInt(trfIds), userId: req.user.userId };
+      //   validatorResult =
+      //     await tracerTestValidator.validateForUpdateDeleteTRF.validateAsync(
+      //       reqValues1
+      //     );
 
-        requestData = new tracerTestEntityMapper().map(validatorResult);
-        //Service Call
-        console.log('requestData', requestData)
-        trfIdExistCount = await tracerTestService.checkExistTrf(requestData); //check is TRF doc alreday exists
-        if (trfIdExistCount[0].count != 0) {
-          data = await tracerTestService.submitTracerTRF(requestData); //If TRF exists then the submit TRF Service is called
-        } else {
-          throw new apiError.APIError(
-            httpStatus.CONFLICT,
-            tracerTestMessage.error.trfNotExists
-          ); //If TRF does not exists throws error
-        }
+      //   requestData = new tracerTestEntityMapper().map(validatorResult);
+      //   //Service Call
+      //   console.log('requestData', requestData)
+      //   trfIdExistCount = await tracerTestService.checkExistTrf(requestData); //check is TRF doc alreday exists
+      //   if (trfIdExistCount[0].count != 0) {
+      //     data = await tracerTestService.submitTracerTRF(requestData); //If TRF exists then the submit TRF Service is called
+      //   } else {
+      //     throw new apiError.APIError(
+      //       httpStatus.CONFLICT,
+      //       tracerTestMessage.error.trfNotExists
+      //     ); //If TRF does not exists throws error
+      //   }
 
 
 
-      }
+      // }
 
       successMessage = tracerTestMessage.success.submittedTRFRecord;
       break;

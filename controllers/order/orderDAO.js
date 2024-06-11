@@ -654,6 +654,7 @@ orders.supplier_company_key_id = ANY($orderCompanyKeyIds::int[])
 }
 
 const getOutgoingOrders = async (value) => {
+    console.log(value)
     // AND    //why are we using dbParamText? Need to confirm with Anil sir about its functionality.
     const result = await sequelize.query(
         `SELECT *
@@ -838,8 +839,8 @@ const downloadOutgoingOrders = async (value) => {
     
 FROM orders
 
-INNER JOIN order_product op ON op.order_id = orders.order_id AND op.Is_deleted=0
-INNER JOIN product p ON p.product_id = op.product_id
+LEFT JOIN order_product op ON op.order_id = orders.order_id AND op.Is_deleted=0
+LEFT JOIN product p ON p.product_id = op.product_id
 
 INNER JOIN vw_companies vwc ON vwc.company_key_id = orders.supplier_company_key_id
 INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = orders.order_company_key_id
