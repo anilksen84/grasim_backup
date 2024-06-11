@@ -1115,6 +1115,116 @@ const uspGetDownloadTrfVcpCount = async (values) => {
   })
   return resp;
 }
+
+const getTracerTRFListForBrand = async (values) => {
+  return await sequelize.query(`SELECT 
+	tracer_trf.trf_id,
+    tracer_trf.company_name,
+    tracer_trf.company_address,
+    tracer_trf.reference_courier_id,
+	  tracer_trf.invoice_number,
+    tracer_trf.birla_fibre,
+    tracer_trf.brand_name,
+	  tracer_trf.other_brandname,
+    tracer_trf.other_garmentname,
+    tracer_trf.other_ffmname,
+    tracer_trf.other_gfmname,
+    tracer_trf.other_spinnername,
+  tracer_trf.claimed_composition,
+  tracer_trf.claimed_composition1,
+  tracer_trf.claimed_composition2,
+  tracer_trf.claimed_composition3,
+  tracer_trf.claimed_composition4,
+  tracer_trf.claimed_composition_text1,
+  tracer_trf.claimed_composition_text2,
+  tracer_trf.claimed_composition_text3,
+  tracer_trf.claimed_composition_text4,
+  tracer_trf.other_claimed_composition_text1,
+  tracer_trf.other_claimed_composition_text2,
+  tracer_trf.other_claimed_composition_text3,
+  tracer_trf.other_claimed_composition_text4,
+    tracer_trf.sample_batch_no,
+    tracer_trf.garmenter,
+    tracer_trf.finished_fabric_manufacturer,
+    tracer_trf.greige_fabric_manufacturer,
+    tracer_trf.spinner,
+    tracer_trf.claimed_composition,
+    tracer_trf.warp_weft,
+    tracer_trf.fabric_gsm,
+    tracer_trf.courier_id, 
+    tracer_trf.is_verified,
+    tracer_trf.is_rejected,
+    tracer_trf.is_shortlisted,
+    tracer_trf.remarks,
+    tracer_trf.is_deleted,
+	  tracer_trf.is_submitted, 
+    tracer_trf.company_key_id,
+    tracer_trf.created_by,
+    tracer_trf.modified_by,
+	  tracer_trf.test_reference_number,
+	  tracer_trf.tracer_region,
+	  tracer_trf.notify_users_email,
+	  tracer_trf.fabric_order_number,
+    pt.product_type_name,
+    tracer_trf.is_reject_reason,
+    tracer_trf.reject_reason_text,
+    tracer_trf.reject_remark,
+    tracer_trf.not_verified_reason_text, -- hashmitha (23-03-2023) to get not_verified reason text
+	  tracer_trf.warp_weft_blend,
+	  tracer_trf.warp_weft_c,  
+	  tracer_trf.warp_weft_width,
+    tracer_trf.product_details,
+	  tracer_trf.yarn_type,
+    tracer_trf.created_date,
+    tracer_trf.shortlist_date,
+    tracer_trf.tested_date,
+    tracer_trf.modified_date,
+    tracer_trf.production_date,
+    tracer_trf.from_date,
+    (CASE 
+		WHEN (tracer_trf.is_submitted = 1 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0) THEN 'Submitted'
+        WHEN (tracer_trf.is_submitted = 0 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0) THEN 'Pending'
+		WHEN (tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0) THEN 'Under Testing'
+		WHEN (tracer_trf.is_verified = 1 AND tracer_trf.is_reject_reason = 0) THEN 'Verified'
+		WHEN  (tracer_trf.is_rejected = 1 AND tracer_trf.is_reject_reason = 0) THEN 'Not Verified'
+        WHEN (tracer_trf.is_submitted = 1 AND  tracer_trf.is_reject_reason = 1) THEN 'Rejected'
+		END) as status
+
+	FROM tracer_trf
+  INNER JOIN vw_companies vwc ON vwc.company_key_id = tracer_trf.company_key_id 
+  LEFT JOIN company pc ON pc.company_id = vwc.parent_company_id    
+LEFT JOIN product_type pt ON pt.product_type_id= tracer_trf.product_type_id 
+  
+WHERE  ((tracer_trf.company_key_id in (SELECT distinct(tracer_trf.company_key_id) as brand_company_id FROM tracer_trf
+--INNER JOIN vw_companies  where tracer_trf.brand_name=  vw_companies.company_name
+where tracer_trf.brand_name = (SELECT company_name FROM vw_companies WHERE company_key_id=$companyKeyId)) and tracer_trf.is_deleted=0 and tracer_trf.brand_name = (SELECT company_name FROM vw_companies WHERE company_key_id=$companyKeyId)) 
+  OR tracer_trf.brand_name in (SELECT company_name FROM vw_companies WHERE parent_company_id = $companyKeyId))-- Added this line to fetch tracer test of child brand company in parent brand company
+  AND (
+    $searchText::varchar IS NULL 
+    OR vwc.company_name LIKE CONCAT('%', $searchText::varchar, '%')
+    OR tracer_trf.courier_id LIKE CONCAT('%', $searchText::varchar, '%')    
+    OR tracer_trf.invoice_number LIKE CONCAT('%', $searchText::varchar, '%')   
+)
+AND (    $trfStatus:: varchar is null OR  $trfStatus:: varchar = ''          
+OR $trfStatus:: varchar = 'Submitted' AND tracer_trf.is_submitted = 1  AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
+OR $trfStatus:: varchar = 'Pending' AND tracer_trf.is_submitted = 0 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
+OR $trfStatus:: varchar = 'Under Testing' AND tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
+OR $trfStatus:: varchar = 'Verified' AND tracer_trf.is_verified = 1 AND tracer_trf.is_reject_reason = 0
+OR $trfStatus:: varchar = 'Not Verified' AND tracer_trf.is_rejected = 1 AND tracer_trf.is_reject_reason = 0
+OR $trfStatus:: varchar = 'Rejected' AND tracer_trf.is_submitted = 1 AND tracer_trf.is_reject_reason = 1
+              
+)
+  AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+    OR (
+        tracer_trf.created_date >= CAST($fromDate::date AS DATE)  
+        AND tracer_trf.created_date < DATE_ADD(CAST($toDate::date AS DATE), INTERVAL '1 DAY')
+    )                
+)
+ORDER BY tracer_trf.trf_id DESC LIMIT $pageSize OFFSET $recordStartCount`, {
+    bind: values,
+    type: QueryTypes.SELECT
+  })
+}
 // DAO For download BRAND TRFs
 const downloadBrandTrf = async (values) => {
   return await sequelize.query(`SELECT 
@@ -1811,5 +1921,6 @@ export default {
   getdocumentByTracerId,
   getLabUsersEmailForRejectCase,
   downloadBrandTrfCount,
-  uspGetDownloadTrfVcpCount
+  uspGetDownloadTrfVcpCount,
+  getTracerTRFListForBrand
 };

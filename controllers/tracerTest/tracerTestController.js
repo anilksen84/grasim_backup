@@ -146,7 +146,7 @@ const getAllTracerTRF = async (req, res) => {
       });
       variableList.companyKeyId = req.user.companyId;
       validatorResult = await tracerTestValidator.validateDownloadBrandTrf.validateAsync(variableList);
-       responseData = await tracerTestService.downloadBrandTrf(validatorResult); 
+       responseData = await tracerTestService.downloadBrandTrf(validatorResult);  
      
    
      
@@ -157,6 +157,31 @@ const getAllTracerTRF = async (req, res) => {
             
       // Setting Success Message
       successMessage = tracerTestMessage.success.fetchData;
+      break;
+
+      case TRCER_TESTS.BRAND_COMPANY_TRF:
+      logger.info(
+        "Inside get all TRF list for Brand VCP based on companyKeyID case",
+        { errorContext: errorContext }
+      );
+      //append companyKeyID from session
+      variableList.companyKeyId = req.user.companyId;
+      //Validate Data
+      validatorResult =
+        await tracerTestValidator.validateForTRFListByCompanyKeyId.validateAsync(
+          variableList
+        );
+      //Service Call
+      [data, responseData] = await tracerTestService.getTracerTRFListForBrand(
+        validatorResult
+      );
+      //calling DTO mapper (to convert the keys from snake case to camel case)
+      var mappedData = data.map((tracerTest) =>
+        new tracerTestDTOMapper().map(tracerTest)
+      );
+
+      data = [responseData[0], mappedData]
+      successMessage = tracerTestMessage.success.fetchedTRFRecords;
       break;
   }
   // Send Responce

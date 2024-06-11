@@ -26,7 +26,8 @@ const TRCER_TESTS = {
     VCP_DOWNLOAD: "vcp-downloads",
     LAB_MARKET_DOWNLOAD: "lab-market-downloads",
     TRF_ID: "trf-id",
-    BRAND_DOWNLOAD: "brand-download"
+    BRAND_DOWNLOAD: "brand-download",
+    BRAND_COMPANY_TRF:"brand-company"
 
 
 }
