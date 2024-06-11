@@ -20,10 +20,13 @@ const login = async (result) => {
         companyId: userDetails[0].company_key_id,
         userType: userDetails[0].user_type
     }
-    const token = jwt.sign(user, process.env.JWT_SECRET_STRING, {
+    const accessToken = jwt.sign(user, process.env.JWT_SECRET_STRING, {
+        expiresIn: '1h'
+    })
+    const refreshToken = jwt.sign(user, process.env.JWT_SECRET_STRING, {
         expiresIn: '24h'
     })
-    return token
+    return [accessToken, refreshToken]
 }
 
 export default {
