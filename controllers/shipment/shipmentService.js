@@ -830,7 +830,7 @@ const rejectShipmentServices = async (value) => {
 
       const checkExist2 = await shipmentDAO.checkStockLotsCount({ shipmentId })
 
-      if (checkExist2 > 1) {
+      if (checkExist2.length > 1) {
 
         const isUpdated = await shipmentDAO.updateStockFirst({ shipmentId })
 

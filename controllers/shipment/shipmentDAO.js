@@ -211,15 +211,13 @@ const getCountFromStockTemp = async (value) => {
 
 const updateStockFirst = async (value) => {
 
-    await sequelize.query(`UPDATE stock_lots as sl1
-                            SET sl1.product_consume_qty = (sl1.product_consume_qty - spl2.consume_product_qty)
-                            from shipment_product_lots as spl2 
-                                INNER JOIN shipment_product_lots as spl3 
-                                    ON spl2.consume_stock_lot_id = sl2.stock_lot_id AND spl3.is_deleted=0
-                                                
-                                WHERE spl3.shipment_product_id IN 
-                                        (SELECT shipment_product_id FROM shipment_product
-                                                WHERE shipment_id = $shipmentId);`,
+    await sequelize.query(` UPDATE stock_lots as sl1 
+    SET product_consume_qty = (sl1.product_consume_qty - spl2.consume_product_qty)
+    from shipment_product_lots as spl2  
+                where  spl2.consume_stock_lot_id = sl1.stock_lot_id AND spl2.is_deleted=0             
+                                    AND spl2.shipment_product_id IN 
+                                            (SELECT shipment_product_id FROM shipment_product
+                                                    WHERE shipment_id = $shipmentId);`,                                   
         {
             bind: value,
             type: QueryTypes.UPDATE
@@ -2294,7 +2292,7 @@ const downloadOutgoingShipments = async (sellerCompanyId, searchText, fromDate, 
                                     LEFT JOIN shipment_certificate sc on sc.shipment_id = shipment.shipment_id AND sp.Is_deleted=0
                                     INNER JOIN vw_companies vwc ON vwc.company_key_id = shipment.buyer_company_key_id
                                     INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = shipment.seller_company_key_id
-                                    inner join shipment_product_lots spl ON sp.shipment_product_id = spl.shipment_product_id
+                                    inner join shipment_product_lots spl ON sp.shipment_product_id = spl.shipment_product_id AND spl.Is_deleted=0
                                     inner join stock_lots sl ON sl.stock_lot_id= spl.consume_stock_lot_id
                                     inner join shipment s ON sl.shipment_id= s.shipment_id
                                     inner join company c on c.company_id = sl.supplier_company_key_id

@@ -940,8 +940,10 @@ const patchShipment = async (req, res) => {
 
     }
     data.user_action = true;
-    data.usrData = req.session.usrData;
-    data.company_key_id = req.session.usrData.company_key_id;
+    // data.usrData = req.session.usrData;
+    // console.log("USRDATA", usrData)
+    // data.company_key_id = req.session.usrData.company_key_id;
+    data.company_key_id = companyId;
     data.recv_company_key_id = req.body.recv_company_key_id;
     data.action = "cancelled";
     data.subject =
