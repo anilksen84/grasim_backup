@@ -1,0 +1,80 @@
+stages:
+- stage: Build
+  displayName: Build stage
+  jobs:
+  - job: Build
+    displayName: Build
+    pool:
+      vmImage: $(vmImageName)
+
+    steps:
+    - task: NodeTool@0
+      inputs:
+        versionSpec: '20.x'
+      displayName: 'Install Node.js'
+    - task: DownloadSecureFile@1
+      displayName: 'Download Secure File $(environmentFileName)'
+      inputs:
+        secureFile: $(environmentFileName)
+
+    - task: CopyFiles@2
+      displayName: 'Copy secure file with name $(environmentFileName) to $(Build.SourcesDirectory)'
+      inputs:
+        SourceFolder: '$(Agent.TempDirectory)'
+        Contents: $(environmentFileName)
+        TargetFolder: '$(Build.SourcesDirectory)'
+
+
+    - script: |
+        test -e $(environmentFileName) && echo $(environmentFileName) found || echo $(environmentFileName) not found
+        mv $(environmentFileName) .env
+        test -e .env && echo .env found || echo .env not found
+        echo Running NPM INSTALL...
+        npm install
+      displayName: 'npm install'
+    
+    - task: ArchiveFiles@2
+      displayName: 'Archive files'
+      inputs:
+        rootFolderOrFile: '$(System.DefaultWorkingDirectory)'
+        includeRootFolder: false
+        archiveType: zip
+        archiveFile: $(Build.ArtifactStagingDirectory)/$(Build.BuildId)-API-Site.zip
+        replaceExistingArchive: true
+
+    - task: PublishPipelineArtifact@0
+      displayName: 'Publish site pipeline artifacts'
+      inputs:
+        artifactName: "$(Build.BuildId)-API-Site"
+        targetPath: $(Build.ArtifactStagingDirectory)/$(Build.BuildId)-API-Site.zip
+
+
+- stage: Deploy
+  displayName: Deploy stage
+  dependsOn: Build
+  condition: succeeded()
+  jobs:
+  - deployment: Deploy
+    displayName: Deploy
+    environment: $(environmentName)
+    pool:
+      vmImage: $(vmImageName)
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - task: DownloadPipelineArtifact@1
+            displayName: 'Download Pipeline Artifacts'
+            inputs:
+              artifactName: "$(Build.BuildId)-API-Site"
+              buildType: 'current'
+          - task: AzureRmWebAppDeployment@4
+            inputs:
+              ConnectionType: 'AzureRM'
+              azureSubscription: $(subscriptionName)
+              appType: 'webAppLinux'
+              WebAppName: $(appServiceResourceName)
+              packageForLinux: '$(System.ArtifactsDirectory)/$(Build.BuildId)-API-Site.zip'
+              RuntimeStack: 'NODE|20-lts'
+              StartupCommand: 'npm run start'
+            

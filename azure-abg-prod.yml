@@ -1,0 +1,10 @@
+trigger:
+- release/deploy_1.0_abg_prod
+
+variables:
+- group: prod-api-group
+- name: vmImageName
+  value: 'ubuntu-latest'
+
+extends:
+  template: azure-pipelines.yml
