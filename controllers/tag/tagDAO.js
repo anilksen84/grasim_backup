@@ -168,7 +168,7 @@ LEFT JOIN tagging_dispatch_info on tagging_dispatch_info.tag_id = tagging_reques
 WHERE 
 tagging_request.is_deleted = 0
 AND (	$searchText :: varchar = '' 
-        OR orders.order_number like concat('%', $searchText, '%')                
+        OR orders.order_number ILIKE concat($searchText, '%')                
     )
  AND (
     	$fromDate :: varchar = '' OR $toDate :: varchar = '' 
@@ -287,7 +287,7 @@ LEFT JOIN tagging_dispatch_info on tagging_dispatch_info.tag_id = tagging_reques
 WHERE 
 tagging_request.is_deleted = 0
 AND (	$searchText :: varchar = '' 
-        OR orders.order_number like concat('%', $searchText, '%')                
+        OR orders.order_number ILIKE concat( $searchText, '%')                
     )
  AND (
     	$fromDate :: varchar = '' OR $toDate :: varchar = '' 
@@ -308,13 +308,23 @@ LIMIT $pageSize OFFSET $recordStartCount;`,
 // Returns the tag count for Brand and Garment
 const getTotalTagsByCompany = async(value) => {
     return await sequelize.query(`SELECT count(*)
-    FROM tagging_request
+FROM tagging_request
 LEFT JOIN orders on orders.order_id = tagging_request.order_id
 INNER JOIN company on tagging_request.order_company_key_id = company.company_id
 LEFT JOIN tagging_dispatch_info on tagging_dispatch_info.tag_id = tagging_request.tag_id
 
 WHERE 
 tagging_request.is_deleted = 0
+AND (	$searchText :: varchar = '' 
+        OR orders.order_number ILIKE concat( $searchText, '%')                
+    )
+ AND (
+    	$fromDate :: varchar = '' OR $toDate :: varchar = '' 
+        OR (
+        		tagging_request.created_date >= CAST($fromDate AS DATE)  
+        		AND tagging_request.created_date < DATE_ADD(CAST($toDate AS DATE), INTERVAL '1 DAY')
+        	)				
+     )
      AND tagging_request.created_by = ANY($userIdList::int[])`,
      {
          bind: value,

@@ -76,6 +76,8 @@ class tracerTestDTO {
   rejectReason1;
   rejectReason2;
   rejectReason3;
+  tracerDocument ;
+  tracerDocumentFileName;
   tracerDocument = new tracerTestDocumentDTO();
 }
 

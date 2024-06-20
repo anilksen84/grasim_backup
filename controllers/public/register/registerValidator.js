@@ -37,8 +37,8 @@ const register = Joi.object().keys({
     uNotifyUsersEmail: Joi.string().allow(""),
     uIsdCode: Joi.string().allow(""),
     additionalIsdCode: Joi.string().allow(""),
-       
-    
+    latitude: Joi.string().allow(""),
+    longitude:Joi.string().allow("")
 });
 
 const companyName = Joi.object().keys({

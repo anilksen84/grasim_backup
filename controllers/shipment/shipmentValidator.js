@@ -211,7 +211,7 @@ const checkProductLotsDuplicate = Joi.object().keys({
 });
 
 const uploadShipmentCsv = Joi.object().keys({
-    companykey_id: Joi.number().required(),
+    companyKeyId: Joi.number().required(),
     userId: Joi.number().required(),
 });
 

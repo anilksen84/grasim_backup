@@ -5,34 +5,34 @@ import companyDAO from './companyDAO.js'
 import { APIError } from "../../utils/api-error.js";
 import httpStatus from 'http-status'
 import sequelize from '../../config/config.js';
- 
+
 
 // GET LIST OF PENDING COMPANIES WITH USER INFORMATION
 const getPendingCompanies = async (result) => {
-    console.log('yok',result)
-    const company = await companyDAO.getPendingCompanies(result.companyId)  
+    console.log('yok', result)
+    const company = await companyDAO.getPendingCompanies(result.companyId)
 
     return company.map((company) => new CompanyDTOMapper().map(company))
-   //return company
+    //return company
 }
 
-const getCompanyRolesIdArray = async (result) => { 
+const getCompanyRolesIdArray = async (result) => {
     result.companyKeyId = result.companyId
-    const res =  await companyDAO.getCompanyRoleIdFromCompanyRolesMapping(result);
-    
-    const objectsArray = [];
-    if(res.length > 0){
-        
-        for(let i =0; i < res.length; i++) {
-       
-            const obj = res[i].company_role_id
-        
-        objectsArray.push(obj);
-    }
+    const res = await companyDAO.getCompanyRoleIdFromCompanyRolesMapping(result);
 
-   // company.push(objectsArray)
-   
-    }        
+    const objectsArray = [];
+    if (res.length > 0) {
+
+        for (let i = 0; i < res.length; i++) {
+
+            const obj = res[i].company_role_id
+
+            objectsArray.push(obj);
+        }
+
+        // company.push(objectsArray)
+
+    }
     return objectsArray
 }
 
@@ -73,7 +73,7 @@ const createCompanyHistory = async (companyId) => {
     }
     const id = await getNextIdToInsert("company_history_id", "company_history")
 
-    if(cert_created_date === undefined){
+    if (cert_created_date === undefined) {
         cert_created_date = null
     }
 
@@ -94,16 +94,18 @@ const checkCertExists = async (companyId, certificateId) => {
 
     // CHECK IF CERT EXISTS FOR THE COMPANY ID
     const temp = await companyDAO.checkCertExists(companyId, certificateId)
-    console.log('temp',temp.length)
-    if (temp.length == 0 ) {  console.log('temp1',temp.length)
+    console.log('temp', temp.length)
+    if (temp.length == 0) {
+        console.log('temp1', temp.length)
         cert_yn = 'N';
         cert_created_date = null
         cert_modified_date = null
     }
-    else {console.log('temp2',temp[0].created_date)
+    else {
+        console.log('temp2', temp[0].created_date)
         cert_yn = 'Y';
         cert_created_date = temp[0].created_date,
-        cert_modified_date = temp[0].modified_date
+            cert_modified_date = temp[0].modified_date
     }
     return [cert_yn, cert_created_date, cert_modified_date]
 }
@@ -179,7 +181,7 @@ const linkParentCompanyService = async (values) => {
     if (values.parentCompanyId === 0) {
         values.parentCompanyId = null;
         // Calling the DAO function to update parent company ID
-        updateQuery = await companyDAO.updateParentCompanyId(values); 
+        updateQuery = await companyDAO.updateParentCompanyId(values);
         bResult = 2;
     }
     else {
@@ -344,49 +346,50 @@ const getAllCompanyNamesIds = async () => {
 };
 //Service to get all the avtive companies based on serach_text, page_size, page_number, company_type_name, country_name
 const getAllActiveCompanies = async (values) => {
-    if(values.pageSize != 0) {
-    const record_end_count = values.pageNumber * values.pageSize - 1; //to set record end index
-    const record_start_count = record_end_count - values.pageSize + 1; //to set record start index
-    values.recordEndCount = record_end_count;
-    values.recordStartCount = record_start_count;
-    var restOfTheWorldCountryList =
-        await companyDAO.getRestOftheWorldCountryList();
-    if (values.country !== "") {
-        var temp_restOfWorld = "";
-        if (values.country.indexOf("Rest of World") >= 0) {
-            if (restOfTheWorldCountryList[0].string_agg.indexOf(",") >= 0) {
-                temp_restOfWorld =
-                    values.country + "," + restOfTheWorldCountryList[0].string_agg;
-                temp_restOfWorld = temp_restOfWorld.replace("Rest of World,", "");
-            } else {
-                temp_restOfWorld = restOfTheWorldCountryList[0].string_agg;
-                temp_restOfWorld = temp_restOfWorld.replace("Rest of World,", "");
+    if (values.pageSize != 0) {
+        const record_end_count = values.pageNumber * values.pageSize - 1; //to set record end index
+        const record_start_count = record_end_count - values.pageSize + 1; //to set record start index
+        values.recordEndCount = record_end_count;
+        values.recordStartCount = record_start_count;
+        var restOfTheWorldCountryList =
+            await companyDAO.getRestOftheWorldCountryList();
+        if (values.country !== "") {
+            var temp_restOfWorld = "";
+            if (values.country.indexOf("Rest of World") >= 0) {
+                if (restOfTheWorldCountryList[0].string_agg.indexOf(",") >= 0) {
+                    temp_restOfWorld =
+                        values.country + "," + restOfTheWorldCountryList[0].string_agg;
+                    temp_restOfWorld = temp_restOfWorld.replace("Rest of World,", "");
+                } else {
+                    temp_restOfWorld = restOfTheWorldCountryList[0].string_agg;
+                    temp_restOfWorld = temp_restOfWorld.replace("Rest of World,", "");
+                }
+                values.country = temp_restOfWorld;
             }
-            values.country = temp_restOfWorld;
         }
-    }
-    const activeCompaniesData = await companyDAO.getAllActiveCompanies(values);
-    return activeCompaniesData;
-}else{ console.log('hereee')
-    var restOfTheWorldCountryList =
-        await companyDAO.getRestOftheWorldCountryList();
-    if (values.country !== "") {
-        var temp_restOfWorld = "";
-        if (values.country.indexOf("Rest of World") >= 0) {
-            if (restOfTheWorldCountryList[0].string_agg.indexOf(",") >= 0) {
-                temp_restOfWorld =
-                    values.country + "," + restOfTheWorldCountryList[0].string_agg;
-                temp_restOfWorld = temp_restOfWorld.replace("Rest of World,", "");
-            } else {
-                temp_restOfWorld = restOfTheWorldCountryList[0].string_agg;
-                temp_restOfWorld = temp_restOfWorld.replace("Rest of World,", "");
+        const activeCompaniesData = await companyDAO.getAllActiveCompanies(values);
+        return activeCompaniesData;
+    } else {
+        console.log('hereee')
+        var restOfTheWorldCountryList =
+            await companyDAO.getRestOftheWorldCountryList();
+        if (values.country !== "") {
+            var temp_restOfWorld = "";
+            if (values.country.indexOf("Rest of World") >= 0) {
+                if (restOfTheWorldCountryList[0].string_agg.indexOf(",") >= 0) {
+                    temp_restOfWorld =
+                        values.country + "," + restOfTheWorldCountryList[0].string_agg;
+                    temp_restOfWorld = temp_restOfWorld.replace("Rest of World,", "");
+                } else {
+                    temp_restOfWorld = restOfTheWorldCountryList[0].string_agg;
+                    temp_restOfWorld = temp_restOfWorld.replace("Rest of World,", "");
+                }
+                values.country = temp_restOfWorld;
             }
-            values.country = temp_restOfWorld;
         }
+        const activeCompaniesData = await companyDAO.getAllActiveCompaniesDownload(values);
+        return activeCompaniesData;
     }
-    const activeCompaniesData = await companyDAO.getAllActiveCompaniesDownload(values);
-    return activeCompaniesData;
-}
 };
 
 const getAllActiveCompaniesCount = async (values) => {
@@ -487,8 +490,8 @@ const getForestDoecumentsByCompanyKeyId = async (values) => {
 };
 
 const createExtCompany = async (value) => {
-console.log('value',value)
-    var isExternalCompany = await companyDAO.checkCompanyExists(value)    
+    console.log('value', value)
+    var isExternalCompany = await companyDAO.checkCompanyExists(value)
     if (isExternalCompany[0].count > 0) {
 
         throw new APIError(httpStatus.CONFLICT, COMPANIES.ALREADY_EXISTS);
@@ -500,13 +503,13 @@ console.log('value',value)
     // value.longitudeNo = 0
     // value.isExternal = 0
 
-    await createCompany({companyName:value.companyName,companyRolesIds:'',productId:0,companyTypeId:companyTypeId,address:'',url:'',description:'',gst:'',country:'',city:'',state:'',isExport:1,zip:'',emailAddress:'',isdCode:'',awards:'',phoneNumber:'',referredName:'',referredCompanyName:'',referredEmail:'',referredPhone:'',additionalPhone:'',additionalEmail:'',additionalIsdCode:'',userId:value.userId,companyId:value.companyId})
+    await createCompany({ companyName: value.companyName, companyRolesIds: '', productId: 0, companyTypeId: companyTypeId, address: '', url: '', description: '', gst: '', country: '', city: '', state: '', isExport: 1, zip: '', emailAddress: '', isdCode: '', awards: '', phoneNumber: '', referredName: '', referredCompanyName: '', referredEmail: '', referredPhone: '', additionalPhone: '', additionalEmail: '', additionalIsdCode: '', userId: value.userId, companyId: value.companyId })
 
     const data = await sequelize.query(`SELECT MAX(company_id) as company_id FROM company`);
 
     const companyVendorId = data[0][0].company_id
 
-    await companyDAO.createVendorMapping({companyId:value.companyId, vendorCompanyId:companyVendorId,userId:value.userId})
+    await companyDAO.createVendorMapping({ companyId: value.companyId, vendorCompanyId: companyVendorId, userId: value.userId })
 
     return companyVendorId;
 
@@ -523,7 +526,7 @@ const createCompany = async (value) => {
     value.longitudeNo = 0
     value.isExternal = 0
 
-    if(value.isExport == ''){
+    if (value.isExport == '') {
         value.isExport = 0
     }
 
@@ -569,7 +572,7 @@ const createCompany = async (value) => {
 
             for (var i = 0; i < array.length; i++) {
 
-                if (array[i] != '') { 
+                if (array[i] != '') {
 
                     value.companyRolesValues = array[i]
 
@@ -597,29 +600,29 @@ const updateCompanyAdmin = async (value) => {
     value.isActive = 1
     if (value.companyRolesIds == '') {
         if (value.companyTypeId == 9) {
-                throw new APIError(httpStatus.CONFLICT, 'Please select atleast 2 VCPs for IP');
+            throw new APIError(httpStatus.CONFLICT, 'Please select atleast 2 VCPs for IP');
         }
         var singleVal = value.companyTypeId;
         var rolesIds = [singleVal]
-    }else{
+    } else {
         rolesIds = value.companyRolesIds;
     }
-    
- 
+
+
     if (value.companyTypeId == 9) {
- 
-        if(value.companyRolesIds.length < 2){
+
+        if (value.companyRolesIds.length < 2) {
             throw new APIError(httpStatus.CONFLICT, 'Please select atleast 2 VCPs for IP');
         }
- 
+
     }
-    
+
     value.parentCompanyId = 0
     value.latitudeNo = 0
     value.longitudeNo = 0
     value.isExternal = 0
 
-    if(value.isExport == ''){
+    if (value.isExport == '') {
         value.isExport = 0
     }
 
@@ -628,7 +631,7 @@ const updateCompanyAdmin = async (value) => {
     value.longitudeNo = 0
     value.isExternal = 0
 
-    if(value.isExport == ''){
+    if (value.isExport == '') {
         value.isExport = 0
     }
 
@@ -639,68 +642,68 @@ const updateCompanyAdmin = async (value) => {
 
         const data = await companyDAO.getCompanyId(value);
 
-        if(data.length > 0) {
+        if (data.length > 0) {
 
-                    //console.log('data',data)
+            //console.log('data',data)
 
-                    const companyId = data[0].company_id
+            const companyId = data[0].company_id
 
-                    console.log('companyKeyId',companyId)
+            console.log('companyKeyId', companyId)
 
-                    value.companyKeyId = value.companyId
+            value.companyKeyId = value.companyId
 
-                    value.companyId = companyId
+            value.companyId = companyId
 
-                    await companyDAO.updateCompanyAdmin(value);
+            await companyDAO.updateCompanyAdmin(value);
 
-                    await companyDAO.updateCompanyTypeMap(value);
+            await companyDAO.updateCompanyTypeMap(value);
 
-                    // const data2 = await sequelize.query(`SELECT MAX(company_key_id) as company_key_id FROM company_type_map`);
+            // const data2 = await sequelize.query(`SELECT MAX(company_key_id) as company_key_id FROM company_type_map`);
 
-                    // const companyKeyId = data2[0][0].company_key_id
+            // const companyKeyId = data2[0][0].company_key_id
 
-                    // value.companyKeyId = companyKeyId
+            // value.companyKeyId = companyKeyId
 
 
-                    // if (value.companyTypeId == 11) {
+            // if (value.companyTypeId == 11) {
 
-                    //     await companyDAO.createForestProductMap(value);
+            //     await companyDAO.createForestProductMap(value);
 
-                    // }
+            // }
 
-                    // if (value.companyTypeId == 10) {
+            // if (value.companyTypeId == 10) {
 
-                    //     await companyDAO.pulpConversionFactor(value);
+            //     await companyDAO.pulpConversionFactor(value);
 
-                    // }
+            // }
 
-                    await companyDAO.deleteCompanyRoles(value);
+            await companyDAO.deleteCompanyRoles(value);
 
-       // var rolesIds = value.companyRolesIds
-       // var array = new Array();
+            // var rolesIds = value.companyRolesIds
+            // var array = new Array();
 
-       // array = rolesIds.split(',');
+            // array = rolesIds.split(',');
 
-       console.log('dfdgfdgg',rolesIds.length)
+            console.log('dfdgfdgg', rolesIds.length)
 
-        if (rolesIds.length > 0) {
+            if (rolesIds.length > 0) {
 
-            for (var i = 0; i < rolesIds.length; i++) {
+                for (var i = 0; i < rolesIds.length; i++) {
 
-                if (rolesIds[i] != '') { 
+                    if (rolesIds[i] != '') {
 
-                    value.companyRolesValues = rolesIds[i]
+                        value.companyRolesValues = rolesIds[i]
 
-                    await companyDAO.createCompanyRoles(value);
+                        await companyDAO.createCompanyRoles(value);
 
+                    }
                 }
-            }
 
-        }
-        }else{
+            }
+        } else {
             throw new APIError(httpStatus.CONFLICT, 'Company Id not Exists');
         }
-       // console.log(companyKeyId)
+        // console.log(companyKeyId)
         await sequelize.query(`COMMIT`);
 
     } catch (error) {
@@ -729,7 +732,7 @@ const getCompanyPerentService = async (values) => {
     const record_end_count = values.pageNumber * values.pageSize - 1; // to set record end index
     const record_start_count = record_end_count - values.pageSize + 1; // to set record start index
     values.recordEndCount = record_end_count;
-    values.recordStartCount = record_start_count; 
+    values.recordStartCount = record_start_count;
 
 
     return await companyDAO.getCompanyPerentList(values);
@@ -739,7 +742,7 @@ const getCompanyPerentCountService = async (values) => {
     const record_end_count = values.pageNumber * values.pageSize - 1; // to set record end index
     const record_start_count = record_end_count - values.pageSize + 1; // to set record start index
     values.recordEndCount = record_end_count;
-    values.recordStartCount = record_start_count; 
+    values.recordStartCount = record_start_count;
 
     return await companyDAO.getCompanyPerentCount(values);
 };
@@ -749,22 +752,22 @@ const updatePendingCompanyAdmin = async (value) => {
     value.isActive = 2
     if (value.companyRolesIds == '') {
         if (value.companyTypeId == 9) {
-                throw new APIError(httpStatus.CONFLICT, 'Please select atleast 2 VCPs for IP');
-        }
-        
-        var singleVal = value.companyTypeId;
-        var rolesIds = [singleVal]
-    }else{
-        rolesIds = value.companyRolesIds;
-    }
-    
- 
-    if (value.companyTypeId == 9) {
- 
-        if(value.companyRolesIds.length < 2){
             throw new APIError(httpStatus.CONFLICT, 'Please select atleast 2 VCPs for IP');
         }
- 
+
+        var singleVal = value.companyTypeId;
+        var rolesIds = [singleVal]
+    } else {
+        rolesIds = value.companyRolesIds;
+    }
+
+
+    if (value.companyTypeId == 9) {
+
+        if (value.companyRolesIds.length < 2) {
+            throw new APIError(httpStatus.CONFLICT, 'Please select atleast 2 VCPs for IP');
+        }
+
     }
 
 
@@ -774,57 +777,57 @@ const updatePendingCompanyAdmin = async (value) => {
 
         const data = await companyDAO.getCompanyId(value);
 
-        console.log('data',data)
+        console.log('data', data)
 
         const companyId = data[0].company_id
 
-        console.log('companyKeyId',companyId)
+        console.log('companyKeyId', companyId)
 
         value.companyKeyId = value.companyId
 
         value.companyId = companyId
-        
+
         await companyDAO.updateCompanyAdmin(value);
         console.log('here')
 
         await companyDAO.updateCompanyTypeMap(value);
 
-        const forestProductMapId = await companyDAO.getForestProductMapId(value)     
+        const forestProductMapId = await companyDAO.getForestProductMapId(value)
 
         if (value.companyTypeId == 11) {
 
-            if(forestProductMapId == 0 ){
+            if (forestProductMapId == 0) {
                 await companyDAO.createForestProductMap(value);
-            }else{
+            } else {
                 value.forestProductMapId = forestProductMapId
                 await companyDAO.updateForestProductMap(value);
-            }          
+            }
 
-         }
+        }
 
-         const pulpConversionFactorId = await companyDAO.getpulpConversionFactorId(value)  
+        const pulpConversionFactorId = await companyDAO.getpulpConversionFactorId(value)
 
-         if (pulpConversionFactorId == 10) {
+        if (pulpConversionFactorId == 10) {
 
-             await companyDAO.pulpConversionFactor(value);
+            await companyDAO.pulpConversionFactor(value);
 
-        }else{
+        } else {
 
-            
+
         }
 
         await companyDAO.deleteCompanyRoles(value);
 
-       // var rolesIds = value.companyRolesIds
-       // var array = new Array();
+        // var rolesIds = value.companyRolesIds
+        // var array = new Array();
 
-       // array = rolesIds.split(',');
+        // array = rolesIds.split(',');
 
         if (rolesIds.length > 0) {
 
             for (var i = 0; i < rolesIds.length; i++) {
 
-                if (rolesIds[i] != '') { 
+                if (rolesIds[i] != '') {
 
                     value.companyRolesValues = rolesIds[i]
 
@@ -835,22 +838,22 @@ const updatePendingCompanyAdmin = async (value) => {
 
         }
 
-        
+
 
         var checkBuCompany = await companyDAO.checkBuCompany(value)
 
-        if(checkBuCompany > 0){
+        if (checkBuCompany > 0) {
             await companyDAO.updateBuCompany(value)
-        }else{
+        } else {
             var isExternalCompany = await companyDAO.checkCompanyExists(value)
 
-        if(isExternalCompany[0].count > 0){
-            throw new APIError(httpStatus.CONFLICT, 'Duplicate company business unit name');
-        }
+            if (isExternalCompany[0].count > 0) {
+                throw new APIError(httpStatus.CONFLICT, 'Duplicate company business unit name');
+            }
             await companyDAO.createBuCompany(value)
         }
 
-       // console.log(companyKeyId)
+        // console.log(companyKeyId)
         await sequelize.query(`COMMIT`);
 
     } catch (error) {
@@ -864,67 +867,67 @@ const updatePendingCompanyAdmin = async (value) => {
 const approveCompany = async (value) => {
 
     const user = await companyDAO.getUserCompanyDetails(value)
-
-    if(user == 0){
+    if (user == 0) {
 
         throw new APIError(httpStatus.CONFLICT, 'No User Found');
 
-    }else{
+    } else {
         value.userId = user.user_id
-        value.password = user.password
 
-        if(value.rejectReason == ''){
+        if (value.rejectReason == '') {
             value.rejectReason = null
-          
+
         }
-        
+
 
         await companyDAO.approveCompany(value)
+
+        return user
     }
 
 }
 
 const getCertList = async () => {
-    
+
     return await companyDAO.getCertList();
 };
 
 const getCertBodyList = async () => {
-    
+
     return await companyDAO.getCertBodyList();
 };
 
 const deleteCertificate = async (values) => {
-    
+
     return await companyDAO.deleteCertificate(values);
 };
 
 const uploadCertificate = async (values) => {
-    
+
     const checkExist = await companyDAO.certificateExists(values);
-        if(checkExist > 0) {
-            throw new APIError(httpStatus.NOT_FOUND, COMPANIES.CERTIFICATES_ERROR)
-        }else{
-            //company History 
-            if(values.dateOfExpiry === ''){
-                values.dateOfExpiry = null
-            }
-            await companyDAO.addCertificate(values);
+    if (checkExist > 0) {
+        throw new APIError(httpStatus.CONFLICT, COMPANIES.CERTIFICATES_ERROR)
+    } else {
+        //company History 
+        if (values.dateOfExpiry === '') {
+            values.dateOfExpiry = null
         }
+        await companyDAO.addCertificate(values);
+    }
 };
 
 const updateCertificate = async (values) => {
-    
+
     const checkExist = await companyDAO.certificateExists(values);
-        if(checkExist > 1) {
-            throw new APIError(httpStatus.NOT_FOUND, COMPANIES.CERTIFICATES_ERROR)
-        }else{
-            //company History 
-            if(values.dateOfExpiry==""){
-                values.dateOfExpiry = null;
-            }
-            await companyDAO.updateCertificate(values);
+    if (checkExist > 1) {
+        throw new APIError(httpStatus.NOT_FOUND, COMPANIES.CERTIFICATES_ERROR)
+    } else {
+        //company History 
+        if (values.dateOfExpiry == "") {
+            values.dateOfExpiry = null;
         }
+        await companyDAO.updateCertificate(values);
+    }
 };
 
 const getCompaniesListingBasedOnVcp = async (values) => {
