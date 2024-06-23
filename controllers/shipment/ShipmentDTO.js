@@ -32,7 +32,7 @@ class ShipmentDTO {
     consumeProductUom
     consumeProductQty
     tempWrapWeftConsume
-    linkForestKeyId
+    forestCompanyKeyId
     linkForestCompanyName
     supplierCompanyKeyId2
     sellerCompany = new CompanyDTO()

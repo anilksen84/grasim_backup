@@ -35,7 +35,7 @@ const validateForCreateTRF = Joi.object().keys({
   warpWeft: Joi.string().allow(""),
   warpWeftBlend: Joi.string().allow(""),
   warpWeftConstruction: Joi.string().allow(""),
-  warpWeftWidth: Joi.string().allow(""),
+  warpWeftWidth: Joi.number().allow(""),
   fabricGsm: Joi.number().default(0).allow(""),
   // courierId: Joi.string().allow(""),
   companyKeyId: Joi.number().default(0).allow(""),
@@ -59,6 +59,7 @@ const validateForCreateTRF = Joi.object().keys({
   fromDate: Joi.date().format("YYYY-MM-DD").raw().allow(""), //check the use of this
   documentName: Joi.string().allow(""), // allowing empty string to be passed
   documentFileName: Joi.string().allow(""),
+  saveAsDraft: Joi.number(),
   userId: Joi.number().greater(0),
 });
 
@@ -104,7 +105,7 @@ const validateForEditTRF = Joi.object().keys({
   warpWeft: Joi.string().allow(""),
   warpWeftBlend: Joi.string().allow(""),
   warpWeftConstruction: Joi.string().allow(""),
-  warpWeftWidth: Joi.string().allow(""),
+  warpWeftWidth: Joi.number().allow(""),
   fabricGsm: Joi.number().allow(""),
   companyKeyId: Joi.number().allow(""),
   tracerRegion: Joi.string().allow(""),
@@ -127,6 +128,7 @@ const validateForEditTRF = Joi.object().keys({
   fromDate: Joi.date().format("YYYY-MM-DD").raw().required(), //check the use of this
   documentName: Joi.string().allow(""), // allowing empty string to be passed
   documentFileName: Joi.string().allow(""),
+  saveAsDraft: Joi.number(),
   userId: Joi.number().required(),
 });
 

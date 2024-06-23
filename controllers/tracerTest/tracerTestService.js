@@ -489,19 +489,6 @@ const unshortlistTracerTRF = async (values) => {
 
 //Service for Submitting TRF (Done by VCP)
 const submitTracerTRF = async (values) => {
-  let todaysDate = new Date(); //get today's date
-  let randomValue = (Math.floor(10000 * Math.random())).toString(); //generating random value
-
-  let courier_id = `${todaysDate.getDate()}${todaysDate.getMonth() + 1}${todaysDate.getFullYear()}/${randomValue.padStart(4, "0000")}`; //creating a unique courier id of length 12 characters using current date and randmon numbers generator.
-
-  const courierIdCount = await tracerTestDAO.checkExistsTRFCourierId({ courierId: courier_id }) // check if the generated courier_id alreday exists.
-  if (courierIdCount > 0) // If the generated courier_id alreday exists then generate a new one.
-  {
-    randomValue = (Math.floor(99999 * Math.random())).toString(); //generating random value
-    courier_id = `${todaysDate.getDate()}${todaysDate.getMonth() + 1}${todaysDate.getFullYear()}/${randomValue.padStart(4, "0000")}`; //creating a unique courier id of length 12 characters using current date and randmon numbers generator.
-  }
-
-  values.courier_id = courier_id; //appending courier Id to the varible list
   await tracerTestDAO.submitTracerTRF({ trf_id: values.trf_id, courier_id: values.courier_id, modified_by: values.modified_by }); //calling submit TRF DAO
   const trfSubmitEmailData = await tracerTestDAO.getTrfEmailData({ trf_id: values.trf_id }); //get  Email Data requied after sbmitting of TRF
   return trfSubmitEmailData;

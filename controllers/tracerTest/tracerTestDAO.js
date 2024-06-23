@@ -296,6 +296,7 @@ const getTracerTRFListForNonBrand = async (values) => {
       tracer_trf.product_details,
       tracer_trf.yarn_type,
       tracer_trf.from_date,
+      tracer_trf.save_as_draft,
       pt.product_type_name,
       trf1.document_name,
       trf1.document_file_name,
@@ -698,6 +699,7 @@ const getTrfByTracerId = async (values) => {
   tracer_trf.product_details,
   tracer_trf.yarn_type,
   tracer_trf.from_date, 
+  tracer_trf.save_as_draft, 
   crm.company_role_id
 FROM tracer_trf
 inner join company_roles_mapping crm ON crm.company_key_id=tracer_trf.company_key_id
@@ -1559,11 +1561,11 @@ const createTRF = async (values) => {
   (trf_id,invoice_number,company_name,company_address,birla_fibre, product_type_id, fabric_order_number, brand_name,sanitized_brandame,other_brandname, sample_batch_no, garmenter, other_garmentname,finished_fabric_manufacturer,other_ffmname,
     greige_fabric_manufacturer,other_gfmname, spinner,other_spinnername, claimed_composition, warp_weft, fabric_gsm , company_key_id,created_by,tracer_region, production_date, product_details,notify_users_email,reference_no,claimed_composition1,
     claimed_composition2,claimed_composition3,claimed_composition4,claimed_composition_text1,claimed_composition_text2,claimed_composition_text3,claimed_composition_text4,other_claimed_composition_text1,other_claimed_composition_text2,other_claimed_composition_text3,
-    other_claimed_composition_text4,warp_weft_blend,warp_weft_c,warp_weft_width,yarn_type,from_date)
+    other_claimed_composition_text4,warp_weft_blend,warp_weft_c,warp_weft_width,yarn_type,from_date, save_as_draft)
   VALUES ($trf_id, $invoice_number, $company_name,  COALESCE($company_address,(SELECT company_address from company where company_id = $company_key_id)), $birla_fibre, $product_type_id , $fabric_order_number , $brand_name ,$sanitized_brandame, $other_brandname ,
     $sample_batch_no, $garmenter , $other_garmentname,$finished_fabric_manufacturer,$other_ffmname, $greige_fabric_manufacturer, $other_gfmname, $spinner ,$other_spinnername , $claimed_composition , $warp_weft , $fabric_gsm  , $company_key_id, $created_by,$tracer_region,$production_date,$product_details,$notify_users_email,$reference_no,
     $claimed_composition1,$claimed_composition2,$claimed_composition3,$claimed_composition4,$claimed_composition_text1,$claimed_composition_text2,$claimed_composition_text3,$claimed_composition_text4,
-    $other_claimed_composition_text1,$other_claimed_composition_text2,$other_claimed_composition_text3,$other_claimed_composition_text4,$warp_weft_blend,$warp_weft_c,$warp_weft_width,$yarn_type,$from_date);`,
+    $other_claimed_composition_text1,$other_claimed_composition_text2,$other_claimed_composition_text3,$other_claimed_composition_text4,$warp_weft_blend,$warp_weft_c,$warp_weft_width,$yarn_type,$from_date, $save_as_draft);`,
     {
       type: QueryTypes.INSERT,
       bind: values,
@@ -1629,6 +1631,7 @@ const editTRF = async (values) => {
       product_details = $product_details, -- Add Product Details in case of Select Prod_Type = Fiber Product
       yarn_type = $yarn_type,
       from_date = $from_date,
+      save_as_draft = $save_as_draft,
       modified_date = now(),
       sanitized_brandame = $sanitized_brandame
     WHERE trf_id = $trf_id;`,

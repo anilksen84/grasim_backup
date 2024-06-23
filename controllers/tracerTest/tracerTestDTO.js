@@ -68,6 +68,7 @@ class tracerTestDTO {
   warpWeftConstruction;
   yarnType;
   fromDate;
+  saveAsDraft;
   userId;
   status;
   productTypeName;
