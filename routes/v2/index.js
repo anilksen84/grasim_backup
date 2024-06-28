@@ -15,6 +15,7 @@ import shipmentRoute from './shipmentRoute.js'
 //import registerRoute from './registerRoute.js';
 import stocksRoute from './stocksRoute.js';
 import auditTrailRoute from './auditTrailRoute.js';
+import reportsRoute from './reportsRoute.js';
 
 
 const router = express.Router();
@@ -33,5 +34,6 @@ router.use('/shipments', shipmentRoute)
 router.use("/stocks", stocksRoute);
 router.use("/auditTrail", auditTrailRoute);
 router.use('/tracer-tests', tracerTestRoute);
+router.use('/reports', reportsRoute);
 
 export default router;

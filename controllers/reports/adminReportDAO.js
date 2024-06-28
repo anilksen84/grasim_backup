@@ -1,0 +1,433 @@
+import { QueryTypes } from "sequelize";
+import sequelize from "../../config/config.js";
+
+const getAdminReport = async () => {
+    const res = await sequelize.query(`DROP TABLE IF EXISTS trc_rep;
+CREATE TEMPORARY TABLE trc_rep
+	AS  
+  
+SELECT 
+distinct
+sp.product_id,
+pr.product_name,
+pt.product_type_name,
+
+CASE
+    WHEN pt.product_type_name = 'Fiber Product' THEN '100'
+	WHEN pt.product_type_name = 'Pulp Product' THEN '100'
+    WHEN pt.product_type_name = 'Yarn'AND sp.blend_percentage is NULL THEN '100'
+    WHEN pt.product_type_name = 'Yarn'AND sp.blend_percentage = 0 THEN '100'
+	WHEN (sp.product_id = '336' OR sp.product_id = '2111' ) THEN '5'
+    WHEN (sp.product_id = '846' OR sp.product_id = '1143' ) THEN '35'
+    WHEN (sp.product_id = '2353'  ) THEN '44'
+    WHEN (sp.product_id = '4164'  ) THEN '56'
+    WHEN (sp.product_id = '2606'  ) THEN '58'
+    WHEN (sp.product_id = '2000'  ) THEN '64'
+	WHEN (sp.product_id = '2580'  ) THEN '88'
+    WHEN (sp.product_id = '1239'  ) THEN '97'
+    WHEN (sp.product_id = '3722' OR sp.product_id = '4162' ) THEN '70'
+    WHEN (sp.product_id = '2607' OR sp.product_id = '2361' ) THEN '75'
+    WHEN (sp.product_id = '2626' OR sp.product_id = '2627' ) THEN '82'
+	WHEN (sp.product_id = '1300' OR sp.product_id = '2045' OR sp.product_id = '2046' OR sp.product_id = '2102' OR sp.product_id = '3957' ) THEN '45'
+    WHEN (sp.product_id = '237' OR sp.product_id = '1267' OR sp.product_id = '1301' OR sp.product_id = '250' OR sp.product_id = '915' OR sp.product_id = '3992' OR sp.product_id = '4056') THEN '40'
+    WHEN (sp.product_id = '1197' OR sp.product_id = '3734' OR sp.product_id = '4159' OR sp.product_id = '4190' OR sp.product_id = '4210' OR sp.product_id = '1987' ) THEN '48'
+    WHEN (sp.product_id = '1281' OR sp.product_id = '1160' OR sp.product_id = '2380' ) THEN '49'
+	WHEN (sp.product_id = '3842' OR sp.product_id = '4153' OR sp.product_id = '2041' OR sp.product_id = '836' ) THEN '50'
+    WHEN (sp.product_id = '890' OR sp.product_id = '883' OR sp.product_id = '1367' OR sp.product_id = '3746' OR sp.product_id = '3808' ) THEN '55'
+    WHEN (sp.product_id = '890' OR sp.product_id = '883' OR sp.product_id = '1367' OR sp.product_id = '3746' OR sp.product_id = '3808' ) THEN '55'
+    
+   
+    WHEN pt.product_type_name = 'Greige Fabric' AND sp.blend_percentage is NULL THEN '100'
+    WHEN pt.product_type_name = 'Greige Fabric' AND sp.blend_percentage = 0 THEN '100'
+    WHEN pt.product_type_name = 'Finished Fabric' AND sp.blend_percentage is NULL THEN '100'
+    WHEN pt.product_type_name = 'Finished Fabric' AND sp.blend_percentage = 0 THEN '100'
+    WHEN sp.blend_percentage is NULL THEN '0'
+	WHEN sp.blend_percentage > 100 THEN '100'
+        
+        ELSE sp.blend_percentage
+    END AS shipment_blend_percentage, 
+    
+case 
+   
+    when sp.product_uom = 'kg' and pt.product_type_name = 'Fiber Product' then (sp.product_qty * (100 / 100))/1000
+    when sp.product_uom = 'kg' and pt.product_type_name = 'Pulp Product' then (sp.product_qty * (100 / 100))/1000
+    
+	WHEN sp.product_uom = 'kg' and (sp.product_id = '237' OR sp.product_id = '1267' OR sp.product_id = '1301' OR sp.product_id = '250' OR sp.product_id = '915' OR sp.product_id = '3992' OR sp.product_id = '4056') then (sp.product_qty * (40 / 100))/1000
+	-- WHEN sp.product_uom = 'Meter' and (sp.product_id = '237' OR sp.product_id = '1267' OR sp.product_id = '1301' OR sp.product_id = '250' OR sp.product_id = '915' OR sp.product_id = '3992' OR sp.product_id = '4056') then ((select SUM(product_qty) from prod_30_may.shipment_product where shipment_id = s.shipment_id group by shipment_id) * (40 / 100))/1000
+    
+WHEN sp.product_uom = 'kg' and (sp.product_id = '336' OR sp.product_id = '2111') then (sp.product_qty * (5 / 100))/1000
+WHEN sp.product_uom = 'kg' and (sp.product_id = '846' OR sp.product_id = '1143') then (sp.product_qty * (35 / 100))/1000
+WHEN sp.product_uom = 'kg' and sp.product_id = '2353' then (sp.product_qty * (44 / 100))/1000
+WHEN sp.product_uom = 'kg' and (sp.product_id = '1300' OR sp.product_id = '2045' OR sp.product_id = '2046' OR sp.product_id = '2102' OR sp.product_id = '3957') then (sp.product_qty * (45 / 100))/1000
+WHEN sp.product_uom = 'kg' and (sp.product_id = '1197' OR sp.product_id = '3734' OR sp.product_id = '4159' OR sp.product_id = '4190' OR sp.product_id = '4210' OR sp.product_id = '1987') then (sp.product_qty * (48 / 100))/1000
+WHEN sp.product_uom = 'kg' and (sp.product_id = '1281' OR sp.product_id = '1160' OR sp.product_id = '2380') then (sp.product_qty * (49 / 100))/1000
+WHEN sp.product_uom = 'kg' and (sp.product_id = '3842' OR sp.product_id = '4153' OR sp.product_id = '2041' OR sp.product_id = '836' ) then (sp.product_qty * (50 / 100))/1000
+WHEN sp.product_uom = 'kg' and (sp.product_id = '4164' ) then (sp.product_qty * (56 / 100))/1000
+WHEN sp.product_uom = 'kg' and (sp.product_id = '2606' ) then (sp.product_qty * (58 / 100))/1000
+WHEN sp.product_uom = 'kg' and (sp.product_id = '890' OR sp.product_id = '883' OR sp.product_id = '1367' OR sp.product_id = '3746' OR sp.product_id = '3808' ) then (sp.product_qty * (55 / 100))/1000
+WHEN sp.product_uom = 'kg' and (sp.product_id = '2000' ) then (sp.product_qty * (64 / 100))/1000
+WHEN sp.product_uom = 'kg' and (sp.product_id = '3722' OR sp.product_id = '4162' ) then (sp.product_qty * (70 / 100))/1000
+WHEN sp.product_uom = 'kg' and (sp.product_id = '2607' OR sp.product_id = '2361') then (sp.product_qty * (75 / 100))/1000
+WHEN sp.product_uom = 'kg' and (sp.product_id = '2626' OR sp.product_id = '2627') then (sp.product_qty * (82 / 100))/1000
+WHEN sp.product_uom = 'kg' and (sp.product_id = '2580') then (sp.product_qty * (88 / 100))/1000
+WHEN sp.product_uom = 'kg' and (sp.product_id = '1239' ) then (sp.product_qty * (97 / 100))/1000
+
+WHEN sp.product_uom = 'Meter' and (sp.product_id = '237' OR sp.product_id = '1267' OR sp.product_id = '1301' OR sp.product_id = '250' OR sp.product_id = '915' OR sp.product_id = '3992' OR sp.product_id = '4056') then (sp.product_qty * (40 / 100))/1000
+WHEN sp.product_uom = 'Meter' and (sp.product_id = '336' OR sp.product_id = '2111') then (sp.product_qty * (5 / 100))
+WHEN sp.product_uom = 'Meter' and (sp.product_id = '846' OR sp.product_id = '1143') then (sp.product_qty * (35 / 100))
+WHEN sp.product_uom = 'Meter' and sp.product_id = '2353' then (sp.product_qty * (44 / 100))
+WHEN sp.product_uom = 'Meter' and (sp.product_id = '1300' OR sp.product_id = '2045' OR sp.product_id = '2046' OR sp.product_id = '2102' OR sp.product_id = '3957') then (sp.product_qty * (45 / 100))
+WHEN sp.product_uom = 'Meter' and (sp.product_id = '1197' OR sp.product_id = '3734' OR sp.product_id = '4159' OR sp.product_id = '4190' OR sp.product_id = '4210' OR sp.product_id = '1987') then (sp.product_qty * (48 / 100))
+WHEN sp.product_uom = 'Meter' and (sp.product_id = '1281' OR sp.product_id = '1160' OR sp.product_id = '2380') then (sp.product_qty * (49 / 100))
+WHEN sp.product_uom = 'Meter' and (sp.product_id = '3842' OR sp.product_id = '4153' OR sp.product_id = '2041' OR sp.product_id = '836' ) then (sp.product_qty * (50 / 100))
+WHEN sp.product_uom = 'Meter' and (sp.product_id = '4164' ) then (sp.product_qty * (56 / 100))
+WHEN sp.product_uom = 'Meter' and (sp.product_id = '2606' ) then (sp.product_qty * (58 / 100))
+WHEN sp.product_uom = 'Meter' and (sp.product_id = '890' OR sp.product_id = '883' OR sp.product_id = '1367' OR sp.product_id = '3746' OR sp.product_id = '3808' ) then (sp.product_qty * (55 / 100))
+WHEN sp.product_uom = 'Meter' and (sp.product_id = '2000' ) then (sp.product_qty * (64 / 100))
+WHEN sp.product_uom = 'Meter' and (sp.product_id = '3722' OR sp.product_id = '4162' ) then (sp.product_qty * (70 / 100))
+WHEN sp.product_uom = 'Meter' and (sp.product_id = '2607' OR sp.product_id = '2361') then (sp.product_qty * (75 / 100))
+WHEN sp.product_uom = 'Meter' and (sp.product_id = '2626' OR sp.product_id = '2627') then (sp.product_qty * (82 / 100))
+WHEN sp.product_uom = 'Meter' and (sp.product_id = '2580') then (sp.product_qty * (88 / 100))
+WHEN sp.product_uom = 'Meter' and (sp.product_id = '1239' ) then (sp.product_qty * (97 / 100))
+
+    when sp.product_uom = 'ADMT' and pt.product_type_name = 'Pulp Product' then sp.product_qty
+    when sp.product_uom = 'admt' and pt.product_type_name = 'Pulp Product' then sp.product_qty
+    
+    when sp.product_uom = 'kg' and pt.product_type_name = 'Finished Fabric' AND sp.blend_percentage is NULL then (sp.product_qty * (100 / 100))/1000
+    when sp.product_uom = 'kg' and pt.product_type_name = 'Finished Fabric' AND sp.blend_percentage = 0 then (sp.product_qty * (100 / 100))/1000
+    when sp.product_uom = 'Meter' and pt.product_type_name = 'Finished Fabric' AND sp.blend_percentage is NULL then sp.product_qty
+    when sp.product_uom = 'Meter' and pt.product_type_name = 'Finished Fabric' AND sp.blend_percentage = 0 then sp.product_qty
+    when sp.product_uom = 'Pieces' and pt.product_type_name = 'Finished Fabric' AND sp.blend_percentage is NULL then sp.product_qty
+    when sp.product_uom = 'Pieces' and pt.product_type_name = 'Finished Fabric' AND sp.blend_percentage = 0 then sp.product_qty
+    
+    when sp.product_uom = 'kg' and pt.product_type_name = 'Greige Fabric' AND sp.blend_percentage is NULL then (sp.product_qty * (100 / 100))/1000
+    when sp.product_uom = 'kg' and pt.product_type_name = 'Greige Fabric' AND sp.blend_percentage is NULL then (sp.product_qty * (100 / 100))/1000
+	when sp.product_uom = 'Meter' and pt.product_type_name = 'Greige Fabric' AND sp.blend_percentage is NULL then sp.product_qty
+    when sp.product_uom = 'Meter' and pt.product_type_name = 'Greige Fabric' AND sp.blend_percentage = 0 then sp.product_qty
+    when sp.product_uom = 'Pieces' and pt.product_type_name = 'Greige Fabric' AND sp.blend_percentage is NULL then sp.product_qty
+    when sp.product_uom = 'Pieces' and pt.product_type_name = 'Greige Fabric' AND sp.blend_percentage = 0 then sp.product_qty
+    
+	when sp.product_uom = 'kg' and pt.product_type_name = 'Yarn' AND sp.blend_percentage is NULL then (sp.product_qty * (100 / 100))/1000
+    when sp.product_uom = 'kg' and pt.product_type_name = 'Yarn' AND sp.blend_percentage = 0 then (sp.product_qty * (100 / 100))/1000
+    when sp.product_uom = 'Meter' and pt.product_type_name = 'Yarn' AND sp.blend_percentage = 0 then sp.product_qty
+	when sp.product_uom = 'Meter' and pt.product_type_name = 'Yarn' AND sp.blend_percentage is null then sp.product_qty
+ 
+WHEN sp.product_uom = 'Meter' and (sp.product_id = '237' OR sp.product_id = '1267' OR sp.product_id = '1301' OR sp.product_id = '250' OR sp.product_id = '915' OR sp.product_id = '3992' OR sp.product_id = '4056') then (sp.product_qty * (40 / 100))/1000
+WHEN sp.product_uom = 'Meter' and (sp.product_id = '336' OR sp.product_id = '2111') then sp.product_qty * (5 / 100)
+WHEN sp.product_uom = 'Meter' and (sp.product_id = '846' OR sp.product_id = '1143') then sp.product_qty * (35 / 100)
+WHEN sp.product_uom = 'Metric Ton' and sp.product_id = '2353' then sp.product_qty * (44 / 100)
+WHEN sp.product_uom = 'Metric Ton' and (sp.product_id = '1300' OR sp.product_id = '2045' OR sp.product_id = '2046' OR sp.product_id = '2102' OR sp.product_id = '3957') then (sp.product_qty * (45 / 100))
+WHEN sp.product_uom = 'Metric Ton' and (sp.product_id = '1197' OR sp.product_id = '3734' OR sp.product_id = '4159' OR sp.product_id = '4190' OR sp.product_id = '4210' OR sp.product_id = '1987') then (sp.product_qty * (48 / 100))
+WHEN sp.product_uom = 'Metric Ton' and (sp.product_id = '1281' OR sp.product_id = '1160' OR sp.product_id = '2380') then (sp.product_qty * (49 / 100))
+WHEN sp.product_uom = 'Metric Ton' and (sp.product_id = '3842' OR sp.product_id = '4153' OR sp.product_id = '2041' OR sp.product_id = '836' ) then (sp.product_qty * (50 / 100))
+WHEN sp.product_uom = 'Metric Ton' and (sp.product_id = '4164' ) then (sp.product_qty * (56 / 100))
+WHEN sp.product_uom = 'Metric Ton' and (sp.product_id = '2606' ) then (sp.product_qty * (58 / 100))
+WHEN sp.product_uom = 'Metric Ton' and (sp.product_id = '890' OR sp.product_id = '883' OR sp.product_id = '1367' OR sp.product_id = '3746' OR sp.product_id = '3808' ) then (sp.product_qty * (55 / 100))
+WHEN sp.product_uom = 'Metric Ton' and (sp.product_id = '2000' ) then (sp.product_qty * (64 / 100))
+WHEN sp.product_uom = 'Metric Ton' and (sp.product_id = '3722' OR sp.product_id = '4162' ) then (sp.product_qty * (70 / 100))
+WHEN sp.product_uom = 'Metric Ton' and (sp.product_id = '2607' OR sp.product_id = '2361') then (sp.product_qty * (75 / 100))
+WHEN sp.product_uom = 'Metric Ton' and (sp.product_id = '2626' OR sp.product_id = '2627') then (sp.product_qty * (82 / 100))
+WHEN sp.product_uom = 'Metric Ton' and (sp.product_id = '2580') then (sp.product_qty * (88 / 100))
+WHEN sp.product_uom = 'Metric Ton' and (sp.product_id = '1239' ) then (sp.product_qty * (97 / 100))
+
+ 
+    when sp.product_uom = 'Metric Ton'  then (sp.product_qty * (sp.blend_percentage / 100))
+    when sp.product_uom = 'kg'  then (sp.product_qty * (sp.blend_percentage / 100))/1000
+    when sp.product_uom = 'admt' then sp.product_qty * (sp.blend_percentage / 100)
+    when sp.product_uom = 'ADMT' then sp.product_qty * (sp.blend_percentage / 100)
+    when sp.product_uom = 'Meter' then sp.product_qty * (sp.blend_percentage / 100)
+    when sp.product_uom = 'pcs' then sp.product_qty
+    when sp.product_uom = 'Pieces' then sp.product_qty
+	else sp.product_qty END as Shipped_Birla_Quantity,
+case  
+	
+	
+	when sp.product_uom = 'Metric Ton' then sp.product_qty
+    when sp.product_uom = 'kg' then sp.product_qty /1000
+    when sp.product_uom = 'admt' then sp.product_qty
+    when sp.product_uom = 'ADMT' then sp.product_qty 
+    when sp.product_uom = 'Meter' then sp.product_qty
+	when sp.product_uom = 'Pieces' then sp.product_qty
+    when sp.product_uom = 'pcs' then sp.product_qty
+    else sp.product_qty END as shipped_prd_qty,
+case 
+	when sp.product_uom = 'kg' then 'Metric Ton'
+    when sp.product_uom = 'pcs' then 'Pieces'
+	else sp.product_uom END as shipment_uom,
+    
+ case 
+	  when (op.product_uom = 'Metric Ton' AND (select SUM(product_qty) from order_product where order_id = os.order_id AND order_product.is_deleted = 0 and product_id =  sp.product_id group by order_id,product_qty) is not null) then (
+        
+      select product_qty from order_product where order_id = os.order_id AND order_product.is_deleted = 0 and product_id =  sp.product_id group by order_id,product_qty) 
+      
+	  when (op.product_uom = 'Metric Ton' AND (select  SUM(product_qty)  from order_product where order_id = os.order_id AND order_product.is_deleted = 0 and product_id =  sp.product_id group by order_id,product_qty) is null) then (
+        
+      select product_qty from order_product where order_id = os.order_id AND order_product.is_deleted = 0 group by order_id,product_qty) 
+ 
+	  when (op.product_uom = 'kg' AND (select SUM(product_qty) from order_product where order_id = os.order_id AND order_product.is_deleted = 0 and product_id =  sp.product_id group by order_id,product_qty) is not null) then (
+        
+      select product_qty from order_product where order_id = os.order_id AND order_product.is_deleted = 0 and product_id =  sp.product_id group by order_id,product_qty) / 1000
+      
+	  when (op.product_uom = 'kg' AND (select  SUM(product_qty)  from order_product where order_id = os.order_id AND is_deleted = 0 and product_id =  sp.product_id group by order_id,product_qty) is null) then (
+        
+      select product_qty from order_product where order_id = os.order_id AND order_product.is_deleted = 0 group by order_id,product_qty limit 1) / 1000
+      
+       when (op.product_uom = 'Meter' AND (select SUM(product_qty) from order_product where order_id = os.order_id AND order_product.is_deleted = 0 and product_id =  sp.product_id group by order_id,product_qty) is not null) then (
+        
+      select product_qty from order_product where order_id = os.order_id AND order_product.is_deleted = 0 and product_id =  sp.product_id group by order_id,product_qty limit 1) 
+       when (op.product_uom = 'Meter' AND (select  SUM(product_qty)  from order_product where order_id = os.order_id AND order_product.is_deleted = 0 and product_id =  sp.product_id group by order_id,product_qty limit 1) is null) then (
+        
+      select product_qty from order_product where order_id = os.order_id AND order_product.is_deleted = 0 group by order_id,product_qty limit 1) 
+      
+       when (op.product_uom = 'Pieces' AND (select SUM(product_qty) from order_product where order_id = os.order_id AND order_product.is_deleted = 0 and product_id =  sp.product_id group by order_id,product_qty limit 1) is not null) then (
+        
+      select product_qty from order_product where order_id = os.order_id AND order_product.is_deleted = 0 and product_id =  sp.product_id group by order_id,product_qty limit 1) 
+      
+	  when (op.product_uom = 'Pieces' AND (select  SUM(product_qty)  from order_product where order_id = os.order_id AND order_product.is_deleted = 0 and product_id =  sp.product_id group by order_id,product_qty limit 1) is null) then (
+        
+      select product_qty from order_product where order_id = os.order_id AND order_product.is_deleted = 0 group by order_id,product_qty limit 1) 
+      
+      when (op.product_uom = 'admt' AND (select SUM(product_qty) from order_product where order_id = os.order_id AND order_product.is_deleted = 0 and product_id =  sp.product_id group by order_id,product_qty limit 1) is not null) then (
+        
+      select product_qty from order_product where order_id = os.order_id AND order_product.is_deleted = 0 and product_id =  sp.product_id group by order_id,product_qty limit 1) 
+      
+	  when (op.product_uom = 'admt' AND (select  SUM(product_qty)  from order_product where order_id = os.order_id AND order_product.is_deleted = 0 and product_id =  sp.product_id group by order_id,product_qty limit 1) is null) then (
+        
+      select product_qty from order_product where order_id = os.order_id AND order_product.is_deleted = 0 group by order_id,product_qty limit 1) 
+      
+       when (op.product_uom = 'ADMT' AND (select SUM(product_qty) from order_product where order_id = os.order_id AND order_product.is_deleted = 0 and product_id =  sp.product_id group by order_id,product_qty limit 1) is not null) then (
+        
+      select product_qty from order_product where order_id = os.order_id AND order_product.is_deleted = 0 and product_id =  sp.product_id group by order_id,product_qty limit 1) 
+      
+	  when (op.product_uom = 'ADMT' AND (select  SUM(product_qty)  from order_product where order_id = os.order_id AND order_product.is_deleted = 0 and product_id =  sp.product_id group by order_id,product_qty limit 1) is null) then (
+        
+      select product_qty from order_product where order_id = os.order_id AND order_product.is_deleted = 0 group by order_id,product_qty limit 1) 
+      
+	  
+	  else (
+      
+      
+      select product_qty from order_product where order_id = os.order_id AND order_product.is_deleted = 0 and product_id =  sp.product_id group by order_id,product_qty limit 1) END as order_product_qty,
+     -- op.product_qty as order_product_qty,
+
+CASE
+    WHEN pt.product_type_name = 'Fiber Product' THEN '100'
+	WHEN pt.product_type_name = 'Pulp Product' THEN '100'
+    WHEN op.blend_percentage is NULL THEN '0'
+	WHEN op.blend_percentage > 100 THEN '100'
+        
+        ELSE op.blend_percentage
+    END AS order_blendpercentage,
+    
+case 
+	when op.product_uom = 'kg' then 'Metric Ton'
+	when op.product_uom = 'pcs' then 'Pieces'
+	else op.product_uom END as order_uom,
+
+s.shipment_id,
+s.invoice_number,
+s.invoice_date,
+s.shipment_transport_mode,
+s.seller_company_key_id,
+com.company_name as seller_company_name,
+ct1.company_type_name as seller_company_type,
+com.country as seller_company_country, 
+
+CASE
+        WHEN u2.is_dummy = 'Yes' THEN '1'
+        ELSE '0'
+    END AS seller_possible_dummy_account,
+s.buyer_company_key_id,
+com2.company_name as buyer_company_name,
+ct2.company_type_name as buyer_company_type,
+com2.country as buyer_company_country,
+CASE
+        WHEN u3.is_dummy = 'Yes' THEN '1'
+        ELSE '0'
+    END AS buyer_possible_dummy_account,
+
+s.is_linked,
+s.is_shipped,
+s.shipment_date, 
+s.is_received,
+s.received_date,
+s.is_cancelled,
+s.cancellation_date,
+s.is_rejected,
+s.rejected_reason,
+s.rejected_date,
+sp.is_deleted,
+s.is_read,
+s.created_date,
+s.created_by,
+u.first_name as created_first_name,
+u.last_name as created_last_name,
+u.email as created_by_email,
+s.modified_date,
+s.modified_by,
+u1.first_name as modified_by_first_name,
+u1.last_name as modified_by_last_name,
+u1.email as modified_by_email,
+sp.shipment_product_id,
+sp.shipment_product_lot_no,
+
+CASE
+        WHEN sp.product_qty_received is NULL THEN '0'
+        when sp.product_uom = 'kg' then (sp.product_qty_received / 1000)
+        ELSE sp.product_qty_received
+    END AS product_qty_received,
+    
+    CASE 
+      
+	when sp.product_uom = 'kg' and pt.product_type_name = 'Fiber Product' then (sp.product_qty_received)/1000
+    when sp.product_uom = 'kg' and pt.product_type_name = 'Pulp Product' then (sp.product_qty_received * (100 / 100))/1000
+	when sp.product_uom = 'ADMT' and pt.product_type_name = 'Pulp Product' then sp.product_qty_received
+    when sp.product_uom = 'admt' and pt.product_type_name = 'Pulp Product' then sp.product_qty_received
+    
+    when sp.product_uom = 'kg' and pt.product_type_name = 'Finished Fabric' AND sp.blend_percentage is NULL then (sp.product_qty_received * (100 / 100))/1000
+    when sp.product_uom = 'kg' and pt.product_type_name = 'Finished Fabric' AND sp.blend_percentage = 0 then (sp.product_qty_received * (100 / 100))/1000
+    when sp.product_uom = 'Meter' and pt.product_type_name = 'Finished Fabric' AND sp.blend_percentage is NULL then sp.product_qty_received
+    when sp.product_uom = 'Meter' and pt.product_type_name = 'Finished Fabric' AND sp.blend_percentage = 0 then sp.product_qty_received
+    when sp.product_uom = 'Pieces' and pt.product_type_name = 'Finished Fabric' AND sp.blend_percentage is NULL then sp.product_qty_received
+    when sp.product_uom = 'Pieces' and pt.product_type_name = 'Finished Fabric' AND sp.blend_percentage = 0 then sp.product_qty_received
+    
+    when sp.product_uom = 'kg' and pt.product_type_name = 'Greige Fabric' AND sp.blend_percentage is NULL then (sp.product_qty_received * (100 / 100))/1000
+    when sp.product_uom = 'kg' and pt.product_type_name = 'Greige Fabric' AND sp.blend_percentage is NULL then (sp.product_qty_received * (100 / 100))/1000
+	when sp.product_uom = 'Meter' and pt.product_type_name = 'Greige Fabric' AND sp.blend_percentage is NULL then sp.product_qty_received
+    when sp.product_uom = 'Meter' and pt.product_type_name = 'Greige Fabric' AND sp.blend_percentage = 0 then sp.product_qty_received
+    when sp.product_uom = 'Pieces' and pt.product_type_name = 'Greige Fabric' AND sp.blend_percentage is NULL then sp.product_qty_received
+    when sp.product_uom = 'Pieces' and pt.product_type_name = 'Greige Fabric' AND sp.blend_percentage = 0 then sp.product_qty_received
+    
+	when sp.product_uom = 'kg' and pt.product_type_name = 'Yarn' AND sp.blend_percentage is NULL then (sp.product_qty_received * (100 / 100))/1000
+    when sp.product_uom = 'kg' and pt.product_type_name = 'Yarn' AND sp.blend_percentage is NULL then (sp.product_qty_received * (100 / 100))/1000
+    when sp.product_uom = 'Meter' and pt.product_type_name = 'Yarn' AND sp.blend_percentage = 0 then sp.product_qty_received 
+	when sp.product_uom = 'Meter' and pt.product_type_name = 'Yarn' AND sp.blend_percentage is null then sp.product_qty_received
+	
+   
+    when sp.product_uom = 'Metric Ton' then (sp.product_qty_received * (sp.blend_percentage / 100))
+    when sp.product_uom = 'kg' then (sp.product_qty_received * (sp.blend_percentage / 100))/1000
+	when sp.product_uom = 'admt' then sp.product_qty_received * (sp.blend_percentage / 100)
+	when sp.product_uom = 'Meter' then sp.product_qty_received * (sp.blend_percentage / 100)
+    when sp.product_uom = 'Pieces' then sp.product_qty_received
+    when sp.product_uom = 'pcs' then sp.product_qty_received
+	ELSE sp.product_qty_received
+    END AS Birla_product_Qty_Received,
+    
+    CASE
+        when pt.product_type_name = 'Garment' AND sp.blend_percentage is NULL THEN 
+        (select p.product_name from shipment_product as sp JOIN shipment_product_lots as spl ON spl.shipment_product_id = sp.shipment_product_id
+ JOIN product as p ON spl.consume_product_id = p.product_id
+where sp.shipment_id = s.shipment_id and sp.is_deleted = 0 limit 1)
+        
+        ELSE 'NA'
+    END AS Garment_consume_product_name,
+    
+    CASE
+        when s.is_linked = '1' THEN
+        (select order_number from orders where order_id = op.order_id limit 1)
+        
+        ELSE 'NA'
+    END AS linked_buyer_po_no
+    
+
+
+FROM shipment as s
+LEFT JOIN shipment_product as sp ON  sp.shipment_id = s.shipment_id and sp.is_deleted = 0
+LEFT JOIN product as pr ON sp.product_id = pr.product_id and sp.is_deleted = 0
+LEFT JOIN users as u ON s.created_by = u.user_id
+LEFT JOIN users as u1 ON s.modified_by = u1.user_id 
+LEFT JOIN users as u2 ON u2.company_key_id = s.seller_company_key_id AND u2.user_id = 
+        (
+           SELECT MAX(user_id) 
+           FROM users u2 
+           WHERE u2.company_key_id = s.seller_company_key_id
+        )
+LEFT JOIN users as u3 ON u3.company_key_id = s.buyer_company_key_id AND
+u3.user_id = 
+        (
+           SELECT MAX(user_id) 
+           FROM users u3 
+           WHERE u3.company_key_id = s.buyer_company_key_id
+        )
+LEFT JOIN company_type_map as c1 ON c1.company_key_id = s.seller_company_key_id
+LEFT JOIN company as com ON c1.company_id =com.company_id
+LEFT JOIN company_type as ct1 ON ct1.company_type_id = c1.company_type_id
+LEFT JOIN company_type_map as c2 ON c2.company_key_id = s.buyer_company_key_id
+LEFT JOIN company_type as ct2 ON ct2.company_type_id = c2.company_type_id
+LEFT JOIN company as com2 ON c2.company_id =com2.company_id
+LEFT JOIN product as p ON sp.product_id = p.product_id
+LEFT JOIN product_type as pt ON pt.product_type_id = p.product_type_id
+LEFT JOIN order_shipments as os ON s.shipment_id = os.shipment_id AND os.is_deleted = 0
+LEFT JOIN order_product as op ON os.order_id = op.order_id 
+
+where  op.is_deleted = 0 AND  
+s.is_shipped =1 AND s.is_cancelled =0 AND s.is_rejected =0 ;
+-- AND pt.product_type_name = 'Yarn'
+ -- AND s.created_date >= '2021-04-01 00:00:01' and s.created_date <= '2022-03-31 23:59:59'
+--  AND  s.created_date <= '2023-06-30 23:59:59';
+
+-- group by sp.shipment_id;
+
+ 
+-- DROP TEMPORARY TABLE IF EXISTS stocktemp2;
+TRUNCATE TABLE stocktemp2;
+ Insert into stocktemp2(shipment_id,Supplier_invoice_number,Supplier_company_name,consume_product_qty,stock_product_uom, consumed_product_name,consumed_product_blend)
+-- Insert into prod_26_may.stocktemp2(shipment_id,consume_product_qty,stock_product_uom)
+SELECT 	s.shipment_id,
+	(select invoice_number from shipment where shipment_id = sl.shipment_id limit 1) as Supplier_invoice_number,
+    (select company_name from company where company_id = sl.supplier_company_key_id limit 1) as Supplier_company_name,       
+	CASE 
+     when (sl.product_uom = 'kg' and (select count(*) from shipment_product where shipment_id = sp.shipment_id and is_deleted = 0) > 1)  THEN
+        (select (SUM(spl.consume_product_qty)::numeric / 1000.00) as consume_product_qty  from shipment_product_lots where shipment_product_lots.shipment_product_id = sp.shipment_product_id limit 1)
+      when (sl.product_uom = 'Kg' and (select count(*) from shipment_product where shipment_id = sp.shipment_id and is_deleted = 0) > 1)  THEN
+        (select (SUM(spl.consume_product_qty::numeric)   / 1000) as consume_product_qty  from shipment_product_lots where shipment_product_lots.shipment_product_id = sp.shipment_product_id limit 1)  
+        WHEN spl.consume_product_qty is NULL THEN '0'
+        when sl.product_uom = 'kg' then (SUM(spl.consume_product_qty::numeric)  / 1000)
+         when sl.product_uom = 'Kg' then (SUM(spl.consume_product_qty::numeric)  / 1000)
+        ELSE SUM(spl.consume_product_qty)
+    END AS consume_product_qty,
+case 
+	when sl.product_uom = 'kg' then 'Metric Ton'
+    when sl.product_uom = 'Pc' then 'Pieces'
+    when sl.product_uom = 'pcs' then 'Pieces'
+	else sl.product_uom END as stock_product_uom,
+    p.product_name as consumed_product_name,
+	sl.blend_percentage as consumed_product_blend
+    
+    
+		FROM shipment s 
+        LEFT JOIN shipment_product sp ON sp.shipment_id = s.shipment_id and sp.is_deleted = 0
+        LEFT JOIN shipment_product_lots spl ON  sp.shipment_product_id = spl.shipment_product_id  AND spl.is_deleted = 0
+       
+        LEFT JOIN stock_lots sl ON  spl.consume_stock_lot_id = sl.stock_lot_id  AND spl.is_deleted = 0
+		LEFT JOIN product p ON p.product_id = sl.product_id group by sp.shipment_id,s.shipment_id,sl.shipment_id,sl.supplier_company_key_id,sl.product_uom
+		,sp.shipment_product_id,spl.consume_product_qty,p.product_name,sl.blend_percentage;
+    
+   select trc_rep.*,  
+   
+   st1.shipment_id,st1.Supplier_invoice_number,st1.Supplier_company_name,
+   CASE
+   WHEN st1.consume_product_qty is NULL THEN '0.00'
+       
+        when (st1.stock_product_uom = 'Metric Ton' AND (select count(*) from shipment_product where shipment_id = trc_rep.shipment_id and is_deleted = 0) > 1)  THEN
+        (select (SUM(consume_product_qty)  / 1000) as consume_product_qty  from shipment_product_lots where shipment_product_lots.shipment_product_id = trc_rep.shipment_product_id and shipment_product_lots.is_deleted = 0 limit 1)
+      when (st1.stock_product_uom = 'Meter' AND (select count(*) from shipment_product where shipment_product.shipment_id = trc_rep.shipment_id and is_deleted = 0) > 1)  THEN
+       (select  consume_product_qty from shipment_product_lots where shipment_product_lots.shipment_product_id = trc_rep.shipment_product_id limit 1)
+        
+	 ELSE st1.consume_product_qty
+    END AS consume_product_qty,
+    st1.stock_product_uom,st1.consumed_product_name,st1.consumed_product_blend
+    from trc_rep  JOIN stocktemp2 as st1 ON st1.shipment_id = trc_rep.shipment_id where trc_rep.is_deleted = 0 limit 10;
+`,
+        {
+            
+            type: QueryTypes.SELECT
+        })
+
+    return res
+
+}
+
+export default {
+    getAdminReport
+}
