@@ -530,11 +530,13 @@ const createCompany = async (value) => {
         value.isExport = 0
     }
 
-    const t = await sequelize.transaction();
-    await sequelize.query(`BEGIN`);
+   //// const t = await sequelize.transaction();
+   // await sequelize.query(`BEGIN`);
     try {
 
-        await companyDAO.createCompany(value);
+        await sequelize.transaction(async (t) => { 
+
+        await companyDAO.createCompany(value,t);
 
         const data = await sequelize.query(`SELECT MAX(company_id) as company_id FROM company`);
 
@@ -542,7 +544,7 @@ const createCompany = async (value) => {
 
         value.companyId = companyId
 
-        await companyDAO.createCompanyTypeMap(value);
+        await companyDAO.createCompanyTypeMap(value,t);
 
         const data2 = await sequelize.query(`SELECT MAX(company_key_id) as company_key_id FROM company_type_map`);
 
@@ -553,13 +555,13 @@ const createCompany = async (value) => {
 
         if (value.companyTypeId == 11) {
 
-            await companyDAO.createForestProductMap(value);
+            await companyDAO.createForestProductMap(value,t);
 
         }
 
         if (value.companyTypeId == 10) {
 
-            await companyDAO.pulpConversionFactor(value);
+            await companyDAO.pulpConversionFactor(value,t);
 
         }
 
@@ -576,19 +578,21 @@ const createCompany = async (value) => {
 
                     value.companyRolesValues = array[i]
 
-                    await companyDAO.createCompanyRoles(value);
+                    await companyDAO.createCompanyRoles(value,t);
 
                 }
             }
 
         }
 
-        console.log(companyKeyId)
-        await sequelize.query(`COMMIT`);
+    });
+
+       // console.log(companyKeyId)
+       // await sequelize.query(`COMMIT`);
 
     } catch (error) {
 
-        await sequelize.query(`ROLLBACK`);
+       // await sequelize.query(`ROLLBACK`);
         throw new APIError(httpStatus.CONFLICT, error);
 
     }
@@ -636,8 +640,8 @@ const updateCompanyAdmin = async (value) => {
     }
 
 
-    const t = await sequelize.transaction();
-    await sequelize.query(`BEGIN`);
+    //const t = await sequelize.transaction();
+    //await sequelize.query(`BEGIN`);
     try {
 
         const data = await companyDAO.getCompanyId(value);
@@ -654,9 +658,11 @@ const updateCompanyAdmin = async (value) => {
 
             value.companyId = companyId
 
-            await companyDAO.updateCompanyAdmin(value);
+            await sequelize.transaction(async (t) => { 
 
-            await companyDAO.updateCompanyTypeMap(value);
+            await companyDAO.updateCompanyAdmin(value,t);
+
+            await companyDAO.updateCompanyTypeMap(value,t);
 
             // const data2 = await sequelize.query(`SELECT MAX(company_key_id) as company_key_id FROM company_type_map`);
 
@@ -694,21 +700,22 @@ const updateCompanyAdmin = async (value) => {
 
                         value.companyRolesValues = rolesIds[i]
 
-                        await companyDAO.createCompanyRoles(value);
+                        await companyDAO.createCompanyRoles(value,t);
 
                     }
                 }
 
             }
+        });
         } else {
             throw new APIError(httpStatus.CONFLICT, 'Company Id not Exists');
         }
         // console.log(companyKeyId)
-        await sequelize.query(`COMMIT`);
+       // await sequelize.query(`COMMIT`);
 
     } catch (error) {
 
-        await sequelize.query(`ROLLBACK`);
+       // await sequelize.query(`ROLLBACK`);
         throw new APIError(httpStatus.CONFLICT, error);
 
     }

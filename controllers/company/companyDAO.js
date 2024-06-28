@@ -1595,8 +1595,8 @@ const getExternalCompanyFromCompanyName = async (companyName) => {
     })
 }
 
-const createCompany = async (value) => {
-    console.log(value)
+const createCompany = async (value,t) => {
+   
     const result = await sequelize.query(`INSERT INTO company ( company_id,company_name, company_address, parent_company_id, company_url, company_desc, company_gst,
     country, state, city, zip, email_address, isd_code,phone_number, referred_name, referred_company_name, referred_email, referred_phone,latitude, longitude, is_external,is_export,is_active, additional_phone,
 created_by, created_date,awards,additional_email,additional_isd_code)
@@ -1604,12 +1604,13 @@ VALUES ((select MAX(company_id) from company) + 1, $companyName, $address, $pare
 $latitudeNo, $longitudeNo, $isExternal ,$isExport, $isActive, $additionalPhone,$userId, now(),$awards,$additionalEmail,$additionalIsdCode)`,
         {
             bind: value,
-            type: QueryTypes.INSERT
+            type: QueryTypes.INSERT,
+            transaction: t
         });
     return result;
 };
 
-const updateCompanyAdmin = async (value) => {
+const updateCompanyAdmin = async (value,transaction) => {
     console.log(value)
     const result = await sequelize.query(`UPDATE  company SET 
                                             company_name = $companyName,
@@ -1644,23 +1645,25 @@ const updateCompanyAdmin = async (value) => {
 
         {
             bind: value,
-            type: QueryTypes.UPDATE
+            type: QueryTypes.UPDATE,
+            transaction: transaction
         });
     return result;
 };
 
-const createCompanyTypeMap = async (value) => {
+const createCompanyTypeMap = async (value,transaction) => {
     const result = await sequelize.query(`INSERT INTO company_type_map (company_key_id, company_id, company_type_id) 
   VALUES ((select MAX(company_key_id) from company_type_map) + 1, $companyId, $companyTypeId);`,
         {
             bind: value,
-            type: QueryTypes.INSERT
+            type: QueryTypes.INSERT,
+            transaction: transaction
         });
     return result;
 };
 
-const updateCompanyTypeMap = async (value) => {
-    console.log('companyType', value)
+const updateCompanyTypeMap = async (value,transaction) => {
+    
     const result = await sequelize.query(`
   UPDATE company_type_map
                                                 SET company_type_id = $companyTypeId
@@ -1668,37 +1671,41 @@ const updateCompanyTypeMap = async (value) => {
                                                         AND company_id = $companyId;`,
         {
             bind: value,
-            type: QueryTypes.INSERT
+            type: QueryTypes.INSERT,
+            transaction: transaction
         });
     return result;
 };
 
-const createForestProductMap = async (value) => {
+const createForestProductMap = async (value,transaction) => {
     const result = await sequelize.query(`INSERT INTO forest_product_mapping (forest_product_map_id, forest_company_key_id, product_id) 
   VALUES ((select MAX(forest_product_map_id) from forest_product_mapping) + 1, $companyTypeId, $productId);`,
         {
             bind: value,
-            type: QueryTypes.INSERT
+            type: QueryTypes.INSERT,
+            transaction: transaction
         });
     return result;
 };
 
-const pulpConversionFactor = async (value) => {
+const pulpConversionFactor = async (value,transaction) => {
     const result = await sequelize.query(`INSERT INTO pulp_conversion_factor (conversion_factor_id, company_key_id, conversion_factor) 
   VALUES ((select MAX(conversion_factor_id) from pulp_conversion_factor) + 1, $companyTypeId, $conversionFactor);`,
         {
             bind: value,
-            type: QueryTypes.INSERT
+            type: QueryTypes.INSERT,
+            transaction: transaction
         });
     return result;
 };
 
-const createCompanyRoles = async (value) => {
+const createCompanyRoles = async (value,transaction) => {
 
     await sequelize.query(`INSERT INTO company_roles_mapping(company_roles_map_id,company_key_id,
                               company_role_id) VALUES ((select MAX(company_roles_map_id) from company_roles_mapping) + 1,$companyKeyId, $companyRolesValues);`, {
         bind: value,
-        query: QueryTypes.INSERT
+        query: QueryTypes.INSERT,
+        transaction: transaction
     })
 }
 
