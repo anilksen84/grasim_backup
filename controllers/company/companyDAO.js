@@ -2134,7 +2134,7 @@ const checkBuCompany = async (value) => {
     return res[0].count
 }
 
-const updateBuCompany = async (value) => {
+const updateBuCompany = async (value,t) => {
 
     const res = await sequelize.query(`UPDATE company_bu
     SET company_bu_name = $companyBuName,
@@ -2151,13 +2151,14 @@ const updateBuCompany = async (value) => {
         modified_by = 1
     WHERE company_bu_id = $companyBuId`, {
         type: QueryTypes.UPDATE,
-        bind: value
+        bind: value,
+        transaction: t
     })
 
     return true
 }
 
-const createBuCompany = async (value) => {
+const createBuCompany = async (value,t) => {
     const res = await sequelize.query(`INSERT INTO company_bu (company_bu_id,company_id,company_bu_name, company_bu_address,
     country, state, city, zip, email_address, isd_code , phone_number,
     created_by, created_date)
@@ -2165,7 +2166,8 @@ VALUES ((select max(company_bu_id) from company_bu) + 1, $companyId, $companyBuN
     $country, $state, $city, $zip, $emailAddress, $isdCode , $phoneNumber,
     1, now());`, {
         type: QueryTypes.INSERT,
-        bind: value
+        bind: value,
+        transaction: t
     })
 
     return true

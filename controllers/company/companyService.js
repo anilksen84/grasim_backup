@@ -778,36 +778,38 @@ const updatePendingCompanyAdmin = async (value) => {
     }
 
 
-    const t = await sequelize.transaction();
-    await sequelize.query(`BEGIN`);
+  //  const t = await sequelize.transaction();
+    //await sequelize.query(`BEGIN`);
     try {
 
         const data = await companyDAO.getCompanyId(value);
 
-        console.log('data', data)
+        //console.log('data', data)
 
         const companyId = data[0].company_id
 
-        console.log('companyKeyId', companyId)
+      //  console.log('companyKeyId', companyId)
 
         value.companyKeyId = value.companyId
 
         value.companyId = companyId
 
-        await companyDAO.updateCompanyAdmin(value);
-        console.log('here')
+        const result = await sequelize.transaction(async (t) => { 
 
-        await companyDAO.updateCompanyTypeMap(value);
+        await companyDAO.updateCompanyAdmin(value,t);
+        //console.log('here')
+
+        await companyDAO.updateCompanyTypeMap(value,t);
 
         const forestProductMapId = await companyDAO.getForestProductMapId(value)
 
         if (value.companyTypeId == 11) {
 
             if (forestProductMapId == 0) {
-                await companyDAO.createForestProductMap(value);
+                await companyDAO.createForestProductMap(value,t);
             } else {
                 value.forestProductMapId = forestProductMapId
-                await companyDAO.updateForestProductMap(value);
+                await companyDAO.updateForestProductMap(value,t);
             }
 
         }
@@ -838,7 +840,7 @@ const updatePendingCompanyAdmin = async (value) => {
 
                     value.companyRolesValues = rolesIds[i]
 
-                    await companyDAO.createCompanyRoles(value);
+                    await companyDAO.createCompanyRoles(value,t);
 
                 }
             }
@@ -850,22 +852,24 @@ const updatePendingCompanyAdmin = async (value) => {
         var checkBuCompany = await companyDAO.checkBuCompany(value)
 
         if (checkBuCompany > 0) {
-            await companyDAO.updateBuCompany(value)
+            await companyDAO.updateBuCompany(value,t)
         } else {
-            var isExternalCompany = await companyDAO.checkCompanyExists(value)
+            var isExternalCompany = await companyDAO.checkCompanyExists(value,t)
 
             if (isExternalCompany[0].count > 0) {
                 throw new APIError(httpStatus.CONFLICT, 'Duplicate company business unit name');
             }
-            await companyDAO.createBuCompany(value)
+            await companyDAO.createBuCompany(value,t)
         }
 
+        });
+
         // console.log(companyKeyId)
-        await sequelize.query(`COMMIT`);
+       // await sequelize.query(`COMMIT`);
 
     } catch (error) {
 
-        await sequelize.query(`ROLLBACK`);
+       // await sequelize.query(`ROLLBACK`);
         throw new APIError(httpStatus.CONFLICT, error);
 
     }
