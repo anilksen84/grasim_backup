@@ -35,7 +35,7 @@ const validateForCreateTRF = Joi.object().keys({
   warpWeft: Joi.string().allow(""),
   warpWeftBlend: Joi.string().allow(""),
   warpWeftConstruction: Joi.string().allow(""),
-  warpWeftWidth: Joi.string().allow(""),
+  warpWeftWidth: Joi.number().allow(""),
   fabricGsm: Joi.number().default(0).allow(""),
   // courierId: Joi.string().allow(""),
   companyKeyId: Joi.number().default(0).allow(""),
@@ -59,6 +59,7 @@ const validateForCreateTRF = Joi.object().keys({
   fromDate: Joi.date().format("YYYY-MM-DD").raw().allow(""), //check the use of this
   documentName: Joi.string().allow(""), // allowing empty string to be passed
   documentFileName: Joi.string().allow(""),
+  saveAsDraft: Joi.number(),
   userId: Joi.number().greater(0),
 });
 
@@ -104,16 +105,16 @@ const validateForEditTRF = Joi.object().keys({
   warpWeft: Joi.string().allow(""),
   warpWeftBlend: Joi.string().allow(""),
   warpWeftConstruction: Joi.string().allow(""),
-  warpWeftWidth: Joi.string().allow(""),
+  warpWeftWidth: Joi.number().allow(""),
   fabricGsm: Joi.number().allow(""),
   companyKeyId: Joi.number().allow(""),
   tracerRegion: Joi.string().allow(""),
   productionDate: Joi.date().format("YYYY-MM-DD").raw().required(),
   notifyUsersEmail: Joi.string().allow(""),
-  claimedComposition1: Joi.number().allow("").default(""), //Joi.alternatives().conditional('claimedComposition', { is: 100, then: Joi.number().allow("").default(""), otherwise: Joi.number().required() }),
-  claimedComposition2: Joi.number().allow("").default(""),
-  claimedComposition3: Joi.number().allow("").default(""),
-  claimedComposition4: Joi.number().allow("").default(""),
+  claimedComposition1: Joi.number().default(0).allow("").default(""),
+  claimedComposition2: Joi.number().default(0).allow("").default(""),
+  claimedComposition3: Joi.number().default(0).allow("").default(""),
+  claimedComposition4: Joi.number().default(0).allow("").default(""),
   claimedCompositionText1: Joi.string().allow("").default(""),
   claimedCompositionText2: Joi.string().allow("").default(""),
   claimedCompositionText3: Joi.string().allow("").default(""),
@@ -127,6 +128,7 @@ const validateForEditTRF = Joi.object().keys({
   fromDate: Joi.date().format("YYYY-MM-DD").raw().required(), //check the use of this
   documentName: Joi.string().allow(""), // allowing empty string to be passed
   documentFileName: Joi.string().allow(""),
+  saveAsDraft: Joi.number(),
   userId: Joi.number().required(),
 });
 

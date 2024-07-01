@@ -1,0 +1,37 @@
+import { fileURLToPath } from "url";
+import { logger } from "../../config/logger.js";
+import apiError from "../../utils/api-error.js";
+import httpStatus from "http-status";
+import adminReportService from "./adminReportService.js"
+import {
+  LoggerMessages,
+  commonMessage,
+  tracerTestMessage,
+} from "../../utils/Messages.js";
+import { query } from "express";
+const filePath = fileURLToPath(import.meta.url);
+
+
+
+
+const getAdminReport = async(req,res)=>{
+    logger.info(`${LoggerMessages.infoMessages.entered} getAdminReport`, { filepath: filePath }); 
+    //const companyId = 0
+  
+    const data = await adminReportService.getAdminReport();   
+     //send response
+     res.send({
+        error: 0,
+        msg: 'Reports Fetched',
+        data: data
+    })
+    logger.info(`${LoggerMessages.infoMessages.exited} getAdminReport`, { filepath: filePath });
+}
+
+
+
+
+export default {
+    getAdminReport
+    
+}

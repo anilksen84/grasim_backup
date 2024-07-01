@@ -594,9 +594,12 @@ const setTracerTestStatus = async (req, res) => {
       //   myArray = trfIds.split(",");
 
         if (myArray.length > 0) {
-          
+          let todaysDate = new Date(); //get today's date
+          let randomValue = (Math.floor(10000 * Math.random())).toString(); //generating random value
+        
+          let courier_id = `${todaysDate.getDate()}${todaysDate.getMonth() + 1}${todaysDate.getFullYear()}/${randomValue.padStart(4, "0000")}`; //creating a unique courier id of length 12 characters using current date and randmon numbers generator.
+        
           for (let i = 0; i < myArray.length; i++) {
-
             var reqValues1 = { trfId: parseInt(myArray[i]), userId: req.user.userId };
             validatorResult =
               await tracerTestValidator.validateForUpdateDeleteTRF.validateAsync(
@@ -609,6 +612,7 @@ const setTracerTestStatus = async (req, res) => {
             //Service Call
             trfIdExistCount = await tracerTestService.checkExistTrf(requestData); //check is TRF doc alreday exists
             if (trfIdExistCount[0].count != 0) {
+              requestData.courier_id = courier_id;
               data = await tracerTestService.submitTracerTRF(requestData); //If TRF exists then the submit TRF Service is called
 
               // ADDING THE ADDRESSES
