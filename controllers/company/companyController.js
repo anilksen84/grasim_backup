@@ -9,6 +9,7 @@ import CompanyDTOMapper from '../../utils/dtoMapper/CompanyDTOMapper.js';
 import CertificateDTOMapper from '../../utils/dtoMapper/CertificateDTOMapper.js';
 import bcrypt from 'bcryptjs'
 import emailController from '../email/emailController.js';
+import CompanyHistoryDTOMapper from '../../utils/dtoMapper/CompanyHistoryDTOMapper.js';
 const filePath = fileURLToPath(import.meta.url);
 
 const getCompaniesByTypeId = async (req, res) => {
@@ -290,7 +291,7 @@ const getCompanyListingBasedOnVCPForAdmin = async (req, res) => {
 const getCompanyHistory = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} getCompanyHistory`, { filepath: filePath })
     const data = await companyService.getCompanyHistoryService();
-    const responseData = data.map((company) => new CompanyDTOMapper().map(company))
+    const responseData = data.map((company) => new CompanyHistoryDTOMapper().map(company))
     // Sending the response with the fetched data and appropriate status
     res.status(httpStatus.OK).
         send({
