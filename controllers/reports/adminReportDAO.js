@@ -428,6 +428,96 @@ case
 
 }
 
+const getAdminUserData = async () => {
+    const res = await sequelize.query(`SELECT ROW_NUMBER() OVER (ORDER BY u.first_name) AS  s_no , vc.company_name, 
+(CASE 
+                    WHEN (vc.company_type_id = 9 ) THEN 
+						concat(vc.company_type_name,' - ',(SELECT STRING_AGG(cr.company_rolename , ', 'ORDER BY cr.company_role_id ASC )
+														   FROM company_roles cr where company_role_id in 
+														   (Select crm.company_role_id from company_roles_mapping crm, vw_companies vc where crm.company_key_id = c.company_id group by c.company_id,crm.company_role_id)))
+                    WHEN (vc.company_type_id <> 9 ) THEN vc.company_type_name
+                END) AS company_type_name, -- If the company is an Intergrated Palyer mention what combination of Integrated player it is Hashmitha S(26-04-2023)
+concat(u.first_name ,' ',u.last_name) as name, u.email,u.is_dummy, u.phone_number,c.company_address,c.country , c.state, c.city,c.zip,
+(CASE 
+
+                    WHEN (c.is_active = 0 ) THEN 'Rejected'
+                    WHEN (c.is_active = 1 ) THEN 'Active'
+                    WHEN (c.is_active = 2 ) THEN 'Pending'
+                END) AS company_status,
+(CASE 
+
+                    WHEN (u.is_active = 0 ) THEN 'In-Active'
+                    WHEN (u.is_active = 1 ) THEN 'Active'
+                END) AS user_status,
+u.user_type as user_role 
+
+FROM vw_companies vc , company c , users u
+where vc.company_id= c.company_id and vc.company_key_id = u.company_key_id and u.is_deleted = 0 and c.is_deleted=0;`, {
+        type: QueryTypes.SELECT
+    })
+
+    return res
+}
+
+
+const getAdminProductData = async () => {
+    const res = await sequelize.query(`SELECT
+    ROW_NUMBER() OVER (ORDER BY product_name) AS  s_no,
+    product_name,
+    product_description,
+    product_type_name,
+    product_qty,
+    product_uom
+FROM (
+    SELECT 
+        p.product_name,
+        p.product_description,
+        pt.product_type_name,
+        SUM(
+            CASE 
+                WHEN sp.product_uom = 'kg' THEN (sp.product_qty / 1000)
+                ELSE sp.product_qty
+            END 
+        ) AS product_qty,
+        (CASE 
+            WHEN sp.product_uom = 'kg' THEN 'Metric Ton'
+            ELSE sp.product_uom 
+        END) AS product_uom
+    FROM product p     
+    INNER JOIN product_type pt ON p.product_type_id = pt.product_type_id
+    LEFT OUTER JOIN shipment_product sp ON sp.product_id = p.product_id AND sp.is_deleted = 0
+    LEFT JOIN shipment s ON s.shipment_id = sp.shipment_id
+    LEFT JOIN users u1 ON u1.company_key_id = s.seller_company_key_id
+    LEFT JOIN users u2 ON u2.company_key_id = s.buyer_company_key_id
+    WHERE p.is_deleted = 0
+    AND u1.user_id NOT IN (
+        2,3,4,5,6,7,8,9,10,24,43,59,61,62,63,64,65,66,67,86,92,99,100,123,164,165,168,169,176,177,178,179,180,
+        181,182,183,184,185,186,187,188,211,212,225,227,228,229,230,231,234,235,236,237,239,246,247,249,250,258,
+        274,276,280,281,282,283,286,298,303,304,305,306,317,318,319,320,321,322,323,324,325,326,337,338,339,340,
+        356,381,387,388,389,390,391,393,399,421,422,423,424,425,426,427,433,435,436,437,452,456,462,567,571,581,
+        582,729,730,736,741
+    )
+    AND u2.user_id NOT IN (
+        2,3,4,5,6,7,8,9,10,24,43,59,61,62,63,64,65,66,67,86,92,99,100,123,164,165,168,169,176,177,178,179,180,
+        181,182,183,184,185,186,187,188,211,212,225,227,228,229,230,231,234,235,236,237,239,246,247,249,250,258,
+        274,276,280,281,282,283,286,298,303,304,305,306,317,318,319,320,321,322,323,324,325,326,337,338,339,340,
+        356,381,387,388,389,390,391,393,399,421,422,423,424,425,426,427,433,435,436,437,452,456,462,567,571,581,
+        582,729,730,736,741
+    )
+    GROUP BY p.product_name, sp.product_uom, pt.product_type_name,p.product_description
+) AS shippedproduct_temp
+GROUP BY product_name, product_uom, product_type_name,product_description,product_qty
+HAVING product_name <> ''
+ORDER BY s_no,product_qty DESC`, {
+        type: QueryTypes.SELECT
+    })
+
+    return res
+}
+
+
 export default {
-    getAdminReport
+    getAdminReport,
+    getAdminUserData,
+    getAdminProductData
 }

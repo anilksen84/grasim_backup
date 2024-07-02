@@ -28,10 +28,40 @@ const getAdminReport = async(req,res)=>{
     logger.info(`${LoggerMessages.infoMessages.exited} getAdminReport`, { filepath: filePath });
 }
 
+const getAdminUserData = async(req,res)=>{
+    logger.info(`${LoggerMessages.infoMessages.entered} getAdminUserData`, { filepath: filePath }); 
+    //const companyId = 0
+  
+    const data = await adminReportService.getAdminUserData();   
+     //send response
+     res.send({
+        error: 0,
+        msg: 'Reports Fetched',
+        data: data
+    })
+    logger.info(`${LoggerMessages.infoMessages.exited} getAdminUserData`, { filepath: filePath });
+}
+
+const getAdminProductData = async(req,res)=>{
+    logger.info(`${LoggerMessages.infoMessages.entered} getAdminProductData`, { filepath: filePath }); 
+    //const companyId = 0
+  
+    const data = await adminReportService.getAdminProductData();   
+     //send response
+     res.send({
+        error: 0,
+        msg: 'Reports Fetched',
+        data: data
+    })
+    logger.info(`${LoggerMessages.infoMessages.exited} getAdminProductData`, { filepath: filePath });
+}
+
 
 
 
 export default {
-    getAdminReport
+    getAdminReport,
+    getAdminUserData,
+    getAdminProductData
     
 }

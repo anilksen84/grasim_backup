@@ -6,6 +6,8 @@ const reportsRoute = express.Router();
 reportsRoute.use(authHandler.checkTokenValidation)
 
 reportsRoute.get("", adminReportController.getAdminReport)
+reportsRoute.get("/getAdminUserData", adminReportController.getAdminUserData)
+reportsRoute.get("/getAdminProductData", adminReportController.getAdminProductData)
 
 
 export default reportsRoute

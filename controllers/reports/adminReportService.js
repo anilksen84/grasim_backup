@@ -11,7 +11,19 @@ const getAdminReport = async () => {
   return res;
 };
 
+const getAdminUserData = async () => {
+  const res = await adminReportDAO.getAdminUserData();
+  return res;
+};
+
+const getAdminProductData = async () => {
+  const res = await adminReportDAO.getAdminProductData();
+  return res;
+};
+
 
 export default {
-    getAdminReport
+    getAdminReport,
+    getAdminUserData,
+    getAdminProductData
 }
