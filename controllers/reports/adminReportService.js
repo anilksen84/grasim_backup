@@ -21,9 +21,21 @@ const getAdminProductData = async () => {
   return res;
 };
 
+const getAllStockProductData = async () => {
+  const res = await adminReportDAO.getAllStockProductData();
+  return res;
+};
+
+const getOrderShipmentData = async () => {
+  const res = await adminReportDAO.getOrderShipmentData();
+  return res;
+};
+
 
 export default {
     getAdminReport,
     getAdminUserData,
-    getAdminProductData
+    getAdminProductData,
+    getAllStockProductData,
+    getOrderShipmentData
 }
