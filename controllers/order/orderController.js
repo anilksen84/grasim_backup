@@ -401,9 +401,10 @@ const getLinkingOrders = async (req, res) => {
     pageNumber
   }
   );
-  res
+ 
+  res 
     .status(httpStatus.OK)
-    .send({ error: 0, msg: "Linking Orders extracted successfully", data: result, totalRecords: totalRecords });
+    .send({ error: 0, msg: "Linking Orders extracted successfully", data: result, totalRecords: parseInt(totalRecords) });
   logger.info(`${LoggerMessages.infoMessages.exited} getLinkingOrders`, { filepath: filePath })
 };
 // TODO: should be done in company module
