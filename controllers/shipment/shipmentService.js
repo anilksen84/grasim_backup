@@ -1624,7 +1624,7 @@ const uploadShipmentServices = async (value,companyId,userId) => {
 
     for (let i = 0; i < checkExists; i++) { 
 
-      const rowcount = i + 1;
+      const rowcount = i + 2;
       const order_status = 0;
 
       const buyerCompanyId = await shipmentDAO.getBuyerCompanyId({ buyerName: data1[i].buyer_name })
@@ -1738,7 +1738,23 @@ console.log('shipmentId1',shipmentId)
 
         const productId = await validateProductByProductname({ companyKeyId: companyId, productName: data1[i].product })
 
-         console.log('ship', productId)
+         console.log('shipANIL', productId)
+        
+         if (data1[i].buyer_order_number != '') {
+          // console.log('wehere1',autoOrderNumber)
+           const linkOrderId1 = await shipmentDAO.getLinkOrderId({buyerOrderNumber:data1[i].buyer_order_number, companyKeyId:companyId})
+
+           const checkLinkedProduct = await shipmentDAO.checkLinkedProduct({orderId:linkOrderId1,productId:productId})
+
+           if(checkLinkedProduct < 1){
+
+                const err_message = 'Row no # ' + rowcount + ' the shipped product does not match with the order product ';
+                errors.push({err_message});
+           }
+
+
+
+         }
 
         if (productId > 0) {
 
@@ -1904,7 +1920,7 @@ console.log('shipmentId1',shipmentId)
             }
 
             if (data1[i].buyer_order_number != '') {
-              console.log('wehere1',autoOrderNumber)
+             // console.log('wehere1',autoOrderNumber)
               const linkOrderId = await shipmentDAO.getLinkOrderId({buyerOrderNumber:data1[i].buyer_order_number, companyKeyId:companyId})
 
 
