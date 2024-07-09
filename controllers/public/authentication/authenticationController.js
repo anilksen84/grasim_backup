@@ -1,81 +1,121 @@
-import httpStatus from "http-status"
-import authenticationService from "./authenticationService.js"
-import authenticationValidator from "./authenticationValidator.js"
-import jwt from 'jsonwebtoken'
+import httpStatus from "http-status";
+import authenticationService from "./authenticationService.js";
+import authenticationValidator from "./authenticationValidator.js";
+import jwt from "jsonwebtoken";
+import authenticationDAO from "./authenticationDAO.js";
+import bcrypt from "bcryptjs";
 
 const login = async (req, res) => {
-    const result = await authenticationValidator.loginValidator.validateAsync(req.body)
-    const [accessToken, refreshToken] = await authenticationService.login(result)
+  const result = await authenticationValidator.loginValidator.validateAsync(
+    req.body
+  );
+  const [accessToken, refreshToken] = await authenticationService.login(result);
 
-    res.status(httpStatus.OK)
-        .cookie("refresh_token", refreshToken, {
-            httpOnly: true,
-            maxAge: 3600000 * 24
-        })
-        .send({
-            success: true,
-            msg: "User logged in successfully",
-            token: accessToken
-        })
-}
+  res
+    .status(httpStatus.OK)
+    .cookie("refresh_token", refreshToken, {
+      httpOnly: true,
+      maxAge: 3600000 * 24,
+    })
+    .send({
+      success: true,
+      msg: "User logged in successfully",
+      token: accessToken,
+    });
+};
 
 const refreshToken = async (req, res) => {
-    const refreshToken = req.cookies['refresh_token'];
-    if (!refreshToken) {
-        return res.status(401).send('Access Denied. No refresh token provided.');
+  const refreshToken = req.cookies["refresh_token"];
+  if (!refreshToken) {
+    return res.status(401).send("Access Denied. No refresh token provided.");
+  }
+
+  jwt.verify(refreshToken, process.env.JWT_SECRET_STRING, (err, user) => {
+    if (err) {
+      console.log(err);
+      res.status(httpStatus.UNAUTHORIZED).send({
+        success: false,
+        msg: "TOKEN INVALID",
+      });
+    } else {
+      const accessToken = jwt.sign(
+        {
+          userId: user.userId,
+          companyTypeId: user.companyTypeId,
+          companyId: user.companyId,
+          userType: user.userType,
+        },
+        process.env.JWT_SECRET_STRING,
+        { expiresIn: "1h" }
+      );
+      const refreshToken = jwt.sign(
+        {
+          userId: user.userId,
+          companyTypeId: user.companyTypeId,
+          companyId: user.companyId,
+          userType: user.userType,
+        },
+        process.env.JWT_SECRET_STRING,
+        {
+          expiresIn: "24h",
+        }
+      );
+      res
+        .status(httpStatus.OK)
+        .cookie("refresh_token", refreshToken, {
+          httpOnly: true,
+          maxAge: 3600000 * 24,
+        })
+        .send({
+          success: true,
+          msg: "User logged in successfully",
+          token: accessToken,
+        });
     }
-
-
-    jwt.verify(refreshToken, process.env.JWT_SECRET_STRING, (err, user) => {
-        if (err) {
-            console.log(err)
-            res.status(httpStatus.UNAUTHORIZED).
-                send({
-                    success: false,
-                    msg: "TOKEN INVALID",
-                })
-        }
-        else {
-            const accessToken = jwt.sign({
-                userId: user.userId,
-                companyTypeId: user.companyTypeId,
-                companyId: user.companyId,
-                userType: user.userType,
-            }, process.env.JWT_SECRET_STRING, { expiresIn: '1h' });
-            const refreshToken = jwt.sign({
-                userId: user.userId,
-                companyTypeId: user.companyTypeId,
-                companyId: user.companyId,
-                userType: user.userType,
-            }, process.env.JWT_SECRET_STRING, {
-                expiresIn: '24h'
-            })
-            res.status(httpStatus.OK)
-                .cookie("refresh_token", refreshToken, {
-                    httpOnly: true,
-                    maxAge: 3600000 * 24
-                })
-                .send({
-                    success: true,
-                    msg: "User logged in successfully",
-                    token: accessToken
-                });
-        }
-    })
-}
+  });
+};
 
 const logout = async (req, res) => {
-    res.clearCookie('refresh_token')
+  res.clearCookie("refresh_token");
 
-    res.status(httpStatus.OK)
-        .send({
-            success: true,
-            msg: "User logged out successfully"
-        })
-}
+  res.status(httpStatus.OK).send({
+    success: true,
+    msg: "User logged out successfully",
+  });
+};
+
+const getUserbyEmail = async (req, res) => {
+  const user = await authenticationDAO.getUserFromUserEmail(req.params.email);
+  console.log("KEYCLOAK----->", user);
+  const userData = {
+    id: user.user_id,
+    username: user.email,
+    email: user.email,
+    firstName: user.first_name,
+    lastName: user.last_name,
+    emailVerified: "true",
+    enabled: "true",
+    roles: ["admin"],
+    requiredActions: ["update_user_locale"],
+  };
+  res.json(userData);
+};
+
+const verifyPassword = async (req, res) => {
+  const user = await authenticationDAO.getUserFromUserEmail(req.params.email);
+  console.log("ABC ", user, "REQ ", req.params);
+  const status = bcrypt.compareSync(req.body.password, user.password);
+  if (status) {
+    res.status(httpStatus.OK).send("OK");
+  } else {
+    res.status(401).send("NOT OK");
+  }
+};
 
 export default {
-    login,
-    logout,
-    refreshToken
-}
+  login,
+  logout,
+  refreshToken,
+  getUserbyEmail,
+  verifyPassword,
+};
