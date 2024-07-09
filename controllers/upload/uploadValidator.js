@@ -1,8 +1,10 @@
 import JoiBase from 'joi'
 import JoiDate from '@joi/date'
+const Joi = JoiBase.extend(JoiDate)
 import { COMPANIES } from "../../helpers/commonStrings.js"
 
-const Joi = JoiBase.extend(JoiDate)
+
+
 
 const ONE_YEAR = 365 * 24 * 60 * 60 * 1000
 const TWO_YEAR = 2 * 365 * 24 * 60 * 60 * 1000
@@ -10,7 +12,7 @@ const TWO_YEAR = 2 * 365 * 24 * 60 * 60 * 1000
 //4,8,5,2,3,7
 const OrderValidator = Joi.object().keys({
     companyTypeId: Joi.number().required(),
-    'purchase_order*': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).required().error(errors => {
+    'purchase_order*': Joi.string().regex(/^[+=#?-].*/, { invert: true }).required().error(errors => {
         errors.forEach(err => {
             switch (err.code) {
                 case "string.pattern.invert.base":
@@ -82,15 +84,15 @@ const OrderValidator = Joi.object().keys({
     }),
     'quantity*': Joi.alternatives().conditional('companyTypeId',
         {
-            is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GARMENT_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.GARMENT_MANUFACTURER, COMPANIES.TRADER),
+            is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.GARMENT_MANUFACTURER, COMPANIES.TRADER),
             then: Joi.number().precision(3).required(),
             otherwise: Joi.number().precision(0).required()
         }
     ),
     'product_unit*': Joi.alternatives().conditional('companyTypeId',
         {
-            is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GARMENT_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.GARMENT_MANUFACTURER, COMPANIES.TRADER),
-            then: Joi.string().valid("kg", "meter").required(),
+            is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.GARMENT_MANUFACTURER, COMPANIES.TRADER),
+            then: Joi.string().valid("kg", "Meter").required(),
             otherwise: Joi.string().valid("Pieces").required()
         }
     ),
@@ -106,7 +108,7 @@ const OrderValidator = Joi.object().keys({
     'blend_percentage*': Joi.number().required().min(1).max(100).precision(0),
     'link_purchase_order': Joi.alternatives().conditional('companyTypeId',
         {
-            is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GARMENT_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.GARMENT_MANUFACTURER, COMPANIES.TRADER),
+            is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.GARMENT_MANUFACTURER, COMPANIES.TRADER),
             then: Joi.string().regex(/^[+=#?@-].*/, { invert: true }).allow("").required().error(errors => {
                 errors.forEach(err => {
                     switch (err.code) {
@@ -122,6 +124,198 @@ const OrderValidator = Joi.object().keys({
             otherwise: Joi.forbidden(),
         }
     ),
+}).options({ abortEarly: false })
+
+const ShipmentValidator = Joi.object().keys({
+    companyTypeId: Joi.number().required(),
+    'invoice_number*': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).required().error(errors => {
+        errors.forEach(err => {
+            switch (err.code) {
+                case "string.pattern.invert.base":
+                    err.message = "invoice_number* CANNOT START WITH + or = or # or @ or - or ?";
+                    break;
+                default:
+                    break;
+            }
+        });
+        return errors; 
+    }),
+    'invoice_date*': Joi.date().format(['DD/MM/YYYY', 'DD-MM-YYYY']).raw().min('01-01-2019').max(Date.now() + ONE_YEAR).required(),
+  
+    'supplier_name*': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).required().error(errors => {
+        errors.forEach(err => {
+            switch (err.code) {
+                case "string.pattern.invert.base":
+                    err.message = "CANNOT START WITH + or = or # or @ or -";
+                    break;
+                default:
+                    break;
+            }
+        });
+        return errors;
+    }),
+    'buyer_name*': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).required().error(errors => {
+        errors.forEach(err => {
+            switch (err.code) {
+                case "string.pattern.invert.base":
+                    err.message = "CANNOT START WITH + or = or # or @ or -";
+                    break;
+                default:
+                    break;
+            }
+        });
+        return errors;
+    }),
+    'supplier_company_type*': Joi.alternatives().conditional('companyTypeId',
+        [
+            {
+                is: COMPANIES.INTEGRATED_PLAYER, then: Joi.string().regex(/^[+=#?@-].*/, { invert: true }).required().error(errors => {
+                    errors.forEach(err => {
+                        switch (err.code) {
+                            case "string.pattern.invert.base":
+                                err.message = "CANNOT START WITH + or = or # or @ or -";
+                                break;
+                            default:
+                                break;
+                        }
+                    });
+                    return errors;
+                })
+            }
+        ]),
+    'shipment_description': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).allow("").required(),
+    'transport_mode': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).allow("").required(),
+    'buyer_order_number': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).allow("").required(),
+    'product_lot_number': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).allow("").required(),
+    'product*': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).required().error(errors => {
+        errors.forEach(err => {
+            switch (err.code) {
+                case "string.pattern.invert.base":
+                    err.message = "CANNOT START WITH + or = or # or @ or -";
+                    break;
+                default:
+                    break;
+            }
+        });
+        return errors;
+    }),
+    'product_description': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).allow("").required().error(errors => {
+        errors.forEach(err => {
+            switch (err.code) {
+                case "string.pattern.invert.base":
+                    err.message = "CANNOT START WITH + or = or # or @ or -";
+                    break;
+                default:
+                    break;
+            }
+        });
+        return errors;
+    }),
+    'product_quantity*': Joi.alternatives().conditional('companyTypeId',
+        {
+            is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.TRADER,COMPANIES.GARMENT_MANUFACTURER),
+            then: Joi.number().precision(3).required(),
+            otherwise: Joi.number().positive().required()
+        }
+    ), 
+    'product_unit*': Joi.alternatives().conditional('companyTypeId',
+        {
+            is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.TRADER),
+            then: Joi.string().valid("kg", "Meter").required(),
+            otherwise: Joi.string().valid("Pieces").required()
+        }
+    ),
+
+    'consumed_product*': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).required().error(errors => {
+        errors.forEach(err => {
+            switch (err.code) {
+                case "string.pattern.invert.base":
+                    err.message = "CANNOT START WITH + or = or # or @ or -";
+                    break;
+                default:
+                    break;
+            }        
+        });
+        return errors;
+    }),
+    
+    'consumed_quantity*': Joi.alternatives().conditional('companyTypeId',
+        {
+            is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.GARMENT_MANUFACTURER, COMPANIES.TRADER),
+            then: Joi.number().precision(3).required(),
+            otherwise: Joi.number().precision(0).required()
+        }
+    ),
+    'consumed_unit*': Joi.alternatives().conditional('companyTypeId',
+        {
+            is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER,COMPANIES.GARMENT_MANUFACTURER, COMPANIES.TRADER),
+            then: Joi.string().valid("kg", "Meter").required(),
+            otherwise: Joi.string().valid("Pieces").required()
+        }
+    ),
+
+    'seller_unit': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).allow("").required(),
+    'buyer_unit': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).allow("").required(),
+    'buyer_order_number': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).allow("").required(),
+    'blend_percentage*': Joi.number().required().min(1).max(100).precision(0),
+    
+    'received_invoice_number*': Joi.alternatives().conditional('companyTypeId',
+        {
+            is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.GARMENT_MANUFACTURER, COMPANIES.TRADER),
+            then: Joi.string().regex(/^[+=#?@-].*/, { invert: true }).allow("").required().error(errors => {
+                errors.forEach(err => {
+                    switch (err.code) {
+                        case "string.pattern.invert.base":
+                            err.message = "CANNOT START WITH + or = or # or @ or -";
+                            break;
+                        default:
+                            break;
+                    }
+                })
+                return errors;
+            }),
+            otherwise: Joi.forbidden(),
+        }
+    ),
+}).options({ abortEarly: false })
+
+
+const ProductValidator = Joi.object().keys({
+    companyTypeId: Joi.number().required(),
+
+    
+    'product_name*': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).required().error(errors => {
+        errors.forEach(err => {
+            switch (err.code) {
+                case "string.pattern.invert.base":
+                    err.message = "CANNOT START WITH + or = or # or @ or -";
+                    break;
+                default:
+                    break;
+            }
+        });
+        return errors;
+    }),
+    'product_description': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).allow("").required().error(errors => {
+        errors.forEach(err => {
+            switch (err.code) {
+                case "string.pattern.invert.base":
+                    err.message = "CANNOT START WITH + or = or # or @ or -";
+                    break;
+                default:
+                    break;
+            }
+        });
+        return errors;
+    }),
+    
+    'product_unit*': Joi.string().valid("kg", "Meter", "Pieces").required(),
+
+    'product_type*': Joi.string().valid("Greige Fabric", "Finished Fabric", "Garment", "Pulp Product", "Forest Product", "Flatknitter Product", "Yarn Dyeing Product").required(),
+            
+        
+    
+
 }).options({ abortEarly: false })
 
 
@@ -216,5 +410,5 @@ const OrderValidator = Joi.object().keys({
 // }
 
 export default {
-    OrderValidator
+    OrderValidator,ShipmentValidator,ProductValidator
 }

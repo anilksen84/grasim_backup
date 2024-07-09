@@ -32,6 +32,7 @@ const getTags = Joi.object().keys({
 }).options({ abortEarly: false })
 
 const dispatchTag = Joi.object().keys({ 
+    livaId: Joi.number().required(), 
     tagId: Joi.number().required(), 
     quantityDispatched: Joi.number().required(), 
     courierService: Joi.string().required(), 

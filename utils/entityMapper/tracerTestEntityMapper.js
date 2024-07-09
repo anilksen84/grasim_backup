@@ -74,6 +74,7 @@ class tracerTestEntityMapper extends IEntityMapper {
     tracerTestEntity.warp_weft_c = data.warpWeftConstruction;
     tracerTestEntity.yarn_type = data.yarnType;
     tracerTestEntity.from_date = data.fromDate;
+    tracerTestEntity.save_as_draft = data.saveAsDraft;
     return tracerTestEntity;
   }
 }

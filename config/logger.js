@@ -1,5 +1,5 @@
 import { createLogger, format, transports } from "winston";
-const { combine, timestamp, printf, align, errors } = format;
+const { combine, timestamp, printf, align, errors,prettyPrint } = format;
 
 /** TO Set NODE_ENV */
 const { NODE_ENV, JSON_LOG = 'false', LOG_LEVEL, ERROR_LOGS_FILE, COMBINED_LOGS_FILE, EXCEPTION_LOGS_FILE, REJECTION_LOGS_FILE } = process.env;
@@ -15,6 +15,8 @@ const logFormat = printf(({ level, message, timestamp, stack, errorContext }) =>
   }
   if (errorContext !== undefined) {
     return `[${timestamp}] ${level}: ${stack || message} [${errorContext}]`;
+    // Use the below return statement to use the log in JSON format, commenting now because of single line logs.
+    // return JSON.stringify({"timestamp": timestamp, "level": level, "message": JSON.stringify(stack || message, null, 2), "errorContext": errorContext}, null, 2);
   } else {
     return `[${timestamp}] ${level}: ${stack || message}`;
   }
@@ -23,8 +25,8 @@ const logFormat = printf(({ level, message, timestamp, stack, errorContext }) =>
 /** --- Set Log Transport to Console, a combined log file (logs of all level from info) 
  * and an error file (which logs only those whose severity-level is error) --- **/
 const setTrasnsport = () => [new transports.Console(),
-//new transports.File({ filename: COMBINED_LOGS_FILE, }), //combined logs
-//new transports.File({ filename: ERROR_LOGS_FILE, level: 'error' })]
+new transports.File({ filename: COMBINED_LOGS_FILE, }), //combined logs
+new transports.File({ filename: ERROR_LOGS_FILE, level: 'error' })
 ]
 
 /** --- Creating Logger object for logging --- **/
@@ -36,6 +38,7 @@ const logger = createLogger({
     align(),
     errors({ stack: true }), //capture stacktrace
     logFormat
+
   ),
   silent: (NODE_ENV === 'test1'), //to pause logging in case of testing environment i.e. when NODE_ENV isset to "test"
   defaultMeta: { service: 'my-service' },

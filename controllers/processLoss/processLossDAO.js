@@ -67,8 +67,8 @@ const getActualProcessLoss = async (search_text, from_date, to_date, page_size, 
                                     LEFT JOIN process_loss pl ON pl.process_shortname = vwc.company_type_shortname
                                     LEFT JOIN order_process_flow opf ON opf.order_id = o.order_id
                                     WHERE (
-                                        vwc.company_name like concat('%', $1::varchar, '%')
-                                        OR st.product_name like concat('%', $1::varchar, '%')  
+                                        vwc.company_name ILIKE concat( $1::varchar, '%')
+                                        OR st.product_name ILIKE concat($1::varchar, '%')  
                                     ) 
                                     AND (
                                         $2::DATE is null
@@ -155,8 +155,8 @@ const getActualProcessLossAll = async (search_text, from_date, to_date) => {
     LEFT JOIN process_loss pl ON pl.process_shortname = vwc.company_type_shortname
     LEFT JOIN order_process_flow opf ON opf.order_id = o.order_id
     WHERE (
-        vwc.company_name like concat('%', $1::varchar, '%')
-        OR st.product_name like concat('%', $1::varchar, '%')  
+        vwc.company_name ILIKE concat($1::varchar, '%')
+        OR st.product_name ILIKE concat($1::varchar, '%')  
     ) 
     AND (
         $2::DATE is null
@@ -242,8 +242,8 @@ const getTotalCountActualProcessLoss = async (search_text, from_date, to_date) =
     LEFT JOIN process_loss pl ON pl.process_shortname = vwc.company_type_shortname
     LEFT JOIN order_process_flow opf ON opf.order_id = o.order_id
     WHERE (
-        vwc.company_name like concat('%', $1::varchar, '%')
-        OR st.product_name like concat('%', $1::varchar, '%')  
+        vwc.company_name ILIKE concat($1::varchar, '%')
+        OR st.product_name ILIKE concat( $1::varchar, '%')  
     ) 
     AND (
         $2::DATE is null

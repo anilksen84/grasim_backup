@@ -10,6 +10,7 @@ class ShipmentProductDTOMapper extends IDTOMapper {
         const shipmentProduct = new ShipmentProductDTO()
         shipmentProduct.shipmentProductId = data.shipment_product_id
         shipmentProduct.shipmentId = data.shipment_id
+        shipmentProduct.invoiceNumber = data.invoice_number
         shipmentProduct.shipmentProductLotNo = data.shipment_product_lot_no
         shipmentProduct.productId = data.product_id
         shipmentProduct.productName = data.product_name

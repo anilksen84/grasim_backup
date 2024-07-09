@@ -26,7 +26,8 @@ const TRCER_TESTS = {
     VCP_DOWNLOAD: "vcp-downloads",
     LAB_MARKET_DOWNLOAD: "lab-market-downloads",
     TRF_ID: "trf-id",
-    BRAND_DOWNLOAD: "brand-download"
+    BRAND_DOWNLOAD: "brand-download",
+    BRAND_COMPANY_TRF:"brand-company"
 
 
 }
@@ -50,7 +51,8 @@ const USERS = {
     CREATED: "USER SUCCESSFULLY CREATED",
     UPDATED: "USER SUCCESSFULLY UPDATED",
     CREATED_CODE: 1,
-    DELETED: "USER SUCCESSFULLY DELETED"
+    DELETED: "USER SUCCESSFULLY DELETED",
+    CHANGE: "USER PASSWORD CHANGED SUCCESSFULLY"
 }
 
 const PRODUCTS = {
@@ -107,7 +109,7 @@ const COMPANIES = {
     SPINNER: 2,
     FOREST: 11,
     FINISH_FABRIC_MANUFACTURER: 4,
-    GARMENT_FABRIC_MANUFACTURER: 3,
+    GREIGE_FABRIC_MANUFACTURER: 3,
     BRAND: 6,
     GARMENT_MANUFACTURER: 5,
     INTEGRATED_PLAYER: 9,
@@ -115,7 +117,7 @@ const COMPANIES = {
     PULP: 10,
     BUYING_HOUSE: 8,
     PARTNER: 'vcpPartner',
-    ALREADY_EXISTS:'Company Name already exists.'
+    ALREADY_EXISTS: 'Company Name already exists.'
 }
 
 
@@ -190,7 +192,7 @@ const SHIPMENTS = {
     TRUE: "true",
     CHECK_LOT_EXISTS: "checkLotExists",
     VIEW: "view",
-    DOWNLOAD_CERTIFICATE:"downloadCertificate",
+    DOWNLOAD_CERTIFICATE: "downloadCertificate",
     SHIPMENT_CERTIFICATE_DETAILS: "Shipment certificate details successfully"
     // SHIPMENT_CREATED: "Shipment created successfully",
     // SHIPMENT_DELETED: "Shipment deleted successfully",
@@ -221,5 +223,16 @@ const TAGS = {
     FPT_GPT_REPORT: "fpt-gpt-report"
 }
 
-export { ORDERS, USERS, PROCESS_LOSS, PRODUCTS, BANNERS, SHIPMENTS, COMPANIES, BUSINESS_UNIT, AUDIT, TRCER_TESTS, TAGS }
+const EMAIL_SUBJECTS = {
+    USER_APPROVED: "Welcome to Green Track™ | Account approved",
+    USER_REJECTED: "GreenTrack™ - Registration request pending approval",
+    USER_REGISTERED: "Welcome to Green Track™ | Account created",
+    TRF_SUBMITTED: "TRF created and submitted",
+    TRF_SHORTLISTED: 'TRF shortlisted',
+    TRF_VERIFIED: "TRF Tested & Verified",
+    TRF_NOT_VERIFIED: 'TRF Tested & Not Verified',
+    TRF_REJECTED: 'TRF application REJECTED'
+}
+
+export { ORDERS, USERS, PROCESS_LOSS, PRODUCTS, BANNERS, SHIPMENTS, COMPANIES, BUSINESS_UNIT, AUDIT, TRCER_TESTS, TAGS, EMAIL_SUBJECTS }
 

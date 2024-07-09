@@ -24,7 +24,7 @@ const linkUnlinkShipment = Joi.object().keys({
 });
 const addShipmentProduct = Joi.object().keys({
     shipmentId: Joi.number().required(),
-    shipmentProductLotNo: Joi.number().allow(''),
+    shipmentProductLotNo: Joi.string().allow(''),
     productId: Joi.number().required(),
     productDescription: Joi.string().allow(''),
     productQty: Joi.number().required(),
@@ -211,7 +211,7 @@ const checkProductLotsDuplicate = Joi.object().keys({
 });
 
 const uploadShipmentCsv = Joi.object().keys({
-    companykey_id: Joi.number().required(),
+    companyKeyId: Joi.number().required(),
     userId: Joi.number().required(),
 });
 

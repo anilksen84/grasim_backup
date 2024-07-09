@@ -214,7 +214,7 @@ const updatePendingCompanyAdmin = Joi.object().keys({
     gst: Joi.string().required(),
     companyBuName: Joi.string().required(),
     companyBuId: Joi.number().required(),
-    parentCompanyId: Joi.number().required(),
+    parentCompanyId: Joi.number().allow('',null),
     country: Joi.string().allow(null,''),
     state: Joi.string().required(),
     city: Joi.string().required(),
@@ -275,7 +275,7 @@ const createExtVendorCompany = Joi.object().keys({
 
 const upoadCertificate = Joi.object().keys({
     companyId: Joi.number().required(),
-   // certificateName: Joi.string().required(), // allowing empty string to be passed
+    certificateName: Joi.string().required(), // allowing empty string to be passed
     certificateId : Joi.string().default("").allow(''),
     certificateIssuingBodyId: Joi.number().required(),
     dateOfIssue: Joi.string().required(), 
@@ -294,7 +294,7 @@ const updateCertificate = Joi.object().keys({
     certificateId: Joi.number().required(), // allowing empty string to be passed
     certificateIssuingBodyId: Joi.number().required(),
     dateOfIssue: Joi.string().required(), 
-    dateOfExpiry:Joi.string().allow(null),
+    dateOfExpiry:Joi.string().allow(null,''),
     userId: Joi.number().required(),
     certificateListId: Joi.number().required(),
     credentialsUrl:Joi.string().default("").allow(''),

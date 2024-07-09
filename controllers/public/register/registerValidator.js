@@ -18,7 +18,7 @@ const register = Joi.object().keys({
     country: Joi.string().allow(""),
     state: Joi.string().required(),
     city: Joi.string().required(),
-    zip: Joi.number().required(),    
+    zip: Joi.string().required(),   
     phoneNumber: Joi.number().required(),
     latitudeNo: Joi.string().allow(""),
     longitudeNo: Joi.string().allow(""),
@@ -36,8 +36,9 @@ const register = Joi.object().keys({
     uAdditionalPhone: Joi.string().allow(""),
     uNotifyUsersEmail: Joi.string().allow(""),
     uIsdCode: Joi.string().allow(""),
-       
-    
+    additionalIsdCode: Joi.string().allow(""),
+    latitude: Joi.string().allow(""),
+    longitude:Joi.string().allow("")
 });
 
 const companyName = Joi.object().keys({
