@@ -96,7 +96,7 @@ const getUserbyEmail = async (req, res) => {
     emailVerified: "true",
     enabled: "true",
     roles: ["admin"],
-    requiredActions: ["update_user_locale"],
+    requiredActions: [],
   };
   res.json(userData);
 };

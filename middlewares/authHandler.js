@@ -4,7 +4,6 @@ import userService from "../controllers/user/userService.js";
 
 const checkTokenValidation = (req, res, next) => {
   let token = req.headers["authorization"];
-  console.log("TOKEN IS ", token);
   if (!token) {
     res.status(httpStatus.UNAUTHORIZED).send({
       success: false,
@@ -29,7 +28,6 @@ const checkTokenValidation = (req, res, next) => {
       )
       .then((response, err) => {
         if (err) throw new Error(err);
-        console.log("response is for auth Handler ", response);
         // if the request status isn't "OK", the token is invalid
         if (response.status !== 200) {
           res.status(401).json({
