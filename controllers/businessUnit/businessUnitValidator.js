@@ -20,7 +20,7 @@ const companyIdValidator = Joi.object().keys({
 const createCompanyBusinessUnitValidator = Joi.object().keys({
     companyId: Joi.number().required(),
     companyBuName: Joi.string().required(),
-    companyBuAddress: Joi.string().required(),
+    companyBuAddress: Joi.string().allow(''),
     country: Joi.string().required(),
     state: Joi.string().required(),
     city: Joi.string().required(),
@@ -31,19 +31,18 @@ const createCompanyBusinessUnitValidator = Joi.object().keys({
 }).options({ abortEarly: false })
 
 const updateCompanyBusinessUnitValidator = Joi.object().keys({
-    companyId: Joi.number().required(),
+    companyId: Joi.number().required().allow(null,''),
     companyBuId: Joi.number().required(),
-    companyName: Joi.string().required(),
-    companyBuName: Joi.string().required(),
-    companyBuAddress: Joi.string().required(),
-    country: Joi.string().required(),
-    state: Joi.string().required(),
-    city: Joi.string().required(),
-    zip: Joi.string().required(),
-    emailAddress: Joi.string()
-        .email({ minDomainSegments: 2, tlds: { allow: ['com', 'net'] } }), // EMAIL VALIDATION
-    isdCode: Joi.string().required(),
-    phoneNumber: Joi.string().required(),
+    companyName: Joi.string().required().allow(null,''),
+    companyBuName: Joi.string().required().allow(null,''),
+    companyBuAddress: Joi.string().allow(null,''),
+    country: Joi.string().required().allow(null,''),
+    state: Joi.string().required().allow(null,''),
+    city: Joi.string().required().allow(null,''),
+    zip: Joi.string().required().allow(null,''),
+    emailAddress: Joi.string().required().allow(null,''),
+    isdCode: Joi.string().required().allow(null,''),
+    phoneNumber: Joi.string().required().allow(null,''),
 }).options({ abortEarly: false })
 
 const getCompanyBusinessUnitValidator = Joi.object().keys({
