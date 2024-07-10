@@ -19,7 +19,7 @@ const register = Joi.object().keys({
     state: Joi.string().required(),
     city: Joi.string().required(),
     zip: Joi.string().required(),   
-    phoneNumber: Joi.number().required(),
+    phoneNumber: Joi.string().required(),
     latitudeNo: Joi.string().allow(""),
     longitudeNo: Joi.string().allow(""),
     isExport: Joi.number().allow(""),
