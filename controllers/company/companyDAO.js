@@ -1725,6 +1725,14 @@ const checkCompanyExists = async (value) => {
     })
 }
 
+const checkBuCompanyExists = async (value) => {
+    return await sequelize.query(`SELECT COUNT(*) FROM company_bu 
+                                            WHERE company_bu_name = $companyName and is_deleted=0 ;`, {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
 const getCompanyId = async (value) => {
     console.log(value)
     return await sequelize.query(`SELECT company_id FROM vw_companies WHERE company_key_id = $companyId;`, {
@@ -2283,5 +2291,6 @@ export default {
     checkBuCompany,
     updateBuCompany,
     createBuCompany,
-    getUserIdDetails
+    getUserIdDetails,
+    checkBuCompanyExists
 }

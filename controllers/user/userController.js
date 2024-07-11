@@ -147,6 +147,19 @@ const changePassword = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.exited} changePassword`, { filepath: filePath })
 }
 
+
+const checkUser = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} checkUser`, { filepath: filePath })
+    // req.body.userId = req.user.userId
+    const results = await userValidator.checkUser.validateAsync(req.query)
+    const data = await userService.checkUser(results)
+    res.send({
+        error: 0,
+        data: data,
+    });
+    logger.info(`${LoggerMessages.infoMessages.exited} checkUser`, { filepath: filePath })
+}
+
 export default {
     getUsers,
     getUserById,
@@ -157,5 +170,6 @@ export default {
     updateUserDetails,
     getUsersListing,
     updateUserManagementDetails,
-    changePassword
+    changePassword,
+    checkUser
 }

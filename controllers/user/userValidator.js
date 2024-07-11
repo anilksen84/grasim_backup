@@ -40,6 +40,13 @@ const updateUserDetailsValidator = Joi.object().keys({
     
 }).options({ abortEarly: false })
 
+const checkUser = Joi.object().keys({
+    
+    email: Joi.string().required(), // EMAIL VALIDATION
+   
+    
+}).options({ abortEarly: false })
+
 const addUserValidator = Joi.object().keys({
     prefix: Joi.string().required(),
     firstName: Joi.string().required(),
@@ -89,4 +96,4 @@ const changePassword = Joi.object().keys({
 
 
 
-export default { listUsersValidator, userIDvalidator, addUserValidator ,updateUserValidator,updateUserDetailsValidator,listUsersCompanyValidator,updateUserManagementDetails,changePassword}
+export default { checkUser,listUsersValidator, userIDvalidator, addUserValidator ,updateUserValidator,updateUserDetailsValidator,listUsersCompanyValidator,updateUserManagementDetails,changePassword}

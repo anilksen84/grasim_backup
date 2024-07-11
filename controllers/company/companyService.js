@@ -993,6 +993,23 @@ const getCompaniesListingBasedOnVcpCount = async (values) => {
     return pendingCompaniesData;
 };
 
+const checkBucompany = async (values) => {
+
+    
+        var isExternalCompany = await companyDAO.checkBuCompanyExists(values)
+        var data = []
+        if (isExternalCompany[0].count > 0) {
+            data = [{ "exists": "Yes" }]
+            return data;
+        } else {
+            data = [{ "exists": "No" }]
+            return data;
+        }
+    
+    
+};
+
+
 
 export default {
     createExtCompany,
@@ -1038,5 +1055,6 @@ export default {
     getCompanyByRoleDummyService,
     getCompaniesListingBasedOnVcp,
     getCompaniesListingBasedOnVcpCount,
-    getCompanyRolesIdArray
+    getCompanyRolesIdArray,
+    checkBucompany
 }
