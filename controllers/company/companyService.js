@@ -877,7 +877,9 @@ const updatePendingCompanyAdmin = async (value) => {
 
 const approveCompany = async (value) => {
 
-    const user = await companyDAO.getUserCompanyDetails(value)
+    //const user = await companyDAO.getUserCompanyDetails(value)
+    const user = await companyDAO.getUserIdDetails(value)
+    
     if (user == 0) {
 
         throw new APIError(httpStatus.CONFLICT, 'No User Found');
