@@ -219,7 +219,7 @@ const updatePendingCompanyAdmin = Joi.object().keys({
     state: Joi.string().required().allow(null,''),
     city: Joi.string().required().allow(null,''),
     zip: Joi.number().required().allow(null,''),
-    phoneNumber: Joi.number().required().allow(null,''),
+    phoneNumber: Joi.string().required().allow(null,''),
     awards: Joi.string().allow(null,''),
     latitude: Joi.string().allow(null,''),
     longitude: Joi.string().allow(null,''),
