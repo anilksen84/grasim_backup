@@ -1848,9 +1848,9 @@ console.log('shipmentId1',shipmentId)
             }
 
             if (data1[i].received_invoice_number != null || data1[i].received_invoice_number != '') {
-              console.log('fff',supplierComapnyId)
+              console.log('fur1',supplierComapnyId)
                   const receivedShipmentId = await shipmentDAO.getReceivedShipmentId({suppliercompanyid:supplierComapnyId, receivedinvoicenumber:data1[i].received_invoice_number})
-
+                  console.log('fur2',receivedShipmentId)
                   if (receivedShipmentId > 0) {
 
                     //CALL `usp_validate_product_by_productname`(suppliercompanyid, consumedproduct, consume_productid );
@@ -1890,7 +1890,9 @@ console.log('shipmentId1',shipmentId)
 
                         }
 
-                } else {
+                  } else {
+
+                    console.log('fur3','error here')
 
                   if (data1[i].consumed_product != '') {
 

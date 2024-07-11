@@ -53,7 +53,7 @@ const getPendingCompanies = async (companyId) => {
                                         INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
                                         INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
                                         LEFT JOIN company parentcompany ON parentcompany.company_id = c.parent_company_id
-                                        INNER JOIN users u ON u.email = c.email_address
+                                        INNER JOIN users u ON u.company_key_id = c.company_id
                                         LEFT JOIN user_prefix up ON up.prefix_id::char =  u.prefix
                                         LEFT JOIN company_bu cb ON cb.company_id = c.company_id
 
