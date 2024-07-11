@@ -1904,7 +1904,7 @@ const getUserCompanyDetails = async (value) => {
 }
 
 const getUserIdDetails = async (value) => { 
-    const res = await sequelize.query(`SELECT u.user_id, u.email, u.first_name, u.last_name ,u.notify_users_email, c.company_name, u.password
+    const res = await sequelize.query(`SELECT u.user_id, u.email, u.first_name, u.last_name ,u.notify_users_email, u.password
 	FROM users u
 	WHERE u.company_key_id = $companyId LIMIT 1`, {
         type: QueryTypes.SELECT,
