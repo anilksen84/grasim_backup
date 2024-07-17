@@ -2752,7 +2752,7 @@ const getShipmentProducts = async (companyId) => {
                                                                             SELECT company_role_id FROM company_roles_mapping 
                                                                                 WHERE company_key_id=$1
                                                                     ) 
-                                                                    AND map_type='SHP'
+                                                                    AND map_type='SHP'  AND is_deleted=0
                                                             )
                                             AND is_deleted=0
                                             -- AND (v_companytype = 'GM' OR v_companytype = 'BH' OR v_companytype = 'IP' OR company_key_id is NULL) 
@@ -3379,7 +3379,7 @@ const insertIntoShipmentProductShipment = async (value) => {
     console.log('till',value)
     return await sequelize.query(`INSERT INTO shipment_product(shipment_product_id,shipment_id, shipment_product_lot_no, blend_percentage,
     product_id, product_description, product_qty, product_qty_received, product_uom, created_by)
-VALUES ((SELECT MAX(shipment_product_id) from shipment_product)+1,$shipmentId, $productLotNumber, $blendPercentage,
+VALUES ((SELECT MAX(shipment_product_id) from shipment_product)+1,$shipmentId, $shipmentProductLotNo, $blendPercentage,
     $productId, $productDescription, $productQty, $productQty, $productUom, $userId);`,
         {
             bind: value,
