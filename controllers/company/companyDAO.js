@@ -53,7 +53,7 @@ const getPendingCompanies = async (companyId) => {
                                         INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
                                         INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
                                         LEFT JOIN company parentcompany ON parentcompany.company_id = c.parent_company_id
-                                        INNER JOIN users u ON u.email = c.email_address
+                                        INNER JOIN users u ON u.company_key_id = c.company_id
                                         LEFT JOIN user_prefix up ON up.prefix_id::char =  u.prefix
                                         LEFT JOIN company_bu cb ON cb.company_id = c.company_id
 
@@ -1725,6 +1725,14 @@ const checkCompanyExists = async (value) => {
     })
 }
 
+const checkBuCompanyExists = async (value) => {
+    return await sequelize.query(`SELECT COUNT(*) FROM company_bu 
+                                            WHERE company_bu_name = $companyName and is_deleted=0 ;`, {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
 const getCompanyId = async (value) => {
     console.log(value)
     return await sequelize.query(`SELECT company_id FROM vw_companies WHERE company_key_id = $companyId;`, {
@@ -1888,10 +1896,25 @@ const getpulpConversionFactorId = async (value) => {
     }
 }
 
-const getUserCompanyDetails = async (value) => {
+const getUserCompanyDetails = async (value) => { 
     const res = await sequelize.query(`SELECT u.user_id, u.email, u.first_name, u.last_name ,u.notify_users_email, c.company_name, u.password
 	FROM users u, company c 
 	WHERE u.company_key_id = $companyId and c.email_address = u.email and c.company_id = u.company_key_id LIMIT 1`, {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+
+    if (res.length > 0) {
+        return res[0]
+    } else {
+        return 0
+    }
+}
+
+const getUserIdDetails = async (value) => { 
+    const res = await sequelize.query(`SELECT u.user_id, u.email, u.first_name, u.last_name ,u.notify_users_email, u.password
+	FROM users u
+	WHERE u.company_key_id = $companyId LIMIT 1`, {
         type: QueryTypes.SELECT,
         bind: value
     })
@@ -2267,5 +2290,7 @@ export default {
     deleteCompanyRoles,
     checkBuCompany,
     updateBuCompany,
-    createBuCompany
+    createBuCompany,
+    getUserIdDetails,
+    checkBuCompanyExists
 }

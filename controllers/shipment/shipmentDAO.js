@@ -354,7 +354,7 @@ const updateAddStockPlaceSecond = async (value, t) => {
                                 ON spl5.consume_stock_lot_id = sl6.stock_lot_id AND spl5.is_deleted=0                               
                                  WHERE spl5.shipment_product_id IN 
                                     (SELECT shipment_product_id FROM shipment_product
-                                            WHERE shipment_id = $shipmentId);`,
+                                            WHERE shipment_id = $shipmentId AND is_deleted=0 );`,
         {
             bind: value,
             type: QueryTypes.UPDATE,

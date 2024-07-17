@@ -8,6 +8,8 @@ user.get("/details", userController.getUserDetails)
 
 user.get("/listing", userController.getUsersListing)
 
+user.get("/userExists", userController.checkUser)
+
 user.get("/:userId", userController.getUserById)
 
 user.get("/", userController.getUsers)
