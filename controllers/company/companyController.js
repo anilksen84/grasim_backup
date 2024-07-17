@@ -195,7 +195,7 @@ const patchCompany = async (req, res) => {
                 emailData.email = result2.email
                 emailData.firstName = result2.first_name
                 emailData.password = pass
-
+                console.log("emailData ", emailData)
                 // ADDING THE KEY FOR TEMPLATE RENDERING
                 emailData.user_approve = true
                 // {

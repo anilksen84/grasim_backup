@@ -1,5 +1,6 @@
 import sequelize from "../config/config.js";
 import { QueryTypes } from "sequelize";
+import 'dotenv'
 
 // CHECK IF SOMETHING WITH THE NAME EXISTS IN THE SYSTEM
 export const checkIfSomethingExists = async (table_name, column_name, value) => {
@@ -76,4 +77,16 @@ export const getId = async (id, columnValue1, tableName, columnName1) => {
             bind: value,
             type: QueryTypes.SELECT
         });
+}
+
+export const getKeyCloakURL = () => {
+    return `${process.env.KEYCLOAK_SERVER_URL}/realms/${process.env.KEYCLOAK_REALM}/protocol/openid-connect/userinfo`
+}
+
+export const getKeyCloakAdminURL = (userId) => {
+    return `${process.env.KEYCLOAK_SERVER_URL}/admin/realms/${process.env.KEYCLOAK_REALM}/users/${userId}`
+}
+
+export const getKeyCloakUserByEmailURL = (email) => {
+    return `${process.env.KEYCLOAK_SERVER_URL}/admin/realms/${process.env.KEYCLOAK_REALM}/users?email=${email}`
 }

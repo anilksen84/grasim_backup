@@ -5,6 +5,7 @@ import authHandler from '../../middlewares/authHandler.js'
 const product = express.Router()
 product.use(authHandler.checkTokenValidation)
 
+
 // TO GET THE PRODUCT TYPE
 product.get("/type", productController.getProductType)
 
@@ -24,16 +25,16 @@ product.get("/", productController.getProducts)
 product.get("/type/:productTypeId", productController.getProductsByProductTypeId)
 
 // TO UPDATE PRODUCT
-product.put("/:productId", productController.updateProduct)
+// ADMIN ROUTE
+product.put("/:productId", authHandler.checkAdmin, productController.updateProduct)
 
 // TO ADD PRODUCT
-product.post("/", productController.addProduct)
+// ADMIN ROUTE
+product.post("/", authHandler.checkAdmin, productController.addProduct)
 
 // TO DELETE PRODUCT
-product.delete("/:productId", productController.deleteProduct)
-
-
-product.use(authHandler.checkTokenValidation)
+// ADMIN ROUTE
+product.delete("/:productId", authHandler.checkAdmin, productController.deleteProduct)
 
 // TO GET PRODUCT BY ID
 // product.get("/:productId", productController.getProductByID)
@@ -42,16 +43,20 @@ product.use(authHandler.checkTokenValidation)
 product.get("/", productController.getProducts)
 
 // TO GET PRODUCTS BY PRODUCT ID
+// ADMIN ROUTE
 product.get("/type/:productTypeId", productController.getProductsByProductTypeId)
 
 // TO UPDATE PRODUCT
-product.put("/:productId", productController.updateProduct)
+// ADMIN ROUTE
+product.put("/:productId", authHandler.checkAdmin, productController.updateProduct)
 
 // TO ADD PRODUCT
-product.post("/", productController.addProduct)
+// ADMIN ROUTE
+product.post("/", authHandler.checkAdmin, productController.addProduct)
 
 // TO DELETE PRODUCT
-product.delete("/:productId", productController.deleteProduct)
+// ADMIN ROUTE
+product.delete("/:productId", authHandler.checkAdmin, productController.deleteProduct)
 
 //product.post("/upload", productController.productUpload)
 

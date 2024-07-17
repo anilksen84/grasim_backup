@@ -1,6 +1,8 @@
 import httpStatus from "http-status";
 import axios from "axios";
 import userService from "../controllers/user/userService.js";
+import { getKeyCloakURL } from "../helpers/commonFunctions.js";
+import { APIError } from "../utils/api-error.js";
 
 const checkTokenValidation = (req, res, next) => {
   let token = req.headers["authorization"];
@@ -18,7 +20,7 @@ const checkTokenValidation = (req, res, next) => {
   if (token) {
     axios
       .get(
-        `http://localhost:8080/realms/greentrack-realm/protocol/openid-connect/userinfo`,
+        getKeyCloakURL(),
         {
           headers: {
             // add the token you received to the userinfo request, sent to keycloak
@@ -27,13 +29,14 @@ const checkTokenValidation = (req, res, next) => {
         }
       )
       .then((response, err) => {
-        if (err) throw new Error(err);
+        if (err) throw new APIError(httpStatus.NOT_FOUND, "USER NOT FOUND")
         // if the request status isn't "OK", the token is invalid
         if (response.status !== 200) {
           res.status(401).json({
             error: `unauthorized`,
           });
         }
+
         // the token is valid pass request onto your next function
         else {
           userService
@@ -46,6 +49,13 @@ const checkTokenValidation = (req, res, next) => {
                 userType: data[0].userType,
               };
               req.user = user;
+              let isAdmin = false
+
+              // CHECKING IF THE USER IS ADMIN AND ADDING A FLAG OF ADMIN IF THE USER IS ADMIN
+              if (response.data.resource_access?.['realm-management']) {
+                isAdmin = response.data.resource_access['realm-management'].roles.includes('system admin')
+              }
+              req.user.isAdmin = isAdmin
               console.log("REQ.USER is ", req.user);
               next();
             });
@@ -61,6 +71,17 @@ const checkTokenValidation = (req, res, next) => {
   }
 };
 
+// MIDDLEWARE TO CHECK IF THE USER IS ADMIN
+const checkAdmin = (req, res, next) => {
+  if (req.user.isAdmin) {
+    next()
+    return
+  }
+  throw new APIError(httpStatus.FORBIDDEN, "PERMISSION DENIED")
+
+}
+
 export default {
   checkTokenValidation,
+  checkAdmin
 };

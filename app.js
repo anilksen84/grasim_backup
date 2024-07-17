@@ -12,12 +12,10 @@ import {
 } from "./middlewares/index.js";
 import { logger } from "./config/logger.js";
 import v2Routes from "./routes/v2/index.js";
-import Keycloak from "keycloak-connect";
 
 const app = express();
 
 // Middleware configuration loaded from keycloak.json file.
-const keycloak = new Keycloak({});
 
 // disable `X-Powered-By` header that reveals information about the server
 app.disable("x-powered-by");
