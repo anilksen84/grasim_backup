@@ -45,6 +45,11 @@ const addProductValidator = Joi.object().keys({
     userId: Joi.number().required()
 }).options({ abortEarly: false })
 
+const checkProduct = Joi.object().keys({
+    productId: Joi.number().required(),
+    orderId: Joi.number().required()
+}).options({ abortEarly: false })
+
 export default {
     getAllProductsValidator,
     getProductsByCompanyRoleIdValidator,
@@ -52,5 +57,6 @@ export default {
     addProductValidator,
     productIdValidator,
     deleteProductByIdValidator,
-    productTypeId
+    productTypeId,
+    checkProduct
 }
