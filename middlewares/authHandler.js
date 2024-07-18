@@ -29,12 +29,19 @@ const checkTokenValidation = (req, res, next) => {
         }
       )
       .then((response, err) => {
-        if (err) throw new APIError(httpStatus.NOT_FOUND, "USER NOT FOUND")
+        if (err) {
+          res.status(httpStatus.INTERNAL_SERVER_ERROR).json({
+            error: 1,
+            msg: "SOME ERROR HAS OCCURRED"
+          });
+          return
+        }
         // if the request status isn't "OK", the token is invalid
         if (response.status !== 200) {
-          res.status(401).json({
+          res.status(httpStatus.UNAUTHORIZED).json({
             error: `unauthorized`,
           });
+          return
         }
 
         // the token is valid pass request onto your next function
@@ -53,19 +60,20 @@ const checkTokenValidation = (req, res, next) => {
 
               // CHECKING IF THE USER IS ADMIN AND ADDING A FLAG OF ADMIN IF THE USER IS ADMIN
               if (response.data.resource_access?.['realm-management']) {
-                isAdmin = response.data.resource_access['realm-management'].roles.includes('system admin')
+                isAdmin = response.data.resource_access['realm-management'].roles.includes('realm-admin')
               }
               req.user.isAdmin = isAdmin
-              console.log("REQ.USER is ", req.user);
+
+              console.log("USER IS ", req.user)
               next();
             });
         }
       })
       .catch((err) => {
         console.log(err);
-        res.status(500).json({
+        res.status(httpStatus.INTERNAL_SERVER_ERROR).json({
           error: 1,
-          msg: "Cannot authenticate user now",
+          msg: "SOME ERROR HAS OCCURRED"
         });
       });
   }
