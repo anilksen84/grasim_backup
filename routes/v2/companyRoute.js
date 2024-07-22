@@ -45,7 +45,7 @@ company.get("/role-dummy/:companyTypeId", companyController.getCompanyByRoleDumm
 
 company.get("/exists", companyController.checkCompanyName)
 
-
+company.get("/companyBuExists", companyController.checkCompanyBuName)
 
 company.get("/perentCompany", companyController.getParentCompany)
 
@@ -67,6 +67,9 @@ company.put("/", companyController.updateCompanyAdmin)
 company.put("/pending", companyController.updatePendingCompanyAdmin)
 
 company.put("/:companyId", companyController.updateCompany)
+
+
+
 
 
 

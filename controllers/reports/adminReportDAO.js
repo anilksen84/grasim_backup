@@ -429,7 +429,7 @@ case
 }
 
 const getAdminUserData = async () => {
-    const res = await sequelize.query(`SELECT ROW_NUMBER() OVER (ORDER BY u.first_name) AS  s_no , vc.company_name, 
+    const res = await sequelize.query(`SELECT ROW_NUMBER() OVER (ORDER BY u.user_id ASC) AS  s_no , vc.company_name, 
 (CASE 
                     WHEN (vc.company_type_id = 9 ) THEN 
 						concat(vc.company_type_name,' - ',(SELECT STRING_AGG(cr.company_rolename , ', 'ORDER BY cr.company_role_id ASC )

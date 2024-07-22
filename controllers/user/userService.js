@@ -107,4 +107,22 @@ const changePassword = async (data) => {
 }
 
 
-export default { listUsers, getUserById, addUser, deleteUser, updateUser, updateUserDetails, listUsersforCompany, updateUserManagementDetails, changePassword }
+const checkUser = async (values) => {
+
+    
+    var isUser = await userDAO.checkUser(values)
+    var data = []
+    if (isUser[0].count > 0) {
+        data = [{ "exists": "Yes" }]
+        return data;
+    } else {
+        data = [{ "exists": "No" }]
+        return data;
+    }
+
+
+};
+
+
+
+export default { listUsers, getUserById, addUser, deleteUser, updateUser, updateUserDetails, listUsersforCompany, updateUserManagementDetails, changePassword, checkUser}
