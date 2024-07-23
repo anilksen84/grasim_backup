@@ -11,6 +11,7 @@ import { SHIPMENTS } from "../../helpers/commonStrings.js";
 import orderDAO from "../order/orderDAO.js";
 import { OrderEntityMapper } from "../../utils/entitiesMappers/orderEntityMapper.js";
 import orderServices from "../order/orderServices.js";
+import { validateProductStockLots } from "./massBalancingFunctions.js";
 
 const getNewShipmentCount = async (value) => {
   return await shipmentDAO.getNewShipmentCount(value);
@@ -1099,18 +1100,67 @@ const placeShipmentServices = async (value) => {
           isQtyAvailableForAllStock[0].condition_satisfied,
           isQtyAvailableForAllStock
         );
-        const data = await shipmentDAO.getProductAndLotsDataBasisStocks(
-          shipmentId,
-          t
-        );
-        if (isQtyAvailableForAllStock[0].condition_satisfied) {
-          // DEDUCTING THE CONSUMED QUANTITY FROM RESPECTIVE STOCKS IF AND ONLY IF THE STOCK IS AVAILABLE
-          await shipmentDAO.updateConsumedProductQuantities(shipmentId, t);
-          return 1;
-        } else {
-          console.log("Insufficient stock available.");
-          throw new Error("Insufficient stock available."); // Throw an error to rollback the transaction
-        }
+        // MASS BALANCING LOGIC CONSIDERING APPROACH 2 STARTS
+        const data =
+          await shipmentDAO.getProductAndLotsDataGroupByConsumedLotProductId(
+            shipmentId,
+            t
+          );
+        console.log("data containssssss", data);
+        const groupedByShipmentProductId = data.reduce((acc, item) => {
+          const { shipment_product_id } = item;
+          if (!acc[shipment_product_id]) {
+            acc[shipment_product_id] = [];
+          }
+          acc[shipment_product_id].push(item);
+          return acc;
+        }, {});
+        const shipmentProducts = Object.values(groupedByShipmentProductId);
+        console.log("shipmentProducts containssssss", shipmentProducts);
+        shipmentProducts.map((productWithLots) => {
+          let shippedQty = productWithLots[0].shipped_qty,
+            count = 0;
+          productWithLots.map((productWithLot) => {
+            productWithLot.mpg = 2.4;
+            productWithLot.fabric_gsm = 2.4;
+            productWithLot.fabric_width = 2.4;
+            count++;
+            const [minQty, maxQty] = validateProductStockLots(
+              shippedQty,
+              productWithLot
+            );
+            shippedQty = minQty - productWithLot.total_consumed_qty;
+            if (
+              count < productWithLots.length &&
+              productWithLot.total_consumed_qty >= minQty &&
+              productWithLot.total_consumed_qty <= maxQty
+            ) {
+              console.log(
+                "Consumed lot is higher than expected for product",
+                productWithLot.shipment_product_id
+              );
+            } else if (
+              count === productWithLots.length &&
+              productWithLot.total_consumed_qty >= minQty &&
+              productWithLot.total_consumed_qty <= maxQty
+            ) {
+              console.log(
+                "OKKKKKK for product",
+                productWithLot.shipment_product_id
+              );
+            }
+          });
+        });
+        // MASS BALANCING LOGIC CONSIDERING APPROACH 2 ENDS
+
+        // if (isQtyAvailableForAllStock[0].condition_satisfied) {
+        //   // DEDUCTING THE CONSUMED QUANTITY FROM RESPECTIVE STOCKS IF AND ONLY IF THE STOCK IS AVAILABLE
+        //   await shipmentDAO.updateConsumedProductQuantities(shipmentId, t);
+        //   return 1;
+        // } else {
+        //   console.log("Insufficient stock available.");
+        //   throw new Error("Insufficient stock available."); // Throw an error to rollback the transaction
+        // }
       }
     });
     // .catch((error) => {

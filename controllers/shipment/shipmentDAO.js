@@ -295,33 +295,45 @@ SELECT
   return res;
 };
 
-const getProductAndLotsDataBasisStocks = async (shipmentId, t) => {
-  await sequelize.query(
-    `WITH total_consumed AS (
+const getProductAndLotsDataGroupByConsumedLotProductId = async (
+  shipmentId,
+  t
+) => {
+  return await sequelize.query(
+    `WITH shipment_products AS (
+SELECT shipment_product_id, 
+	product_qty as shipped_qty,
+	blend_percentage,
+	p.product_type_id as shipped_product_type_id
+        FROM shipment_product AS sp
+	INNER JOIN product AS p
+	  ON sp.product_id = p.product_id
+        WHERE sp.shipment_id = $shipmentId AND sp.is_deleted = 0),
+total_stocks_consumed AS (
 SELECT 
         spl.consume_stock_lot_id AS stock_id, 
-        SUM(spl.consume_product_qty) AS total_consumed_qty,
-        p.product_type_id
+        spl.consume_product_qty,
+        p.product_type_id AS consumed_product_type_id,
+	sp.shipment_product_id, 
+	sp.shipped_qty,
+	sp.blend_percentage,
+	sp.shipped_product_type_id
       FROM shipment_product_lots AS spl
+	INNER JOIN shipment_products AS sp
+	  ON sp.shipment_product_id = spl.shipment_product_id
 	  INNER JOIN stock_lots AS sl
 	  ON sl.stock_lot_id = spl.consume_stock_lot_id
       INNER JOIN product AS p
 	  ON sl.product_id = p.product_id
-      WHERE spl.shipment_product_id IN (
-        SELECT shipment_product_id
-        FROM shipment_product
-        WHERE shipment_id = $shipmentId AND is_deleted = 0
-      ) AND spl.is_deleted = 0
-      GROUP BY spl.consume_stock_lot_id, p.product_type_id
+	where spl.is_deleted = 0
 	)
 
-SELECT sum(total_consumed_qty), product_type_id
-FROM total_consumed
-group by product_type_id;
-    `,
+SELECT sum(consume_product_qty) as total_consumed_qty, shipment_product_id, consumed_product_type_id, max(shipped_qty) as shipped_qty, max(blend_percentage) as blend_percentage, shipped_product_type_id
+FROM total_stocks_consumed
+group by shipment_product_id, consumed_product_type_id, shipped_product_type_id order by consumed_product_type_id desc;`,
     {
       bind: { shipmentId },
-      type: QueryTypes.UPDATE,
+      type: QueryTypes.SELECT,
       transaction: t,
     }
   );
@@ -4582,5 +4594,5 @@ export default {
   checkLinkedProduct, //getNewShipmentCount,
   checkSufficientStockAvailable,
   updateConsumedProductQuantities,
-  getProductAndLotsDataBasisStocks,
+  getProductAndLotsDataGroupByConsumedLotProductId,
 };
