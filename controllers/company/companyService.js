@@ -539,8 +539,8 @@ const createCompany = async (value) => {
         await companyDAO.createCompany(value,t);
 
         const data = await sequelize.query(`SELECT MAX(company_id) as company_id FROM company`);
-
-        const companyId = data[0][0].company_id
+// Need to check
+        const companyId = data[0][0].company_id + 1
 
         value.companyId = companyId
 
@@ -585,6 +585,8 @@ const createCompany = async (value) => {
 
         }
 
+        await companyDAO.createBuCompanyForCompany(value,t)
+
     });
 
        // console.log(companyKeyId)
@@ -621,7 +623,7 @@ const updateCompanyAdmin = async (value) => {
 
     }
 
-    value.parentCompanyId = 0
+  //  value.parentCompanyId = 0
     value.latitudeNo = 0
     value.longitudeNo = 0
     value.isExternal = 0
@@ -630,10 +632,7 @@ const updateCompanyAdmin = async (value) => {
         value.isExport = 0
     }
 
-    value.parentCompanyId = 0
-    value.latitudeNo = 0
-    value.longitudeNo = 0
-    value.isExternal = 0
+   
 
     if (value.isExport == '') {
         value.isExport = 0
@@ -849,18 +848,18 @@ const updatePendingCompanyAdmin = async (value) => {
 
 
 
-        var checkBuCompany = await companyDAO.checkBuCompany(value)
+       // var checkBuCompany = await companyDAO.checkBuCompany(value)
 
-        if (checkBuCompany > 0) {
+       // if (checkBuCompany > 0) {
             await companyDAO.updateBuCompany(value,t)
-        } else {
-            var isExternalCompany = await companyDAO.checkCompanyExists(value,t)
+       // } else {
+           // var isExternalCompany = await companyDAO.checkCompanyExists(value,t)
 
-            if (isExternalCompany[0].count > 0) {
-                throw new APIError(httpStatus.CONFLICT, 'Duplicate company business unit name');
-            }
-            await companyDAO.createBuCompany(value,t)
-        }
+            //if (isExternalCompany[0].count > 0) {
+              //  throw new APIError(httpStatus.CONFLICT, 'Duplicate company business unit name');
+           // }
+           // await companyDAO.createBuCompany(value,t)
+       // }
 
         });
 
