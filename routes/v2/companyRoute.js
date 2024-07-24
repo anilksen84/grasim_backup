@@ -7,7 +7,7 @@ company.use(authHandler.checkTokenValidation)
 
 company.get("/type/:companyTypeId", companyController.getCompaniesByTypeId)
 
-company.delete("/:companyId", companyController.deleteCompany)
+company.delete("/:companyId", authHandler.checkAdmin, companyController.deleteCompany)
 
 company.delete("/certificate/:certificateId", companyController.deleteCertificate)
 company.put("/update-certificate", companyController.updateCertificate)
@@ -58,15 +58,15 @@ company.get("/:id/documents", companyController.getForestDocumentsByID);
 
 company.get("/", companyController.getCompany); // TO BE COMMON TO THE getCompany
 
-company.post("/", companyController.createCompany)
+company.post("/", authHandler.checkAdmin, companyController.createCompany)
 
 company.post("/create-ext-vendor-company", companyController.createExtVendorCompany)
 
-company.put("/", companyController.updateCompanyAdmin)
+company.put("/", authHandler.checkAdmin, companyController.updateCompanyAdmin)
 
-company.put("/pending", companyController.updatePendingCompanyAdmin)
+company.put("/pending", authHandler.checkAdmin, companyController.updatePendingCompanyAdmin)
 
-company.put("/:companyId", companyController.updateCompany)
+company.put("/:companyId", authHandler.checkAdmin, companyController.updateCompany)
 
 
 

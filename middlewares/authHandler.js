@@ -30,16 +30,17 @@ const checkTokenValidation = (req, res, next) => {
       )
       .then((response, err) => {
         if (err) {
-          res.status(httpStatus.INTERNAL_SERVER_ERROR).json({
+          res.status(httpStatus.UNAUTHORIZED).json({
             error: 1,
-            msg: "SOME ERROR HAS OCCURRED"
+            msg: "UNAUTHORIZED USER"
           });
           return
         }
         // if the request status isn't "OK", the token is invalid
         if (response.status !== 200) {
           res.status(httpStatus.UNAUTHORIZED).json({
-            error: `unauthorized`,
+            error: 1,
+            msg: "UNAUTHORIZED USER"
           });
           return
         }
@@ -70,7 +71,14 @@ const checkTokenValidation = (req, res, next) => {
         }
       })
       .catch((err) => {
-        console.log(err);
+        console.log(err.response);
+        if (err.response.status == 401) {
+          res.status(httpStatus.UNAUTHORIZED).json({
+            error: 1,
+            msg: "UNAUTHORIZED"
+          });
+          return
+        }
         res.status(httpStatus.INTERNAL_SERVER_ERROR).json({
           error: 1,
           msg: "SOME ERROR HAS OCCURRED"

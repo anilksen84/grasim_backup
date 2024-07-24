@@ -14,13 +14,13 @@ user.get("/", userController.getUsers)
 
 
 
-user.post("/", userController.addUser)
+user.post("/", authHandler.checkAdmin, userController.addUser)
 
-user.delete("/:userId", userController.deleteUser)
+user.delete("/:userId", authHandler.checkAdmin, userController.deleteUser)
 
 user.patch("/", userController.updateUser)
 
-user.put("/", userController.updateUserDetails)
+user.put("/", authHandler.checkAdmin, userController.updateUserDetails)
 
 user.patch("/user-managment", userController.updateUserManagementDetails)
 

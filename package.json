@@ -1,12 +1,13 @@
 {
   "name": "grasim-revamp",
   "version": "2.0.0",
-  "description": "grasim-revamp ",
+  "description": "grasim-revamp",
   "main": "server.js",
   "exports": "./server.js",
   "scripts": {
     "start": "node server.js",
-    "local": "nodemon server.js"
+    "keycloak": "cd C:\\Users\\Ajith.Nair\\Downloads\\keycloak-23.0.0\\keycloak-23.0.0\\bin && kc.bat start-dev ",
+    "local": " nodemon server.js"
   },
   "type": "module",
   "license": "ISC",
