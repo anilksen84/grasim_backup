@@ -120,6 +120,19 @@ const checkOrderProductExists = async (result) => {
         }
 }
 
+// Service to check for the duplicate product name for create and update Product from the admin section
+const checkDuplicateProduct = async (values) => {
+    var result = await productDAO.checkProductExists(values)
+    var data = []
+    if (result[0].count > 0) {
+        data = [{ "exists": "Yes" }]
+        return data;
+    } else {
+        data = [{ "exists": "No" }]
+        return data;
+    }
+  };
+
 
 export default {
     getAllProducts,
@@ -132,5 +145,6 @@ export default {
     deleteProduct,
     getProductType,
     getProductUom,
-    checkOrderProductExists
+    checkOrderProductExists,
+    checkDuplicateProduct
 }

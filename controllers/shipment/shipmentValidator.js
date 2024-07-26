@@ -299,10 +299,15 @@ const getBuyerOrders = Joi.object().keys({
 const getShipmentIdByAssetsId = Joi.object().keys({
     assetsId: Joi.string().required()
 });
+
+// To check for the duplicate Invoice Number while creating or editing shipment
+const checkDuplicateInvoiceNumber = Joi.object().keys({
+    invoiceNumber: Joi.string().required(),
+  });
 export default {getShipmentIdByAssetsId,
     viewShipment, patchShipment, deleteShipment,
     addExternalShipmentProductValidator, linkUnlinkShipment, addShipmentProduct, deleteShipmentProduct
     , createExtShipment, viewExtShipment, createShipment,
     receiveShipmentValidator, receiveMultipleShipmentValidator, downloadShipmentsValidator, getShipmentsValidator, shipmentIdValidator, deleteShipmentProductLotsValidator, generateForestShipmentValidator, getNewShipmentCount, rejectShipmentDocument, updateShipmentProduct, updateShipment, cancelShipment, addShipmentProductLots, deleteExtVendorShipment, deleteExtVendorShipmentProduct, getShipmentProductId, getShipmentIdByInvoiceNumber, checkProductLotsDuplicate, uploadShipmentCsv, updateShipmentDocument, updateReturnShipmentStock, updateShipmentProductLot, getShipmentCertificate, extVendorProductUpdate, extVendorUpdate, getExportDocumentShipmentId, shipmentById, ShipmentProductsByOrderId, updateShipmentProductReceQty
-,getBuyerOrders
+,getBuyerOrders, checkDuplicateInvoiceNumber
 }

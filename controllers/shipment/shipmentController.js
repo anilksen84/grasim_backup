@@ -1247,6 +1247,19 @@ const getBuyerOrders = async (req, res) => {
     .send({ error: 0, msg: SHIPMENTS.GET_COMPANY_BU, data: result, totalRecords: totalRecords });
   logger.info(`${LoggerMessages.infoMessages.exited} getBuyerOrders`, { filepath: filePath })
 };
+
+// Controller to check for the duplicate Invoice Number for create and update Shipment
+const checkDuplicateInvoiceNumber = async (req, res) => {
+  logger.info(`${LoggerMessages.infoMessages.entered} checkDuplicateInvoiceNumber`, { filepath: filePath })
+  const validationData = await shipmentValidator.checkDuplicateInvoiceNumber.validateAsync(req.query);
+  const result = await shipmentServices.checkDuplicateInvoiceNumber(validationData);
+  res.status(httpStatus.OK).send({
+      error: 0,
+      data: result,
+  });
+  logger.info(`${LoggerMessages.infoMessages.exited} checkDuplicateInvoiceNumber`, { filepath: filePath })
+};
+
 export default {
   getShipments, viewShipment, patchShipment, deleteShipment, addShipmentProduct, deleteShipmentProduct, createExtShipment,
   viewExtShipment, createShipment, patchShipmentById, getExternalVendorShipment, addExternalShipmentProduct, deleteShipmentProductLots, createShipment, getShipmentProducts
@@ -1255,6 +1268,7 @@ export default {
   updateReversalReceRejShipment, updateShipmentProductReceQty, validateShipmentLotExistence, getShipmentIdByAssetsId,
   getShipmentProductsByOrderId, getShipmentById, patchShipment, patchShipmentProduct, updateShipment, addShipmentProductLots
   , deleteExtVendorShipment, deleteExtVendorShipmentProduct, getShipmentProductId, shipmentLots, getUom, patchShipmentDocument, getBuyerCompanies, getCompanyBu//getNewShipmentCount shipmentLots
-  , getBuyerOrders, viewExtShipmentProduct
+  , getBuyerOrders, viewExtShipmentProduct,
+  checkDuplicateInvoiceNumber
 };
 //deleteExtVendorShipment,deleteExtVendorShipmentProduct,getShipmentProductId,shipmentLots

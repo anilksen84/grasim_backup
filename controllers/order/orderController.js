@@ -440,9 +440,22 @@ const getSupplierType = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.exited} getSupplierType`, { filepath: filePath })
 };
 
+// Controller to check for the duplicate Purchase Order for create and update Order
+const checkDuplicatePurchaseOrder = async (req, res) => {
+  logger.info(`${LoggerMessages.infoMessages.entered} checkDuplicatePurchaseOrder`, { filepath: filePath })
+  const validationData = await orderValidator.checkDuplicatePurchaseOrder.validateAsync(req.query);
+  const result = await orderServices.checkDuplicatePurchaseOrder(validationData);
+  res.status(httpStatus.OK).send({
+      error: 0,
+      data: result,
+  });
+  logger.info(`${LoggerMessages.infoMessages.exited} checkDuplicatePurchaseOrder`, { filepath: filePath })
+};
+
+
 export default {
   viewOrder, getOrders,
   getUom, addOrderProduct, createOrder, patchOrder, checkOrderNoDuplicate, uploadOrder, // getOrderEmailUsers, getOrderIdByOrderNumber, 
   updateOrder, updateOrderProduct, deleteOrder, deleteOrderProduct, isOrderShipmentStarted, getOrderProduct, getLinkingOrders,
-  getSupplierCompanies, getSupplierType,getSupplierCompaniesByCompanyId
+  getSupplierCompanies, getSupplierType,getSupplierCompaniesByCompanyId, checkDuplicatePurchaseOrder
 };

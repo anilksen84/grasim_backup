@@ -252,6 +252,16 @@ const getProductType = async () => {
         bind: value
     })
 }
+
+// DAO to check for the duplicate Product name for create and update Product from the admin section
+const checkProductExists = async (value) => {
+    return await sequelize.query(`SELECT COUNT(*) FROM product 
+                                            WHERE product_name = $productName and is_deleted=0 ;`, {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
 export default {
     getAllProducts,
     getTotalProductCount,
@@ -269,5 +279,6 @@ export default {
     getProductAllUom,
     getCompanyType,
     getAllProducts1,
-    checkOrderProductExists
+    checkOrderProductExists,
+    checkProductExists
 }

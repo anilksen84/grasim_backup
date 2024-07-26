@@ -3974,6 +3974,15 @@ const checkLinkedProduct = async (value) => {
 
 }
 
+// DAO to check for the duplicate Invoice Number for create and update Shipment
+const checkInvoiceExists = async (value) => {
+    return await sequelize.query(`SELECT COUNT(*) FROM shipment 
+                                            WHERE invoice_number = $invoiceNumber and is_deleted=0 ;`, {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
 export default {
     viewExtShipmentProduct,
     updateShipmentDocument,
@@ -3999,5 +4008,6 @@ export default {
     generateOrder, getProductsToBeInsertedInGeneratedOrder, addProductsInGeneratedOrder, linkGeneratedOrderToShipment, getCountInsertIntoShipmentProduct//getNewShipmentCount
     , checkExistCompanyRolesMapping,getUomWithoutType,getUomWithType,getNextIdToInsertShipmentId,getNextIdToInsertExternal,getNextIdToInsertExtVendorShipmentId, getBuyerCompanies, getCompanyBu
     ,insertIntoShipmentCsv,checkStockConsumeQtyCsv,totalConsumeProductQtyCsv,updateConsumeProductQtyCsv,updateStockConsumeProductQtyCsv,checkStockProductQtyCsv,getProductCategoryTypeId,checkProductExists,insertProduct//,selectCreatedDate,getShipmentsProductByOrderId
-    ,checkTotalReceiveQty,checkLinkedProduct//getNewShipmentCount,
+    ,checkTotalReceiveQty,checkLinkedProduct,//getNewShipmentCount,
+    checkInvoiceExists
 };
