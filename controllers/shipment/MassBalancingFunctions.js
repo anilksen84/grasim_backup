@@ -7,7 +7,8 @@ export const FinishedOrGreigeToGarmentConversion = (
 ) => {
   const minQty = (shippedQty * data.mpg) / ((100 - processLossFactor) / 100);
   const maxQty = 1.15 * minQty;
-  return [minQty, maxQty];
+  const formulaUsed = `(shippedQty * data.mpg)/((100 - processLossFactor)/100) && (${shippedQty} * ${data.mpg})/((100 - ${processLossFactor}/100)`;
+  return [minQty, maxQty, formulaUsed];
 };
 
 export const GreigeToFinishedConversion = (
@@ -39,17 +40,19 @@ export const FibreToYarnConversion = (shippedQty, processLossFactor, data) => {
   return [minQty, maxQty];
 };
 
-// APPROACH 1 - In garment to brand with finished and greige lot need to be clubbed before passing to product in services
-export const validateProductStockLot = (product) => {
+// APPROACH 1 - In garment to brand with finished and greige lot need to be clubbed basis is_finishing = 0 before passing to product in services
+export const validateProductStockLot = (product, processLossDict) => {
+  console.log("processLossDict['Designing']", processLossDict["Designing"]);
   let minQty = product.shipped_qty,
-    maxQty = 0;
+    maxQty = 0,
+    formulaUsed = "";
   if (
     product.shipped_product_type_id === 5 &&
     product.consumed_product_type_id >= 1
   ) {
-    [minQty, maxQty] = FinishedOrGreigeToGarmentConversion(
+    [minQty, maxQty, formulaUsed] = FinishedOrGreigeToGarmentConversion(
       product.shipped_qty,
-      5,
+      processLossDict["Designing"],
       product
     );
   }
@@ -58,24 +61,37 @@ export const validateProductStockLot = (product) => {
     product.consumed_product_type_id >= 1 &&
     product.consumed_product_type_id <= 3
   ) {
-    if (product.is_finishing) {
-      [minQty, maxQty] = GreigeToFinishedConversion(minQty, 15, product);
-    }
+    // if (product.is_finishing) {
+    [minQty, maxQty] = GreigeToFinishedConversion(
+      minQty,
+      processLossDict["Processing"],
+      product
+    );
+    // }
   }
   if (
     product.shipped_product_type_id >= 3 &&
     product.consumed_product_type_id >= 1 &&
     product.consumed_product_type_id <= 2
   ) {
-    [minQty, maxQty] = YarnToGreigeConversion(minQty, 4, product);
+    [minQty, maxQty] = YarnToGreigeConversion(
+      minQty,
+      processLossDict["Yarning"],
+      product
+    );
   }
   if (
-    product.shipped_product_type_id === 5 &&
+    product.shipped_product_type_id >= 2 &&
     product.consumed_product_type_id >= 1
   ) {
-    [minQty, maxQty] = FibreToYarnConversion(minQty, 6, product);
+    [minQty, maxQty] = FibreToYarnConversion(
+      minQty,
+      processLossDict["Spinning"],
+      product
+    );
   }
-  console.log("minQty", minQty, "maxQty", maxQty);
+  console.log("minQty", minQty, "maxQty", maxQty, "formulaUsed", formulaUsed);
+  return [minQty, maxQty, formulaUsed];
 };
 
 // APPROACH 2 - IN ONE PRODUCT USER IS ALLOWED TO ADDMULTIPLE TYPES OF STOCK IN CASE OF IP's
