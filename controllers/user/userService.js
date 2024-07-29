@@ -86,7 +86,11 @@ const changePassword = async (data) => {
     const userDetails = await userDAO.getPassword(data)
    
     if (!bcrypt.compareSync(data.oldPassword, userDetails[0].password)) {
-        throw new APIError(httpStatus.UNAUTHORIZED, "OLD PASSWORD NOT CORRECT")
+        throw new APIError(httpStatus.UNAUTHORIZED, "Old password is not correct. Please try again")
+    }
+
+    if(data.oldPassword === data.newPassword){
+        throw new APIError(httpStatus.UNAUTHORIZED, "Old Password and New Password must be different")
     }
 
     if (data.newPassword != data.confirmPassword) {

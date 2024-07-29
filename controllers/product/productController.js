@@ -205,6 +205,18 @@ const checkProduct = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.exited} checkProduct`, { filepath: filePath })
 }
 
+// Controller to check for the duplicate Product name for create and update Product from the Admin Section
+const checkDuplicateProduct = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} checkDuplicateProduct`, { filepath: filePath })
+    const validationData = await productValidator.checkDuplicateProduct.validateAsync(req.query);
+    const result = await productService.checkDuplicateProduct(validationData);
+    res.status(httpStatus.OK).send({
+        error: 0,
+        data: result,
+    });
+    logger.info(`${LoggerMessages.infoMessages.exited} checkDuplicateProduct`, { filepath: filePath })
+  };
+
 export default {
     getProducts,
     getProductByID,
@@ -214,5 +226,6 @@ export default {
     getProductsByProductTypeId,
     getProductType,
     getProductUom,
-    checkProduct
+    checkProduct,
+    checkDuplicateProduct
 }

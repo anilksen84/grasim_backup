@@ -1244,6 +1244,20 @@ const getSupplierType = async (value) => {
   const supplierCompanies = await orderDAO.getSupplierType(value)
   return supplierCompanies;
 }
+
+// Service to check for the duplicate Purchase Order for create and update Order
+const checkDuplicatePurchaseOrder = async (values) => {
+  var result = await orderDAO.checkPOExists(values)
+  var data = []
+  if (result[0].count > 0) {
+      data = [{ "exists": "Yes" }]
+      return data;
+  } else {
+      data = [{ "exists": "No" }]
+      return data;
+  }
+};
+
 export default {
   viewOrder,
   getNewIncomingOrdersCount,
@@ -1259,5 +1273,6 @@ export default {
   getIncomingOrders, getOutgoingOrders, updateIPOrderProcessFlow, generateOrder, getSupplierCompanies, getSupplierType,
   addOrderProductForCsv,
   createOrderCSV,
-  getOrderIdByOrderNumberCsv
+  getOrderIdByOrderNumberCsv,
+  checkDuplicatePurchaseOrder
 }

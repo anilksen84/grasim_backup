@@ -2338,6 +2338,18 @@ const viewTxnCertificate = async (value) => {
   return { shipment: invoices, products: productData[0] };
 };
 
+// Service to check for the duplicate Invoice Number for create and update Shipment
+const checkDuplicateInvoiceNumber = async (values) => {
+  var result = await shipmentDAO.checkInvoiceExists(values)
+  var data = []
+  if (result[0].count > 0) {
+      data = [{ "exists": "Yes" }]
+      return data;
+  } else {
+      data = [{ "exists": "No" }]
+      return data;
+  }
+};
 
 export default {
   viewExtShipmentProduct,
@@ -2370,5 +2382,5 @@ export default {
   , getBuyerCompanies, getExternalShipmentDetailsById,
   getCompanyBu, getBuyerOrders, generateShipmentAutoOrder, viewTxnCertificate, getShipmentTraceForAssetIdService
   , getBuyerCompanies,
-  getCompanyBu, createShipmentCsv,uploadProductServices,placeShipmentCsvServices
+  getCompanyBu, createShipmentCsv,uploadProductServices,placeShipmentCsvServices, checkDuplicateInvoiceNumber
 }

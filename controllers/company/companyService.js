@@ -518,8 +518,18 @@ const createExtCompany = async (value) => {
 const createCompany = async (value) => {
 
     value.isActive = 1
+    // if (value.companyRolesIds == '') {
+    //     value.companyRolesIds = value.companyTypeId;
+    // }
+
     if (value.companyRolesIds == '') {
-        value.companyRolesIds = value.companyTypeId;
+        if (value.companyTypeId == 9) {
+            throw new APIError(httpStatus.CONFLICT, 'Please select atleast 2 VCPs for IP');
+        }
+        var singleVal = value.companyTypeId;
+        var rolesIds = [singleVal]
+    } else {
+        rolesIds = value.companyRolesIds;
     }
     value.parentCompanyId = 0
     value.latitudeNo = 0
@@ -548,7 +558,8 @@ const createCompany = async (value) => {
 
         const data2 = await sequelize.query(`SELECT MAX(company_key_id) as company_key_id FROM company_type_map`);
 
-        const companyKeyId = data2[0][0].company_key_id
+        // const companyKeyId = data2[0][0].company_key_id
+        const companyKeyId = companyId;
 
         value.companyKeyId = companyKeyId
 
@@ -565,18 +576,33 @@ const createCompany = async (value) => {
 
         }
 
-        var rolesIds = value.companyRolesIds + ','
-        var array = new Array();
+        // var rolesIds = value.companyRolesIds + ','
+        // var array = new Array();
 
-        array = rolesIds.split(',');
+        // array = rolesIds.split(',');
 
-        if (array.length > 0) {
+        // if (array.length > 0) {
 
-            for (var i = 0; i < array.length; i++) {
+        //     for (var i = 0; i < array.length; i++) {
 
-                if (array[i] != '') {
+        //         if (array[i] != '') {
 
-                    value.companyRolesValues = array[i]
+        //             value.companyRolesValues = array[i]
+
+        //             await companyDAO.createCompanyRoles(value,t);
+
+        //         }
+        //     }
+
+        // }
+        
+        if (rolesIds.length > 0) {
+
+            for (var i = 0; i < rolesIds.length; i++) {
+
+                if (rolesIds[i] != '') {
+
+                    value.companyRolesValues = rolesIds[i]
 
                     await companyDAO.createCompanyRoles(value,t);
 
@@ -651,8 +677,6 @@ const updateCompanyAdmin = async (value) => {
 
             const companyId = data[0].company_id
 
-            console.log('companyKeyId', companyId)
-
             value.companyKeyId = value.companyId
 
             value.companyId = companyId
@@ -689,8 +713,6 @@ const updateCompanyAdmin = async (value) => {
 
             // array = rolesIds.split(',');
 
-            console.log('dfdgfdgg', rolesIds.length)
-
             if (rolesIds.length > 0) {
 
                 for (var i = 0; i < rolesIds.length; i++) {
@@ -705,6 +727,7 @@ const updateCompanyAdmin = async (value) => {
                 }
 
             }
+            
         });
         } else {
             throw new APIError(httpStatus.CONFLICT, 'Company Id not Exists');
