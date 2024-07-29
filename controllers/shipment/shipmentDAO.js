@@ -3977,7 +3977,7 @@ const checkLinkedProduct = async (value) => {
 // DAO to check for the duplicate Invoice Number for create and update Shipment
 const checkInvoiceExists = async (value) => {
     return await sequelize.query(`SELECT COUNT(*) FROM shipment 
-                                            WHERE invoice_number = $invoiceNumber and is_deleted=0 ;`, {
+                                            WHERE invoice_number = $invoiceNumber and is_deleted=0 and seller_company_key_id = $sellerCompanyId;`, {
         type: QueryTypes.SELECT,
         bind: value
     })

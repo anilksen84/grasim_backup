@@ -1552,7 +1552,7 @@ const checkSameProduct = async (value) => {
 // DAO to check for the duplicate Purchase Order for create and update Order
 const checkPOExists = async (value) => {
     return await sequelize.query(`SELECT COUNT(*) FROM orders 
-                                            WHERE order_number = $orderNumber and is_deleted=0 ;`, {
+                                            WHERE order_number = $orderNumber and is_deleted=0 and order_company_key_id= $companyId;`, {
         type: QueryTypes.SELECT,
         bind: value
     })

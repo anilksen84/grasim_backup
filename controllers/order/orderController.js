@@ -443,6 +443,7 @@ const getSupplierType = async (req, res) => {
 // Controller to check for the duplicate Purchase Order for create and update Order
 const checkDuplicatePurchaseOrder = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} checkDuplicatePurchaseOrder`, { filepath: filePath })
+  req.query.companyId = req.user.companyId;
   const validationData = await orderValidator.checkDuplicatePurchaseOrder.validateAsync(req.query);
   const result = await orderServices.checkDuplicatePurchaseOrder(validationData);
   res.status(httpStatus.OK).send({

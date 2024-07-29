@@ -303,6 +303,7 @@ const getShipmentIdByAssetsId = Joi.object().keys({
 // To check for the duplicate Invoice Number while creating or editing shipment
 const checkDuplicateInvoiceNumber = Joi.object().keys({
     invoiceNumber: Joi.string().required(),
+    sellerCompanyId: Joi.number().required()
   });
 export default {getShipmentIdByAssetsId,
     viewShipment, patchShipment, deleteShipment,

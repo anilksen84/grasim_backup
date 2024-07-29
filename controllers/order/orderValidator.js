@@ -197,6 +197,7 @@ const validateUom = Joi.object().keys({
 // To check for the duplicate purchase order while creating or editing order
 const checkDuplicatePurchaseOrder = Joi.object().keys({
   orderNumber: Joi.string().required(),
+  companyId: Joi.number().required()
 });
 
   

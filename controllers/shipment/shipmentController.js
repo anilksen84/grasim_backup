@@ -1251,6 +1251,7 @@ const getBuyerOrders = async (req, res) => {
 // Controller to check for the duplicate Invoice Number for create and update Shipment
 const checkDuplicateInvoiceNumber = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} checkDuplicateInvoiceNumber`, { filepath: filePath })
+  req.query.sellerCompanyId = req.user.companyId;
   const validationData = await shipmentValidator.checkDuplicateInvoiceNumber.validateAsync(req.query);
   const result = await shipmentServices.checkDuplicateInvoiceNumber(validationData);
   res.status(httpStatus.OK).send({
