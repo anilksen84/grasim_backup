@@ -7,7 +7,7 @@ export const FinishedOrGreigeToGarmentConversion = (
 ) => {
   const minQty = (shippedQty * data.mpg) / ((100 - processLossFactor) / 100);
   const maxQty = 1.15 * minQty;
-  const formulaUsed = `(shippedQty * data.mpg)/((100 - processLossFactor)/100) && (${shippedQty} * ${data.mpg})/((100 - ${processLossFactor}/100)`;
+  const formulaUsed = `(shippedQty * data.mpg)/((100 - processLossFactor)/100) && (${shippedQty} * ${data.mpg})/((100 - ${processLossFactor})/100)`;
   return [minQty, maxQty, formulaUsed];
 };
 
@@ -17,9 +17,18 @@ export const GreigeToFinishedConversion = (
   data
 ) => {
   const minQty =
-    shippedQty / ((100 - processLossFactor * data.blend_percentage) / 100);
+    shippedQty /
+    ((100 - processLossFactor * (data.blend_percentage / 100)) / 100);
   const maxQty = 1.15 * minQty;
-  return [minQty, maxQty];
+  const formulaUsed = `shippedQty/((100 - processLossFactor * (data.blend_percentage/100))/100) && ${shippedQty}/((100 - ${processLossFactor} * ${data.blend_percentage}/100))/100)`;
+  console.log(
+    "minQty",
+    minQty,
+    "processLossFactor * data.blend_percentage",
+    processLossFactor,
+    data.blend_percentage
+  );
+  return [minQty, maxQty, formulaUsed];
 };
 
 export const YarnToGreigeConversion = (shippedQty, processLossFactor, data) => {
@@ -29,7 +38,8 @@ export const YarnToGreigeConversion = (shippedQty, processLossFactor, data) => {
     (shippedQtyInKg / ((100 - processLossFactor) / 100)) *
     (data.blend_percentage / 100);
   const maxQty = 1.15 * minQty;
-  return [minQty, maxQty];
+  const formulaUsed = `(shippedQtyInKg / ((100 - processLossFactor) / 100)) * (data.blend_percentage / 100) && (${shippedQtyInKg}/((100 - ${processLossFactor})/100)) * (${data.blend_percentage}/100)`;
+  return [minQty, maxQty, formulaUsed];
 };
 
 export const FibreToYarnConversion = (shippedQty, processLossFactor, data) => {
@@ -37,15 +47,18 @@ export const FibreToYarnConversion = (shippedQty, processLossFactor, data) => {
     (shippedQty / ((100 - processLossFactor) / 100)) *
     (data.blend_percentage / 100);
   const maxQty = 1.15 * minQty;
-  return [minQty, maxQty];
+  const formulaUsed = `(shippedQty / ((100 - processLossFactor) / 100)) * (data.blend_percentage / 100) && (${shippedQty}/((100 - ${processLossFactor})/100)) * (${data.blend_percentage}/100)`;
+  return [minQty, maxQty, formulaUsed];
 };
 
 // APPROACH 1 - In garment to brand with finished and greige lot need to be clubbed basis is_finishing = 0 before passing to product in services
 export const validateProductStockLot = (product, processLossDict) => {
+  console.log("product", product);
   console.log("processLossDict['Designing']", processLossDict["Designing"]);
   let minQty = product.shipped_qty,
     maxQty = 0,
-    formulaUsed = "";
+    formulaUsed = "",
+    formulas = {};
   if (
     product.shipped_product_type_id === 5 &&
     product.consumed_product_type_id >= 1
@@ -62,7 +75,7 @@ export const validateProductStockLot = (product, processLossDict) => {
     product.consumed_product_type_id <= 3
   ) {
     // if (product.is_finishing) {
-    [minQty, maxQty] = GreigeToFinishedConversion(
+    [minQty, maxQty, formulaUsed] = GreigeToFinishedConversion(
       minQty,
       processLossDict["Processing"],
       product
@@ -74,7 +87,7 @@ export const validateProductStockLot = (product, processLossDict) => {
     product.consumed_product_type_id >= 1 &&
     product.consumed_product_type_id <= 2
   ) {
-    [minQty, maxQty] = YarnToGreigeConversion(
+    [minQty, maxQty, formulaUsed] = YarnToGreigeConversion(
       minQty,
       processLossDict["Yarning"],
       product
@@ -82,16 +95,16 @@ export const validateProductStockLot = (product, processLossDict) => {
   }
   if (
     product.shipped_product_type_id >= 2 &&
-    product.consumed_product_type_id >= 1
+    product.consumed_product_type_id === 1
   ) {
-    [minQty, maxQty] = FibreToYarnConversion(
+    [minQty, maxQty, formulaUsed] = FibreToYarnConversion(
       minQty,
       processLossDict["Spinning"],
       product
     );
   }
   console.log("minQty", minQty, "maxQty", maxQty, "formulaUsed", formulaUsed);
-  return [minQty, maxQty, formulaUsed];
+  return [minQty, maxQty, formulas];
 };
 
 // APPROACH 2 - IN ONE PRODUCT USER IS ALLOWED TO ADDMULTIPLE TYPES OF STOCK IN CASE OF IP's

@@ -1127,6 +1127,8 @@ const placeShipmentServices = async (value) => {
           errorCount = 0;
         products.map((product) => {
           product.mpg = 2.4;
+          product.fabric_gsm = 110;
+          product.fabric_width = 63;
           const [minQty, maxQty] = validateProductStockLot(
             product,
             processLossDict
