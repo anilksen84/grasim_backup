@@ -1084,23 +1084,23 @@ const placeShipmentServices = async (value) => {
   if (b_result == 0) {
     // update shipment flag ans shipment date against shipment id
     await sequelize.transaction(async (t) => {
-      const updateStatus = await shipmentDAO.updateShipmentStatus(
-        { userId, shipmentId },
-        t
-      ); // UPDATING SHIPMENT STATUS TO SHIPPED
+      const updateStatus = 1;
+      await shipmentDAO.updateShipmentStatus({ userId, shipmentId }, t); // UPDATING SHIPMENT STATUS TO SHIPPED
       if (updateStatus == 1) {
-        // CHECK FOR THE AVAILABILITY OF CONSUMED QUANTITY OF ATTACHED LOT
-        // const isQtyAvailableForAllStock =
-        //   await shipmentDAO.checkSufficientStockAvailable(shipmentId, t);
-        // if (isQtyAvailableForAllStock) {
-        // DEDUCTING THE CONSUMED QUANTITY FROM RESPECTIVE STOCKS IF AND ONLY IF THE STOCK IS AVAILABLE
-        await shipmentDAO.updateConsumedProductQuantities(shipmentId, t);
-        // return 1;
-        // }
-        // else {
-        //   console.log("Insufficient stock available.");
-        //   throw new Error("Insufficient stock available."); // Throw an error to rollback the transaction
-        // }
+        // CHECK FOR THE AVAILABILITY OF CONSUMED QUANTITY OF ATTACHED LOTs
+        const isQtyAvailableForAllStock =
+          await shipmentDAO.checkSufficientStockAvailable(shipmentId, t);
+        if (isQtyAvailableForAllStock[0].condition_satisfied) {
+          // DEDUCTING THE CONSUMED QUANTITY FROM RESPECTIVE STOCKS IF AND ONLY IF THE STOCKs are AVAILABLE
+          await shipmentDAO.updateConsumedProductQuantities(shipmentId, t);
+          return 1;
+        } else {
+          console.log("Insufficient stock available.");
+          throw new APIError(
+            httpStatus.CONFLICT,
+            "Insufficient stock available."
+          ); // Throw an error to rollback the transaction
+        }
       }
     });
     // .catch((error) => {

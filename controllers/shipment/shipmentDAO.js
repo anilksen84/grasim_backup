@@ -252,7 +252,7 @@ const getConsumeProductQty = async (value, t) => {
 
 // DAO TO CHECK WHETHER THE QUANTITY CONSUMED FOR ALL THE ATTACHED LOT IS STILL AVAILABLE IN STOCK OR NOT.
 const checkSufficientStockAvailable = async (shipmentId, t) => {
-  await sequelize.query(
+  return await sequelize.query(
     `WITH total_consumed AS (
     SELECT 
         spl.consume_stock_lot_id AS stock_id, 
@@ -281,7 +281,7 @@ SELECT
         WHEN EXISTS (
             SELECT 1
             FROM stock_lots_check
-            WHERE available_qty >= total_consumed_qty
+            WHERE available_qty < total_consumed_qty
         ) THEN 0  -- Return 0 if any stock_lot fails the condition
         ELSE 1  -- Return 1 if all stock_lots satisfy the condition
     END AS condition_satisfied;
