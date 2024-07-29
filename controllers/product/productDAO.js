@@ -244,6 +244,14 @@ const getProductType = async () => {
     );
     return data;
   };
+
+  const checkOrderProductExists = async (value) => {
+    return await sequelize.query(`SELECT COUNT(*) FROM order_product 
+                                            WHERE order_id = $orderId and product_id = $productId and is_deleted=0 ;`, {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
 export default {
     getAllProducts,
     getTotalProductCount,
@@ -260,5 +268,6 @@ export default {
     getProductTypeId,
     getProductAllUom,
     getCompanyType,
-    getAllProducts1
+    getAllProducts1,
+    checkOrderProductExists
 }

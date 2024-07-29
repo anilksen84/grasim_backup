@@ -2103,16 +2103,14 @@ const uploadShipmentServices = async (value, companyId, userId) => {
               data1[i].received_invoice_number != null ||
               data1[i].received_invoice_number != ""
             ) {
-              console.log("fff", supplierComapnyId);
+              console.log("fur1", supplierComapnyId);
               const receivedShipmentId =
                 await shipmentDAO.getReceivedShipmentId({
                   suppliercompanyid: supplierComapnyId,
                   receivedinvoicenumber: data1[i].received_invoice_number,
                 });
-
+              console.log("fur2", receivedShipmentId);
               if (receivedShipmentId > 0) {
-                //CALL `usp_validate_product_by_productname`(suppliercompanyid, consumedproduct, consume_productid );
-
                 const consumeProductId = await validateProductByProductname({
                   companyKeyId: supplierComapnyId,
                   productName: data1[i].consumed_product,

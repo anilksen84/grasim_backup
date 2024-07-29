@@ -106,6 +106,20 @@ const getProductUom = async (result) => {
     return data
 }
 
+const checkOrderProductExists = async (result) => {
+    
+   var isExist = await productDAO.checkOrderProductExists(result)
+   
+    var data = []
+        if (isExist[0].count > 0) {
+            data = [{ "exists": "Yes" }]
+            return data;
+        } else {
+            data = [{ "exists": "No" }]
+            return data;
+        }
+}
+
 
 export default {
     getAllProducts,
@@ -117,5 +131,6 @@ export default {
     addProduct,
     deleteProduct,
     getProductType,
-    getProductUom
+    getProductUom,
+    checkOrderProductExists
 }

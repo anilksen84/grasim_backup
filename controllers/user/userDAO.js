@@ -214,6 +214,14 @@ const changePassword = async (userEntity) => {
       })
   }
 
+  const checkUser = async (value) => {
+    return await sequelize.query(`SELECT COUNT(*) FROM users 
+                                            WHERE email = $email and is_deleted=0 ;`, {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
 export default {
     getAllUsers,
     getTotalUsersCount,
@@ -226,5 +234,6 @@ export default {
     getAllUsersListingCount,
     updateUserManagementDetails,
     changePassword,
-    getPassword
+    getPassword,
+    checkUser
 }

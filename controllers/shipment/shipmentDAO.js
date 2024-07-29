@@ -3010,7 +3010,7 @@ const getShipmentProducts = async (companyId) => {
                                                                             SELECT company_role_id FROM company_roles_mapping 
                                                                                 WHERE company_key_id=$1
                                                                     ) 
-                                                                    AND map_type='SHP'
+                                                                    AND map_type='SHP'  AND is_deleted=0
                                                             )
                                             AND is_deleted=0
                                             -- AND (v_companytype = 'GM' OR v_companytype = 'BH' OR v_companytype = 'IP' OR company_key_id is NULL) 

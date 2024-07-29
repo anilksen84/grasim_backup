@@ -618,6 +618,9 @@ const createCompany = async (value) => {
       const data2 = await sequelize.query(
         `SELECT MAX(company_key_id) as company_key_id FROM company_type_map`
       );
+      //         const data = await sequelize.query(`SELECT MAX(company_id) as company_id FROM company`);
+      // // Need to check
+      //         const companyId = data[0][0].company_id + 1
 
       const companyKeyId = data2[0][0].company_key_id;
 
@@ -1013,6 +1016,18 @@ const getCompaniesListingBasedOnVcpCount = async (values) => {
   return pendingCompaniesData;
 };
 
+const checkBucompany = async (values) => {
+  var isExternalCompany = await companyDAO.checkBuCompanyExists(values);
+  var data = [];
+  if (isExternalCompany[0].count > 0) {
+    data = [{ exists: "Yes" }];
+    return data;
+  } else {
+    data = [{ exists: "No" }];
+    return data;
+  }
+};
+
 export default {
   createExtCompany,
   updateCertificate,
@@ -1058,4 +1073,5 @@ export default {
   getCompaniesListingBasedOnVcp,
   getCompaniesListingBasedOnVcpCount,
   getCompanyRolesIdArray,
+  checkBucompany,
 };

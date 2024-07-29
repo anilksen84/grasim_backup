@@ -190,6 +190,21 @@ const getProductUom = async (req, res) => {
     logger.info("Product deleted with id : " + result.id)
     logger.info(`${LoggerMessages.infoMessages.exited} getProductUom`, { filepath: filePath })
 }
+
+const checkProduct = async (req, res) => {
+   
+    //console.log("productTypeName",productTypeName)
+    logger.info(`${LoggerMessages.infoMessages.entered} checkProduct`, { filepath: filePath })
+    const validationData = await productValidator.checkProduct.validateAsync(req.query)
+     const result = await productService.checkOrderProductExists(validationData)
+     res.status(httpStatus.OK).send({
+        error: 0,
+        data: result,
+    });
+    
+    logger.info(`${LoggerMessages.infoMessages.exited} checkProduct`, { filepath: filePath })
+}
+
 export default {
     getProducts,
     getProductByID,
@@ -198,5 +213,6 @@ export default {
     deleteProduct,
     getProductsByProductTypeId,
     getProductType,
-    getProductUom
+    getProductUom,
+    checkProduct
 }

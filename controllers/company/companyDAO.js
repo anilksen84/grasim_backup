@@ -53,7 +53,7 @@ const getPendingCompanies = async (companyId) => {
                                         INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
                                         INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
                                         LEFT JOIN company parentcompany ON parentcompany.company_id = c.parent_company_id
-                                        INNER JOIN users u ON u.email = c.email_address
+                                        INNER JOIN users u ON u.company_key_id = c.company_id
                                         LEFT JOIN user_prefix up ON up.prefix_id::char =  u.prefix
                                         LEFT JOIN company_bu cb ON cb.company_id = c.company_id
 
@@ -1615,7 +1615,6 @@ const updateCompanyAdmin = async (value,transaction) => {
     const result = await sequelize.query(`UPDATE  company SET 
                                             company_name = $companyName,
                                             company_address = $address,
-                                            parent_company_id = $parentCompanyId,
                                             company_url = $url,
                                             company_desc = $description,
                                             company_gst = $gst,
@@ -1653,7 +1652,7 @@ const updateCompanyAdmin = async (value,transaction) => {
 
 const createCompanyTypeMap = async (value,transaction) => {
     const result = await sequelize.query(`INSERT INTO company_type_map (company_key_id, company_id, company_type_id) 
-  VALUES ((select MAX(company_key_id) from company_type_map) + 1, $companyId, $companyTypeId);`,
+  VALUES ($companyId, $companyId, $companyTypeId);`,
         {
             bind: value,
             type: QueryTypes.INSERT,
@@ -1720,6 +1719,14 @@ const deleteCompanyRoles = async (value) => {
 const checkCompanyExists = async (value) => {
     return await sequelize.query(`SELECT COUNT(*) FROM vw_companies 
                                             WHERE company_name = $companyName and is_deleted=0 ;`, {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
+const checkBuCompanyExists = async (value) => {
+    return await sequelize.query(`SELECT COUNT(*) FROM company_bu 
+                                            WHERE company_bu_name = $companyName and is_deleted=0 ;`, {
         type: QueryTypes.SELECT,
         bind: value
     })
@@ -1888,10 +1895,25 @@ const getpulpConversionFactorId = async (value) => {
     }
 }
 
-const getUserCompanyDetails = async (value) => {
+const getUserCompanyDetails = async (value) => { 
     const res = await sequelize.query(`SELECT u.user_id, u.email, u.first_name, u.last_name ,u.notify_users_email, c.company_name, u.password
 	FROM users u, company c 
 	WHERE u.company_key_id = $companyId and c.email_address = u.email and c.company_id = u.company_key_id LIMIT 1`, {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+
+    if (res.length > 0) {
+        return res[0]
+    } else {
+        return 0
+    }
+}
+
+const getUserIdDetails = async (value) => { 
+    const res = await sequelize.query(`SELECT u.user_id, u.email, u.first_name, u.last_name ,u.notify_users_email, u.password
+	FROM users u
+	WHERE u.company_key_id = $companyId LIMIT 1`, {
         type: QueryTypes.SELECT,
         bind: value
     })
@@ -2173,6 +2195,21 @@ VALUES ((select max(company_bu_id) from company_bu) + 1, $companyId, $companyBuN
     return true
 }
 
+const createBuCompanyForCompany = async (value,t) => {
+    const res = await sequelize.query(`INSERT INTO company_bu (company_bu_id,company_id,company_bu_name, company_bu_address,
+    country, state, city, zip, email_address, isd_code , phone_number,
+    created_by, created_date)
+VALUES ((select max(company_bu_id) from company_bu) + 1, $companyId, $companyName, $address,
+    $country, $state, $city, $zip, $emailAddress, $isdCode , $phoneNumber,
+    1, now());`, {
+        type: QueryTypes.INSERT,
+        bind: value,
+        transaction: t
+    })
+
+    return true
+}
+
 
 
 export default {
@@ -2267,5 +2304,8 @@ export default {
     deleteCompanyRoles,
     checkBuCompany,
     updateBuCompany,
-    createBuCompany
+    createBuCompany,
+    getUserIdDetails,
+    checkBuCompanyExists,
+    createBuCompanyForCompany
 }

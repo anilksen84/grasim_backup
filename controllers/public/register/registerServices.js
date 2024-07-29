@@ -5,17 +5,26 @@ import httpStatus from "http-status";
 import { APIError } from "../../../utils/api-error.js"
 
 const register = async (value) => {
-    
+
+    if (value.latitudeNo == '') {
+        value.latitudeNo = 0;
+    }
+
+    if (value.longitudeNo == '') {
+        value.longitudeNo = 0;
+    }
+
+
     value.isActive = 2
     value.additionalIsdCode = 2
     if (value.companyRolesIds == '') {
         var singleVal = value.companyTypeId;
         var rolesIds = [singleVal]
-    }else{
+    } else {
         rolesIds = value.companyRolesIds;
     }
     value.parentCompanyId = 0
-    value.userId=1
+    value.userId = 1
 
     const t = await sequelize.transaction();
     await sequelize.query(`BEGIN`);
@@ -51,9 +60,9 @@ const register = async (value) => {
 
         }
 
-       // var rolesIds = value.companyRolesIds 
+        // var rolesIds = value.companyRolesIds 
         //var array = new Array();
-        console.log('meHere2',rolesIds)
+        console.log('meHere2', rolesIds)
         //array = rolesIds.split(',');
 
         if (rolesIds.length > 0) {

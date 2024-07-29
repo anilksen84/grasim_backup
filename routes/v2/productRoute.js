@@ -9,8 +9,12 @@ product.use(authHandler.checkTokenValidation)
 product.get("/type", productController.getProductType)
 
 
+
+
 // TO GET THE PRODUCT UOM
 product.get("/product-type", productController.getProductUom)
+
+product.get("/checkProduct", productController.checkProduct)
 
 product.get("/:productId", productController.getProductByID)
 
