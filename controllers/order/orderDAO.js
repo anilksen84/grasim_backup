@@ -387,10 +387,10 @@ const insertOrder = async (value) => {
     console.log(value)
     return await sequelize.query(`INSERT INTO orders (order_id,
         order_number, order_company_key_id, supplier_company_key_id, 
-        order_date, order_expected_date, order_description,order_status, asset_id, created_by)
+        order_date, order_expected_date, order_description,order_status, asset_id, created_by,created_date)
     VALUES (
 (select max(order_id) from orders)+1,$order_number, $order_company_key_id, $supplier_company_key_id,
-        $order_date, $order_expected_date, $order_description, $order_status, $asset_id, $created_by )`,
+        $order_date, $order_expected_date, $order_description, $order_status, $asset_id, $created_by,now())`,
 
         //return 
         {

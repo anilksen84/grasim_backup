@@ -684,7 +684,7 @@ console.log('comapcny',userId)
     const data8 = await sequelize.query(`select validate_date('${entities[i].order_date}') as result`);
 
     const orderdate = data8[0][0].result;
-
+    console.log("ORDERDATE", orderdate)
     if (orderdate == 0) {
 
       var err_message = 'Row no # ' + rowcount + ' Incorrect Date Format other than DD-MM-YYYY for purchase order  ' + entities[i].purchase_order;
@@ -692,13 +692,13 @@ console.log('comapcny',userId)
       errors.push(err_message);
 
     }
-
+    var orderexpecteddate = 0
     if (entities[i].order_expected_date != '') {
 
       const data9 = await sequelize.query(`select validate_date('${entities[i].order_expected_date}') as result`);
 
-      const orderexpecteddate = data9[0][0].result;
-
+       orderexpecteddate = data9[0][0].result;
+      console.log("ORDEREXPECTED", orderexpecteddate)
       if (orderexpecteddate == 0) {
 
         var err_message = 'Row no # ' + rowcount + ' Incorrect order expected Date Format other than DD-MM-YYYY for purchase order  ' + entities[i].purchase_order;
@@ -716,13 +716,13 @@ console.log('comapcny',userId)
 
     const checkExists12 = await orderDAO.getOrderCountWithOrderNumber({ purchaseOrder: entities[i].purchase_order, companyKeyId: companyId })
 
-    if (checkExists12 > 0) {
+    // if (checkExists12 > 0) {
 
-      var err_message = 'Row no # ' + rowcount + ' Invoice number already exits #  ' + entities[i].purchase_order;
-      err_message = {rowcount:err_message}
-      errors.push(err_message);
+    //   var err_message = 'Row no # ' + rowcount + ' Invoice number already exits #  ' + entities[i].purchase_order;
+    //   err_message = {rowcount:err_message}
+    //   errors.push(err_message);
 
-    }
+    // }
 
     let checkPurchaseCount = value.getByPurchaseOrder(entities[i].purchase_order)
 
@@ -736,7 +736,13 @@ console.log('comapcny',userId)
           errors.push(err_message);
         }
     }
+else if (checkExists12 > 0) {
 
+      var err_message = 'Row no # ' + rowcount + ' Invoice number already exits #  ' + entities[i].purchase_order;
+      err_message = {rowcount:err_message}
+      errors.push(err_message);
+
+    }
     //TODO: Will chekc this
 
     // const checkExists13 = await orderDAO.getOrderUploadCountWithOrderNumber({ purchaseOrder: entities[i].purchase_order, supplierCompanyName: entities[i].supplier_company_name })
@@ -791,7 +797,7 @@ console.log('comapcny',userId)
            entities[i].order_description = " ";
       }
 
-      const orderIdInsert = await createOrderCSV(entities[i].purchase_order, companyId, supplierCompanyId, entities[i].order_date, 'Open', entities[i].order_description, entities[i].order_expected_date, userId);
+      const orderIdInsert = await createOrderCSV(entities[i].purchase_order, companyId, supplierCompanyId,orderdate, 'Open', entities[i].order_description, orderexpecteddate, userId);
 
       orderId = orderIdInsert[0].orderid
 
