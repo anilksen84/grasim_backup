@@ -595,9 +595,27 @@ const createCompany = async (value) => {
   value.longitudeNo = 0;
   value.isExternal = value.isExternal === 1 ? 1 : 0;
 
-  if (value.isExport == "") {
-    value.isExport = 0;
+  value.isActive = 1;
+  // if (value.companyRolesIds == '') {
+  //     value.companyRolesIds = value.companyTypeId;
+  // }
+
+  if (value.companyRolesIds == "") {
+    if (value.companyTypeId == 9) {
+      throw new APIError(
+        httpStatus.CONFLICT,
+        "Please select atleast 2 VCPs for IP"
+      );
+    }
+    var singleVal = value.companyTypeId;
+    var rolesIds = [singleVal];
+  } else {
+    rolesIds = value.companyRolesIds;
   }
+  value.parentCompanyId = 0;
+  value.latitudeNo = 0;
+  value.longitudeNo = 0;
+  value.isExternal = 0;
 
   //// const t = await sequelize.transaction();
   // await sequelize.query(`BEGIN`);

@@ -1817,18 +1817,41 @@ const getBuyerOrders = async (req, res) => {
   const [result, totalRecords] = await shipmentServices.getBuyerOrders(
     validationData
   );
-  res
-    .status(httpStatus.OK)
-    .send({
-      error: 0,
-      msg: SHIPMENTS.GET_COMPANY_BU,
-      data: result,
-      totalRecords: totalRecords,
-    });
+  res.status(httpStatus.OK).send({
+    error: 0,
+    msg: SHIPMENTS.GET_COMPANY_BU,
+    data: result,
+    totalRecords: totalRecords,
+  });
   logger.info(`${LoggerMessages.infoMessages.exited} getBuyerOrders`, {
     filepath: filePath,
   });
 };
+
+// Controller to check for the duplicate Invoice Number for create and update Shipment
+const checkDuplicateInvoiceNumber = async (req, res) => {
+  logger.info(
+    `${LoggerMessages.infoMessages.entered} checkDuplicateInvoiceNumber`,
+    { filepath: filePath }
+  );
+  req.query.sellerCompanyId = req.user.companyId;
+  const validationData =
+    await shipmentValidator.checkDuplicateInvoiceNumber.validateAsync(
+      req.query
+    );
+  const result = await shipmentServices.checkDuplicateInvoiceNumber(
+    validationData
+  );
+  res.status(httpStatus.OK).send({
+    error: 0,
+    data: result,
+  });
+  logger.info(
+    `${LoggerMessages.infoMessages.exited} checkDuplicateInvoiceNumber`,
+    { filepath: filePath }
+  );
+};
+
 export default {
   getShipments,
   viewShipment,
@@ -1874,5 +1897,6 @@ export default {
   getCompanyBu, //getNewShipmentCount shipmentLots
   getBuyerOrders,
   viewExtShipmentProduct,
+  checkDuplicateInvoiceNumber,
 };
 //deleteExtVendorShipment,deleteExtVendorShipmentProduct,getShipmentProductId,shipmentLots
