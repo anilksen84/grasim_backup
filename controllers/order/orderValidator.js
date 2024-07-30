@@ -194,9 +194,15 @@ const validateUom = Joi.object().keys({
   
 }); 
 
+// To check for the duplicate purchase order while creating or editing order
+const checkDuplicatePurchaseOrder = Joi.object().keys({
+  orderNumber: Joi.string().required(),
+  companyId: Joi.number().required()
+});
+
   
 export default {viewOrder, getNewIncomingOrdersCount , getOrderProduct , updateOrderRead ,cancelOrder, placeOrder,
   createOrder, validateUnlinkOrder, addOrderProduct, uploadOrder, getOrderEmailUsers, getOrderIdByOrderNumber,
   updateOrder, updateOrder, unlinkOrder, deleteOrder, deleteOrderProduct, OrderId, validateLinkingOrders, getOrders, downloadOrders ,
-  orderNoDuplicate, linkOrder, updateOrderProduct,getSupplierCompanies
+  orderNoDuplicate, linkOrder, updateOrderProduct,getSupplierCompanies, checkDuplicatePurchaseOrder
   }

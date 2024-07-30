@@ -50,6 +50,11 @@ const checkProduct = Joi.object().keys({
     orderId: Joi.number().required()
 }).options({ abortEarly: false })
 
+// To check for the duplicate product name while creating or editing Products from the admin section
+const checkDuplicateProduct = Joi.object().keys({
+    productName: Joi.string().required(),
+  });
+
 export default {
     getAllProductsValidator,
     getProductsByCompanyRoleIdValidator,
@@ -58,5 +63,6 @@ export default {
     productIdValidator,
     deleteProductByIdValidator,
     productTypeId,
-    checkProduct
+    checkProduct,
+    checkDuplicateProduct
 }
