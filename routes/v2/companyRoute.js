@@ -24,7 +24,7 @@ company.patch("/:companyId", companyController.patchCompany)
 // company.get("/:companyKeyId/role-ids", companyController.getCompanyRoleIds)  // called internally to get the roles of an integrated player 
 company.get("/:companyKeyId/role-ids", companyController.getCompanyRoleIds)
 
-
+company.get("/companyBuExists", companyController.checkCompanyBuName)
 // TODO : WILL UPDATE THE ENDPOINT ON BASIS OF ROLE IN FUTURE
 company.get("/vcp/admin", companyController.getCompanyListingBasedOnVCPForAdmin)
 
@@ -44,8 +44,6 @@ company.get("/role/:companyTypeId", companyController.getCompanyByRole)
 company.get("/role-dummy/:companyTypeId", companyController.getCompanyByRoleDummy)
 
 company.get("/exists", companyController.checkCompanyName)
-
-
 
 company.get("/perentCompany", companyController.getParentCompany)
 
@@ -67,6 +65,9 @@ company.put("/", authHandler.checkAdmin, companyController.updateCompanyAdmin)
 company.put("/pending", authHandler.checkAdmin, companyController.updatePendingCompanyAdmin)
 
 company.put("/:companyId", authHandler.checkAdmin, companyController.updateCompany)
+
+
+
 
 
 

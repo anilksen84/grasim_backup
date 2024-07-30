@@ -92,29 +92,30 @@ const getUserbyEmail = async (req, res) => {
     return
   }
   const user = await authenticationDAO.getUserFromUserEmail(req.params.email);
+  console.log(user)
   if (user) {
-    // const userData = {
-    //   id: user.user_id,
-    //   username: user.email,
-    //   email: user.email,
-    //   firstName: user.first_name,
-    //   lastName: user.last_name,
-    //   emailVerified: "true",
-    //   enabled: user.is_active === 1 ? "true" : "false",
-    //   roles: [],
-    //   requiredActions: [],
-    // };
     const userData = {
-      id: 12121,
-      username: 'nairajith1507@gmail.com',
-      email: 'nairajith1507@gmail.com',
-      firstName: 'Ajith',
-      lastName: 'Nair',
+      id: user.user_id,
+      username: user.email,
+      email: user.email,
+      firstName: user.first_name,
+      lastName: user.last_name,
       emailVerified: "true",
-      enabled: "true",
+      enabled: user.is_active === 1 ? "true" : "false",
       roles: [],
       requiredActions: [],
     };
+    // const userData = {
+    //   id: 12121,
+    //   username: 'nairajith1507@gmail.com',
+    //   email: 'nairajith1507@gmail.com',
+    //   firstName: 'Ajith',
+    //   lastName: 'Nair',
+    //   emailVerified: "true",
+    //   enabled: "true",
+    //   roles: [],
+    //   requiredActions: [],
+    // };
     res.json(userData);
     return
   } else {
@@ -124,19 +125,19 @@ const getUserbyEmail = async (req, res) => {
 };
 
 const verifyPassword = async (req, res) => {
-  // const user = await authenticationDAO.getUserFromUserEmail(req.params.email);
-  // console.log("VERIFY PASSWORD  ", user)
-  // const authHeader = req.headers['authorization']
-  // if (authHeader.slice(7, authHeader.length) !== process.env.KEYCLOAK_SECRET) {
-  //   res.status(httpStatus.INTERNAL_SERVER_ERROR).send("UNAUTHORIZED")
-  //   return
-  // }
-  // const status = bcrypt.compareSync(req.body.password, user.password);
-  // if (status) {
-  //   res.status(httpStatus.OK).send("OK");
-  // } else {
-  //   res.status(401).send("NOT OK");
-  // }
+  const user = await authenticationDAO.getUserFromUserEmail(req.params.email);
+  console.log("VERIFY PASSWORD  ", user)
+  const authHeader = req.headers['authorization']
+  if (authHeader.slice(7, authHeader.length) !== process.env.KEYCLOAK_SECRET) {
+    res.status(httpStatus.INTERNAL_SERVER_ERROR).send("UNAUTHORIZED")
+    return
+  }
+  const status = bcrypt.compareSync(req.body.password, user.password);
+  if (status) {
+    res.status(httpStatus.OK).send("OK");
+  } else {
+    res.status(401).send("NOT OK");
+  }
   res.status(httpStatus.OK).send("OK");
 };
 

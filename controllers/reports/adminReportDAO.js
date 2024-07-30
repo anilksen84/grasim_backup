@@ -429,7 +429,7 @@ case
 }
 
 const getAdminUserData = async () => {
-    const res = await sequelize.query(`SELECT ROW_NUMBER() OVER (ORDER BY u.first_name) AS  s_no , vc.company_name, 
+    const res = await sequelize.query(`SELECT ROW_NUMBER() OVER (ORDER BY u.user_id ASC) AS  s_no , vc.company_name, 
 (CASE 
                     WHEN (vc.company_type_id = 9 ) THEN 
 						concat(vc.company_type_name,' - ',(SELECT STRING_AGG(cr.company_rolename , ', 'ORDER BY cr.company_role_id ASC )
@@ -516,8 +516,78 @@ ORDER BY s_no,product_qty DESC`, {
 }
 
 
+const getAllStockProductData = async () => {
+    const res = await sequelize.query(`SELECT  
+            s.Invoice_number,
+            p.product_name,
+            vwc.company_name,           
+            pt.product_type_name,
+            (sl.product_qty - sl.product_consume_qty) as product_qty,
+            sl.product_uom,
+            sl.lot_number,
+            sl.blend_percentage
+            
+        FROM stock_lots sl
+        INNER JOIN product p ON p.product_id = sl.product_id
+        INNER JOIN product_type pt ON p.product_type_id = pt.product_type_id
+        INNER JOIN vw_companies vwc ON vwc.company_key_id = sl.company_key_id
+        INNER JOIN shipment s ON s.shipment_id = sl.shipment_id
+    
+        WHERE  (sl.product_qty - sl.product_consume_qty) >0     
+            AND sl.is_deleted=0
+           
+        ORDER BY product_name`, {
+        type: QueryTypes.SELECT
+    })
+
+    return res
+}
+
+const getOrderShipmentData = async () => {
+    const res = await sequelize.query(`SELECT 	orders.order_number, 
+			
+            
+            vwc.company_name as buyer_company_name,
+            orders.order_date, orders.order_expected_date, 
+            orders.order_description,
+            (CASE 
+				WHEN order_status = 'Fulfilled' THEN 'Completed'
+                WHEN order_status = 'Cancelled' THEN 'Cancelled'
+			
+				when s.asset_id = orders.asset_id AND s.is_shipped=1 AND s.is_deleted=0 AND s.is_cancelled=0 AND s.is_rejected=0  THEN 'In Progress'
+				ELSE 'Not Linked'
+			 END) AS order_status,
+            vwc1.company_name as supplier_company_name,
+            s.Invoice_number,
+            p.product_name,
+            sp.product_qty_received,
+            sp.product_uom,
+            sp.product_description
+            
+	FROM orders
+    
+    INNER JOIN vw_companies vwc ON vwc.company_key_id = orders.order_company_key_id
+    INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = orders.supplier_company_key_id
+    LEFT OUTER JOIN order_shipments os ON orders.order_id = os.order_id
+    INNER JOIN shipment s ON s.shipment_id = os.shipment_id 
+    INNER JOIN shipment_product sp ON sp.shipment_id = s.shipment_id
+    INNER JOIN product p ON p.product_id = sp.product_id
+    
+	WHERE 
+		orders.is_deleted = 0 and s.is_rejected=0 and s.is_deleted=0 and s.is_cancelled=0 
+			
+		Order by orders.created_date DESC`, { 
+        type: QueryTypes.SELECT 
+    })
+
+    return res
+}
+
+
 export default {
     getAdminReport,
     getAdminUserData,
-    getAdminProductData
+    getAdminProductData,
+    getAllStockProductData,
+    getOrderShipmentData
 }

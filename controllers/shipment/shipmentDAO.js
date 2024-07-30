@@ -354,7 +354,7 @@ const updateAddStockPlaceSecond = async (value, t) => {
                                 ON spl5.consume_stock_lot_id = sl6.stock_lot_id AND spl5.is_deleted=0                               
                                  WHERE spl5.shipment_product_id IN 
                                     (SELECT shipment_product_id FROM shipment_product
-                                            WHERE shipment_id = $shipmentId);`,
+                                            WHERE shipment_id = $shipmentId AND is_deleted=0 );`,
         {
             bind: value,
             type: QueryTypes.UPDATE,
@@ -1859,7 +1859,9 @@ console.log('last',value)
 const getProductIdByProductName = async (value) => {
 
     const res = await sequelize.query(`SELECT product_id FROM product 
-                                        WHERE product_name like concat('%',$productName::char,'%') AND ((company_key_id is null) OR (company_key_id = $companyKeyId))
+       
+                                        WHERE product_name like concat('%',$productName::text,'%') 
+                                        
                                         AND product_type_id = $vProductTypeId AND is_deleted=0`,
         {
             bind: value,
@@ -2750,7 +2752,7 @@ const getShipmentProducts = async (companyId) => {
                                                                             SELECT company_role_id FROM company_roles_mapping 
                                                                                 WHERE company_key_id=$1
                                                                     ) 
-                                                                    AND map_type='SHP'
+                                                                    AND map_type='SHP'  AND is_deleted=0
                                                             )
                                             AND is_deleted=0
                                             -- AND (v_companytype = 'GM' OR v_companytype = 'BH' OR v_companytype = 'IP' OR company_key_id is NULL) 
@@ -3726,7 +3728,7 @@ ORDER BY orders.created_date DESC ;`,
 }
 
 const getBuyerOrders = async (value) => {
-    console.log('ANIL',value)
+    
     return await sequelize.query(`SELECT
     orders.order_id as orderId, 
     orders.order_number as orderNumber, 
@@ -3958,6 +3960,20 @@ const checkTotalReceiveQty = async (value) => {
         return res   
 }
 
+const checkLinkedProduct = async (value) => {
+
+    const res = await sequelize.query(`SELECT count(*) FROM order_product 
+    WHERE order_id = $orderId AND product_id = $productId AND is_deleted=0`,
+        {
+            bind: value,
+            type: QueryTypes.SELECT
+        });
+
+        return res[0].count;
+    
+
+}
+
 export default {
     viewExtShipmentProduct,
     updateShipmentDocument,
@@ -3983,5 +3999,5 @@ export default {
     generateOrder, getProductsToBeInsertedInGeneratedOrder, addProductsInGeneratedOrder, linkGeneratedOrderToShipment, getCountInsertIntoShipmentProduct//getNewShipmentCount
     , checkExistCompanyRolesMapping,getUomWithoutType,getUomWithType,getNextIdToInsertShipmentId,getNextIdToInsertExternal,getNextIdToInsertExtVendorShipmentId, getBuyerCompanies, getCompanyBu
     ,insertIntoShipmentCsv,checkStockConsumeQtyCsv,totalConsumeProductQtyCsv,updateConsumeProductQtyCsv,updateStockConsumeProductQtyCsv,checkStockProductQtyCsv,getProductCategoryTypeId,checkProductExists,insertProduct//,selectCreatedDate,getShipmentsProductByOrderId
-    ,checkTotalReceiveQty//getNewShipmentCount
+    ,checkTotalReceiveQty,checkLinkedProduct//getNewShipmentCount,
 };

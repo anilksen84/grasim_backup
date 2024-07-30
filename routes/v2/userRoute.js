@@ -4,6 +4,8 @@ import authHandler from '../../middlewares/authHandler.js';
 const user = express.Router();
 user.use(authHandler.checkTokenValidation)
 
+user.get("/userExists", userController.checkUser)
+
 user.get("/details", userController.getUserDetails)
 
 user.get("/listing", userController.getUsersListing)

@@ -776,6 +776,20 @@ const createExtVendorCompany = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.exited} updateCertificate`, { filepath: filePath })
 }
 
+const checkCompanyBuName = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} checkCompanyBuName`, { filepath: filePath })
+
+    const validationData = await companyValidator.companyName.validateAsync(req.query);
+    const result = await companyService.checkBucompany(validationData);
+
+    res.status(httpStatus.OK).send({
+        error: 0,
+        data: result,
+    });
+
+    logger.info(`${LoggerMessages.infoMessages.exited} checkCompanyBuName`, { filepath: filePath })
+};
+
 
 export default {
     updateCertificate,
@@ -802,5 +816,6 @@ export default {
     updatePendingCompanyAdmin,
     getCompanyByRoleDummy,
     approveCompany,
-    createExtVendorCompany
+    createExtVendorCompany,
+    checkCompanyBuName
 };
