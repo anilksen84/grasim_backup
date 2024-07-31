@@ -325,6 +325,8 @@ const addOrderProductForCsv = async (value, company_key_id, productName) => {
   if (value.GPG == '') {
     value.GPG = 0;
   }
+  value.company_key_id = company_key_id
+  console.log("KHANS,", company_key_id)
   //const orderProductEntity = new OrderProductEntityMapper().map({productQty, productId, productDescription, productUom, GLM, MPG, GPG, blendPercentage, userId, orderId});
 
   const data1 = await orderDAO.checkCompanyTypeMapping({ company_key_id });
@@ -350,13 +352,13 @@ const addOrderProductForCsv = async (value, company_key_id, productName) => {
   if (value.product_id == 0) {
 
     value.product_name = productName;
-    value.company_key_id = company_key_id
+    
     productIds = await addProductByProductName(value)
-console.log('productIds',productIds)
+console.log('productIds',productIds, value)
     if (productIds == 0) {
-      b_result = 1;
+      b_result = -2;
     } else {
-      b_result = 0;
+      b_result = 1;
     }
   }
 
@@ -482,13 +484,13 @@ const addProductByProductName = async (value) => {
   if (checkExist > 0) {
 
     if (v_companytype != 'BR') {
-      value.company_key_id = null;
+      // value.company_key_id = null;
     }
     console.log('ZNNN')
     const data3 = await orderDAO.getCountProductByProductName(value);
 
     const checkExist2 = data3[0].total;
-    console.log('checkE', checkExist2)
+    console.log('checkE', checkExist2,data3)
     if (checkExist2 > 0) {
 
       const data4 = await orderDAO.getProductIdByProductName(value);
@@ -724,7 +726,14 @@ console.log('comapcny',userId)
 
     // }
 
-    let checkPurchaseCount = value.getByPurchaseOrder(entities[i].purchase_order)
+    let checkPurchaseCount = value.getByPurchaseOrder(entities[i].purchase_order) 
+    let checkCompanyCount = value.getBySupplierCompanyNameCount(entities[i].supplier_company_name)
+    console.log("CSV Check",checkCompanyCount.length , checkPurchaseCount.length)
+if(checkCompanyCount.length!=checkPurchaseCount.length){
+  var err_message = 'Row no# ' + rowcount + ' same invoice number '+ entities[i].purchase_order + ' for different companies #  ' + entities[i].supplier_company_name;
+  err_message = {rowcount:err_message}
+  errors.push(err_message);
+}
 
     if(checkPurchaseCount.length > 1){
       let checkPurchaseAndSupplierCount = value.getByPurchaseOrderAndSupplierCompanyName(entities[i].purchase_order, entities[i].supplier_company_name)
@@ -835,19 +844,27 @@ else if (checkExists12 > 0) {
 
       }
 
+      if (b_result_add_order_product == -2) {
+
+        var err_message = 'Row no # ' + rowcount + ' Product # ' + entities[i].product + ' does not exist for this Purchase order # ' + entities[i].purchase_order;
+        err_message = {rowcount:err_message}
+        errors.push(err_message);
+
+      }
+
       if (b_result_add_order_product == 1) {
 
               if (entities[i].link_purchase_order != null)  {
                 if(entities[i].link_purchase_order != '') {
 console.log('codeHere1', entities[i].link_purchase_order)
                 const checkExist4 = await orderDAO.getCountOrderByOrderNumber({ linkPurchaseOrder: entities[i].link_purchase_order, companyKeyId: companyId })
-
+                console.log('codeHere12',checkExist4)
                 if (checkExist4 > 0) {
 
                   const linkedOrderId = await orderDAO.getOrderIdByOrderNumberCSV({ linkPurchaseOrder: entities[i].link_purchase_order, companyKeyId: companyId })
 
                   const linkedCompanyKeyId = await orderDAO.getOrderCompanyIdBylinkedNumber({ linkedOrderId: linkedOrderId })
-
+                  console.log("KHANSSS", linkedCompanyKeyId)
                   if (linkedOrderId > 0) {
 
                     await linkOrder(orderId, companyId, linkedOrderId, linkedCompanyKeyId)
@@ -1042,7 +1059,7 @@ const getOrderEmailUsers = async (value) => {
 
 //  to get the orderId by orderNumber
 const getOrderIdByOrderNumber = async (order_number, order_companykeyid) => {
-  console.log('here11', order_number)
+  console.log('KHANsss', order_number)
   let orderid;
   const checkOrderExists = await orderDAO.checkIsOrderExists(order_number, order_companykeyid, "orders", "order_number", "order_company_key_id");
   console.log('here11', checkOrderExists)
@@ -1143,7 +1160,7 @@ const linkOrder = async (orderId, orderCompanyKeyId, linkedOrderId, linkedCompan
   let orderLinkingId;
   let checkExists = 0;
   let b_result;
-
+console.log("LINKING", orderId)
   const data = await orderDAO.checkOrderExists(orderId, orderCompanyKeyId, "order_linking", "order_id", "order_company_key_id");
   checkExists = data[0]?.count || 0;
 
