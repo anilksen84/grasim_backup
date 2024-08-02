@@ -8,7 +8,8 @@ product.use(authHandler.checkTokenValidation)
 // TO GET THE PRODUCT TYPE
 product.get("/type", productController.getProductType)
 
-
+// Route to check for the duplicate Product name for create and update Product from the Admin Section
+product.get("/check-duplicate-product", productController.checkDuplicateProduct)  // to check for the duplicate product name
 
 
 // TO GET THE PRODUCT UOM

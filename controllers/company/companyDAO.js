@@ -82,7 +82,7 @@ const getPendingCompaniesCount = async (companyId) => {
 }
 
 const getCompaniesByCompanyTypeId = async (companyTypeId) => {
-    return await sequelize.query(`SELECT ctm.company_key_id , c.company_name
+    return await sequelize.query(`SELECT ctm.company_id , c.company_name
                                             FROM company_type_map ctm 
                                             INNER JOIN company c ON c.company_id = ctm.company_id and c.is_deleted = 0 and c.is_active=1
                                             WHERE ctm.company_type_id = $1
@@ -1615,7 +1615,6 @@ const updateCompanyAdmin = async (value,transaction) => {
     const result = await sequelize.query(`UPDATE  company SET 
                                             company_name = $companyName,
                                             company_address = $address,
-                                            parent_company_id = $parentCompanyId,
                                             company_url = $url,
                                             company_desc = $description,
                                             company_gst = $gst,
@@ -1653,7 +1652,7 @@ const updateCompanyAdmin = async (value,transaction) => {
 
 const createCompanyTypeMap = async (value,transaction) => {
     const result = await sequelize.query(`INSERT INTO company_type_map (company_key_id, company_id, company_type_id) 
-  VALUES ((select MAX(company_key_id) from company_type_map) + 1, $companyId, $companyTypeId);`,
+  VALUES ($companyId, $companyId, $companyTypeId);`,
         {
             bind: value,
             type: QueryTypes.INSERT,
@@ -2196,6 +2195,21 @@ VALUES ((select max(company_bu_id) from company_bu) + 1, $companyId, $companyBuN
     return true
 }
 
+const createBuCompanyForCompany = async (value,t) => {
+    const res = await sequelize.query(`INSERT INTO company_bu (company_bu_id,company_id,company_bu_name, company_bu_address,
+    country, state, city, zip, email_address, isd_code , phone_number,
+    created_by, created_date)
+VALUES ((select max(company_bu_id) from company_bu) + 1, $companyId, $companyName, $address,
+    $country, $state, $city, $zip, $emailAddress, $isdCode , $phoneNumber,
+    1, now());`, {
+        type: QueryTypes.INSERT,
+        bind: value,
+        transaction: t
+    })
+
+    return true
+}
+
 
 
 export default {
@@ -2292,5 +2306,6 @@ export default {
     updateBuCompany,
     createBuCompany,
     getUserIdDetails,
-    checkBuCompanyExists
+    checkBuCompanyExists,
+    createBuCompanyForCompany
 }
