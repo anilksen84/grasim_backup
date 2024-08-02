@@ -48,11 +48,10 @@ const checkUser = Joi.object().keys({
 }).options({ abortEarly: false })
 
 const addUserValidator = Joi.object().keys({
-    prefix: Joi.string().required(),
+    prefix: Joi.string().allow('', null),
     firstName: Joi.string().required(),
     lastName: Joi.string().required(),
-    email: Joi.string()
-        .email({ minDomainSegments: 2, tlds: { allow: ['com', 'net'] } }).required(), // EMAIL VALIDATION
+    email: Joi.string().required(), // EMAIL VALIDATION
     isdCode: Joi.string().required(),
     phoneNumber: Joi.string().required(),
     password: Joi.string().required(),
