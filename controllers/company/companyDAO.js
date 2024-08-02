@@ -82,7 +82,7 @@ const getPendingCompaniesCount = async (companyId) => {
 }
 
 const getCompaniesByCompanyTypeId = async (companyTypeId) => {
-    return await sequelize.query(`SELECT ctm.company_key_id , c.company_name
+    return await sequelize.query(`SELECT ctm.company_id , c.company_name
                                             FROM company_type_map ctm 
                                             INNER JOIN company c ON c.company_id = ctm.company_id and c.is_deleted = 0 and c.is_active=1
                                             WHERE ctm.company_type_id = $1
