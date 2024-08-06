@@ -90,3 +90,4 @@ export const getKeyCloakAdminURL = (userId) => {
 export const getKeyCloakUserByEmailURL = (email) => {
     return `${process.env.KEYCLOAK_SERVER_URL}/admin/realms/${process.env.KEYCLOAK_REALM}/users?email=${email}`
 }
+

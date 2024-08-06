@@ -50,6 +50,9 @@ const checkTokenValidation = (req, res, next) => {
           userService
             .getUserById({ userId: parseInt(response.data.sub) })
             .then((data) => {
+              if (data.length < 0) {
+                throw new APIError(httpStatus.NOT_FOUND, "USER NOT FOUND")
+              }
               const user = {
                 userId: data[0].userId,
                 companyTypeId: data[0].company.companyTypeId,

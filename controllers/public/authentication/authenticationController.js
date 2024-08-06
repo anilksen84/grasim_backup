@@ -92,7 +92,6 @@ const getUserbyEmail = async (req, res) => {
     return
   }
   const user = await authenticationDAO.getUserFromUserEmail(req.params.email);
-  console.log(user)
   if (user) {
     const userData = {
       id: user.user_id,
@@ -126,7 +125,6 @@ const getUserbyEmail = async (req, res) => {
 
 const verifyPassword = async (req, res) => {
   const user = await authenticationDAO.getUserFromUserEmail(req.params.email);
-  console.log("VERIFY PASSWORD  ", user)
   const authHeader = req.headers['authorization']
   if (authHeader.slice(7, authHeader.length) !== process.env.KEYCLOAK_SECRET) {
     res.status(httpStatus.INTERNAL_SERVER_ERROR).send("UNAUTHORIZED")
