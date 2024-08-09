@@ -141,7 +141,7 @@ const getOrderIdByOrderNumberCSV = async (value) => {
     console.log("LINKed", value)
     const res = await sequelize.query(`SELECT order_id FROM orders
     WHERE 	order_number = $linkPurchaseOrder
-    AND order_company_key_id = $companyKeyId
+    AND supplier_company_key_id = $companyKeyId
     AND is_deleted = 0 AND is_cancelled = 0`,
         {
             bind: value,

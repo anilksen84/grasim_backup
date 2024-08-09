@@ -39,10 +39,10 @@ const getPendingCompanies = async (companyId) => {
                                             u.user_id,
                                             u.first_name,
                                             u.last_name,
-                                            u.phone_number,
+                                            c.phone_number,
                                             u.prefix,
                                             up.prefix_name,
-                                            u.additional_phone,
+                                            c.additional_phone,
                                             c.awards,
                                             c.additional_email,
                                             cb.company_bu_name,
@@ -1379,7 +1379,7 @@ const getAllActiveCompaniesDownload = async (values) => {
     return activecompaniesdata;
 };
 
-const getAllActiveCompaniesCount = async (values) => {
+const getAllActiveCompaniesCount = async (values) => { 
     const activecompaniesdata = await sequelize.query(
         `SELECT 
             COUNT(c.company_id)			
@@ -1407,6 +1407,13 @@ const getAllActiveCompaniesCount = async (values) => {
 };
 //DAO to get all the pending companies based on serach_text, page_size, page_number, company_type_name, country_name, active_status
 const getAllPendingCompanies = async (values) => {
+    let query;
+    if(values.approvalStatus === 4){
+         query = `c.is_active != 1`
+    }
+    else{
+        query = `c.is_active = ${values.approvalStatus}`
+    }
     const pendingcompaniesdata = await sequelize.query(
         `SELECT
         ctm.company_key_id,
@@ -1448,7 +1455,7 @@ const getAllPendingCompanies = async (values) => {
             OR ct.company_type_name ILIKE concat($searchText :: varchar, '%'))
         AND ( $companyTypeName :: varchar is null or $companyTypeName :: varchar = '' or company_type_name = ANY (String_to_array($companyTypeName :: varchar,',')))
         AND ($country :: varchar is null or $country :: varchar ='' or c.country = ANY (String_to_array($country :: varchar,',')))
-        AND ($approvalStatus :: integer is null or $approvalStatus :: integer is null or c.is_active IN (select is_active from company as c where c.is_active= $approvalStatus :: integer))        
+        AND ($approvalStatus :: integer is null or $approvalStatus :: integer is null or c.is_active IN (select is_active from company as c where ${query}))         
         ORDER BY c.company_id DESC LIMIT $pageSize OFFSET $recordStartCount`,
         {
             type: QueryTypes.SELECT,
@@ -1459,6 +1466,13 @@ const getAllPendingCompanies = async (values) => {
 };
 
 const getAllPendingCompaniesCount = async (values) => {
+    let query;
+    if(values.approvalStatus === 4){
+         query = `c.is_active != 1`
+    }
+    else{
+        query = `c.is_active = ${values.approvalStatus}`
+    }
     const pendingcompaniesdata = await sequelize.query(
         `SELECT
         COUNT(c.company_id)		
@@ -1477,7 +1491,7 @@ const getAllPendingCompaniesCount = async (values) => {
             OR ct.company_type_name ILIKE concat($searchText :: varchar, '%'))
         AND ( $companyTypeName :: varchar is null or $companyTypeName :: varchar = '' or company_type_name = ANY (String_to_array($companyTypeName :: varchar,',')))
         AND ($country :: varchar is null or $country :: varchar ='' or c.country = ANY (String_to_array($country :: varchar,',')))
-        AND ($approvalStatus :: integer is null or $approvalStatus :: integer is null or c.is_active IN (select is_active from company as c where c.is_active= $approvalStatus :: integer))`,
+        AND ($approvalStatus :: integer is null or $approvalStatus :: integer is null or c.is_active IN (select is_active from company as c where ${query}))`,
         {
             type: QueryTypes.SELECT,
             bind: values,
