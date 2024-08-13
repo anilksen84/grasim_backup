@@ -59,16 +59,13 @@ class Entity {
             .filter((entity) => entity.supplier_company_name == supplier_company_name)
     }
 
-
-
     getByPurchaseOrderAndSupplierCompanyNameAndProduct(purchase_order, supplier_company_name, product) {
-
         return this.entities.filter((entity) => entity.purchase_order == purchase_order)
             .filter((entity) => entity.supplier_company_name == supplier_company_name)
             .filter((entity) => entity.product == product)
-
-
-
+    }
+    getBySupplierCompanyNameCount(supplier_company_name) {
+        return this.entities.filter((entity) => entity.supplier_company_name == supplier_company_name)
     }
 
 }

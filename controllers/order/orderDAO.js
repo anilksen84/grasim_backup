@@ -68,6 +68,7 @@ const getOrderProduct = async (value) => {
 };
 
 const checkOrderExists = async (order_number, order_companykeyid, table_name, column_name1, column_name2) => {
+    console.log("LINKING11", order_number)
     const value = { order_number, order_companykeyid, table_name, column_name1, column_name2 };
     return await sequelize.query(`SELECT COUNT(*) FROM ${table_name}
     WHERE 	${column_name1} = $order_number
@@ -137,9 +138,10 @@ const getOrderIdByOrderNumber = async (value) => {
 }
 
 const getOrderIdByOrderNumberCSV = async (value) => {
+    console.log("LINKed", value)
     const res = await sequelize.query(`SELECT order_id FROM orders
-    WHERE 	order_number = $order_number
-    AND order_company_key_id = $order_companykeyid
+    WHERE 	order_number = $linkPurchaseOrder
+    AND supplier_company_key_id = $companyKeyId
     AND is_deleted = 0 AND is_cancelled = 0`,
         {
             bind: value,
@@ -387,10 +389,10 @@ const insertOrder = async (value) => {
     console.log(value)
     return await sequelize.query(`INSERT INTO orders (order_id,
         order_number, order_company_key_id, supplier_company_key_id, 
-        order_date, order_expected_date, order_description,order_status, asset_id, created_by)
+        order_date, order_expected_date, order_description,order_status, asset_id, created_by,created_date)
     VALUES (
 (select max(order_id) from orders)+1,$order_number, $order_company_key_id, $supplier_company_key_id,
-        $order_date, $order_expected_date, $order_description, $order_status, $asset_id, $created_by )`,
+        $order_date, $order_expected_date, $order_description, $order_status, $asset_id, $created_by,now())`,
 
         //return 
         {
@@ -1030,7 +1032,7 @@ const getCountProductByProductName = async (value) => {
     console.log('pppp', value)
     return await sequelize.query(`SELECT COUNT(*) as total FROM product 
     WHERE product_name = $product_name
-        AND company_key_id = $company_key_id
+       -- AND company_key_id = $company_key_id
         AND product_type_id IN (SELECT pam.product_type_id FROM company_type_map ctm
             INNER JOIN product_access_map pam 
                 ON pam.company_type_id = ctm.company_type_id AND pam.map_type='ORP'
@@ -1065,7 +1067,7 @@ const getProductIdByProductName = async (value) => {
 
         return await sequelize.query(`SELECT product_id FROM product 
     WHERE product_name = $product_name
-    AND company_key_id = $company_key_id
+  -- AND company_key_id = $company_key_id
     AND product_type_id IN (SELECT pam.product_type_id FROM company_type_map ctm
         INNER JOIN product_access_map pam 
             ON pam.company_type_id = ctm.company_type_id AND pam.map_type='ORP'
@@ -1485,9 +1487,9 @@ const updateCsv = async (value) => {
 }
 
 const getCountOrderByOrderNumber = async (value) => {
-
+console.log("KHANS0000", value)
     const res = await sequelize.query(`SELECT COUNT(*) from orders 
-                                        WHERE order_number = $linkPurchaseOrder'
+                                        WHERE order_number = $linkPurchaseOrder
                                         AND supplier_company_key_id=$companyKeyId and is_deleted =0`,
         {
             bind: value,

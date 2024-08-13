@@ -36,7 +36,7 @@ app.use(express.static("uploadFolder"));
 if (process.env.CORS_ENABLED == "Y") {
   app.use(
     cors({
-      origin: [process.env.CORS_DOMAIN, "http://localhost:8080"], // Allow only specific origin
+      origin: [process.env.CORS_DOMAIN, 'https://localhost:8081'], // Allow only specific origin
       methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"], // Allowed methods
       allowedHeaders: [
         "Content-Type",

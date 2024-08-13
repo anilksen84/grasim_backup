@@ -1396,7 +1396,8 @@ const patchShipment = async (req, res) => {
     const result = await shipmentServices.placeShipmentServices(validationData);
     res.status(httpStatus.OK).send({
       error: 0,
-      msg: SHIPMENTS.ADDED_SUCCESS_MESSAGE,
+      success: true,
+      msg: SHIPMENTS.PLACED_SUCCESS_MESSAGE,
       data: result,
     });
   } else if (req.body.action == SHIPMENTS.REVERSAL) {
