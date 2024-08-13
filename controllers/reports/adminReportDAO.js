@@ -417,7 +417,7 @@ case
 	 ELSE st1.consume_product_qty
     END AS consume_product_qty,
     st1.stock_product_uom,st1.consumed_product_name,st1.consumed_product_blend
-    from trc_rep  JOIN stocktemp2 as st1 ON st1.shipment_id = trc_rep.shipment_id where trc_rep.is_deleted = 0 limit 10;
+    from trc_rep  JOIN stocktemp2 as st1 ON st1.shipment_id = trc_rep.shipment_id where trc_rep.is_deleted = 0;
 `,
         {
             
