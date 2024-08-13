@@ -16,7 +16,9 @@ const register = async (value) => {
 
 
     value.isActive = 2
-    value.additionalIsdCode = 2
+    if(value.additionalIsdCode == ''){
+        value.additionalIsdCode = null
+    }
     if (value.companyRolesIds == '') {
         var singleVal = value.companyTypeId;
         var rolesIds = [singleVal]

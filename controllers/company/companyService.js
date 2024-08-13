@@ -699,6 +699,9 @@ const updateCompanyAdmin = async (value) => {
         "Please select atleast 2 VCPs for IP"
       );
     }
+  }else{
+    var singleVal = value.companyTypeId;
+    var rolesIds = [singleVal];
   }
 
   value.parentCompanyId = 0;
@@ -758,7 +761,7 @@ const updateCompanyAdmin = async (value) => {
 
         // }
 
-        await companyDAO.deleteCompanyRoles(value);
+        await companyDAO.deleteCompanyRoles(value); 
 
         // var rolesIds = value.companyRolesIds
         // var array = new Array();
@@ -841,6 +844,9 @@ const updatePendingCompanyAdmin = async (value) => {
         "Please select atleast 2 VCPs for IP"
       );
     }
+  }else{
+    var singleVal = value.companyTypeId;
+    var rolesIds = [singleVal];
   }
 
   //  const t = await sequelize.transaction();
