@@ -21,6 +21,7 @@ import UploadShipmentEntityMapper from '../../utils/entityMapper/UploadShipmentE
 import UploadProductEntityMapper from '../../utils/entityMapper/UploadProductEntityMapper.js';
 import orderServices from '../order/orderServices.js';
 import shipmentService from '../shipment/shipmentService.js';
+import productService from '../product/productService.js';
 import { LoggerMessages, orderErrorMessage } from '../../utils/Messages.js'
 import { logger } from "../../config/logger.js"; 
 import { fileURLToPath } from "url";
@@ -106,6 +107,11 @@ class ProductEntity {
     set(value, userId) {
         const order = new UploadProductEntityMapper().map(value, userId)
         this.productEntities.push(order)
+    }
+
+    checkProductDublicate(product_name) {
+        return this.productEntities.filter((entity) => entity.product_name == product_name)
+            
     }
    
 }

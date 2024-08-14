@@ -312,6 +312,7 @@ const ProductValidator = Joi.object().keys({
     'product_unit*': Joi.string().valid("kg", "Meter", "Pieces").required(),
 
     'product_type*': Joi.string().valid("Greige Fabric", "Finished Fabric", "Garment", "Pulp Product", "Forest Product", "Flatknitter Product", "Yarn Dyeing Product").required(),
+    
             
         
     

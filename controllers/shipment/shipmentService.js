@@ -1720,11 +1720,17 @@ const uploadProductServices = async (value, companyId, userId) => {
   const checkExists = value.productEntities.length;
   const data1 = value.productEntities;
 
+  if (checkExists < 1) {
+    var err_message = "Please fill all required fields";
+    err_message = { err_message };
+    errors.push(err_message);
+  }
+
   console.log("length", data1);
 
   if (checkExists > 0) {
     for (let i = 0; i < checkExists; i++) {
-      const rowcount = i + 1;
+      const rowcount = i + 2;
 
       const getProductCategoryTypeId =
         await shipmentDAO.getProductCategoryTypeId({
@@ -1735,6 +1741,37 @@ const uploadProductServices = async (value, companyId, userId) => {
         const productExist = await shipmentDAO.checkProductExists({
           productName: data1[i].product_name,
         });
+
+        const uomCheck = await shipmentDAO.getProductUom({
+          uom: data1[i].product_unit,
+          productTypeId : getProductCategoryTypeId
+        });
+
+        if(uomCheck < 1){
+          const err_message =
+            "Row no # " +
+            rowcount +
+            " Product Unit #"+ data1[i].product_unit+" is not correct with product type #" + data1[i].product_type;
+          // console.log('buyer1 ', err_message)
+
+          errors.push({ err_message });
+        }
+
+        const checkExist6 =
+              await value.checkProductDublicate(
+                data1[i].product_name
+              );
+
+              if(checkExist6.length > 1){
+                const err_message =
+                  "Row no # " +
+                  rowcount +
+                  " Dublicate Product #"+ data1[i].product_name+" in csv";
+                // console.log('buyer1 ', err_message)
+      
+                errors.push({ err_message });
+              }
+
         if (productExist > 0) {
           const err_message =
             "Row no # " +
