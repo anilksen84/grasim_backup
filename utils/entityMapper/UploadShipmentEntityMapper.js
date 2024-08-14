@@ -10,25 +10,25 @@ class UploadShipmentEntityMapper extends IEntityMapper {
 
     map(data, userId) {
         const uploadShipmentEntity = new UploadShipmentEntity()
-        uploadShipmentEntity.invoice_number = data['invoice_number*']
-        uploadShipmentEntity.invoice_date = data['invoice_date*']
-        uploadShipmentEntity.supplier_name = data['supplier_name*']
-        uploadShipmentEntity.buyer_name = data['buyer_name*']
-        uploadShipmentEntity.shipment_description = data['shipment_description'] != undefined ? data['shipment_description'] : null
-        uploadShipmentEntity.transport_mode = data['transport_mode'] != undefined ? data['transport_mode'] : null
-        uploadShipmentEntity.product_lot_number = data['product_lot_number'] != undefined ? data['product_lot_number'] : null
-        uploadShipmentEntity.product = data['product*']
-        uploadShipmentEntity.product_description = data['product_description'] != undefined ? data['product_description'] : null
-        uploadShipmentEntity.product_quantity = data['product_quantity*']
-        uploadShipmentEntity.product_unit = data['product_unit*']
-        uploadShipmentEntity.consumed_product = data['consumed_product*']
-        uploadShipmentEntity.consumed_unit = data['consumed_unit*']
-        uploadShipmentEntity.consumed_quantity = data['consumed_quantity*']
-        uploadShipmentEntity.blend_percentage = data['blend_percentage*'] != undefined ? data['blend_percentage*'] : null
-        uploadShipmentEntity.seller_unit = data['seller_unit'] != undefined ? data['seller_unit'] : null
+        uploadShipmentEntity.invoice_number = data['Invoice Number*']
+        uploadShipmentEntity.invoice_date = data['Invoice Date*']
+        uploadShipmentEntity.supplier_name = data['Supplier Name*']
+        uploadShipmentEntity.buyer_name = data['Buyer Name*']
+        uploadShipmentEntity.shipment_description = data['Shipment Description'] != undefined ? data['Shipment Description'] : null
+        uploadShipmentEntity.transport_mode = data['Transport Mode'] != undefined ? data['Transport Mode'] : null
+        uploadShipmentEntity.product_lot_number = data['Product Lot Number'] != undefined ? data['Product Lot Number'] : null
+        uploadShipmentEntity.product = data['Product Name*']
+        uploadShipmentEntity.product_description = data['Product Description'] != undefined ? data['Product Description'] : null
+        uploadShipmentEntity.product_quantity = data['Product Quantity*']
+        //uploadShipmentEntity.product_unit = data['product_unit*']
+        uploadShipmentEntity.consumed_product = data['Consumed Quantity*']
+       // uploadShipmentEntity.consumed_unit = data['consumed_unit*']
+        //uploadShipmentEntity.consumed_quantity = data['consumed_quantity*']
+        uploadShipmentEntity.blend_percentage = data['Blend % of Birla Fibre*'] != undefined ? data['Blend % of Birla Fibre*'] : null
+       // uploadShipmentEntity.seller_unit = data['seller_unit'] != undefined ? data['seller_unit'] : null
         uploadShipmentEntity.created_by = userId
-        uploadShipmentEntity.buyer_unit = data['buyer_unit'] != undefined ? data['buyer_unit'] : null
-        uploadShipmentEntity.buyer_order_number = data['buyer_order_number'] != undefined ? data['buyer_order_number'] : null
+       // uploadShipmentEntity.buyer_unit = data['buyer_unit'] != undefined ? data['buyer_unit'] : null
+        uploadShipmentEntity.buyer_order_number = data['buyer order number'] != undefined ? data['buyer order number'] : null
         uploadShipmentEntity.received_invoice_number = data['received_invoice_number*'] != undefined ? data['received_invoice_number*'] : null
         return uploadShipmentEntity
 

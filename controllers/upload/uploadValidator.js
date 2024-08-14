@@ -128,7 +128,7 @@ const OrderValidator = Joi.object().keys({
 
 const ShipmentValidator = Joi.object().keys({
     companyTypeId: Joi.number().required(),
-    'invoice_number*': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).required().error(errors => {
+    'Invoice Number*': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).required().error(errors => {
         errors.forEach(err => {
             switch (err.code) {
                 case "string.pattern.invert.base":
@@ -140,9 +140,9 @@ const ShipmentValidator = Joi.object().keys({
         });
         return errors; 
     }),
-    'invoice_date*': Joi.date().format(['DD/MM/YYYY', 'DD-MM-YYYY']).raw().min('01-01-2019').max(Date.now() + ONE_YEAR).required(),
+    'Invoice Date*': Joi.date().format(['DD/MM/YYYY', 'DD-MM-YYYY']).raw().min('01-01-2019').max(Date.now() + ONE_YEAR).required(),
   
-    'supplier_name*': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).required().error(errors => {
+    'Supplier Name*': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).required().error(errors => {
         errors.forEach(err => {
             switch (err.code) {
                 case "string.pattern.invert.base":
@@ -154,7 +154,7 @@ const ShipmentValidator = Joi.object().keys({
         });
         return errors;
     }),
-    'buyer_name*': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).required().error(errors => {
+    'Buyer Name*': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).required().error(errors => {
         errors.forEach(err => {
             switch (err.code) {
                 case "string.pattern.invert.base":
@@ -183,11 +183,11 @@ const ShipmentValidator = Joi.object().keys({
                 })
             }
         ]),
-    'shipment_description': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).allow("").required(),
-    'transport_mode': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).allow("").required(),
-    'buyer_order_number': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).allow("").required(),
-    'product_lot_number': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).allow("").required(),
-    'product*': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).required().error(errors => {
+    'Shipment Description': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).allow("").required(),
+    'Transport Mode': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).allow("").required(),
+    //'buyer_order_number': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).allow("").required(),
+    'Product Lot Number': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).allow("").required(),
+    'Product Name*': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).required().error(errors => {
         errors.forEach(err => {
             switch (err.code) {
                 case "string.pattern.invert.base":
@@ -199,7 +199,7 @@ const ShipmentValidator = Joi.object().keys({
         });
         return errors;
     }),
-    'product_description': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).allow("").required().error(errors => {
+    'Product Description': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).allow("").required().error(errors => {
         errors.forEach(err => {
             switch (err.code) {
                 case "string.pattern.invert.base":
@@ -211,22 +211,16 @@ const ShipmentValidator = Joi.object().keys({
         });
         return errors;
     }),
-    'product_quantity*': Joi.alternatives().conditional('companyTypeId',
+    'Product Quantity*': Joi.alternatives().conditional('companyTypeId',
         {
             is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.TRADER,COMPANIES.GARMENT_MANUFACTURER),
             then: Joi.number().precision(3).required(),
             otherwise: Joi.number().positive().required()
         }
     ), 
-    'product_unit*': Joi.alternatives().conditional('companyTypeId',
-        {
-            is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.TRADER),
-            then: Joi.string().valid("kg", "Meter").required(),
-            otherwise: Joi.string().valid("Pieces").required()
-        }
-    ),
+    
 
-    'consumed_product*': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).required().error(errors => {
+    'Consumed Quantity*': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).required().error(errors => {
         errors.forEach(err => {
             switch (err.code) {
                 case "string.pattern.invert.base":
@@ -239,25 +233,12 @@ const ShipmentValidator = Joi.object().keys({
         return errors;
     }),
     
-    'consumed_quantity*': Joi.alternatives().conditional('companyTypeId',
-        {
-            is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.GARMENT_MANUFACTURER, COMPANIES.TRADER),
-            then: Joi.number().precision(3).required(),
-            otherwise: Joi.number().precision(0).required()
-        }
-    ),
-    'consumed_unit*': Joi.alternatives().conditional('companyTypeId',
-        {
-            is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER,COMPANIES.GARMENT_MANUFACTURER, COMPANIES.TRADER),
-            then: Joi.string().valid("kg", "Meter").required(),
-            otherwise: Joi.string().valid("Pieces").required()
-        }
-    ),
+    
 
-    'seller_unit': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).allow("").required(),
-    'buyer_unit': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).allow("").required(),
-    'buyer_order_number': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).allow("").required(),
-    'blend_percentage*': Joi.number().required().min(1).max(100).precision(0),
+    //'seller_unit': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).allow("").required(),
+    //'buyer_unit': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).allow("").required(),
+    'buyer order number': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).allow("").required(),
+    'Blend % of Birla Fibre*': Joi.number().required().min(1).max(100).precision(0),
     
     'received_invoice_number*': Joi.alternatives().conditional('companyTypeId',
         {
