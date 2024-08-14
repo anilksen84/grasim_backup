@@ -1719,7 +1719,7 @@ const uploadProductServices = async (value, companyId, userId) => {
   const errors = [];
   const checkExists = value.productEntities.length;
   const data1 = value.productEntities;
-
+console.log('yaha',checkExists)
   if (checkExists < 1) {
     var err_message = "Please fill all required fields";
     err_message = { err_message };
