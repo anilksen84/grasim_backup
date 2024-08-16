@@ -232,6 +232,63 @@ const ShipmentValidator = Joi.object().keys({
         });
         return errors;
     }),
+
+    'Grams Per Square Meter (GSM)*': Joi.alternatives().conditional('companyTypeId',
+        {
+            is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.TRADER,COMPANIES.GARMENT_MANUFACTURER),
+            then: Joi.number().precision(3).required(),
+            otherwise: Joi.number().positive().required()
+        }
+    ), 
+
+    'Fabric Width (In Inches)*': Joi.alternatives().conditional('companyTypeId',
+        {
+            is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.TRADER,COMPANIES.GARMENT_MANUFACTURER),
+            then: Joi.number().precision(3).required(),
+            otherwise: Joi.number().positive().required()
+        }
+    ), 
+
+    'Ends Per Inch (EPI)*': Joi.alternatives().conditional('companyTypeId',
+        {
+            is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.TRADER,COMPANIES.GARMENT_MANUFACTURER),
+            then: Joi.number().precision(3).required(),
+            otherwise: Joi.number().positive().required()
+        }
+    ), 
+
+
+    'Meters Per Garment (MPG)*': Joi.alternatives().conditional('companyTypeId',
+        {
+            is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.TRADER,COMPANIES.GARMENT_MANUFACTURER),
+            then: Joi.number().precision(3).required(),
+            otherwise: Joi.number().positive().required()
+        }
+    ), 
+
+    'Grams Per Linear Meter (GLM)*': Joi.alternatives().conditional('companyTypeId',
+        {
+            is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.TRADER,COMPANIES.GARMENT_MANUFACTURER),
+            then: Joi.number().precision(3).required(),
+            otherwise: Joi.number().positive().required()
+        }
+    ), 
+
+    'Picks Per Inch (PPI)*': Joi.alternatives().conditional('companyTypeId',
+        {
+            is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.TRADER,COMPANIES.GARMENT_MANUFACTURER),
+            then: Joi.number().precision(3).required(),
+            otherwise: Joi.number().positive().required()
+        }
+    ), 
+
+    'Process Selection*': Joi.alternatives().conditional('companyTypeId',
+        {
+            is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.TRADER,COMPANIES.GARMENT_MANUFACTURER),
+            then: Joi.number().precision(3).required(),
+            otherwise: Joi.number().positive().required()
+        }
+    ), 
     
     
 

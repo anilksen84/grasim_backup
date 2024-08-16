@@ -1912,7 +1912,7 @@ const getpulpConversionFactorId = async (value) => {
 const getUserCompanyDetails = async (value) => { 
     const res = await sequelize.query(`SELECT u.user_id, u.email, u.first_name, u.last_name ,u.notify_users_email, c.company_name, u.password
 	FROM users u, company c 
-	WHERE u.company_key_id = $companyId and c.email_address = u.email and c.company_id = u.company_key_id LIMIT 1`, {
+	WHERE u.company_key_id = $companyId and c.company_id = u.company_key_id LIMIT 1`, {
         type: QueryTypes.SELECT,
         bind: value
     })
