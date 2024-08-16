@@ -7,7 +7,7 @@ banner.use(authHandler.checkTokenValidation)
 
 banner.get("/:bannerId", authHandler.checkAdmin, bannerController.getBannerById)
 
-banner.get("/", authHandler.checkAdmin, bannerController.getBanners)
+banner.get("/", bannerController.getBanners)
 
 banner.post("/", authHandler.checkAdmin, bannerController.addBanner)
 
