@@ -136,11 +136,11 @@ const uploadFile = async (req, res) => {
     
 
     // 1
-    if (name.slice(name.length - 3, name.length) !== 'csv') {
+    if (name.slice(name.length - 4, name.length) !== 'xlsx') {
         res.status(httpStatus.UNSUPPORTED_MEDIA_TYPE)
             .send({
                 success: false,
-                msg: "INVALID FILE TYPE"
+                msg: "INVALID FILE TYPE1"
             })
         return
     }
@@ -150,14 +150,20 @@ const uploadFile = async (req, res) => {
     // 2
     await uploadService.uploadFile(file, uploadPath)
 
-    const workbook = XLSX.readFile(uploadPath, {header: 1});
+    const workbook = XLSX.readFile(uploadPath, {header: 1,cellDates: true,raw: false,dateNF: 'dd/MM/yyyy'});
 
     workbook.SheetNames.forEach((sheetName) => {
         var header = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header:1,raw: false,
             dateNF: ['DD-MM-YYYY']})[0]
+
+       // var header = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName][0])
+
+        //console.log('headerAnil',header)
         
         var temp = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { defval: "" , header: 0,
         raw: false})
+
+        console.log('headerAnil',temp)
         //3
         rows.push(...temp)
         headers.push(...header)
@@ -188,6 +194,8 @@ const uploadFile = async (req, res) => {
         }  
 
         if (type == 'Shipment') { 
+
+            console.log('shipment',row)
 
             logger.info(`${LoggerMessages.infoMessages.entered} ShipmentUpload`,{filepath: filePath})
             

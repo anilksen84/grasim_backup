@@ -1780,7 +1780,7 @@ const uploadProductServices = async (value, companyId, userId) => {
 };
 
 const uploadShipmentServices = async (value, companyId, userId) => {
-  // console.log(value);
+   console.log('start',value);
 
   // console.log('eeeeee', userId)
 

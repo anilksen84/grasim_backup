@@ -20,8 +20,8 @@ class UploadShipmentEntityMapper extends IEntityMapper {
         uploadShipmentEntity.product = data['Product Name*']
         uploadShipmentEntity.product_description = data['Product Description'] != undefined ? data['Product Description'] : null
         uploadShipmentEntity.product_quantity = data['Product Quantity*']
-        //uploadShipmentEntity.product_unit = data['product_unit*']
-        uploadShipmentEntity.consumed_product = data['Consumed Quantity*']
+        uploadShipmentEntity.consumed_product = data['Consumed Product Name*']
+        uploadShipmentEntity.consumed_quantity = data['Consumed Quantity*']
        // uploadShipmentEntity.consumed_unit = data['consumed_unit*']
         //uploadShipmentEntity.consumed_quantity = data['consumed_quantity*']
         uploadShipmentEntity.blend_percentage = data['Blend % of Birla Fibre*'] != undefined ? data['Blend % of Birla Fibre*'] : null
@@ -31,11 +31,11 @@ class UploadShipmentEntityMapper extends IEntityMapper {
         uploadShipmentEntity.buyer_order_number = data['buyer order number'] != undefined ? data['buyer order number'] : null
         uploadShipmentEntity.received_invoice_number = data['received_invoice_number*'] != undefined ? data['received_invoice_number*'] : null
         uploadShipmentEntity.gram_per_sqr_mtr = data['Grams Per Square Meter (GSM)*'] != undefined ? data['Grams Per Square Meter (GSM)*'] : null
-        uploadShipmentEntity.fabric_width = data['Fabric Width*'] != undefined ? data['Fabric Width*'] : null
-        uploadShipmentEntity.ends_per_inch = data['Ends Per Inch*'] != undefined ? data['Ends Per Inch*'] : null
-        uploadShipmentEntity.mtr_per_garment = data['Meters Per Garment*'] != undefined ? data['Meters Per Garment*'] : null
-        uploadShipmentEntity.grams_per_linear_mtr = data['Grams Per Linear Meter*'] != undefined ? data['Grams Per Linear Meter*'] : null
-        uploadShipmentEntity.picks_per_inch = data['Picks Per Inch*'] != undefined ? data['Picks Per Inch*'] : null
+        uploadShipmentEntity.fabric_width = data['Fabric Width (In Inches)*'] != undefined ? data['Fabric Width (In Inches)*'] : null
+        uploadShipmentEntity.ends_per_inch = data['Ends Per Inch (EPI)*'] != undefined ? data['Ends Per Inch (EPI)*'] : null
+        uploadShipmentEntity.mtr_per_garment = data['Meters Per Garment (MPG)*'] != undefined ? data['Meters Per Garment (MPG)*'] : null
+        uploadShipmentEntity.grams_per_linear_mtr = data['Grams Per Linear Meter (GLM)*'] != undefined ? data['Grams Per Linear Meter (GLM)*'] : null
+        uploadShipmentEntity.picks_per_inch = data['Picks Per Inch (PPI)*'] != undefined ? data['Picks Per Inch (PPI)*'] : null
         uploadShipmentEntity.process_selection = data['Process Selection*'] != undefined ? data['Process Selection*'] : null
        
         return uploadShipmentEntity
