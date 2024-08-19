@@ -3,7 +3,7 @@ import { QueryTypes } from 'sequelize'
 
 // GET PRODUCTS BY PASSING IN SEARCH_TEXT , PAGE_SIZE AND RECORD_START_COUNT
 const getAllProducts = async (searchText, pageSize, recordStartCount) => {
-    return await sequelize.query(`SELECT	p.product_id, p.product_name, p.product_description,
+    return await sequelize.query(`SELECT	p.product_id, p.product_name, p.product_description,pt.product_type_id,
                                             pt.product_type_name, 
                                             string_agg(ct.company_type_name ,', ') as company_type_name,
                                             p.product_uom             
@@ -18,7 +18,7 @@ const getAllProducts = async (searchText, pageSize, recordStartCount) => {
                                                 OR pt.product_type_name ILIKE concat($1::varchar, '%')
                                                 OR ct.company_type_name ILIKE concat($1::varchar, '%')
                                             )
-                                            GROUP BY p.product_id, p.product_name, p.product_description,pt.product_type_name
+                                            GROUP BY p.product_id, p.product_name, p.product_description,pt.product_type_name,pt.product_type_id
                                             ORDER BY p.product_id desc 
                                             LIMIT $2 OFFSET $3;`, {
         type: QueryTypes.SELECT,

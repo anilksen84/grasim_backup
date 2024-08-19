@@ -240,6 +240,7 @@ const updatePendingCompanyAdmin = Joi.object().keys({
    // firstName: Joi.string().required(), // fName
    // lastName: Joi.string().required(), // lName
     companyTypeName: Joi.string().allow(null,''), // added
+    isActive:Joi.number().required()
 });
 const companyName = Joi.object().keys({
     companyName: Joi.string().required(),

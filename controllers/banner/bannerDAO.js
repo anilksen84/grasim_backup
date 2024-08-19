@@ -10,8 +10,10 @@ const getAllBanners = async (searchText, pageSize, recordStartCount) => {
                                             end_time,
                                             is_visible_to_all,
                                             CASE 
-                                                WHEN ( EXTRACT(EPOCH FROM start_time - CURRENT_TIMESTAMP ) <= 0 )
-                                                    and (end_time is Null or (EXTRACT(EPOCH FROM end_time - CURRENT_TIMESTAMP) >= 0))
+                                               -- WHEN ( EXTRACT(EPOCH FROM start_time - CURRENT_TIMESTAMP ) <= 0 )
+                                                --    and (end_time is Null or (EXTRACT(EPOCH FROM end_time - CURRENT_TIMESTAMP) >= 0))
+                                                WHEN (DATE_PART('day', start_time - current_date) <= 0)
+                                                and (DATE_PART('day', end_time - current_date) >= 0)
                                                 then 'LIVE'
                                                 ELSE 'CLOSED'
                                             END AS banner_status
