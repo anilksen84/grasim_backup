@@ -27,7 +27,7 @@ class UploadShipmentEntityMapper extends IEntityMapper {
         uploadShipmentEntity.blend_percentage = data['Blend % of Birla Fibre*'] != undefined ? data['Blend % of Birla Fibre*'] : null
        // uploadShipmentEntity.seller_unit = data['seller_unit'] != undefined ? data['seller_unit'] : null
         uploadShipmentEntity.created_by = userId
-       // uploadShipmentEntity.buyer_unit = data['buyer_unit'] != undefined ? data['buyer_unit'] : null
+        uploadShipmentEntity.received_invoice_number = data['Supplier Invoice Number*'] != undefined ? data['Supplier Invoice Number*'] : null
         uploadShipmentEntity.buyer_order_number = data['buyer order number'] != undefined ? data['buyer order number'] : null
         uploadShipmentEntity.received_invoice_number = data['received_invoice_number*'] != undefined ? data['received_invoice_number*'] : null
         uploadShipmentEntity.gram_per_sqr_mtr = data['Grams Per Square Meter (GSM)*'] != undefined ? data['Grams Per Square Meter (GSM)*'] : null

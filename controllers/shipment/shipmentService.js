@@ -1979,7 +1979,7 @@ const uploadShipmentServices = async (value, companyId, userId) => {
             const err_message =
               "Row no # " +
               rowcount +
-              " the shipped product does not match with the order product ";
+              " The shipped product does not match with the order product ";
             errors.push({ err_message });
           }
         }

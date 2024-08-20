@@ -282,20 +282,20 @@ const ShipmentValidator = Joi.object().keys({
         }
     ), 
 
+  
 
     'Meters Per Garment (MPG)*': Joi.alternatives().conditional('companyTypeId',
         {
             is: Joi.valid(COMPANIES.INTEGRATED_PLAYER,COMPANIES.GARMENT_MANUFACTURER),
-            then: Joi.number().precision(3).required(),
-            otherwise: Joi.number().positive().required()
+            then: Joi.number().min(0.100).max(10.000).precision(3).required()
+           
         }
     ), 
 
     'Grams Per Linear Meter (GLM)*': Joi.alternatives().conditional('companyTypeId',
         {
             is: Joi.valid(COMPANIES.INTEGRATED_PLAYER,COMPANIES.GARMENT_MANUFACTURER),
-            then: Joi.number().precision(3).required(),
-            otherwise: Joi.number().positive().required()
+            then: Joi.number().min(1.000).max(500.000).precision(3).required()
         }
     ), 
 
@@ -322,7 +322,7 @@ const ShipmentValidator = Joi.object().keys({
     'buyer order number': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).allow("").required(),
     'Blend % of Birla Fibre*': Joi.number().required().min(1).max(100).precision(0),
     
-    'received_invoice_number*': Joi.alternatives().conditional('companyTypeId',
+    'Supplier Invoice Number*': Joi.alternatives().conditional('companyTypeId',
         {
             is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.GARMENT_MANUFACTURER, COMPANIES.TRADER),
             then: Joi.string().regex(/^[+=#?@-].*/, { invert: true }).allow("").required().error(errors => {
