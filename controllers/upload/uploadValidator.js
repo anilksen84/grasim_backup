@@ -218,18 +218,7 @@ const ShipmentValidator = Joi.object().keys({
             otherwise: Joi.number().positive().required()
         }
     ), 
-    'Product Name*': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).required().error(errors => {
-        errors.forEach(err => {
-            switch (err.code) {
-                case "string.pattern.invert.base":
-                    err.message = "CANNOT START WITH + or = or # or @ or -";
-                    break;
-                default:
-                    break;
-            }
-        });
-        return errors;
-    }),
+   
 
     'Consumed Product Name*': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).required().error(errors => {
         errors.forEach(err => {
@@ -319,7 +308,7 @@ const ShipmentValidator = Joi.object().keys({
 
     //'seller_unit': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).allow("").required(),
     //'buyer_unit': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).allow("").required(),
-    'buyer order number': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).allow("").required(),
+    'Purchase Order Number': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).allow("").required(),
     'Blend % of Birla Fibre*': Joi.number().required().min(1).max(100).precision(0),
     
     'Supplier Invoice Number*': Joi.alternatives().conditional('companyTypeId',

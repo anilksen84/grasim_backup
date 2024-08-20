@@ -28,7 +28,7 @@ class UploadShipmentEntityMapper extends IEntityMapper {
        // uploadShipmentEntity.seller_unit = data['seller_unit'] != undefined ? data['seller_unit'] : null
         uploadShipmentEntity.created_by = userId
         uploadShipmentEntity.received_invoice_number = data['Supplier Invoice Number*'] != undefined ? data['Supplier Invoice Number*'] : null
-        uploadShipmentEntity.buyer_order_number = data['buyer order number'] != undefined ? data['buyer order number'] : null
+        uploadShipmentEntity.buyer_order_number = data['Purchase Order Number'] != undefined ? data['Purchase Order Number'] : null
         uploadShipmentEntity.received_invoice_number = data['received_invoice_number*'] != undefined ? data['received_invoice_number*'] : null
         uploadShipmentEntity.gram_per_sqr_mtr = data['Grams Per Square Meter (GSM)*'] != undefined ? data['Grams Per Square Meter (GSM)*'] : null
         uploadShipmentEntity.fabric_width = data['Fabric Width (In Inches)*'] != undefined ? data['Fabric Width (In Inches)*'] : null
