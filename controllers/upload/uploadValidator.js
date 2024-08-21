@@ -284,11 +284,11 @@ const ProductValidator = Joi.object().keys({
     companyTypeId: Joi.number().required(),
 
     
-    'product_name*': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).max(150).required().error(errors => {
+    'product_name*': Joi.string().regex(/[$\(\)'"#*<>!$<>]/, { invert: true }).max(100).required().invalid('<', '>', '{', '}').error(errors => {
         errors.forEach(err => {
             switch (err.code) {
                 case "string.pattern.invert.base":
-                    err.message = "CANNOT START WITH + or = or # or @ or -";
+                    err.message = "Not allowed special Characters";
                     break;
                 default:
                     break;
@@ -296,11 +296,11 @@ const ProductValidator = Joi.object().keys({
         });
         return errors;
     }),
-    'product_description': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).allow("").max(250).required().error(errors => {
+    'product_description': Joi.string().regex(/[$\(\)'"#*<>!$<>]/, { invert: true }).allow("").max(300).required().error(errors => {
         errors.forEach(err => {
             switch (err.code) {
                 case "string.pattern.invert.base":
-                    err.message = "CANNOT START WITH + or = or # or @ or -";
+                    err.message = "Not allowed special Characters";
                     break;
                 default:
                     break;
@@ -309,7 +309,9 @@ const ProductValidator = Joi.object().keys({
         return errors;
     }),
     
-    'product_unit*': Joi.string().valid("kg", "Meter", "Pieces").required(),
+   // 'product_unit*': Joi.string().valid("kg", "Meter", "Pieces").required(),
+
+    'product_unit*': Joi.string().max(50).required(),
 
     'product_type*': Joi.string().valid("Greige Fabric", "Finished Fabric", "Garment", "Pulp Product", "Forest Product", "Flatknitter Product", "Yarn Dyeing Product").required(),
     
