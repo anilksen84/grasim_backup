@@ -116,7 +116,7 @@ const getActualProcessLossAll = async (search_text, from_date, to_date) => {
             WHEN st.consume_product_uom = 'Metric Ton' THEN 'kg'
             ELSE st.consume_product_uom
             END
-    ) ,',')as consume_product_uom,			
+    ) ,'  ')as consume_product_uom,			
     u.email as owner,
     (CASE 	
             WHEN vwc.company_type_shortname = 'GM' THEN 0
