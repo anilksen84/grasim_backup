@@ -245,8 +245,8 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                             <table class="twelve columns" style="border-collapse: collapse; border-spacing: 0; margin: 0 auto; padding: 0; text-align: left; vertical-align: top; width: 580px;">
                                                                 <tbody>
                                                                     <tr style="padding: 0; text-align: left; vertical-align: top;">
-                                                                        {{!-- SECTION 1 : FOR ACCEPT/REJECT SHIPMENT --}}
-                                                                        {{#user_action}}
+                                                                        {{!-- SECTION 1 : FOR ORDERS AND SHIPMENT MODULE --}}
+                                                                        {{#orderShipment}}
                                                                         <td
                                                                             style="
                                                                                 -moz-hyphens: auto;
@@ -278,7 +278,7 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                     word-break: normal;
                                                                                 "
                                                                             >
-                                                                                {{#companyData.recv_company}}Dear {{user_type}} ,{{/companyData.recv_company}}
+                                                                                {{#companyData.company_key_id}}Dear {{userType}} ,{{/companyData.company_key_id}}
                                                                             </h5>
                                                                             <p
                                                                                 class="lead"
@@ -294,9 +294,9 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                     text-align: left;
                                                                                 "
                                                                             >
-                                                                                {{#companyData.recv_company}}Please be informed that, the {{/companyData.recv_company}}{{#order_number}}order with "purchase order" : <b>{{order_number}}</b>
-                                                                                <b>{{/order_number}}</b> <b>{{#invoice_number}}</b>shipment with "invoice number" : <b>{{invoice_number}}</b> <b>{{/invoice_number}}</b> has been {{action}}, {{#cancel_reason}}because
-                                                                                of :<b>{{cancel_reason}}</b> <b>{{/cancel_reason}}</b> by:
+                                                                                {{#companyData.company_name}}Please be informed that, the {{/companyData.company_name}}{{#orderNumber}}order with "purchase order" : <b>{{orderNumber}}</b>
+                                                                                <b>{{/orderNumber}}</b> <b>{{#invoiceNumber}}</b>shipment with "invoice number" : <b>{{invoiceNumber}}</b> <b>{{/invoiceNumber}}</b> has been {{action}}, {{#cancelReason}}because
+                                                                                of :<b>{{cancelReason}}</b> <b>{{/cancelReason}}</b> by:
                                                                             </p>
                                                                             <p
                                                                                 style="
@@ -426,7 +426,7 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 <img src="cid:logo1" height = "42px" width ="179px">
                                                                             </p>
                                                                         </td>
-                                                                        {{/user_action}}
+                                                                        {{/orderShipment}}
                                                                         
                                                                         
                                                                         {{!-- SECTION 2 : FOR CHANGE PASSWORD --}}

@@ -137,6 +137,17 @@ const getOrderIdByOrderNumber = async (value) => {
         });
 }
 
+// DAO TO GET ORDER NUMBER AND OTHER FIELDS(IF REQ) FOR AUTO-EMAIL ALERT
+const getOrderNumberByOrderId = async (value) => {
+    return await sequelize.query(`SELECT order_number FROM orders
+    WHERE 	order_id = $orderId
+    AND is_deleted = 0`,
+        {
+            bind: value,
+            type: QueryTypes.SELECT
+        });
+}
+
 const getOrderIdByOrderNumberCSV = async (value) => {
     console.log("LINKed", value)
     const res = await sequelize.query(`SELECT order_id FROM orders
@@ -1567,7 +1578,17 @@ export default {
     insertDataOrderProduct, getCompanyTypeShortName, saveProductTypeIds, insertProductByProductName, getProductIdByProductName,
     getOrderLinkingId, updateOrderLinking, insertOrderLinking, getId, getOrderCompanyKeyId, getCountProductByProductName,
     getIncomingOrders, getOutgoingOrders, cancelOrder, placeOrder, getAssetIdByLinkedId, updateOrderForLinkOrder, checkOrderExists,
-    getCompanyTypeShortNameFromCompanyKeyID, getOrderStdQtyMeter, getOrderStdQtyKg, getOrderStdQtyPieces, getSupplierCompanyKeyIdFromOrderID,
-    getLinkedOrderIDByOrderId, getOrderProcessFlowByOrderID, getNewIncomingOrdersCount, updateOrderRead, generateOrder, downloadIncomingOrders,
-    downloadOutgoingOrders, getSupplierCompanies, getSupplierType, getUomWithoutType, getUomWithType, getIncomingOrdersCount, getOutgoingOrdersCount, getLinkingOrdersList, getOrderLinkingCount, deleteCsvData, getOrderUploadData, getCsvCount, getOrderCompanyIdBylinkedNumber, getOrderIdByOrderNumber, getCountOrderByOrderNumber, updateCsv, deleteIdsByMinId, updateQtyByMinId, getMinId, getQtyOrderUpload, getOrderUploadCountWithProduct, getOrderUploadCountWithOrderNumber, getOrderCountWithOrderNumber, getProductUomCount, getCompanyKeyIdFromCompanyName, updateIsCsv, checkOrderPlacedCsv, checkSameProduct, insertOrderCSV, checkPOExists
+    // getCompanyTypeShortNameFromCompanyKeyID, getOrderStdQtyMeter, getOrderStdQtyKg, getOrderStdQtyPieces, getSupplierCompanyKeyIdFromOrderID,
+    // getLinkedOrderIDByOrderId, getOrderProcessFlowByOrderID, getNewIncomingOrdersCount, updateOrderRead, generateOrder, downloadIncomingOrders,
+    // downloadOutgoingOrders, getSupplierCompanies, getSupplierType, getUomWithoutType, getUomWithType, getIncomingOrdersCount, getOutgoingOrdersCount,
+    //  getLinkingOrdersList, getOrderLinkingCount, deleteCsvData, getOrderUploadData, getCsvCount, getOrderCompanyIdBylinkedNumber, getOrderIdByOrderNumber,
+    //   getCountOrderByOrderNumber, updateCsv, deleteIdsByMinId, updateQtyByMinId, getMinId, getQtyOrderUpload, getOrderUploadCountWithProduct, 
+    //   getOrderUploadCountWithOrderNumber, getOrderCountWithOrderNumber, getProductUomCount, getCompanyKeyIdFromCompanyName, updateIsCsv, checkOrderPlacedCsv,
+    //    checkSameProduct, insertOrderCSV, checkPOExists
+    getCompanyTypeShortNameFromCompanyKeyID,getOrderStdQtyMeter,getOrderStdQtyKg,getOrderStdQtyPieces,getSupplierCompanyKeyIdFromOrderID,
+    getLinkedOrderIDByOrderId,getOrderProcessFlowByOrderID, getNewIncomingOrdersCount,updateOrderRead, generateOrder, downloadIncomingOrders, 
+    downloadOutgoingOrders,getSupplierCompanies,getSupplierType,getUomWithoutType,getUomWithType,getIncomingOrdersCount,getOutgoingOrdersCount,
+    getLinkingOrdersList,getOrderLinkingCount,deleteCsvData,getOrderUploadData,getCsvCount,getOrderCompanyIdBylinkedNumber, getOrderIdByOrderNumber, getCountOrderByOrderNumber,updateCsv, 
+    deleteIdsByMinId, updateQtyByMinId, getMinId, getQtyOrderUpload, getOrderUploadCountWithProduct, getOrderUploadCountWithOrderNumber, getOrderCountWithOrderNumber,
+     getProductUomCount,getCompanyKeyIdFromCompanyName,updateIsCsv,checkOrderPlacedCsv,checkSameProduct,insertOrderCSV, getOrderNumberByOrderId, checkPOExists
 };

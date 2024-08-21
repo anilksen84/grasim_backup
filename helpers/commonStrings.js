@@ -232,7 +232,13 @@ const EMAIL_SUBJECTS = {
     TRF_SHORTLISTED: 'TRF shortlisted',
     TRF_VERIFIED: "TRF Tested & Verified",
     TRF_NOT_VERIFIED: 'TRF Tested & Not Verified',
-    TRF_REJECTED: 'TRF application REJECTED'
+    TRF_REJECTED: 'TRF application REJECTED',
+    ORDER_PLACED: 'Order placed : order number-',
+    ORDER_CANCELLED: 'Order cancelled : order number-',
+    SHIPMENT_PLACED: 'Shipment placed : invoice number-',
+    SHIPMENT_CANCELLED: 'Shipment cancelled : invoice number-',
+    SHIPMENT_REJECTED: 'Shipment rejected : invoice number-',
+
 }
 
 export { ORDERS, USERS, PROCESS_LOSS, PRODUCTS, BANNERS, SHIPMENTS, COMPANIES, BUSINESS_UNIT, AUDIT, TRCER_TESTS, TAGS, EMAIL_SUBJECTS }
