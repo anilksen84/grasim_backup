@@ -4346,6 +4346,31 @@ const checkInvoiceExists = async (value) => {
   );
 };
 
+const getStockLotsByProductId= async(results)=>{
+
+      const res = await sequelize.query(`SELECT count(*)
+      FROM stock_lots sl
+      INNER JOIN product p ON p.product_id = sl.product_id
+      INNER JOIN product_type pt ON pt.product_type_id = p.product_type_id
+      LEFT OUTER JOIN shipment s ON s.shipment_id = sl.shipment_id
+      INNER JOIN vw_companies vwc ON vwc.company_key_id = sl.supplier_company_key_id
+      INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = sl.company_key_id
+      LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id
+      WHERE (blend_percentage between $minBlend and $maxBlend OR blend_percentage = 100) AND sl.company_key_id IN (
+              SELECT company_key_id FROM vw_companies WHERE company_key_id = $companyKeyid
+              UNION
+              SELECT company_key_id FROM vw_companies WHERE parent_company_id = $companyId
+          )
+          AND (sl.product_qty - sl.product_consume_qty) > 0
+                  
+          AND sl.is_deleted = 0;`,{
+ 
+          type: QueryTypes.SELECT,
+              bind: results
+      });
+      return res;
+  }
+
 export default {
   viewExtShipmentProduct,
   updateShipmentDocument,
@@ -4562,4 +4587,5 @@ export default {
   checkSufficientStockAvailable,
   updateConsumedProductQuantities,
   checkInvoiceExists,
+  getStockLotsByProductId
 };

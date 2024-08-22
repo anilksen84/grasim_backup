@@ -1779,6 +1779,43 @@ const uploadProductServices = async (value, companyId, userId) => {
   }
 };
 
+// New code for Shipment CSV
+
+const uploadShipmentCsvServices = async (value, companyId, userId) => {
+  console.log('start',value);
+
+ await sequelize.query(`BEGIN`);
+ const errors = [];
+ const checkExists = value.shipmentEntities.length;
+ const data1 = value.shipmentEntities;
+
+ if (checkExists < 1) {
+   var err_message = "Please fill all required fields";
+   err_message = { err_message };
+   errors.push(err_message);
+ }
+
+ console.log("length", data1);
+
+ if (checkExists > 0) {
+   for (let i = 0; i < checkExists; i++) {
+     const rowcount = i + 2;
+
+
+
+
+   }
+
+ }
+
+}
+
+
+
+
+
+
+
 const uploadShipmentServices = async (value, companyId, userId) => {
    console.log('start',value);
 
@@ -1998,7 +2035,7 @@ const uploadShipmentServices = async (value, companyId, userId) => {
           value.productId = productId;
           // const shipmentProductId = 0
 
-          if (shipmentProductId == 0) {
+          if (shipmentProductId == 0) { 
             const addShipmentProduct =
               await shipmentDAO.getShipmentProductIdByProduct(value);
             if (addShipmentProduct.length != 0) {
@@ -2713,4 +2750,5 @@ export default {
   uploadProductServices,
   placeShipmentCsvServices,
   checkDuplicateInvoiceNumber,
+  uploadShipmentCsvServices
 };
