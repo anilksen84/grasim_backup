@@ -29,7 +29,7 @@ const getAllProducts = async (searchText, pageSize, recordStartCount) => {
 }
 // GET PRODUCTS BY PASSING IN SEARCH_TEXT , PAGE_SIZE AND RECORD_START_COUNT
 const getAllProducts1 = async (searchText) => {
-    return await sequelize.query(`SELECT ROW_NUMBER() OVER (ORDER BY 0) - 1 AS id,	p.product_id, p.product_name, p.product_description,
+    return await sequelize.query(`SELECT ROW_NUMBER() OVER (ORDER BY 0) AS sno,	p.product_id, p.product_name, p.product_description,
                                             pt.product_type_name, 
                                             string_agg(ct.company_type_name ,', ') as company_type_name,
                                             p.product_uom             
