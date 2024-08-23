@@ -1784,22 +1784,50 @@ const uploadProductServices = async (value, companyId, userId) => {
 const uploadShipmentCsvServices = async (value, companyId, userId) => {
   console.log('start',value);
 
- await sequelize.query(`BEGIN`);
+ //await sequelize.query(`BEGIN`);
  const errors = [];
  const checkExists = value.shipmentEntities.length;
- const data1 = value.shipmentEntities;
+ const shipData = value.shipmentEntities;
 
- if (checkExists < 1) {
-   var err_message = "Please fill all required fields";
-   err_message = { err_message };
-   errors.push(err_message);
- }
+  if (checkExists < 1) {
+    var err_message = "Please fill all required fields";
+    err_message = { err_message };
+    errors.push(err_message);
+  }
 
  console.log("length", data1);
 
  if (checkExists > 0) {
    for (let i = 0; i < checkExists; i++) {
      const rowcount = i + 2;
+
+
+
+     // get Product Count
+        const productDetails = await shipmentDAO.getProductCount(results);
+
+        const productCount = productDetails[0].product_count
+
+        const productUnit = productDetails[0].product_uom
+
+        if (data1[i].blend_percentage == "") {
+             data1[i].blend_percentage = 100;
+        }
+
+        const minBlend = data1[i].blend_percentage - 2;
+        const maxBlend = data1[i].blend_percentage + 2;
+
+
+        const consumeProductId = await validateProductByProductname({
+          companyKeyId: supplierComapnyId,
+          productName: shipData[i].consumed_product,
+        });
+
+
+        
+
+
+
 
 
 
@@ -2152,6 +2180,12 @@ const uploadShipmentServices = async (value, companyId, userId) => {
                   companyKeyId: supplierComapnyId,
                   productName: data1[i].consumed_product,
                 });
+
+/*  HERE WE NEED TO ADD LOGIC
+
+
+
+*/
 
                 if (consumeProductId > 0) {
                   const stockLotId = await shipmentDAO.getStockLotId({

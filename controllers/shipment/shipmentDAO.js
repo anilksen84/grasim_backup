@@ -4362,7 +4362,7 @@ const getStockLotsByProductId= async(results)=>{
               SELECT company_key_id FROM vw_companies WHERE parent_company_id = $companyId
           )
           AND (sl.product_qty - sl.product_consume_qty) > 0
-                  
+          AND p.product_name =   
           AND sl.is_deleted = 0;`,{
  
           type: QueryTypes.SELECT,
@@ -4370,6 +4370,18 @@ const getStockLotsByProductId= async(results)=>{
       });
       return res;
   }
+
+const getProductCount = async(results)=>{
+    const resp = await sequelize.query(`SELECT product_count,product_uom          
+FROM product 
+WHERE product_id = $productId
+    AND is_deleted=0;`,{
+        type: QueryTypes.SELECT,
+        bind: results
+    });
+    
+    return resp;
+}
 
 export default {
   viewExtShipmentProduct,
@@ -4587,5 +4599,6 @@ export default {
   checkSufficientStockAvailable,
   updateConsumedProductQuantities,
   checkInvoiceExists,
-  getStockLotsByProductId
+  getStockLotsByProductId,
+  getProductCount
 };
