@@ -3,15 +3,17 @@ import { QueryTypes } from 'sequelize'
 
 // GET PRODUCTS BY PASSING IN SEARCH_TEXT , PAGE_SIZE AND RECORD_START_COUNT
 const getAllProducts = async (searchText, pageSize, recordStartCount) => {
-    return await sequelize.query(`SELECT	p.product_id, p.product_name, p.product_description,pt.product_type_id,
+    return await sequelize.query(`SELECT
+        p.product_id, p.product_name, p.product_description,pt.product_type_id,
                                             pt.product_type_name, 
                                             string_agg(ct.company_type_name ,', ') as company_type_name,
-                                            p.product_uom             
+                                            p.product_uom,
+                                            p.is_deleted          
                                             FROM product p
                                             INNER JOIN product_type pt ON pt.product_type_id = p.product_type_id
                                             INNER JOIN product_access_map pam ON pam.product_type_id = pt.product_type_id
                                             INNER JOIN company_type ct ON ct.company_type_id = pam.company_type_id            
-                                            WHERE 	p.is_deleted=0 AND pam.map_type = 'SHP' AND ct.company_type_name <> 'Trader'
+                                            WHERE  pam.map_type = 'SHP' AND ct.company_type_name <> 'Trader'
                                              AND (
                                                 p.product_name ILIKE concat($1::varchar, '%')
                                                 OR p.product_description ILIKE concat($1::varchar, '%')
@@ -27,7 +29,7 @@ const getAllProducts = async (searchText, pageSize, recordStartCount) => {
 }
 // GET PRODUCTS BY PASSING IN SEARCH_TEXT , PAGE_SIZE AND RECORD_START_COUNT
 const getAllProducts1 = async (searchText) => {
-    return await sequelize.query(`SELECT	p.product_id, p.product_name, p.product_description,
+    return await sequelize.query(`SELECT ROW_NUMBER() OVER (ORDER BY 0) AS sno,	p.product_id, p.product_name, p.product_description,
                                             pt.product_type_name, 
                                             string_agg(ct.company_type_name ,', ') as company_type_name,
                                             p.product_uom             

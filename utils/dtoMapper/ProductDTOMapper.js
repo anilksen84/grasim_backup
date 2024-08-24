@@ -8,6 +8,7 @@ class ProductDTOMapper extends IDTOMapper {
 
     map(data) {
         const product = new ProductDTO()
+        product.SNo = data.sno
         product.productId = data.product_id
         product.productName = data.product_name
         product.productDescription = data.product_description
