@@ -4362,7 +4362,7 @@ const getStockLotsByProductId= async(results)=>{
               SELECT company_key_id FROM vw_companies WHERE parent_company_id = $companyId
           )
           AND (sl.product_qty - sl.product_consume_qty) > 0
-          AND p.product_name =   
+          AND p.product_id =  $productId 
           AND sl.is_deleted = 0;`,{
  
           type: QueryTypes.SELECT,

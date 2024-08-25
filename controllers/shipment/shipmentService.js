@@ -1801,8 +1801,6 @@ const uploadShipmentCsvServices = async (value, companyId, userId) => {
    for (let i = 0; i < checkExists; i++) {
      const rowcount = i + 2;
 
-
-
      // get Product Count
         const productDetails = await shipmentDAO.getProductCount(results);
 
@@ -1822,6 +1820,23 @@ const uploadShipmentCsvServices = async (value, companyId, userId) => {
           companyKeyId: supplierComapnyId,
           productName: shipData[i].consumed_product,
         });
+
+        const consumeProductCount = await getStockLotsByProductId({
+          companyKeyId: supplierComapnyId,
+          productId: consumeProductId,
+          companyId: companyId,
+          minBlend:minBlend,
+          maxBlend:maxBlend,
+          productCount:productCount
+        });
+
+        if(consumeProductCount < 1){
+          const err_message =
+          "Row no # " +
+          rowcount +
+          "Stock not found with Consumed Product Name # " + data1[i].consumed_product ;
+        errors.push({ err_message });
+        }
 
 
         
