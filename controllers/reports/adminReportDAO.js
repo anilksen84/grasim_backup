@@ -226,7 +226,8 @@ case
 
 s.shipment_id,
 s.invoice_number,
-s.invoice_date,
+--s.invoice_date,
+TO_CHAR(s.invoice_date, 'DD-MON-YYYY') as invoice_date,
 s.shipment_transport_mode,
 s.seller_company_key_id,
 com.company_name as seller_company_name,
@@ -248,22 +249,28 @@ CASE
 
 s.is_linked,
 s.is_shipped,
-s.shipment_date, 
+--s.shipment_date, 
+TO_CHAR(s.shipment_date, 'DD-MON-YYYY') as shipment_date,
 s.is_received,
-s.received_date,
+--s.received_date,
+TO_CHAR(s.received_date, 'DD-MON-YYYY') as received_date,
 s.is_cancelled,
-s.cancellation_date,
+--s.cancellation_date,
+TO_CHAR(s.cancellation_date, 'DD-MON-YYYY') as cancellation_date,
 s.is_rejected,
 s.rejected_reason,
-s.rejected_date,
+--s.rejected_date,
+TO_CHAR(s.rejected_date, 'DD-MON-YYYY') as rejected_date,
 sp.is_deleted,
 s.is_read,
-s.created_date,
+--s.created_date,
+TO_CHAR(s.created_date, 'DD-MON-YYYY') as created_date,
 s.created_by,
 u.first_name as created_first_name,
 u.last_name as created_last_name,
 u.email as created_by_email,
-s.modified_date,
+--s.modified_date,
+TO_CHAR(s.modified_date, 'DD-MON-YYYY') as modified_date,
 s.modified_by,
 u1.first_name as modified_by_first_name,
 u1.last_name as modified_by_last_name,
@@ -417,7 +424,7 @@ case
 	 ELSE st1.consume_product_qty
     END AS consume_product_qty,
     st1.stock_product_uom,st1.consumed_product_name,st1.consumed_product_blend
-    from trc_rep  JOIN stocktemp2 as st1 ON st1.shipment_id = trc_rep.shipment_id where trc_rep.is_deleted = 0 limit 10;
+    from trc_rep  JOIN stocktemp2 as st1 ON st1.shipment_id = trc_rep.shipment_id where trc_rep.is_deleted = 0;
 `,
         {
             
@@ -548,7 +555,9 @@ const getOrderShipmentData = async () => {
 			
             
             vwc.company_name as buyer_company_name,
-            orders.order_date, orders.order_expected_date, 
+           -- orders.order_date, 
+           TO_CHAR(orders.order_date, 'DD-MON-YYYY') as order_date, TO_CHAR(orders.order_expected_date, 'DD-MON-YYYY') as order_expected_date,
+           -- orders.order_expected_date, 
             orders.order_description,
             (CASE 
 				WHEN order_status = 'Fulfilled' THEN 'Completed'
