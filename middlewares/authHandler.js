@@ -1,7 +1,9 @@
 import httpStatus from "http-status";
 import axios from "axios";
 import userService from "../controllers/user/userService.js";
+import https from 'https'
 import { getKeyCloakURL } from "../helpers/commonFunctions.js";
+import authDAO from '../controllers/public/authentication/authenticationDAO.js'
 import { APIError } from "../utils/api-error.js";
 
 const checkTokenValidation = (req, res, next) => {
@@ -18,6 +20,14 @@ const checkTokenValidation = (req, res, next) => {
     token = token.slice(7, token.length);
   }
   if (token) {
+
+    //  REMOVED STRICT SSL VALIDATION
+    const httpsAgent = new https.Agent({
+      rejectUnauthorized: false
+    });
+
+
+
     axios
       .get(
         getKeyCloakURL(),
@@ -26,6 +36,7 @@ const checkTokenValidation = (req, res, next) => {
             // add the token you received to the userinfo request, sent to keycloak
             Authorization: req.headers.authorization,
           },
+          httpsAgent: httpsAgent
         }
       )
       .then((response, err) => {
@@ -47,35 +58,40 @@ const checkTokenValidation = (req, res, next) => {
 
         // the token is valid pass request onto your next function
         else {
-          userService
-            .getUserById({ userId: parseInt(response.data.sub) })
+          userService.getUserByEmail({ email: response.data.email })
             .then((data) => {
               if (data.length < 0) {
                 throw new APIError(httpStatus.NOT_FOUND, "USER NOT FOUND")
               }
+              // const user = {
+              //   userId: data[0].userId,
+              //   companyTypeId: data[0].company.companyTypeId,
+              //   companyId: data[0].company.companyId,
+              //   userType: data[0].userType,
+              // };
+
               const user = {
-                userId: data[0].userId,
+                userId: data[0].user_id,
+                email: response.data.email,
                 companyTypeId: data[0].company.companyTypeId,
                 companyId: data[0].company.companyId,
                 userType: data[0].userType,
               };
               req.user = user;
               let isAdmin = false
-
+              console.log("RESPONSE DATA ", response.data)
               // CHECKING IF THE USER IS ADMIN AND ADDING A FLAG OF ADMIN IF THE USER IS ADMIN
               if (response.data.resource_access?.['realm-management']) {
                 isAdmin = response.data.resource_access['realm-management'].roles.includes('realm-admin')
               }
               req.user.isAdmin = isAdmin
-
-              console.log("USER IS ", req.user)
               next();
             });
         }
       })
       .catch((err) => {
-        console.log(err.response);
-        if (err.response.status == 401) {
+        console.log(err);
+        if (err.response?.status == 401) {
           res.status(httpStatus.UNAUTHORIZED).json({
             error: 1,
             msg: "UNAUTHORIZED"

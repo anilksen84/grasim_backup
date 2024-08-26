@@ -27,11 +27,21 @@ const listUsersforCompany = async (results) => {
 
 // SERVICE TO GET USER DETAILS BY USER ID
 const getUserById = async (results) => {
-    const user = await userDAO.getUserById(results.userId)
+    const user = await userDAO.getUserByEmail(results.email)
     const userDTO = user.map((user) => new UserDTOMapper().map(user))
     userDTO[0].userId = results.userId;
     return userDTO;
 }
+
+// SERVICE TO GET USER DETAILS BY USER EMAIL
+const getUserByEmail = async (results) => {
+    console.log(results)
+    const user = await userDAO.getUserByEmail(results.email)
+    const userDTO = user.map((user) => new UserDTOMapper().map(user))
+    return userDTO;
+}
+
+
 
 // SERVICE TO CREATE A USER
 const addUser = async (data) => {
@@ -84,12 +94,12 @@ const deleteUser = async (results) => {
 const changePassword = async (data) => {
 
     const userDetails = await userDAO.getPassword(data)
-   
+
     if (!bcrypt.compareSync(data.oldPassword, userDetails[0].password)) {
         throw new APIError(httpStatus.UNAUTHORIZED, "Old password is not correct. Please try again")
     }
 
-    if(data.oldPassword === data.newPassword){
+    if (data.oldPassword === data.newPassword) {
         throw new APIError(httpStatus.UNAUTHORIZED, "Old Password and New Password must be different")
     }
 
@@ -113,7 +123,7 @@ const changePassword = async (data) => {
 
 const checkUser = async (values) => {
 
-    
+
     var isUser = await userDAO.checkUser(values)
     var data = []
     if (isUser[0].count > 0) {
@@ -129,4 +139,4 @@ const checkUser = async (values) => {
 
 
 
-export default { listUsers, getUserById, addUser, deleteUser, updateUser, updateUserDetails, listUsersforCompany, updateUserManagementDetails, changePassword, checkUser}
+export default { listUsers, getUserById, addUser, deleteUser, updateUser, getUserByEmail, updateUserDetails, listUsersforCompany, updateUserManagementDetails, changePassword, checkUser }

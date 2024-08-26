@@ -9,8 +9,8 @@ import { EMAIL_SUBJECTS } from '../../helpers/commonStrings.js'
 const template = fs.readFileSync(path.join('controllers/email/template.hjs'), 'utf-8');
 
 
-const emailHost = process.env.EMAIL_HOST || 'localhost'
-const emailPort = process.env.EMAIL_PORT || 1025
+const emailHost = 'greentrack-vm.centralindia.cloudapp.azure.com'
+const emailPort = 1025
 
 // CREATING A TRANSPORT USING NODE MAILER AND ADDING CREDENTIALS
 const transport = nodemailer.createTransport({

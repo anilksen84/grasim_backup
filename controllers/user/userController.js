@@ -73,7 +73,7 @@ const getUserDetails = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} getUserDetails`, {
         filepath: filePath,
     });
-    const data = await userService.getUserById(req.user);
+    const data = await userService.getUserByEmail(req.user);
     res.send({
         success: USERS.SUCCESS,
         msg: USERS.SUCCESS_MSG,
