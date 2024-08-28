@@ -7,7 +7,7 @@ import { logger } from "../../config/logger.js";
 import emailController from "../email/emailController.js";
 import axios from "axios";
 import { getKeyCloakAdminURL } from "../../helpers/commonFunctions.js";
-import { deleteKeycloakUser, getKeyCloakUser, updateKeyCloakUser } from "../../helpers/keycloakFunctions.js";
+import { deleteKeycloakUser, getKeyCloakUser, getKeyCloakUserByUserId, updateKeyCloakUser } from "../../helpers/keycloakFunctions.js";
 const filePath = fileURLToPath(import.meta.url);
 
 //  CONTROLLER USED TO FETCH ALL THE USERS FOR ADMIN
@@ -57,6 +57,7 @@ const getUserById = async (req, res) => {
         filepath: filePath,
     });
     const results = await userValidator.userIDvalidator.validateAsync(req.params);
+    console.log("getUserById ", results)
     const data = await userService.getUserById(results);
     res.send({
         success: USERS.SUCCESS,
@@ -73,7 +74,7 @@ const getUserDetails = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} getUserDetails`, {
         filepath: filePath,
     });
-    const data = await userService.getUserByEmail(req.user);
+    const data = await userService.getUserById(req.user);
     res.send({
         success: USERS.SUCCESS,
         msg: USERS.SUCCESS_MSG,
@@ -136,10 +137,11 @@ const updateUserDetails = async (req, res) => {
     );
     const data = await userService.updateUserDetails(results);
     // FUNCTION TO UPDATE A USER BY ADMIN PASSING THE TOKEN AND THE REQUIRED DATA
-    const userPresent = await getKeyCloakUser(req.headers["authorization"], results.email)
-    if (userPresent.data.length > 0) {
-        await updateKeyCloakUser(req.headers["authorization"], results)
-    }
+    const userPresent = await getKeyCloakUserByUserId(req.headers["authorization"], results.userId)
+
+    console.log(userPresent.data, "userPresent")
+    await updateKeyCloakUser(req.headers["authorization"], results)
+
     res.send({
         success: USERS.SUCCESS,
         msg: USERS.UPDATED,

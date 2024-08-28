@@ -1,5 +1,11 @@
 import axios from "axios";
 import { getKeyCloakAdminURL, getKeyCloakUserByEmailURL } from "./commonFunctions.js";
+import https from 'https'
+
+//  REMOVED STRICT SSL VALIDATION
+const httpsAgent = new https.Agent({
+    rejectUnauthorized: false
+});
 
 // FUNCTION TO DELETE A USER IN THE KEYCLOAK DATABASE
 export const deleteKeycloakUser = async (token, id) => {
@@ -7,6 +13,7 @@ export const deleteKeycloakUser = async (token, id) => {
         getKeyCloakAdminURL(id),
         {
             headers: { Authorization: token },
+            httpsAgent: httpsAgent
         }
     );
 }
@@ -14,7 +21,7 @@ export const deleteKeycloakUser = async (token, id) => {
 // FUNCTION TO UPDATE A USER IN KEYCLOAK
 export const updateKeyCloakUser = async (token, results) => {
     console.log("UPDATE USEr ", results)
-    return await axios.put(
+    const res = await axios.put(
         getKeyCloakAdminURL(results.userId),
         {
             firstName: results.firstName,
@@ -24,8 +31,12 @@ export const updateKeyCloakUser = async (token, results) => {
         },
         {
             headers: { Authorization: token },
+            httpsAgent: httpsAgent
         }
     );
+    console.log("KEYCLOAK USER UPDATE ", res.data)
+
+    return
 }
 
 // FUNCTION TO GET THE USER IN KEYCLOAK FROM THE EMAIL ID
@@ -34,6 +45,7 @@ export const getKeyCloakUser = async (token, email) => {
         getKeyCloakUserByEmailURL(email),
         {
             headers: { Authorization: token },
+            httpsAgent: httpsAgent
         }
     );
 }
@@ -45,6 +57,7 @@ export const getKeyCloakUserByUserId = async (token, id) => {
         getKeyCloakAdminURL(id),
         {
             headers: { Authorization: token },
+            httpsAgent: httpsAgent
         }
     );
 }

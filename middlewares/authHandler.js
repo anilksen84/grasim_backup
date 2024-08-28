@@ -58,33 +58,34 @@ const checkTokenValidation = (req, res, next) => {
 
         // the token is valid pass request onto your next function
         else {
-          userService.getUserByEmail({ email: response.data.email })
+          console.log("RESP DATA ", response.data)
+          userService.getUserById({ userId: response.data.sub })
             .then((data) => {
               if (data.length < 0) {
                 throw new APIError(httpStatus.NOT_FOUND, "USER NOT FOUND")
               }
-              // const user = {
-              //   userId: data[0].userId,
-              //   companyTypeId: data[0].company.companyTypeId,
-              //   companyId: data[0].company.companyId,
-              //   userType: data[0].userType,
-              // };
-
               const user = {
-                userId: data[0].user_id,
-                email: response.data.email,
+                userId: data[0].userId,
                 companyTypeId: data[0].company.companyTypeId,
                 companyId: data[0].company.companyId,
                 userType: data[0].userType,
               };
+
+              // const user = {
+              //   userId: data[0].user_id,
+              //   email: response.data.email,
+              //   companyTypeId: data[0].company.companyTypeId,
+              //   companyId: data[0].company.companyId,
+              //   userType: data[0].userType,
+              // };
               req.user = user;
               let isAdmin = false
-              console.log("RESPONSE DATA ", response.data)
               // CHECKING IF THE USER IS ADMIN AND ADDING A FLAG OF ADMIN IF THE USER IS ADMIN
               if (response.data.resource_access?.['realm-management']) {
                 isAdmin = response.data.resource_access['realm-management'].roles.includes('realm-admin')
               }
               req.user.isAdmin = isAdmin
+              console.log("req.user", req.user)
               next();
             });
         }
