@@ -5,14 +5,14 @@ import authHandler from '../../middlewares/authHandler.js'
 const banner = express.Router()
 banner.use(authHandler.checkTokenValidation)
 
-banner.get("/:bannerId", bannerController.getBannerById)
+banner.get("/:bannerId", authHandler.checkAdmin, bannerController.getBannerById)
 
 banner.get("/", bannerController.getBanners)
 
-banner.post("/", bannerController.addBanner)
+banner.post("/", authHandler.checkAdmin, bannerController.addBanner)
 
-banner.delete("/:bannerId", bannerController.deleteBanner)
+banner.delete("/:bannerId", authHandler.checkAdmin, bannerController.deleteBanner)
 
-banner.put('/:bannerId', bannerController.updateBannerByBannerId)
+banner.put('/:bannerId', authHandler.checkAdmin, bannerController.updateBannerByBannerId)
 
 export default banner

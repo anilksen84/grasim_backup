@@ -1,5 +1,5 @@
 import { createLogger, format, transports } from "winston";
-const { combine, timestamp, printf, align, errors,prettyPrint } = format;
+const { combine, timestamp, printf, align, errors, prettyPrint } = format;
 
 /** TO Set NODE_ENV */
 const { NODE_ENV, JSON_LOG = 'false', LOG_LEVEL, ERROR_LOGS_FILE, COMBINED_LOGS_FILE, EXCEPTION_LOGS_FILE, REJECTION_LOGS_FILE } = process.env;
