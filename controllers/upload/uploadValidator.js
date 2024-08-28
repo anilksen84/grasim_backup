@@ -298,7 +298,7 @@ const ShipmentValidator = Joi.object().keys({
 
     'Process Selection*': Joi.alternatives().conditional('companyTypeId',
         {
-            is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.TRADER,COMPANIES.GARMENT_MANUFACTURER),
+            is: Joi.valid(COMPANIES.INTEGRATED_PLAYER,COMPANIES.GARMENT_MANUFACTURER),
             then: Joi.number().min(1).max(100).precision(3).required(),
             otherwise: Joi.number().min(1).max(100).positive().required()
         }

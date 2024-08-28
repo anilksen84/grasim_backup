@@ -4357,7 +4357,7 @@ const getStockLotsByProductId= async(results)=>{
       INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = sl.company_key_id
       LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id
       WHERE (blend_percentage between $minBlend and $maxBlend OR blend_percentage = 100) AND sl.company_key_id IN (
-              SELECT company_key_id FROM vw_companies WHERE company_key_id = $companyKeyid
+              SELECT company_key_id FROM vw_companies WHERE company_key_id = $companyKeyId
               UNION
               SELECT company_key_id FROM vw_companies WHERE parent_company_id = $companyId
           )
@@ -4382,6 +4382,46 @@ WHERE product_id = $productId
     
     return resp;
 }
+
+const getProductAndLotsDataGroupByConsumedLotProductId = async (shipmentId) => {
+  return await sequelize.query(
+    `WITH shipment_products AS (
+SELECT shipment_product_id, 
+	product_qty as shipped_qty,
+	blend_percentage,
+	p.product_type_id as shipped_product_type_id
+        FROM shipment_product AS sp
+	INNER JOIN product AS p
+	  ON sp.product_id = p.product_id
+        WHERE sp.shipment_id = $shipmentId AND sp.is_deleted = 0),
+total_stocks_consumed AS (
+SELECT 
+        spl.consume_stock_lot_id AS stock_id, 
+        spl.consume_product_qty,
+        p.product_type_id AS consumed_product_type_id,
+	sp.shipment_product_id, 
+	sp.shipped_qty,
+	sp.blend_percentage,
+	sp.shipped_product_type_id
+      FROM shipment_product_lots AS spl
+	INNER JOIN shipment_products AS sp
+	  ON sp.shipment_product_id = spl.shipment_product_id
+	  INNER JOIN stock_lots AS sl
+	  ON sl.stock_lot_id = spl.consume_stock_lot_id
+      INNER JOIN product AS p
+	  ON sl.product_id = p.product_id
+	where spl.is_deleted = 0
+	)
+
+SELECT sum(consume_product_qty) as total_consumed_qty, shipment_product_id, consumed_product_type_id, max(shipped_qty) as shipped_qty, max(blend_percentage) as blend_percentage, shipped_product_type_id
+FROM total_stocks_consumed
+group by shipment_product_id, consumed_product_type_id, shipped_product_type_id order by consumed_product_type_id desc;`,
+    {
+      bind: { shipmentId },
+      type: QueryTypes.SELECT
+    }
+  );
+};
 
 export default {
   viewExtShipmentProduct,
@@ -4600,5 +4640,6 @@ export default {
   updateConsumedProductQuantities,
   checkInvoiceExists,
   getStockLotsByProductId,
-  getProductCount
+  getProductCount,
+  getProductAndLotsDataGroupByConsumedLotProductId
 };

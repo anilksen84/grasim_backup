@@ -261,7 +261,7 @@ const uploadFile = async (req, res) => {
     }
     if (type == 'Shipment') {
         
-        const result = await shipmentService.uploadShipmentServices(shipmentEntities,companyId,userId)
+        const result = await shipmentService.uploadShipmentCsvServices(shipmentEntities,companyId,userId)
 
         if(result.status == false){
             res.status(412).send({
