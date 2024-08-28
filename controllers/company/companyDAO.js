@@ -1410,7 +1410,7 @@ const getAllActiveCompaniesDownload = async (values) => {
     return activecompaniesdata;
 };
 
-const getAllActiveCompaniesCount = async (values) => { 
+const getAllActiveCompaniesCount = async (values) => {
     const activecompaniesdata = await sequelize.query(
         `SELECT 
             COUNT(c.company_id)			
@@ -1439,10 +1439,10 @@ const getAllActiveCompaniesCount = async (values) => {
 //DAO to get all the pending companies based on serach_text, page_size, page_number, company_type_name, country_name, active_status
 const getAllPendingCompanies = async (values) => {
     let query;
-    if(values.approvalStatus === 4){
-         query = `c.is_active != 1`
+    if (values.approvalStatus === 4) {
+        query = `c.is_active != 1`
     }
-    else{
+    else {
         query = `c.is_active = ${values.approvalStatus}`
     }
     const pendingcompaniesdata = await sequelize.query(
@@ -1501,10 +1501,10 @@ const getAllPendingCompanies = async (values) => {
 
 const getAllPendingCompaniesCount = async (values) => {
     let query;
-    if(values.approvalStatus === 4){
-         query = `c.is_active != 1`
+    if (values.approvalStatus === 4) {
+        query = `c.is_active != 1`
     }
-    else{
+    else {
         query = `c.is_active = ${values.approvalStatus}`
     }
     const pendingcompaniesdata = await sequelize.query(
@@ -1643,8 +1643,8 @@ const getExternalCompanyFromCompanyName = async (companyName) => {
     })
 }
 
-const createCompany = async (value,t) => {
-   
+const createCompany = async (value, t) => {
+
     const result = await sequelize.query(`INSERT INTO company ( company_id,company_name, company_address, parent_company_id, company_url, company_desc, company_gst,
     country, state, city, zip, email_address, isd_code,phone_number, referred_name, referred_company_name, referred_email, referred_phone,latitude, longitude, is_external,is_export,is_active, additional_phone,
 created_by, created_date,awards,additional_email,additional_isd_code)
@@ -1658,7 +1658,7 @@ $latitudeNo, $longitudeNo, $isExternal ,$isExport, $isActive, $additionalPhone,$
     return result;
 };
 
-const updateCompanyAdmin = async (value,transaction) => {
+const updateCompanyAdmin = async (value, transaction) => {
     console.log(value)
     const result = await sequelize.query(`UPDATE  company SET 
                                             company_name = $companyName,
@@ -1698,7 +1698,7 @@ const updateCompanyAdmin = async (value,transaction) => {
     return result;
 };
 
-const createCompanyTypeMap = async (value,transaction) => {
+const createCompanyTypeMap = async (value, transaction) => {
     const result = await sequelize.query(`INSERT INTO company_type_map (company_key_id, company_id, company_type_id) 
   VALUES ($companyId, $companyId, $companyTypeId);`,
         {
@@ -1709,8 +1709,8 @@ const createCompanyTypeMap = async (value,transaction) => {
     return result;
 };
 
-const updateCompanyTypeMap = async (value,transaction) => {
-    
+const updateCompanyTypeMap = async (value, transaction) => {
+
     const result = await sequelize.query(`
   UPDATE company_type_map
                                                 SET company_type_id = $companyTypeId
@@ -1724,7 +1724,7 @@ const updateCompanyTypeMap = async (value,transaction) => {
     return result;
 };
 
-const createForestProductMap = async (value,transaction) => {
+const createForestProductMap = async (value, transaction) => {
     const result = await sequelize.query(`INSERT INTO forest_product_mapping (forest_product_map_id, forest_company_key_id, product_id) 
   VALUES ((select MAX(forest_product_map_id) from forest_product_mapping) + 1, $companyTypeId, $productId);`,
         {
@@ -1735,7 +1735,7 @@ const createForestProductMap = async (value,transaction) => {
     return result;
 };
 
-const pulpConversionFactor = async (value,transaction) => {
+const pulpConversionFactor = async (value, transaction) => {
     const result = await sequelize.query(`INSERT INTO pulp_conversion_factor (conversion_factor_id, company_key_id, conversion_factor) 
   VALUES ((select MAX(conversion_factor_id) from pulp_conversion_factor) + 1, $companyTypeId, $conversionFactor);`,
         {
@@ -1746,7 +1746,7 @@ const pulpConversionFactor = async (value,transaction) => {
     return result;
 };
 
-const createCompanyRoles = async (value,transaction) => {
+const createCompanyRoles = async (value, transaction) => {
 
     await sequelize.query(`INSERT INTO company_roles_mapping(company_roles_map_id,company_key_id,
                               company_role_id) VALUES ((select MAX(company_roles_map_id) from company_roles_mapping) + 1,$companyId, $companyRolesValues);`, {
@@ -1943,7 +1943,7 @@ const getpulpConversionFactorId = async (value) => {
     }
 }
 
-const getUserCompanyDetails = async (value) => { 
+const getUserCompanyDetails = async (value) => {
     const res = await sequelize.query(`SELECT u.user_id, u.email, u.first_name, u.last_name ,u.notify_users_email, c.company_name, u.password
 	FROM users u, company c 
 	WHERE u.company_key_id = $companyId and c.company_id = u.company_key_id LIMIT 1`, {
@@ -1958,7 +1958,7 @@ const getUserCompanyDetails = async (value) => {
     }
 }
 
-const getUserIdDetails = async (value) => { 
+const getUserIdDetails = async (value) => {
     const res = await sequelize.query(`SELECT u.user_id, u.email, u.first_name, u.last_name ,u.notify_users_email, u.password
 	FROM users u
 	WHERE u.company_key_id = $companyId LIMIT 1`, {
@@ -2204,7 +2204,7 @@ const checkBuCompany = async (value) => {
     return res[0].count
 }
 
-const updateBuCompany = async (value,t) => {
+const updateBuCompany = async (value, t) => {
 
     const res = await sequelize.query(`UPDATE company_bu
     SET company_bu_name = $companyBuName,
@@ -2228,7 +2228,7 @@ const updateBuCompany = async (value,t) => {
     return true
 }
 
-const createBuCompany = async (value,t) => {
+const createBuCompany = async (value, t) => {
     const res = await sequelize.query(`INSERT INTO company_bu (company_bu_id,company_id,company_bu_name, company_bu_address,
     country, state, city, zip, email_address, isd_code , phone_number,
     created_by, created_date)
@@ -2243,7 +2243,7 @@ VALUES ((select max(company_bu_id) from company_bu) + 1, $companyId, $companyBuN
     return true
 }
 
-const createBuCompanyForCompany = async (value,t) => {
+const createBuCompanyForCompany = async (value, t) => {
     const res = await sequelize.query(`INSERT INTO company_bu (company_bu_id,company_id,company_bu_name, company_bu_address,
     country, state, city, zip, email_address, isd_code , phone_number,
     created_by, created_date)
