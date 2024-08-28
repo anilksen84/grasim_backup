@@ -80,14 +80,14 @@ export const getId = async (id, columnValue1, tableName, columnName1) => {
 }
 
 export const getKeyCloakURL = () => {
-    return `${process.env.KEYCLOAK_SERVER_URL}/realms/${process.env.KEYCLOAK_REALM}/protocol/openid-connect/userinfo`
+    return `https://greentrack-vm.centralindia.cloudapp.azure.com/realms/greentrack-realm/protocol/openid-connect/userinfo`
 }
 
 export const getKeyCloakAdminURL = (userId) => {
-    return `${process.env.KEYCLOAK_SERVER_URL}/admin/realms/${process.env.KEYCLOAK_REALM}/users/${userId}`
+    return `https://greentrack-vm.centralindia.cloudapp.azure.com/admin/realms/greentrack-realm/users/${userId}`
 }
 
 export const getKeyCloakUserByEmailURL = (email) => {
-    return `${process.env.KEYCLOAK_SERVER_URL}/admin/realms/${process.env.KEYCLOAK_REALM}/users?email=${email}`
+    return `https://greentrack-vm.centralindia.cloudapp.azure.comadmin/realms/greentrack-realm/users?email=${email}`
 }
 
