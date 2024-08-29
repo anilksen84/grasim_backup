@@ -1234,7 +1234,7 @@ const getBuyerCompanyBuId = async (value) => {
   console.log("bu", value);
   const res = await sequelize.query(
     `SELECT company_bu_id FROM company_bu 
-    WHERE company_bu_name=$buyerUnit AND is_deleted=0`,
+    WHERE company_id=$companyId AND is_deleted=0`,
     {
       bind: value,
       type: QueryTypes.SELECT,
@@ -1944,7 +1944,7 @@ const getProductCountByProductName = async (value) => {
 
 const getProductIdByProductName = async (value) => {
   const res = await sequelize.query(
-    `SELECT product_id FROM product 
+    `SELECT product_id,product_uom,product_type_id FROM product 
        
                                         WHERE product_name like concat('%',$productName::text,'%') 
                                         
@@ -1956,7 +1956,7 @@ const getProductIdByProductName = async (value) => {
   );
 
   if (res.length > 0) {
-    return res[0].product_id;
+    return res[0];
   } else {
     return 0;
   }
@@ -3697,7 +3697,7 @@ const insertIntoShipmentProductShipment = async (value) => {
   return await sequelize.query(
     `INSERT INTO shipment_product(shipment_product_id,shipment_id, shipment_product_lot_no, blend_percentage,
     product_id, product_description, product_qty, product_qty_received, product_uom, created_by)
-VALUES ((SELECT MAX(shipment_product_id) from shipment_product)+1,$shipmentId, $shipmentProductLotNo, $blendPercentage,
+VALUES ((SELECT MAX(shipment_product_id) from shipment_product)+1,$shipmentId, $productLotNumber, $blendPercentage,
     $productId, $productDescription, $productQty, $productQty, $productUom, $userId);`,
     {
       bind: value,

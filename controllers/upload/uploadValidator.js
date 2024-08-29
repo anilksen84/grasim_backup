@@ -249,25 +249,25 @@ const ShipmentValidator = Joi.object().keys({
 
     'Grams Per Square Meter (GSM)*': Joi.alternatives().conditional('companyTypeId',
         {
-            is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.TRADER,COMPANIES.GARMENT_MANUFACTURER),
+            is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER,  COMPANIES.GREIGE_FABRIC_MANUFACTURER,COMPANIES.INTEGRATED_PLAYER),
             then: Joi.number().min(1).max(1000).precision(0).required(),
-            otherwise: Joi.number().min(1).max(1000).positive().required()
+            
         }
     ), 
 
     'Fabric Width (In Inches)*': Joi.alternatives().conditional('companyTypeId',
         {
-            is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.TRADER,COMPANIES.GARMENT_MANUFACTURER),
+            is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.GREIGE_FABRIC_MANUFACTURER,  COMPANIES.INTEGRATED_PLAYER),
             then: Joi.number().min(1).max(100).precision(0).required(),
-            otherwise: Joi.number().min(1).max(100).positive().required()
+            
         }
     ), 
 
     'Ends Per Inch (EPI)*': Joi.alternatives().conditional('companyTypeId',
         {
-            is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.TRADER,COMPANIES.GARMENT_MANUFACTURER),
+            is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.INTEGRATED_PLAYER),
             then: Joi.number().min(1).max(200).precision(0).required(),
-            otherwise: Joi.number().min(1).max(200).positive().required()
+            
         }
     ), 
 
@@ -290,22 +290,20 @@ const ShipmentValidator = Joi.object().keys({
 
     'Picks Per Inch (PPI)*': Joi.alternatives().conditional('companyTypeId',
         {
-            is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.TRADER,COMPANIES.GARMENT_MANUFACTURER),
+            is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.INTEGRATED_PLAYER),
             then: Joi.number().min(1).max(200).precision(0).required(),
-            otherwise: Joi.number().min(1).max(200).positive().required()
+            
         }
     ), 
 
     'Process Selection*': Joi.alternatives().conditional('companyTypeId',
         {
             is: Joi.valid(COMPANIES.INTEGRATED_PLAYER,COMPANIES.GARMENT_MANUFACTURER),
-            then: Joi.number().min(1).max(100).precision(3).required(),
-            otherwise: Joi.number().min(1).max(100).positive().required()
+            then: Joi.string().valid("Garment manufacturing", "Finished fabric manufacturing", "Greige fabric manufacturing","Spinning").required(),
+            
         }
-    ), 
-    
-    
-
+    ),   
+   
     //'seller_unit': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).allow("").required(),
     //'buyer_unit': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).allow("").required(),
     'Purchase Order Number': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).allow("").required(),
