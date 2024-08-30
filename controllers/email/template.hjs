@@ -720,10 +720,12 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                     text-align: left;
                                                                                 "
                                                                             >
-                                                                                The Sample TRF with item number <b>{{invoiceNumber}}</b> is
+                                                                                Your Tracer Test application with Item / Article / Style no.: <b>{{invoiceNumber}}</b> is
 																				submitted by <b>{{companyName}}</b> against reference number <b>{{courierId}}</b>.
 																				<br />Brand Name:<b>{{brandName}}</b>
                                                                                 <p><u>Please read the below instructions carefully:</u></p>
+                                                                                <p>Please note that testing takes ~4-5 working days once the courier has been received at the lab.
+                                                                                   You will receive an email alert on your registered/ notification email id once the testing has been completed by lab team. The Test certificate will be issued online and will be available for downloading.</p>
                                                                             </p> 
                                                                             <p>a.  Request to send samples to following address:</p>
                                                                             <p>{{tracerRegion}}<br/></p>
@@ -809,7 +811,7 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                     text-align: left;
                                                                                 "
                                                                             >
-                                                                                 The <b>{{brandName}}</b> Sample TRF with item number <b>{{invoiceNumber}}</b> 
+                                                                                 The <b>{{brandName}}</b> Sample Tracer Test Request with Item / Article / Style no.: <b>{{invoiceNumber}}</b> 
 																				submitted by <b>{{companyName}}</b> against reference number <b>{{courierId}}</b>
 																				is shortlisted.
 																				<br />Brand Name:{{brandName}}
@@ -885,7 +887,7 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                     text-align: left;
                                                                                 "
                                                                             >
-                                                                                The <b>{{brandName}}</b> Sample TRF with item number <b>{{invoiceNumber}}</b> 
+                                                                                The <b>{{brandName}}</b> Sample Tracer Test Request with Item / Article / Style no.: <b>{{invoiceNumber}}</b> 
 																				submitted by <b>{{companyName}}</b> against reference number <b>{{courierId}}</b>
 																				has been tested and verified.
                                                                                 Certificate is available online to download.
@@ -961,7 +963,7 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                     text-align: left;
                                                                                 "
                                                                             >
-                                                                                The <b>{{brandName}}</b> Sample TRF with item number <b>{{invoiceNumber}}</b> 
+                                                                                The <b>{{brandName}}</b> Sample Tracer Test Request with Item / Article / Style no.: <b>{{invoiceNumber}}</b> 
 																				submitted by <b>{{companyName}}</b> against reference number <b>{{courierId}}</b>
 																				has been tested and not verified.
 																				Certificate is available online to download.
@@ -1038,7 +1040,7 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                     text-align: left;
                                                                                 "
                                                                             >
-                                                                                 The Sample test request with item number <b>{{invoice_number}}</b> submitted by <b>{{company_name}}</b> against 
+                                                                                 The Sample Tracer Test Request with Item / Article / Style no.: <b>{{invoice_number}}</b> submitted by <b>{{company_name}}</b> against 
                                                                                   reference number: <b>{{courier_id}}</b>, Brand Name: <b>{{brand_name}}</b> has been REJECTED due to the following reason:
                                                                                 {{reject_reason_text}}<br/> <br/> 
                                                                                 <b>Action required: </b> <br/>
@@ -1483,7 +1485,7 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 <br />
                                                                                 We will be in touch with you shortly.<br />
                                                                                 <br />
-                                                                                Or you can reach out to us at greentrack@adityabirla.com for further assistance.<br />
+                                                                                Or you can reach out to us at gt.support@adityabirla.com for further assistance.<br />
                                                                                
                                                                                 
                                                                             </p>
