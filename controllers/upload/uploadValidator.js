@@ -284,7 +284,7 @@ const ProductValidator = Joi.object().keys({
     companyTypeId: Joi.number().required(),
 
     
-    'product_name*': Joi.string().regex(/[$\(\)'"#*<>!$<>]/, { invert: true }).max(100).required().invalid('<', '>', '{', '}').error(errors => {
+    'product_name*': Joi.string().regex(/^[A-Za-z0-9_@,.:;{}\/&%()'"#*<>!$?\s+\n-]+$/, { invert: false }).max(100).required().invalid('<', '>', '{', '}').error(errors => {
         errors.forEach(err => {
             switch (err.code) {
                 case "string.pattern.invert.base":
@@ -296,7 +296,7 @@ const ProductValidator = Joi.object().keys({
         });
         return errors;
     }),
-    'product_description': Joi.string().regex(/[$\(\)'"#*<>!$<>]/, { invert: true }).allow("").max(300).required().error(errors => {
+    'product_description': Joi.string().regex(/^[A-Za-z0-9_@,.:;{}\/&%()'"#*<>!$?\s+\n-]+$/, { invert: false }).allow("").max(300).required().error(errors => {
         errors.forEach(err => {
             switch (err.code) {
                 case "string.pattern.invert.base":

@@ -12,6 +12,9 @@ const template = fs.readFileSync(path.join('controllers/email/template.hjs'), 'u
 const emailHost = process.env.EMAIL_HOST || 'localhost'
 const emailPort = process.env.EMAIL_PORT || 1025
 
+// const emailHost = 'greentrack-vm.centralindia.cloudapp.azure.com'
+// const emailPort = 1025
+
 // CREATING A TRANSPORT USING NODE MAILER AND ADDING CREDENTIALS
 const transport = nodemailer.createTransport({
     host: emailHost,
@@ -296,7 +299,7 @@ const sendEmail = async (data) => {
 
     // TODO : FUNCTION TO SEND EMAIL
     return await transport.sendMail(mailOptions)
-    return
+    // return
 }
 
 
