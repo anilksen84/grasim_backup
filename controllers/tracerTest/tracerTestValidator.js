@@ -56,7 +56,7 @@ const validateForCreateTRF = Joi.object().keys({
   otherClaimedCompositionText4: Joi.string().allow("").default(""),
   productDetails: Joi.string().allow("").default(""), //check the use of this
   yarnType: Joi.string().allow("").default(""),
-  fromDate: Joi.date().format("YYYY-MM-DD").raw().allow(""), //check the use of this
+  fromDate: Joi.date().format("YYYY-MM-DD").raw().allow(null), //check the use of this
   documentName: Joi.string().allow(""), // allowing empty string to be passed
   documentFileName: Joi.string().allow(""),
   saveAsDraft: Joi.number(),
@@ -125,7 +125,7 @@ const validateForEditTRF = Joi.object().keys({
   otherClaimedCompositionText4: Joi.string().allow("").default(""),
   productDetails: Joi.string().allow("").default(""), //check the use of this
   yarnType: Joi.string().allow("").default(""),
-  fromDate: Joi.date().format("YYYY-MM-DD").raw().required(), //check the use of this
+  fromDate: Joi.date().format("YYYY-MM-DD").raw().allow(null), //check the use of this
   documentName: Joi.string().allow(""), // allowing empty string to be passed
   documentFileName: Joi.string().allow(""),
   saveAsDraft: Joi.number(),
