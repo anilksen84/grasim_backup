@@ -5,6 +5,7 @@ import jwt from "jsonwebtoken";
 import authenticationDAO from "./authenticationDAO.js";
 import bcrypt from "bcryptjs";
 import { APIError } from "../../../utils/api-error.js";
+import { getUserRoleFromCompanyTypeId } from "../../../helpers/commonFunctions.js";
 
 const login = async (req, res) => {
     const result = await authenticationValidator.loginValidator.validateAsync(
@@ -91,18 +92,28 @@ const getUserbyEmail = async (req, res) => {
     //     res.status(httpStatus.INTERNAL_SERVER_ERROR).send("UNAUTHORIZED")
     //     return
     // }
-    const user = await authenticationDAO.getUserFromUserEmail(req.params.email);
-    console.log("USER IS ", user)
+    const email = req.params.email.toString().toLowerCase()
+    console.log("EMAIL IS ", email)
+    const user = await authenticationDAO.getUserFromUserEmail(email);
+    const companyTypeId = await authenticationDAO.getCompanyTypeIdFromUserEmail(email)
+    let role = ""
+    role = getUserRoleFromCompanyTypeId(companyTypeId)
+    console.log("EMAIL IS ", email, "ROLE IS", companyTypeId)
     if (user) {
+        if (user.is_marketing_lab) {
+            role = "marketingLab"
+        }
         const userData = {
             id: user.user_id,
-            username: user.email,
-            email: user.email,
+            username: email,
+            email: email,
             firstName: user.first_name,
             lastName: user.last_name,
             emailVerified: "true",
             enabled: user.is_active === 1 ? "true" : "false",
-            roles: [],
+            roles: [
+                role
+            ],
             requiredActions: [],
         };
         // const userData = {
@@ -116,6 +127,7 @@ const getUserbyEmail = async (req, res) => {
         //   roles: [],
         //   requiredActions: [],
         // };
+        console.log("userData  ", userData)
         res.json(userData);
         return
     } else {
@@ -125,7 +137,8 @@ const getUserbyEmail = async (req, res) => {
 };
 
 const verifyPassword = async (req, res) => {
-    const user = await authenticationDAO.getUserFromUserEmail(req.params.email);
+    const email = req.params.email.toString().toLowerCase()
+    const user = await authenticationDAO.getUserFromUserEmail(email);
     const authHeader = req.headers['authorization']
     // if (authHeader.slice(7, authHeader.length) !== process.env.KEYCLOAK_SECRET) {
     //     res.status(httpStatus.INTERNAL_SERVER_ERROR).send("UNAUTHORIZED")
@@ -134,10 +147,11 @@ const verifyPassword = async (req, res) => {
     const status = bcrypt.compareSync(req.body.password, user.password);
     if (status) {
         res.status(httpStatus.OK).send("OK");
+        return
     } else {
         res.status(401).send("NOT OK");
+        return
     }
-    res.status(httpStatus.OK).send("OK");
 };
 
 export default {

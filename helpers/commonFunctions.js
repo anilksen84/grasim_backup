@@ -88,6 +88,51 @@ export const getKeyCloakAdminURL = (userId) => {
 }
 
 export const getKeyCloakUserByEmailURL = (email) => {
-    return `https://greentrack-vm.centralindia.cloudapp.azure.comadmin/realms/greentrack-realm/users?email=${email}`
+    return `https://greentrack-vm.centralindia.cloudapp.azure.com/admin/realms/greentrack-realm/users?email=${email}`
 }
 
+export const getUserRoleFromCompanyTypeId = (companyTypeId) => {
+    let role = ""
+    switch (companyTypeId) {
+        case 1:
+            role = "BIRLA_CELLULOSE"
+            break;
+        case 2:
+            role = "SPINNER"
+            break;
+        case 3:
+            role = "GREIGE_FABRIC_MANUFACTURER"
+            break;
+        case 4:
+            role = "FINISH_FABRIC_MANUFACTURER"
+            break;
+        case 5:
+            role = "GARMENT_MANUFACTURER"
+            break;
+        case 6:
+            role = "BRAND"
+            break;
+        case 7:
+            role = "TRADER"
+            break;
+        case 8:
+            role = "BUYING_HOUSE"
+            break;
+        case 9:
+            role = "INTEGRATED_PLAYER"
+            break;
+        case 10:
+            role = "PULP"
+            break;
+        case 11:
+            role = "FOREST"
+            break;
+        case 12:
+            role = "FLATKNITTER"
+            break;
+        case 13:
+            role = "YARN_DYEING"
+            break;
+    }
+    return role
+}
