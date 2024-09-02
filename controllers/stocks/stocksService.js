@@ -23,7 +23,7 @@ const getStocklots = async(results)=>{
     if(results.pageSize != 0) {
        
       const recordEndCount = results.pageNumber * results.pageSize;
-      const recordStartCount = recordEndCount - results.pageSize;
+      const recordStartCount = recordEndCount - results.pageSize + 1;
 
       const companyId = await stocksDAO.getCompanyidOfstocksLot(results);
       

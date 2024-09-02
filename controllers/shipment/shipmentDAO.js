@@ -55,17 +55,23 @@ const checkShipmentProductDuplicate = async (value) => {
 const updateShipmentProduct = async (value) => {
   return await sequelize.query(
     `UPDATE shipment_product
-                                SET shipment_product_lot_no = $shipmentProductLotNo,
-                                    product_id = $productId,
-                                    product_description = $productDescription,
-                                    product_qty = $productQty,
-                                    product_qty_received = $productQty,
-                                    product_uom = $productUom,
-                                    blend_percentage = $blendPercentage,
-                                    modified_by = $userId,
-                                    modified_date = now()
-                                    
-                                WHERE shipment_product_id = $shipmentProductId;`,
+                                SET shipment_product_lot_no = $shipment_product_lot_no,
+                                    product_id = $product_id,
+                                    product_description = $product_description,
+                                    product_qty = $product_qty,
+                                    product_qty_received = $product_qty,
+                                    product_uom = $product_uom,
+                                    blend_percentage = $blend_percentage,
+                                    modified_by = $created_by,
+                                    modified_date = now(),
+                                    mpg = $mpg,
+                                    glm = $glm,
+                                    fabric_gsm = $fabric_gsm,
+                                    fabric_width = $fabric_width,
+                                    epi = $epi,
+                                    ppi = $ppi,                                  
+                                    selected_process = $selected_process                                  
+                                WHERE shipment_product_id = $shipment_product_id;`,
     {
       bind: value,
       type: QueryTypes.UPDATE,
@@ -304,6 +310,9 @@ const getProductAndLotsDataGroupByConsumedLotProductId = async (
 SELECT shipment_product_id, 
 	product_qty as shipped_qty,
 	blend_percentage,
+  mpg,
+  fabric_gsm,
+  fabric_width,
 	p.product_type_id as shipped_product_type_id
         FROM shipment_product AS sp
 	INNER JOIN product AS p
@@ -317,6 +326,9 @@ SELECT
 	sp.shipment_product_id, 
 	sp.shipped_qty,
 	sp.blend_percentage,
+  sp.mpg,
+  sp.fabric_gsm,
+  sp.fabric_width,
 	sp.shipped_product_type_id
       FROM shipment_product_lots AS spl
 	INNER JOIN shipment_products AS sp
@@ -328,7 +340,7 @@ SELECT
 	where spl.is_deleted = 0
 	)
 
-SELECT sum(consume_product_qty) as total_consumed_qty, shipment_product_id, consumed_product_type_id, max(shipped_qty) as shipped_qty, max(blend_percentage) as blend_percentage, shipped_product_type_id
+SELECT sum(consume_product_qty) as total_consumed_qty, shipment_product_id, consumed_product_type_id, max(shipped_qty) as shipped_qty, max(blend_percentage) as blend_percentage, max(mpg) as mpg, max(fabric_gsm) as fabric_gsm, max(fabric_width) as fabric_width, shipped_product_type_id
 FROM total_stocks_consumed
 group by shipment_product_id, consumed_product_type_id, shipped_product_type_id order by consumed_product_type_id desc;`,
     {
@@ -843,9 +855,10 @@ const getShipmentProductCsvId = async (value) => {
 };
 
 const getShipmentLots = async (value) => {
-  console.log(value);
+  console.log("value v value", value);
   const res = await sequelize.query(
     `SELECT 	spl.shipment_product_lot_id,
+                                                spl.shipment_product_id,
                                                 spl.consume_lot_number,
                                                 spl.consume_product_id,
                                                 p.product_name,
@@ -3046,23 +3059,32 @@ const getSumOfProductQuantityFromOrderProductByShipmentId = async (
 };
 
 // TODO : MOVE TO PRODUCT MODULE
-const getShipmentProducts = async (companyId) => {
+// CHANGED THE LOGIC TO GET THE PRODUCTS BASIS INTERSECTION OF BUYER PERMISSIBLE ORDER PRODUCTS AND SELLER PERMISSIBLE SHIPMENT PRODUCT - (REMOVED THE UNION BASIS COMPANY KEY ID, NEED TO CHECK ONCE).
+const getShipmentProducts = async (value) => {
   return await sequelize.query(
     `SELECT DISTINCT * from product
                                     WHERE product_type_id IN (
                                                                 SELECT product_type_id FROM product_access_map 
                                                                     WHERE company_type_id IN (
                                                                             SELECT company_role_id FROM company_roles_mapping 
-                                                                                WHERE company_key_id=$1
+                                                                                WHERE company_key_id=$sellerCompanyKeyId
                                                                     ) 
                                                                     AND map_type='SHP'
                                                             )
                                             AND is_deleted=0
-                                            -- AND (v_companytype = 'GM' OR v_companytype = 'BH' OR v_companytype = 'IP' OR company_key_id is NULL) 
-                                UNION			
-                                SELECT * from product WHERE company_key_id = $1 AND is_deleted=0;`,
+      INTERSECT
+      SELECT DISTINCT * from product
+                                    WHERE product_type_id IN (
+                                                                SELECT product_type_id FROM product_access_map 
+                                                                    WHERE company_type_id IN (
+                                                                            SELECT company_role_id FROM company_roles_mapping 
+                                                                                WHERE company_key_id=$buyerCompanyKeyId
+                                                                    ) 
+                                                                    AND map_type='ORP'
+                                                            )
+                                            AND is_deleted=0`,
     {
-      bind: [companyId],
+      bind: value,
       type: QueryTypes.SELECT,
     }
   );
@@ -3275,7 +3297,8 @@ const getProductDetailsByOrderProduct = async (value) => {
   // const orderIdShip = await sequelize.query(`SELECT order_id FROM order_shipments WHERE shipment_id = $shipmentId;`);
   return await sequelize.query(
     `SELECT 
-    p.product_name,                
+    p.product_name,    
+    p.product_type_id,             
     sp.shipment_product_id,
     sp.shipment_id,
     sp.shipment_product_lot_no,				
@@ -3321,7 +3344,8 @@ const getProductDetailsByOrderProducts = async (value) => {
   return await sequelize.query(
     `
     SELECT 
-   p.product_name,                
+   p.product_name,  
+   p.product_type_id,               
    sp.shipment_product_id,
    sp.shipment_id,
    sp.shipment_product_lot_no,				
@@ -3362,7 +3386,10 @@ const getProductDetailsByOrderShipment = async (value) => {
   return await sequelize.query(
     `SELECT 
         distinct on (sp.product_id) sp.product_id,
-        p.product_name,                
+        p.product_name, 
+        p.birla_fibre,
+        p.product_classification, 
+        p.product_type_id,              
         sp.shipment_product_id,
         sp.shipment_id,
         sp.shipment_product_lot_no,				
@@ -3372,7 +3399,14 @@ const getProductDetailsByOrderShipment = async (value) => {
         sp.product_uom,
         sp.blend_percentage, 
         od.product_qty  as original_product_qty,
-        sp.product_qty  as product_qty
+        sp.product_qty  as product_qty,
+        sp.mpg,
+        sp.glm,
+        sp.fabric_gsm,
+        sp.fabric_width,
+        sp.epi,
+        sp.ppi,
+        sp.selected_process
         -- os.order_id,
         --  (od.product_qty) as product_qty_requested
     FROM shipment_product sp 
@@ -3648,10 +3682,12 @@ const insertIntoShipmentProduct = async (value) => {
 const getShipmentProductLotsByShipmentId = async (value) => {
   return await sequelize.query(
     `SELECT 	spl.shipment_product_lot_id,
+    spl.shipment_product_id,
    spl.consume_lot_number,
    spl.consume_product_id,
    p.product_name,
    spl.consume_product_qty,
+   sl.stock_lot_id as consume_stock_lot_id,
    sl.product_uom,
    sl.blend_percentage,
    s2.invoice_number
@@ -3741,9 +3777,11 @@ const insertIntoShipmentProductShipment = async (value) => {
   console.log("till", value);
   return await sequelize.query(
     `INSERT INTO shipment_product(shipment_product_id,shipment_id, shipment_product_lot_no, blend_percentage,
-    product_id, product_description, product_qty, product_qty_received, product_uom, created_by)
+    product_id, product_description, product_qty, product_qty_received, product_uom, created_by, mpg, glm,
+    fabric_gsm, fabric_width, epi, ppi, selected_process)
 VALUES ((SELECT MAX(shipment_product_id) from shipment_product)+1,$shipmentId, $shipmentProductLotNo, $blendPercentage,
-    $productId, $productDescription, $productQty, $productQty, $productUom, $userId);`,
+    $productId, $productDescription, $productQty, $productQty, $productUom, $userId, $mpg, $glm, $fabricGsm,
+    $fabricWidth, $epi, $ppi, $selectedProcess);`,
     {
       bind: value,
       type: QueryTypes.INSERT,

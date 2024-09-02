@@ -18,9 +18,9 @@ export const GreigeToFinishedConversion = (
 ) => {
   const minQty =
     shippedQty /
-    ((100 - processLossFactor * (data.blend_percentage / 100)) / 100);
+    ((100 - ((processLossFactor * data.blend_percentage) / 100)) / 100);
   const maxQty = 1.15 * minQty;
-  const formulaUsed = `shippedQty/((100 - processLossFactor * (data.blend_percentage/100))/100) && ${shippedQty}/((100 - ${processLossFactor} * ${data.blend_percentage}/100))/100)`;
+  const formulaUsed = `shippedQty/((100 - ((processLossFactor * data.blend_percentage) / 100)) / 100) && ${shippedQty}/((100 - ((${processLossFactor} * ${data.blend_percentage})/100))/100)`;
   console.log(
     "minQty",
     minQty,
@@ -51,7 +51,7 @@ export const FibreToYarnConversion = (shippedQty, processLossFactor, data) => {
   return [minQty, maxQty, formulaUsed];
 };
 
-// APPROACH 1 - In garment to brand with finished and greige lot need to be clubbed basis is_finishing = 0 before passing to product in services
+// APPROACH 1 and 3 
 export const validateProductStockLot = (product, processLossDict) => {
   console.log("product", product);
   console.log("processLossDict['Designing']", processLossDict["Designing"]);
@@ -107,7 +107,7 @@ export const validateProductStockLot = (product, processLossDict) => {
   return [minQty, maxQty, formulas];
 };
 
-// APPROACH 2 - IN ONE PRODUCT USER IS ALLOWED TO ADDMULTIPLE TYPES OF STOCK IN CASE OF IP's
+// APPROACH 2 - IN ONE PRODUCT USER IS ALLOWED TO ADD MULTIPLE TYPES OF STOCK IN CASE OF IP's
 export const validateProductStockLots = (shippedQty, product) => {
   let minQty = 0,
     maxQty = 0;

@@ -18,6 +18,9 @@ class ProductDTOMapper extends IDTOMapper {
         product.createdBy = data.created_by
         product.companyTypeName = data.company_type_name
         product.productTypeName = data.product_type_name
+        product.productClassification = data.product_classification
+        product.countValue = data.count_value
+        product.birlaFibre = data.birla_fibre
         return product
     }
 }

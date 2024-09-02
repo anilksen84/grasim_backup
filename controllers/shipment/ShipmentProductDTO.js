@@ -6,6 +6,16 @@ class ShipmentProductDTO {
     productId
     productName // these 2 are not present 
     productTypeName  // these 2 are not present 
+    productTypeId
+    productClassification
+    birlaFibre
+    mpg
+    glm
+    fabricGsm
+    fabricWidth
+    epi
+    ppi
+    selectedProcess
     productDescription
     productQty
     productUom

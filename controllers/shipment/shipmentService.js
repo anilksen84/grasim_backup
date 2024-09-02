@@ -14,8 +14,9 @@ import orderServices from "../order/orderServices.js";
 import {
   validateProductStockLot,
   validateProductStockLots,
-} from "./massBalancingFunctions.js";
+} from "./MassBalancingFunctions.js";
 import processLossDAO from "../processLoss/processLossDAO.js";
+import ProductDTOMapper from "../../utils/dtoMapper/ProductDTOMapper.js";
 
 const getNewShipmentCount = async (value) => {
   return await shipmentDAO.getNewShipmentCount(value);
@@ -154,15 +155,18 @@ const getExternalShipmentDetailsById = async (value) => {
   return externalShipmentDetails;
 };
 const addShipmentProduct = async (value) => {
+  let shipmentProductId = 0;
   const addShipmentProduct = await shipmentDAO.getShipmentProductIdByProduct(
     value
   );
   if (addShipmentProduct.length != 0) {
     throw new APIError(httpStatus.CONFLICT, shipmentMessage.error.productExist);
   } else {
+    shipmentProductId = await getNextIdToInsert("shipment_product_id", "shipment_product");
     await shipmentDAO.insertIntoShipmentProductShipment(value);
+    console.log("shipmentProductId",shipmentProductId);
   }
-  return addShipmentProduct;
+  return shipmentProductId;
 };
 const deleteShipmentProduct = async (value) => {
   console.log(value);
@@ -794,9 +798,9 @@ const receiveShipment = async (results) => {
 };
 
 // TODO : IMPLEMENT THIS SERVICE IN PRODUCTS MODULE BY PASSING COMPANY ID
-const getShipmentProducts = async (results) => {
-  const products = await shipmentDAO.getShipmentProducts(results.companyId);
-  return products.map((product) => new ShipmentProductDTOMapper().map(product));
+const getShipmentProducts = async (value) => {
+  const products = await shipmentDAO.getShipmentProducts(value);
+  return products.map((product) => new ProductDTOMapper().map(product));
 };
 
 const getExternalVendorShipmentFromShipmentId = async (result) => {
@@ -855,6 +859,7 @@ const rejectShipmentDocumentServices = async (value) => {
 };
 
 const updateShipmentProductServices = async (value) => {
+  console.log("value contains", value);
   const shipmentId = value.shipment_id;
   const shipmentProductId = value.shipment_product_id;
   const productId = value.product_id;
@@ -880,16 +885,7 @@ const updateShipmentProductServices = async (value) => {
   } else {
     // otherwise update product details in shipment product table
 
-    await shipmentDAO.updateShipmentProduct({
-      shipmentProductLotNo,
-      productId,
-      productDescription,
-      productQty,
-      productUom,
-      blendPercentage,
-      userId,
-      shipmentProductId,
-    });
+    await shipmentDAO.updateShipmentProduct(value);
 
     return 1;
   }
@@ -1072,7 +1068,9 @@ const placeShipmentServices = async (value) => {
   const shipmentId = value.shipmentId;
 
   let b_result = 0,
-    result;
+    result, 
+    errors = [],
+    errorCount = 0;
 
   const checkExist = await shipmentDAO.extVendorShipmentCount({ shipmentId });
 
@@ -1118,17 +1116,16 @@ const placeShipmentServices = async (value) => {
           );
         });
         console.log("processLossDict", processLossDict);
+        // BASIS THE TYPE ID OF CONSUMED LOT GROUPING THE DATA
         const products =
           await await shipmentDAO.getProductAndLotsDataGroupByConsumedLotProductId(
             shipmentId,
             t
           );
-        let errors = [],
-          errorCount = 0;
         products.map((product) => {
-          product.mpg = 2.4;
-          product.fabric_gsm = 110;
-          product.fabric_width = 63;
+          // product.mpg = 2.4;
+          // product.fabric_gsm = 110;
+          // product.fabric_width = 63;
           const [minQty, maxQty] = validateProductStockLot(
             product,
             processLossDict
@@ -1137,8 +1134,8 @@ const placeShipmentServices = async (value) => {
             product.total_consumed_qty < minQty ||
             product.total_consumed_qty > maxQty
           ) {
-            const error = {};
-            error[product["shipment_product_id"]] = [minQty, maxQty];
+            const error = {shipmentProductId: product["shipment_product_id"], minQty, maxQty};
+            // error[product["shipment_product_id"]] = [minQty, maxQty];
             errors.push(error);
             errorCount++;
           }
@@ -1147,7 +1144,8 @@ const placeShipmentServices = async (value) => {
           console.log("errors", errors);
           throw new APIError(
             httpStatus.CONFLICT,
-            "Please select lot correctly"
+            "Consumed Quantity is less/more than expected.",
+            errors
           );
         }
         // MASS BALANCING LOGIC CONSIDERING APPROACH 1 ENDS
@@ -1205,14 +1203,14 @@ const placeShipmentServices = async (value) => {
         // });
         // MASS BALANCING LOGIC CONSIDERING APPROACH 2 ENDS
 
-        // if (isQtyAvailableForAllStock[0].condition_satisfied) {
-        //   // DEDUCTING THE CONSUMED QUANTITY FROM RESPECTIVE STOCKS IF AND ONLY IF THE STOCK IS AVAILABLE
-        //   await shipmentDAO.updateConsumedProductQuantities(shipmentId, t);
-        //   return 1;
-        // } else {
-        //   console.log("Insufficient stock available.");
-        //   throw new Error("Insufficient stock available."); // Throw an error to rollback the transaction
-        // }
+        if (isQtyAvailableForAllStock[0].condition_satisfied) {
+          // DEDUCTING THE CONSUMED QUANTITY FROM RESPECTIVE STOCKS IF AND ONLY IF THE STOCK IS AVAILABLE
+          await shipmentDAO.updateConsumedProductQuantities(shipmentId, t);
+          return 1;
+        } else {
+          console.log("Insufficient stock available.");
+          throw new Error("Insufficient stock available."); // Throw an error to rollback the transaction
+        }
       }
     });
     // .catch((error) => {
@@ -1221,7 +1219,7 @@ const placeShipmentServices = async (value) => {
     //   result = error.message;
     // });
 
-    return result;
+    return errors.length > 0 ? errors : result;
   }
 };
 
@@ -2732,6 +2730,17 @@ const viewTxnCertificate = async (value) => {
   return { shipment: invoices, products: productData[0] };
 };
 
+const deleteStockLotsByShipmentProductId = async(value) => {
+  return await shipmentDAO.deleteFromShipmentProductLots(value);
+}
+
+const deleteShipmentAllProductsAndLots = async(value) => {
+  await sequelize.transaction(async (t) => {
+    await shipmentDAO.deleteShipmentProducts(value, t);
+    await shipmentDAO.deleteShipmentLots(value, t);
+  });
+}
+
 export default {
   viewExtShipmentProduct,
   getNewShipmentCount,
@@ -2813,4 +2822,6 @@ export default {
   createShipmentCsv,
   uploadProductServices,
   placeShipmentCsvServices,
+  deleteStockLotsByShipmentProductId,
+  deleteShipmentAllProductsAndLots,
 };

@@ -41,9 +41,9 @@ const patchShipmentProduct = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} patchShipmentProduct`, { filepath: filePath })
   const { userId } = req.user
   const { shipmentId, shipmentProductId } = req.params
-  const { productId, shipmentProductLotNo, productDescription, productQty, productUom, blendPercentage } = req.body
+  const { productId, shipmentProductLotNo, productDescription, productQty, productUom, blendPercentage, mpg, glm, fabricGsm, fabricWidth, epi, ppi, selectedProcess } = req.body
 
-  const validationData = await shipmentValidator.updateShipmentProduct.validateAsync({ shipmentId, shipmentProductId, productId, shipmentProductLotNo, productDescription, productQty, productUom, blendPercentage, userId });
+  const validationData = await shipmentValidator.updateShipmentProduct.validateAsync({ shipmentId, shipmentProductId, productId, shipmentProductLotNo, productDescription, productQty, productUom, blendPercentage, userId, mpg, glm, fabricGsm, fabricWidth, epi, ppi, selectedProcess });
 
   const entityData = new ShipmentProductEntityMapper().map(validationData)
 
@@ -162,6 +162,7 @@ const getShipmentProductId = async (req, res) => {
   });
 };
 
+// CONTROLLER TO GET STOCK LOTS ATTACHED WITH A PRODUCT IN THE SHIPMENT (GET LOTS BY SHIPMENTPRODUCTID)
 const shipmentLots = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} shipmentLots`, {
     filepath: filePath,
@@ -170,11 +171,11 @@ const shipmentLots = async (req, res) => {
   const result = await shipmentServices.shipmentLotsServices(req.params);
 
   //  const responseData = new ShipmentProductLotDTOMapper().map(result[0])
-  // console.log("result result v v",result)
   let responseData;
   if (result) {
     responseData = result.map(result => new ShipmentProductLotDTOMapper().map(result))
-  } else {
+    console.log("responseData responseData v v",responseData)
+} else {
     responseData = [];
   }
 
@@ -870,7 +871,8 @@ const createShipment = async (req, res) => {
 
 const getShipmentProducts = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} getShipmentProducts`, { filepath: filePath })
-  const data = await shipmentServices.getShipmentProducts(req.user)
+  const validationData = shipmentValidator.getNewShipmentCount.validateAsync(req.query)
+  const data = await shipmentServices.getShipmentProducts({sellerCompanyKeyId: req.user.companyId, buyerCompanyKeyId: req.query.buyerCompanyKeyId})
   res.status(httpStatus.OK)
     .send({
       success: true,
@@ -977,6 +979,7 @@ const patchShipment = async (req, res) => {
     const validationData = await shipmentValidator.cancelShipment.validateAsync({ userId, reason, shipmentId, action });
     logger.info(`${LoggerMessages.infoMessages.entered} placeShipment`, { filepath: filePath })
     const result = await shipmentServices.placeShipmentServices(validationData)
+    console.log("result", result)
     res.status(httpStatus.OK).send({
       error: 0,
       msg: SHIPMENTS.ADDED_SUCCESS_MESSAGE,
@@ -1116,8 +1119,8 @@ const addShipmentProduct = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} addShipmentProduct`, { filepath: filePath })
   const shipmentId = req.params.shipmentId
   const { userId } = req.user
-  const { shipmentProductLotNo, productId, productDescription, productQty, productUom, blendPercentage } = req.body
-  const validationData = await shipmentValidator.addShipmentProduct.validateAsync({ shipmentId, shipmentProductLotNo, productId, productDescription, productQty, productUom, blendPercentage, userId });
+  const { shipmentProductLotNo, productId, productDescription, productQty, productUom, blendPercentage, mpg, glm, fabricGsm, fabricWidth, epi, ppi, selectedProcess } = req.body
+  const validationData = await shipmentValidator.addShipmentProduct.validateAsync({ shipmentId, shipmentProductLotNo, productId, productDescription, productQty, productUom, blendPercentage, userId, mpg, glm, fabricGsm, fabricWidth, epi, ppi, selectedProcess });
   const result = await shipmentServices.addShipmentProduct(validationData);
   res.status(httpStatus.OK).send({
     error: 0,
@@ -1247,6 +1250,36 @@ const getBuyerOrders = async (req, res) => {
     .send({ error: 0, msg: SHIPMENTS.GET_COMPANY_BU, data: result, totalRecords: totalRecords });
   logger.info(`${LoggerMessages.infoMessages.exited} getBuyerOrders`, { filepath: filePath })
 };
+
+const deleteStockLotsByShipmentProductId = async (req, res) => {
+  logger.info(`${LoggerMessages.infoMessages.entered} deleteShipmentProductLots`, { filepath: filePath })
+  const { companyId, userId } = req.user
+  const result = await shipmentValidator.deleteStockLotsByShipmentProductId.validateAsync({ shipmentProductId: req.params.shipmentProductId, userId })
+  await shipmentServices.deleteStockLotsByShipmentProductId(result)
+  res.status(httpStatus.OK)
+    .send({
+      success: true,
+      msg: SHIPMENTS.DELETED_SUCCESS_MESSAGE,
+      data: result
+    })
+  logger.info(`${LoggerMessages.infoMessages.exited} deleteShipmentProductLots`, { filepath: filePath })
+}
+
+const deleteShipmentAllProductsAndLots = async (req, res) => {
+  logger.info(`${LoggerMessages.infoMessages.entered} deleteShipmentAllProductsAndLots`, { filepath: filePath })
+  const shipmentId = req.params.shipmentId;
+  const { userId } = req.user
+  const validationData = await shipmentValidator.deleteShipment.validateAsync({ shipmentId, userId });
+  // validationData.userId = req.user.userId;
+  const result = await shipmentServices.deleteShipmentAllProductsAndLots(validationData);
+  res.status(httpStatus.OK).send({
+    error: 0,
+    msg: SHIPMENTS.SHIPMENT_PRODUCTS_AND_LOTS_DELETED,
+    data: result,
+  });
+  logger.info(`${LoggerMessages.infoMessages.exited} deleteShipmentAllProductsAndLots`, { filepath: filePath })
+};
+
 export default {
   getShipments, viewShipment, patchShipment, deleteShipment, addShipmentProduct, deleteShipmentProduct, createExtShipment,
   viewExtShipment, createShipment, patchShipmentById, getExternalVendorShipment, addExternalShipmentProduct, deleteShipmentProductLots, createShipment, getShipmentProducts
@@ -1255,6 +1288,6 @@ export default {
   updateReversalReceRejShipment, updateShipmentProductReceQty, validateShipmentLotExistence, getShipmentIdByAssetsId,
   getShipmentProductsByOrderId, getShipmentById, patchShipment, patchShipmentProduct, updateShipment, addShipmentProductLots
   , deleteExtVendorShipment, deleteExtVendorShipmentProduct, getShipmentProductId, shipmentLots, getUom, patchShipmentDocument, getBuyerCompanies, getCompanyBu//getNewShipmentCount shipmentLots
-  , getBuyerOrders, viewExtShipmentProduct
+  , getBuyerOrders, viewExtShipmentProduct, deleteStockLotsByShipmentProductId, deleteShipmentAllProductsAndLots
 };
 //deleteExtVendorShipment,deleteExtVendorShipmentProduct,getShipmentProductId,shipmentLots
