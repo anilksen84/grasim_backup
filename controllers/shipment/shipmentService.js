@@ -1715,10 +1715,10 @@ const validateProductByProductname = async (value) => {
 
       return [productDetails.product_id, productDetails.product_uom,productDetails.product_type_id];
     } else {
-      return 0;
+      return [0, 0,0];
     }
   } else {
-    return 0;
+    return [0, 0,0];
   }
 };
 
@@ -2261,7 +2261,7 @@ const uploadShipmentServices = async (value, companyId, userId) => {
 
                 /*  HERE WE NEED TO ADD LOGIC */
 
-                console.log('WeChecked',companyType)
+                console.log('WeChecked',consumeProductTypeId)
                 console.log('WeChecked1',data1[i].process_selection)
 
                 if (companyType == 5) {

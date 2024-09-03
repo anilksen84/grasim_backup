@@ -1931,7 +1931,7 @@ const getProductCountByProductName = async (value) => {
   console.log("last", value);
   const res = await sequelize.query(
     `SELECT COUNT(*) FROM product 
-                                        WHERE product_name like concat('%',$productName::char,'%') AND ((company_key_id is null) OR (company_key_id = $companyKeyId))
+                                        WHERE product_name like concat('%',$productName::char,'%')
                                         AND product_type_id = $vProductTypeId AND is_deleted=0`,
     {
       bind: value,
