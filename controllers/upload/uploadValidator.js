@@ -132,7 +132,7 @@ const ShipmentValidator = Joi.object().keys({
         errors.forEach(err => {
             switch (err.code) {
                 case "string.pattern.invert.base":
-                    err.message = "Invoice number* CANNOT START WITH + or = or # or @ or - or ?";
+                    err.message = "Invoice number* Not allowed special Characters";
                     break;
                 default:
                     break;
@@ -146,7 +146,7 @@ const ShipmentValidator = Joi.object().keys({
         errors.forEach(err => {
             switch (err.code) {
                 case "string.pattern.invert.base":
-                    err.message = "CANNOT START WITH + or = or # or @ or -";
+                    err.message = "Not allowed special Characters";
                     break;
                 default:
                     break;
@@ -158,7 +158,7 @@ const ShipmentValidator = Joi.object().keys({
         errors.forEach(err => {
             switch (err.code) {
                 case "string.pattern.invert.base":
-                    err.message = "CANNOT START WITH + or = or # or @ or -";
+                    err.message = "Not allowed special Characters";
                     break;
                 default:
                     break;
@@ -173,7 +173,7 @@ const ShipmentValidator = Joi.object().keys({
                     errors.forEach(err => {
                         switch (err.code) {
                             case "string.pattern.invert.base":
-                                err.message = "CANNOT START WITH + or = or # or @ or -";
+                                err.message = "Not allowed special Characters";
                                 break;
                             default:
                                 break;
@@ -191,7 +191,7 @@ const ShipmentValidator = Joi.object().keys({
         errors.forEach(err => {
             switch (err.code) {
                 case "string.pattern.invert.base":
-                    err.message = "CANNOT START WITH + or = or # or @ or -";
+                    err.message = "Not allowed special Characters";
                     break;
                 default:
                     break;
@@ -203,7 +203,7 @@ const ShipmentValidator = Joi.object().keys({
         errors.forEach(err => {
             switch (err.code) {
                 case "string.pattern.invert.base":
-                    err.message = "CANNOT START WITH + or = or # or @ or -";
+                    err.message = "Not allowed special Characters";
                     break;
                 default:
                     break;
@@ -224,7 +224,7 @@ const ShipmentValidator = Joi.object().keys({
         errors.forEach(err => {
             switch (err.code) {
                 case "string.pattern.invert.base":
-                    err.message = "CANNOT START WITH + or = or # or @ or -";
+                    err.message = "Not allowed special Characters";
                     break;
                 default:
                     break;
@@ -234,18 +234,13 @@ const ShipmentValidator = Joi.object().keys({
     }),
 
 
-    'Consumed Quantity*': Joi.string().regex(/^[A-Za-z0-9_@,.:;{}\/&%()'"#*<>!$?\s+\n-]+$/, { invert: false }).required().error(errors => {
-        errors.forEach(err => {
-            switch (err.code) {
-                case "string.pattern.invert.base":
-                    err.message = "CANNOT START WITH + or = or # or @ or -";
-                    break;
-                default:
-                    break;
-            }        
-        });
-        return errors;
-    }),
+    'Consumed Quantity*': Joi.alternatives().conditional('companyTypeId',
+        {
+            is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.TRADER,COMPANIES.GARMENT_MANUFACTURER),
+            then: Joi.number().precision(3).required(),
+            otherwise: Joi.number().positive().required()
+        }
+    ), 
 
     'Grams Per Square Meter (GSM)*': Joi.alternatives().conditional('companyTypeId',
         {
