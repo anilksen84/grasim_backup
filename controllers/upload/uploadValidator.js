@@ -128,7 +128,7 @@ const OrderValidator = Joi.object().keys({
 
 const ShipmentValidator = Joi.object().keys({
     companyTypeId: Joi.number().required(),
-    'Invoice Number*': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).required().error(errors => {
+    'Invoice Number*': Joi.string().regex(/^[A-Za-z0-9_@,.:;{}\/&%()'"#*<>!$?\s+\n-]+$/, { invert: false }).required().error(errors => {
         errors.forEach(err => {
             switch (err.code) {
                 case "string.pattern.invert.base":
@@ -142,7 +142,7 @@ const ShipmentValidator = Joi.object().keys({
     }),
     'Invoice Date*': Joi.date().format(['DD/MM/YYYY', 'DD-MM-YYYY']).raw().min('01-01-2019').max(Date.now() + ONE_YEAR).required(),
   
-    'Supplier Name*': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).required().error(errors => {
+    'Supplier Name*': Joi.string().regex(/^[A-Za-z0-9_@,.:;{}\/&%()'"#*<>!$?\s+\n-]+$/, { invert: false }).required().error(errors => {
         errors.forEach(err => {
             switch (err.code) {
                 case "string.pattern.invert.base":
@@ -154,7 +154,7 @@ const ShipmentValidator = Joi.object().keys({
         });
         return errors;
     }),
-    'Buyer Name*': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).required().error(errors => {
+    'Buyer Name*': Joi.string().regex(/^[A-Za-z0-9_@,.:;{}\/&%()'"#*<>!$?\s+\n-]+$/, { invert: false }).required().error(errors => {
         errors.forEach(err => {
             switch (err.code) {
                 case "string.pattern.invert.base":
@@ -169,7 +169,7 @@ const ShipmentValidator = Joi.object().keys({
     'supplier_company_type*': Joi.alternatives().conditional('companyTypeId',
         [
             {
-                is: COMPANIES.INTEGRATED_PLAYER, then: Joi.string().regex(/^[+=#?@-].*/, { invert: true }).required().error(errors => {
+                is: COMPANIES.INTEGRATED_PLAYER, then: Joi.string().regex(/^[A-Za-z0-9_@,.:;{}\/&%()'"#*<>!$?\s+\n-]+$/, { invert: false }).required().error(errors => {
                     errors.forEach(err => {
                         switch (err.code) {
                             case "string.pattern.invert.base":
@@ -183,11 +183,11 @@ const ShipmentValidator = Joi.object().keys({
                 })
             }
         ]),
-    'Shipment Description': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).allow("").required(),
-    'Transport Mode': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).allow("").required(),
+    'Shipment Description': Joi.string().regex(/^[A-Za-z0-9_@,.:;{}\/&%()'"#*<>!$?\s+\n-]+$/, { invert: false }).allow("").required(),
+    'Transport Mode': Joi.string().regex(/^[A-Za-z0-9_@,.:;{}\/&%()'"#*<>!$?\s+\n-]+$/, { invert: false }).allow("").required(),
     //'buyer_order_number': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).allow("").required(),
-    'Product Lot Number': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).allow("").required(),
-    'Product Name*': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).required().error(errors => {
+    'Product Lot Number': Joi.string().regex(/^[A-Za-z0-9_@,.:;{}\/&%()'"#*<>!$?\s+\n-]+$/, { invert: false }).allow("").required(),
+    'Product Name*': Joi.string().regex(/^[A-Za-z0-9_@,.:;{}\/&%()'"#*<>!$?\s+\n-]+$/, { invert: false }).required().error(errors => {
         errors.forEach(err => {
             switch (err.code) {
                 case "string.pattern.invert.base":
@@ -199,7 +199,7 @@ const ShipmentValidator = Joi.object().keys({
         });
         return errors;
     }),
-    'Product Description': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).allow("").required().error(errors => {
+    'Product Description': Joi.string().regex(/^[A-Za-z0-9_@,.:;{}\/&%()'"#*<>!$?\s+\n-]+$/, { invert: false }).allow("").required().error(errors => {
         errors.forEach(err => {
             switch (err.code) {
                 case "string.pattern.invert.base":
@@ -220,7 +220,7 @@ const ShipmentValidator = Joi.object().keys({
     ), 
    
 
-    'Consumed Product Name*': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).required().error(errors => {
+    'Consumed Product Name*': Joi.string().regex(/^[A-Za-z0-9_@,.:;{}\/&%()'"#*<>!$?\s+\n-]+$/, { invert: false }).required().error(errors => {
         errors.forEach(err => {
             switch (err.code) {
                 case "string.pattern.invert.base":
@@ -234,7 +234,7 @@ const ShipmentValidator = Joi.object().keys({
     }),
 
 
-    'Consumed Quantity*': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).required().error(errors => {
+    'Consumed Quantity*': Joi.string().regex(/^[A-Za-z0-9_@,.:;{}\/&%()'"#*<>!$?\s+\n-]+$/, { invert: false }).required().error(errors => {
         errors.forEach(err => {
             switch (err.code) {
                 case "string.pattern.invert.base":
@@ -306,13 +306,13 @@ const ShipmentValidator = Joi.object().keys({
    
     //'seller_unit': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).allow("").required(),
     //'buyer_unit': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).allow("").required(),
-    'Purchase Order Number': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).allow("").required(),
+    'Purchase Order Number': Joi.string().regex(/^[A-Za-z0-9_@,.:;{}\/&%()'"#*<>!$?\s+\n-]+$/, { invert: false }).allow("").required(),
     'Blend % of Birla Fibre*': Joi.number().required().min(1).max(100).precision(0),
     
     'Supplier Invoice Number*': Joi.alternatives().conditional('companyTypeId',
         {
             is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.GARMENT_MANUFACTURER, COMPANIES.TRADER),
-            then: Joi.string().regex(/^[+=#?@-].*/, { invert: true }).allow("").required().error(errors => {
+            then: Joi.string().regex(/^[A-Za-z0-9_@,.:;{}\/&%()'"#*<>!$?\s+\n-]+$/, { invert: false }).allow("").required().error(errors => {
                 errors.forEach(err => {
                     switch (err.code) {
                         case "string.pattern.invert.base":
