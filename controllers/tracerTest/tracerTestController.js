@@ -74,6 +74,8 @@ const getAllTracerTRF = async (req, res) => {
       [data, responseData] = await tracerTestService.getTracerTRFListForNonBrand(
         validatorResult
       );
+      console.log("data data data data in tracer data", data)
+
       //calling DTO mapper (to convert the keys from snake case to camel case)
       var mappedData = data.map((tracerTest) =>
         new tracerTestDTOMapper().map(tracerTest)
