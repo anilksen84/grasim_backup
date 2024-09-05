@@ -150,30 +150,45 @@ const uploadFile = async (req, res) => {
     // 2
     await uploadService.uploadFile(file, uploadPath)
 
-    const workbook = XLSX.readFile(uploadPath, {header: 1,cellDates: true,raw: false,dateNF: 'dd/MM/yyyy'});
+    const workbook = XLSX.readFile(uploadPath, {header: 1,cellDates: true,raw: false,dateNF: 'dd/MM/yyyy',sourceMap: true,
+        inlineSourceMap: true});
+
+        console.log('multiple',workbook.SheetNames.length)
 
     workbook.SheetNames.forEach((sheetName) => {
-        var header = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header:1,raw: false,
-            dateNF: ['DD-MM-YYYY']})[0]
+        var header = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header:1, blankrows:true, raw: false,
+            dateNF: ['DD-MMM-YYYY']})[0]
 
        // var header = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName][0])
 
         //console.log('headerAnil',header)
         
-        var temp = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { defval: "" , header: 0,
+        var temp = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { defval: "" , header: 0,blankrows:true,
         raw: false})
 
-        console.log('headerAnil',temp)
+       // console.log('headerAnil',temp)
         //3
         rows.push(...temp)
         headers.push(...header)
-        console.log('Data5010',temp)
+       // console.log('Data5010',temp)
     })
     //console.log('Data',rows)
+
+    if (rows.length > 100) {
+        res.status(412).send({
+            success: false,
+            errors: "Not allowed"
+        })
+        return
+    }
+    console.log('rowL',rows.length)
     rows.map((r, index) => {
+
+        
+        //console.log('second',index)
         const row = uploadService.toString(r)
         row.companyTypeId = companyTypeId
-        
+        //console.log('frist',row);
         //4
         if (type == 'Order') {
             logger.info(`${LoggerMessages.infoMessages.entered} OrderUpload`,{filepath: filePath})
@@ -196,6 +211,7 @@ const uploadFile = async (req, res) => {
         if (type == 'Shipment') { 
 
             console.log('shipment',row)
+           
 
             logger.info(`${LoggerMessages.infoMessages.entered} ShipmentUpload`,{filepath: filePath})
             

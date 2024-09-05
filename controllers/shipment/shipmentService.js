@@ -2033,7 +2033,7 @@ const uploadShipmentServices = async (value, companyId, userId) => {
         const err_message =
           "Row no # " +
           rowcount +
-          " Invoice number alreday exists # " +
+          " Invoice number already exists # " +
           data1[i].invoice_number;
 
         errors.push({ err_message });
@@ -2426,7 +2426,7 @@ const uploadShipmentServices = async (value, companyId, userId) => {
                         const err_message =
                         "Row no # " +
                         rowcount +
-                        " Consumed Quantity should be Min # " + checkStockProduct[0] + " and Max #"+ checkStockProduct[1];
+                        " Consumed Quantity should be Min # " + checkStockProduct[0].toFixed(3) + " and Max # "+ checkStockProduct[1].toFixed(3);
                       errors.push({ err_message });
                       }
   
