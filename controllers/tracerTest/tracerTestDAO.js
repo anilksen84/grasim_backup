@@ -118,6 +118,8 @@ const getAllTracerTRF = async (values) => {
     tracer_trf.other_brandname,
     tracer_trf.sample_batch_no,
     tracer_trf.garmenter,
+    tracer_trf.warp_weft_blend,
+    tracer_trf.created_date,
     tracer_trf.other_garmentname,
     tracer_trf.finished_fabric_manufacturer,
     tracer_trf.other_ffmname,
@@ -151,6 +153,7 @@ const getAllTracerTRF = async (values) => {
     tracer_trf.notify_users_email,
     tracer_trf.tracer_region,
     tracer_trf.reference_courier_id,
+    pt.product_type_name,
     tracer_trf.not_verified_reason_text,
     (CASE 
       WHEN (is_shortlisted = 1 AND is_verified = 0 AND is_rejected = 0 AND  is_reject_reason = 0) THEN 'Shortlisted'
@@ -161,6 +164,7 @@ const getAllTracerTRF = async (values) => {
   END) AS status
   FROM tracer_trf 
   INNER JOIN vw_companies vwc ON vwc.company_key_id = tracer_trf.company_key_id 
+  LEFT JOIN product_type pt ON pt.product_type_id= tracer_trf.product_type_id
   WHERE  (tracer_trf.company_key_id IN (SELECT company_key_id FROM vw_companies WHERE is_deleted=0) AND tracer_trf.is_deleted=0 AND courier_id is not null
             AND (   $searchText :: varchar is null OR $searchText :: varchar = ''
             OR vwc.company_name ILIKE concat( $searchText :: varchar, '%')
@@ -265,6 +269,7 @@ const getTracerTRFListForNonBrand = async (values) => {
       tracer_trf.remarks,
       tracer_trf.is_deleted,
       tracer_trf.is_submitted, 
+       tracer_trf.tested_date,
       tracer_trf.company_key_id,
       tracer_trf.created_date,
       tracer_trf.created_by,
@@ -1133,6 +1138,7 @@ const getTracerTRFListForBrand = async (values) => {
     tracer_trf.other_garmentname,
     tracer_trf.other_ffmname,
     tracer_trf.other_gfmname,
+     tracer_trf.tested_date,
     tracer_trf.other_spinnername,
   tracer_trf.claimed_composition,
   tracer_trf.claimed_composition1,
@@ -1582,7 +1588,7 @@ const createTRF = async (values) => {
 };
 
 const createTRFDocument = async (values) => {
-  console.log("value in doc",values);
+  console.log("value in doc", values);
   await sequelize.query(
     `INSERT INTO trf_image (trf_document_id,trf_id,document_name, document_file_name, created_by)
     VALUES ((SELECT MAX(trf_document_id) from trf_image)+1,$trf_id,$document_name,$document_file_name,$created_by);`,
