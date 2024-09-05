@@ -111,6 +111,7 @@ const downloadTrfVcp = async (values) => {
     let reject_reason_text = resp[i].reject_reason_text != null ? resp[i].reject_reason_text.split(",") : ""
 
     const objValue = {
+      sno : resp[i].sno != null ? resp[i].sno : '',
       courier_id: resp[i].courier_id != null ? resp[i].courier_id : '',
       invoice_number: resp[i].invoice_number != null ? resp[i].invoice_number : " ",
       company_name: resp[i].company_name != null ? resp[i].company_name : "",
@@ -132,11 +133,11 @@ const downloadTrfVcp = async (values) => {
       test_reference_number: resp[i].test_reference_number != null ? resp[i].test_reference_number : "",
       product_type_name: resp[i].product_type_name != null ? resp[i].product_type_name : "",
       tracer_region: resp[i].tracer_region != null ? resp[i].tracer_region : "",
-      created_date: resp[i].created_date != null ? resp[i].created_date?.toISOString().split("T")[0] : "",
-      modified_date: resp[i].modified_date != null ? resp[i].modified_date?.toISOString().split("T")[0] : "",
-      from_date: resp[i].from_date != '' || resp[i].from_date != null ? resp[i]?.from_date?.toISOString().split("T")[0] : "",
-      production_date: resp[i].production_date != null ? resp[i].production_date?.toISOString().split("T")[0] : "",
-      tested_date: resp[i].tested_date != null ? resp[i].tested_date?.toISOString().split("T")[0] : "",
+      created_date: resp[i].created_date != null ? resp[i].created_date : "",
+      modified_date: resp[i].modified_date != null ? resp[i].modified_date : "",
+      from_date: resp[i].from_date != '' || resp[i].from_date != null ? resp[i] : "",
+      production_date: resp[i].production_date != null ? resp[i].production_date : "",
+      tested_date: resp[i].tested_date != null ? resp[i].tested_date : "",
       notify_users_email: resp[i].notify_users_email != null ? resp[i].notify_users_email : "",
       reject_reason_text1: (reject_reason_text) ? reject_reason_text[0] : "",
       reject_reason_text2: (reject_reason_text) ? reject_reason_text[1] : "",
@@ -248,6 +249,7 @@ const downloadBrandTrf = async (values) => {
     let reject_reason_text = resp[i].reject_reason_text != null ? resp[i].reject_reason_text.split(",") : ""
 
     const objValue = {
+      sno : resp[i].sno != null ? resp[i].sno : '',
       courier_id: resp[i].courier_id != null ? resp[i].courier_id : '',
       invoice_number: resp[i].invoice_number != null ? resp[i].invoice_number : " ",
       company_name: resp[i].company_name != null ? resp[i].company_name : "",
@@ -269,11 +271,11 @@ const downloadBrandTrf = async (values) => {
       test_reference_number: resp[i].test_reference_number != null ? resp[i].test_reference_number : "",
       product_type_name: resp[i].product_type_name != null ? resp[i].product_type_name : "",
       tracer_region: resp[i].tracer_region != null ? resp[i].tracer_region : "",
-      created_date: resp[i].created_date != null ? resp[i].created_date?.toISOString().split("T")[0] : "",
-      modified_date: resp[i].modified_date != null ? resp[i].modified_date?.toISOString().split("T")[0] : "",
-      from_date: resp[i].from_date != '' || resp[i].from_date != null ? resp[i]?.from_date?.toISOString().split("T")[0] : "",
-      production_date: resp[i].production_date != null ? resp[i].production_date?.toISOString().split("T")[0] : "",
-      tested_date: resp[i].tested_date != null ? resp[i].tested_date?.toISOString().split("T")[0] : "",
+      created_date: resp[i].created_date != null ? resp[i].created_date : "",
+      modified_date: resp[i].modified_date != null ? resp[i].modified_date : "",
+      from_date: resp[i].from_date != '' || resp[i].from_date != null ? resp[i] : "",
+      production_date: resp[i].production_date != null ? resp[i].production_date : "",
+      tested_date: resp[i].tested_date != null ? resp[i].tested_date : "",
       notify_users_email: resp[i].notify_users_email != null ? resp[i].notify_users_email : "",
       reject_reason_text1: (reject_reason_text) ? reject_reason_text[0] : "",
       reject_reason_text2: (reject_reason_text) ? reject_reason_text[1] : "",

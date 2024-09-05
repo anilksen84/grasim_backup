@@ -357,6 +357,7 @@ const getTracerTRFCountForNonBrand = async (values) => {
   const trfCountForNonBrand = await sequelize.query(
     `SELECT COUNT(*)
     FROM tracer_trf 
+    LEFT JOIN trf_image trf1 ON trf1.trf_id = tracer_trf.trf_id
     INNER JOIN vw_companies vwc ON vwc.company_key_id = tracer_trf.company_key_id
     INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = tracer_trf.company_key_id
     LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id    
@@ -993,7 +994,9 @@ ORDER BY ttf.trf_id DESC;`, {
 
 // DAO to Download TRF for VCP
 const uspGetDownloadTrfVcp = async (values) => {
+ 
   const resp = await sequelize.query(`SELECT 
+    ROW_NUMBER() OVER (ORDER BY tracer_trf.trf_id DESC) AS sno,
         tracer_trf.trf_id,
         tracer_trf.company_name,
         tracer_trf.company_address,
@@ -1022,12 +1025,18 @@ const uspGetDownloadTrfVcp = async (values) => {
         tracer_trf.is_deleted,
         tracer_trf.is_submitted, 
         tracer_trf.company_key_id,
-        tracer_trf.created_date,
-        tracer_trf.shortlist_date,
-        tracer_trf.tested_date,
-        tracer_trf.modified_date,
-        tracer_trf.production_date,
-        tracer_trf.from_date,
+        TO_CHAR(tracer_trf.created_date, 'DD-MON-YYYY') as created_date,
+       -- tracer_trf.created_date,
+       --tracer_trf.shortlist_date,
+        TO_CHAR(tracer_trf.shortlist_date, 'DD-MON-YYYY') as shortlist_date,
+        --tracer_trf.tested_date,
+        TO_CHAR(tracer_trf.tested_date, 'DD-MON-YYYY') as tested_date,
+        --tracer_trf.modified_date,
+        TO_CHAR(tracer_trf.modified_date, 'DD-MON-YYYY') as modified_date,
+        --tracer_trf.production_date,
+        TO_CHAR(tracer_trf.production_date, 'DD-MON-YYYY') as production_date,
+        --tracer_trf.from_date,
+        TO_CHAR(tracer_trf.from_date, 'DD-MON-YYYY') as from_date,
         tracer_trf.claimed_composition,
         tracer_trf.claimed_composition1,
         tracer_trf.claimed_composition2,
@@ -1056,32 +1065,53 @@ const uspGetDownloadTrfVcp = async (values) => {
             WHEN (tracer_trf.is_submitted = 1 AND  tracer_trf.is_reject_reason = 1) THEN 'Rejected'
         END) as status
     FROM tracer_trf
-    LEFT JOIN vw_companies vwc ON vwc.company_key_id = tracer_trf.company_key_id
-    LEFT JOIN vw_companies vwc1 ON vwc1.company_key_id = tracer_trf.company_key_id
+     LEFT JOIN trf_image trf1 ON trf1.trf_id = tracer_trf.trf_id
+    INNER JOIN vw_companies vwc ON vwc.company_key_id = tracer_trf.company_key_id
+    INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = tracer_trf.company_key_id
     LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id    
     LEFT JOIN product_type pt ON pt.product_type_id = tracer_trf.product_type_id 
-    WHERE  (
-                tracer_trf.company_key_id = $companyKeyId
-                AND tracer_trf.is_deleted = 0
-            )
-            OR (
-                tracer_trf.company_key_id IN (
-                    SELECT company_id FROM vw_companies WHERE parent_company_id = $companyKeyId
+   WHERE  (tracer_trf.company_key_id = $companyKeyId and tracer_trf.is_deleted=0
+
+    OR tracer_trf.company_key_id in (SELECT company_id FROM vw_companies WHERE parent_company_id = $companyKeyId))
+            AND (   $searchText :: varchar is null OR $searchText :: varchar = ''
+
+                OR vwc.company_name ILIKE concat( $searchText :: varchar, '%')
+
+                OR tracer_trf.reference_courier_id ILIKE concat( $searchText :: varchar, '%')
+
+                OR tracer_trf.courier_id ILIKE concat($searchText :: varchar, '%')    
+
+                OR tracer_trf.invoice_number ILIKE concat( $searchText :: varchar, '%')   
+
                 )
-            )
-            AND (
-                $searchText::varchar IS NULL 
-                OR vwc.company_name LIKE CONCAT('%', $searchText::varchar, '%')
-                OR tracer_trf.courier_id LIKE CONCAT('%', $searchText::varchar, '%')    
-                OR tracer_trf.invoice_number LIKE CONCAT('%', $searchText::varchar, '%')   
-            )
-            AND (
-                $fromDate::date IS NULL
-                OR (
-                    tracer_trf.created_date >= CAST($fromDate::date AS DATE)  
-                    AND tracer_trf.created_date < DATE_ADD(CAST($toDate::date AS DATE), INTERVAL '1 DAY')
-                )                
-            )
+
+                AND (    $trfStatus:: varchar is null OR  $trfStatus:: varchar = ''          
+
+                OR $trfStatus:: varchar = 'Submitted' AND tracer_trf.is_submitted = 1  AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
+
+                OR $trfStatus:: varchar = 'Pending' AND tracer_trf.is_submitted = 0 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
+
+                OR $trfStatus:: varchar = 'Under Testing' AND tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
+
+                OR $trfStatus:: varchar = 'Verified' AND tracer_trf.is_verified = 1 AND tracer_trf.is_reject_reason = 0
+
+                OR $trfStatus:: varchar = 'Not Verified' AND tracer_trf.is_rejected = 1 AND tracer_trf.is_reject_reason = 0
+
+                OR $trfStatus:: varchar = 'Rejected' AND tracer_trf.is_submitted = 1 AND tracer_trf.is_reject_reason = 1
+
+                                
+
+              )
+
+          AND (
+
+                $fromDate :: varchar is null OR $toDate :: varchar is null OR $fromDate :: varchar = '' OR $toDate :: varchar = ''
+
+              OR (tracer_trf.created_date >= CAST($fromDate :: varchar AS DATE)  
+
+                  AND tracer_trf.created_date < DATE_ADD(CAST($toDate :: varchar AS DATE), INTERVAL '1 DAY')
+
+                  ))
     ORDER BY tracer_trf.trf_id DESC`, {
     bind: values,
     type: QueryTypes.SELECT
@@ -1179,7 +1209,7 @@ const getTracerTRFListForBrand = async (values) => {
     tracer_trf.is_reject_reason,
     tracer_trf.reject_reason_text,
     tracer_trf.reject_remark,
-    tracer_trf.not_verified_reason_text, -- hashmitha (23-03-2023) to get not_verified reason text
+    tracer_trf.not_verified_reason_text, 
 	  tracer_trf.warp_weft_blend,
 	  tracer_trf.warp_weft_c,  
 	  tracer_trf.warp_weft_width,
@@ -1211,9 +1241,9 @@ where tracer_trf.brand_name = (SELECT company_name FROM vw_companies WHERE compa
   OR tracer_trf.brand_name in (SELECT company_name FROM vw_companies WHERE parent_company_id = $companyKeyId))-- Added this line to fetch tracer test of child brand company in parent brand company
   AND (
     $searchText::varchar IS NULL 
-    OR vwc.company_name LIKE CONCAT('%', $searchText::varchar, '%')
-    OR tracer_trf.courier_id LIKE CONCAT('%', $searchText::varchar, '%')    
-    OR tracer_trf.invoice_number LIKE CONCAT('%', $searchText::varchar, '%')   
+    OR vwc.company_name ILIKE CONCAT($searchText::varchar, '%')
+    OR tracer_trf.courier_id ILIKE CONCAT($searchText::varchar, '%')    
+    OR tracer_trf.invoice_number ILIKE CONCAT($searchText::varchar, '%')   
 )
 AND (    $trfStatus:: varchar is null OR  $trfStatus:: varchar = ''          
 OR $trfStatus:: varchar = 'Submitted' AND tracer_trf.is_submitted = 1  AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
@@ -1238,6 +1268,7 @@ ORDER BY tracer_trf.trf_id DESC LIMIT $pageSize OFFSET $recordStartCount`, {
 // DAO For download BRAND TRFs
 const downloadBrandTrf = async (values) => {
   return await sequelize.query(`SELECT 
+    ROW_NUMBER() OVER (ORDER BY tracer_trf.trf_id DESC) AS sno,
 	tracer_trf.trf_id,
     tracer_trf.company_name,
     tracer_trf.company_address,
@@ -1289,18 +1320,24 @@ const downloadBrandTrf = async (values) => {
     tracer_trf.is_reject_reason,
     tracer_trf.reject_reason_text,
     tracer_trf.reject_remark,
-    tracer_trf.not_verified_reason_text, -- hashmitha (23-03-2023) to get not_verified reason text
+    tracer_trf.not_verified_reason_text,
 	  tracer_trf.warp_weft_blend,
 	  tracer_trf.warp_weft_c,  
 	  tracer_trf.warp_weft_width,
     tracer_trf.product_details,
 	  tracer_trf.yarn_type,
-    tracer_trf.created_date,
-    tracer_trf.shortlist_date,
-    tracer_trf.tested_date,
-    tracer_trf.modified_date,
-    tracer_trf.production_date,
-    tracer_trf.from_date,
+    --tracer_trf.created_date,
+    TO_CHAR(tracer_trf.created_date, 'DD-MON-YYYY') as created_date,
+    --tracer_trf.shortlist_date,
+        TO_CHAR(tracer_trf.shortlist_date, 'DD-MON-YYYY') as shortlist_date,
+        TO_CHAR(tracer_trf.tested_date, 'DD-MON-YYYY') as tested_date,
+        TO_CHAR(tracer_trf.modified_date, 'DD-MON-YYYY') as modified_date,
+        TO_CHAR(tracer_trf.production_date, 'DD-MON-YYYY') as production_date,
+        TO_CHAR(tracer_trf.from_date, 'DD-MON-YYYY') as from_date,
+   -- tracer_trf.tested_date,
+    --tracer_trf.modified_date,
+    --tracer_trf.production_date,
+   -- tracer_trf.from_date,
     (CASE 
 		WHEN (tracer_trf.is_submitted = 1 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0) THEN 'Submitted'
         WHEN (tracer_trf.is_submitted = 0 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0) THEN 'Pending'
@@ -1321,9 +1358,9 @@ where tracer_trf.brand_name = (SELECT company_name FROM vw_companies WHERE compa
   OR tracer_trf.brand_name in (SELECT company_name FROM vw_companies WHERE parent_company_id = $companyKeyId))-- Added this line to fetch tracer test of child brand company in parent brand company
   AND (
     $searchText::varchar IS NULL 
-    OR vwc.company_name LIKE CONCAT('%', $searchText::varchar, '%')
-    OR tracer_trf.courier_id LIKE CONCAT('%', $searchText::varchar, '%')    
-    OR tracer_trf.invoice_number LIKE CONCAT('%', $searchText::varchar, '%')   
+    OR vwc.company_name ILIKE CONCAT($searchText::varchar, '%')
+    OR tracer_trf.courier_id ILIKE CONCAT($searchText::varchar, '%')    
+    OR tracer_trf.invoice_number ILIKE CONCAT($searchText::varchar, '%')   
 )
 AND (    $trfStatus:: varchar is null OR  $trfStatus:: varchar = ''          
 OR $trfStatus:: varchar = 'Submitted' AND tracer_trf.is_submitted = 1  AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
@@ -1456,10 +1493,12 @@ LEFT JOIN product_type pt ON pt.product_type_id = ttf.product_type_id
 LEFT JOIN company cc ON cc.company_id = ttf.company_key_id
 WHERE
   ttf.company_key_id IN (SELECT company_key_id FROM vw_companies WHERE is_deleted = 0) AND ttf.is_deleted=0 AND courier_id is not null
-  AND ($searchText::varchar IS NULL OR vwc.company_name LIKE CONCAT('%', $searchText::varchar, '%')
-  OR vwc.company_name LIKE CONCAT('%', $searchText::varchar, '%')
-    OR ttf.courier_id LIKE CONCAT('%', $searchText::varchar, '%')    
-    OR ttf.invoice_number LIKE CONCAT('%', $searchText::varchar, '%')  )
+ AND (   $searchText :: varchar is null OR $searchText :: varchar = ''
+            OR vwc.company_name ILIKE concat( $searchText :: varchar, '%')
+            OR ttf.reference_courier_id ILIKE concat($searchText :: varchar, '%')
+            OR ttf.courier_id ILIKE concat( $searchText :: varchar, '%')    
+            OR ttf.invoice_number ILIKE concat($searchText :: varchar, '%')  
+            )
     AND (    $status:: varchar is null OR $status:: varchar = ''          
                     OR $status:: varchar = 'Shortlisted' AND ttf.is_shortlisted = 1  AND ttf.is_verified = 0 AND ttf.is_rejected = 0 AND ttf.is_reject_reason = 0
                     OR $status:: varchar = 'Not Shortlisted' AND ttf.is_shortlisted = 0 AND ttf.is_verified = 0 AND ttf.is_rejected = 0 AND  ttf.is_reject_reason = 0

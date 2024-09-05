@@ -92,7 +92,7 @@ const getBannersForIntegratedPlayer = async (companyId) => {
                                     (end_time is null or (DATE_PART('day', end_time - current_date) >= 0)) and is_deleted = 0 and is_visible_to_all = 1
                                 UNION
 SELECT b.* from banner b, banner_company_type_map bctm WHERE b.banner_id = bctm.banner_id and (DATE_PART('day', start_time - current_date) <= 0) and (end_time is null or (DATE_PART('day', end_time - current_date) >= 0))
-                                      and bctm.is_deleted = 0 and b.is_deleted = 0 and bctm.company_type_id in (select crm.company_role_id from company_roles_mapping crm where crm.company_key_id = $1);`,
+                                      and bctm.is_deleted = 0 and b.is_deleted = 0 and bctm.company_type_id in (select crm.company_role_id from company_roles_mapping crm where crm.company_key_id = $1) order by banner_id DESC;`,
         {
             bind: [companyId],
             type: QueryTypes.SELECT
@@ -104,7 +104,7 @@ const getBannersByCompanyId = async (companyId) => {
                                     (end_time is null or (DATE_PART('day', end_time - current_date) >= 0)) and is_deleted = 0 and is_visible_to_all = 1
                                 UNION
 SELECT b.* from banner b, banner_company_type_map bctm WHERE b.banner_id = bctm.banner_id and (DATE_PART('day', start_time - current_date) <= 0) and (end_time is null or (DATE_PART('day', end_time - current_date) >= 0))
-                                      and bctm.is_deleted = 0 and b.is_deleted = 0 and bctm.company_type_id = $1;`,
+                                      and bctm.is_deleted = 0 and b.is_deleted = 0 and bctm.company_type_id = $1 order by banner_id DESC;`,
         {
             bind: [companyId],
             type: QueryTypes.SELECT
