@@ -128,6 +128,8 @@ const getAllTracerTRF = async (values) => {
     tracer_trf.claimed_composition,
     tracer_trf.warp_weft,
     tracer_trf.fabric_gsm,
+    tracer_trf.warp_weft_width,
+    tracer_trf.warp_weft_c,
     tracer_trf.is_verified,
     tracer_trf.is_shortlisted,
     tracer_trf.is_rejected,

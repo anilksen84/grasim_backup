@@ -96,6 +96,9 @@ class tracerTestDTOMapper extends IDTOMapper {
     tracerTest.tracerDocument = data.document_name
     tracerTest.tracerDocumentFileName = data.document_file_name
   }
+  else if(data.documentData != undefined){
+    tracerTest.tracerDocument = new tracerTestDocumentDTOMapper().map(data.documentData)
+  } 
   else { // this condition is executed in the case of Incoming Shipment
 
     tracerTest.tracerDocument = []

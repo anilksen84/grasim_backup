@@ -298,7 +298,17 @@ const getAllTracerTRF = async (values) => {
   const record_end_count = values.pageNumber * values.pageSize - 1; //to set record end index
   const record_start_count = record_end_count - values.pageSize + 1; //to set record start index
   values.recordStartCount = record_start_count;
+  let docData = []
   const allTracerTRFData = await tracerTestDAO.getAllTracerTRF(values);
+ 
+  allTracerTRFData.forEach( async object => {
+    var documentData1 = await tracerTestDAO.getdocumentByTracerId({ id: object.trf_id })
+    console.log("documentData1", documentData1, "object", object)
+    object.documentData = documentData1[0];
+    docData.push(object)
+   
+});
+  //console.log('DATA11',docData)
   const allTracerTRFCount = await tracerTestDAO.getRecordCountAllTracerTRF(values);
   return [allTracerTRFData, allTracerTRFCount];
 };
