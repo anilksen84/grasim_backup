@@ -9,6 +9,7 @@ class tracerTestDTOMapper extends IDTOMapper {
   }
   map(data,documentData) {
     const tracerTest = new tracerTestDTO()
+    tracerTest.sno = data.sno;
     tracerTest.trfId = data.trf_id;
     tracerTest.companyName = data.company_name;
     tracerTest.companyAddress = data.company_address;
