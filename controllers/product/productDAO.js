@@ -8,6 +8,9 @@ const getAllProducts = async (searchText, pageSize, recordStartCount) => {
                                             pt.product_type_name, 
                                             string_agg(ct.company_type_name ,', ') as company_type_name,
                                             p.product_uom,
+                                            p.product_classification,
+                                            p.count_value,
+                                            p.birla_fibre_name,
                                             p.is_deleted          
                                             FROM product p
                                             INNER JOIN product_type pt ON pt.product_type_id = p.product_type_id
@@ -32,7 +35,10 @@ const getAllProducts1 = async (searchText) => {
     return await sequelize.query(`SELECT ROW_NUMBER() OVER (ORDER BY 0) AS sno,	p.product_id, p.product_name, p.product_description,
                                             pt.product_type_name, 
                                             string_agg(ct.company_type_name ,', ') as company_type_name,
-                                            p.product_uom             
+                                            p.product_uom,
+                                            p.product_classification,
+                                            p.count_value,
+                                            p.birla_fibre_name          
                                             FROM product p
                                             INNER JOIN product_type pt ON pt.product_type_id = p.product_type_id
                                             INNER JOIN product_access_map pam ON pam.product_type_id = pt.product_type_id
@@ -74,17 +80,7 @@ const getTotalProductCount = async (searchText) => {
 
 // GET PRODUCTS BY PASSING IN PRODUCT ID
 const getProductByID = async (productId) => {
-    return await sequelize.query(`SELECT product.product_id,
-                                        product.product_name,
-                                        product.product_description,
-                                        product.product_type_id,
-                                        product.product_uom,
-                                        product.company_key_id, 
-                                        product.created_date,
-                                        product.created_by,
-                                        product.modified_date,
-                                        product.modified_by,
-                                        pt.product_type_name
+    return await sequelize.query(`SELECT *
                                         FROM product
                                         INNER JOIN product_type pt ON pt.product_type_id = product.product_type_id
                                         WHERE product.product_id = $1 AND product.is_deleted = 0;`, {
@@ -159,11 +155,15 @@ const isProductNameDuplicate = async (productName, productId) => {
 
 //UPDATE PRODUCT
 const updateProduct = async (product) => {
+    console.log("PRODUCT IS ", product)
     return await sequelize.query(` UPDATE product     
     SET product_name = $product_name,
         product_description = $product_description,
         product_type_id = $product_type_id,
         product_uom = $product_uom,
+        birla_fibre_name = $birla_fibre_name,
+        product_classification = $product_classification,
+        count_value = $count_value,
         modified_date = now(),
         modified_by = $created_by
 
@@ -178,9 +178,9 @@ const updateProduct = async (product) => {
 // INSERT PRODUCT
 const addProduct = async (result) => {
     return await sequelize.query(`INSERT INTO product (product_id, product_name, product_description, product_type_id, 
-                                        product_uom, created_by)
+                                        product_uom, birla_fibre_name, product_classification, count_value,  created_by)
                                         VALUES ($product_id ,$product_name, $product_description, $product_type_id,
-                                        $product_uom, $created_by);`, {
+                                        $product_uom, $birla_fibre_name, $product_classification,$count_value,   $created_by);`, {
         bind: result,
         type: QueryTypes.INSERT
     })
@@ -200,54 +200,54 @@ const deleteProduct = (result) => {
 
 const getProductType = async () => {
     const data = await sequelize.query(
-      `SELECT product_type_id, product_type_name FROM product_type where product_type_id<=5 and is_deleted=0;`,
-      {
-        type: QueryTypes.SELECT
-      }
+        `SELECT product_type_id, product_type_name FROM product_type where product_type_id<=5 and is_deleted=0;`,
+        {
+            type: QueryTypes.SELECT
+        }
     );
     return data;
-  };
+};
 
-  const getProductTypeId = async (result) => {
+const getProductTypeId = async (result) => {
     const data = await sequelize.query(
-      `SELECT product_type_id FROM product_type WHERE product_type_name=$productTypeName;`,
-      {
-        bind:result,
-        type: QueryTypes.SELECT
-      }
+        `SELECT product_type_id FROM product_type WHERE product_type_name=$productTypeName;`,
+        {
+            bind: result,
+            type: QueryTypes.SELECT
+        }
     );
     return data;
-  };
-  const getProductUom = async (result) => {
-    
+};
+const getProductUom = async (result) => {
+
     const data = await sequelize.query(
-      `SELECT distinct u.uom_id as id, u.uom 
+        `SELECT distinct u.uom_id as id, u.uom 
       FROM uomadmin u
           INNER JOIN uom_access_map uam ON uam.uom_id = u.uom_id
               WHERE uam.product_type_id IN (
                                           SELECT product_type_id FROM uom_access_map where product_type_id = $productTypeId
                                       )
                       AND u.is_deleted=0;;`,
-      {
-        bind:result,
-        type: QueryTypes.SELECT
-      }
+        {
+            bind: result,
+            type: QueryTypes.SELECT
+        }
     );
     return data;
-  };
-  const getProductAllUom = async () => {
-    
-    const data = await sequelize.query(
-      `SELECT distinct u.uom_id as id, u.uom FROM uomadmin u`,
-      {
-       
-        type: QueryTypes.SELECT
-      }
-    );
-    return data;
-  };
+};
+const getProductAllUom = async () => {
 
-  const checkOrderProductExists = async (value) => {
+    const data = await sequelize.query(
+        `SELECT distinct u.uom_id as id, u.uom FROM uomadmin u`,
+        {
+
+            type: QueryTypes.SELECT
+        }
+    );
+    return data;
+};
+
+const checkOrderProductExists = async (value) => {
     return await sequelize.query(`SELECT COUNT(*) FROM order_product 
                                             WHERE order_id = $orderId and product_id = $productId and is_deleted=0 ;`, {
         type: QueryTypes.SELECT,
@@ -264,6 +264,13 @@ const checkProductExists = async (value) => {
     })
 }
 
+// DAO TO GET BIRLA FIBRE TYPE
+const getBirlaFibreType = async (value) => {
+    return await sequelize.query(`SELECT * FROM birla_fibre_names WHERE is_deleted = 0;`, {
+        type: QueryTypes.SELECT
+    })
+}
+
 export default {
     getAllProducts,
     getTotalProductCount,
@@ -274,6 +281,7 @@ export default {
     isProductNameDuplicate,
     updateProduct,
     addProduct,
+    getBirlaFibreType,
     deleteProduct,
     getProductType,
     getProductUom,

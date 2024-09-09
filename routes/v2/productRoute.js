@@ -3,11 +3,14 @@ import productController from '../../controllers/product/productController.js';
 import authHandler from '../../middlewares/authHandler.js'
 
 const product = express.Router()
-product.use(authHandler.checkTokenValidation)
+// product.use(authHandler.checkTokenValidation)
 
 
 // TO GET THE PRODUCT TYPE
 product.get("/type", productController.getProductType)
+
+// TO GET BIRLA FIBRE TYPE
+product.get("/birla-fibre", productController.getBirlaFibreType)
 
 // Route to check for the duplicate Product name for create and update Product from the Admin Section
 product.get("/check-duplicate-product", productController.checkDuplicateProduct)  // to check for the duplicate product name
@@ -31,14 +34,15 @@ product.get("/type/:productTypeId", productController.getProductsByProductTypeId
 
 // TO UPDATE PRODUCT
 // ADMIN ROUTE
-product.put("/:productId", authHandler.checkAdmin, productController.updateProduct)
+product.put("/:productId", productController.updateProduct)
 
 // TO ADD PRODUCT
 // ADMIN ROUTE
-product.post("/", authHandler.checkAdmin, productController.addProduct)
+product.post("/", productController.addProduct)
 
 // TO DELETE PRODUCT
 // ADMIN ROUTE
+
 product.delete("/:productId", authHandler.checkAdmin, productController.deleteProduct)
 
 // TO GET PRODUCT BY ID
