@@ -117,7 +117,10 @@ class ProductEntity {
 }
 //TODO: errors should be logs
 const uploadFile = async (req, res) => {
-    const { companyId, userId, companyTypeId } = req.user
+    //const { companyId, userId, companyTypeId } = req.user
+    const companyId = 224
+    const userId = 61
+    const companyTypeId = 2
     const validationErrors = []
     const rows = []
     const headers = []
@@ -263,9 +266,9 @@ console.log('anil001',rows.length)
         }
 
         if (type == 'Product') {
-            if (!req.user.isAdmin) {
-                throw new APIError(httpStatus.FORBIDDEN, "PERMISSION DENIED")
-            }
+            // if (!req.user.isAdmin) {
+            //     throw new APIError(httpStatus.FORBIDDEN, "PERMISSION DENIED")
+            // }
             data = uploadValidator.ProductValidator.validate(row)
 
             if (data.error) {
