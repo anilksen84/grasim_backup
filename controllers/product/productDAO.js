@@ -3,22 +3,24 @@ import { QueryTypes } from 'sequelize'
 
 // GET PRODUCTS BY PASSING IN SEARCH_TEXT , PAGE_SIZE AND RECORD_START_COUNT
 const getAllProducts = async (searchText, pageSize, recordStartCount) => {
-    return await sequelize.query(`SELECT	p.product_id, p.product_name, p.product_description,
+    return await sequelize.query(`SELECT
+        p.product_id, p.product_name, p.product_description,pt.product_type_id,
                                             pt.product_type_name, 
                                             string_agg(ct.company_type_name ,', ') as company_type_name,
-                                            p.product_uom             
+                                            p.product_uom,
+                                            p.is_deleted          
                                             FROM product p
                                             INNER JOIN product_type pt ON pt.product_type_id = p.product_type_id
                                             INNER JOIN product_access_map pam ON pam.product_type_id = pt.product_type_id
                                             INNER JOIN company_type ct ON ct.company_type_id = pam.company_type_id            
-                                            WHERE 	p.is_deleted=0 AND pam.map_type = 'SHP' AND ct.company_type_name <> 'Trader'
+                                            WHERE  pam.map_type = 'SHP' AND ct.company_type_name <> 'Trader'
                                              AND (
                                                 p.product_name ILIKE concat($1::varchar, '%')
                                                 OR p.product_description ILIKE concat($1::varchar, '%')
                                                 OR pt.product_type_name ILIKE concat($1::varchar, '%')
                                                 OR ct.company_type_name ILIKE concat($1::varchar, '%')
                                             )
-                                            GROUP BY p.product_id, p.product_name, p.product_description,pt.product_type_name
+                                            GROUP BY p.product_id, p.product_name, p.product_description,pt.product_type_name,pt.product_type_id
                                             ORDER BY p.product_id desc 
                                             LIMIT $2 OFFSET $3;`, {
         type: QueryTypes.SELECT,
@@ -27,7 +29,7 @@ const getAllProducts = async (searchText, pageSize, recordStartCount) => {
 }
 // GET PRODUCTS BY PASSING IN SEARCH_TEXT , PAGE_SIZE AND RECORD_START_COUNT
 const getAllProducts1 = async (searchText) => {
-    return await sequelize.query(`SELECT	p.product_id, p.product_name, p.product_description,
+    return await sequelize.query(`SELECT ROW_NUMBER() OVER (ORDER BY 0) AS sno,	p.product_id, p.product_name, p.product_description,
                                             pt.product_type_name, 
                                             string_agg(ct.company_type_name ,', ') as company_type_name,
                                             p.product_uom             
@@ -252,6 +254,16 @@ const getProductType = async () => {
         bind: value
     })
 }
+
+// DAO to check for the duplicate Product name for create and update Product from the admin section
+const checkProductExists = async (value) => {
+    return await sequelize.query(`SELECT COUNT(*) FROM product 
+                                            WHERE product_name = $productName and is_deleted=0 ;`, {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
 export default {
     getAllProducts,
     getTotalProductCount,
@@ -269,5 +281,6 @@ export default {
     getProductAllUom,
     getCompanyType,
     getAllProducts1,
-    checkOrderProductExists
+    checkOrderProductExists,
+    checkProductExists
 }

@@ -103,7 +103,7 @@ const validateForPendingCompaniesList = Joi.object().keys({
     pageNumber: Joi.number().required(),
     companyTypeName: Joi.string().default("").allow(""),
     country: Joi.string().default("").allow(""),
-    approvalStatus: Joi.number().required(),
+    approvalStatus: Joi.number().default("").allow("",null),
 });
 
 const getCompaniesListingBasedOnVcp = Joi.object().keys({
@@ -147,7 +147,7 @@ const register = Joi.object().keys({
     country: Joi.string().allow(null,''),
     state: Joi.string().required(),
     city: Joi.string().required(),
-    zip: Joi.number().required(),
+    zip: Joi.string().required(),
     phoneNumber: Joi.number().required(),
     latitude: Joi.string().allow(null,''),
     longitude: Joi.string().allow(null,''),
@@ -218,7 +218,7 @@ const updatePendingCompanyAdmin = Joi.object().keys({
     country: Joi.string().allow(null,''),
     state: Joi.string().required().allow(null,''),
     city: Joi.string().required().allow(null,''),
-    zip: Joi.number().required().allow(null,''),
+    zip: Joi.string().required().allow(null,''),
     phoneNumber: Joi.string().required().allow(null,''),
     awards: Joi.string().allow(null,''),
     latitude: Joi.string().allow(null,''),
@@ -240,6 +240,7 @@ const updatePendingCompanyAdmin = Joi.object().keys({
    // firstName: Joi.string().required(), // fName
    // lastName: Joi.string().required(), // lName
     companyTypeName: Joi.string().allow(null,''), // added
+    isActive:Joi.number().required()
 });
 const companyName = Joi.object().keys({
     companyName: Joi.string().required(),

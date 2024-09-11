@@ -4,11 +4,11 @@ import authHandler from '../../middlewares/authHandler.js';
 const user = express.Router();
 user.use(authHandler.checkTokenValidation)
 
+user.get("/userExists", userController.checkUser)
+
 user.get("/details", userController.getUserDetails)
 
 user.get("/listing", userController.getUsersListing)
-
-user.get("/userExists", userController.checkUser)
 
 user.get("/:userId", userController.getUserById)
 
@@ -16,13 +16,13 @@ user.get("/", userController.getUsers)
 
 
 
-user.post("/", userController.addUser)
+user.post("/", authHandler.checkAdmin, userController.addUser)
 
-user.delete("/:userId", userController.deleteUser)
+user.delete("/:userId", authHandler.checkAdmin, userController.deleteUser)
 
 user.patch("/", userController.updateUser)
 
-user.put("/", userController.updateUserDetails)
+user.put("/", authHandler.checkAdmin, userController.updateUserDetails)
 
 user.patch("/user-managment", userController.updateUserManagementDetails)
 

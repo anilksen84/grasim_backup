@@ -327,10 +327,15 @@ const deleteStockLotsByShipmentProductId = Joi.object().keys({
     userId: Joi.number().required()
 }).options({ abortEarly: false });
 
+// To check for the duplicate Invoice Number while creating or editing shipment
+const checkDuplicateInvoiceNumber = Joi.object().keys({
+    invoiceNumber: Joi.string().required(),
+    sellerCompanyId: Joi.number().required()
+  });
 export default {getShipmentIdByAssetsId,
     viewShipment, patchShipment, deleteShipment,
     addExternalShipmentProductValidator, linkUnlinkShipment, addShipmentProduct, deleteShipmentProduct
     , createExtShipment, viewExtShipment, createShipment,
     receiveShipmentValidator, receiveMultipleShipmentValidator, downloadShipmentsValidator, getShipmentsValidator, shipmentIdValidator, deleteShipmentProductLotsValidator, generateForestShipmentValidator, getNewShipmentCount, rejectShipmentDocument, updateShipmentProduct, updateShipment, cancelShipment, addShipmentProductLots, deleteExtVendorShipment, deleteExtVendorShipmentProduct, getShipmentProductId, getShipmentIdByInvoiceNumber, checkProductLotsDuplicate, uploadShipmentCsv, updateShipmentDocument, updateReturnShipmentStock, updateShipmentProductLot, getShipmentCertificate, extVendorProductUpdate, extVendorUpdate, getExportDocumentShipmentId, shipmentById, ShipmentProductsByOrderId, updateShipmentProductReceQty
-,getBuyerOrders, deleteStockLotsByShipmentProductId, placeShipment
+,getBuyerOrders, deleteStockLotsByShipmentProductId, placeShipment, checkDuplicateInvoiceNumber
 }

@@ -11,6 +11,7 @@
 // modified_by int(11)
 
 class ProductDTO {
+    SNo
     productId
     productName
     productDescription

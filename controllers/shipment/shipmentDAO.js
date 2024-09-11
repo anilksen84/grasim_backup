@@ -1297,7 +1297,7 @@ const getBuyerCompanyBuId = async (value) => {
   console.log("bu", value);
   const res = await sequelize.query(
     `SELECT company_bu_id FROM company_bu 
-    WHERE company_bu_name=$buyerUnit AND is_deleted=0`,
+    WHERE company_id=$companyId AND is_deleted=0`,
     {
       bind: value,
       type: QueryTypes.SELECT,
@@ -1994,7 +1994,7 @@ const getProductCountByProductName = async (value) => {
   console.log("last", value);
   const res = await sequelize.query(
     `SELECT COUNT(*) FROM product 
-                                        WHERE product_name like concat('%',$productName::char,'%') AND ((company_key_id is null) OR (company_key_id = $companyKeyId))
+                                        WHERE product_name like concat('%',$productName::char,'%')
                                         AND product_type_id = $vProductTypeId AND is_deleted=0`,
     {
       bind: value,
@@ -2007,7 +2007,7 @@ const getProductCountByProductName = async (value) => {
 
 const getProductIdByProductName = async (value) => {
   const res = await sequelize.query(
-    `SELECT product_id FROM product 
+    `SELECT product_id,product_uom,product_type_id FROM product 
        
                                         WHERE product_name like concat('%',$productName::text,'%') 
                                         
@@ -2019,7 +2019,7 @@ const getProductIdByProductName = async (value) => {
   );
 
   if (res.length > 0) {
-    return res[0].product_id;
+    return res[0];
   } else {
     return 0;
   }
@@ -4434,6 +4434,73 @@ const insertIntoShipmentFormula =async(products, t) => {
     });
 }
 
+// DAO to check for the duplicate Invoice Number for create and update Shipment
+const checkInvoiceExists = async (value) => {
+  return await sequelize.query(
+    `SELECT COUNT(*) FROM shipment 
+                                            WHERE invoice_number = $invoiceNumber and is_deleted=0 and seller_company_key_id = $sellerCompanyId;`,
+    {
+      type: QueryTypes.SELECT,
+      bind: value,
+    }
+  );
+};
+
+const getStockLotsByProductId= async(results)=>{
+
+      const res = await sequelize.query(`SELECT count(*)
+      FROM stock_lots sl
+      INNER JOIN product p ON p.product_id = sl.product_id
+      INNER JOIN product_type pt ON pt.product_type_id = p.product_type_id
+      LEFT OUTER JOIN shipment s ON s.shipment_id = sl.shipment_id
+      INNER JOIN vw_companies vwc ON vwc.company_key_id = sl.supplier_company_key_id
+      INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = sl.company_key_id
+      LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id
+      WHERE (blend_percentage between $minBlend and $maxBlend OR blend_percentage = 100) AND sl.company_key_id IN (
+              SELECT company_key_id FROM vw_companies WHERE company_key_id = $companyKeyId
+              UNION
+              SELECT company_key_id FROM vw_companies WHERE parent_company_id = $companyId
+          )
+          AND (sl.product_qty - sl.product_consume_qty) > 0
+          AND p.product_id =  $productId 
+          AND sl.is_deleted = 0;`,{
+ 
+          type: QueryTypes.SELECT,
+              bind: results
+      });
+      return res;
+  }
+
+const getProductCount = async(results)=>{
+    const resp = await sequelize.query(`SELECT product_count,product_uom          
+FROM product 
+WHERE product_id = $productId
+    AND is_deleted=0;`,{
+        type: QueryTypes.SELECT,
+        bind: results
+    });
+    
+    return resp;
+}
+
+const getProductUom = async (result) => {
+    
+  const data = await sequelize.query(
+    `SELECT distinct u.uom_id as id, u.uom 
+    FROM uomadmin u
+        INNER JOIN uom_access_map uam ON uam.uom_id = u.uom_id
+            WHERE uam.product_type_id IN (
+                                        SELECT product_type_id FROM uom_access_map where product_type_id = $productTypeId
+                                    )
+                    AND u.is_deleted=0 AND u.uom = $uom;`,
+    {
+      bind:result,
+      type: QueryTypes.SELECT
+    }
+  );
+  return data;
+};
+
 export default {
   viewExtShipmentProduct,
   updateShipmentDocument,
@@ -4651,4 +4718,8 @@ export default {
   updateConsumedProductQuantities,
   getProductAndLotsDataGroupByConsumedLotProductId,
   insertIntoShipmentFormula,
+  checkInvoiceExists,
+  getStockLotsByProductId,
+  getProductCount,
+  getProductUom
 };

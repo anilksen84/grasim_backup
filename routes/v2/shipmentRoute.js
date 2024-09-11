@@ -4,6 +4,8 @@ import authHandler from '../../middlewares/authHandler.js'
 
 const shipment = express.Router();
 shipment.use(authHandler.checkTokenValidation)
+// Route to check for the duplicate Invoice Number for create and update shipment
+shipment.get("/check-duplicate-invoice", shipmentController.checkDuplicateInvoiceNumber)  // to check for the duplicate Invoice Number
 shipment.get('/company-bu', shipmentController.getCompanyBu) // TODO to be moved to company module
 shipment.get('/buyer-companies', shipmentController.getBuyerCompanies) // TODO to be moved to company module
 shipment.get("/products", shipmentController.getShipmentProducts)

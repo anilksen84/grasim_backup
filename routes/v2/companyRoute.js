@@ -7,7 +7,7 @@ company.use(authHandler.checkTokenValidation)
 
 company.get("/type/:companyTypeId", companyController.getCompaniesByTypeId)
 
-company.delete("/:companyId", companyController.deleteCompany)
+company.delete("/:companyId", authHandler.checkAdmin, companyController.deleteCompany)
 
 company.delete("/certificate/:certificateId", companyController.deleteCertificate)
 company.put("/update-certificate", companyController.updateCertificate)
@@ -24,7 +24,7 @@ company.patch("/:companyId", companyController.patchCompany)
 // company.get("/:companyKeyId/role-ids", companyController.getCompanyRoleIds)  // called internally to get the roles of an integrated player 
 company.get("/:companyKeyId/role-ids", companyController.getCompanyRoleIds)
 
-
+company.get("/companyBuExists", companyController.checkCompanyBuName)
 // TODO : WILL UPDATE THE ENDPOINT ON BASIS OF ROLE IN FUTURE
 company.get("/vcp/admin", companyController.getCompanyListingBasedOnVCPForAdmin)
 
@@ -45,8 +45,6 @@ company.get("/role-dummy/:companyTypeId", companyController.getCompanyByRoleDumm
 
 company.get("/exists", companyController.checkCompanyName)
 
-company.get("/companyBuExists", companyController.checkCompanyBuName)
-
 company.get("/perentCompany", companyController.getParentCompany)
 
 company.get("/:companyId", companyController.getCompanyById)
@@ -58,15 +56,15 @@ company.get("/:id/documents", companyController.getForestDocumentsByID);
 
 company.get("/", companyController.getCompany); // TO BE COMMON TO THE getCompany
 
-company.post("/", companyController.createCompany)
+company.post("/", authHandler.checkAdmin, companyController.createCompany)
 
 company.post("/create-ext-vendor-company", companyController.createExtVendorCompany)
 
-company.put("/", companyController.updateCompanyAdmin)
+company.put("/", authHandler.checkAdmin, companyController.updateCompanyAdmin)
 
-company.put("/pending", companyController.updatePendingCompanyAdmin)
+company.put("/pending", authHandler.checkAdmin, companyController.updatePendingCompanyAdmin)
 
-company.put("/:companyId", companyController.updateCompany)
+company.put("/:companyId", authHandler.checkAdmin, companyController.updateCompany)
 
 
 

@@ -536,8 +536,7 @@ const createForestShipment = async (results) => {
   return;
 };
 
-const generateShipmentAutoOrder = async (results, t) => {
-  console.log("generateShipmentAutoOrder results", results)
+const generateShipmentAutoOrder = async (results) => {
   var orderDescription;
   var orderStatus;
   var orderCompanyKeyId;
@@ -860,7 +859,6 @@ const rejectShipmentDocumentServices = async (value) => {
 };
 
 const updateShipmentProductServices = async (value) => {
-  console.log("value contains", value);
   const shipmentId = value.shipment_id;
   const shipmentProductId = value.shipment_product_id;
   const productId = value.product_id;
@@ -1840,18 +1838,18 @@ const validateProductByProductname = async (value) => {
     });
 
     if (checkExist > 0) {
-      const productId = await shipmentDAO.getProductIdByProductName({
+      const productDetails = await shipmentDAO.getProductIdByProductName({
         vProductTypeId: vProductTypeId,
         companyKeyId: value.companyKeyId,
         productName: value.productName,
       });
 
-      return productId;
+      return [productDetails.product_id, productDetails.product_uom,productDetails.product_type_id];
     } else {
-      return 0;
+      return [0, 0,0];
     }
   } else {
-    return 0;
+    return [0, 0,0];
   }
 };
 
@@ -1860,12 +1858,18 @@ const uploadProductServices = async (value, companyId, userId) => {
   const errors = [];
   const checkExists = value.productEntities.length;
   const data1 = value.productEntities;
+console.log('yaha',checkExists)
+  if (checkExists < 1) {
+    var err_message = "Please fill all required fields";
+    err_message = { err_message };
+    errors.push(err_message);
+  }
 
   console.log("length", data1);
 
   if (checkExists > 0) {
     for (let i = 0; i < checkExists; i++) {
-      const rowcount = i + 1;
+      const rowcount = i + 2;
 
       const getProductCategoryTypeId =
         await shipmentDAO.getProductCategoryTypeId({
@@ -1876,6 +1880,37 @@ const uploadProductServices = async (value, companyId, userId) => {
         const productExist = await shipmentDAO.checkProductExists({
           productName: data1[i].product_name,
         });
+
+        const uomCheck = await shipmentDAO.getProductUom({
+          uom: data1[i].product_unit,
+          productTypeId : getProductCategoryTypeId
+        });
+
+        if(uomCheck < 1){
+          const err_message =
+            "Row no # " +
+            rowcount +
+            " Product Unit #"+ data1[i].product_unit+" is not correct with product type #" + data1[i].product_type;
+          // console.log('buyer1 ', err_message)
+
+          errors.push({ err_message });
+        }
+
+        const checkExist6 =
+              await value.checkProductDublicate(
+                data1[i].product_name
+              );
+
+              if(checkExist6.length > 1){
+                const err_message =
+                  "Row no # " +
+                  rowcount +
+                  " Dublicate Product #"+ data1[i].product_name+" in csv";
+                // console.log('buyer1 ', err_message)
+      
+                errors.push({ err_message });
+              }
+
         if (productExist > 0) {
           const err_message =
             "Row no # " +
@@ -1891,6 +1926,9 @@ const uploadProductServices = async (value, companyId, userId) => {
             product_description: data1[i].product_description,
             product_categorytype_id: getProductCategoryTypeId,
             product_uom: data1[i].product_unit,
+            product_classification: data1[i].product_classification,
+            count_value: data1[i].product_count_value,
+            birla_fibre_name: data1[i].product_birla_fibre_name,
             userId: userId,
           });
         }
@@ -1920,8 +1958,133 @@ const uploadProductServices = async (value, companyId, userId) => {
   }
 };
 
+// New code for Shipment CSV
+
+const calculateMinMaxQty = async (value) => {
+
+  // Shivani Logic started
+  const processLoss = await processLossDAO.getDefinedProcessLoss();
+  let processLossDict = {};
+  processLoss.map((item) => {
+    processLossDict[item["process_name"]] = parseFloat(
+      item["process_loss"]
+    );
+  });
+  console.log("processLossDict", processLossDict);
+  const products =
+    await shipmentDAO.getProductAndLotsDataGroupByConsumedLotProductId(value.shipmentId);
+  //console.log('products', products)
+  let errors = []
+  // errorCount = 0;
+  products.map((product) => {
+    product.mpg = 2.4;
+    product.fabric_gsm = 110;
+    product.fabric_width = 63;
+    const [minQty, maxQty] = validateProductStockLot(
+      product,
+      processLossDict
+    );
+   // console.log('minQty', minQty)
+    if (
+      product.total_consumed_qty < minQty ||
+      product.total_consumed_qty > maxQty
+    ) {
+     
+      //error[product["shipment_product_id"]] = [minQty, maxQty];
+      errors = [minQty, maxQty];
+     // errors.push(error);
+      // errorCount++;
+    }
+  });
+
+
+  return errors;
+
+
+
+}
+
+
+const checkStockAddedCorrectly = async (value) => {
+console.log('newlogic',value)
+  // get Product Count
+  const productDetails = await shipmentDAO.getProductCount({ productId: value.productId });
+
+  const productCount = productDetails[0].product_count
+
+  //const productUnit = productDetails[0].product_uom
+
+  const minBlend = value.blendPercentage - 2;
+  const maxBlend = value.blendPercentage + 2;
+
+
+  const consumeProductCount = await shipmentDAO.getStockLotsByProductId({
+    companyKeyId: value.companyKeyId,
+    productId: value.consumeProductId,
+    companyId: value.companyId,
+    minBlend: minBlend,
+    maxBlend: maxBlend,
+    productCount: productCount
+  });
+
+  if (consumeProductCount < 1) {
+    return 0
+  }
+
+  return 1
+}
+
+const processSelectionProduct = async (value) => {
+  let processType
+  let result = 0
+  if (value.process_selection == 'Garment manufacturing' && value.productTypeId == 5) {
+    processType = "GM"
+    result = 1
+  }
+  if (value.process_selection == 'Finished fabric manufacturing' && value.productTypeId >= 4) {
+    processType = "GM,FFM"
+    result = 1
+  }
+  if (value.process_selection == 'Greige fabric manufacturing' && value.productTypeId >= 3) {
+    processType = "GM,FFM,GFM"
+    result = 1
+  }
+  if (value.process_selection == 'Spinning' && value.productTypeId >= 2) {
+    processType = "GM,FFM,GFM,SPG"
+    result = 1
+  }
+
+  return result
+
+}
+
+const processSelectionConsumeProduct = async (value) => {
+  console.log('consumedProcess',value)
+  let processType
+  let result = 0
+  if (value.process_selection == 'Garment manufacturing' && value.consumeProductTypeId == 4) {
+    processType = "GM"
+    result = 1
+  }
+  if (value.process_selection == 'Finished fabric manufacturing' && value.consumeProductTypeId >= 3 && value.consumedProductTypeId < value.productTypeId) {
+    processType = "GM,FFM"
+    result = 1
+  }
+  if (value.process_selection == 'Greige fabric manufacturing' && value.consumeProductTypeId >= 2 && value.consumedProductTypeId < value.productTypeId) {
+    processType = "GM,FFM,GFM"
+    result = 1
+  }
+  if (value.process_selection == 'Spinning' && value.productTypeId >= 1 && value.consumeProductTypeId < value.productTypeId) {
+    processType = "GM,FFM,GFM,SPG"
+    result = 1
+  }
+
+  return result
+
+}
+
 const uploadShipmentServices = async (value, companyId, userId) => {
-  // console.log(value);
+  console.log('start', value);
 
   // console.log('eeeeee', userId)
 
@@ -1964,15 +2127,15 @@ const uploadShipmentServices = async (value, companyId, userId) => {
         errors.push({ err_message });
       }
 
-      if (data1[i].product_unit == null || data1[i].product_unit == "") {
-        const err_message =
-          "Row no # " +
-          rowcount +
-          " Product unit is mandatory field.Not exists for invoice order # " +
-          data1[i].invoice_number;
-
-        errors.push({ err_message });
-      }
+      /*  if (data1[i].product_unit == null || data1[i].product_unit == "") {
+          const err_message =
+            "Row no # " +
+            rowcount +
+            " Product unit is mandatory field.Not exists for invoice order # " +
+            data1[i].invoice_number;
+  
+          errors.push({ err_message });
+        } */
 
       const data6 = await sequelize.query(
         `select fn_is_selected_buyer_company_valid('${companyId}', '${buyerCompanyId}') as result`
@@ -1992,21 +2155,21 @@ const uploadShipmentServices = async (value, companyId, userId) => {
         errors.push({ err_message });
       }
 
-      const data7 = await sequelize.query(
-        `select validate_date('${data1[i].invoice_date}') as result`
-      );
-
-      const orderdate = data7[0][0].result;
-
-      if (orderdate == 0) {
-        const err_message =
-          "Row no # " +
-          rowcount +
-          " Incorrect Date Format other than DD-MM-YYYY for purchase order " +
-          data1[i].invoice_number;
-
-        errors.push({ err_message });
-      }
+      /* const data7 = await sequelize.query(
+         `select validate_date('${data1[i].invoice_date}') as result`
+       );
+ 
+       const orderdate = data7[0][0].result;
+ 
+       if (orderdate == 0) {
+         const err_message =
+           "Row no # " +
+           rowcount +
+           " Incorrect Date Format other than DD-MM-YYYY for purchase order " +
+           data1[i].invoice_number;
+ 
+         errors.push({ err_message });
+       } */
 
       const companyType = await shipmentDAO.getCompanyType({
         companyKeyId: companyId,
@@ -2041,7 +2204,7 @@ const uploadShipmentServices = async (value, companyId, userId) => {
         const err_message =
           "Row no # " +
           rowcount +
-          " Invoice number alreday exists # " +
+          " Invoice number already exists # " +
           data1[i].invoice_number;
 
         errors.push({ err_message });
@@ -2051,17 +2214,19 @@ const uploadShipmentServices = async (value, companyId, userId) => {
       console.log("vvvvvvvvv");
       //tlll tested here
 
-      const buyerCompanybuId = await shipmentDAO.getBuyerCompanyBuId({
-        buyerUnit: data1[i].buyer_unit,
-      });
+      const buyerCompanybuId = 0
+      //await shipmentDAO.getBuyerCompanyBuId({
+      //   companyId: companyId,
+      // });
 
       console.log("buyerCompanybuId", buyerCompanybuId);
 
-      const sellerCompanybuId = await shipmentDAO.getSellerCompanyBuId({
-        sellerUnit: data1[i].seller_unit,
-      });
+      const sellerCompanybuId = 0
+      // await shipmentDAO.getSellerCompanyBuId({
+      //   sellerUnit: data1[i].seller_unit,
+      //  });
 
-      console.log("sellerCompanybuId", sellerCompanybuId);
+      //console.log("sellerCompanybuId", sellerCompanybuId);
 
       var shipmentId = await getShipmentIdByInvoiceNumberCsvServices({
         invoiceNumber: data1[i].invoice_number,
@@ -2097,12 +2262,17 @@ const uploadShipmentServices = async (value, companyId, userId) => {
       }
 
       if (shipmentId > 0) {
-        const productId = await validateProductByProductname({
+        const productVal = await validateProductByProductname({
           companyKeyId: companyId,
           productName: data1[i].product,
         });
 
+        const productId = productVal[0]
+        const productUom = productVal[1]
+        const productTypeId = productVal[2]
+
         console.log("shipANIL", productId);
+        console.log("shipANIL1", productUom);
 
         if (data1[i].buyer_order_number != "") {
           // console.log('wehere1',autoOrderNumber)
@@ -2120,7 +2290,7 @@ const uploadShipmentServices = async (value, companyId, userId) => {
             const err_message =
               "Row no # " +
               rowcount +
-              " the shipped product does not match with the order product ";
+              " The shipped product does not match with the order product ";
             errors.push({ err_message });
           }
         }
@@ -2159,7 +2329,7 @@ const uploadShipmentServices = async (value, companyId, userId) => {
                 productDescription: data1[i].product_description,
                 productQty: data1[i].product_quantity,
                 productQty: data1[i].product_quantity,
-                productUom: data1[i].product_unit,
+                productUom: productUom,
                 userId: userId,
               });
               console.log("here", shipmentProductId);
@@ -2244,22 +2414,146 @@ const uploadShipmentServices = async (value, companyId, userId) => {
               data1[i].received_invoice_number != null ||
               data1[i].received_invoice_number != ""
             ) {
-              console.log("fff", supplierComapnyId);
+              console.log("fur1", supplierComapnyId);
               const receivedShipmentId =
                 await shipmentDAO.getReceivedShipmentId({
                   suppliercompanyid: supplierComapnyId,
                   receivedinvoicenumber: data1[i].received_invoice_number,
                 });
-
+              console.log("fur2", receivedShipmentId);
               if (receivedShipmentId > 0) {
-                //CALL `usp_validate_product_by_productname`(suppliercompanyid, consumedproduct, consume_productid );
-
-                const consumeProductId = await validateProductByProductname({
+                const consumePro = await validateProductByProductname({
                   companyKeyId: supplierComapnyId,
                   productName: data1[i].consumed_product,
                 });
 
+                const consumeProductId = consumePro[0] 
+                const consumeProductTypeId = consumePro[2] 
+
+                /*  HERE WE NEED TO ADD LOGIC */
+
+                console.log('WeChecked',consumeProductTypeId)
+                console.log('WeChecked1',data1[i].process_selection)
+
+                if (companyType == 5) {
+
+                  if((data1[i].process_selection !== 'Garment manufacturing') && (data1[i].process_selection !== 'Finished fabric manufacturing'))
+                  {
+                    const err_message =
+                    "Row no # " +
+                    rowcount +
+                    " Process Selection should be Garment manufacturing or  Finished fabric manufacturing for Company #Garment Manufacture";
+                  errors.push({ err_message });
+                  }else{
+                     const processSelection = await processSelectionProduct({process_selection:data1[i].process_selection,productTypeId:productTypeId})
+
+                      if(processSelection == 0){
+
+                        const err_message =
+                        "Row no # " +
+                        rowcount +
+                        "Please select correct process for Product";
+                      errors.push({ err_message });
+
+                      }
+                  }
+
+                }
+
+                if (companyType == 9) {
+
+                  
+                     const processSelection = await processSelectionProduct({process_selection:data1[i].process_selection,productTypeId:productTypeId})
+
+                      if(processSelection == 0){
+
+                        const err_message =
+                        "Row no # " +
+                        rowcount +
+                        "Please select correct process";
+                      errors.push({ err_message });
+
+                      }
+                  
+
+                }
+                
+                
+                
+                
+
                 if (consumeProductId > 0) {
+
+                  if (companyType == 5) {
+
+                    if(data1[i].process_selection !== 'Garment manufacturing' && data1[i].process_selection !== 'Finished fabric manufacturing')
+                    {
+                      const err_message =
+                      "Row no # " +
+                      rowcount +
+                      " Process Selection should be Garment manufacturing or  Finished fabric manufacturing for Company #Garment Manufacture";
+                    errors.push({ err_message });
+                    }else{
+                       const processSelection = await processSelectionConsumeProduct({process_selection:data1[i].process_selection,consumeProductTypeId:consumeProductTypeId, productTypeId:productTypeId})
+  
+                        if(processSelection == 0){
+  
+                          const err_message =
+                          "Row no # " +
+                          rowcount +
+                          " Please select correct process for Consume Product";
+                        errors.push({ err_message });
+  
+                        }
+                    }
+  
+                  }
+  
+                  if (companyType == 9) {
+  
+                    
+                       const processSelection = await processSelectionConsumeProduct({process_selection:data1[i].process_selection,productTypeId:productTypeId})
+  
+                        if(processSelection == 0){
+  
+                          const err_message =
+                          "Row no # " +
+                          rowcount +
+                          "Please select correct process";
+                        errors.push({ err_message });
+  
+                        }
+                    
+  
+                  }
+                  
+
+                  // Check stock product with blend and product count
+                 
+                  const checkStockProduct = await checkStockAddedCorrectly({
+                    companyKeyId: companyId,//supplierComapnyId,
+                    consumeProductId: consumeProductId,
+                    productId: productId,
+                    companyId: companyId,
+                    blendPercentage: data1[i].blend_percentage
+                  });
+
+                  if (checkStockProduct == 0) {
+                    const err_message =
+                      "Row no # " +
+                      rowcount +
+                      " Stock not found with Consumed Product Name # " + shipData[i].consumed_product;
+                    errors.push({ err_message });
+                  } 
+
+                   
+
+                  
+
+
+                  // end logic here
+
+
                   const stockLotId = await shipmentDAO.getStockLotId({
                     receivedShipmentId: receivedShipmentId,
                     consumeProductId: consumeProductId,
@@ -2286,11 +2580,33 @@ const uploadShipmentServices = async (value, companyId, userId) => {
                         userId: userId,
                       });
 
+                      console.log('WeChecked',consumeProductTypeId)
+                      console.log('WeChecked1',data1[i].process_selection)
+                      //Shivani Logic
+
+                      const checkStockProduct = await calculateMinMaxQty({
+                        companyKeyId: companyId,//supplierComapnyId,
+                        shipmentId: shipmentId,
+                        companyId: companyId,
+                      });
+  
+                      console.log('MinMax',checkStockProduct.length)
+  
+                      if (checkStockProduct.length > 0) {
+  
+                        const err_message =
+                        "Row no # " +
+                        rowcount +
+                        " Consumed Quantity should be Min # " + checkStockProduct[0].toFixed(3) + " and Max # "+ checkStockProduct[1].toFixed(3);
+                      errors.push({ err_message });
+                      }
+  
+
                     if (shipmentProductlotId == -1) {
                       const err_message =
                         "Row no # " +
                         rowcount +
-                        " Stock Product Consume Qty is same to Product Qty for consume product # " +
+                        " Stock Product Consume Qty is same or less to Product Qty for consume product # " +
                         data1[i].consumed_product;
                       errors.push({ err_message });
                     }
@@ -2334,9 +2650,9 @@ const uploadShipmentServices = async (value, companyId, userId) => {
                 const err_message =
                   "Row no # " +
                   rowcount +
-                  " received_invoice_number" +
+                  " Supplier Invoice Number #" +
                   data1[i].received_invoice_number +
-                  " does not belongs to supplier_name # " +
+                  " does not belongs to Supplier Name # " +
                   data1[i].supplier_name;
                 errors.push({ err_message });
                 //const errorInsert = await errorInsertService(err_message, error_id, user_id);
@@ -2771,6 +3087,18 @@ const deleteShipmentAllProductsAndLots = async(value) => {
     await shipmentDAO.deleteShipmentLots(value, t);
   });
 }
+// Service to check for the duplicate Invoice Number for create and update Shipment
+const checkDuplicateInvoiceNumber = async (values) => {
+  var result = await shipmentDAO.checkInvoiceExists(values);
+  var data = [];
+  if (result[0].count > 0) {
+    data = [{ exists: "Yes" }];
+    return data;
+  } else {
+    data = [{ exists: "No" }];
+    return data;
+  }
+};
 
 export default {
   viewExtShipmentProduct,
@@ -2855,4 +3183,7 @@ export default {
   placeShipmentCsvServices,
   deleteStockLotsByShipmentProductId,
   deleteShipmentAllProductsAndLots,
+  checkDuplicateInvoiceNumber,
+  calculateMinMaxQty,
+  checkStockAddedCorrectly
 };

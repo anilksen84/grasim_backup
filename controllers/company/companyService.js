@@ -122,12 +122,14 @@ const deleteCompany = async (results) => {
 
 // UPDATE COMPANY
 const updateCompany = async (results) => {
-  await createCompanyHistory(results.companyId);
+   
   if (results.companyLogo == "") {
     // ASSIGNING LOGO AS NULL IF NOT PASSED
     results.companyLogo = null;
   }
-  return await companyDAO.updateCompany(results);
+  await companyDAO.updateCompany(results);
+  return await createCompanyHistory(results.companyId);
+  
 };
 
 // Service to update external company to normal
@@ -538,7 +540,8 @@ const createExtCompany = async (value) => {
   // value.latitudeNo = 0
   // value.longitudeNo = 0
   // value.isExternal = 0
-  // TODO: To mark isExternal as 1 instead of isExport
+
+  //TODO: TO MARK isExternal as 1 instead of isExport
   await createCompany({
     companyName: value.companyName,
     companyRolesIds: "",
@@ -551,7 +554,8 @@ const createExtCompany = async (value) => {
     country: "",
     city: "",
     state: "",
-    isExport: 1,
+    isExternal: 1,
+    isExport: 0,
     zip: "",
     emailAddress: "",
     isdCode: "",
@@ -591,11 +595,29 @@ const createCompany = async (value) => {
   value.parentCompanyId = 0;
   value.latitudeNo = 0;
   value.longitudeNo = 0;
-  value.isExternal = 0;
+  value.isExternal = value.isExternal === 1 ? 1 : 0;
 
-  if (value.isExport == "") {
-    value.isExport = 0;
+  value.isActive = 1;
+  // if (value.companyRolesIds == '') {
+  //     value.companyRolesIds = value.companyTypeId;
+  // }
+
+  if (value.companyRolesIds == "") {
+    if (value.companyTypeId == 9) {
+      throw new APIError(
+        httpStatus.CONFLICT,
+        "Please select atleast 2 VCPs for IP"
+      );
+    }
+    var singleVal = value.companyTypeId;
+    var rolesIds = [singleVal];
+  } else {
+    rolesIds = value.companyRolesIds;
   }
+  value.parentCompanyId = 0;
+  value.latitudeNo = 0;
+  value.longitudeNo = 0;
+  value.isExternal = 0;
 
   //// const t = await sequelize.transaction();
   // await sequelize.query(`BEGIN`);
@@ -616,6 +638,9 @@ const createCompany = async (value) => {
       const data2 = await sequelize.query(
         `SELECT MAX(company_key_id) as company_key_id FROM company_type_map`
       );
+      //         const data = await sequelize.query(`SELECT MAX(company_id) as company_id FROM company`);
+      // // Need to check
+      //         const companyId = data[0][0].company_id + 1
 
       const companyKeyId = data2[0][0].company_key_id;
 
@@ -675,6 +700,9 @@ const updateCompanyAdmin = async (value) => {
         "Please select atleast 2 VCPs for IP"
       );
     }
+  }else{
+    var singleVal = value.companyTypeId;
+    var rolesIds = [singleVal];
   }
 
   value.parentCompanyId = 0;
@@ -734,7 +762,7 @@ const updateCompanyAdmin = async (value) => {
 
         // }
 
-        await companyDAO.deleteCompanyRoles(value);
+        await companyDAO.deleteCompanyRoles(value); 
 
         // var rolesIds = value.companyRolesIds
         // var array = new Array();
@@ -795,7 +823,7 @@ const getCompanyPerentCountService = async (values) => {
 };
 
 const updatePendingCompanyAdmin = async (value) => {
-  value.isActive = 2;
+  //value.isActive = 2;
   if (value.companyRolesIds == "") {
     if (value.companyTypeId == 9) {
       throw new APIError(
@@ -817,6 +845,9 @@ const updatePendingCompanyAdmin = async (value) => {
         "Please select atleast 2 VCPs for IP"
       );
     }
+  }else{
+    var singleVal = value.companyTypeId;
+    var rolesIds = [singleVal];
   }
 
   //  const t = await sequelize.transaction();
@@ -903,9 +934,7 @@ const updatePendingCompanyAdmin = async (value) => {
 };
 
 const approveCompany = async (value) => {
-  //const user = await companyDAO.getUserCompanyDetails(value)
-  const user = await companyDAO.getUserIdDetails(value);
-
+  const user = await companyDAO.getUserCompanyDetails(value);
   if (user == 0) {
     throw new APIError(httpStatus.CONFLICT, "No User Found");
   } else {

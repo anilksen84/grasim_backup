@@ -39,10 +39,10 @@ const getPendingCompanies = async (companyId) => {
                                             u.user_id,
                                             u.first_name,
                                             u.last_name,
-                                            u.phone_number,
+                                            c.phone_number,
                                             u.prefix,
                                             up.prefix_name,
-                                            u.additional_phone,
+                                            c.additional_phone,
                                             c.awards,
                                             c.additional_email,
                                             cb.company_bu_name,
@@ -82,7 +82,7 @@ const getPendingCompaniesCount = async (companyId) => {
 }
 
 const getCompaniesByCompanyTypeId = async (companyTypeId) => {
-    return await sequelize.query(`SELECT ctm.company_key_id , c.company_name
+    return await sequelize.query(`SELECT ctm.company_id , c.company_name
                                             FROM company_type_map ctm 
                                             INNER JOIN company c ON c.company_id = ctm.company_id and c.is_deleted = 0 and c.is_active=1
                                             WHERE ctm.company_type_id = $1
@@ -628,7 +628,35 @@ const updateParentCompanyId = async (values) => {
 // Function to fetch company history with user emails
 const companyHistory = async () => {
     return await sequelize.query(`
-    SELECT ch.*, u1.email AS created_by_email, u2.email AS modified_by_email
+    SELECT ch.*,TO_CHAR(ch.created_date, 'DD-MON-YYYY') as created_date, TO_CHAR(ch.modified_date, 'DD-MON-YYYY') as modified_date,
+    TO_CHAR(ch.cert_1_created_date, 'DD-MON-YYYY') as cert_1_created_date,
+    TO_CHAR(ch.cert_1_modified_date, 'DD-MON-YYYY') as cert_1_modified_date,
+    TO_CHAR(ch.cert_2_created_date, 'DD-MON-YYYY') as cert_2_created_date,
+    TO_CHAR(ch.cert_2_modified_date, 'DD-MON-YYYY') as cert_2_modified_date,
+    TO_CHAR(ch.cert_3_created_date, 'DD-MON-YYYY') as cert_3_created_date,
+    TO_CHAR(ch.cert_3_modified_date, 'DD-MON-YYYY') as cert_3_modified_date,
+    TO_CHAR(ch.cert_4_created_date, 'DD-MON-YYYY') as cert_4_created_date,
+    TO_CHAR(ch.cert_4_modified_date, 'DD-MON-YYYY') as cert_4_modified_date,
+    TO_CHAR(ch.cert_5_created_date, 'DD-MON-YYYY') as cert_5_created_date,
+    TO_CHAR(ch.cert_5_modified_date, 'DD-MON-YYYY') as cert_5_modified_date,
+    TO_CHAR(ch.cert_6_created_date, 'DD-MON-YYYY') as cert_6_created_date,
+    TO_CHAR(ch.cert_6_modified_date, 'DD-MON-YYYY') as cert_6_modified_date,
+    TO_CHAR(ch.cert_7_created_date, 'DD-MON-YYYY') as cert_7_created_date,
+    TO_CHAR(ch.cert_7_modified_date, 'DD-MON-YYYY') as cert_7_modified_date,
+    TO_CHAR(ch.cert_8_created_date, 'DD-MON-YYYY') as cert_8_created_date,
+    TO_CHAR(ch.cert_8_modified_date, 'DD-MON-YYYY') as cert_8_modified_date,
+    TO_CHAR(ch.cert_9_created_date, 'DD-MON-YYYY') as cert_9_created_date,
+    TO_CHAR(ch.cert_9_modified_date, 'DD-MON-YYYY') as cert_9_modified_date,
+    TO_CHAR(ch.cert_10_created_date, 'DD-MON-YYYY') as cert_10_created_date,
+    TO_CHAR(ch.cert_10_modified_date, 'DD-MON-YYYY') as cert_10_modified_date,
+    TO_CHAR(ch.cert_11_created_date, 'DD-MON-YYYY') as cert_11_created_date,
+    TO_CHAR(ch.cert_11_modified_date, 'DD-MON-YYYY') as cert_11_modified_date,
+    TO_CHAR(ch.cert_12_created_date, 'DD-MON-YYYY') as cert_12_created_date,
+    TO_CHAR(ch.cert_12_modified_date, 'DD-MON-YYYY') as cert_12_modified_date,
+    TO_CHAR(ch.cert_13_created_date, 'DD-MON-YYYY') as cert_13_created_date,
+    TO_CHAR(ch.cert_13_modified_date, 'DD-MON-YYYY') as cert_13_modified_date,
+
+    u1.email AS created_by_email, u2.email AS modified_by_email
     FROM company_history ch
     LEFT JOIN users u1 ON u1.user_id = ch.created_by
     LEFT JOIN users u2 ON u2.user_id = ch.modified_by;
@@ -1305,11 +1333,13 @@ const getAllActiveCompanies = async (values) => {
 			c.longitude,
 			c.created_date,
 			c.modified_date,
-      c.is_active
+      c.is_active,
+      ARRAY_AGG(crm.company_role_id) AS company_role_id
 	FROM company c
 		INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
         INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
         LEFT JOIN company pc ON pc.company_id = c.parent_company_id
+        LEFT JOIN company_roles_mapping crm ON crm.company_key_id = c.company_id AND crm.is_deleted = 0
         WHERE c.is_active = 1 AND c.is_deleted=0
     AND (   $searchText :: varchar is null
             OR c.company_name ILIKE concat( $searchText :: varchar, '%')
@@ -1320,6 +1350,7 @@ const getAllActiveCompanies = async (values) => {
             OR c.country ILIKE concat($searchText :: varchar, '%') )
     AND ( $companyTypeName :: varchar is null or $companyTypeName :: varchar = '' or company_type_name = ANY (String_to_array($companyTypeName :: varchar,',')))
     AND ($country :: varchar is null or $country :: varchar ='' or c.country = ANY (String_to_array($country :: varchar,',')))
+      GROUP BY ctm.company_key_id, c.company_id, ct.company_type_id, pc.company_name
     ORDER BY c.company_id DESC LIMIT $pageSize OFFSET $recordStartCount`,
         {
             type: QueryTypes.SELECT,
@@ -1407,38 +1438,47 @@ const getAllActiveCompaniesCount = async (values) => {
 };
 //DAO to get all the pending companies based on serach_text, page_size, page_number, company_type_name, country_name, active_status
 const getAllPendingCompanies = async (values) => {
+    let query;
+    if (values.approvalStatus === 4) {
+        query = `c.is_active != 1`
+    }
+    else {
+        query = `c.is_active = ${values.approvalStatus}`
+    }
     const pendingcompaniesdata = await sequelize.query(
         `SELECT
-        ctm.company_key_id,
-        c.company_id,
-		c.company_name,
-        c.company_logo,
-        c.is_active,
-        c.rejected_reason,
-		ct.company_type_id,
-		ct.company_type_name,    
-		c.parent_company_id,
-        pc.company_name as parent_company_name,
-        c.company_address,            
-		c.country,
-		c.state,
-		c.city,
-		c.zip,
-		c.email_address,
-		c.phone_number,
-		c.latitude,
-		c.longitude,
-		c.created_date,
-		c.modified_date,
-        c.is_active,
-        c.awards,
-        c.additional_email
+            ctm.company_key_id,
+            c.company_id,
+            c.company_name,
+            c.company_logo,
+            c.is_active,
+            c.rejected_reason,
+            ct.company_type_id,
+            ct.company_type_name,    
+            c.parent_company_id,
+            pc.company_name as parent_company_name,
+            c.company_address,            
+            c.country,
+            c.state,
+            c.city,
+            c.zip,
+            c.email_address,
+            c.phone_number,
+            c.latitude,
+            c.longitude,
+            c.created_date,
+            c.modified_date,
+            c.is_active,
+            c.awards,
+            c.additional_email,
+            ARRAY_AGG(crm.company_role_id) AS company_role_id
         FROM company c
-		INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
+        INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
         INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
         LEFT JOIN company pc ON pc.company_id = c.parent_company_id
-        WHERE c.is_deleted=0 
-        AND ($searchText :: varchar is null 
+        LEFT JOIN company_roles_mapping crm ON crm.company_key_id = c.company_id AND crm.is_deleted = 0
+        WHERE c.is_deleted = 0 
+        AND ($searchText :: varchar IS NULL 
             OR c.company_name ILIKE concat($searchText :: varchar, '%')
             OR pc.company_name ILIKE concat($searchText :: varchar, '%')
             OR c.state ILIKE concat($searchText :: varchar, '%')
@@ -1446,9 +1486,10 @@ const getAllPendingCompanies = async (values) => {
             OR c.email_address ILIKE concat($searchText :: varchar, '%') 
             OR c.country ILIKE concat($searchText :: varchar, '%') 
             OR ct.company_type_name ILIKE concat($searchText :: varchar, '%'))
-        AND ( $companyTypeName :: varchar is null or $companyTypeName :: varchar = '' or company_type_name = ANY (String_to_array($companyTypeName :: varchar,',')))
-        AND ($country :: varchar is null or $country :: varchar ='' or c.country = ANY (String_to_array($country :: varchar,',')))
-        AND ($approvalStatus :: integer is null or $approvalStatus :: integer is null or c.is_active IN (select is_active from company as c where c.is_active= $approvalStatus :: integer))        
+        AND ($companyTypeName :: varchar IS NULL OR $companyTypeName :: varchar = '' OR company_type_name = ANY (String_to_array($companyTypeName :: varchar, ',')))
+        AND ($country :: varchar IS NULL OR $country :: varchar = '' OR c.country = ANY (String_to_array($country :: varchar, ',')))
+        AND ($approvalStatus :: integer IS NULL OR $approvalStatus :: integer IS NULL OR c.is_active IN (SELECT is_active FROM company AS c WHERE ${query}))         
+        GROUP BY ctm.company_key_id, c.company_id, ct.company_type_id, pc.company_name
         ORDER BY c.company_id DESC LIMIT $pageSize OFFSET $recordStartCount`,
         {
             type: QueryTypes.SELECT,
@@ -1459,6 +1500,13 @@ const getAllPendingCompanies = async (values) => {
 };
 
 const getAllPendingCompaniesCount = async (values) => {
+    let query;
+    if (values.approvalStatus === 4) {
+        query = `c.is_active != 1`
+    }
+    else {
+        query = `c.is_active = ${values.approvalStatus}`
+    }
     const pendingcompaniesdata = await sequelize.query(
         `SELECT
         COUNT(c.company_id)		
@@ -1477,7 +1525,7 @@ const getAllPendingCompaniesCount = async (values) => {
             OR ct.company_type_name ILIKE concat($searchText :: varchar, '%'))
         AND ( $companyTypeName :: varchar is null or $companyTypeName :: varchar = '' or company_type_name = ANY (String_to_array($companyTypeName :: varchar,',')))
         AND ($country :: varchar is null or $country :: varchar ='' or c.country = ANY (String_to_array($country :: varchar,',')))
-        AND ($approvalStatus :: integer is null or $approvalStatus :: integer is null or c.is_active IN (select is_active from company as c where c.is_active= $approvalStatus :: integer))`,
+        AND ($approvalStatus :: integer is null or $approvalStatus :: integer is null or c.is_active IN (select is_active from company as c where ${query}))`,
         {
             type: QueryTypes.SELECT,
             bind: values,
@@ -1595,8 +1643,8 @@ const getExternalCompanyFromCompanyName = async (companyName) => {
     })
 }
 
-const createCompany = async (value,t) => {
-   
+const createCompany = async (value, t) => {
+
     const result = await sequelize.query(`INSERT INTO company ( company_id,company_name, company_address, parent_company_id, company_url, company_desc, company_gst,
     country, state, city, zip, email_address, isd_code,phone_number, referred_name, referred_company_name, referred_email, referred_phone,latitude, longitude, is_external,is_export,is_active, additional_phone,
 created_by, created_date,awards,additional_email,additional_isd_code)
@@ -1610,12 +1658,11 @@ $latitudeNo, $longitudeNo, $isExternal ,$isExport, $isActive, $additionalPhone,$
     return result;
 };
 
-const updateCompanyAdmin = async (value,transaction) => {
+const updateCompanyAdmin = async (value, transaction) => {
     console.log(value)
     const result = await sequelize.query(`UPDATE  company SET 
                                             company_name = $companyName,
                                             company_address = $address,
-                                            parent_company_id = $parentCompanyId,
                                             company_url = $url,
                                             company_desc = $description,
                                             company_gst = $gst,
@@ -1651,9 +1698,9 @@ const updateCompanyAdmin = async (value,transaction) => {
     return result;
 };
 
-const createCompanyTypeMap = async (value,transaction) => {
+const createCompanyTypeMap = async (value, transaction) => {
     const result = await sequelize.query(`INSERT INTO company_type_map (company_key_id, company_id, company_type_id) 
-  VALUES ((select MAX(company_key_id) from company_type_map) + 1, $companyId, $companyTypeId);`,
+  VALUES ($companyId, $companyId, $companyTypeId);`,
         {
             bind: value,
             type: QueryTypes.INSERT,
@@ -1662,8 +1709,8 @@ const createCompanyTypeMap = async (value,transaction) => {
     return result;
 };
 
-const updateCompanyTypeMap = async (value,transaction) => {
-    
+const updateCompanyTypeMap = async (value, transaction) => {
+
     const result = await sequelize.query(`
   UPDATE company_type_map
                                                 SET company_type_id = $companyTypeId
@@ -1677,7 +1724,7 @@ const updateCompanyTypeMap = async (value,transaction) => {
     return result;
 };
 
-const createForestProductMap = async (value,transaction) => {
+const createForestProductMap = async (value, transaction) => {
     const result = await sequelize.query(`INSERT INTO forest_product_mapping (forest_product_map_id, forest_company_key_id, product_id) 
   VALUES ((select MAX(forest_product_map_id) from forest_product_mapping) + 1, $companyTypeId, $productId);`,
         {
@@ -1688,7 +1735,7 @@ const createForestProductMap = async (value,transaction) => {
     return result;
 };
 
-const pulpConversionFactor = async (value,transaction) => {
+const pulpConversionFactor = async (value, transaction) => {
     const result = await sequelize.query(`INSERT INTO pulp_conversion_factor (conversion_factor_id, company_key_id, conversion_factor) 
   VALUES ((select MAX(conversion_factor_id) from pulp_conversion_factor) + 1, $companyTypeId, $conversionFactor);`,
         {
@@ -1699,10 +1746,10 @@ const pulpConversionFactor = async (value,transaction) => {
     return result;
 };
 
-const createCompanyRoles = async (value,transaction) => {
+const createCompanyRoles = async (value, transaction) => {
 
     await sequelize.query(`INSERT INTO company_roles_mapping(company_roles_map_id,company_key_id,
-                              company_role_id) VALUES ((select MAX(company_roles_map_id) from company_roles_mapping) + 1,$companyKeyId, $companyRolesValues);`, {
+                              company_role_id) VALUES ((select MAX(company_roles_map_id) from company_roles_mapping) + 1,$companyId, $companyRolesValues);`, {
         bind: value,
         query: QueryTypes.INSERT,
         transaction: transaction
@@ -1896,10 +1943,10 @@ const getpulpConversionFactorId = async (value) => {
     }
 }
 
-const getUserCompanyDetails = async (value) => { 
+const getUserCompanyDetails = async (value) => {
     const res = await sequelize.query(`SELECT u.user_id, u.email, u.first_name, u.last_name ,u.notify_users_email, c.company_name, u.password
 	FROM users u, company c 
-	WHERE u.company_key_id = $companyId and c.email_address = u.email and c.company_id = u.company_key_id LIMIT 1`, {
+	WHERE u.company_key_id = $companyId and c.company_id = u.company_key_id LIMIT 1`, {
         type: QueryTypes.SELECT,
         bind: value
     })
@@ -1911,7 +1958,7 @@ const getUserCompanyDetails = async (value) => {
     }
 }
 
-const getUserIdDetails = async (value) => { 
+const getUserIdDetails = async (value) => {
     const res = await sequelize.query(`SELECT u.user_id, u.email, u.first_name, u.last_name ,u.notify_users_email, u.password
 	FROM users u
 	WHERE u.company_key_id = $companyId LIMIT 1`, {
@@ -2157,7 +2204,7 @@ const checkBuCompany = async (value) => {
     return res[0].count
 }
 
-const updateBuCompany = async (value,t) => {
+const updateBuCompany = async (value, t) => {
 
     const res = await sequelize.query(`UPDATE company_bu
     SET company_bu_name = $companyBuName,
@@ -2181,11 +2228,26 @@ const updateBuCompany = async (value,t) => {
     return true
 }
 
-const createBuCompany = async (value,t) => {
+const createBuCompany = async (value, t) => {
     const res = await sequelize.query(`INSERT INTO company_bu (company_bu_id,company_id,company_bu_name, company_bu_address,
     country, state, city, zip, email_address, isd_code , phone_number,
     created_by, created_date)
 VALUES ((select max(company_bu_id) from company_bu) + 1, $companyId, $companyBuName, $address,
+    $country, $state, $city, $zip, $emailAddress, $isdCode , $phoneNumber,
+    1, now());`, {
+        type: QueryTypes.INSERT,
+        bind: value,
+        transaction: t
+    })
+
+    return true
+}
+
+const createBuCompanyForCompany = async (value, t) => {
+    const res = await sequelize.query(`INSERT INTO company_bu (company_bu_id,company_id,company_bu_name, company_bu_address,
+    country, state, city, zip, email_address, isd_code , phone_number,
+    created_by, created_date)
+VALUES ((select max(company_bu_id) from company_bu) + 1, $companyId, $companyName, $address,
     $country, $state, $city, $zip, $emailAddress, $isdCode , $phoneNumber,
     1, now());`, {
         type: QueryTypes.INSERT,
@@ -2292,5 +2354,6 @@ export default {
     updateBuCompany,
     createBuCompany,
     getUserIdDetails,
-    checkBuCompanyExists
+    checkBuCompanyExists,
+    createBuCompanyForCompany
 }
