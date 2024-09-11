@@ -3,7 +3,7 @@ import productController from '../../controllers/product/productController.js';
 import authHandler from '../../middlewares/authHandler.js'
 
 const product = express.Router()
-// product.use(authHandler.checkTokenValidation)
+product.use(authHandler.checkTokenValidation)
 
 
 // TO GET THE PRODUCT TYPE
@@ -34,11 +34,11 @@ product.get("/type/:productTypeId", productController.getProductsByProductTypeId
 
 // TO UPDATE PRODUCT
 // ADMIN ROUTE
-product.put("/:productId", productController.updateProduct)
+product.put("/:productId", authHandler.checkAdmin, productController.updateProduct)
 
 // TO ADD PRODUCT
 // ADMIN ROUTE
-product.post("/", productController.addProduct)
+product.post("/", authHandler.checkAdmin, productController.addProduct)
 
 // TO DELETE PRODUCT
 // ADMIN ROUTE
