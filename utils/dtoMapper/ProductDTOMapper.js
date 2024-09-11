@@ -20,7 +20,7 @@ class ProductDTOMapper extends IDTOMapper {
         product.productTypeName = data.product_type_name
         product.productClassification = data.product_classification
         product.countValue = data.count_value
-        product.birlaFibre = data.birla_fibre
+        product.birlaFibreName = data.birla_fibre_name
         return product
     }
 }

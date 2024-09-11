@@ -308,11 +308,13 @@ const getProductAndLotsDataGroupByConsumedLotProductId = async (
   return await sequelize.query(
     `WITH shipment_products AS (
 SELECT shipment_product_id, 
+  shipment_id,
 	product_qty as shipped_qty,
 	blend_percentage,
   mpg,
   fabric_gsm,
   fabric_width,
+  selected_process,
 	p.product_type_id as shipped_product_type_id
         FROM shipment_product AS sp
 	INNER JOIN product AS p
@@ -323,12 +325,15 @@ SELECT
         spl.consume_stock_lot_id AS stock_id, 
         spl.consume_product_qty,
         p.product_type_id AS consumed_product_type_id,
+        sp.shipment_id,
 	sp.shipment_product_id, 
 	sp.shipped_qty,
 	sp.blend_percentage,
   sp.mpg,
   sp.fabric_gsm,
   sp.fabric_width,
+  sp.selected_process,
+  sl.product_uom,
 	sp.shipped_product_type_id
       FROM shipment_product_lots AS spl
 	INNER JOIN shipment_products AS sp
@@ -340,7 +345,7 @@ SELECT
 	where spl.is_deleted = 0
 	)
 
-SELECT sum(consume_product_qty) as total_consumed_qty, shipment_product_id, consumed_product_type_id, max(shipped_qty) as shipped_qty, max(blend_percentage) as blend_percentage, max(mpg) as mpg, max(fabric_gsm) as fabric_gsm, max(fabric_width) as fabric_width, shipped_product_type_id
+SELECT sum(consume_product_qty) as total_consumed_qty, max(product_uom) as consumed_product_uom, max(shipment_id) as shipment_id, shipment_product_id, consumed_product_type_id, max(shipped_qty) as shipped_qty, max(blend_percentage) as blend_percentage, max(mpg) as mpg, max(fabric_gsm) as fabric_gsm, max(fabric_width) as fabric_width, max(selected_process) as selected_process, shipped_product_type_id
 FROM total_stocks_consumed
 group by shipment_product_id, consumed_product_type_id, shipped_product_type_id order by consumed_product_type_id desc;`,
     {
@@ -3069,7 +3074,7 @@ const getShipmentProducts = async (value) => {
                                                                             SELECT company_role_id FROM company_roles_mapping 
                                                                                 WHERE company_key_id=$sellerCompanyKeyId
                                                                     ) 
-                                                                    AND map_type='SHP'
+                                                                    AND map_type='SHP' AND is_deleted = 0
                                                             )
                                             AND is_deleted=0
       INTERSECT
@@ -3080,7 +3085,7 @@ const getShipmentProducts = async (value) => {
                                                                             SELECT company_role_id FROM company_roles_mapping 
                                                                                 WHERE company_key_id=$buyerCompanyKeyId
                                                                     ) 
-                                                                    AND map_type='ORP'
+                                                                    AND map_type='ORP' AND is_deleted = 0
                                                             )
                                             AND is_deleted=0`,
     {
@@ -3387,7 +3392,7 @@ const getProductDetailsByOrderShipment = async (value) => {
     `SELECT 
         distinct on (sp.product_id) sp.product_id,
         p.product_name, 
-        p.birla_fibre,
+        p.birla_fibre_name,
         p.product_classification, 
         p.product_type_id,              
         sp.shipment_product_id,
@@ -4417,6 +4422,18 @@ const checkLinkedProduct = async (value) => {
   return res[0].count;
 };
 
+const insertIntoShipmentFormula =async(products, t) => {
+  const placeholders = products.map(() => '(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?)').join(', ');
+   // Flatten the array of products binding
+    const replacements = products.flatMap(product => [product.shipment_formula_id || 'NULL', product.shipment_id || 'NULL', product.shipment_product_id || 'NULL', product.company_id || 'NULL', product.company_type_short_name || 'NULL', product.shipped_qty || 'NULL',product.min_consumed_qty || 'NULL', product.max_consumed_qty || 'NULL', product.total_consumed_qty || 'NULL', product.blend_percentage || 'NULL', product.mpg || 0,product.fabric_gsm || 0, product.fabric_width || 0, product.selected_process || 'NULL', product.formula_spinner || 'NULL', product.formula_gfm || 'NULL',product.formula_ffm || 'NULL', product.formula_garmenter || 'NULL', product.created_by || 'NULL'
+    ]);
+    await sequelize.query(`INSERT INTO shipment_formula (shipment_formula_id, shipment_id, shipment_product_id, company_id, company_type_short_name, shipped_qty, min_consumed_qty, max_consumed_qty, actual_consumed_qty, blend_percentage, mpg, fabric_gsm, fabric_width, selected_process, formula_spinner, formula_gfm, formula_ffm, formula_garmenter, created_date, created_by) VALUES ${placeholders}`, {
+      replacements,
+      type: QueryTypes.INSERT,
+      transaction: t
+    });
+}
+
 export default {
   viewExtShipmentProduct,
   updateShipmentDocument,
@@ -4633,4 +4650,5 @@ export default {
   checkSufficientStockAvailable,
   updateConsumedProductQuantities,
   getProductAndLotsDataGroupByConsumedLotProductId,
+  insertIntoShipmentFormula,
 };

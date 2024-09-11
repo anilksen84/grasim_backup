@@ -1,6 +1,6 @@
 // MASS BALANCING LOGIC BEGINS
 
-export const FinishedOrGreigeToGarmentConversion = (
+export const FinishedToGarmentConversion = (
   shippedQty,
   processLossFactor,
   data
@@ -63,11 +63,12 @@ export const validateProductStockLot = (product, processLossDict) => {
     product.shipped_product_type_id === 5 &&
     product.consumed_product_type_id >= 1
   ) {
-    [minQty, maxQty, formulaUsed] = FinishedOrGreigeToGarmentConversion(
+    [minQty, maxQty, formulaUsed] = FinishedToGarmentConversion(
       product.shipped_qty,
       processLossDict["Designing"],
       product
     );
+    formulas['formula_garmenter'] = formulaUsed;
   }
   if (
     product.shipped_product_type_id >= 4 &&
@@ -80,6 +81,7 @@ export const validateProductStockLot = (product, processLossDict) => {
       processLossDict["Processing"],
       product
     );
+    formulas['formula_ffm'] = formulaUsed;
     // }
   }
   if (
@@ -92,6 +94,7 @@ export const validateProductStockLot = (product, processLossDict) => {
       processLossDict["Yarning"],
       product
     );
+    formulas['formula_gfm'] = formulaUsed;
   }
   if (
     product.shipped_product_type_id >= 2 &&
@@ -102,9 +105,10 @@ export const validateProductStockLot = (product, processLossDict) => {
       processLossDict["Spinning"],
       product
     );
+    formulas['formula_spinner'] = formulaUsed;
   }
   console.log("minQty", minQty, "maxQty", maxQty, "formulaUsed", formulaUsed);
-  return [minQty, maxQty, formulas];
+  return [minQty.toFixed(3), maxQty.toFixed(3), formulas];
 };
 
 // APPROACH 2 - IN ONE PRODUCT USER IS ALLOWED TO ADD MULTIPLE TYPES OF STOCK IN CASE OF IP's
@@ -112,7 +116,7 @@ export const validateProductStockLots = (shippedQty, product) => {
   let minQty = 0,
     maxQty = 0;
   if (product.consumed_product_type_id === 4) {
-    [minQty, maxQty] = FinishedOrGreigeToGarmentConversion(
+    [minQty, maxQty] = FinishedToGarmentConversion(
       shippedQty,
       5,
       product
@@ -126,6 +130,6 @@ export const validateProductStockLots = (shippedQty, product) => {
   } else if (product.consumed_product_type_id === 1) {
     [minQty, maxQty] = FibreToYarnConversion(shippedQty, 6, product);
   }
-  console.log("minQty", minQty, "maxQty", maxQty);
-  return [minQty, maxQty];
+  console.log("minQty", minQty.toFixed(3), "maxQty", maxQty);
+  return [minQty.toFixed(3), maxQty.toFixed(3)];
 };

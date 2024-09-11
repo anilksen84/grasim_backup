@@ -23,7 +23,7 @@ const getStocklots = async(results)=>{
     if(results.pageSize != 0) {
        
       const recordEndCount = results.pageNumber * results.pageSize;
-      const recordStartCount = recordEndCount - results.pageSize + 1;
+      const recordStartCount = recordEndCount - results.pageSize;
 
       const companyId = await stocksDAO.getCompanyidOfstocksLot(results);
       
@@ -63,9 +63,69 @@ const getStocklotsCount = async(results)=>{
     
 }
 
+const getStockLotsByShipmentProductId = async(results)=>{
+  
+  if (results.searchText == '') {
+    results.searchText = null
+  }
+
+  const recordEndCount = results.pageNumber * results.pageSize;
+  const recordStartCount = recordEndCount - results.pageSize;
+
+  const companyId = await stocksDAO.getCompanyidOfstocksLot(results);
+  
+  results.recordStartCount=recordStartCount;
+  results.companyId= companyId;
+
+  const shipmentProduct = await stocksDAO.getShipmentProductById(results.shipmentProductId)
+  const consumedBlendPercentage = await stocksDAO.getConsumedBlendPercentage(results.shipmentProductId)
+  console.log("shipmentProduct", shipmentProduct);
+  results.minBlend = shipmentProduct?.blend_percentage - 2;
+  results.maxBlend = shipmentProduct?.blend_percentage + 2;
+  results.countValue = shipmentProduct?.count_value;
+  results.consumedBlendPercentage = consumedBlendPercentage ? consumedBlendPercentage : null;
+  console.log("results results results results", results)
+ 
+  if(shipmentProduct?.selected_process.endsWith('GM')){
+    results.productTypeId = 4
+  } else if(shipmentProduct?.selected_process.endsWith('FFM')){
+    results.productTypeId = 3
+  } else if(shipmentProduct?.selected_process.endsWith('GFM')){
+    results.productTypeId = 2
+  } else if(shipmentProduct?.selected_process.endsWith('SPG')){
+    results.productTypeId = 1
+  } else {
+    results.productTypeId = 0
+  }
+  const result = await stocksDAO.getStockLotsByShipmentProductId(results); 
+  return result;
+}
+
+const getStockLotsByShipmentProductIdCount = async(results)=>{
+  if (results.searchText == '') {
+      results.searchText = null
+    }
+   
+   
+    const recordEndCount = results.pageNumber * results.pageSize;
+    const recordStartCount = recordEndCount - results.pageSize;
+
+    const companyId = await stocksDAO.getCompanyidOfstocksLot(results);
+  
+    results.recordStartCount=recordStartCount;
+    results.companyId= companyId;
+    
+    const getTotalrecordCount = await stocksDAO.getStockLotsByShipmentProductIdCount(results);
+    
+    return getTotalrecordCount;
+  
+}
+
 export default {
     getAllstocksLotsforCompany,
     getStocklotByid,
     getStocklots,
-    getStocklotsCount
+    getStocklotsCount,
+    getStockLotsByShipmentProductId,
+    getStockLotsByShipmentProductIdCount
 }

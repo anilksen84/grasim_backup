@@ -188,6 +188,14 @@ const cancelShipment = Joi.object().keys({
     action: Joi.string().required()
 });
 
+const placeShipment = Joi.object().keys({
+    isLinked: Joi.number().required(),
+    userId: Joi.number().required(),
+    companyId: Joi.number().required(),
+    shipmentId: Joi.number().required(),
+    action: Joi.string().required()
+});
+
 const addShipmentProductLots = Joi.object().keys({
     shipmentProductId: Joi.number().required(),
     companyKeyId: Joi.number().required(),
@@ -324,5 +332,5 @@ export default {getShipmentIdByAssetsId,
     addExternalShipmentProductValidator, linkUnlinkShipment, addShipmentProduct, deleteShipmentProduct
     , createExtShipment, viewExtShipment, createShipment,
     receiveShipmentValidator, receiveMultipleShipmentValidator, downloadShipmentsValidator, getShipmentsValidator, shipmentIdValidator, deleteShipmentProductLotsValidator, generateForestShipmentValidator, getNewShipmentCount, rejectShipmentDocument, updateShipmentProduct, updateShipment, cancelShipment, addShipmentProductLots, deleteExtVendorShipment, deleteExtVendorShipmentProduct, getShipmentProductId, getShipmentIdByInvoiceNumber, checkProductLotsDuplicate, uploadShipmentCsv, updateShipmentDocument, updateReturnShipmentStock, updateShipmentProductLot, getShipmentCertificate, extVendorProductUpdate, extVendorUpdate, getExportDocumentShipmentId, shipmentById, ShipmentProductsByOrderId, updateShipmentProductReceQty
-,getBuyerOrders, deleteStockLotsByShipmentProductId
+,getBuyerOrders, deleteStockLotsByShipmentProductId, placeShipment
 }

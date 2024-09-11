@@ -81,7 +81,7 @@ const shipmentMessage = {
     },
     error: {
         "productExist": "Product Already Exists!",
-        "invoiceExist": "Invoice Already Exists!",
+        "invoiceExist": "Invoice Number Already Exists!",
         "productAlreadyDeleted": "Cannot delete the product as it is already shipped"
     }
 

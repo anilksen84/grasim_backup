@@ -8,7 +8,7 @@ class ShipmentProductDTO {
     productTypeName  // these 2 are not present 
     productTypeId
     productClassification
-    birlaFibre
+    birlaFibreName
     mpg
     glm
     fabricGsm

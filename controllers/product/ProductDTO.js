@@ -25,7 +25,7 @@ class ProductDTO {
     companyTypeName
     productClassification
     countValue
-    birlaFibre
+    birlaFibreName
 }
 
 export default ProductDTO

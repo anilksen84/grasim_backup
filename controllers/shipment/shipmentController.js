@@ -929,7 +929,7 @@ const patchShipment = async (req, res) => {
   const actionQuery = req.query
   const action = req.body.action
   const { companyId, userId } = req.user
-  const { reason, shipmentId, type } = req.body
+  const { reason, shipmentId, isLinked } = req.body
   logger.info(`${LoggerMessages.infoMessages.entered} patchShipment`, { filepath: filePath })
 
   if (req.body.action == SHIPMENTS.CANCEL_SHIPMENT) {
@@ -976,13 +976,13 @@ const patchShipment = async (req, res) => {
   }
 
   else if (req.body.action == SHIPMENTS.PLACE_SHIPMENT) {
-    const validationData = await shipmentValidator.cancelShipment.validateAsync({ userId, reason, shipmentId, action });
+    const validationData = await shipmentValidator.placeShipment.validateAsync({ userId, companyId, isLinked, shipmentId, action });
     logger.info(`${LoggerMessages.infoMessages.entered} placeShipment`, { filepath: filePath })
     const result = await shipmentServices.placeShipmentServices(validationData)
     console.log("result", result)
     res.status(httpStatus.OK).send({
       error: 0,
-      msg: SHIPMENTS.ADDED_SUCCESS_MESSAGE,
+      msg: SHIPMENTS.SENT_SUCCESS_MESSAGE,
       data: result,
     });
   }

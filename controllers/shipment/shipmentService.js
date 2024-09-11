@@ -536,7 +536,8 @@ const createForestShipment = async (results) => {
   return;
 };
 
-const generateShipmentAutoOrder = async (results) => {
+const generateShipmentAutoOrder = async (results, t) => {
+  console.log("generateShipmentAutoOrder results", results)
   var orderDescription;
   var orderStatus;
   var orderCompanyKeyId;
@@ -600,7 +601,7 @@ const generateShipmentAutoOrder = async (results) => {
   orderEntity.shipment_id = results.shipmentId;
   orderEntity.created_by = results.userId;
   // await orderDAO.generateOrder(orderEntity)
-  await sequelize.transaction(async (t) => {
+  // await sequelize.transaction(async (t) => {
     await shipmentDAO.generateOrder(orderEntity, t);
     let id = await getNextIdToInsert("order_product_id", "order_product");
     const products = await shipmentDAO.getProductsToBeInsertedInGeneratedOrder(
@@ -637,7 +638,7 @@ const generateShipmentAutoOrder = async (results) => {
       assetId,
       t
     );
-  });
+  // });
 };
 
 const receiveShipment = async (results) => {
@@ -1064,8 +1065,7 @@ const rejectShipmentServices = async (value) => {
 };
 
 const placeShipmentServices = async (value) => {
-  const userId = value.userId;
-  const shipmentId = value.shipmentId;
+  const { userId, companyId, shipmentId, isLinked } = value; 
 
   let b_result = 0,
     result, 
@@ -1084,14 +1084,16 @@ const placeShipmentServices = async (value) => {
     }
   }
 
+  const companyShortName = await shipmentDAO.getCompanyTypeShortNameFromCompanyId(companyId)
+  console.log("companyShortName", companyShortName)
+
   if (b_result == 0) {
     // update shipment flag ans shipment date against shipment id
     await sequelize.transaction(async (t) => {
-      const updateStatus = 1;
-      // await shipmentDAO.updateShipmentStatus(
-      //   { userId, shipmentId },
-      //   t
-      // ); // UPDATING SHIPMENT STATUS TO SHIPPED
+      const updateStatus = await shipmentDAO.updateShipmentStatus(
+        { userId, shipmentId },
+        t
+      ); // UPDATING SHIPMENT STATUS TO SHIPPED
       if (updateStatus == 1) {
         // CHECK FOR THE AVAILABILITY OF CONSUMED QUANTITY OF ATTACHED LOT
         const isQtyAvailableForAllStock =
@@ -1103,10 +1105,17 @@ const placeShipmentServices = async (value) => {
           isQtyAvailableForAllStock
         );
 
+        if (!isQtyAvailableForAllStock[0].condition_satisfied) {
+          console.log("Insufficient stock available.");
+          throw new Error("Insufficient stock available."); // Throw an error to rollback the transaction         
+        } 
+
         console.log(
           "isQtyAvailableForAllStock isQtyAvailableForAllStock isQtyAvailableForAllStock",
           isQtyAvailableForAllStock
         );
+
+        if(companyShortName[0]?.company_type_shortname === 'GM' || companyShortName[0]?.company_type_shortname === 'FFM' || companyShortName[0]?.company_type_shortname === 'GFM' || companyShortName[0]?.company_type_shortname === 'SPG' || companyShortName[0]?.company_type_shortname === 'IP'){
         // MASS BALANCING LOGIC CONSIDERING APPROACH 1 STARTS
         const processLoss = await processLossDAO.getDefinedProcessLoss();
         let processLossDict = {};
@@ -1122,11 +1131,13 @@ const placeShipmentServices = async (value) => {
             shipmentId,
             t
           );
-        products.map((product) => {
+          console.log("products products products products",products)
+          let shipment_formula_id = await getNextIdToInsert('shipment_formula_id', 'shipment_formula')
+          const data = products.map((product) => {
           // product.mpg = 2.4;
           // product.fabric_gsm = 110;
           // product.fabric_width = 63;
-          const [minQty, maxQty] = validateProductStockLot(
+          const [minQty, maxQty, formulas] = validateProductStockLot(
             product,
             processLossDict
           );
@@ -1134,12 +1145,27 @@ const placeShipmentServices = async (value) => {
             product.total_consumed_qty < minQty ||
             product.total_consumed_qty > maxQty
           ) {
-            const error = {shipmentProductId: product["shipment_product_id"], minQty, maxQty};
+            const error = {shipmentProductId: product["shipment_product_id"], minQty, maxQty, consumedProductUnit: product["consumed_product_uom"]};
             // error[product["shipment_product_id"]] = [minQty, maxQty];
             errors.push(error);
             errorCount++;
+          } else{
+            product['shipment_formula_id'] = shipment_formula_id++;
+            product['min_consumed_qty'] = minQty;
+            product['max_consumed_qty'] = maxQty;
+            product['formula_garmenter'] = formulas['formula_garmenter'];
+            product['formula_ffm'] = formulas['formula_ffm'];
+            product['formula_gfm'] = formulas['formula_gfm'];
+            product['formula_spinner'] = formulas['formula_spinner'];
+            product['company_id'] = companyId;
+            product['company_type_short_name'] = companyShortName[0]?.company_type_shortname;
+            // product['created_date'] = Date.now();
+            product['created_by'] = userId;
+            product['min_consumed_qty'] = minQty;
           }
+          return product;
         });
+        console.log("data of product", data)
         if (errorCount !== 0) {
           console.log("errors", errors);
           throw new APIError(
@@ -1147,7 +1173,21 @@ const placeShipmentServices = async (value) => {
             "Consumed Quantity is less/more than expected.",
             errors
           );
+        } else{
+          await shipmentDAO.insertIntoShipmentFormula(data, t);
         }
+
+        if(!isLinked){
+          const orderNumber = '';
+          await generateShipmentAutoOrder({shipmentId, userId, orderNumber}, t)
+        }
+
+        if (isQtyAvailableForAllStock[0].condition_satisfied) {
+          // DEDUCTING THE CONSUMED QUANTITY FROM RESPECTIVE STOCKS IF AND ONLY IF THE STOCK IS AVAILABLE
+          await shipmentDAO.updateConsumedProductQuantities(shipmentId, t);
+          return 1;
+        }
+      }
         // MASS BALANCING LOGIC CONSIDERING APPROACH 1 ENDS
 
         // MASS BALANCING LOGIC CONSIDERING APPROACH 2 STARTS
@@ -1202,15 +1242,6 @@ const placeShipmentServices = async (value) => {
         //   });
         // });
         // MASS BALANCING LOGIC CONSIDERING APPROACH 2 ENDS
-
-        if (isQtyAvailableForAllStock[0].condition_satisfied) {
-          // DEDUCTING THE CONSUMED QUANTITY FROM RESPECTIVE STOCKS IF AND ONLY IF THE STOCK IS AVAILABLE
-          await shipmentDAO.updateConsumedProductQuantities(shipmentId, t);
-          return 1;
-        } else {
-          console.log("Insufficient stock available.");
-          throw new Error("Insufficient stock available."); // Throw an error to rollback the transaction
-        }
       }
     });
     // .catch((error) => {
@@ -1218,8 +1249,8 @@ const placeShipmentServices = async (value) => {
     //   console.error(error.message);
     //   result = error.message;
     // });
-
-    return errors.length > 0 ? errors : result;
+    // return errors.length > 0 ? errors : result;
+    return result;
   }
 };
 
