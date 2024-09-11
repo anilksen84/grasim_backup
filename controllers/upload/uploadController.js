@@ -145,7 +145,7 @@ const uploadFile = async (req, res) => {
 
 
     // 1
-    if (name.slice(name.length - 3, name.length) !== 'csv') {
+    if (name.slice(name.length - 4, name.length) !== 'xlsx') {
         res.status(httpStatus.UNSUPPORTED_MEDIA_TYPE)
             .send({
                 success: false,
@@ -159,28 +159,71 @@ const uploadFile = async (req, res) => {
     // 2
     await uploadService.uploadFile(file, uploadPath)
 
-    const workbook = XLSX.readFile(uploadPath, { header: 1 });
+    const workbook = XLSX.readFile(uploadPath, {header: 1,cellDates: true,raw: false,dateNF: 'dd/MM/yyyy',sourceMap: true,
+        inlineSourceMap: true});
+
+        console.log('wehere',workbook.SheetNames)
+
+        if (workbook.SheetNames.length > 1) {
+            res.status(412).send({
+                success: false,
+                errors: "Multiple sheets are not allowed. ONLY 1 sheet with the default format is allowed. "
+            })
+            return
+        }
+
+       
 
     workbook.SheetNames.forEach((sheetName) => {
-        var header = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], {
-            header: 1, raw: false,
-            dateNF: ['DD-MM-YYYY']
-        })[0]
+        var header = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header:1, blankrows:true, raw: false,
+            dateNF: ['DD-MMM-YYYY']})[0]
 
-        var temp = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], {
-            defval: "", header: 0,
-            raw: false
-        })
+            
+
+       // var header = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName][0])
+
+       
+        
+        var temp = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { defval: "" , header: 0,blankrows:true,
+        raw: false})
+
+       // console.log('headerAnil',temp)
         //3
         rows.push(...temp)
         headers.push(...header)
-        console.log('Data5010', temp)
+       // console.log('Data5010',temp)
     })
-    //console.log('Data',rows)
-    rows.map((r, index) => {
+    console.log('headerAnil',headers)
+
+    if (headers.length == 0) {
+        res.status(412).send({
+            success: false,
+            errors: "Blank file is not allowed. Please use default format to proceed.. "
+        })
+        return
+    }
+
+    if (rows.length > 100) {
+        res.status(412).send({
+            success: false,
+            errors: "Only up to 100 rows are allowed in a file. To add more, please upload in a separate file. "
+        })
+        return
+    }
+console.log('anil001',rows.length)
+    if (rows.length == 0) {
+        res.status(412).send({
+            success: false,
+            errors: "Please fill all required fields. "
+        })
+        return
+    }
+   
+    rows.map((r, index) => {        
+        //console.log('second',index)
         const row = uploadService.toString(r)
         row.companyTypeId = companyTypeId
-
+        //console.log('frist',row);
         //4
         if (type == 'Order') {
             logger.info(`${LoggerMessages.infoMessages.entered} OrderUpload`, { filepath: filePath })
