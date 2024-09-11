@@ -122,12 +122,14 @@ const deleteCompany = async (results) => {
 
 // UPDATE COMPANY
 const updateCompany = async (results) => {
-  await createCompanyHistory(results.companyId);
+   
   if (results.companyLogo == "") {
     // ASSIGNING LOGO AS NULL IF NOT PASSED
     results.companyLogo = null;
   }
-  return await companyDAO.updateCompany(results);
+  await companyDAO.updateCompany(results);
+  return await createCompanyHistory(results.companyId);
+  
 };
 
 // Service to update external company to normal

@@ -1234,7 +1234,7 @@ const getBuyerCompanyBuId = async (value) => {
   console.log("bu", value);
   const res = await sequelize.query(
     `SELECT company_bu_id FROM company_bu 
-    WHERE company_bu_name=$buyerUnit AND is_deleted=0`,
+    WHERE company_id=$companyId AND is_deleted=0`,
     {
       bind: value,
       type: QueryTypes.SELECT,
@@ -1931,7 +1931,7 @@ const getProductCountByProductName = async (value) => {
   console.log("last", value);
   const res = await sequelize.query(
     `SELECT COUNT(*) FROM product 
-                                        WHERE product_name like concat('%',$productName::char,'%') AND ((company_key_id is null) OR (company_key_id = $companyKeyId))
+                                        WHERE product_name like concat('%',$productName::char,'%')
                                         AND product_type_id = $vProductTypeId AND is_deleted=0`,
     {
       bind: value,
@@ -1944,7 +1944,7 @@ const getProductCountByProductName = async (value) => {
 
 const getProductIdByProductName = async (value) => {
   const res = await sequelize.query(
-    `SELECT product_id FROM product 
+    `SELECT product_id,product_uom,product_type_id FROM product 
        
                                         WHERE product_name like concat('%',$productName::text,'%') 
                                         
@@ -1956,7 +1956,7 @@ const getProductIdByProductName = async (value) => {
   );
 
   if (res.length > 0) {
-    return res[0].product_id;
+    return res[0];
   } else {
     return 0;
   }
@@ -3697,7 +3697,7 @@ const insertIntoShipmentProductShipment = async (value) => {
   return await sequelize.query(
     `INSERT INTO shipment_product(shipment_product_id,shipment_id, shipment_product_lot_no, blend_percentage,
     product_id, product_description, product_qty, product_qty_received, product_uom, created_by)
-VALUES ((SELECT MAX(shipment_product_id) from shipment_product)+1,$shipmentId, $shipmentProductLotNo, $blendPercentage,
+VALUES ((SELECT MAX(shipment_product_id) from shipment_product)+1,$shipmentId, $productLotNumber, $blendPercentage,
     $productId, $productDescription, $productQty, $productQty, $productUom, $userId);`,
     {
       bind: value,
@@ -4346,6 +4346,82 @@ const checkInvoiceExists = async (value) => {
   );
 };
 
+const getStockLotsByProductId= async(results)=>{
+
+      const res = await sequelize.query(`SELECT count(*)
+      FROM stock_lots sl
+      INNER JOIN product p ON p.product_id = sl.product_id
+      INNER JOIN product_type pt ON pt.product_type_id = p.product_type_id
+      LEFT OUTER JOIN shipment s ON s.shipment_id = sl.shipment_id
+      INNER JOIN vw_companies vwc ON vwc.company_key_id = sl.supplier_company_key_id
+      INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = sl.company_key_id
+      LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id
+      WHERE (blend_percentage between $minBlend and $maxBlend OR blend_percentage = 100) AND sl.company_key_id IN (
+              SELECT company_key_id FROM vw_companies WHERE company_key_id = $companyKeyId
+              UNION
+              SELECT company_key_id FROM vw_companies WHERE parent_company_id = $companyId
+          )
+          AND (sl.product_qty - sl.product_consume_qty) > 0
+          AND p.product_id =  $productId 
+          AND sl.is_deleted = 0;`,{
+ 
+          type: QueryTypes.SELECT,
+              bind: results
+      });
+      return res;
+  }
+
+const getProductCount = async(results)=>{
+    const resp = await sequelize.query(`SELECT product_count,product_uom          
+FROM product 
+WHERE product_id = $productId
+    AND is_deleted=0;`,{
+        type: QueryTypes.SELECT,
+        bind: results
+    });
+    
+    return resp;
+}
+
+const getProductAndLotsDataGroupByConsumedLotProductId = async (shipmentId) => {
+  return await sequelize.query(
+    `WITH shipment_products AS (
+SELECT shipment_product_id, 
+	product_qty as shipped_qty,
+	blend_percentage,
+	p.product_type_id as shipped_product_type_id
+        FROM shipment_product AS sp
+	INNER JOIN product AS p
+	  ON sp.product_id = p.product_id
+        WHERE sp.shipment_id = $shipmentId AND sp.is_deleted = 0),
+total_stocks_consumed AS (
+SELECT 
+        spl.consume_stock_lot_id AS stock_id, 
+        spl.consume_product_qty,
+        p.product_type_id AS consumed_product_type_id,
+	sp.shipment_product_id, 
+	sp.shipped_qty,
+	sp.blend_percentage,
+	sp.shipped_product_type_id
+      FROM shipment_product_lots AS spl
+	INNER JOIN shipment_products AS sp
+	  ON sp.shipment_product_id = spl.shipment_product_id
+	  INNER JOIN stock_lots AS sl
+	  ON sl.stock_lot_id = spl.consume_stock_lot_id
+      INNER JOIN product AS p
+	  ON sl.product_id = p.product_id
+	where spl.is_deleted = 0
+	)
+
+SELECT sum(consume_product_qty) as total_consumed_qty, shipment_product_id, consumed_product_type_id, max(shipped_qty) as shipped_qty, max(blend_percentage) as blend_percentage, shipped_product_type_id
+FROM total_stocks_consumed
+group by shipment_product_id, consumed_product_type_id, shipped_product_type_id order by consumed_product_type_id desc;`,
+    {
+      bind: { shipmentId },
+      type: QueryTypes.SELECT
+    }
+  );
+}
 const getProductUom = async (result) => {
     
   const data = await sequelize.query(
@@ -4580,5 +4656,8 @@ export default {
   checkSufficientStockAvailable,
   updateConsumedProductQuantities,
   checkInvoiceExists,
+  getStockLotsByProductId,
+  getProductCount,
+  getProductAndLotsDataGroupByConsumedLotProductId,
   getProductUom
 };
