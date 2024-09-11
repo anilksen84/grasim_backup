@@ -1,9 +1,19 @@
 import { checkIfSomethingExists, getNextIdToInsert } from '../../helpers/commonFunctions.js';
 import { APIError } from "../../utils/api-error.js"
+import BirlaFibreDTOMapper from '../../utils/dtoMapper/BirlaFibreDTOMapper.js';
 import ProductDTOMapper from '../../utils/dtoMapper/ProductDTOMapper.js';
 import ProductEntityMapper from '../../utils/entityMapper/ProductEntityMapper.js';
 import productDAO from './productDAO.js'
 import httpStatus from 'http-status'
+
+// TODO :
+// CHANGE THE GET API FOR PRODUCTS TO INCLUDE CLASSIFICATION, BIRLA FIBRE AND COUNT VALUE
+// CHANGE THE GET API FOR PRODUCTS DOWNLOAD TO INCLUDE CLASSIFICATION, BIRLA FIBRE AND COUNT VALUE
+// CHANGE THE DTO AND DTO MAPPER TO ADD THE NEW FIELDS
+// CHANGE THE UPDATE API
+// CHANGE THE CREATE API
+// CREATE API TO GET BIRLA FIBRE TYPE
+
 
 // SERVICE TO GET PRODUCT DETAIL BY productId
 const getProductByID = async (results) => {
@@ -14,25 +24,18 @@ const getProductByID = async (results) => {
 // SERVICE TO GET PRODUCT LISTING
 const getAllProducts = async (result) => {
 
-    if(result.pageSize != 0) {
-    const recordEndCount = result.pageNumber * result.pageSize; // SETTING END COUNT
-    const recordStartCount = recordEndCount - result.pageSize; // GETTING START COUNT FROM START COUNT
-    const data = await productDAO.getAllProducts(result.searchText, result.pageSize, recordStartCount)
-    //console.log("DATAAAAA Products", data)
-    const products = data.map((p) => new ProductDTOMapper().map(p))
-    //console.log("products", products)
-    const totalRecords = await productDAO.getTotalProductCount(result.searchText)
-    return [products, totalRecords.length]
-    }else{
-  //  const recordStartCount = result.pageNumber    
-    console.log("HERE IN ELSE OF DOWNLOAD WITH PARTH")
-    const data = await productDAO.getAllProducts1(result.searchText)
-    // const totalRecords = await productDAO.getTotalProductCount(result.searchText)
-    //console.log("DATAAAAA Products", data)
-    const products = data.map((p) => new ProductDTOMapper().map(p))
-    //console.log("products", products)
-    
-    return [products,products.length]
+    if (result.pageSize != 0) {
+        const recordEndCount = result.pageNumber * result.pageSize; // SETTING END COUNT
+        const recordStartCount = recordEndCount - result.pageSize; // GETTING START COUNT FROM START COUNT
+        const data = await productDAO.getAllProducts(result.searchText, result.pageSize, recordStartCount)
+        const products = data.map((p) => new ProductDTOMapper().map(p))
+        const totalRecords = await productDAO.getTotalProductCount(result.searchText)
+        return [products, totalRecords.length]
+    } else {
+        console.log("HERE IN ELSE OF DOWNLOAD WITH PARTH")
+        const data = await productDAO.getAllProducts1(result.searchText)
+        const products = data.map((p) => new ProductDTOMapper().map(p))
+        return [products, products.length]
 
     }
 }
@@ -88,8 +91,8 @@ const deleteProduct = async (result) => {
 }
 
 const getProductType = async () => {
- const products  = await productDAO.getProductType()
- return products.map((product) => new ProductDTOMapper().map(product))
+    const products = await productDAO.getProductType()
+    return products.map((product) => new ProductDTOMapper().map(product))
 }
 
 
@@ -97,27 +100,27 @@ const getProductUom = async (result) => {
     let data
     // const productTypeId = await productDAO.getProductTypeId(result)   
     // result.productTypeId = productTypeId[0].product_type_id;
-    if(result.productTypeId==null || result.productTypeId == ''){
-     data = await productDAO.getProductAllUom()
+    if (result.productTypeId == null || result.productTypeId == '') {
+        data = await productDAO.getProductAllUom()
     }
-    else{
-     data = await productDAO.getProductUom(result)
+    else {
+        data = await productDAO.getProductUom(result)
     }
     return data
 }
 
 const checkOrderProductExists = async (result) => {
-    
-   var isExist = await productDAO.checkOrderProductExists(result)
-   
+
+    var isExist = await productDAO.checkOrderProductExists(result)
+
     var data = []
-        if (isExist[0].count > 0) {
-            data = [{ "exists": "Yes" }]
-            return data;
-        } else {
-            data = [{ "exists": "No" }]
-            return data;
-        }
+    if (isExist[0].count > 0) {
+        data = [{ "exists": "Yes" }]
+        return data;
+    } else {
+        data = [{ "exists": "No" }]
+        return data;
+    }
 }
 
 // Service to check for the duplicate product name for create and update Product from the admin section
@@ -131,8 +134,13 @@ const checkDuplicateProduct = async (values) => {
         data = [{ "exists": "No" }]
         return data;
     }
-  };
+};
 
+// SERVICE TO GET BIRLA FIBRE TYPE
+const getBirlaFibreType = async (values) => {
+    const result = await productDAO.getBirlaFibreType(values)
+    return result.map((data) => new BirlaFibreDTOMapper().map(data))
+}
 
 export default {
     getAllProducts,
@@ -146,5 +154,6 @@ export default {
     getProductType,
     getProductUom,
     checkOrderProductExists,
-    checkDuplicateProduct
+    checkDuplicateProduct,
+    getBirlaFibreType
 }
