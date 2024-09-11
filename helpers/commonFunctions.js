@@ -1,5 +1,6 @@
 import sequelize from "../config/config.js";
 import { QueryTypes } from "sequelize";
+import 'dotenv'
 
 // CHECK IF SOMETHING WITH THE NAME EXISTS IN THE SYSTEM
 export const checkIfSomethingExists = async (table_name, column_name, value) => {
@@ -76,4 +77,62 @@ export const getId = async (id, columnValue1, tableName, columnName1) => {
             bind: value,
             type: QueryTypes.SELECT
         });
+}
+
+export const getKeyCloakURL = () => {
+    return `https://greentrack-vm.centralindia.cloudapp.azure.com/realms/greentrack-realm/protocol/openid-connect/userinfo`
+}
+
+export const getKeyCloakAdminURL = (userId) => {
+    return `https://greentrack-vm.centralindia.cloudapp.azure.com/admin/realms/greentrack-realm/users/${userId}`
+}
+
+export const getKeyCloakUserByEmailURL = (email) => {
+    return `https://greentrack-vm.centralindia.cloudapp.azure.com/admin/realms/greentrack-realm/users?email=${email}`
+}
+
+export const getUserRoleFromCompanyTypeId = (companyTypeId) => {
+    let role = ""
+    switch (companyTypeId) {
+        case 1:
+            role = "BIRLA_CELLULOSE"
+            break;
+        case 2:
+            role = "SPINNER"
+            break;
+        case 3:
+            role = "GREIGE_FABRIC_MANUFACTURER"
+            break;
+        case 4:
+            role = "FINISH_FABRIC_MANUFACTURER"
+            break;
+        case 5:
+            role = "GARMENT_MANUFACTURER"
+            break;
+        case 6:
+            role = "BRAND"
+            break;
+        case 7:
+            role = "TRADER"
+            break;
+        case 8:
+            role = "BUYING_HOUSE"
+            break;
+        case 9:
+            role = "INTEGRATED_PLAYER"
+            break;
+        case 10:
+            role = "PULP"
+            break;
+        case 11:
+            role = "FOREST"
+            break;
+        case 12:
+            role = "FLATKNITTER"
+            break;
+        case 13:
+            role = "YARN_DYEING"
+            break;
+    }
+    return role
 }

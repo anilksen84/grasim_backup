@@ -822,7 +822,7 @@ const getCompanyPerentCountService = async (values) => {
 };
 
 const updatePendingCompanyAdmin = async (value) => {
-  value.isActive = 2;
+  //value.isActive = 2;
   if (value.companyRolesIds == "") {
     if (value.companyTypeId == 9) {
       throw new APIError(

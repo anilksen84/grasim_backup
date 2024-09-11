@@ -4421,6 +4421,23 @@ group by shipment_product_id, consumed_product_type_id, shipped_product_type_id 
       type: QueryTypes.SELECT
     }
   );
+}
+const getProductUom = async (result) => {
+    
+  const data = await sequelize.query(
+    `SELECT distinct u.uom_id as id, u.uom 
+    FROM uomadmin u
+        INNER JOIN uom_access_map uam ON uam.uom_id = u.uom_id
+            WHERE uam.product_type_id IN (
+                                        SELECT product_type_id FROM uom_access_map where product_type_id = $productTypeId
+                                    )
+                    AND u.is_deleted=0 AND u.uom = $uom;`,
+    {
+      bind:result,
+      type: QueryTypes.SELECT
+    }
+  );
+  return data;
 };
 
 export default {
@@ -4641,5 +4658,6 @@ export default {
   checkInvoiceExists,
   getStockLotsByProductId,
   getProductCount,
-  getProductAndLotsDataGroupByConsumedLotProductId
+  getProductAndLotsDataGroupByConsumedLotProductId,
+  getProductUom
 };

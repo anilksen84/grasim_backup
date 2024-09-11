@@ -176,6 +176,7 @@ const patchCompany = async (req, res) => {
 
         case COMPANIES.APPROVE:
             console.log("body", req.body)
+
             var toValidate = { companyId: req.params.companyId, status: req.body.status, rejectReason: req.body.rejectReason };
             const validationData = await companyValidator.approveCompany.validateAsync(toValidate);
 
@@ -195,7 +196,7 @@ const patchCompany = async (req, res) => {
                 emailData.email = result2.email
                 emailData.firstName = result2.first_name
                 emailData.password = pass
-
+                console.log("emailData ", emailData)
                 // ADDING THE KEY FOR TEMPLATE RENDERING
                 emailData.user_approve = true
                 // {
