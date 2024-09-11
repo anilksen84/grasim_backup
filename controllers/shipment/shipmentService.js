@@ -1787,6 +1787,9 @@ console.log('yaha',checkExists)
             product_description: data1[i].product_description,
             product_categorytype_id: getProductCategoryTypeId,
             product_uom: data1[i].product_unit,
+            product_classification: data1[i].product_classification,
+            count_value: data1[i].product_count_value,
+            birla_fibre_name: data1[i].product_birla_fibre_name,
             userId: userId,
           });
         }

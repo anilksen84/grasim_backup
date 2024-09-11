@@ -315,7 +315,33 @@ const ProductValidator = Joi.object().keys({
 
     'product_type*': Joi.string().valid("Greige Fabric", "Finished Fabric", "Garment", "Pulp Product", "Forest Product", "Flatknitter Product", "Yarn Dyeing Product").required(),
     
-            
+    'Count Value*': Joi.string().regex(/^[A-Za-z0-9_@,.:;{}\/&%()'"#*<>!$?\s+\n-]+$/, { invert: false }).allow("").max(50).required().error(errors => {
+        errors.forEach(err => {
+            switch (err.code) {
+                case "string.pattern.invert.base":
+                    err.message = "Not allowed special Characters";
+                    break;
+                default:
+                    break;
+            }
+        });
+        return errors;
+    }),
+
+    'Product Classification (Woven or Knit)*': Joi.string().valid("Woven", "Knit").required(),
+
+    'Birla Fibre Name': Joi.string().regex(/^[A-Za-z0-9_@,.:;{}\/&%()'"#*<>!$?\s+\n-]+$/, { invert: false }).allow("").max(100).required().error(errors => {
+        errors.forEach(err => {
+            switch (err.code) {
+                case "string.pattern.invert.base":
+                    err.message = "Not allowed special Characters";
+                    break;
+                default:
+                    break;
+            }
+        });
+        return errors;
+    }),
         
     
 
