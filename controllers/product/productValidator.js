@@ -19,6 +19,9 @@ const updateProductValidator = Joi.object().keys({
     productName: Joi.string().required(),
     productDescription: Joi.string().allow(''),
     productUom: Joi.string().required(),
+    countValue: Joi.string().required(),
+    birlaFibreName: Joi.string().required(),
+    productClassification: Joi.string().required(),
     userId: Joi.number().required(),
 }).options({ abortEarly: false })
 
@@ -42,7 +45,11 @@ const addProductValidator = Joi.object().keys({
     productName: Joi.string().required(),
     productDescription: Joi.string().required().allow('').default(''),
     productUom: Joi.string().required(),
-    userId: Joi.number().required()
+    userId: Joi.number().required(),
+    countValue: Joi.string().required(),
+    birlaFibreName: Joi.string().required(),
+    productClassification: Joi.string().required(),
+    productUom: Joi.string().required(),
 }).options({ abortEarly: false })
 
 const checkProduct = Joi.object().keys({
@@ -53,7 +60,7 @@ const checkProduct = Joi.object().keys({
 // To check for the duplicate product name while creating or editing Products from the admin section
 const checkDuplicateProduct = Joi.object().keys({
     productName: Joi.string().required(),
-  });
+});
 
 export default {
     getAllProductsValidator,

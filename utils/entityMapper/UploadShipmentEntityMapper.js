@@ -10,26 +10,34 @@ class UploadShipmentEntityMapper extends IEntityMapper {
 
     map(data, userId) {
         const uploadShipmentEntity = new UploadShipmentEntity()
-        uploadShipmentEntity.invoice_number = data['invoice_number*']
-        uploadShipmentEntity.invoice_date = data['invoice_date*']
-        uploadShipmentEntity.supplier_name = data['supplier_name*']
-        uploadShipmentEntity.buyer_name = data['buyer_name*']
-        uploadShipmentEntity.shipment_description = data['shipment_description'] != undefined ? data['shipment_description'] : null
-        uploadShipmentEntity.transport_mode = data['transport_mode'] != undefined ? data['transport_mode'] : null
-        uploadShipmentEntity.product_lot_number = data['product_lot_number'] != undefined ? data['product_lot_number'] : null
-        uploadShipmentEntity.product = data['product*']
-        uploadShipmentEntity.product_description = data['product_description'] != undefined ? data['product_description'] : null
-        uploadShipmentEntity.product_quantity = data['product_quantity*']
-        uploadShipmentEntity.product_unit = data['product_unit*']
-        uploadShipmentEntity.consumed_product = data['consumed_product*']
-        uploadShipmentEntity.consumed_unit = data['consumed_unit*']
-        uploadShipmentEntity.consumed_quantity = data['consumed_quantity*']
-        uploadShipmentEntity.blend_percentage = data['blend_percentage*'] != undefined ? data['blend_percentage*'] : null
-        uploadShipmentEntity.seller_unit = data['seller_unit'] != undefined ? data['seller_unit'] : null
+        uploadShipmentEntity.invoice_number = data['Invoice Number*']
+        uploadShipmentEntity.invoice_date = data['Invoice Date*']
+        uploadShipmentEntity.supplier_name = data['Supplier Name*']
+        uploadShipmentEntity.buyer_name = data['Buyer Name*']
+        uploadShipmentEntity.shipment_description = data['Shipment Description'] != undefined ? data['Shipment Description'] : null
+        uploadShipmentEntity.transport_mode = data['Transport Mode'] != undefined ? data['Transport Mode'] : null
+        uploadShipmentEntity.product_lot_number = data['Product Lot Number'] != undefined ? data['Product Lot Number'] : null
+        uploadShipmentEntity.product = data['Product Name*']
+        uploadShipmentEntity.product_description = data['Product Description'] != undefined ? data['Product Description'] : null
+        uploadShipmentEntity.product_quantity = data['Product Quantity*']
+        uploadShipmentEntity.consumed_product = data['Consumed Product Name*']
+        uploadShipmentEntity.consumed_quantity = data['Consumed Quantity*']
+       // uploadShipmentEntity.consumed_unit = data['consumed_unit*']
+        //uploadShipmentEntity.consumed_quantity = data['consumed_quantity*']
+        uploadShipmentEntity.blend_percentage = data['Blend % of Birla Fibre*'] != undefined ? data['Blend % of Birla Fibre*'] : null
+       // uploadShipmentEntity.seller_unit = data['seller_unit'] != undefined ? data['seller_unit'] : null
         uploadShipmentEntity.created_by = userId
-        uploadShipmentEntity.buyer_unit = data['buyer_unit'] != undefined ? data['buyer_unit'] : null
-        uploadShipmentEntity.buyer_order_number = data['buyer_order_number'] != undefined ? data['buyer_order_number'] : null
-        uploadShipmentEntity.received_invoice_number = data['received_invoice_number*'] != undefined ? data['received_invoice_number*'] : null
+        uploadShipmentEntity.received_invoice_number = data['Supplier Invoice Number*'] != undefined ? data['Supplier Invoice Number*'] : null
+        uploadShipmentEntity.buyer_order_number = data['Purchase Order Number'] != undefined ? data['Purchase Order Number'] : null
+        //uploadShipmentEntity.received_invoice_number = data['Supplier Invoice Number*'] != undefined ? data['Supplier Invoice Number*'] : null
+        uploadShipmentEntity.gram_per_sqr_mtr = data['Grams Per Square Meter (GSM)*'] != undefined ? data['Grams Per Square Meter (GSM)*'] : null
+        uploadShipmentEntity.fabric_width = data['Fabric Width (In Inches)*'] != undefined ? data['Fabric Width (In Inches)*'] : null
+        uploadShipmentEntity.ends_per_inch = data['Ends Per Inch (EPI)*'] != undefined ? data['Ends Per Inch (EPI)*'] : null
+        uploadShipmentEntity.mtr_per_garment = data['Meters Per Garment (MPG)*'] != undefined ? data['Meters Per Garment (MPG)*'] : null
+        uploadShipmentEntity.grams_per_linear_mtr = data['Grams Per Linear Meter (GLM)*'] != undefined ? data['Grams Per Linear Meter (GLM)*'] : null
+        uploadShipmentEntity.picks_per_inch = data['Picks Per Inch (PPI)*'] != undefined ? data['Picks Per Inch (PPI)*'] : null
+        uploadShipmentEntity.process_selection = data['Process Selection*'] != undefined ? data['Process Selection*'] : null
+       
         return uploadShipmentEntity
 
     }
