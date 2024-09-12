@@ -120,7 +120,7 @@ const uploadFile = async (req, res) => {
     //const { companyId, userId, companyTypeId } = req.user
     const companyId = 224
     const userId = 61
-    const companyTypeId = 2
+    const companyTypeId = 5
     const validationErrors = []
     const rows = []
     const headers = []
@@ -178,7 +178,7 @@ const uploadFile = async (req, res) => {
         var header = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header:1, blankrows:true, raw: false,
             dateNF: ['DD-MMM-YYYY']})[0]
 
-            
+           // console.log('headerAnil',header)
 
        // var header = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName][0])
 
@@ -193,15 +193,9 @@ const uploadFile = async (req, res) => {
         headers.push(...header)
        // console.log('Data5010',temp)
     })
-    console.log('headerAnil',headers)
+    
 
-    if (headers.length == 0) {
-        res.status(412).send({
-            success: false,
-            errors: "Blank file is not allowed. Please use default format to proceed.. "
-        })
-        return
-    }
+    
 
     if (rows.length > 100) {
         res.status(412).send({
@@ -210,14 +204,8 @@ const uploadFile = async (req, res) => {
         })
         return
     }
-console.log('anil001',rows.length)
-    if (rows.length == 0) {
-        res.status(412).send({
-            success: false,
-            errors: "Please fill all required fields. "
-        })
-        return
-    }
+
+    
    
     rows.map((r, index) => {        
         //console.log('second',index)
@@ -248,8 +236,6 @@ console.log('anil001',rows.length)
             logger.info(`${LoggerMessages.infoMessages.entered} ShipmentUpload`, { filepath: filePath })
 
             data = uploadValidator.ShipmentValidator.validate(row)
-
-
 
             if (data.error) {
                 data.error.details.map((err) => {
@@ -285,10 +271,19 @@ console.log('anil001',rows.length)
 
 
     })
+   
     if (validationErrors.length > 0) {
         res.status(412).send({
             success: false,
             errors: [...validationErrors]
+        })
+        return
+    }
+
+    if (rows.length == 0) {
+        res.status(412).send({
+            success: false,
+            errors: "Please fill all required fields. "
         })
         return
     }

@@ -1765,6 +1765,21 @@ console.log('yaha',checkExists)
           errors.push({ err_message });
         }
 
+        const checkFibreName =
+        await value.checkFibreNameExists(
+          data1[i].product_name
+        );
+
+        if(checkFibreName < 1){
+          const err_message =
+            "Row no # " +
+            rowcount +
+            " Birla Fibre Name #"+ data1[i].product_birla_fibre_name+" Not Exists";
+          // console.log('buyer1 ', err_message)
+
+          errors.push({ err_message });
+        }
+
         const checkExist6 =
               await value.checkProductDublicate(
                 data1[i].product_name
@@ -1846,9 +1861,9 @@ const calculateMinMaxQty = async (value) => {
   let errors = []
   // errorCount = 0;
   products.map((product) => {
-    product.mpg = 2.4;
-    product.fabric_gsm = 110;
-    product.fabric_width = 63;
+    product.mpg = value.mpg;
+    product.fabric_gsm = value.gsm;
+    product.fabric_width = value.fabric_width;
     const [minQty, maxQty] = validateProductStockLot(
       product,
       processLossDict
@@ -1962,6 +1977,10 @@ const uploadShipmentServices = async (value, companyId, userId) => {
   //const checkExists = data1.length;
   await sequelize.query(`BEGIN`);
   const errors = [];
+ 
+
+  
+
   const checkExists = value.shipmentEntities.length;
   const data1 = value.shipmentEntities;
 
@@ -1977,6 +1996,12 @@ const uploadShipmentServices = async (value, companyId, userId) => {
     for (let i = 0; i < checkExists; i++) {
       const rowcount = i + 2;
       const order_status = 0;
+      let mpg = null
+      let glm = null
+      let gsm = null
+      let fabric_width = null
+      let epi = null
+      let ppi = null 
 
       const buyerCompanyId = await shipmentDAO.getBuyerCompanyId({
         buyerName: data1[i].buyer_name,
@@ -2272,7 +2297,7 @@ const uploadShipmentServices = async (value, companyId, userId) => {
                 var err_message =
                   "Row no # " +
                   rowcount +
-                  " Supplier_name does not exists for received invoice order # " +
+                  " Supplier name does not exists for received invoice order # " +
                   data1[i].received_invoice_number;
                 errors.push({ err_message });
                 //const errorInsert = await errorInsertService(err_message, error_id, user_id);
@@ -2306,6 +2331,9 @@ const uploadShipmentServices = async (value, companyId, userId) => {
 
                 if (companyType == 5) {
 
+                  mpg = data1[i].mtr_per_garment
+                  glm = data1[i].grams_per_linear_mtr
+
                   if((data1[i].process_selection !== 'Garment manufacturing') && (data1[i].process_selection !== 'Finished fabric manufacturing'))
                   {
                     const err_message =
@@ -2331,6 +2359,14 @@ const uploadShipmentServices = async (value, companyId, userId) => {
 
                 if (companyType == 9) {
 
+                  mpg = data1[i].mtr_per_garment
+                  glm = data1[i].grams_per_linear_mtr
+                  ppi = data1[i].picks_per_inch
+                  epi = data1[i].ends_per_inch
+                  fabric_width = data1[i].fabric_width
+                  gsm = data1[i].gram_per_sqr_mtr
+                 
+
                   
                      const processSelection = await processSelectionProduct({process_selection:data1[i].process_selection,productTypeId:productTypeId})
 
@@ -2346,10 +2382,20 @@ const uploadShipmentServices = async (value, companyId, userId) => {
                   
 
                 }
-                
-                
-                
-                
+
+                if (companyType == 4) {
+                  ppi = data1[i].picks_per_inch
+                  epi = data1[i].ends_per_inch
+                  fabric_width = data1[i].fabric_width
+                  gsm = data1[i].gram_per_sqr_mtr
+                }
+                if (companyType == 3) {
+                  ppi = data1[i].picks_per_inch
+                  epi = data1[i].ends_per_inch
+                  fabric_width = data1[i].fabric_width
+                  gsm = data1[i].gram_per_sqr_mtr
+                }             
+           
 
                 if (consumeProductId > 0) {
 
@@ -2404,7 +2450,7 @@ const uploadShipmentServices = async (value, companyId, userId) => {
                     consumeProductId: consumeProductId,
                     productId: productId,
                     companyId: companyId,
-                    blendPercentage: data1[i].blend_percentage
+                    blendPercentage: data1[i].blend_percentage                   
                   });
 
                   if (checkStockProduct == 0) {
@@ -2450,13 +2496,19 @@ const uploadShipmentServices = async (value, companyId, userId) => {
                       });
 
                       console.log('WeChecked',consumeProductTypeId)
-                      console.log('WeChecked1',data1[i].process_selection)
+                      console.log('WeChecked111',data1[i].process_selection)
                       //Shivani Logic
 
                       const checkStockProduct = await calculateMinMaxQty({
                         companyKeyId: companyId,//supplierComapnyId,
                         shipmentId: shipmentId,
                         companyId: companyId,
+                        mpg: mpg,
+                        glm: glm,
+                        ppi: ppi,
+                        epi:epi,
+                        fabric_width:fabric_width,
+                        gsm: gsm
                       });
   
                       console.log('MinMax',checkStockProduct.length)
@@ -2466,7 +2518,7 @@ const uploadShipmentServices = async (value, companyId, userId) => {
                         const err_message =
                         "Row no # " +
                         rowcount +
-                        " Consumed Quantity should be Min # " + checkStockProduct[0].toFixed(3) + " and Max # "+ checkStockProduct[1].toFixed(3);
+                        " Consumed Quantity must be Min # " + checkStockProduct[0].toFixed(3) + " and Max # "+ checkStockProduct[1].toFixed(3);
                       errors.push({ err_message });
                       }
   

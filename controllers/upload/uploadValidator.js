@@ -215,7 +215,7 @@ const ShipmentValidator = Joi.object().keys({
         return errors; 
     }),
     'Invoice Date*': Joi.date().format(['DD/MMM/YYYY', 'DD-MMM-YYYY']).raw().min('01-Jan-2019').max(Date.now() + ONE_YEAR).required('required'),
-    'Transport Mode': Joi.string().regex(/[a-zA-Z0-9!@&]$/, { invert: false }).allow("").max(20).required().error(errors => {
+    'Transport Mode': Joi.string().regex(/[a-zA-Z0-9!@&]$/, { invert: false }).valid("Rail", "Road", "Air", "Ship").allow("").max(20).required().error(errors => {
         errors.forEach(err => {
             switch (err.code) {
                 case "string.pattern.base":
@@ -301,7 +301,7 @@ const ShipmentValidator = Joi.object().keys({
                             break;
                    
                 default:
-                    err.message = "Default";
+                    break;
                    
             }
                 });
@@ -330,13 +330,13 @@ const ShipmentValidator = Joi.object().keys({
                             break;
                    
                 default:
-                    err.message = "Default";
+                    break;
                    
             }
                 });
             return errors;
         }),
-            otherwise: Joi.number().positive()
+            otherwise: Joi.forbidden()
            
         }
     ), 
@@ -360,13 +360,13 @@ const ShipmentValidator = Joi.object().keys({
                             break;
                    
                 default:
-                    err.message = "Default";
+                    break;
                    
             }
                 });
             return errors;
         }),
-            otherwise: Joi.number().positive()
+            otherwise: Joi.forbidden()
         }
     ), 
 
@@ -389,13 +389,13 @@ const ShipmentValidator = Joi.object().keys({
                             break;
                    
                 default:
-                    err.message = "Default";
+                    break;
                    
             }
                 });
             return errors;
         }),
-            otherwise: Joi.number().positive()
+            otherwise: Joi.forbidden()
             
         }
     ), 
@@ -419,13 +419,13 @@ const ShipmentValidator = Joi.object().keys({
                             break;
                    
                 default:
-                    err.message = "Default";
+                    break;
                    
             }
                 });
             return errors;
         }),
-            otherwise: Joi.number().positive()
+            otherwise: Joi.forbidden()
             
         }
     ), 
@@ -449,13 +449,13 @@ const ShipmentValidator = Joi.object().keys({
                             break;
                    
                 default:
-                    err.message = "Default";
+                    break;
                    
             }
                 });
             return errors;
         }),
-            otherwise: Joi.number().positive()
+            otherwise: Joi.forbidden()
             
         }
     ),    
@@ -479,13 +479,13 @@ const ShipmentValidator = Joi.object().keys({
                             break;
                    
                 default:
-                    err.message = "Default";
+                    break;
                    
             }
                 });
             return errors;
         }),
-            otherwise: Joi.number().positive()
+            otherwise: Joi.forbidden()
             
         }
     ), 

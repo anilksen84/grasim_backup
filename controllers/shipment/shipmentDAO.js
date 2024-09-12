@@ -4440,6 +4440,18 @@ const getProductUom = async (result) => {
   return data;
 };
 
+const checkFibreNameExists = async (value) => {
+  const res = await sequelize.query(
+    `SELECT COUNT(*) FROM birla_fibre_names 
+                                            WHERE birla_fibre_name = $birlaFibreName and is_deleted=0;`,
+    {
+      type: QueryTypes.SELECT,
+      bind: value,
+    }
+  );
+  return res[0].count;
+};
+
 export default {
   viewExtShipmentProduct,
   updateShipmentDocument,
@@ -4659,5 +4671,7 @@ export default {
   getStockLotsByProductId,
   getProductCount,
   getProductAndLotsDataGroupByConsumedLotProductId,
-  getProductUom
+  getProductUom,
+  checkFibreNameExists
+  
 };
