@@ -53,8 +53,8 @@ export const FinishedOrGreigeToGarmentConversion = (
   
   // APPROACH 1 - In garment to brand with finished and greige lot need to be clubbed basis is_finishing = 0 before passing to product in services
   export const validateProductStockLot = (product, processLossDict) => {
-    console.log("product", product);
-    console.log("processLossDict['Designing']", processLossDict["Designing"]);
+   // console.log("product", product);
+   // console.log("processLossDict['Designing']", processLossDict["Designing"]);
     let minQty = product.shipped_qty,
       maxQty = 0,
       formulaUsed = "",
@@ -103,7 +103,7 @@ export const FinishedOrGreigeToGarmentConversion = (
         product
       );
     }
-    console.log("minQty", minQty, "maxQty", maxQty, "formulaUsed", formulaUsed);
+    //console.log("minQty", minQty, "maxQty", maxQty, "formulaUsed", formulaUsed);
     return [minQty, maxQty, formulas];
   };
   
@@ -126,7 +126,7 @@ export const FinishedOrGreigeToGarmentConversion = (
     } else if (product.consumed_product_type_id === 1) {
       [minQty, maxQty] = FibreToYarnConversion(shippedQty, 6, product);
     }
-    console.log("minQty", minQty, "maxQty", maxQty);
+    //console.log("minQty", minQty, "maxQty", maxQty);
     return [minQty, maxQty];
   };
   

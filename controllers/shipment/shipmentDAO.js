@@ -1932,7 +1932,7 @@ const getProductCountByProductName = async (value) => {
   const res = await sequelize.query(
     `SELECT COUNT(*) FROM product 
                                         WHERE product_name like concat('%',$productName::char,'%')
-                                        AND product_type_id = $vProductTypeId AND is_deleted=0`,
+                                         AND is_deleted=0`,
     {
       bind: value,
       type: QueryTypes.SELECT,
@@ -1948,7 +1948,7 @@ const getProductIdByProductName = async (value) => {
        
                                         WHERE product_name like concat('%',$productName::text,'%') 
                                         
-                                        AND product_type_id = $vProductTypeId AND is_deleted=0`,
+                                         AND is_deleted=0`,
     {
       bind: value,
       type: QueryTypes.SELECT,
@@ -3864,6 +3864,7 @@ VALUES ($shipment_id,  $invoice_number, $invoice_date, $shipment_transport_mode,
 };
 
 const insertIntoShipmentCsv = async (value) => {
+  
   return await sequelize.query(
     ` INSERT INTO shipment (shipment_id, invoice_number, invoice_date, shipment_transport_mode, shipment_description,
         seller_company_key_id, buyer_company_key_id, seller_company_bu_id, buyer_company_bu_id, linked_forest_key_id,added_from,created_by)
@@ -3872,9 +3873,12 @@ VALUES ($shipment_id,  $invoice_number, $invoice_date, $shipment_transport_mode,
     {
       bind: value,
       type: QueryTypes.INSERT,
+     
     }
   );
-};
+
+
+}
 //  const selectCreatedDate = async (value) => {
 //    return await sequelize.query(`SELECT created_date FROM shipment  WHERE shipment_id = $shipmentId and is_deleted = 0 limit 1;`,
 //     {
@@ -4170,7 +4174,7 @@ WHERE ext_vendor_shipment_product_id = $shipmentProductId AND evsp.is_deleted=0;
   return res;
 };
 
-const generateOrder = async (value, t) => {
+const generateOrder = async (value) => {
   await sequelize.query(
     `INSERT INTO orders (
     order_id, order_number, order_company_key_id, supplier_company_key_id, 
@@ -4185,7 +4189,7 @@ const generateOrder = async (value, t) => {
     {
       bind: value,
       type: QueryTypes.INSERT,
-      transaction: t,
+      //transaction: t,
     }
   );
 };
@@ -4384,6 +4388,7 @@ WHERE product_id = $productId
 }
 
 const getProductAndLotsDataGroupByConsumedLotProductId = async (shipmentId) => {
+  console.log('checkError',shipmentId)
   return await sequelize.query(
     `WITH shipment_products AS (
 SELECT shipment_product_id, 
@@ -4410,7 +4415,7 @@ SELECT
 	  ON sl.stock_lot_id = spl.consume_stock_lot_id
       INNER JOIN product AS p
 	  ON sl.product_id = p.product_id
-	where spl.is_deleted = 0
+	where spl.is_deleted = 0 
 	)
 
 SELECT sum(consume_product_qty) as total_consumed_qty, shipment_product_id, consumed_product_type_id, max(shipped_qty) as shipped_qty, max(blend_percentage) as blend_percentage, shipped_product_type_id
@@ -4450,6 +4455,45 @@ const checkFibreNameExists = async (value) => {
     }
   );
   return res[0].count;
+};
+
+const deleteShipmentProductsCsv = async (value) => {
+  return await sequelize.query(
+    `delete from shipment_product
+       
+    WHERE shipment_id = $shipmentId;`,
+    {
+      bind: value,
+      type: QueryTypes.DELETE,
+     
+    }
+  );
+};
+
+const deleteShipmentProductsLotCsv = async (value) => {
+  return await sequelize.query(
+    `UPDATE shipment_product_lots
+    SET is_deleted = 1       
+    WHERE shipment_product_lot_id = $shipmentProductLotId;`,
+    {
+      bind: value,
+      type: QueryTypes.UPDATE,
+     
+    }
+  );
+};
+
+const deleteShipmentCsv = async (value) => {
+  return await sequelize.query(
+    `UPDATE shipment
+    SET is_deleted = 1       
+    WHERE shipment_id = $shipmentId;`,
+    {
+      bind: value,
+      type: QueryTypes.UPDATE,
+     
+    }
+  );
 };
 
 export default {
@@ -4672,6 +4716,9 @@ export default {
   getProductCount,
   getProductAndLotsDataGroupByConsumedLotProductId,
   getProductUom,
-  checkFibreNameExists
+  checkFibreNameExists,
+  deleteShipmentProductsCsv,
+  deleteShipmentProductsLotCsv,
+  deleteShipmentCsv
   
 };
