@@ -625,8 +625,8 @@ const downloadIncomingOrders = async (value) => {
     
 FROM orders
 
-INNER JOIN order_product op ON op.order_id = orders.order_id AND op.Is_deleted=0
-INNER JOIN product p ON p.product_id = op.product_id
+LEFT JOIN order_product op ON op.order_id = orders.order_id AND op.Is_deleted=0
+LEFT JOIN product p ON p.product_id = op.product_id
 
 INNER JOIN vw_companies vwc ON vwc.company_key_id = orders.order_company_key_id
 INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = orders.supplier_company_key_id
@@ -639,9 +639,9 @@ orders.supplier_company_key_id = ANY($orderCompanyKeyIds::int[])
     AND orders.is_deleted = 0 
     AND (orders.order_status != 'Open')
     AND (	$searchText :: varchar is NULL 
-        OR vwc.company_name like concat('%', $searchText :: varchar, '%')
-        OR orders.order_number like concat('%', $searchText :: varchar, '%')
-        OR orders.order_description like concat('%', $searchText :: varchar, '%')                
+       OR vwc.company_name ILIKE  concat( $searchText::varchar, '%')
+        OR orders.order_number ILIKE  concat( $searchText::varchar, '%')
+        OR orders.order_description ILIKE  concat( $searchText::varchar, '%')              
     )
         AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
             OR (orders.order_date >= CAST($fromDate::DATE AS DATE)  
@@ -723,7 +723,7 @@ const getOutgoingOrders = async (value) => {
         ) AS subquery
         WHERE
             $dbParamText::VARCHAR = '' OR shipment_status = $dbParamText
-        ORDER BY subquery.order_id DESC
+    ORDER BY subquery.order_id DESC
         LIMIT $pageSize OFFSET $recordStartCount;
         `,
         {
@@ -852,16 +852,17 @@ LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id
 WHERE 
     order_company_key_id  = ANY($orderCompanyKeyIds::int[])
     AND orders.is_deleted = 0 
-    AND (	$searchText :: varchar is NULL 
-        OR vwc.company_name like concat('%', $searchText :: varchar, '%')
-        OR orders.order_number like concat('%', $searchText :: varchar, '%')
-        OR orders.order_description like concat('%', $searchText :: varchar, '%')                
-    )
+     AND (
+                    $searchText::varchar = ''
+                    OR vwc.company_name ILIKE  concat( $searchText::varchar, '%')
+                    OR orders.order_number ILIKE  concat( $searchText::varchar, '%')
+                    OR orders.order_description ILIKE  concat( $searchText::varchar, '%')
+                )
         AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
             OR (orders.order_date >= CAST($fromDate::DATE AS DATE)  
     AND orders.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
     ) 
-    ORDER BY orders.created_date DESC ;`,
+    ORDER BY orders.order_id DESC ;`,
         {
             bind: value,
             type: QueryTypes.SELECT
