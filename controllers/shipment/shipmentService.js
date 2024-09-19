@@ -1722,9 +1722,9 @@ console.log('productCheck',checkExist)
         productName: value.productName,
       });
       console.log('productCheck',productDetails)
-      return [productDetails.product_id, productDetails.product_uom, productDetails.product_type_id];
+      return [productDetails.product_id, productDetails.product_uom, productDetails.product_type_id,productDetails.product_count];
     } else {
-      return [0, 0, 0];
+      return [0, 0, 0,0];
     }
  
 };
@@ -1929,7 +1929,7 @@ const checkStockAddedCorrectly = async (value) => {
     companyId: value.companyId,
     minBlend: minBlend,
     maxBlend: maxBlend,
-    productCount: productCount
+    productCount: value.productCount
   });
 
   if (consumeProductCount < 1) {
@@ -2239,9 +2239,11 @@ const uploadShipmentServices = async (value, companyId, userId) => {
         const productId = productVal[0]
         const productUom = productVal[1]
         const productTypeId = productVal[2]
+        const productCount = productVal[3]
 
         console.log("shipANIL", productId);
         console.log("shipANIL1", productUom);
+        console.log("shipANILpp", productCount);
 
             if (data1[i].buyer_order_number != "") {
               // console.log('wehere1',autoOrderNumber)
@@ -2259,7 +2261,7 @@ const uploadShipmentServices = async (value, companyId, userId) => {
                   const err_message =
                     "Row no # " +
                     rowcount +
-                    " The shipped product does not match with the order product ";
+                    " Selected product(s) do not belonged to the linked PO. Pls check and retry ";
                   errors.push({ err_message });
               }
             }
@@ -2398,9 +2400,13 @@ const uploadShipmentServices = async (value, companyId, userId) => {
                 const consumeProductTypeId = consumePro[2]
                 let consumeProductUnit = consumePro[1]
 
+                if(consumeProductId > 0) {
+
                 const intersectProducts = await shipmentDAO.getShipmentProductsForCsv({
                   sellerCompanyKeyId: companyId,buyerCompanyKeyId:buyerCompanyId,productId:consumeProductId
                 });
+
+              }
 
                 if (companyType == 5) {
 
@@ -2537,6 +2543,12 @@ const uploadShipmentServices = async (value, companyId, userId) => {
 
                   }
 
+                  // const productCount = await shipmentDAO.getProductCount({
+                  //   receivedShipmentId: receivedShipmentId,
+                  //   consumeProductId: consumeProductId,
+                  //   companyKeyId: companyId,
+                  // });
+
 
                   // Check stock product with blend and product count
 
@@ -2545,14 +2557,15 @@ const uploadShipmentServices = async (value, companyId, userId) => {
                     consumeProductId: consumeProductId,
                     productId: productId,
                     companyId: companyId,
-                    blendPercentage: data1[i].blend_percentage
+                    blendPercentage: data1[i].blend_percentage,
+                    productCount:productCount
                   });
 
                   if (checkStockProduct == 0) {
                     const err_message =
                       "Row no # " +
                       rowcount +
-                      " Stock not found with Consumed Product Name # " + shipData[i].consumed_product;
+                      " Stock not found with count product and Consumed Product Name # " + shipData[i].consumed_product;
                     errors.push({ err_message });
                   }
 
@@ -2662,7 +2675,7 @@ const uploadShipmentServices = async (value, companyId, userId) => {
                     const err_message =
                       "Row no # " +
                       rowcount +
-                      " Found issue in validation of consume product # " +
+                      " Selected product(s) do not belonged to the Supplier Invoice Number. Pls check and retry product # " +
                       data1[i].consumed_product;
                     errors.push({ err_message });
                     //const errorInsert = await errorInsertService(err_message, error_id, user_id);
@@ -2736,13 +2749,13 @@ const uploadShipmentServices = async (value, companyId, userId) => {
             }
           } else {
             const err_message =
-              "Row no # " + rowcount + " Found issue in product addition";
+              "Row no # " + rowcount + " Product does exists please select vaild product";
             errors.push({ err_message });
             //const errorInsert = await errorInsertService(err_message, error_id, user_id);
           }
         } else {
           const err_message =
-            "Row no # " + rowcount + " Found issue in product Validation";
+            "Row no # " + rowcount + " Product does exists please select vaild product";
           errors.push({ err_message });
           //const errorInsert = await errorInsertService(err_message, error_id, user_id);
         }

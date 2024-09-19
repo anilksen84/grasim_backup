@@ -1952,7 +1952,7 @@ const getProductIdByProductName = async (value) => {
     //                                     WHERE product_name like concat('%',$productName::text,'%') 
                                         
     //                                      AND is_deleted=0`,
-    `SELECT product_id,product_uom,product_type_id FROM product 
+    `SELECT product_id,product_uom,product_type_id,product_count FROM product 
        
     WHERE product_name = $productName 
     
@@ -4359,7 +4359,7 @@ const checkInvoiceExists = async (value) => {
 };
 
 const getStockLotsByProductId= async(results)=>{
-
+console.log('productCount', results)
       const res = await sequelize.query(`SELECT count(*)
       FROM stock_lots sl
       INNER JOIN product p ON p.product_id = sl.product_id
@@ -4374,7 +4374,8 @@ const getStockLotsByProductId= async(results)=>{
               SELECT company_key_id FROM vw_companies WHERE parent_company_id = $companyId
           )
           AND (sl.product_qty - sl.product_consume_qty) > 0
-          AND p.product_id =  $productId 
+          AND p.product_id =  $productId AND
+          ($productCount::varchar IS NULL OR string_to_array(p.product_count, ', ') <@ string_to_array($productCount::varchar, ', ') OR p.product_type_id NOT IN (2,3))
           AND sl.is_deleted = 0;`,{
  
           type: QueryTypes.SELECT,
