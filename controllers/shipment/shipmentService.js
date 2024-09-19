@@ -1,4 +1,4 @@
-import { getNextIdToInsert, getStatus } from "../../helpers/commonFunctions.js";
+import {checkIfSomethingExists, getNextIdToInsert, getStatus, getId } from "../../helpers/commonFunctions.js";
 import { v4 } from "uuid";
 import ShipmentDTOMapper from "../../utils/dtoMapper/ShipmentDTOMapper.js";
 import ShipmentProductDTOMapper from "../../utils/dtoMapper/ShipmentProductDTOMapper.js";
@@ -11,6 +11,8 @@ import { SHIPMENTS } from "../../helpers/commonStrings.js";
 import orderDAO from "../order/orderDAO.js";
 import { OrderEntityMapper } from "../../utils/entitiesMappers/orderEntityMapper.js";
 import orderServices from "../order/orderServices.js";
+
+
 
 import {
   validateProductStockLot,
@@ -1124,6 +1126,7 @@ const placeShipmentServices = async (value) => {
 const placeShipmentCsvServices = async (value) => {
   const userId = value.userId;
   const shipmentId = value.shipmentId;
+  console.log('stockLotsCheck')
 
   var b_result = 0;
 
@@ -1142,7 +1145,7 @@ const placeShipmentCsvServices = async (value) => {
   if (b_result == 0) {
     // update shipment flag ans shipment date against shipment id
 
-    await shipmentDAO.updateShipmentStatus({ userId, shipmentId });
+    await shipmentDAO.updateShipmentCsvStatus({ userId, shipmentId });
   }
 };
 
@@ -1152,6 +1155,7 @@ const addShipmentProductLotsCsvServices = async (value) => {
   const stockLotId = value.stockLotId;
   const consumeProductQty = value.consumeProductQty;
   const userId = value.userId;
+  console.log("addShipmentProductLotsCsvServices", value);
 
   //get stock product id from stock lot id
   const stockLotProductId = await shipmentDAO.getStockLotProductId({
@@ -1184,9 +1188,12 @@ const addShipmentProductLotsCsvServices = async (value) => {
           stockLotId,
           stockLotProductId,
         });
-
+        console.log("totalConsumeProductQty", totalConsumeProductQty);
+        console.log("consumeProductQty", consumeProductQty);
       const totalQty =
         Number(totalConsumeProductQty) + Number(consumeProductQty);
+
+        console.log("totalQty", totalQty);
 
       const checkStockConsumeQty = await shipmentDAO.checkStockConsumeQtyCsv({
         shipmentProductId,
@@ -1554,6 +1561,8 @@ const getShipmentTraceService = async (value) => {
     //var shipmentIdVals = oldVal.toString();
     var shipmentIdVals = oldVal.map((d) => `'${d}'`).join();
 
+    console.log('shipmentIdVals',shipmentIdVals)
+
     const result = await shipmentDAO.getTracerResult({
       shipmentIdVals: shipmentIdVals,
     });
@@ -1685,41 +1694,39 @@ const updateShipmentDocumentServices = async (value) => {
 };
 
 const validateProductByProductname = async (value) => {
-  console.log("jump", value);
-  const vCompanyType = await shipmentDAO.getVCompanyType(value);
+ // console.log("jump", value);
+  // const vCompanyType = await shipmentDAO.getVCompanyType(value);
 
-  const productTypeId = await shipmentDAO.getProductTypeId(value);
+  // const productTypeId = await shipmentDAO.getProductTypeId(value);
 
-  const vProductTypeId = await shipmentDAO.getVproductTypeId({
-    companyKeyId: value.companyKeyId,
-    productTypeId: productTypeId,
-  });
-  console.log("vProductTypeId", vProductTypeId);
-  if (vProductTypeId > 0) {
-    if (vCompanyType != "BR") {
-      value.companyKeyId = null;
-    }
+  // const vProductTypeId = await shipmentDAO.getVproductTypeId({
+  //   companyKeyId: value.companyKeyId,
+  //   productTypeId: productTypeId,
+  // });
+  
+  // if (vProductTypeId > 0) {
+  //   if (vCompanyType != "BR") {
+  //     value.companyKeyId = null;
+  //   }
 
     const checkExist = await shipmentDAO.getProductCountByProductName({
-      vProductTypeId: vProductTypeId,
-      companyKeyId: value.companyKeyId,
+     // vProductTypeId: vProductTypeId,
+      //companyKeyId: value.companyKeyId,
       productName: value.productName,
     });
 console.log('productCheck',checkExist)
     if (checkExist > 0) {
       const productDetails = await shipmentDAO.getProductIdByProductName({
-        vProductTypeId: vProductTypeId,
-        companyKeyId: value.companyKeyId,
+       // vProductTypeId: vProductTypeId,
+       // companyKeyId: value.companyKeyId,
         productName: value.productName,
       });
-
+      console.log('productCheck',productDetails)
       return [productDetails.product_id, productDetails.product_uom, productDetails.product_type_id];
     } else {
       return [0, 0, 0];
     }
-  } else {
-    return [0, 0, 0];
-  }
+ 
 };
 
 const uploadProductServices = async (value, companyId, userId) => {
@@ -1845,7 +1852,7 @@ const uploadProductServices = async (value, companyId, userId) => {
 // New code for Shipment CSV
 
 const calculateMinMaxQty = async (value) => {
-
+console.log('value',value)
   // Shivani Logic started
   const processLoss = await processLossDAO.getDefinedProcessLoss();
   let processLossDict = {};
@@ -1854,22 +1861,23 @@ const calculateMinMaxQty = async (value) => {
       item["process_loss"]
     );
   });
-  //console.log("processLossDict", processLossDict);
+  console.log("processLossDict", processLossDict);
 
   const products =
     await shipmentDAO.getProductAndLotsDataGroupByConsumedLotProductId(value.shipmentId);
-  console.log('productsCheck', products)
+  //console.log('productsCheck', products)
   let errors = []
   // errorCount = 0;
   products.map((product) => {
     product.mpg = value.mpg;
     product.fabric_gsm = value.gsm;
     product.fabric_width = value.fabric_width;
+    product.shipped_qty_val = value.productQty;
     const [minQty, maxQty] = validateProductStockLot(
       product,
       processLossDict
     );
-    // console.log('minQty', minQty)consumeProductQty
+     console.log('minQty', minQty)
     // if (
     //   product.total_consumed_qty < minQty ||
     //   product.total_consumed_qty > maxQty
@@ -1898,7 +1906,7 @@ const calculateMinMaxQty = async (value) => {
 
 
 const checkStockAddedCorrectly = async (value) => {
-  console.log('newlogic', value)
+ // console.log('newlogic', value)
   // get Product Count
   const productDetails = await shipmentDAO.getProductCount({ productId: value.productId });
 
@@ -1906,8 +1914,13 @@ const checkStockAddedCorrectly = async (value) => {
 
   //const productUnit = productDetails[0].product_uom
 
-  const minBlend = value.blendPercentage - 2;
-  const maxBlend = value.blendPercentage + 2;
+  let minBlend = value.blendPercentage - 2;
+  let maxBlend = value.blendPercentage + 2;
+
+  if(value.blendPercentage == 100){
+    minBlend = 100
+    maxBlend = 100
+  }
 
 
   const consumeProductCount = await shipmentDAO.getStockLotsByProductId({
@@ -1926,9 +1939,12 @@ const checkStockAddedCorrectly = async (value) => {
   return 1
 }
 
+
+// add to check a wheatee the selected process is permissable on ship products or not
 const processSelectionProduct = async (value) => {
   let processType
   let result = 0
+  
   if (value.process_selection == 'Garment manufacturing' && value.productTypeId == 5) {
     processType = "GM"
     result = 1
@@ -1954,15 +1970,16 @@ const processSelectionConsumeProduct = async (value) => {
   console.log('consumedProcess', value)
   let processType
   let result = 0
-  if (value.process_selection == 'Garment manufacturing' && value.consumeProductTypeId == 4) {
+  if (value.process_selection == 'Garment maker' && value.consumeProductTypeId == 4) {
     processType = "GM"
     result = 1
   }
-  if (value.process_selection == 'Finished fabric manufacturing' && value.consumeProductTypeId >= 3 && value.consumedProductTypeId < value.productTypeId) {
+  if (value.process_selection == 'Finished fabric manufacturing' && value.consumeProductTypeId >= 3 && value.consumeProductTypeId < value.productTypeId) {
     processType = "GM,FFM"
     result = 1
+    console.log('precessHere')
   }
-  if (value.process_selection == 'Greige fabric manufacturing' && value.consumeProductTypeId >= 2 && value.consumedProductTypeId < value.productTypeId) {
+  if (value.process_selection == 'Greige fabric manufacturing' && value.consumeProductTypeId >= 2 && value.consumeProductTypeId < value.productTypeId) {
     processType = "GM,FFM,GFM"
     result = 1
   }
@@ -1976,7 +1993,7 @@ const processSelectionConsumeProduct = async (value) => {
 }
 
 const uploadShipmentServices = async (value, companyId, userId) => {
-  console.log('start', value);
+  //console.log('start', value);
 
   // console.log('eeeeee', userId)
 
@@ -1998,7 +2015,7 @@ const uploadShipmentServices = async (value, companyId, userId) => {
     errors.push(err_message);
   }
 
-  console.log("length", data1);
+  //console.log("length", data1);
 
   if (checkExists > 0) {
     for (let i = 0; i < checkExists; i++) {
@@ -2011,14 +2028,26 @@ const uploadShipmentServices = async (value, companyId, userId) => {
       let epi = null
       let ppi = null
 
+      const companyTypeVal = await shipmentDAO.getCompanyType({
+        companyKeyId: companyId,
+      });
+
+     
+
+      const companyType = companyTypeVal.company_type_id
+
+      let companyTypeName = companyTypeVal.company_type_name
+
       const buyerCompanyId = await shipmentDAO.getBuyerCompanyId({
         buyerName: data1[i].buyer_name,
       });
-      //console.log('buyerCompanyId',buyerCompanyId)
+      console.log('buyerCompanyId',buyerCompanyId)
 
       //const data4 = await sequelize.query(`select count(*) as checkexist13  from  vw_companies WHERE company_name='${supplier_companyname}'`);
 
       if (buyerCompanyId < 1) {
+
+
         const err_message =
           "Row no # " +
           rowcount +
@@ -2028,6 +2057,10 @@ const uploadShipmentServices = async (value, companyId, userId) => {
 
         errors.push({ err_message });
       }
+
+      
+
+     // console.log('intersectProducts',intersectProducts)
 
       /*  if (data1[i].product_unit == null || data1[i].product_unit == "") {
           const err_message =
@@ -2046,13 +2079,29 @@ const uploadShipmentServices = async (value, companyId, userId) => {
       const b_result = data6[0][0].result;
 
       if (b_result == 0) {
-        const err_message =
-          "Row no # " +
-          rowcount +
-          " " +
-          data1[i].buyer_name +
-          " does not exists in Buyer list for invoice Number # " +
-          data1[i].invoice_number;
+
+        let buyerAllowed = ''
+        if(companyType == 5){
+           buyerAllowed = "Brand, Buying House"
+        }
+        if(companyType == 4){
+           buyerAllowed = "Garment Manufacturer"
+        }
+
+        if(companyType == 3){
+           buyerAllowed = "Finish Fabric Manufacturer"
+        }
+        if(companyType == 2){
+          buyerAllowed = "Greige Fabric Manufacturer"
+       }
+
+
+      const err_message =
+        "Row no # " +
+        rowcount +
+        " Please note: As a "+ companyTypeName + " you can only ship to "+ buyerAllowed +" entities. Please check and retry.  # " +
+        data1[i].invoice_number;
+       
 
         errors.push({ err_message });
       }
@@ -2073,9 +2122,7 @@ const uploadShipmentServices = async (value, companyId, userId) => {
          errors.push({ err_message });
        } */
 
-      const companyType = await shipmentDAO.getCompanyType({
-        companyKeyId: companyId,
-      });
+     
 
       var linkedForestId = 0;
 
@@ -2129,13 +2176,32 @@ const uploadShipmentServices = async (value, companyId, userId) => {
       //  });
 
       //console.log("sellerCompanybuId", sellerCompanybuId);
+      const checkWithSameProduct =
+              await value.checkSameProduct(
+                data1[i].invoice_number,data1[i].buyer_name,data1[i].product
+              );
+      if(checkWithSameProduct.length > 1){
+
+        const checkWithBlend =  await value.getProductWithBlend(data1[i].invoice_number,data1[i].buyer_name,data1[i].product,data1[i].blend_percentage);
+        console.log('checkWithBlend',checkWithBlend.length)
+          if(checkWithSameProduct.length != checkWithBlend.length)
+          {
+            const err_message =
+            "Row no # " + rowcount + " Same Products and Same Invoice no.  should be Same with blend percentage  ";
+          errors.push({ err_message });
+          }
+
+      }
+
+      //console.log('checkWithSameProduct',checkWithSameProduct.length)
+      
 
       var shipmentId = await getShipmentIdByInvoiceNumberCsvServices({
         invoiceNumber: data1[i].invoice_number,
         companyKeyId: companyId,
       });
 
-      console.log("shipmentId1", shipmentId);
+     // console.log("shipmentId1", shipmentId);
       if (shipmentId == 0) {
         const isDuplicate = await shipmentDAO.checkDuplicateInvoiceShipment({
           invoice_number: data1[i].invoice_number,
@@ -2162,13 +2228,14 @@ const uploadShipmentServices = async (value, companyId, userId) => {
           created_by: userId,
         });
       }
-
+      console.log("shipANIL22", shipmentId);
+      console.log("shipANIL33", shipmentId);
       if (shipmentId > 0) {
         const productVal = await validateProductByProductname({
           companyKeyId: companyId,
           productName: data1[i].product,
         });
-
+        console.log("productVal", productVal);
         const productId = productVal[0]
         const productUom = productVal[1]
         const productTypeId = productVal[2]
@@ -2176,26 +2243,26 @@ const uploadShipmentServices = async (value, companyId, userId) => {
         console.log("shipANIL", productId);
         console.log("shipANIL1", productUom);
 
-        if (data1[i].buyer_order_number != "") {
-          // console.log('wehere1',autoOrderNumber)
-          const linkOrderId1 = await shipmentDAO.getLinkOrderId({
-            buyerOrderNumber: data1[i].buyer_order_number,
-            companyKeyId: companyId,
-          });
+            if (data1[i].buyer_order_number != "") {
+              // console.log('wehere1',autoOrderNumber)
+                  const linkOrderId1 = await shipmentDAO.getLinkOrderId({
+                    buyerOrderNumber: data1[i].buyer_order_number,
+                    companyKeyId: companyId,
+              });
 
-          const checkLinkedProduct = await shipmentDAO.checkLinkedProduct({
-            orderId: linkOrderId1,
-            productId: productId,
-          });
+              const checkLinkedProduct = await shipmentDAO.checkLinkedProduct({
+                orderId: linkOrderId1,
+                productId: productId,
+              });
 
-          if (checkLinkedProduct < 1) {
-            const err_message =
-              "Row no # " +
-              rowcount +
-              " The shipped product does not match with the order product ";
-            errors.push({ err_message });
-          }
-        }
+              if (checkLinkedProduct < 1) {
+                  const err_message =
+                    "Row no # " +
+                    rowcount +
+                    " The shipped product does not match with the order product ";
+                  errors.push({ err_message });
+              }
+            }
 
         if (productId > 0) {
           if (data1[i].blend_percentage == "") {
@@ -2220,11 +2287,11 @@ const uploadShipmentServices = async (value, companyId, userId) => {
               errors.push({ err_message });
               // throw new APIError(httpStatus.CONFLICT, shipmentMessage.error.productExist);
             } else {
-              console.log("here07", shipmentProductId);
+              //console.log("here07", shipmentProductId);
 
               shipmentProductId = await addShipmentProductCsv({
                 shipmentId: shipmentId,
-                productLotNumber: data1[i].product_lot_number,
+                shipmentProductLotNo: data1[i].product_lot_number,
                 seller_company_key_id: companyId,
                 blendPercentage: data1[i].blend_percentage,
                 productId: productId,
@@ -2234,7 +2301,7 @@ const uploadShipmentServices = async (value, companyId, userId) => {
                 productUom: productUom,
                 userId: userId,
               });
-              console.log("here1234", shipmentProductId);
+            //  console.log("here1234", shipmentProductId);
             }
           }
 
@@ -2243,12 +2310,11 @@ const uploadShipmentServices = async (value, companyId, userId) => {
               data1[i].invoice_number
             );
 
-            console.log("testHere", checkExist4.length);
+           // console.log("testHere", checkExist4.length);
 
             if (checkExist4.length > 1) {
               if (
-                data1[i].buyer_order_number != null ||
-                data1[i].buyer_order_number != ""
+                  data1[i].buyer_order_number != ""
               ) {
                 const checkExist5 =
                   await value.getByInvoiceNumberByBuyerOrderNumber(
@@ -2263,33 +2329,35 @@ const uploadShipmentServices = async (value, companyId, userId) => {
                     data1[i].invoice_number;
                   errors.push({ err_message });
 
-                  //const errorInsert = await errorInsertService(err_message, error_id, user_id);
+                  
                 }
               }
             }
 
-            const checkExist6 =
-              await value.getByInvoiceNumberWithBuyerOrderNull(
-                data1[i].invoice_number
-              );
+            
 
-            if (checkExist6.length > 1) {
-              if (data1[i].buyer_order_number == "") {
-                const checkExist7 = await value.getBuyerOrderNull(
-                  data1[i].buyer_order_number
-                );
+            // const checkExist6 =
+            //   await value.getByInvoiceNumberWithBuyerOrderNull(
+            //     data1[i].invoice_number
+            //   );
 
-                if (checkExist6.length != checkExist7.length) {
-                  const err_message =
-                    "Row no # " +
-                    rowcount +
-                    " Duplicate invoice number # " +
-                    data1[i].invoice_number;
-                  errors.push({ err_message });
-                  // const errorInsert = await errorInsertService(err_message, error_id, user_id);
-                }
-              }
-            }
+            // if (checkExist6.length > 1) {
+            //   if (data1[i].buyer_order_number == "") {
+            //     const checkExist7 = await value.getBuyerOrderNull(
+            //       data1[i].buyer_order_number
+            //     );
+
+            //     if (checkExist6.length != checkExist7.length) {
+            //       const err_message =
+            //         "Row no # " +
+            //         rowcount +
+            //         " Only one PO can be linked against an invoice number. Please check and update # " +
+            //         data1[i].invoice_number;
+            //       errors.push({ err_message });
+                 
+            //     }
+            //   }
+            // }
 
             var supplierComapnyId = 0;
 
@@ -2312,10 +2380,7 @@ const uploadShipmentServices = async (value, companyId, userId) => {
               }
             }
 
-            if (
-              data1[i].received_invoice_number != null ||
-              data1[i].received_invoice_number != ""
-            ) {
+            if (data1[i].received_invoice_number != "") {
 
               const receivedShipmentId =
                 await shipmentDAO.getReceivedShipmentId({
@@ -2333,10 +2398,31 @@ const uploadShipmentServices = async (value, companyId, userId) => {
                 const consumeProductTypeId = consumePro[2]
                 let consumeProductUnit = consumePro[1]
 
+                const intersectProducts = await shipmentDAO.getShipmentProductsForCsv({
+                  sellerCompanyKeyId: companyId,buyerCompanyKeyId:buyerCompanyId,productId:consumeProductId
+                });
+
+                if (companyType == 5) {
+
+                  if(intersectProducts.length == 0){
+
+                    const err_message =
+                        "Row no # " +
+                        rowcount +
+                        "  Consumed Product # " + data1[i].consumed_product + " is not permissible shipment product as per the current buyer and seller selection";
+                      errors.push({ err_message });
+
+
+                  }
+
+                }
+
+                //console.log('companyType',companyType)
+
                 /*  HERE WE NEED TO ADD LOGIC */
 
-                console.log('WeChecked', consumeProductTypeId)
-                console.log('WeChecked1', data1[i].process_selection)
+                //console.log('WeChecked', consumeProductTypeId)
+                //console.log('WeChecked1', data1[i].process_selection)
 
                 if (companyType == 5) {
                   consumeProductUnit = 'Meters'
@@ -2347,7 +2433,7 @@ const uploadShipmentServices = async (value, companyId, userId) => {
                     const err_message =
                       "Row no # " +
                       rowcount +
-                      " Process Selection should be Garment manufacturing or  Finished fabric manufacturing for Company #Garment Manufacture";
+                      " Process Selection should be Garment maker or  Finished fabric manufacturing for Company #Garment Manufacture";
                     errors.push({ err_message });
                   } else {
                     const processSelection = await processSelectionProduct({ process_selection: data1[i].process_selection, productTypeId: productTypeId })
@@ -2392,18 +2478,18 @@ const uploadShipmentServices = async (value, companyId, userId) => {
                 }
 
                 if (companyType == 4) {
-                  ppi = data1[i].picks_per_inch
-                  epi = data1[i].ends_per_inch
-                  fabric_width = data1[i].fabric_width
-                  gsm = data1[i].gram_per_sqr_mtr
-                  consumeProductUnit = 'Meters'
+                    ppi = data1[i].picks_per_inch
+                    epi = data1[i].ends_per_inch
+                    fabric_width = data1[i].fabric_width
+                    gsm = data1[i].gram_per_sqr_mtr
+                    consumeProductUnit = 'Meters'
                 }
                 if (companyType == 3) {
-                  ppi = data1[i].picks_per_inch
-                  epi = data1[i].ends_per_inch
-                  fabric_width = data1[i].fabric_width
-                  gsm = data1[i].gram_per_sqr_mtr
-                  consumeProductUnit = 'Kg'
+                    ppi = data1[i].picks_per_inch
+                    epi = data1[i].ends_per_inch
+                    fabric_width = data1[i].fabric_width
+                    gsm = data1[i].gram_per_sqr_mtr
+                    consumeProductUnit = 'Kg'
                 }
 
 
@@ -2480,8 +2566,19 @@ const uploadShipmentServices = async (value, companyId, userId) => {
                     companyKeyId: companyId,
                   });
 
-                  if (stockLotId > 0) {
-                    console.log("hr2", data1[i].consumed_quantity);
+                  if(stockLotId < 1) {
+                    const err_message =
+                        "Row no # " +
+                        rowcount +
+                        " consume product # " +
+                        data1[i].consumed_product + " not found in #" + data1[i].received_invoice_number;
+                      errors.push({ err_message });
+                  }
+
+                  console.log("stockLotId", stockLotId);
+
+                if (stockLotId > 0) {
+                  //  console.log("hr2", data1[i].consumed_quantity);
 
                     const res5 = await sequelize.query(
                       `SELECT MAX(shipment_product_lot_id) as shipment_product_lot_id from shipment_product_lots`
@@ -2517,10 +2614,11 @@ const uploadShipmentServices = async (value, companyId, userId) => {
                       fabric_width: fabric_width,
                       gsm: gsm,
                       blendPercentage: data1[i].blend_percentage,
-                      consumeProductQty: data1[i].consumed_quantity
+                      consumeProductQty: data1[i].consumed_quantity,
+                      productQty: data1[i].product_quantity
                     });
 
-                    console.log('MinMax', checkStockProduct.length)
+                 //   console.log('MinMax', checkStockProduct.length)
 
                     if (checkStockProduct.length > 0) {
 
@@ -2528,8 +2626,8 @@ const uploadShipmentServices = async (value, companyId, userId) => {
                       const err_message =
                         "Row no # " +
                         rowcount +
-                        " Consumed Quantity must be Min # " + checkStockProduct[0].toFixed(3) + " " + consumeProductUnit + " and Max # " + checkStockProduct[1].toFixed(3) + " " + consumeProductUnit;
-                      errors.push({ err_message });
+                        " Consumed Quantity must be between # " + checkStockProduct[0].toFixed(2) + " " + consumeProductUnit + " and # " + checkStockProduct[1].toFixed(2) + " " + consumeProductUnit;
+                          errors.push({ err_message });
                     }
 
 
@@ -2537,7 +2635,7 @@ const uploadShipmentServices = async (value, companyId, userId) => {
                       const err_message =
                         "Row no # " +
                         rowcount +
-                        " Stock Product Consume Qty is same or less to Product Qty for consume product # " +
+                        " Insufficient stock for consume product # " +
                         data1[i].consumed_product;
                       errors.push({ err_message });
                     }
@@ -2618,7 +2716,7 @@ const uploadShipmentServices = async (value, companyId, userId) => {
                 errors.push({ err_message });
               }
             } else {
-              const autoOrderNumber = await orderServices.generateOrder(
+              const autoOrderNumber = await generateOrderCsv(
                 shipmentId,
                 data1[i].buyer_order_number,
                 userId
@@ -2626,9 +2724,7 @@ const uploadShipmentServices = async (value, companyId, userId) => {
 
               //console.log('wehere',autoOrderNumber)
 
-              //CALL `usp_generate_shipment_auto_order` (shipmentid, '', user_id, b_result,  auto_order_number);
-              //const autoOrderNumber = 1;
-
+              
               if (autoOrderNumber == 0) {
                 const err_message =
                   "Row no # " +
@@ -2658,8 +2754,8 @@ const uploadShipmentServices = async (value, companyId, userId) => {
       }
 
       if (errors.length > 0) {
-        await shipmentDAO.deleteShipmentProductsCsv({ shipmentId: shipmentId });
-        await shipmentDAO.deleteShipmentCsv({ shipmentId: shipmentId });
+       // await shipmentDAO.deleteShipmentProductsCsv({ shipmentId: shipmentId });
+       // await shipmentDAO.deleteShipmentCsv({ shipmentId: shipmentId });
 
         //await shipmentDAO.deleteShipmentProductsLotCsv({shipmentProductLotId: shipmentProductLotId});
       }
@@ -3029,6 +3125,36 @@ const checkDuplicateInvoiceNumber = async (values) => {
   }
 };
 
+const generateOrderCsv = async (shipmentId, orderNumber, userId) => {
+  const checkExists = await checkIfSomethingExists("order_shipments", "shipment_id", shipmentId);
+  const text1 = "SYS-";
+  const assetId = null
+  const text2 = Math.floor((Math.random()) * (90000 - 50000 + 1)) + 50000;
+  if (!checkExists) {
+    if (orderNumber == '')
+      //concat('SYS-', FLOOR(rand() * 90000 + 10000));
+      orderNumber = text1.concat(text2);
+    const orderDescription = 'AUTO-GENERATED Order by system';
+    const orderStatus = 'Placed';
+    const orderCompanyKeyId = await getId("buyer_company_key_id", shipmentId, "shipment", "shipment_id");
+    const id_1 = orderCompanyKeyId[0].buyer_company_key_id
+
+    const supplierCompanyKeyId = await getId("seller_company_key_id", shipmentId, "shipment", "shipment_id");
+
+    const companyTypeId = await getId("company_type_id", id_1, "company_type_map", "company_key_id");
+    if (companyTypeId == 6)
+      assetId = 90704;
+    // assetIdTemp = (SELECT uuid_generate_v4());
+    const orderId = await getNextIdToInsert("order_id", "orders");
+    console.log('orderNumber', orderNumber)
+    const orderEntity = new OrderEntityMapper().map({ shipmentId, orderId, orderNumber, orderDescription, orderStatus, orderCompanyKeyId: orderCompanyKeyId[0].buyer_company_key_id, supplierCompanyKeyId: supplierCompanyKeyId[0].seller_company_key_id, assetId, userId });
+    //const orderProductEntity = new OrderProductEntityMapper().map({ orderId, orderNumber, orderDescription, orderStatus, orderCompanyKeyId, supplierCompanyKeyId, userId});
+    orderEntity.shipment_id = shipmentId
+    orderEntity.user_id = userId
+    await shipmentDAO.generateOrderCsv(orderEntity);
+  }
+}
+
 export default {
   viewExtShipmentProduct,
   getNewShipmentCount,
@@ -3112,5 +3238,6 @@ export default {
   placeShipmentCsvServices,
   checkDuplicateInvoiceNumber,
   calculateMinMaxQty,
-  checkStockAddedCorrectly
+  checkStockAddedCorrectly,
+  generateOrderCsv
 };

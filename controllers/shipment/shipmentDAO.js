@@ -582,7 +582,7 @@ const checkStockProductQtyCsv = async (value) => {
 };
 
 const insertShipmentProductLots = async (value) => {
-  console.log(value);
+  //console.log(value);
   await sequelize.query(
     `INSERT INTO shipment_product_lots 
                                 (shipment_product_lot_id,
@@ -1021,7 +1021,7 @@ const getTracerResult = async (value) => {
 
 const getCountConsusmeShipmentIds = async (value) => {
   const temp_restOfWorld = value.inVal.replace("'", "");
-  console.log("temp_restOfWorld", temp_restOfWorld);
+ // console.log("temp_restOfWorld", temp_restOfWorld);
   const res = await sequelize.query(
     `SELECT consume_shipment_id FROM vw_shipment_product_data
     WHERE shipment_id in (${temp_restOfWorld})`,
@@ -1269,7 +1269,7 @@ const getSellerCompanyBuId = async (value) => {
 const getCompanyType = async (value) => {
   // WILL BE IN COMPANY MODULE
   const res = await sequelize.query(
-    `SELECT company_type_id FROM vw_companies 
+    `SELECT company_type_id,company_type_name FROM vw_companies 
     WHERE company_key_id =$companyKeyId AND is_deleted=0`,
     {
       bind: value,
@@ -1278,7 +1278,7 @@ const getCompanyType = async (value) => {
   );
 
   if (res.length > 0) {
-    return res[0].company_type_id;
+    return res[0];
   } else {
     return 0;
   }
@@ -1404,16 +1404,19 @@ const getReceivedShipmentId = async (value) => {
 };
 
 const getStockLotId = async (value) => {
+  console.log('getStockLotId',value)
   const res = await sequelize.query(
     `SELECT stock_lot_id FROM stock_lots 
     WHERE shipment_id=$receivedShipmentId 
         AND product_id = $consumeProductId 
-        AND company_key_id =$companyKeyId AND is_deleted=0`,
+         AND is_deleted=0`,
     {
       bind: value,
       type: QueryTypes.SELECT,
     }
   );
+
+  //AND company_key_id =$companyKeyId
 
   if (res.length > 0) {
     return res[0].stock_lot_id;
@@ -1944,11 +1947,16 @@ const getProductCountByProductName = async (value) => {
 
 const getProductIdByProductName = async (value) => {
   const res = await sequelize.query(
+    // `SELECT product_id,product_uom,product_type_id FROM product 
+       
+    //                                     WHERE product_name like concat('%',$productName::text,'%') 
+                                        
+    //                                      AND is_deleted=0`,
     `SELECT product_id,product_uom,product_type_id FROM product 
        
-                                        WHERE product_name like concat('%',$productName::text,'%') 
-                                        
-                                         AND is_deleted=0`,
+    WHERE product_name = $productName 
+    
+     AND is_deleted=0`,
     {
       bind: value,
       type: QueryTypes.SELECT,
@@ -3584,7 +3592,7 @@ const insertIntoShipmentProduct = async (value) => {
       if (res[i].product_description === "") {
         res[i].product_description = null;
       }
-      console.log("hereeee");
+      //console.log("hereeee");
       await sequelize.query(
         `INSERT INTO shipment_product(shipment_product_id,shipment_id, product_id, product_description, product_qty, product_qty_received, product_uom, blend_percentage, created_by)
     VALUES ((select MAX(shipment_product_id) from shipment_product) +1 , $shipment_id, ${res[i].product_id}, '${res[i].product_description}', ${res[i].product_qty}, ${res[i].product_qty}, '${res[i].product_uom}', ${res[i].blend_percentage}, $userId)
@@ -3693,11 +3701,11 @@ const getShipmentProductIdByProduct = async (value) => {
   return shipmentProductId;
 };
 const insertIntoShipmentProductShipment = async (value) => {
-  console.log("till", value);
+  //console.log("till", value);
   return await sequelize.query(
     `INSERT INTO shipment_product(shipment_product_id,shipment_id, shipment_product_lot_no, blend_percentage,
     product_id, product_description, product_qty, product_qty_received, product_uom, created_by)
-VALUES ((SELECT MAX(shipment_product_id) from shipment_product)+1,$shipmentId, $productLotNumber, $blendPercentage,
+VALUES ((SELECT MAX(shipment_product_id) from shipment_product)+1,$shipmentId, $shipmentProductLotNo, $blendPercentage,
     $productId, $productDescription, $productQty, $productQty, $productUom, $userId);`,
     {
       bind: value,
@@ -4238,7 +4246,7 @@ const linkGeneratedOrderToShipment = async (value, t) => {
 };
 
 const getCountInsertIntoShipmentProduct = async (value) => {
-  console.log("Insrt", value);
+ // console.log("Insrt", value);
   const shipmentId = value.shipment_id;
   return await sequelize.query(
     `
@@ -4496,6 +4504,113 @@ const deleteShipmentCsv = async (value) => {
   );
 };
 
+const generateOrderCsv = async (value) => {
+  
+      // Create order
+      await sequelize.query(`INSERT INTO orders (
+          order_id, order_number, order_company_key_id, supplier_company_key_id, 
+          order_date, order_expected_date, order_description, order_status, 
+          is_order_placed, is_linked, is_read, asset_id, created_by
+        ) VALUES (
+          $order_id, $order_number, $order_company_key_id, $supplier_company_key_id,
+          NOW(), NOW() + INTERVAL '1 DAY', $order_description, $order_status, 
+          1, 1, 1, $asset_id, $created_by
+        );
+        `,
+          {
+              bind: value,
+              type: QueryTypes.INSERT,
+              
+          });
+
+      // Create order products based on the products shipping in shipment
+      await sequelize.query(
+          `
+        INSERT INTO order_product (order_product_id, order_id, product_id, product_description, product_qty, product_uom, blend_percentage, created_by)
+        SELECT (SELECT MAX(order_product_id) from order_product) + 1, $order_id, product_id, product_description, product_qty, product_uom, blend_percentage, $created_by
+        FROM shipment_product WHERE shipment_id = $shipment_id AND is_deleted = 0;
+        `,
+          {
+              bind: value,
+              type: QueryTypes.INSERT,
+              
+          });
+
+      // Link generated order with the shipment in order_shipments table
+      await sequelize.query(
+          `
+        INSERT INTO order_shipments (order_shipment_id, order_id, shipment_id, created_by)
+        VALUES ((SELECT MAX(order_shipment_id) from order_shipments) + 1, $order_id, $shipment_id, $created_by);
+        `,
+          {
+              bind: value,
+              type: QueryTypes.INSERT,
+              
+          });
+
+      // Update shipmment table for is_linked column to 1
+      await sequelize.query(
+          `UPDATE shipment 
+          SET is_linked =1, asset_id = $asset_id
+          WHERE shipment_id = $shipment_id;
+          `,
+          {
+              bind: value,
+              type: QueryTypes.UPDATE,
+             
+          });
+
+  
+};
+
+const updateShipmentCsvStatus = async (value) => {
+  await sequelize.query(
+    `UPDATE shipment
+                                SET is_shipped = 1,
+                                    shipment_date = now(),
+                                    modified_by = $userId,
+                                    modified_date = now()
+                                        WHERE shipment_id = $shipmentId;`,
+    {
+      bind: value,
+      type: QueryTypes.UPDATE,
+      
+    }
+  );
+
+  return 1;
+};
+
+const getShipmentProductsForCsv = async (value) => {
+  return await sequelize.query(
+    `SELECT DISTINCT product_id from product
+                                    WHERE product_type_id IN (
+                                                                SELECT product_type_id FROM product_access_map 
+                                                                    WHERE company_type_id IN (
+                                                                            SELECT company_role_id FROM company_roles_mapping 
+                                                                                WHERE company_key_id=$sellerCompanyKeyId
+                                                                    ) 
+                                                                    AND map_type='SHP' AND is_deleted = 0
+                                                            )
+                                            AND is_deleted=0 and product_id = $productId
+      INTERSECT
+      SELECT DISTINCT product_id from product
+                                    WHERE product_type_id IN (
+                                                                SELECT product_type_id FROM product_access_map 
+                                                                    WHERE company_type_id IN (
+                                                                            SELECT company_role_id FROM company_roles_mapping 
+                                                                                WHERE company_key_id=$buyerCompanyKeyId
+                                                                    ) 
+                                                                    AND map_type='ORP' AND is_deleted = 0
+                                                            )
+                                            AND is_deleted=0 and product_id = $productId`,
+    {
+      bind: value,
+      type: QueryTypes.SELECT,
+    }
+  );
+};
+
 export default {
   viewExtShipmentProduct,
   updateShipmentDocument,
@@ -4719,6 +4834,9 @@ export default {
   checkFibreNameExists,
   deleteShipmentProductsCsv,
   deleteShipmentProductsLotCsv,
-  deleteShipmentCsv
+  deleteShipmentCsv,
+  generateOrderCsv,
+  updateShipmentCsvStatus,
+  getShipmentProductsForCsv
   
 };

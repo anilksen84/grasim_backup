@@ -99,6 +99,21 @@ class ShipmentEntity {
 
     }
 
+    checkSameProduct(invoice_number, buyer_name, product) {
+        return this.shipmentEntities.filter((entity) => entity.invoice_number == invoice_number)
+        .filter((entity) => entity.product == product)
+        .filter((entity) => entity.buyer_name == buyer_name)
+
+    }
+
+    getProductWithBlend(invoice_number, buyer_name, product,blend_percentage) {
+        return this.shipmentEntities.filter((entity) => entity.invoice_number == invoice_number)
+        .filter((entity) => entity.blend_percentage == blend_percentage)
+        .filter((entity) => entity.product == product)
+        .filter((entity) => entity.buyer_name == buyer_name)
+
+    }
+
 }
 
 class ProductEntity {
@@ -117,10 +132,10 @@ class ProductEntity {
 }
 //TODO: errors should be logs
 const uploadFile = async (req, res) => {
-    //const { companyId, userId, companyTypeId } = req.user
-    const companyId = 224
-    const userId = 61
-    const companyTypeId = 5
+    const { companyId, userId, companyTypeId } = req.user
+    // const companyId = 888
+    // const userId = 61
+    // const companyTypeId = 3
     const validationErrors = []
     const rows = []
     const headers = []
