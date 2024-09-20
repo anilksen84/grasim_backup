@@ -2750,9 +2750,8 @@ const getTotalIncomingShipmentsCount = async (
     `SELECT 
 			COUNT(*)
 	FROM shipment
-
-	INNER JOIN vw_companies vwc ON vwc.company_key_id = shipment.buyer_company_key_id
-    INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = shipment.seller_company_key_id
+	INNER JOIN vw_companies vwc ON vwc.company_key_id = shipment.seller_company_key_id
+    INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = shipment.buyer_company_key_id
     LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id   
     LEFT JOIN order_shipments os ON os.shipment_id = shipment.shipment_id AND os.is_deleted=0
     LEFT JOIN orders o ON o.order_id = os.order_id
@@ -4259,6 +4258,7 @@ WHERE ext_vendor_shipment_product_id = $shipmentProductId AND evsp.is_deleted=0;
 };
 
 const generateOrder = async (value, t) => {
+  // console.log("inside generateOrder", value)
   await sequelize.query(
     `INSERT INTO orders (
     order_id, order_number, order_company_key_id, supplier_company_key_id, 

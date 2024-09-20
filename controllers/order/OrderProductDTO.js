@@ -9,6 +9,8 @@ class OrderProductDTO{
     productDescription
     productQty
     productUom
+    productClassification
+    birlaFibreName
     glm
     mpg
     gpg

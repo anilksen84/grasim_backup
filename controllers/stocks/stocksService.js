@@ -80,8 +80,8 @@ const getStockLotsByShipmentProductId = async(results)=>{
   const shipmentProduct = await stocksDAO.getShipmentProductById(results.shipmentProductId)
   const consumedBlendPercentage = await stocksDAO.getConsumedBlendPercentage(results.shipmentProductId)
   console.log("shipmentProduct", shipmentProduct);
-  results.minBlend = shipmentProduct?.blend_percentage - 2;
-  results.maxBlend = shipmentProduct?.blend_percentage + 2;
+  results.minBlend = shipmentProduct?.blend_percentage === 100 ? 100 : shipmentProduct?.blend_percentage - 2;
+  results.maxBlend = shipmentProduct?.blend_percentage === 100 ? 100 : shipmentProduct?.blend_percentage + 2;
   results.countValue = shipmentProduct?.count_value;
   results.consumedBlendPercentage = consumedBlendPercentage ? consumedBlendPercentage : null;
   console.log("results results results results", results)

@@ -536,7 +536,8 @@ const createForestShipment = async (results) => {
   return;
 };
 
-const generateShipmentAutoOrder = async (results) => {
+const generateShipmentAutoOrder = async (results, t) => {
+  console.log("generateShipmentAutoOrder", results);
   var orderDescription;
   var orderStatus;
   var orderCompanyKeyId;
@@ -586,6 +587,7 @@ const generateShipmentAutoOrder = async (results) => {
   if (results.orderNumber == "") {
     results.orderNumber = "SYS-".concat(Math.floor(Math.random() * 100000));
   }
+  console.log("results.orderNumber", results.orderNumber)
   const orderEntity = new OrderEntityMapper().map({
     orderId: orderId,
     shipmentId: results.shipmentId,
@@ -1064,6 +1066,7 @@ const rejectShipmentServices = async (value) => {
 
 const placeShipmentServices = async (value) => {
   const { userId, companyId, shipmentId, isLinked } = value; 
+  console.log("userId, companyId, shipmentId, isLinked",userId, companyId, shipmentId, isLinked)
 
   let b_result = 0,
     result, 
@@ -1139,9 +1142,12 @@ const placeShipmentServices = async (value) => {
             product,
             processLossDict
           );
+          console.log(product.total_consumed_qty < minQty || product.total_consumed_qty > maxQty, "product.total_consumed_qty < minQty || product.total_consumed_qty > maxQty")
+          console.log(product.total_consumed_qty, minQty ,maxQty, "max min qty")
+          console.log(product.total_consumed_qty > maxQty, product.total_consumed_qty < minQty , " product.total_consumed_qty < minQtymax min qty")
           if (
-            product.total_consumed_qty < minQty ||
-            product.total_consumed_qty > maxQty
+            parseFloat(product.total_consumed_qty) < parseFloat(minQty) ||
+            parseFloat(product.total_consumed_qty) > parseFloat(maxQty)
           ) {
             const error = {shipmentProductId: product["shipment_product_id"], minQty, maxQty, consumedProductUnit: product["consumed_product_uom"]};
             // error[product["shipment_product_id"]] = [minQty, maxQty];
@@ -1168,15 +1174,16 @@ const placeShipmentServices = async (value) => {
           console.log("errors", errors);
           throw new APIError(
             httpStatus.CONFLICT,
-            "Consumed Quantity is less/more than expected.",
+            "Consumed Quantity is less/more than expected. Please hover on the exclamation mark(!) highlighted in red in product details.",
             errors
           );
         } else{
           await shipmentDAO.insertIntoShipmentFormula(data, t);
         }
 
-        if(!isLinked){
+        if(isLinked !== 1){
           const orderNumber = '';
+          console.log("about to call generateShipmentAutoOrder")
           await generateShipmentAutoOrder({shipmentId, userId, orderNumber}, t)
         }
 
