@@ -42,6 +42,11 @@ import OrderProductDTO from "./OrderProductDTO.js";
   isFulfilledEnabled
   isCsv
   orderStage
+  linkedOrderNumber
+  linkedBuyerName
+  linkedBuyerProductName
+  linkedBuyerProductQty
+  linkedBuyerProductUom
   orderProducts = []
 }
 export default OrderDTO
