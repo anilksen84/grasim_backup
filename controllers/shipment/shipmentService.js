@@ -11,16 +11,12 @@ import { SHIPMENTS } from "../../helpers/commonStrings.js";
 import orderDAO from "../order/orderDAO.js";
 import { OrderEntityMapper } from "../../utils/entitiesMappers/orderEntityMapper.js";
 import orderServices from "../order/orderServices.js";
-
-
-
 import {
   validateProductStockLot,
   validateProductStockLots,
-} from "./MassBalancingFunction.js";
+} from "./MassBalancingFunctions.js";
 import processLossDAO from "../processLoss/processLossDAO.js";
-
-
+import ProductDTOMapper from "../../utils/dtoMapper/ProductDTOMapper.js";
 
 const getNewShipmentCount = async (value) => {
   return await shipmentDAO.getNewShipmentCount(value);
@@ -159,15 +155,18 @@ const getExternalShipmentDetailsById = async (value) => {
   return externalShipmentDetails;
 };
 const addShipmentProduct = async (value) => {
+  let shipmentProductId = 0;
   const addShipmentProduct = await shipmentDAO.getShipmentProductIdByProduct(
     value
   );
   if (addShipmentProduct.length != 0) {
     throw new APIError(httpStatus.CONFLICT, shipmentMessage.error.productExist);
   } else {
+    shipmentProductId = await getNextIdToInsert("shipment_product_id", "shipment_product");
     await shipmentDAO.insertIntoShipmentProductShipment(value);
+    console.log("shipmentProductId",shipmentProductId);
   }
-  return addShipmentProduct;
+  return shipmentProductId;
 };
 const deleteShipmentProduct = async (value) => {
   console.log(value);
@@ -537,7 +536,8 @@ const createForestShipment = async (results) => {
   return;
 };
 
-const generateShipmentAutoOrder = async (results) => {
+const generateShipmentAutoOrder = async (results, t) => {
+  console.log("generateShipmentAutoOrder", results);
   var orderDescription;
   var orderStatus;
   var orderCompanyKeyId;
@@ -587,6 +587,7 @@ const generateShipmentAutoOrder = async (results) => {
   if (results.orderNumber == "") {
     results.orderNumber = "SYS-".concat(Math.floor(Math.random() * 100000));
   }
+  console.log("results.orderNumber", results.orderNumber)
   const orderEntity = new OrderEntityMapper().map({
     orderId: orderId,
     shipmentId: results.shipmentId,
@@ -601,7 +602,7 @@ const generateShipmentAutoOrder = async (results) => {
   orderEntity.shipment_id = results.shipmentId;
   orderEntity.created_by = results.userId;
   // await orderDAO.generateOrder(orderEntity)
-  await sequelize.transaction(async (t) => {
+  // await sequelize.transaction(async (t) => {
     await shipmentDAO.generateOrder(orderEntity, t);
     let id = await getNextIdToInsert("order_product_id", "order_product");
     const products = await shipmentDAO.getProductsToBeInsertedInGeneratedOrder(
@@ -638,7 +639,7 @@ const generateShipmentAutoOrder = async (results) => {
       assetId,
       t
     );
-  });
+  // });
 };
 
 const receiveShipment = async (results) => {
@@ -799,9 +800,9 @@ const receiveShipment = async (results) => {
 };
 
 // TODO : IMPLEMENT THIS SERVICE IN PRODUCTS MODULE BY PASSING COMPANY ID
-const getShipmentProducts = async (results) => {
-  const products = await shipmentDAO.getShipmentProducts(results.companyId);
-  return products.map((product) => new ShipmentProductDTOMapper().map(product));
+const getShipmentProducts = async (value) => {
+  const products = await shipmentDAO.getShipmentProducts(value);
+  return products.map((product) => new ProductDTOMapper().map(product));
 };
 
 const getExternalVendorShipmentFromShipmentId = async (result) => {
@@ -885,16 +886,7 @@ const updateShipmentProductServices = async (value) => {
   } else {
     // otherwise update product details in shipment product table
 
-    await shipmentDAO.updateShipmentProduct({
-      shipmentProductLotNo,
-      productId,
-      productDescription,
-      productQty,
-      productUom,
-      blendPercentage,
-      userId,
-      shipmentProductId,
-    });
+    await shipmentDAO.updateShipmentProduct(value);
 
     return 1;
   }
@@ -1073,11 +1065,13 @@ const rejectShipmentServices = async (value) => {
 };
 
 const placeShipmentServices = async (value) => {
-  const userId = value.userId;
-  const shipmentId = value.shipmentId;
+  const { userId, companyId, shipmentId, isLinked } = value; 
+  console.log("userId, companyId, shipmentId, isLinked",userId, companyId, shipmentId, isLinked)
 
   let b_result = 0,
-    result;
+    result, 
+    errors = [],
+    errorCount = 0;
 
   const checkExist = await shipmentDAO.extVendorShipmentCount({ shipmentId });
 
@@ -1091,26 +1085,166 @@ const placeShipmentServices = async (value) => {
     }
   }
 
+  const companyShortName = await shipmentDAO.getCompanyTypeShortNameFromCompanyId(companyId)
+  console.log("companyShortName", companyShortName)
+
   if (b_result == 0) {
     // update shipment flag ans shipment date against shipment id
     await sequelize.transaction(async (t) => {
-      const updateStatus = 1;
-      await shipmentDAO.updateShipmentStatus({ userId, shipmentId }, t); // UPDATING SHIPMENT STATUS TO SHIPPED
+      const updateStatus = await shipmentDAO.updateShipmentStatus(
+        { userId, shipmentId },
+        t
+      ); // UPDATING SHIPMENT STATUS TO SHIPPED
       if (updateStatus == 1) {
-        // CHECK FOR THE AVAILABILITY OF CONSUMED QUANTITY OF ATTACHED LOTs
+        // CHECK FOR THE AVAILABILITY OF CONSUMED QUANTITY OF ATTACHED LOT
         const isQtyAvailableForAllStock =
           await shipmentDAO.checkSufficientStockAvailable(shipmentId, t);
-        if (isQtyAvailableForAllStock[0].condition_satisfied) {
-          // DEDUCTING THE CONSUMED QUANTITY FROM RESPECTIVE STOCKS IF AND ONLY IF THE STOCKs are AVAILABLE
-          await shipmentDAO.updateConsumedProductQuantities(shipmentId, t);
-          return 1;
-        } else {
+        console.log(
+          isQtyAvailableForAllStock[0].condition_satisfied == 1,
+          "isQtyAvailableForAllStock",
+          isQtyAvailableForAllStock[0].condition_satisfied,
+          isQtyAvailableForAllStock
+        );
+
+        if (!isQtyAvailableForAllStock[0].condition_satisfied) {
           console.log("Insufficient stock available.");
+          throw new Error("Insufficient stock available."); // Throw an error to rollback the transaction         
+        } 
+
+        console.log(
+          "isQtyAvailableForAllStock isQtyAvailableForAllStock isQtyAvailableForAllStock",
+          isQtyAvailableForAllStock
+        );
+
+        if(companyShortName[0]?.company_type_shortname === 'GM' || companyShortName[0]?.company_type_shortname === 'FFM' || companyShortName[0]?.company_type_shortname === 'GFM' || companyShortName[0]?.company_type_shortname === 'SPG' || companyShortName[0]?.company_type_shortname === 'IP'){
+        // MASS BALANCING LOGIC CONSIDERING APPROACH 1 STARTS
+        const processLoss = await processLossDAO.getDefinedProcessLoss();
+        let processLossDict = {};
+        processLoss.map((item) => {
+          processLossDict[item["process_name"]] = parseFloat(
+            item["process_loss"]
+          );
+        });
+        console.log("processLossDict", processLossDict);
+        // BASIS THE TYPE ID OF CONSUMED LOT GROUPING THE DATA
+        const products = await shipmentDAO.getProductAndLotsDataGroupByConsumedLotProductId(
+            shipmentId
+          );
+          console.log("products products products products",products)
+          let shipment_formula_id = await getNextIdToInsert('shipment_formula_id', 'shipment_formula')
+          const data = products.map((product) => {
+          // product.mpg = 2.4;
+          // product.fabric_gsm = 110;
+          // product.fabric_width = 63;
+          const [minQty, maxQty, formulas] = validateProductStockLot(
+            product,
+            processLossDict
+          );
+          console.log(product.total_consumed_qty < minQty || product.total_consumed_qty > maxQty, "product.total_consumed_qty < minQty || product.total_consumed_qty > maxQty")
+          console.log(product.total_consumed_qty, minQty ,maxQty, "max min qty")
+          console.log(product.total_consumed_qty > maxQty, product.total_consumed_qty < minQty , " product.total_consumed_qty < minQtymax min qty")
+          if (
+            parseFloat(product.total_consumed_qty) < parseFloat(minQty) ||
+            parseFloat(product.total_consumed_qty) > parseFloat(maxQty)
+          ) {
+            const error = {shipmentProductId: product["shipment_product_id"], minQty, maxQty, consumedProductUnit: product["consumed_product_uom"]};
+            // error[product["shipment_product_id"]] = [minQty, maxQty];
+            errors.push(error);
+            errorCount++;
+          } else{
+            product['shipment_formula_id'] = shipment_formula_id++;
+            product['min_consumed_qty'] = minQty;
+            product['max_consumed_qty'] = maxQty;
+            product['formula_garmenter'] = formulas['formula_garmenter'];
+            product['formula_ffm'] = formulas['formula_ffm'];
+            product['formula_gfm'] = formulas['formula_gfm'];
+            product['formula_spinner'] = formulas['formula_spinner'];
+            product['company_id'] = companyId;
+            product['company_type_short_name'] = companyShortName[0]?.company_type_shortname;
+            // product['created_date'] = Date.now();
+            product['created_by'] = userId;
+            product['min_consumed_qty'] = minQty;
+          }
+          return product;
+        });
+        console.log("data of product", data)
+        if (errorCount !== 0) {
+          console.log("errors", errors);
           throw new APIError(
             httpStatus.CONFLICT,
-            "Insufficient stock available."
-          ); // Throw an error to rollback the transaction
+            "Consumed Quantity is less/more than expected. Please hover on the exclamation mark(!) highlighted in red in product details.",
+            errors
+          );
+        } else{
+          await shipmentDAO.insertIntoShipmentFormula(data, t);
         }
+
+        if(isLinked !== 1){
+          const orderNumber = '';
+          console.log("about to call generateShipmentAutoOrder")
+          await generateShipmentAutoOrder({shipmentId, userId, orderNumber}, t)
+        }
+
+        if (isQtyAvailableForAllStock[0].condition_satisfied) {
+          // DEDUCTING THE CONSUMED QUANTITY FROM RESPECTIVE STOCKS IF AND ONLY IF THE STOCK IS AVAILABLE
+          await shipmentDAO.updateConsumedProductQuantities(shipmentId, t);
+          return 1;
+        }
+      }
+        // MASS BALANCING LOGIC CONSIDERING APPROACH 1 ENDS
+
+        // MASS BALANCING LOGIC CONSIDERING APPROACH 2 STARTS
+        // const data =
+        //   await await shipmentDAO.getProductAndLotsDataGroupByConsumedLotProductId(
+        //     shipmentId,
+        //     t
+        //   );
+        // console.log("data containssssss", data);
+        // const groupedByShipmentProductId = data.reduce((acc, item) => {
+        //   const { shipment_product_id } = item;
+        //   if (!acc[shipment_product_id]) {
+        //     acc[shipment_product_id] = [];
+        //   }
+        //   acc[shipment_product_id].push(item);
+        //   return acc;
+        // }, {});
+        // const shipmentProducts = Object.values(groupedByShipmentProductId);
+        // console.log("shipmentProducts containssssss", shipmentProducts);
+        // shipmentProducts.map((productWithLots) => {
+        //   let shippedQty = productWithLots[0].shipped_qty,
+        //     count = 0;
+        //   productWithLots.map((productWithLot) => {
+        //     productWithLot.mpg = 2.4;
+        //     productWithLot.fabric_gsm = 2.4;
+        //     productWithLot.fabric_width = 2.4;
+        //     count++;
+        //     const [minQty, maxQty] = validateProductStockLots(
+        //       shippedQty,
+        //       productWithLot
+        //     );
+        //     shippedQty = minQty - productWithLot.total_consumed_qty;
+        //     if (
+        //       count < productWithLots.length &&
+        //       productWithLot.total_consumed_qty >= minQty &&
+        //       productWithLot.total_consumed_qty <= maxQty
+        //     ) {
+        //       console.log(
+        //         "Consumed lot is higher than expected for product",
+        //         productWithLot.shipment_product_id
+        //       );
+        //     } else if (
+        //       count === productWithLots.length &&
+        //       productWithLot.total_consumed_qty >= minQty &&
+        //       productWithLot.total_consumed_qty <= maxQty
+        //     ) {
+        //       console.log(
+        //         "OKKKKKK for product",
+        //         productWithLot.shipment_product_id
+        //       );
+        //     }
+        //   });
+        // });
+        // MASS BALANCING LOGIC CONSIDERING APPROACH 2 ENDS
       }
     });
     // .catch((error) => {
@@ -1118,7 +1252,7 @@ const placeShipmentServices = async (value) => {
     //   console.error(error.message);
     //   result = error.message;
     // });
-
+    // return errors.length > 0 ? errors : result;
     return result;
   }
 };
@@ -3125,6 +3259,16 @@ const viewTxnCertificate = async (value) => {
   return { shipment: invoices, products: productData[0] };
 };
 
+const deleteStockLotsByShipmentProductId = async(value) => {
+  return await shipmentDAO.deleteFromShipmentProductLots(value);
+}
+
+const deleteShipmentAllProductsAndLots = async(value) => {
+  await sequelize.transaction(async (t) => {
+    await shipmentDAO.deleteShipmentProducts(value, t);
+    await shipmentDAO.deleteShipmentLots(value, t);
+  });
+}
 // Service to check for the duplicate Invoice Number for create and update Shipment
 const checkDuplicateInvoiceNumber = async (values) => {
   var result = await shipmentDAO.checkInvoiceExists(values);
@@ -3249,6 +3393,8 @@ export default {
   createShipmentCsv,
   uploadProductServices,
   placeShipmentCsvServices,
+  deleteStockLotsByShipmentProductId,
+  deleteShipmentAllProductsAndLots,
   checkDuplicateInvoiceNumber,
   calculateMinMaxQty,
   checkStockAddedCorrectly,

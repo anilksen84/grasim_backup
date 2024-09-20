@@ -25,6 +25,13 @@ class ShipmentProductEntityMapper extends IEntityMapper {
         shipmentProductEntity.modified_date = data.modifiedDate
         shipmentProductEntity.modified_by = data.modifiedBy   
         shipmentProductEntity.order_id = data.orderId      
+        shipmentProductEntity.mpg = data.mpg      
+        shipmentProductEntity.glm = data.glm      
+        shipmentProductEntity.fabric_gsm = data.fabricGsm      
+        shipmentProductEntity.fabric_width = data.fabricWidth      
+        shipmentProductEntity.epi = data.epi      
+        shipmentProductEntity.ppi = data.ppi      
+        shipmentProductEntity.selected_process = data.selectedProcess      
         return shipmentProductEntity
     }
 }

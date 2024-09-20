@@ -31,6 +31,13 @@ const addShipmentProduct = Joi.object().keys({
     productUom: Joi.string().required(),
     blendPercentage: Joi.number().required().min(1).max(100),
     userId: Joi.number().required(),
+    mpg: Joi.number().default(0).allow(null),
+    glm: Joi.number().default(0).allow(null),
+    fabricGsm: Joi.number().default(0).allow(null),
+    fabricWidth: Joi.number().default(0).allow(null),
+    epi: Joi.number().default(0).allow(null),
+    ppi: Joi.number().default(0).allow(null),
+    selectedProcess: Joi.string().allow(''),
 });
 const deleteShipmentProduct = Joi.object().keys({
     shipmentId: Joi.number().required(),
@@ -151,6 +158,13 @@ const updateShipmentProduct = Joi.object().keys({
     userId: Joi.number().required(),
     shipmentId: Joi.number().required(),
     shipmentProductId: Joi.number().required(),
+    mpg: Joi.number().default(0).allow(null),
+    glm: Joi.number().default(0).allow(null),
+    fabricGsm: Joi.number().default(0).allow(null),
+    fabricWidth: Joi.number().default(0).allow(null),
+    epi: Joi.number().default(0).allow(null),
+    ppi: Joi.number().default(0).allow(null),
+    selectedProcess: Joi.string().allow(''),
 });
 
 const updateShipment = Joi.object().keys({
@@ -170,6 +184,14 @@ const updateShipment = Joi.object().keys({
 const cancelShipment = Joi.object().keys({
     reason: Joi.string().default('').allow(''),
     userId: Joi.number().required(),
+    shipmentId: Joi.number().required(),
+    action: Joi.string().required()
+});
+
+const placeShipment = Joi.object().keys({
+    isLinked: Joi.number().required(),
+    userId: Joi.number().required(),
+    companyId: Joi.number().required(),
     shipmentId: Joi.number().required(),
     action: Joi.string().required()
 });
@@ -300,6 +322,11 @@ const getShipmentIdByAssetsId = Joi.object().keys({
     assetsId: Joi.string().required()
 });
 
+const deleteStockLotsByShipmentProductId = Joi.object().keys({
+    shipmentProductId: Joi.number().required(),
+    userId: Joi.number().required()
+}).options({ abortEarly: false });
+
 // To check for the duplicate Invoice Number while creating or editing shipment
 const checkDuplicateInvoiceNumber = Joi.object().keys({
     invoiceNumber: Joi.string().max(100).required(),
@@ -310,5 +337,5 @@ export default {getShipmentIdByAssetsId,
     addExternalShipmentProductValidator, linkUnlinkShipment, addShipmentProduct, deleteShipmentProduct
     , createExtShipment, viewExtShipment, createShipment,
     receiveShipmentValidator, receiveMultipleShipmentValidator, downloadShipmentsValidator, getShipmentsValidator, shipmentIdValidator, deleteShipmentProductLotsValidator, generateForestShipmentValidator, getNewShipmentCount, rejectShipmentDocument, updateShipmentProduct, updateShipment, cancelShipment, addShipmentProductLots, deleteExtVendorShipment, deleteExtVendorShipmentProduct, getShipmentProductId, getShipmentIdByInvoiceNumber, checkProductLotsDuplicate, uploadShipmentCsv, updateShipmentDocument, updateReturnShipmentStock, updateShipmentProductLot, getShipmentCertificate, extVendorProductUpdate, extVendorUpdate, getExportDocumentShipmentId, shipmentById, ShipmentProductsByOrderId, updateShipmentProductReceQty
-,getBuyerOrders, checkDuplicateInvoiceNumber
+,getBuyerOrders, deleteStockLotsByShipmentProductId, placeShipment, checkDuplicateInvoiceNumber
 }
