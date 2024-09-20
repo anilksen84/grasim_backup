@@ -4,6 +4,7 @@ import authHandler from '../../middlewares/authHandler.js';
 
 const orders = express.Router();
 orders.use(authHandler.checkTokenValidation)
+orders.get("/check-duplicate-po", orderController.checkDuplicatePurchaseOrder)  // to check for the duplicate purchase order number
 
 orders.put("/:orderId", orderController.updateOrder) // API endpoint to update the order 
 orders.put("/:orderId/products/:orderProductId", orderController.updateOrderProduct) // API endpoint to update the product details in order 
@@ -16,7 +17,6 @@ orders.post('/', orderController.createOrder)
 //orders.get('/is_order_no_duplicate', orderController.checkOrderNoDuplicate)
 orders.post('/upload_order', orderController.uploadOrder) 
 // Route to check for the duplicate Purchase Order for create and update Order
-orders.get("/check-duplicate-po", orderController.checkDuplicatePurchaseOrder)  // to check for the duplicate purchase order number
 orders.get("/:orderId/order-product", orderController.getOrderProduct) // to get the order product details
 orders.get('/linking-orders', orderController.getLinkingOrders)// need to change this request to GET and change the body.
 orders.get('/', orderController.getOrders) // to get incoming and outgoing order for the user it is still WIP

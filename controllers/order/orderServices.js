@@ -316,12 +316,11 @@ const getUom = async (companyKeyId, unitMapType) => {
 
 const addOrderProductForCsv = async (value, company_key_id, productName) => {
   console.log("FDSJDK", value, company_key_id, productName)
-  if (value.GLM == '') {
-    value.GLM = 0;
-  }
-  if (value.MPG == '') {
+  
+    value.GLM = 0; 
+ 
     value.MPG = 0;
-  }
+ 
   if (value.GPG == '') {
     value.GPG = 0;
   }
@@ -831,7 +830,7 @@ const uploadOrder = async (value, companyId, userId) => {
       }
       console.log('OrderId', orderId)
 
-      const b_result_add_order_product = await addOrderProductForCsv({ order_id: orderId, product_id: 0, product_description: entities[i].product_description, product_qty: entities[i].quantity, product_uom: entities[i].product_unit, GLM: entities[i].glm, MPG: entities[i].mpg, blend_percentage: entities[i].blend_percentage, created_by: userId, GPG: entities[i].gpg }, companyId, entities[i].product);
+      const b_result_add_order_product = await addOrderProductForCsv({ order_id: orderId, product_id: 0, product_description: entities[i].product_description, product_qty: entities[i].quantity, product_uom: entities[i].product_unit, blend_percentage: entities[i].blend_percentage, created_by: userId, GPG: entities[i].gpg }, companyId, entities[i].product);
 
       console.log('ABCD', b_result_add_order_product)
 

@@ -24,12 +24,12 @@ const linkUnlinkShipment = Joi.object().keys({
 });
 const addShipmentProduct = Joi.object().keys({
     shipmentId: Joi.number().required(),
-    shipmentProductLotNo: Joi.string().allow(''),
+    shipmentProductLotNo: Joi.string().max(100).allow(''),
     productId: Joi.number().required(),
-    productDescription: Joi.string().allow(''),
+    productDescription: Joi.string().max(300).allow(''),
     productQty: Joi.number().required(),
     productUom: Joi.string().required(),
-    blendPercentage: Joi.number().required(),
+    blendPercentage: Joi.number().required().min(1).max(100),
     userId: Joi.number().required(),
     mpg: Joi.number().default(0).allow(null),
     glm: Joi.number().default(0).allow(null),
@@ -50,7 +50,7 @@ const createExtShipment = Joi.object().keys({
     invoiceDate: Joi.string().required(),
     orderNumber: Joi.string().required(),
     shipmentTransportMode: Joi.string().required(),
-    shipmentDescription: Joi.string().allow(''),
+    shipmentDescription: Joi.string().max(300).allow(''),
     buyerCompanyKeyId: Joi.number().required(),
     sellerCompanyKeyId: Joi.number().required(),
     sellerCompanyTypeName: Joi.string().required(),
@@ -75,10 +75,10 @@ const viewExtShipment = Joi.object().keys({
 //     userId: Joi.number().required(),
 // });
 const createShipment = Joi.object().keys({
-    invoiceNumber: Joi.string().required(),
+    invoiceNumber: Joi.string().max(100).required(),
     invoiceDate: Joi.string().required(),
     shipmentTransportMode: Joi.string().allow(''),
-    shipmentDescription: Joi.string().allow(''),
+    shipmentDescription: Joi.string().max(300).allow(''),
     buyerCompanyKeyId: Joi.number().required(),
     sellerCompanyKeyId: Joi.number().required(),
     //sellerCompanyTypeName: Joi.string().required(),
@@ -112,7 +112,7 @@ const addExternalShipmentProductValidator = Joi.object().keys({
     shipmentId: Joi.number().required(),
     blendPercentage: Joi.number().required().min(1).max(100),
     productId: Joi.number().required(),
-    productDescription: Joi.string().allow("").required(),
+    productDescription: Joi.string().max(300).allow("").required(),
     productQty: Joi.number().required(),
     productUom: Joi.string().required(),
     userId: Joi.number().required()
@@ -153,8 +153,8 @@ const updateShipmentProduct = Joi.object().keys({
     productId: Joi.number().required(),
     productQty: Joi.number().required(),
     productUom: Joi.string().required(),
-    productDescription: Joi.string().default('').allow(''),
-    blendPercentage: Joi.number().required(),
+    productDescription: Joi.string().max(300).default('').allow(''),
+    blendPercentage: Joi.number().required().min(1).max(100),
     userId: Joi.number().required(),
     shipmentId: Joi.number().required(),
     shipmentProductId: Joi.number().required(),
@@ -168,13 +168,13 @@ const updateShipmentProduct = Joi.object().keys({
 });
 
 const updateShipment = Joi.object().keys({
-    invoiceNumber: Joi.string().required(),
+    invoiceNumber: Joi.string().max(100).required(),
     buyerCompanyKeyId: Joi.number().required(),
     sellerCompanyKeyId: Joi.number().required(),
     sellerCompanyBuId: Joi.number().default('').allow(''),
     invoiceDate: Joi.string().default('').allow(''),
     shipmentTransportMode: Joi.string().required().allow(''),
-    shipmentDescription: Joi.string().default('').allow(''),
+    shipmentDescription: Joi.string().max(300).default('').allow(''),
     buyerCompanyBuId: Joi.number().default('').allow(''),
     forestCompanyKeyId: Joi.number().default('').allow(''),
     userId: Joi.number().required(),
@@ -222,7 +222,7 @@ const getShipmentProductId = Joi.object().keys({
 });
 
 const getShipmentIdByInvoiceNumber = Joi.object().keys({
-    invoiceNumber: Joi.string().required(),
+    invoiceNumber: Joi.string().max(100).required(),
     companyKeyId: Joi.number().required(),
 });
 
@@ -266,11 +266,11 @@ const shipmentById = Joi.object().keys({
 const extVendorUpdate = Joi.object().keys({
     extVendorShipmentId: Joi.number().required(),
     shipmentId: Joi.number().required(),
-    invoiceNumber: Joi.string().required(),
+    invoiceNumber: Joi.string().max(100).required(),
     invoiceDate: Joi.string().required(),
     orderNumber: Joi.string().default('').allow(''),
     shipmentTransportMode: Joi.string().required(),
-    shipmentDescription: Joi.string().default('').allow(''),
+    shipmentDescription: Joi.string().max(300).default('').allow(''),
     sellerCompanyKeyId: Joi.number().required(),
     sellerCompanyTypeName: Joi.string().required(),
     shipmentDate: Joi.string().required(),
@@ -284,7 +284,7 @@ const extVendorProductUpdate = Joi.object().keys({
     productQty: Joi.number().required(),
     productUom: Joi.string().required(),
     productDescription: Joi.string().default('').allow(''),
-    blendPercentage: Joi.number().required(),
+    blendPercentage: Joi.number().required().min(1).max(100),
     userId: Joi.number().required(),
 });
 
@@ -329,7 +329,7 @@ const deleteStockLotsByShipmentProductId = Joi.object().keys({
 
 // To check for the duplicate Invoice Number while creating or editing shipment
 const checkDuplicateInvoiceNumber = Joi.object().keys({
-    invoiceNumber: Joi.string().required(),
+    invoiceNumber: Joi.string().max(100).required(),
     sellerCompanyId: Joi.number().required()
   });
 export default {getShipmentIdByAssetsId,

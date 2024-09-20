@@ -9,6 +9,9 @@ product.use(authHandler.checkTokenValidation)
 // TO GET THE PRODUCT TYPE
 product.get("/type", productController.getProductType)
 
+// TO GET BIRLA FIBRE TYPE
+product.get("/birla-fibre", productController.getBirlaFibreType)
+
 // Route to check for the duplicate Product name for create and update Product from the Admin Section
 product.get("/check-duplicate-product", productController.checkDuplicateProduct)  // to check for the duplicate product name
 
@@ -39,6 +42,7 @@ product.post("/", authHandler.checkAdmin, productController.addProduct)
 
 // TO DELETE PRODUCT
 // ADMIN ROUTE
+
 product.delete("/:productId", authHandler.checkAdmin, productController.deleteProduct)
 
 // TO GET PRODUCT BY ID
