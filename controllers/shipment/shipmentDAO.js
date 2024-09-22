@@ -1784,8 +1784,8 @@ const getShipmentDocument = async (value) => {
       type: QueryTypes.SELECT,
     }
   );
-
-  return res[0];
+  console.log("res", res)
+  return res;
 };
 
 const getStockLotIdByShipmentId = async (value) => {
@@ -4270,7 +4270,7 @@ WHERE ext_vendor_shipment_product_id = $shipmentProductId AND evsp.is_deleted=0;
 };
 
 const generateOrder = async (value, t) => {
-  // console.log("inside generateOrder", value)
+  console.log("inside generateOrder", value)
   await sequelize.query(
     `INSERT INTO orders (
     order_id, order_number, order_company_key_id, supplier_company_key_id, 
@@ -4672,6 +4672,42 @@ const getShipmentProductsForCsv = async (value) => {
   );
 };
 
+const checkDocumentExists = async(value) => {
+  const res = await sequelize.query(
+    `SELECT COUNT(*) FROM shipment_document 
+     WHERE shipment_id = $shipmentId AND document_name = $documentName AND is_deleted = 0 `,
+    {
+      bind: value,
+      type: QueryTypes.SELECT,
+    }
+  );
+  console.log("res in checkDocumentExists", res);
+  return res[0]?.count;
+}
+
+const uploadShipmentQADocument = async (value) => {
+  //console.log(value);
+  await sequelize.query(
+    `INSERT INTO shipment_document
+                                (shipment_document_id,
+                                shipment_id, 
+                                document_name, 
+                                document_file_name,
+                                created_by)
+                          VALUES((select MAX(shipment_document_id) from shipment_document) + 1,
+                                $shipmentId, 
+                                $documentName,
+                                $documentFileName, 
+                                $userId)`,
+    {
+      bind: value,
+      type: QueryTypes.INSERT,
+    }
+  );
+
+  return 1;
+};
+
 export default {
   viewExtShipmentProduct,
   updateShipmentDocument,
@@ -4899,5 +4935,7 @@ export default {
   deleteShipmentCsv,
   generateOrderCsv,
   updateShipmentCsvStatus,
-  getShipmentProductsForCsv
+  getShipmentProductsForCsv,
+  checkDocumentExists,
+  uploadShipmentQADocument
 };

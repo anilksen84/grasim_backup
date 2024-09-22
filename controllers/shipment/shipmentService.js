@@ -1179,17 +1179,17 @@ const placeShipmentServices = async (value) => {
           await shipmentDAO.insertIntoShipmentFormula(data, t);
         }
 
-        if(isLinked !== 1){
-          const orderNumber = '';
-          console.log("about to call generateShipmentAutoOrder")
-          await generateShipmentAutoOrder({shipmentId, userId, orderNumber}, t)
-        }
-
         if (isQtyAvailableForAllStock[0].condition_satisfied) {
           // DEDUCTING THE CONSUMED QUANTITY FROM RESPECTIVE STOCKS IF AND ONLY IF THE STOCK IS AVAILABLE
           await shipmentDAO.updateConsumedProductQuantities(shipmentId, t);
-          return 1;
+          result = 1;
         }
+      }
+
+      if(isLinked !== 1){
+        const orderNumber = '';
+        console.log("about to call generateShipmentAutoOrder")
+        await generateShipmentAutoOrder({shipmentId, userId, orderNumber}, t)
       }
         // MASS BALANCING LOGIC CONSIDERING APPROACH 1 ENDS
 
@@ -3047,7 +3047,6 @@ const getExportDocumentShipmentIdServices = async (value) => {
 
 const getShipmentDocumentServices = async (value) => {
   const result = await shipmentDAO.getShipmentDocument(value);
-
   return result;
 };
 
@@ -3312,6 +3311,17 @@ const generateOrderCsv = async (shipmentId, orderNumber, userId) => {
   }
 }
 
+const uploadShipmentQADocument = async(value) => {
+  const isDocumentExists = await shipmentDAO.checkDocumentExists(value);
+  console.log(typeof(isDocumentExists), "isDocumentExists === 0", isDocumentExists === 0)
+  if (isDocumentExists === '0'){
+    await shipmentDAO.uploadShipmentQADocument(value);
+    return 0;
+  } else{
+    return 1;
+  }
+}
+
 export default {
   viewExtShipmentProduct,
   getNewShipmentCount,
@@ -3398,5 +3408,6 @@ export default {
   checkDuplicateInvoiceNumber,
   calculateMinMaxQty,
   checkStockAddedCorrectly,
-  generateOrderCsv
+  generateOrderCsv,
+  uploadShipmentQADocument
 };

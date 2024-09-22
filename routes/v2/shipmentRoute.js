@@ -52,6 +52,7 @@ shipment.get('/:orderId/shipment-trace-orderId', shipmentController.shipmentTrac
 // // // SHOULD PASS BULK IN THE PARAMETER FOR CSV UPLOAD
  shipment.post('/upload', shipmentController.uploadShipmentCsv)
 
+ shipment.post('/upload-document', shipmentController.uploadShipmentQADocument)
 
 shipment.delete("/:shipmentId/product-lots/:shipmentProductLotId", shipmentController.deleteShipmentProductLots)
 
