@@ -19,6 +19,7 @@ export default async (err, req, res, next) => {
   let data = [];
   // catch all api errors
   if (err instanceof APIError) {
+    console.log("err contains", err)
     // Defining errorObject for cases of APIError
     errorObject = {
       'userId': `${req?.user?.userId || 'Unknown'}`,
@@ -26,6 +27,7 @@ export default async (err, req, res, next) => {
       'parameters' : {...req?.body},
       'message': `${err?.message}`,
     }
+    error = err?.error;
     msg = message;
     loggerMsg = LoggerMessages.errorMessages.validationError;
   } 

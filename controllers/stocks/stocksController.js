@@ -54,6 +54,7 @@ const getStocklots = async(req,res)=>{
     const results = await stocksValidator.getStocklotsValidator.validateAsync({companyKeyid:companyId, searchText: action.searchText, fromDate: action.fromDate, toDate: action.toDate, pageSize: action.pageSize, pageNumber: action.pageNumber})
     
     const data = await stocksService.getStocklots(results);
+    console.log("data data data data", data)
     
     const totalCount = await stocksService.getStocklotsCount(results);
     
@@ -74,8 +75,37 @@ const getStocklots = async(req,res)=>{
 
 }
 
+// TO GET ALL THE PERMISSIBLE STOCKS BASIS SHIPPED PRODUCT COUNT VALUE, BLEND PERCENTAGE AND PROCESS SELECTED.
+const getStockLotsByShipmentProductId = async(req,res)=>{
+    logger.info(`${LoggerMessages.infoMessages.entered} getStockLotsByShipmentProductId`, { filepath: filePath }); 
+    const companyId = req.user.companyId
+    const action = req.query;
+    const shipmentProductId = req.params.shipmentProductId;
+    
+    const results = await stocksValidator.getStockLotsByShipmentProductId.validateAsync({companyKeyid:companyId, shipmentProductId, searchText: action.searchText, fromDate: action.fromDate, toDate: action.toDate, pageSize: action.pageSize, pageNumber: action.pageNumber})
+    
+    const data = await stocksService.getStockLotsByShipmentProductId(results);
+    console.log("data data data data", data)
+    
+    const totalCount = await stocksService.getStockLotsByShipmentProductIdCount(results);
+    
+    const stocks = data.map((stock)=> new stockLotsDTOMapper().map(stock))
+
+    var successMessage = getStocklotsMessages.success.fetchData;
+     //send response
+     res.send({
+        error: 0,
+        msg: successMessage,
+        data: stocks,
+        totalRecords:totalCount
+    })
+    logger.info(`${LoggerMessages.infoMessages.exited} getStocklots`, { filepath: filePath });
+
+}
+
 export default {
     getStocklotByid,
     getAllstocksLotsforCompany,
-    getStocklots
+    getStocklots,
+    getStockLotsByShipmentProductId
 }

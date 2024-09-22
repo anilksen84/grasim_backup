@@ -31,7 +31,7 @@ const viewOrder = async (value) => {
     o.order_expected_date,
     o.order_description,
     o.order_status,	
-    o2.order_number as linked_order_number,
+    o2.order_number as linked_order_number, 
     o.asset_id,
     o.created_date,
     o.created_by,
@@ -58,7 +58,7 @@ WHERE o.order_id = $orderId
 };
 
 const getOrderProduct = async (value) => {
-    const result = await sequelize.query(`SELECT op.order_product_id, p.product_id,p.product_name, op.product_description, p.product_type_id, op.product_uom,op.product_qty, op.GLM, op.MPG, op.blend_percentage, op.GPG
+    const result = await sequelize.query(`SELECT op.order_product_id, p.product_id,p.product_name, p.product_classification, p.birla_fibre_name, op.product_description, p.product_type_id, op.product_uom,op.product_qty, op.GLM, op.MPG, op.blend_percentage, op.GPG
   FROM order_product op INNER JOIN product p ON p.product_id= op.product_id WHERE op.order_id = $orderId AND op.is_deleted = 0;`,
         {
             bind: value,
@@ -631,28 +631,38 @@ const downloadIncomingOrders = async (value) => {
         op.blend_percentage,
         op.GLM,
         op.MPG,
-        op.GPG
+        op.GPG,
+         o1.order_number as linked_order_number,
+                vwc2.company_name as linked_buyer_name,
+                p1.product_name as linked_buyer_product_name,
+                op1.product_qty as linked_buyer_product_qty,
+                op1.product_uom as linked_buyer_product_uom
 
     
 FROM orders
 
-INNER JOIN order_product op ON op.order_id = orders.order_id AND op.Is_deleted=0
-INNER JOIN product p ON p.product_id = op.product_id
+LEFT JOIN order_product op ON op.order_id = orders.order_id AND op.Is_deleted=0
+LEFT JOIN product p ON p.product_id = op.product_id
 
 INNER JOIN vw_companies vwc ON vwc.company_key_id = orders.order_company_key_id
 INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = orders.supplier_company_key_id
 LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id    
 left outer join order_linking ol on orders.order_id=ol.linked_order_id AND ol.is_deleted=0
 left outer join orders o on o.order_id=ol.order_id
+-- from here added for linking details
+LEFT JOIN orders o1 ON o1.order_id = ol.linked_order_id
+LEFT JOIN vw_companies vwc2  ON vwc2.company_key_id = ol.linked_company_key_id
+LEFT JOIN order_product op1 ON op1.order_id = ol.linked_order_id
+LEFT JOIN product p1 ON p1.product_id = op1.product_id
 
 WHERE 
 orders.supplier_company_key_id = ANY($orderCompanyKeyIds::int[])
     AND orders.is_deleted = 0 
     AND (orders.order_status != 'Open')
     AND (	$searchText :: varchar is NULL 
-        OR vwc.company_name like concat('%', $searchText :: varchar, '%')
-        OR orders.order_number like concat('%', $searchText :: varchar, '%')
-        OR orders.order_description like concat('%', $searchText :: varchar, '%')                
+       OR vwc.company_name ILIKE  concat( $searchText::varchar, '%')
+        OR orders.order_number ILIKE  concat( $searchText::varchar, '%')
+        OR orders.order_description ILIKE  concat( $searchText::varchar, '%')              
     )
         AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
             OR (orders.order_date >= CAST($fromDate::DATE AS DATE)  
@@ -734,7 +744,7 @@ const getOutgoingOrders = async (value) => {
         ) AS subquery
         WHERE
             $dbParamText::VARCHAR = '' OR shipment_status = $dbParamText
-        ORDER BY subquery.order_id DESC
+    ORDER BY subquery.order_id DESC
         LIMIT $pageSize OFFSET $recordStartCount;
         `,
         {
@@ -829,8 +839,8 @@ const downloadOutgoingOrders = async (value) => {
         orders.order_date, orders.order_expected_date, orders.order_description, 
         orders.order_status, 
          (CASE 
-            WHEN order_status = 'Fulfilled' THEN 'Completed'
-            WHEN order_status = 'Cancelled' THEN 'Cancelled'
+            WHEN orders.order_status = 'Fulfilled' THEN 'Completed'
+            WHEN orders.order_status = 'Cancelled' THEN 'Cancelled'
             WHEN (
                     SELECT COUNT(shipment_id) FROM shipment 
                         WHERE asset_id = orders.asset_id 							
@@ -841,7 +851,7 @@ const downloadOutgoingOrders = async (value) => {
         orders.is_order_placed,
         orders.is_linked, orders.is_deleted, orders.is_cancelled, orders.asset_id,
         orders.created_date, orders.created_by, orders.modified_date, orders.modified_by,
-        is_read,
+        orders.is_read,
         p.product_name,
         op.product_description,
         op.product_qty,
@@ -849,7 +859,12 @@ const downloadOutgoingOrders = async (value) => {
         op.blend_percentage,
         op.GLM,
         op.MPG,
-        op.GPG
+        op.GPG,
+        o1.order_number as linked_order_number,
+                vwc2.company_name as linked_buyer_name,
+                p1.product_name as linked_buyer_product_name,
+                op1.product_qty as linked_buyer_product_qty,
+                op1.product_uom as linked_buyer_product_uom
     
 FROM orders
 
@@ -858,21 +873,28 @@ LEFT JOIN product p ON p.product_id = op.product_id
 
 INNER JOIN vw_companies vwc ON vwc.company_key_id = orders.supplier_company_key_id
 INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = orders.order_company_key_id
-LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id    
+LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id  
+-- from here added for linking details
+LEFT JOIN order_linking ol ON ol.order_id = orders.order_id
+LEFT JOIN orders o1 ON o1.order_id = ol.linked_order_id
+LEFT JOIN vw_companies vwc2  ON vwc2.company_key_id = ol.linked_company_key_id
+LEFT JOIN order_product op1 ON op1.order_id = ol.linked_order_id
+LEFT JOIN product p1 ON p1.product_id = op1.product_id   
 
 WHERE 
-    order_company_key_id  = ANY($orderCompanyKeyIds::int[])
+    orders.order_company_key_id  = ANY($orderCompanyKeyIds::int[])
     AND orders.is_deleted = 0 
-    AND (	$searchText :: varchar is NULL 
-        OR vwc.company_name like concat('%', $searchText :: varchar, '%')
-        OR orders.order_number like concat('%', $searchText :: varchar, '%')
-        OR orders.order_description like concat('%', $searchText :: varchar, '%')                
-    )
+     AND (
+                    $searchText::varchar = ''
+                    OR vwc.company_name ILIKE  concat( $searchText::varchar, '%')
+                    OR orders.order_number ILIKE  concat( $searchText::varchar, '%')
+                    OR orders.order_description ILIKE  concat( $searchText::varchar, '%')
+                )
         AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
             OR (orders.order_date >= CAST($fromDate::DATE AS DATE)  
     AND orders.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
     ) 
-    ORDER BY orders.created_date DESC ;`,
+ ORDER BY orders.order_id DESC ;`,
         {
             bind: value,
             type: QueryTypes.SELECT

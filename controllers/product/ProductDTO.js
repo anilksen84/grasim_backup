@@ -24,6 +24,9 @@ class ProductDTO {
     modifiedDate
     productTypeName
     companyTypeName
+    productClassification
+    birlaFibreName
+    countValue
 }
 
 export default ProductDTO

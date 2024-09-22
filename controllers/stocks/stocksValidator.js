@@ -19,8 +19,20 @@ const getStocklotsValidator = Joi.object().keys({
     pageSize : Joi.number().required(),
     pageNumber: Joi.number().required(),
 }).options({abortEarly: false});
+
+const getStockLotsByShipmentProductId = Joi.object().keys({
+    companyKeyid : Joi.number().required(),
+    shipmentProductId: Joi.number().required(),
+    fromDate: Joi.date().allow(""),
+    toDate: Joi.date().allow(""),
+    searchText: Joi.string().required().allow("").default(""),
+    pageSize : Joi.number().required(),
+    pageNumber: Joi.number().required(),
+}).options({abortEarly: false});
+
 export default {
     getAllstocksLotsforCompanyvalidator,
     getStocklotByidValidator,
-    getStocklotsValidator
+    getStocklotsValidator,
+    getStockLotsByShipmentProductId
 }

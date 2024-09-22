@@ -99,6 +99,21 @@ class ShipmentEntity {
 
     }
 
+    checkSameProduct(invoice_number, buyer_name, product) {
+        return this.shipmentEntities.filter((entity) => entity.invoice_number == invoice_number)
+        .filter((entity) => entity.product == product)
+        .filter((entity) => entity.buyer_name == buyer_name)
+
+    }
+
+    getProductWithBlend(invoice_number, buyer_name, product,blend_percentage) {
+        return this.shipmentEntities.filter((entity) => entity.invoice_number == invoice_number)
+        .filter((entity) => entity.blend_percentage == blend_percentage)
+        .filter((entity) => entity.product == product)
+        .filter((entity) => entity.buyer_name == buyer_name)
+
+    }
+
 }
 
 class ProductEntity {
@@ -118,6 +133,9 @@ class ProductEntity {
 //TODO: errors should be logs
 const uploadFile = async (req, res) => {
     const { companyId, userId, companyTypeId } = req.user
+    // const companyId = 888
+    // const userId = 61
+    // const companyTypeId = 3
     const validationErrors = []
     const rows = []
     const headers = []
@@ -142,7 +160,7 @@ const uploadFile = async (req, res) => {
 
 
     // 1
-    if (name.slice(name.length - 3, name.length) !== 'csv') {
+    if (name.slice(name.length - 4, name.length) !== 'xlsx') {
         res.status(httpStatus.UNSUPPORTED_MEDIA_TYPE)
             .send({
                 success: false,
@@ -156,28 +174,59 @@ const uploadFile = async (req, res) => {
     // 2
     await uploadService.uploadFile(file, uploadPath)
 
-    const workbook = XLSX.readFile(uploadPath, { header: 1 });
+    const workbook = XLSX.readFile(uploadPath, {header: 1,cellDates: true,raw: false,dateNF: 'dd/MM/yyyy',sourceMap: true,
+        inlineSourceMap: true});
+
+        console.log('wehere',workbook.SheetNames)
+
+        if (workbook.SheetNames.length > 1) {
+            res.status(412).send({
+                success: false,
+                errors: "Multiple sheets are not allowed. ONLY 1 sheet with the default format is allowed. "
+            })
+            return
+        }
+
+       
 
     workbook.SheetNames.forEach((sheetName) => {
-        var header = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], {
-            header: 1, raw: false,
-            dateNF: ['DD-MM-YYYY']
-        })[0]
+        var header = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header:1, blankrows:true, raw: false,
+            dateNF: ['DD-MMM-YYYY']})[0]
 
-        var temp = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], {
-            defval: "", header: 0,
-            raw: false
-        })
+           // console.log('headerAnil',header)
+
+       // var header = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName][0])
+
+       
+        
+        var temp = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { defval: "" , header: 0,blankrows:true,
+        raw: false})
+
+       // console.log('headerAnil',temp)
         //3
         rows.push(...temp)
         headers.push(...header)
-        console.log('Data5010', temp)
+       // console.log('Data5010',temp)
     })
-    //console.log('Data',rows)
-    rows.map((r, index) => {
+    
+
+    
+
+    if (rows.length > 100) {
+        res.status(412).send({
+            success: false,
+            errors: "Only up to 100 rows are allowed in a file. To add more, please upload in a separate file. "
+        })
+        return
+    }
+
+    
+   
+    rows.map((r, index) => {        
+        //console.log('second',index)
         const row = uploadService.toString(r)
         row.companyTypeId = companyTypeId
-
+        //console.log('frist',row);
         //4
         if (type == 'Order') {
             logger.info(`${LoggerMessages.infoMessages.entered} OrderUpload`, { filepath: filePath })
@@ -203,8 +252,6 @@ const uploadFile = async (req, res) => {
 
             data = uploadValidator.ShipmentValidator.validate(row)
 
-
-
             if (data.error) {
                 data.error.details.map((err) => {
                     let columnNumber = getColumnNumber(headers.indexOf(err.path[0]))
@@ -220,9 +267,9 @@ const uploadFile = async (req, res) => {
         }
 
         if (type == 'Product') {
-            if (!req.user.isAdmin) {
-                throw new APIError(httpStatus.FORBIDDEN, "PERMISSION DENIED")
-            }
+            // if (!req.user.isAdmin) {
+            //     throw new APIError(httpStatus.FORBIDDEN, "PERMISSION DENIED")
+            // }
             data = uploadValidator.ProductValidator.validate(row)
 
             if (data.error) {
@@ -239,10 +286,19 @@ const uploadFile = async (req, res) => {
 
 
     })
+   
     if (validationErrors.length > 0) {
         res.status(412).send({
             success: false,
             errors: [...validationErrors]
+        })
+        return
+    }
+
+    if (rows.length == 0) {
+        res.status(412).send({
+            success: false,
+            errors: "Please fill all required fields. "
         })
         return
     }

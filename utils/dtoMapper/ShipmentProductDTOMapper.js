@@ -15,6 +15,16 @@ class ShipmentProductDTOMapper extends IDTOMapper {
         shipmentProduct.productId = data.product_id
         shipmentProduct.productName = data.product_name
         shipmentProduct.productTypeName = data.product_type_name
+        shipmentProduct.productTypeId = data.product_type_id
+        shipmentProduct.productClassification = data.product_classification
+        shipmentProduct.birlaFibreName = data.birla_fibre_name
+        shipmentProduct.mpg = data.mpg
+        shipmentProduct.glm = data.glm
+        shipmentProduct.fabricGsm = data.fabric_gsm
+        shipmentProduct.fabricWidth = data.fabric_width
+        shipmentProduct.epi = data.epi
+        shipmentProduct.ppi = data.ppi
+        shipmentProduct.selectedProcess = data.selected_process
         shipmentProduct.productDescription = data.product_description
         shipmentProduct.productQty = data.product_qty
         shipmentProduct.productUom = data.product_uom
