@@ -42,7 +42,8 @@ const getAllProducts = async (result) => {
 
 // SERVICE TO GET PRODUCTS BY COMPANY FKP
 const getProductsByCompanyID = async (result) => {
-    const products = await productDAO.getProductsByCompanyID(result.companyId) // PASSING A COMPANY ID
+    console.log("resultresultresult",result)
+    const products = await productDAO.getProductsByCompanyID(result) // PASSING A COMPANY ID
     return products.map((product) => new ProductDTOMapper().map(product))
 }
 
