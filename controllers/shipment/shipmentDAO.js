@@ -1472,7 +1472,7 @@ const getReceivedShipmentId = async (value) => {
 const getStockLotId = async (value) => {
   console.log('getStockLotId',value)
   const res = await sequelize.query(
-    `SELECT stock_lot_id FROM stock_lots 
+    `SELECT stock_lot_id,blend_percentage FROM stock_lots 
     WHERE shipment_id=$receivedShipmentId 
         AND product_id = $consumeProductId 
          AND is_deleted=0`,
@@ -1481,14 +1481,14 @@ const getStockLotId = async (value) => {
       type: QueryTypes.SELECT,
     }
   );
-
+return res
   //AND company_key_id =$companyKeyId
 
-  if (res.length > 0) {
-    return res[0].stock_lot_id;
-  } else {
-    return 0;
-  }
+  // if (res.length > 0) {
+  //   return res[0].stock_lot_id;
+  // } else {
+  //   return 0;
+  // }
 };
 
 const getLinkOrderId = async (value) => {
@@ -3804,6 +3804,20 @@ VALUES ((SELECT MAX(shipment_product_id) from shipment_product)+1,$shipmentId, $
   );
 };
 
+const insertIntoShipmentProductShipmentCsv = async (value) => {
+  //console.log("till", value);
+  return await sequelize.query(
+    `INSERT INTO shipment_product(shipment_product_id,shipment_id, shipment_product_lot_no, blend_percentage,
+    product_id, product_description, product_qty, product_qty_received, product_uom, created_by)
+VALUES ((SELECT MAX(shipment_product_id) from shipment_product)+1,$shipmentId, $shipmentProductLotNo, $blendPercentage,
+    $productId, $productDescription, $productQty, $productQty, $productUom, $userId);`,
+    {
+      bind: value,
+      type: QueryTypes.INSERT,
+    }
+  );
+};
+
 const selectIsReceived = async (value) => {
   return await sequelize.query(
     `SELECT is_received,is_shipped FROM shipment WHERE shipment_id = $shipmentId;`,
@@ -4399,8 +4413,8 @@ const checkProductExists = async (value) => {
 const insertProduct = async (value) => {
   console.log(value);
   const res = await sequelize.query(
-    `INSERT INTO product (product_id,product_name, product_description,  product_type_id,product_uom,created_by)
-    VALUES ((select MAX(product_id) from product) + 1, $productName, $product_description, $product_categorytype_id, $product_uom,$userId);`,
+    `INSERT INTO product (product_id,product_name, product_description,  product_type_id,product_uom,product_classification,count_value,product_count,birla_fibre_name,created_by)
+    VALUES ((select MAX(product_id) from product) + 1, $productName, $product_description, $product_categorytype_id, $product_uom,$product_classification,$count_value,$count_value,$birla_fibre_name,$userId);`,
     {
       bind: value,
       type: QueryTypes.INSERT,
@@ -4597,6 +4611,7 @@ const getProductUom = async (result) => {
 };
 
 const checkFibreNameExists = async (value) => {
+  console.log('checkFibreNameExists',value)
   const res = await sequelize.query(
     `SELECT COUNT(*) FROM birla_fibre_names 
                                             WHERE birla_fibre_name = $birlaFibreName and is_deleted=0;`,
@@ -4985,6 +5000,7 @@ export default {
   getShipmentProductsForCsv,
   getStockLotsByProductIdGFMFFM,
   getStockLotsByProductIdBlend,
-  getStockLotsByProductIdBlendGFM
+  getStockLotsByProductIdBlendGFM,
+  insertIntoShipmentProductShipmentCsv
   
 };

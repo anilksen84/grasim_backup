@@ -15,6 +15,10 @@ import {
   validateProductStockLot,
   validateProductStockLots,
 } from "./MassBalancingFunctions.js";
+import {
+  validateProductStockLotCsv,
+ // validateProductStockLots,
+} from "./MassBalancingFunction.js";
 import processLossDAO from "../processLoss/processLossDAO.js";
 import ProductDTOMapper from "../../utils/dtoMapper/ProductDTOMapper.js";
 
@@ -1907,15 +1911,13 @@ const uploadProductServices = async (value, companyId, userId) => {
         }
 
         const checkFibreName =
-          await value.checkFibreNameExists(
-            data1[i].product_name
-          );
+          await shipmentDAO.checkFibreNameExists({birlaFibreName:data1[i].product_birla_fibre_name});
 
         if (checkFibreName < 1) {
           const err_message =
             "Row no # " +
             rowcount +
-            " Birla Fibre Name #" + data1[i].product_birla_fibre_name + " Not Exists";
+            " Birla Fibre Name #" + data1[i].product_birla_fibre_name + " not Exists";
           // console.log('buyer1 ', err_message)
 
           errors.push({ err_message });
@@ -2008,7 +2010,8 @@ console.log('value',value)
     product.fabric_width = value.fabric_width;
     product.shipped_qty_val = value.productQty;
     product.blendPercentageCsv = value.blendPercentage
-    const [minQty, maxQty] = validateProductStockLot(
+    product.consumed_blend_percentage = value.consumedBlendPercentage
+    const [minQty, maxQty] = validateProductStockLotCsv(
       product,
       processLossDict
     );
@@ -2297,6 +2300,31 @@ const uploadShipmentServices = async (value, companyId, userId) => {
          errors.push({ err_message });
        } */
 
+         
+         if (companyType == 9) {
+          mpg = data1[i].mtr_per_garment
+          glm = data1[i].grams_per_linear_mtr
+          ppi = data1[i].picks_per_inch
+          epi = data1[i].ends_per_inch
+          fabric_width = data1[i].fabric_width
+          gsm = data1[i].gram_per_sqr_mtr
+        }
+
+        if (companyType == 4) {
+            ppi = data1[i].picks_per_inch
+            epi = data1[i].ends_per_inch
+            fabric_width = data1[i].fabric_width
+            gsm = data1[i].gram_per_sqr_mtr
+           
+        }
+        if (companyType == 3) {
+            ppi = data1[i].picks_per_inch
+            epi = data1[i].ends_per_inch
+            fabric_width = data1[i].fabric_width
+            gsm = data1[i].gram_per_sqr_mtr
+           
+        }
+
      
 
       var linkedForestId = 0;
@@ -2442,10 +2470,7 @@ const uploadShipmentServices = async (value, companyId, userId) => {
             }
 
         if (productId > 0) {
-          if (data1[i].blend_percentage == "") {
-            data1[i].blend_percentage = 100;
-          }
-
+          
           var shipmentProductId = await getShipmentProductIdCsvServices({
             shipmentId: shipmentId,
             productId: productId,
@@ -2775,7 +2800,7 @@ const uploadShipmentServices = async (value, companyId, userId) => {
                     companyKeyId: companyId,
                   });
 
-                  if(stockLotId < 1) {
+                  if(stockLotId.length < 1) {
                     const err_message =
                         "Row no # " +
                         rowcount +
@@ -2784,9 +2809,9 @@ const uploadShipmentServices = async (value, companyId, userId) => {
                       errors.push({ err_message });
                   }
 
-                  console.log("stockLotId", stockLotId);
+                 
 
-                if (stockLotId > 0) {
+                if (stockLotId.length > 0) {
                   //  console.log("hr2", data1[i].consumed_quantity);
 
                     const res5 = await sequelize.query(
@@ -2801,7 +2826,7 @@ const uploadShipmentServices = async (value, companyId, userId) => {
                         shipmentProductLotId: shipmentProductLotId,
                         shipmentProductId: shipmentProductId,
                         companyKeyId: companyId,
-                        stockLotId: stockLotId,
+                        stockLotId: stockLotId[0].stock_lot_id,
                         consumeProductQty: data1[i].consumed_quantity,
                         userId: userId,
                       });
@@ -2824,10 +2849,12 @@ const uploadShipmentServices = async (value, companyId, userId) => {
                       gsm: gsm,
                       blendPercentage: data1[i].blend_percentage,
                       consumeProductQty: data1[i].consumed_quantity,
-                      productQty: data1[i].product_quantity
+                      productQty: data1[i].product_quantity,
+                      consumedBlendPercentage: stockLotId[0].blend_percentage,
                     });
 
-                 //   console.log('MinMax', checkStockProduct.length)
+                    console.log('MinMax', checkStockProduct.length)
+                    console.log('MinMax2', checkStockProduct)
 
                     if (checkStockProduct.length > 0) {
 
@@ -2991,7 +3018,7 @@ const uploadShipmentServices = async (value, companyId, userId) => {
 };
 
 const addShipmentProductCsv = async (value) => {
-  await shipmentDAO.insertIntoShipmentProductShipment(value);
+  await shipmentDAO.insertIntoShipmentProductShipmentCsv(value);
 
   const res = await sequelize.query(
     `SELECT MAX(shipment_product_id) as id from shipment_product`

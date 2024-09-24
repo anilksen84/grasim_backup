@@ -37,13 +37,20 @@ export const FinishedOrGreigeToGarmentConversion = (
   
   export const YarnToGreigeConversion = (shippedQty, processLossFactor, data) => {
     console.log("formulaAppiled",'YarnToGreigeConversion');
+    console.log("formulaAppiled2",data.consumed_blend_percentage);
     const shippedQtyInKg =
       ((data.fabric_width / 39.4) * data.fabric_gsm * shippedQty) / 1000;
+    // const minQty =
+    //   (shippedQtyInKg / ((100 - processLossFactor) / 100)) *
+    //   (data.blendPercentageCsv / 100);
+    // const maxQty = 1.15 * minQty;
+    // const formulaUsed = `(shippedQtyInKg / ((100 - processLossFactor) / 100)) * (data.blendPercentageCsv / 100) && (${shippedQtyInKg}/((100 - ${processLossFactor})/100)) * (${data.blend_percentage}/100)`;
+
     const minQty =
-      (shippedQtyInKg / ((100 - processLossFactor) / 100)) *
-      (data.blendPercentageCsv / 100);
-    const maxQty = 1.15 * minQty;
-    const formulaUsed = `(shippedQtyInKg / ((100 - processLossFactor) / 100)) * (data.blendPercentageCsv / 100) && (${shippedQtyInKg}/((100 - ${processLossFactor})/100)) * (${data.blend_percentage}/100)`;
+    ((shippedQtyInKg / ((100 - processLossFactor) / 100)) *
+    (data.blendPercentageCsv / 100))/ (data.consumed_blend_percentage/100);
+  const maxQty = 1.15 * minQty;
+  const formulaUsed = `((shippedQtyInKg / ((100 - processLossFactor) / 100)) * (blend_percentage of product / 100))/ (blend_percentage of consumed lot/100) && ((${shippedQtyInKg}/((100 - ${processLossFactor})/100)) * (${data.blendPercentageCsv}/100))/ (data.consumed_blend_percentage/100)`;
     console.log("formulaUsed",formulaUsed);
     return [minQty, maxQty, formulaUsed];
   };
@@ -55,12 +62,12 @@ export const FinishedOrGreigeToGarmentConversion = (
       (data.blendPercentageCsv / 100);
     const maxQty = 1.15 * minQty;
     const formulaUsed = `(shippedQty / ((100 - processLossFactor) / 100)) * (data.blendPercentageCsv / 100) && (${shippedQty}/((100 - ${processLossFactor})/100)) * (${data.blend_percentage}/100)`;
-    console.log("formulaUsed",formulaUsed);
+    //console.log("formulaUsed",formulaUsed);
     return [minQty, maxQty, formulaUsed];
   };
   
   // APPROACH 1 - In garment to brand with finished and greige lot need to be clubbed basis is_finishing = 0 before passing to product in services
-  export const validateProductStockLot = (product, processLossDict) => {
+  export const validateProductStockLotCsv = (product, processLossDict) => {
     console.log("productMass", product);
    // console.log("processLossDict['Designing']", processLossDict["Designing"]);
     let minQty = product.shipped_qty_val,
@@ -110,6 +117,7 @@ export const FinishedOrGreigeToGarmentConversion = (
         processLossDict["Spinning"],
         product
       );
+      
     }
     //console.log("minQty", minQty, "maxQty", maxQty, "formulaUsed", formulaUsed);
     return [minQty, maxQty, formulas];
