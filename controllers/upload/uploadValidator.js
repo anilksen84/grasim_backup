@@ -134,14 +134,14 @@ const OrderValidator = Joi.object().keys({
     'gpg*': Joi.alternatives().conditional('companyTypeId', [
         { is: COMPANIES.FLATKNITTER, then: Joi.number().required() }
     ]),
-    'glm*': Joi.alternatives().conditional('companyTypeId', [
-        { is: COMPANIES.GARMENT_MANUFACTURER, then: Joi.number().required().min(0.100).max(100.000).precision(3) }
-    ]),
-    'mpg*': Joi.alternatives().conditional('companyTypeId', [
-        { is: COMPANIES.GARMENT_MANUFACTURER, then: Joi.number().required().min(0.100).max(9.000).precision(3) }
-    ]),
+    // 'glm*': Joi.alternatives().conditional('companyTypeId', [
+    //     { is: COMPANIES.GARMENT_MANUFACTURER, then: Joi.number().required().min(0.100).max(100.000).precision(3) }
+    // ]),
+    // 'mpg*': Joi.alternatives().conditional('companyTypeId', [
+    //     { is: COMPANIES.GARMENT_MANUFACTURER, then: Joi.number().required().min(0.100).max(9.000).precision(3) }
+    // ]),
     'blend_percentage*': Joi.number().integer().required().min(1).max(100),
-    'link_purchase_order': Joi.alternatives().conditional('companyTypeId',
+    'link_purchase_order': Joi.alternatives().conditional('companyTypeId', 
         {
             is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.GARMENT_MANUFACTURER, COMPANIES.TRADER),
             then: Joi.string().regex(/[a-zA-Z0-9@,.:;{}\/&%()'"#*<>!$?+-_]$/, { invert: false }).max(300).allow("").required().error(errors => {
