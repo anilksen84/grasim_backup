@@ -136,7 +136,7 @@ const addOrderProduct = Joi.object().keys({
   companyKeyId: Joi.number().required(),
   productName: Joi.string().required(),
   productDescription: Joi.string().default('').allow('').max(300),
-  productQty: Joi.number().max(13).required(),
+  productQty: Joi.number().required(),
   productUom: Joi.string().required(),
   glm: Joi.number().default('').allow(''),
   mpg: Joi.number().default('').allow(''),  

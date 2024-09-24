@@ -40,6 +40,10 @@ class  OrderDTOMapper extends IDTOMapper{
         orderDto.cancellationReason = orderData.cancellation_reason;
         orderDto.cancellationDate = orderData.cancellation_date;
         orderDto.shipmentStatus = orderData.shipment_status != undefined ? orderData.shipment_status : null;
+        orderDto.linkedBuyerName =  orderData.linked_buyer_name
+        orderDto.linkedBuyerProductName = orderData.linked_buyer_product_name
+        orderDto.linkedBuyerProductQty = orderData.linked_buyer_product_qty
+        orderDto.linkedBuyerProductUom = orderData.linked_buyer_product_uom
         if(productData != undefined){
             orderDto.orderProducts = productData.map((product) => new OrderProductDTOMapper().map(product))
         } else if(orderData.product_name != undefined){
