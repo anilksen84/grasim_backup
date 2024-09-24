@@ -1,5 +1,6 @@
 // MASS BALANCING LOGIC BEGINS
 
+// FUNCTION CALLED WHEN USER SHIPS GARMENT PRODUCT
 export const FinishedToGarmentConversion = (
   shippedQty,
   processLossFactor,
@@ -7,10 +8,11 @@ export const FinishedToGarmentConversion = (
 ) => {
   const minQty = (shippedQty * data.mpg) / ((100 - processLossFactor) / 100);
   const maxQty = 1.15 * minQty;
-  const formulaUsed = `(shippedQty * data.mpg)/((100 - processLossFactor)/100) && (${shippedQty} * ${data.mpg})/((100 - ${processLossFactor})/100)`;
+  const formulaUsed = `(shippedQty * mpg)/((100 - processLossFactor)/100) && (${shippedQty} * ${data.mpg})/((100 - ${processLossFactor})/100)`;
   return [minQty, maxQty, formulaUsed];
 };
 
+// FUNCTION CALLED WHEN USER SHIPS FINISHED PRODUCT
 export const GreigeToFinishedConversion = (
   shippedQty,
   processLossFactor,
@@ -20,7 +22,7 @@ export const GreigeToFinishedConversion = (
     shippedQty /
     ((100 - ((processLossFactor * data.blend_percentage) / 100)) / 100);
   const maxQty = 1.15 * minQty;
-  const formulaUsed = `shippedQty/((100 - ((processLossFactor * data.blend_percentage) / 100)) / 100) && ${shippedQty}/((100 - ((${processLossFactor} * ${data.blend_percentage})/100))/100)`;
+  const formulaUsed = `shippedQty/((100 - ((processLossFactor * blend_percentage of product) / 100)) / 100) && ${shippedQty}/((100 - ((${processLossFactor} * ${data.blend_percentage})/100))/100)`;
   console.log(
     "minQty",
     minQty,
@@ -31,23 +33,25 @@ export const GreigeToFinishedConversion = (
   return [minQty, maxQty, formulaUsed];
 };
 
+// FUNCTION CALLED WHEN USER SHIPS GREIGE PRODUCT
 export const YarnToGreigeConversion = (shippedQty, processLossFactor, data) => {
   const shippedQtyInKg =
     ((data.fabric_width / 39.4) * data.fabric_gsm * shippedQty) / 1000;
   const minQty =
-    (shippedQtyInKg / ((100 - processLossFactor) / 100)) *
-    (data.blend_percentage / 100);
+    ((shippedQtyInKg / ((100 - processLossFactor) / 100)) *
+    (data.blend_percentage / 100))/ (data.consumed_blend_percentage/100);
   const maxQty = 1.15 * minQty;
-  const formulaUsed = `(shippedQtyInKg / ((100 - processLossFactor) / 100)) * (data.blend_percentage / 100) && (${shippedQtyInKg}/((100 - ${processLossFactor})/100)) * (${data.blend_percentage}/100)`;
+  const formulaUsed = `((shippedQtyInKg / ((100 - processLossFactor) / 100)) * (blend_percentage of product / 100))/ (blend_percentage of consumed lot/100) && ((${shippedQtyInKg}/((100 - ${processLossFactor})/100)) * (${data.blend_percentage}/100))/ (data.consumed_blend_percentage/100)`;
   return [minQty, maxQty, formulaUsed];
 };
 
+// FUNCTION CALLED WHEN USER SHIPS YARN PRODUCT
 export const FibreToYarnConversion = (shippedQty, processLossFactor, data) => {
   const minQty =
     (shippedQty / ((100 - processLossFactor) / 100)) *
     (data.blend_percentage / 100);
   const maxQty = 1.15 * minQty;
-  const formulaUsed = `(shippedQty / ((100 - processLossFactor) / 100)) * (data.blend_percentage / 100) && (${shippedQty}/((100 - ${processLossFactor})/100)) * (${data.blend_percentage}/100)`;
+  const formulaUsed = `(shippedQty / ((100 - processLossFactor) / 100)) * (blend_percentage of product / 100) && (${shippedQty}/((100 - ${processLossFactor})/100)) * (${data.blend_percentage}/100)`;
   return [minQty, maxQty, formulaUsed];
 };
 
