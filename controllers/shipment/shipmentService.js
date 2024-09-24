@@ -1873,6 +1873,7 @@ console.log('value',value)
     product.fabric_gsm = value.gsm;
     product.fabric_width = value.fabric_width;
     product.shipped_qty_val = value.productQty;
+    product.blendPercentageCsv = value.blendPercentage
     const [minQty, maxQty] = validateProductStockLot(
       product,
       processLossDict
@@ -1906,7 +1907,7 @@ console.log('value',value)
 
 
 const checkStockAddedCorrectly = async (value) => {
- // console.log('newlogic', value)
+  //console.log('newlogic', value)
   // get Product Count
   const productDetails = await shipmentDAO.getProductCount({ productId: value.productId });
 
@@ -1922,8 +1923,8 @@ const checkStockAddedCorrectly = async (value) => {
     maxBlend = 100
   }
 
-
-  const consumeProductCount = await shipmentDAO.getStockLotsByProductId({
+if(value.companyType == 3 || value.companyType == 2 ) {
+  var consumeProductCount = await shipmentDAO.getStockLotsByProductIdGFMFFM({
     companyKeyId: value.companyKeyId,
     productId: value.consumeProductId,
     companyId: value.companyId,
@@ -1932,11 +1933,49 @@ const checkStockAddedCorrectly = async (value) => {
     productCount: value.productCount
   });
 
-  if (consumeProductCount < 1) {
-    return 0
-  }
+  var consumeBlendCount = await shipmentDAO.getStockLotsByProductIdBlendGFM({
+    companyKeyId: value.companyKeyId,
+    productId: value.consumeProductId,
+    companyId: value.companyId,
+    minBlend: minBlend,
+    maxBlend: maxBlend,
+    
+  });
 
-  return 1
+}else{
+
+  var consumeProductCount = await shipmentDAO.getStockLotsByProductId({
+    companyKeyId: value.companyKeyId,
+    productId: value.consumeProductId,
+    companyId: value.companyId,
+    minBlend: minBlend,
+    maxBlend: maxBlend,
+    productCount: value.productCount
+  });
+
+  var consumeBlendCount = await shipmentDAO.getStockLotsByProductIdBlend({
+    companyKeyId: value.companyKeyId,
+    productId: value.consumeProductId,
+    companyId: value.companyId,
+    minBlend: minBlend,
+    maxBlend: maxBlend,
+    
+  });
+
+
+
+}
+
+//spinner and GM count product not applicable - discussed with PM/IK/ST
+
+if(value.companyType == 5 || value.companyType == 2) {
+  consumeProductCount[0].count = 1
+}
+//console.log('consumeProductCount', consumeProductCount[0].count)
+
+  return [ consumeProductCount[0].count,  consumeBlendCount[0].count]
+
+  
 }
 
 
@@ -1945,7 +1984,7 @@ const processSelectionProduct = async (value) => {
   let processType
   let result = 0
   
-  if (value.process_selection == 'Garment manufacturing' && value.productTypeId == 5) {
+  if (value.process_selection == 'Garment maker' && value.productTypeId == 5) {
     processType = "GM"
     result = 1
   }
@@ -2045,18 +2084,18 @@ const uploadShipmentServices = async (value, companyId, userId) => {
 
       //const data4 = await sequelize.query(`select count(*) as checkexist13  from  vw_companies WHERE company_name='${supplier_companyname}'`);
 
-      if (buyerCompanyId < 1) {
+      // if (buyerCompanyId < 1) {
 
 
-        const err_message =
-          "Row no # " +
-          rowcount +
-          " Company does not exists for invoice order # " +
-          data1[i].invoice_number;
-        // console.log('buyer1 ', err_message)
+      //   const err_message =
+      //     "Row no # " +
+      //     rowcount +
+      //     " Company does not exists for invoice order # " +
+      //     data1[i].invoice_number;
+      //   // console.log('buyer1 ', err_message)
 
-        errors.push({ err_message });
-      }
+      //   errors.push({ err_message });
+      // }
 
       
 
@@ -2078,6 +2117,8 @@ const uploadShipmentServices = async (value, companyId, userId) => {
 
       const b_result = data6[0][0].result;
 
+      console.log('buyerCheck',b_result)
+
       if (b_result == 0) {
 
         let buyerAllowed = ''
@@ -2089,7 +2130,7 @@ const uploadShipmentServices = async (value, companyId, userId) => {
         }
 
         if(companyType == 3){
-           buyerAllowed = "Finish Fabric Manufacturer"
+           buyerAllowed = "Finish Fabric Manufacturer or Garment Manufacturer"
         }
         if(companyType == 2){
           buyerAllowed = "Greige Fabric Manufacturer"
@@ -2261,7 +2302,7 @@ const uploadShipmentServices = async (value, companyId, userId) => {
                   const err_message =
                     "Row no # " +
                     rowcount +
-                    " Selected product(s) do not belonged to the linked PO. Pls check and retry ";
+                    " Selected Shipped product(s) do not belonged to the linked PO. Pls check and retry ";
                   errors.push({ err_message });
               }
             }
@@ -2399,11 +2440,12 @@ const uploadShipmentServices = async (value, companyId, userId) => {
                 const consumeProductId = consumePro[0]
                 const consumeProductTypeId = consumePro[2]
                 let consumeProductUnit = consumePro[1]
+                let  intersectProducts = []
 
                 if(consumeProductId > 0) {
 
-                const intersectProducts = await shipmentDAO.getShipmentProductsForCsv({
-                  sellerCompanyKeyId: companyId,buyerCompanyKeyId:buyerCompanyId,productId:consumeProductId
+                intersectProducts = await shipmentDAO.getShipmentProductsForCsv({
+                  sellerCompanyKeyId: companyId,buyerCompanyKeyId:buyerCompanyId,productId:productId
                 });
 
               }
@@ -2435,7 +2477,7 @@ const uploadShipmentServices = async (value, companyId, userId) => {
                   mpg = data1[i].mtr_per_garment
                   glm = data1[i].grams_per_linear_mtr
 
-                  if ((data1[i].process_selection !== 'Garment manufacturing') && (data1[i].process_selection !== 'Finished fabric manufacturing')) {
+                  if ((data1[i].process_selection !== 'Garment maker') && (data1[i].process_selection !== 'Finished fabric manufacturing')) {
                     const err_message =
                       "Row no # " +
                       rowcount +
@@ -2503,11 +2545,11 @@ const uploadShipmentServices = async (value, companyId, userId) => {
 
                   if (companyType == 5) {
 
-                    if (data1[i].process_selection !== 'Garment manufacturing' && data1[i].process_selection !== 'Finished fabric manufacturing') {
+                    if (data1[i].process_selection !== 'Garment maker' && data1[i].process_selection !== 'Finished fabric manufacturing') {
                       const err_message =
                         "Row no # " +
                         rowcount +
-                        " Process Selection should be Garment manufacturing or  Finished fabric manufacturing for Company #Garment Manufacture";
+                        " Process Selection should be Garment maker or  Finished fabric manufacturing for Company #Garment Manufacture";
                       errors.push({ err_message });
                     } else {
                       const processSelection = await processSelectionConsumeProduct({ process_selection: data1[i].process_selection, consumeProductTypeId: consumeProductTypeId, productTypeId: productTypeId })
@@ -2558,15 +2600,35 @@ const uploadShipmentServices = async (value, companyId, userId) => {
                     productId: productId,
                     companyId: companyId,
                     blendPercentage: data1[i].blend_percentage,
-                    productCount:productCount
+                    productCount:productCount,
+                    companyType:companyType
                   });
 
-                  if (checkStockProduct == 0) {
+                  if (checkStockProduct[0] == 0) {
                     const err_message =
                       "Row no # " +
                       rowcount +
-                      " Stock not found with count product and Consumed Product Name # " + shipData[i].consumed_product;
+                      " Stock lot's count doesn't match with product's count. Please ensure that count value of stock is same as count value of product. # " + data1[i].consumed_product 
                     errors.push({ err_message });
+                  }
+
+                  if (checkStockProduct[1] == 0) {
+
+                  if(companyType == 3) {                      
+                        const err_message =
+                          "Row no # " +
+                          rowcount +
+                          " Blend mismatch : Please ensure that blend % of attached stock lot must be either within (+ -) 2% of the product's blend % or exactly 100%"
+                        errors.push({ err_message });
+                      }else{
+
+                        const err_message =
+                          "Row no # " +
+                          rowcount +
+                          " Blend mismatch : Please ensure that blend % of attached stock lot must be  within (+ -) 2% of the product's blend %"
+                        errors.push({ err_message });
+                      }
+
                   }
 
 
@@ -2610,8 +2672,8 @@ const uploadShipmentServices = async (value, companyId, userId) => {
                         userId: userId,
                       });
 
-                    console.log('WeChecked', consumeProductTypeId)
-                    console.log('WeChecked111', data1[i].process_selection)
+                 //   console.log('WeChecked', consumeProductTypeId)
+                  //  console.log('WeChecked111', data1[i].process_selection)
                     //Shivani Logic
 
 
@@ -2729,33 +2791,38 @@ const uploadShipmentServices = async (value, companyId, userId) => {
                 errors.push({ err_message });
               }
             } else {
-              const autoOrderNumber = await generateOrderCsv(
-                shipmentId,
-                data1[i].buyer_order_number,
-                userId
-              );
+
+              if(buyerCompanyId > 0) {
+                  const autoOrderNumber = await generateOrderCsv(
+                    shipmentId,
+                    data1[i].buyer_order_number,
+                    userId
+                  );
+
+                  if (autoOrderNumber == 0) {
+                    const err_message =
+                      "Row no # " +
+                      rowcount +
+                      " Error occured in generating auto-order for shipment linking";
+                    errors.push({ err_message });
+                    //const errorInsert = await errorInsertService(err_message, error_id, user_id);
+                  }
+                }
 
               //console.log('wehere',autoOrderNumber)
 
               
-              if (autoOrderNumber == 0) {
-                const err_message =
-                  "Row no # " +
-                  rowcount +
-                  " Error occured in generating auto-order for shipment linking";
-                errors.push({ err_message });
-                //const errorInsert = await errorInsertService(err_message, error_id, user_id);
-              }
+              
             }
           } else {
             const err_message =
-              "Row no # " + rowcount + " Product does exists please select vaild product";
+              "Row no # " + rowcount + " Product does not exists please select vaild product";
             errors.push({ err_message });
             //const errorInsert = await errorInsertService(err_message, error_id, user_id);
           }
         } else {
           const err_message =
-            "Row no # " + rowcount + " Product does exists please select vaild product";
+            "Row no # " + rowcount + " Product does not exists please select vaild product";
           errors.push({ err_message });
           //const errorInsert = await errorInsertService(err_message, error_id, user_id);
         }

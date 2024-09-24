@@ -1305,7 +1305,7 @@ const getLinkForestId = async (value) => {
 const getShipmentCountIsAdded = async (value) => {
   const res = await sequelize.query(
     `SELECT  COUNT(*) FROM shipment 
-    WHERE invoice_number = $invoiceNumber and is_deleted = 0 and created_by = $userId and created_date <= NOW() - INTERVAL '2 MINUTE'`,
+    WHERE invoice_number = $invoiceNumber and is_deleted = 0 and created_by = $userId and created_date <= NOW() - INTERVAL '1 MINUTE'`,
     {
       bind: value,
       type: QueryTypes.SELECT,
@@ -4358,7 +4358,7 @@ const checkInvoiceExists = async (value) => {
   );
 };
 
-const getStockLotsByProductId= async(results)=>{
+const getStockLotsByProductIdGFMFFM= async(results)=>{
 console.log('productCount', results)
       const res = await sequelize.query(`SELECT count(*)
       FROM stock_lots sl
@@ -4368,14 +4368,14 @@ console.log('productCount', results)
       INNER JOIN vw_companies vwc ON vwc.company_key_id = sl.supplier_company_key_id
       INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = sl.company_key_id
       LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id
-      WHERE (blend_percentage between $minBlend and $maxBlend OR blend_percentage = 100) AND sl.company_key_id IN (
+      WHERE  sl.company_key_id IN (
               SELECT company_key_id FROM vw_companies WHERE company_key_id = $companyKeyId
               UNION
               SELECT company_key_id FROM vw_companies WHERE parent_company_id = $companyId
           )
           AND (sl.product_qty - sl.product_consume_qty) > 0
           AND p.product_id =  $productId AND
-          ($productCount::varchar IS NULL OR string_to_array(p.product_count, ', ') <@ string_to_array($productCount::varchar, ', ') OR p.product_type_id NOT IN (2,3))
+          ($productCount = ANY (string_to_array(p.product_count,',')) OR p.product_count = $productCount)
           AND sl.is_deleted = 0;`,{
  
           type: QueryTypes.SELECT,
@@ -4383,6 +4383,85 @@ console.log('productCount', results)
       });
       return res;
   }
+
+  const getStockLotsByProductIdBlendGFM= async(results)=>{
+    console.log('productCount', results)
+          const res = await sequelize.query(`SELECT count(*)
+          FROM stock_lots sl
+          INNER JOIN product p ON p.product_id = sl.product_id
+          INNER JOIN product_type pt ON pt.product_type_id = p.product_type_id
+          LEFT OUTER JOIN shipment s ON s.shipment_id = sl.shipment_id
+          INNER JOIN vw_companies vwc ON vwc.company_key_id = sl.supplier_company_key_id
+          INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = sl.company_key_id
+          LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id
+          WHERE (blend_percentage between $minBlend and $maxBlend OR blend_percentage = 100) AND sl.company_key_id IN (
+                  SELECT company_key_id FROM vw_companies WHERE company_key_id = $companyKeyId
+                  UNION
+                  SELECT company_key_id FROM vw_companies WHERE parent_company_id = $companyId
+              )
+              AND (sl.product_qty - sl.product_consume_qty) > 0
+              AND p.product_id =  $productId 
+            
+              AND sl.is_deleted = 0;`,{
+     
+              type: QueryTypes.SELECT,
+                  bind: results
+          });
+          return res;
+      }
+
+  const getStockLotsByProductId= async(results)=>{
+    console.log('productCount1', results)
+          const res = await sequelize.query(`SELECT count(*)
+          FROM stock_lots sl
+          INNER JOIN product p ON p.product_id = sl.product_id
+          INNER JOIN product_type pt ON pt.product_type_id = p.product_type_id
+          LEFT OUTER JOIN shipment s ON s.shipment_id = sl.shipment_id
+          INNER JOIN vw_companies vwc ON vwc.company_key_id = sl.supplier_company_key_id
+          INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = sl.company_key_id
+          LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id
+          WHERE sl.company_key_id IN (
+                  SELECT company_key_id FROM vw_companies WHERE company_key_id = $companyKeyId
+                  UNION
+                  SELECT company_key_id FROM vw_companies WHERE parent_company_id = $companyId
+              )
+              AND (sl.product_qty - sl.product_consume_qty) > 0
+              AND p.product_id =  $productId AND
+              ($productCount = ANY (string_to_array(p.product_count,',')) OR p.product_count = $productCount)
+             
+              AND sl.is_deleted = 0;`,{
+     
+              type: QueryTypes.SELECT,
+                  bind: results
+          });
+          return res;
+      }
+
+      const getStockLotsByProductIdBlend= async(results)=>{
+        console.log('productCount1', results)
+              const res = await sequelize.query(`SELECT count(*)
+              FROM stock_lots sl
+              INNER JOIN product p ON p.product_id = sl.product_id
+              INNER JOIN product_type pt ON pt.product_type_id = p.product_type_id
+              LEFT OUTER JOIN shipment s ON s.shipment_id = sl.shipment_id
+              INNER JOIN vw_companies vwc ON vwc.company_key_id = sl.supplier_company_key_id
+              INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = sl.company_key_id
+              LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id
+              WHERE (sl.blend_percentage between $minBlend and $maxBlend) AND sl.company_key_id IN (
+                      SELECT company_key_id FROM vw_companies WHERE company_key_id = $companyKeyId
+                      UNION
+                      SELECT company_key_id FROM vw_companies WHERE parent_company_id = $companyId
+                  )
+                  AND (sl.product_qty - sl.product_consume_qty) > 0
+                  AND p.product_id =  $productId 
+                 
+                  AND sl.is_deleted = 0;`,{
+         
+                  type: QueryTypes.SELECT,
+                      bind: results
+              });
+              return res;
+          }
 
 const getProductCount = async(results)=>{
     const resp = await sequelize.query(`SELECT product_count,product_uom          
@@ -4583,9 +4662,11 @@ const updateShipmentCsvStatus = async (value) => {
 };
 
 const getShipmentProductsForCsv = async (value) => {
+  console.log('consumed Product', value)
   return await sequelize.query(
-    `SELECT DISTINCT product_id from product
-                                    WHERE product_type_id IN (
+    `SELECT product_id
+FROM product
+WHERE product_type_id IN  (
                                                                 SELECT product_type_id FROM product_access_map 
                                                                     WHERE company_type_id IN (
                                                                             SELECT company_role_id FROM company_roles_mapping 
@@ -4593,10 +4674,9 @@ const getShipmentProductsForCsv = async (value) => {
                                                                     ) 
                                                                     AND map_type='SHP' AND is_deleted = 0
                                                             )
-                                            AND is_deleted=0 and product_id = $productId
-      INTERSECT
-      SELECT DISTINCT product_id from product
-                                    WHERE product_type_id IN (
+                                            
+
+AND product_type_id IN (
                                                                 SELECT product_type_id FROM product_access_map 
                                                                     WHERE company_type_id IN (
                                                                             SELECT company_role_id FROM company_roles_mapping 
@@ -4604,7 +4684,7 @@ const getShipmentProductsForCsv = async (value) => {
                                                                     ) 
                                                                     AND map_type='ORP' AND is_deleted = 0
                                                             )
-                                            AND is_deleted=0 and product_id = $productId`,
+															AND is_deleted=0 and product_id = $productId`,
     {
       bind: value,
       type: QueryTypes.SELECT,
@@ -4838,6 +4918,9 @@ export default {
   deleteShipmentCsv,
   generateOrderCsv,
   updateShipmentCsvStatus,
-  getShipmentProductsForCsv
+  getShipmentProductsForCsv,
+  getStockLotsByProductIdGFMFFM,
+  getStockLotsByProductIdBlend,
+  getStockLotsByProductIdBlendGFM
   
 };

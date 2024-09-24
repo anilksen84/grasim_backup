@@ -12,28 +12,47 @@ const TWO_YEAR = 2 * 365 * 24 * 60 * 60 * 1000
 //4,8,5,2,3,7
 const OrderValidator = Joi.object().keys({
     companyTypeId: Joi.number().required(),
-    'purchase_order*': Joi.string().regex(/^[+=#?-].*/, { invert: true }).required().error(errors => {
+    'purchase_order*': Joi.string().regex(/[a-zA-Z0-9@,.:;{}\/&%()'"#*<>!$?+-_]$/, { invert: false }).max(300).required().error(errors => {
         errors.forEach(err => {
             switch (err.code) {
                 case "string.pattern.invert.base":
-                    err.message = "purchase_order* CANNOT START WITH + or = or # or @ or - or ?";
+                    err.message = "purchase_order CANNOT START WITH + or = or # or @ or - or ?";
                     break;
+                    case "string.pattern.base":
+                        err.message = "Purchase Order - Only A-Z, a-z, 0-9, _@,.:;{}()\/&%'#*<>!$?- are allowed";
+                        break;
+                    case "string.empty":
+                        err.message = "Purchase Order is required";
+                        break;
+                    case "string.max":
+                            err.message = "Purchase Order must be at most 300 characters";
+                            break;
                 default:
                     break;
             }
         });
         return errors;
     }),
-    'order_date*': Joi.date().format(['DD/MM/YYYY', 'DD-MM-YYYY']).raw().min('01-01-2019').max(Date.now() + ONE_YEAR).required(),
-    'order_expected_date': Joi.date().format(['DD/MM/YYYY', 'DD-MM-YYYY']).raw()
+    'order_date*': Joi.date().format(['DD-MM-YYYY']).raw().min('01-02-2018').max(Date.now() + ONE_YEAR).required(),
+    'order_expected_date': Joi.date().format(['DD-MM-YYYY']).raw()
         .greater(Joi.ref('order_date*'))
         .less(Joi.ref('order_date*', { adjust: value => new Date(value).getTime() + TWO_YEAR })),
-    'supplier_company_name*': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).required().error(errors => {
+
+    'supplier_company_name*': Joi.string().regex(/[a-zA-Z0-9@,.:;{}\/&%()'"#*<>!$?+-_]$/, { invert: false }).max(300).required().error(errors => {
         errors.forEach(err => {
             switch (err.code) {
                 case "string.pattern.invert.base":
                     err.message = "CANNOT START WITH + or = or # or @ or -";
                     break;
+                    case "string.pattern.base":
+                        err.message = "Supplier Company Name - Only A-Z, a-z, 0-9, _@,.:;{}()\/&%'#*<>!$?- are allowed";
+                        break;
+                    case "string.empty":
+                        err.message = "Supplier Company Name is required";
+                        break;
+                    case "string.max":
+                            err.message = "Supplier Company Name must be at most 300 characters";
+                            break;
                 default:
                     break;
             }
@@ -57,25 +76,41 @@ const OrderValidator = Joi.object().keys({
                 })
             }
         ]),
-    'order_description': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).allow("").required(),
-    'product*': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).required().error(errors => {
+    'order_description': Joi.string().regex(/[a-zA-Z0-9@,.:;{}\/&%()'"#*<>!$?+-_]$/, { invert: false }).max(300).allow("").required(),
+    'product*': Joi.string().regex(/[a-zA-Z0-9@,.:;{}\/&%()'"#*<>!$?+-_]$/, { invert: false }).max(300).required().error(errors => {
         errors.forEach(err => {
             switch (err.code) {
                 case "string.pattern.invert.base":
                     err.message = "CANNOT START WITH + or = or # or @ or -";
                     break;
+                    case "string.pattern.base":
+                        err.message = "Product - Only A-Z, a-z, 0-9, _@,.:;{}()\/&%'#*<>!$?- are allowed";
+                        break;
+                    case "string.empty":
+                        err.message = "Product is required";
+                        break;
+                    case "string.max":
+                            err.message = "Product must be at most 300 characters";
+                            break;
                 default:
                     break;
             }
         });
         return errors;
     }),
-    'product_description': Joi.string().regex(/^[+=#?@-].*/, { invert: true }).allow("").required().error(errors => {
+    'product_description': Joi.string().regex(/[a-zA-Z0-9@,.:;{}\/&%()'"#*<>!$?+-_]$/, { invert: false }).max(300).allow("").required().error(errors => {
         errors.forEach(err => {
             switch (err.code) {
                 case "string.pattern.invert.base":
                     err.message = "CANNOT START WITH + or = or # or @ or -";
                     break;
+                    case "string.pattern.base":
+                        err.message = "Product Description - Only A-Z, a-z, 0-9, _@,.:;{}()\/&%'#*<>!$?- are allowed";
+                        break;
+                    
+                    case "string.max":
+                            err.message = "Product Description must be at most 300 characters";
+                            break;
                 default:
                     break;
             }
@@ -105,16 +140,23 @@ const OrderValidator = Joi.object().keys({
     'mpg*': Joi.alternatives().conditional('companyTypeId', [
         { is: COMPANIES.GARMENT_MANUFACTURER, then: Joi.number().required().min(0.100).max(9.000).precision(3) }
     ]),
-    'blend_percentage*': Joi.number().required().min(1).max(100).precision(0),
+    'blend_percentage*': Joi.number().integer().required().min(1).max(100),
     'link_purchase_order': Joi.alternatives().conditional('companyTypeId',
         {
             is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.GARMENT_MANUFACTURER, COMPANIES.TRADER),
-            then: Joi.string().regex(/^[+=#?@-].*/, { invert: true }).allow("").required().error(errors => {
+            then: Joi.string().regex(/[a-zA-Z0-9@,.:;{}\/&%()'"#*<>!$?+-_]$/, { invert: false }).max(300).allow("").required().error(errors => {
                 errors.forEach(err => {
                     switch (err.code) {
                         case "string.pattern.invert.base":
                             err.message = "CANNOT START WITH + or = or # or @ or -";
                             break;
+                            case "string.pattern.base":
+                                err.message = "Link Purchase Order - Only A-Z, a-z, 0-9, _@,.:;{}()\/&%'#*<>!$?- are allowed";
+                                break;
+                            
+                            case "string.max":
+                                    err.message = "Link Purchase Order must be at most 300 characters";
+                                    break;
                         default:
                             break;
                     }
@@ -214,7 +256,7 @@ const ShipmentValidator = Joi.object().keys({
         });
         return errors; 
     }),
-    'Invoice Date*': Joi.date().format(['DD/MMM/YYYY', 'DD-MMM-YYYY']).raw().min('01-Jan-2019').max(Date.now() + ONE_YEAR).required('required'),
+    'Invoice Date*': Joi.date().format(['DD-MM-YYYY']).raw().min('02-01-2018').max(Date.now() + ONE_YEAR).required('required'),
     'Transport Mode': Joi.string().regex(/[a-zA-Z0-9!@&]$/, { invert: false }).valid("Rail", "Road", "Air", "Ship").allow("").max(20).required().error(errors => {
         errors.forEach(err => {
             switch (err.code) {
@@ -241,6 +283,10 @@ const ShipmentValidator = Joi.object().keys({
             
         }
     ), 
+
+    
+
+
     
     'Product Name*': Joi.string().regex(/[a-zA-Z0-9@,.:;{}\/&%()'"#*<>!$?+-_]$/, { invert: false }).max(300).trim().required().error(errors => {
         errors.forEach(err => {
@@ -294,7 +340,7 @@ const ShipmentValidator = Joi.object().keys({
                     err.message = "Product Quantity max upto 100000";
                     break;
                 case "number.positive":
-                        err.message = "Product Quantity must be positive";
+                        err.message = "Product Quantity must be a positive number";
                         break;
                 case "number.precision":
                             err.message = "Product Quantity up to 3 decimal places";
@@ -314,7 +360,7 @@ const ShipmentValidator = Joi.object().keys({
     'Meters Per Garment (MPG)*': Joi.alternatives().conditional('companyTypeId',
         {
             is: Joi.valid(COMPANIES.GARMENT_MANUFACTURER),
-            then: Joi.number().min(0.1).max(10).precision(3).required().error(errors => {
+            then: Joi.number().precision(2).min(0.1).max(9).required().error(errors => {
                 errors.forEach(err => {           
            
      
@@ -326,7 +372,7 @@ const ShipmentValidator = Joi.object().keys({
                         err.message = "Meters Per Garment (MPG) must be positive";
                         break;
                 case "number.precision":
-                            err.message = "Meters Per Garment (MPG) up to 3 decimal places";
+                            err.message = "Meters Per Garment (MPG) up to 2 decimal places";
                             break;
                    
                 default:
@@ -344,7 +390,7 @@ const ShipmentValidator = Joi.object().keys({
     'Meters Per Garment (MPG)': Joi.alternatives().conditional('companyTypeId',
         {
             is: Joi.valid(COMPANIES.INTEGRATED_PLAYER),
-            then: Joi.number().min(0.1).max(10).precision(3).allow("").required().error(errors => {
+            then: Joi.number().min(0.1).max(10).precision(2).allow("").required().error(errors => {
                 errors.forEach(err => {           
            
      
@@ -356,7 +402,7 @@ const ShipmentValidator = Joi.object().keys({
                         err.message = "Meters Per Garment (MPG) must be positive";
                         break;
                 case "number.precision":
-                            err.message = "Meters Per Garment (MPG) up to 3 decimal places";
+                            err.message = "Meters Per Garment (MPG) up to 2 decimal places";
                             break;
                    
                 default:
@@ -374,7 +420,7 @@ const ShipmentValidator = Joi.object().keys({
     'Grams Per Linear Meter (GLM)*': Joi.alternatives().conditional('companyTypeId',
         {
             is: Joi.valid(COMPANIES.GARMENT_MANUFACTURER),
-            then: Joi.number().min(1).max(500).precision(3).required().error(errors => {
+            then: Joi.number().integer().min(1).max(1000).required().error(errors => {
                 errors.forEach(err => {               
            
      
@@ -403,7 +449,7 @@ const ShipmentValidator = Joi.object().keys({
     'Grams Per Linear Meter (GLM)': Joi.alternatives().conditional('companyTypeId',
         {
             is: Joi.valid(COMPANIES.INTEGRATED_PLAYER),
-            then: Joi.number().min(1).max(500).precision(3).allow("").required().error(errors => {
+            then: Joi.number().integer().min(1).max(1000).allow("").required().error(errors => {
                 errors.forEach(err => {               
            
      
@@ -432,7 +478,7 @@ const ShipmentValidator = Joi.object().keys({
     'Grams Per Square Meter (GSM)*': Joi.alternatives().conditional('companyTypeId',
         {
             is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER,  COMPANIES.GREIGE_FABRIC_MANUFACTURER),
-            then: Joi.number().min(1).max(1000).precision(0).required().error(errors => {
+            then: Joi.number().integer().min(1).max(1000).required().error(errors => {
                 errors.forEach(err => {               
            
      
@@ -462,7 +508,7 @@ const ShipmentValidator = Joi.object().keys({
     'Grams Per Square Meter (GSM)': Joi.alternatives().conditional('companyTypeId',
         {
             is: Joi.valid(COMPANIES.INTEGRATED_PLAYER),
-            then: Joi.number().min(1).max(1000).precision(0).allow("").required().error(errors => {
+            then: Joi.number().integer().min(1).max(1000).allow("").required().error(errors => {
                 errors.forEach(err => {               
            
      
@@ -492,7 +538,7 @@ const ShipmentValidator = Joi.object().keys({
     'Fabric Width (In Inches)*': Joi.alternatives().conditional('companyTypeId',
         {
             is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.GREIGE_FABRIC_MANUFACTURER),
-            then: Joi.number().min(1).max(100).precision(0).required().error(errors => {
+            then: Joi.number().integer().min(1).max(100).required().error(errors => {
                 errors.forEach(err => {               
            
      
@@ -522,7 +568,7 @@ const ShipmentValidator = Joi.object().keys({
     'Fabric Width (In Inches)': Joi.alternatives().conditional('companyTypeId',
         {
             is: Joi.valid(COMPANIES.INTEGRATED_PLAYER),
-            then: Joi.number().min(1).max(100).precision(0).allow("").required().error(errors => {
+            then: Joi.number().integer().min(1).max(100).allow("").required().error(errors => {
                 errors.forEach(err => {               
            
      
@@ -552,7 +598,7 @@ const ShipmentValidator = Joi.object().keys({
     'Ends Per Inch (EPI)*': Joi.alternatives().conditional('companyTypeId',
         {
             is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.GREIGE_FABRIC_MANUFACTURER),
-            then: Joi.number().min(1).max(200).precision(0).required().error(errors => {
+            then: Joi.number().integer().min(1).max(200).required().error(errors => {
                 errors.forEach(err => {               
            
      
@@ -563,9 +609,7 @@ const ShipmentValidator = Joi.object().keys({
                 case "number.positive":
                         err.message = "Ends Per Inch (EPI) must be positive";
                         break;
-                case "number.precision":
-                            err.message = "Ends Per Inch (EPI) up to 3 decimal places";
-                            break;
+                
                    
                 default:
                     break;
@@ -582,7 +626,7 @@ const ShipmentValidator = Joi.object().keys({
     'Ends Per Inch (EPI)': Joi.alternatives().conditional('companyTypeId',
         {
             is: Joi.valid(COMPANIES.INTEGRATED_PLAYER),
-            then: Joi.number().min(1).max(200).precision(0).allow("").required().error(errors => {
+            then: Joi.number().integer().min(1).max(200).allow("").required().error(errors => {
                 errors.forEach(err => {               
            
      
@@ -593,9 +637,7 @@ const ShipmentValidator = Joi.object().keys({
                 case "number.positive":
                         err.message = "Ends Per Inch (EPI) must be positive";
                         break;
-                case "number.precision":
-                            err.message = "Ends Per Inch (EPI) up to 3 decimal places";
-                            break;
+               
                    
                 default:
                     break;
@@ -612,7 +654,7 @@ const ShipmentValidator = Joi.object().keys({
     'Picks Per Inch (PPI)*': Joi.alternatives().conditional('companyTypeId',
         {
             is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.GREIGE_FABRIC_MANUFACTURER),
-            then: Joi.number().min(1).max(200).precision(0).required().error(errors => {
+            then: Joi.number().integer().min(1).max(200).required().error(errors => {
                 errors.forEach(err => {               
            
      
@@ -623,10 +665,7 @@ const ShipmentValidator = Joi.object().keys({
                 case "number.positive":
                         err.message = "Picks Per Inch (PPI) must be positive";
                         break;
-                case "number.precision":
-                            err.message = "Picks Per Inch (PPI) up to 3 decimal places";
-                            break;
-                   
+                                   
                 default:
                     break;
                    
@@ -642,7 +681,7 @@ const ShipmentValidator = Joi.object().keys({
     'Picks Per Inch (PPI)': Joi.alternatives().conditional('companyTypeId',
         {
             is: Joi.valid(COMPANIES.INTEGRATED_PLAYER),
-            then: Joi.number().min(1).max(200).precision(0).allow("").required().error(errors => {
+            then: Joi.number().integer().min(1).max(200).allow("").required().error(errors => {
                 errors.forEach(err => {               
            
      
@@ -653,10 +692,7 @@ const ShipmentValidator = Joi.object().keys({
                 case "number.positive":
                         err.message = "Picks Per Inch (PPI) must be positive";
                         break;
-                case "number.precision":
-                            err.message = "Picks Per Inch (PPI) up to 3 decimal places";
-                            break;
-                   
+                                   
                 default:
                     break;
                    
@@ -711,7 +747,7 @@ const ShipmentValidator = Joi.object().keys({
         return errors;
     }),
 
-    'Blend % of Birla Fibre*': Joi.number().required().min(1).max(100).precision(0),
+    'Blend % of Birla Fibre*': Joi.number().integer().min(1).max(100).required(),
 
     'Supplier Name*': Joi.string().regex(/[a-zA-Z0-9@,.:;{}\/&%()'"#*<>!$?+-_]$/, { invert: false }).max(300).trim().required().error(errors => {
         errors.forEach(err => {
@@ -735,11 +771,9 @@ const ShipmentValidator = Joi.object().keys({
         return errors;
     }),
 
-    'Supplier Invoice Number*': Joi.alternatives().conditional('companyTypeId',
-        {
-            is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.GARMENT_MANUFACTURER, COMPANIES.TRADER,COMPANIES.INTEGRATED_PLAYER),
-            then: Joi.string().regex(/[a-zA-Z0-9@,.:;{}\/&%()'"#*<>!$?+-_]$/, { invert: false }).allow("").max(300).trim().required().error(errors => {
-                errors.forEach(err => {
+    'Supplier Invoice Number*':  Joi.string().regex(/[a-zA-Z0-9@,.:;{}\/&%()'"#*<>!$?+-_]$/, { invert: false }).max(300).trim().required().error(errors => {
+        errors.forEach(err => {
+               
                     switch (err.code) {
                         case "string.pattern.invert.base":
                             err.message = "Supplier Invoice Number - Only A-Z, a-z, 0-9, _@,.:;{}()\/&%'#*<>!$?- are allowed";
@@ -758,10 +792,8 @@ const ShipmentValidator = Joi.object().keys({
                     }
                 })
                 return errors;
-            }),
-            otherwise: Joi.forbidden(),
-        }
-    ),
+          
+        }),
     
 
     'Consumed Product Name*': Joi.string().regex(/[a-zA-Z0-9@,.:;{}\/&%()'"#*<>!$?+-_]$/, { invert: false }).max(300).trim().required().error(errors => {
