@@ -24,7 +24,7 @@ FROM users WHERE company_key_id IN
 const viewOrder = async (value) => {
     return await sequelize.query(`SELECT o.order_id, o.order_number,
     o.order_company_key_id,
-    vwc.company_name as orderCompanyName,
+    vwc.company_name as order_company_name,
     o.supplier_company_key_id,
     vwc1.company_name as supplier_company_name,
     o.order_date,
@@ -522,8 +522,10 @@ orders.supplier_company_key_id = ANY($orderCompanyKeyIds::int[])
     AND (orders.order_status != 'Open') 
     AND (	$searchText :: varchar is NULL 
         OR vwc.company_name ILIKE  concat( $searchText::varchar, '%')
+        OR vwc1.company_name ILIKE  concat( $searchText::varchar, '%')
         OR orders.order_number ILIKE  concat( $searchText::varchar, '%')
-        OR orders.order_description ILIKE  concat( $searchText::varchar, '%')                
+        OR orders.order_description ILIKE  concat( $searchText::varchar, '%')  
+        OR orders.order_status ILIKE  concat( $searchText::varchar, '%')              
         )
             AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
             OR (orders.order_date >= CAST($fromDate::DATE AS DATE)  
@@ -555,8 +557,10 @@ orders.supplier_company_key_id = ANY($orderCompanyKeyIds::int[])
     AND (orders.order_status != 'Open') 
     AND (	$searchText :: varchar is NULL 
         OR vwc.company_name ILIKE  concat( $searchText::varchar, '%')
+         OR vwc1.company_name ILIKE  concat( $searchText::varchar, '%')
         OR orders.order_number ILIKE  concat( $searchText::varchar, '%')
-        OR orders.order_description ILIKE  concat( $searchText::varchar, '%')             
+        OR orders.order_description ILIKE  concat( $searchText::varchar, '%')
+        OR orders.order_status ILIKE  concat( $searchText::varchar, '%')              
         )
             AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
             OR (orders.order_date >= CAST($fromDate::DATE AS DATE)  
@@ -650,8 +654,10 @@ orders.supplier_company_key_id = ANY($orderCompanyKeyIds::int[])
     AND (orders.order_status != 'Open')
     AND (	$searchText :: varchar is NULL 
        OR vwc.company_name ILIKE  concat( $searchText::varchar, '%')
+        OR vwc1.company_name ILIKE  concat( $searchText::varchar, '%')
         OR orders.order_number ILIKE  concat( $searchText::varchar, '%')
-        OR orders.order_description ILIKE  concat( $searchText::varchar, '%')              
+        OR orders.order_description ILIKE  concat( $searchText::varchar, '%')
+        OR orders.order_status ILIKE  concat( $searchText::varchar, '%')               
     )
         AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
             OR (orders.order_date >= CAST($fromDate::DATE AS DATE)  
@@ -721,9 +727,11 @@ const getOutgoingOrders = async (value) => {
                 AND orders.is_deleted = 0
                 AND (
                     $searchText::varchar = ''
-                    OR vwc.company_name ILIKE  concat( $searchText::varchar, '%')
-                    OR orders.order_number ILIKE  concat( $searchText::varchar, '%')
-                    OR orders.order_description ILIKE  concat( $searchText::varchar, '%')
+        OR vwc.company_name ILIKE  concat( $searchText::varchar, '%')
+        OR vwc1.company_name ILIKE  concat( $searchText::varchar, '%')
+        OR orders.order_number ILIKE  concat( $searchText::varchar, '%')
+        OR orders.order_description ILIKE  concat( $searchText::varchar, '%')  
+        OR orders.order_status ILIKE  concat( $searchText::varchar, '%')
                 )
                 AND (
                     $fromDate::VARCHAR = '' OR $toDate::VARCHAR = ''
@@ -794,9 +802,11 @@ const getOutgoingOrdersCount = async (value) => {
                 AND orders.is_deleted = 0
                 AND (
                     $searchText::varchar = ''
-                    OR vwc.company_name ILIKE  concat( $searchText::varchar, '%')
-                    OR orders.order_number ILIKE  concat( $searchText::varchar, '%')
-                    OR orders.order_description ILIKE  concat( $searchText::varchar, '%')
+        OR vwc.company_name ILIKE  concat( $searchText::varchar, '%')
+        OR vwc1.company_name ILIKE  concat( $searchText::varchar, '%')
+        OR orders.order_number ILIKE  concat( $searchText::varchar, '%')
+        OR orders.order_description ILIKE  concat( $searchText::varchar, '%')  
+        OR orders.order_status ILIKE  concat( $searchText::varchar, '%')
                 )
                 AND (
                     $fromDate::VARCHAR = '' OR $toDate::VARCHAR = ''
@@ -875,9 +885,11 @@ WHERE
     AND orders.is_deleted = 0 
      AND (
                     $searchText::varchar = ''
-                    OR vwc.company_name ILIKE  concat( $searchText::varchar, '%')
-                    OR orders.order_number ILIKE  concat( $searchText::varchar, '%')
-                    OR orders.order_description ILIKE  concat( $searchText::varchar, '%')
+        OR vwc.company_name ILIKE  concat( $searchText::varchar, '%')
+        OR vwc1.company_name ILIKE  concat( $searchText::varchar, '%')
+        OR orders.order_number ILIKE  concat( $searchText::varchar, '%')
+        OR orders.order_description ILIKE  concat( $searchText::varchar, '%')  
+        OR orders.order_status ILIKE  concat( $searchText::varchar, '%')
                 )
         AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
             OR (orders.order_date >= CAST($fromDate::DATE AS DATE)  
@@ -1297,9 +1309,9 @@ const getLinkingOrdersList = async (value) => {
         AND (orders.order_status = 'Placed')                                           
         AND (
             $searchText::varchar IS NULL
-            OR c.company_name LIKE concat('%', $searchText::varchar, '%')
-            OR orders.order_number LIKE concat('%', $searchText::varchar, '%')
-            OR orders.order_description LIKE concat('%', $searchText::varchar, '%')
+            OR c.company_name ILIKE concat('%', $searchText::varchar, '%')
+            OR orders.order_number ILIKE concat('%', $searchText::varchar, '%')
+            OR orders.order_description ILIKE concat($searchText::varchar, '%')
         )
         AND (
             $fromDate::VARCHAR IS NULL OR $toDate::VARCHAR IS NULL
@@ -1330,9 +1342,9 @@ const getOrderLinkingCount = async (value) => {
         AND (orders.order_status = 'Placed')                                               
             AND (
                     $searchText::varchar IS NULL
-                    OR c.company_name LIKE concat('%', $searchText::varchar, '%')
-                    OR orders.order_number LIKE concat('%', $searchText::varchar, '%')
-                    OR orders.order_description LIKE concat('%', $searchText::varchar, '%')
+                      OR c.company_name ILIKE concat('%', $searchText::varchar, '%')
+            OR orders.order_number ILIKE concat('%', $searchText::varchar, '%')
+            OR orders.order_description ILIKE concat($searchText::varchar, '%')
                 )
                 AND (
                     $fromDate::VARCHAR IS NULL OR $toDate::VARCHAR IS NULL
