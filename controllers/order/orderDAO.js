@@ -1306,7 +1306,7 @@ const getLinkingOrdersList = async (value) => {
     INNER JOIN company_type_map ctm ON ctm.company_key_id = orders.order_company_key_id
     INNER JOIN company c ON c.company_id=ctm.company_id
     WHERE supplier_company_key_id = $companyKeyId AND orders.is_deleted = 0 AND is_fulfilled = 0
-        AND (orders.order_status = 'Placed')                                           
+     AND orders.order_number not like '%SYS-%' AND (orders.order_status = 'Placed')                                           
         AND (
             $searchText::varchar IS NULL
             OR c.company_name ILIKE concat('%', $searchText::varchar, '%')
@@ -1339,7 +1339,7 @@ const getOrderLinkingCount = async (value) => {
     INNER JOIN company_type_map ctm ON ctm.company_key_id = orders.order_company_key_id
     INNER JOIN company c ON c.company_id=ctm.company_id
     WHERE supplier_company_key_id = $companyKeyId AND orders.is_deleted = 0 AND is_fulfilled = 0
-        AND (orders.order_status = 'Placed')                                               
+     AND orders.order_number not like '%SYS-%'   AND (orders.order_status = 'Placed')                                               
             AND (
                     $searchText::varchar IS NULL
                       OR c.company_name ILIKE concat('%', $searchText::varchar, '%')
