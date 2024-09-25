@@ -1452,6 +1452,7 @@ const getSupplierCompanyId = async (value) => {
 };
 
 const getReceivedShipmentId = async (value) => {
+  console.log('getReceivedShipmentId',value)
   const res = await sequelize.query(
     `SELECT shipment_id FROM shipment WHERE seller_company_key_id = $suppliercompanyid 
     AND invoice_number = $receivedinvoicenumber AND is_deleted=0

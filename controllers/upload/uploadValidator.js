@@ -849,9 +849,12 @@ const ShipmentValidator = Joi.object().keys({
 
     //'Blend % of Birla Fibre*': Joi.number().integer().min(1).max(100).required(),
 
-    'Blend % of Birla Fibre*': Joi.number().integer().min(1).max(100).required().error(errors => {
+    'Blend % of Birla Fibre*':  Joi.alternatives().conditional('companyTypeId',
+        {
+            is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.GARMENT_MANUFACTURER, COMPANIES.TRADER),
+            then:Joi.number().integer().min(1).max(100).required().error(errors => {
         errors.forEach(err => {
-            console.log('blend2',err.code)
+          
             switch (err.code) {
                
                 
@@ -873,8 +876,16 @@ const ShipmentValidator = Joi.object().keys({
         });
         return errors;
     }),
+    otherwise: Joi.forbidden(),
+}
+    ),
 
-    'Supplier Name*': Joi.string().regex(/[a-zA-Z0-9@,.:;{}\/&%()'"#*<>!$?+-_]$/, { invert: false }).max(300).trim().required().error(errors => {
+   
+
+    'Supplier Name*':  Joi.alternatives().conditional('companyTypeId',
+    {
+        is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.GARMENT_MANUFACTURER, COMPANIES.TRADER),
+        then: Joi.string().regex(/[a-zA-Z0-9@,.:;{}\/&%()'"#*<>!$?+-_]$/, { invert: false }).max(300).trim().required().error(errors => {
         errors.forEach(err => {
             switch (err.code) {
                 case "string.pattern.invert.base":
@@ -895,8 +906,42 @@ const ShipmentValidator = Joi.object().keys({
         });
         return errors;
     }),
+    otherwise: Joi.forbidden(),
+}
+    ),
 
-    'Supplier Invoice Number*':  Joi.string().regex(/[a-zA-Z0-9@,.:;{}\/&%()'"#*<>!$?+-_]$/, { invert: false }).max(300).trim().required().error(errors => {
+    'Supplier Name':  Joi.alternatives().conditional('companyTypeId',
+        {
+            is: Joi.valid(COMPANIES.BIRLA_CELLULOSE),
+            then: Joi.string().regex(/[a-zA-Z0-9@,.:;{}\/&%()'"#*<>!$?+-_]$/, { invert: false }).max(300).allow("").trim().required().error(errors => {
+            errors.forEach(err => {
+                switch (err.code) {
+                    case "string.pattern.invert.base":
+                        err.message = "Supplier Name - Only A-Z, a-z, 0-9, _@,.:;{}()\/&%'#*<>!$?- are allowed";
+                        break;
+                    case "string.pattern.base":
+                            err.message = "Supplier Name - Only A-Z, a-z, 0-9, _@,.:;{}()\/&%'#*<>!$?- are allowed";
+                            break;
+                    case "string.empty":
+                        err.message = "Supplier Name is required";
+                        break;
+                        case "string.max":
+                            err.message = "Supplier Name must be at most 300 characters";
+                            break;
+                    default:
+                        break;
+                }
+            });
+            return errors;
+        }),
+        otherwise: Joi.forbidden(),
+    }
+    ),
+
+    'Supplier Invoice Number*': Joi.alternatives().conditional('companyTypeId',
+    {
+        is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.GARMENT_MANUFACTURER, COMPANIES.TRADER),
+        then: Joi.string().regex(/[a-zA-Z0-9@,.:;{}\/&%()'"#*<>!$?+-_]$/, { invert: false }).max(300).trim().required().error(errors => {
         errors.forEach(err => {
                
                     switch (err.code) {
@@ -919,9 +964,45 @@ const ShipmentValidator = Joi.object().keys({
                 return errors;
           
         }),
+        otherwise: Joi.forbidden(),
+    }
+    ),
+
+    'Supplier Invoice Number': Joi.alternatives().conditional('companyTypeId',
+        {
+            is: Joi.valid(COMPANIES.BIRLA_CELLULOSE),
+            then: Joi.string().regex(/[a-zA-Z0-9@,.:;{}\/&%()'"#*<>!$?+-_]$/, { invert: false }).max(300).allow("").trim().required().error(errors => {
+            errors.forEach(err => {
+                   
+                        switch (err.code) {
+                            case "string.pattern.invert.base":
+                                err.message = "Supplier Invoice Number - Only A-Z, a-z, 0-9, _@,.:;{}()\/&%'#*<>!$?- are allowed";
+                                break;
+                            case "string.pattern.base":
+                                    err.message = "Supplier Invoice Number - Only A-Z, a-z, 0-9, _@,.:;{}()\/&%'#*<>!$?- are allowed";
+                                    break;
+                            case "string.empty":
+                                err.message = "Supplier Invoice Number is required";
+                                break;
+                                case "string.max":
+                                    err.message = "Supplier Invoice Number must be at most 300 characters";
+                                    break;
+                            default:
+                                break;
+                        }
+                    })
+                    return errors;
+              
+            }),
+            otherwise: Joi.forbidden(),
+        }
+        ),
     
 
-    'Consumed Product Name*': Joi.string().regex(/[a-zA-Z0-9@,.:;{}\/&%()'"#*<>!$?+-_]$/, { invert: false }).max(300).trim().required().error(errors => {
+    'Consumed Product Name*':  Joi.alternatives().conditional('companyTypeId',
+    {
+        is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.GARMENT_MANUFACTURER, COMPANIES.TRADER),
+        then:Joi.string().regex(/[a-zA-Z0-9@,.:;{}\/&%()'"#*<>!$?+-_]$/, { invert: false }).max(300).trim().required().error(errors => {
         errors.forEach(err => {
             switch (err.code) {
                 case "string.pattern.invert.base":
@@ -942,12 +1023,52 @@ const ShipmentValidator = Joi.object().keys({
         });
         return errors;
     }),
+    otherwise: Joi.forbidden(),
+}
+),
+
+'Consumed Product Name':  Joi.alternatives().conditional('companyTypeId',
+    {
+        is: Joi.valid(COMPANIES.BIRLA_CELLULOSE),
+        then:Joi.string().regex(/[a-zA-Z0-9@,.:;{}\/&%()'"#*<>!$?+-_]$/, { invert: false }).max(300).allow("").trim().required().error(errors => {
+        errors.forEach(err => {
+            switch (err.code) {
+                case "string.pattern.invert.base":
+                            err.message = "Consumed Product Name - Only A-Z, a-z, 0-9, _@,.:;{}()\/&%'#*<>!$?- are allowed";
+                            break;
+                        case "string.pattern.base":
+                                err.message = "Consumed Product Name - Only A-Z, a-z, 0-9, _@,.:;{}()\/&%'#*<>!$?- are allowed";
+                                break;
+                        case "string.empty":
+                            err.message = "Consumed Product Name is required";
+                            break;
+                            case "string.max":
+                                err.message = "Consumed Product Name must be at most 300 characters";
+                                break;
+                        default:
+                            break;
+            }
+        });
+        return errors;
+    }),
+    otherwise: Joi.forbidden(),
+}
+),
+
 
     'Consumed Quantity*': Joi.alternatives().conditional('companyTypeId',
         {
             is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.TRADER,COMPANIES.GARMENT_MANUFACTURER),
             then: Joi.number().positive().precision(3).required(),
-            otherwise: Joi.number().positive().required()
+            otherwise: Joi.forbidden(),
+        }
+    ), 
+
+    'Consumed Quantity': Joi.alternatives().conditional('companyTypeId',
+        {
+            is: Joi.valid(COMPANIES.BIRLA_CELLULOSE),
+            then: Joi.number().positive().allow("").precision(3).required(),
+            otherwise: Joi.forbidden(),
         }
     ), 
 
