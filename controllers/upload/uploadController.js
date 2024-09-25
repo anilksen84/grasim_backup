@@ -174,10 +174,10 @@ const uploadFile = async (req, res) => {
     // 2
     await uploadService.uploadFile(file, uploadPath)
 
-    const workbook = XLSX.readFile(uploadPath, {header: 1,cellDates: true,raw: false,dateNF: 'dd/MM/yyyy',sourceMap: true,
+    const workbook = XLSX.readFile(uploadPath, {header: 1,cellDates: true,raw: false,dateNF: 'dd-mm-yyyy',sourceMap: true,
         inlineSourceMap: true});
 
-        console.log('wehere',workbook.SheetNames)
+       // console.log('wehere',workbook.SheetNames)
 
         if (workbook.SheetNames.length > 1) {
             res.status(412).send({
@@ -190,10 +190,18 @@ const uploadFile = async (req, res) => {
        
 
     workbook.SheetNames.forEach((sheetName) => {
-        var header = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header:1, blankrows:true, raw: false,
-            dateNF: ['DD-MMM-YYYY']})[0]
+        var header = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header:1, raw: false,
+            dateNF: ['DD-MM-YYYY']})[0]
 
-           // console.log('headerAnil',header)
+            
+
+            if (typeof header === 'undefined') {
+                res.status(412).send({
+                    success: false,
+                    errors: "Please do not change the file header. Only default column headings are allowed. To proceed, consider re-downloading the file and Uploading again."
+                })
+                return false
+            }
 
        // var header = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName][0])
 
@@ -202,15 +210,26 @@ const uploadFile = async (req, res) => {
         var temp = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { defval: "" , header: 0,blankrows:true,
         raw: false})
 
-       // console.log('headerAnil',temp)
+      
+
+       
         //3
         rows.push(...temp)
         headers.push(...header)
        // console.log('Data5010',temp)
-    })
-    
 
-    
+      
+
+    })
+   // console.log('headerAnil1',headers)
+
+    if (headers.length === 0) {
+        res.status(412).send({
+            success: false,
+            errors: "Blank file is not allowed. Please use default format to proceed. "
+        })
+        return
+    }
 
     if (rows.length > 100) {
         res.status(412).send({
@@ -295,13 +314,13 @@ const uploadFile = async (req, res) => {
         return
     }
 
-    if (rows.length == 0) {
-        res.status(412).send({
-            success: false,
-            errors: "Please fill all required fields. "
-        })
-        return
-    }
+    // if (rows.length == 0) {
+    //     res.status(412).send({
+    //         success: false,
+    //         errors: "Please fill all required fields. "
+    //     })
+    //     return
+    // }
 
     const result = ''
 

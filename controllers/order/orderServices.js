@@ -727,12 +727,12 @@ const uploadOrder = async (value, companyId, userId) => {
 
     let checkPurchaseCount = value.getByPurchaseOrder(entities[i].purchase_order)
     let checkCompanyCount = value.getBySupplierCompanyNameCount(entities[i].supplier_company_name)
-    console.log("CSV Check", checkCompanyCount.length, checkPurchaseCount.length)
-    if (checkCompanyCount.length != checkPurchaseCount.length) {
-      var err_message = 'Row no# ' + rowcount + ' same invoice number ' + entities[i].purchase_order + ' for different companies #  ' + entities[i].supplier_company_name;
-      err_message = { rowcount: err_message }
-      errors.push(err_message);
-    }
+    // console.log("CSV Check ew", checkCompanyCount.length, checkPurchaseCount.length)
+    // if (checkCompanyCount.length != checkPurchaseCount.length) {
+    //   var err_message = 'Row no# ' + rowcount + ' same invoice number ' + entities[i].purchase_order + ' for different companies #  ' + entities[i].supplier_company_name;
+    //   err_message = { rowcount: err_message }
+    //   errors.push(err_message);
+    // }
 
     if (checkPurchaseCount.length > 1) {
       let checkPurchaseAndSupplierCount = value.getByPurchaseOrderAndSupplierCompanyName(entities[i].purchase_order, entities[i].supplier_company_name)
@@ -895,16 +895,16 @@ const uploadOrder = async (value, companyId, userId) => {
 
 
 
-
-    } else {
-
-      var err_message = 'Row no # ' + rowcount + ' Found issue in creating order...';
-      err_message = { rowcount: err_message }
-      errors.push(err_message);
-
-      //await errorInsertService(err_message, error_id, user_id);
-
     }
+    // } else {
+
+    //   var err_message = 'Row no # ' + rowcount + ' Found issue in creating order...';
+    //   err_message = { rowcount: err_message }
+    //   errors.push(err_message);
+
+     
+
+    // }
 
     // const errorCount = await orderDAO.getCsvCount({userId:userId})
 
