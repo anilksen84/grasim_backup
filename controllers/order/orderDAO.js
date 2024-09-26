@@ -309,6 +309,19 @@ const checkOrderNumberDuplicate = async (value) => {
     return res
 }
 
+const checkOrderNumberDuplicateForEdit = async (value) => {
+    const res = await sequelize.query(`SELECT * FROM orders 
+    WHERE 	order_number = $orderNo AND is_deleted =0 AND is_cancelled = 0
+    AND order_company_key_id = $companyKeyId`,
+        {
+            bind: value,
+            type: QueryTypes.SELECT
+        }
+    );
+    return res
+}
+
+
 const updateOrderLinking = async (value) => {
     await sequelize.query(`UPDATE order_linking
     SET is_deleted = 0,
@@ -1306,7 +1319,7 @@ const getLinkingOrdersList = async (value) => {
     INNER JOIN company_type_map ctm ON ctm.company_key_id = orders.order_company_key_id
     INNER JOIN company c ON c.company_id=ctm.company_id
     WHERE supplier_company_key_id = $companyKeyId AND orders.is_deleted = 0 AND is_fulfilled = 0
-        AND (orders.order_status = 'Placed')                                           
+     AND orders.order_number not like '%SYS-%' AND (orders.order_status = 'Placed')                                           
         AND (
             $searchText::varchar IS NULL
             OR c.company_name ILIKE concat('%', $searchText::varchar, '%')
@@ -1339,7 +1352,7 @@ const getOrderLinkingCount = async (value) => {
     INNER JOIN company_type_map ctm ON ctm.company_key_id = orders.order_company_key_id
     INNER JOIN company c ON c.company_id=ctm.company_id
     WHERE supplier_company_key_id = $companyKeyId AND orders.is_deleted = 0 AND is_fulfilled = 0
-        AND (orders.order_status = 'Placed')                                               
+     AND orders.order_number not like '%SYS-%'   AND (orders.order_status = 'Placed')                                               
             AND (
                     $searchText::varchar IS NULL
                       OR c.company_name ILIKE concat('%', $searchText::varchar, '%')
@@ -1521,7 +1534,7 @@ const updateCsv = async (value) => {
 }
 
 const getCountOrderByOrderNumber = async (value) => {
-console.log("KHANS0000", value)
+    console.log("KHANS0000", value)
     const res = await sequelize.query(`SELECT COUNT(*) from orders 
                                         WHERE order_number = $linkPurchaseOrder
                                         AND supplier_company_key_id=$companyKeyId and is_deleted =0`,
@@ -1603,5 +1616,5 @@ export default {
     getIncomingOrders, getOutgoingOrders, cancelOrder, placeOrder, getAssetIdByLinkedId, updateOrderForLinkOrder, checkOrderExists,
     getCompanyTypeShortNameFromCompanyKeyID, getOrderStdQtyMeter, getOrderStdQtyKg, getOrderStdQtyPieces, getSupplierCompanyKeyIdFromOrderID,
     getLinkedOrderIDByOrderId, getOrderProcessFlowByOrderID, getNewIncomingOrdersCount, updateOrderRead, generateOrder, downloadIncomingOrders,
-    downloadOutgoingOrders, getSupplierCompanies, getSupplierType, getUomWithoutType, getUomWithType, getIncomingOrdersCount, getOutgoingOrdersCount, getLinkingOrdersList, getOrderLinkingCount, deleteCsvData, getOrderUploadData, getCsvCount, getOrderCompanyIdBylinkedNumber, getOrderIdByOrderNumber, getCountOrderByOrderNumber, updateCsv, deleteIdsByMinId, updateQtyByMinId, getMinId, getQtyOrderUpload, getOrderUploadCountWithProduct, getOrderUploadCountWithOrderNumber, getOrderCountWithOrderNumber, getProductUomCount, getCompanyKeyIdFromCompanyName, updateIsCsv, checkOrderPlacedCsv, checkSameProduct, insertOrderCSV, checkPOExists
+    downloadOutgoingOrders, checkOrderNumberDuplicateForEdit, getSupplierCompanies, getSupplierType, getUomWithoutType, getUomWithType, getIncomingOrdersCount, getOutgoingOrdersCount, getLinkingOrdersList, getOrderLinkingCount, deleteCsvData, getOrderUploadData, getCsvCount, getOrderCompanyIdBylinkedNumber, getOrderIdByOrderNumber, getCountOrderByOrderNumber, updateCsv, deleteIdsByMinId, updateQtyByMinId, getMinId, getQtyOrderUpload, getOrderUploadCountWithProduct, getOrderUploadCountWithOrderNumber, getOrderCountWithOrderNumber, getProductUomCount, getCompanyKeyIdFromCompanyName, updateIsCsv, checkOrderPlacedCsv, checkSameProduct, insertOrderCSV, checkPOExists
 };

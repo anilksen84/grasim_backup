@@ -62,6 +62,11 @@ const checkDuplicateProduct = Joi.object().keys({
     productName: Joi.string().required(),
 });
 
+const getProductsByCompanyID = Joi.object().keys({
+    buyerCompanyKeyId: Joi.number().required(),
+    sellerCompanyKeyId: Joi.number().required()
+}).options({ abortEarly: false })
+
 export default {
     getAllProductsValidator,
     getProductsByCompanyRoleIdValidator,
@@ -71,5 +76,6 @@ export default {
     deleteProductByIdValidator,
     productTypeId,
     checkProduct,
-    checkDuplicateProduct
+    checkDuplicateProduct,
+    getProductsByCompanyID
 }
