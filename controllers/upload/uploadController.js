@@ -242,10 +242,10 @@ const uploadFile = async (req, res) => {
     
    
     rows.map((r, index) => {        
-        //console.log('second',index)
+        console.log('second',index)
         const row = uploadService.toString(r)
         row.companyTypeId = companyTypeId
-        //console.log('frist',row);
+        console.log('frist',row);
         //4
         if (type == 'Order') {
             logger.info(`${LoggerMessages.infoMessages.entered} OrderUpload`, { filepath: filePath })

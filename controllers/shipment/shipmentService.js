@@ -2044,7 +2044,7 @@ const calculateMinMaxQty = async (value) => {
 
 
 const checkStockAddedCorrectly = async (value) => {
-  //console.log('newlogic', value)
+  console.log('newlogic', value)
   // get Product Count
   const productDetails = await shipmentDAO.getProductCount({ productId: value.productId });
 
@@ -2411,7 +2411,7 @@ const uploadShipmentServices = async (value, companyId, userId) => {
         console.log('checkWithBlend', checkWithBlend.length)
         if (checkWithSameProduct.length != checkWithBlend.length) {
           const err_message =
-            "Row no # " + rowcount + " Same Products and Same Invoice no.  should be Same with blend percentage  ";
+            "Row no # " + rowcount + " Same Products and Same Invoice no. should be Same with blend percentage  ";
           errors.push({ err_message });
         }
 
@@ -2453,7 +2453,7 @@ const uploadShipmentServices = async (value, companyId, userId) => {
         });
       }
       console.log("shipANIL22", shipmentId);
-      console.log("shipANIL33", shipmentId);
+      
       if (shipmentId > 0) {
         const productVal = await validateProductByProductname({
           companyKeyId: companyId,
@@ -2465,9 +2465,6 @@ const uploadShipmentServices = async (value, companyId, userId) => {
         const productTypeId = productVal[2]
         const productCount = productVal[3]
 
-        console.log("shipANIL", productId);
-        console.log("shipANIL1", productUom);
-        console.log("shipANILpp", productCount);
 
         if (data1[i].buyer_order_number != "") {
           // console.log('wehere1',autoOrderNumber)
@@ -2626,15 +2623,18 @@ const uploadShipmentServices = async (value, companyId, userId) => {
                 let consumeProductUnit = consumePro[1]
                 let intersectProducts = []
 
-                if (consumeProductId > 0) {
+               // if(companyType != 7 && companyType != 8){
 
-                  intersectProducts = await shipmentDAO.getShipmentProductsForCsv({
-                    sellerCompanyKeyId: companyId, buyerCompanyKeyId: buyerCompanyId, productId: productId
-                  });
+                  if (consumeProductId > 0) {
+                
 
-                }
+                    intersectProducts = await shipmentDAO.getShipmentProductsForCsv({
+                      sellerCompanyKeyId: companyId, buyerCompanyKeyId: buyerCompanyId, productId: productId
+                    });
 
-                if (companyType == 5) {
+                  }
+
+                   // if (companyType == 5) {
 
                   if (intersectProducts.length == 0) {
 
@@ -2647,8 +2647,8 @@ const uploadShipmentServices = async (value, companyId, userId) => {
 
                   }
 
-                }
-
+                  // }
+               // }
                 //console.log('companyType',companyType)
 
                 /*  HERE WE NEED TO ADD LOGIC */
@@ -2774,50 +2774,58 @@ const uploadShipmentServices = async (value, companyId, userId) => {
                   //   consumeProductId: consumeProductId,
                   //   companyKeyId: companyId,
                   // });
+                  
+                  //FOr Treader and buying house
+
+                        
 
 
                   // Check stock product with blend and product count
 
-                  const checkStockProduct = await checkStockAddedCorrectly({
-                    companyKeyId: companyId,//supplierComapnyId,
-                    consumeProductId: consumeProductId,
-                    productId: productId,
-                    companyId: companyId,
-                    blendPercentage: data1[i].blend_percentage,
-                    productCount: productCount,
-                    companyType: companyType
-                  });
+                        if((companyType != 1) && (companyType != 7) && (companyType != 8)){
 
-                  if (checkStockProduct[0] == 0) {
-                    const err_message =
-                      "Row no # " +
-                      rowcount +
-                      " Stock lot's count doesn't match with product's count. Please ensure that count value of stock is same as count value of product. # " + data1[i].consumed_product
-                    errors.push({ err_message });
-                  }
+                          const checkStockProduct = await checkStockAddedCorrectly({
+                            companyKeyId: companyId,//supplierComapnyId,
+                            consumeProductId: consumeProductId,
+                            productId: productId,
+                            companyId: companyId,
+                            blendPercentage: data1[i].blend_percentage,
+                            productCount: productCount,
+                            companyType: companyType
+                          });
 
-                  if (checkStockProduct[1] == 0) {
+                          if (checkStockProduct[0] == 0) {
+                            const err_message =
+                              "Row no # " +
+                              rowcount +
+                              " Stock lot's count doesn't match with product's count. Please ensure that count value of stock is same as count value of product. # " + data1[i].consumed_product
+                            errors.push({ err_message });
+                          }
 
-                    if (companyType == 3) {
-                      const err_message =
-                        "Row no # " +
-                        rowcount +
-                        " Blend mismatch : Please ensure that blend % of attached stock lot must be either within (+ -) 2% of the product's blend % or exactly 100%"
-                      errors.push({ err_message });
-                    } else {
+                          if (checkStockProduct[1] == 0) {
 
-                      const err_message =
-                        "Row no # " +
-                        rowcount +
-                        " Blend mismatch : Please ensure that blend % of attached stock lot must be  within (+ -) 2% of the product's blend %"
-                      errors.push({ err_message });
-                    }
+                            if (companyType == 3) {
+                              const err_message =
+                                "Row no # " +
+                                rowcount +
+                                " Blend mismatch : Please ensure that blend % of attached stock lot must be either within (+ -) 2% of the product's blend % or exactly 100%"
+                              errors.push({ err_message });
+                            } else {
 
-                  }
+                              const err_message =
+                                "Row no # " +
+                                rowcount +
+                                " Blend mismatch : Please ensure that blend % of attached stock lot must be  within (+ -) 2% of the product's blend %"
+                              errors.push({ err_message });
+                            }
+
+                          }
+
+                        }
 
 
                   // end logic here
-
+                 
 
                   const stockLotId = await shipmentDAO.getStockLotId({
                     receivedShipmentId: receivedShipmentId,
@@ -2825,8 +2833,8 @@ const uploadShipmentServices = async (value, companyId, userId) => {
                     companyKeyId: companyId,
                   });
 
-                  console.log('stockLotId', stockLotId.length)
-                  console.log('stockLotId1', stockLotId[0].length)
+                 // console.log('stockLotId', stockLotId.length)
+                 // console.log('stockLotId1', stockLotId[0].length)
 
                   if (stockLotId.length < 1) {
                     const err_message =
@@ -2859,38 +2867,53 @@ const uploadShipmentServices = async (value, companyId, userId) => {
                         userId: userId,
                       });
 
+                      if(companyType == 7 || companyType == 8){
+
+                          if(data1[i].blend_percentage != stockLotId[0].blend_percentage || data1[i].consumed_quantity != data1[i].product_quantity || data1[i].consumed_product != data1[i].product){
+
+                            const err_message =
+                            "Row no # " +
+                            rowcount +
+                            " Consumed product name, Consumed Quantity and blend% must be the same as of Shipped product name, Shipped Quantity and Shipped blend % respectively";
+                          errors.push({ err_message });
+
+                          }
+
+
+                      }
+    
 
 
 
+                                  //if( companyType != 7 || companyType != 8){
 
-                    const checkStockProduct = await calculateMinMaxQty({
-                      companyKeyId: companyId,//supplierComapnyId,
-                      shipmentId: shipmentId,
-                      companyId: companyId,
-                      mpg: mpg,
-                      glm: glm,
-                      ppi: ppi,
-                      epi: epi,
-                      fabric_width: fabric_width,
-                      gsm: gsm,
-                      blendPercentage: data1[i].blend_percentage,
-                      consumeProductQty: data1[i].consumed_quantity,
-                      productQty: data1[i].product_quantity,
-                      consumedBlendPercentage: stockLotId[0].blend_percentage,
-                    });
+                                    const checkStockProduct = await calculateMinMaxQty({
+                                      companyKeyId: companyId,//supplierComapnyId,
+                                      shipmentId: shipmentId,
+                                      companyId: companyId,
+                                      mpg: mpg,
+                                      glm: glm,
+                                      ppi: ppi,
+                                      epi: epi,
+                                      fabric_width: fabric_width,
+                                      gsm: gsm,
+                                      blendPercentage: data1[i].blend_percentage,
+                                      consumeProductQty: data1[i].consumed_quantity,
+                                      productQty: data1[i].product_quantity,
+                                      consumedBlendPercentage: stockLotId[0].blend_percentage,
+                                    });
 
-                    console.log('MinMax', checkStockProduct.length)
-                    console.log('MinMax2', checkStockProduct)
+                                    //console.log('MinMax', checkStockProduct.length)
+                                   // console.log('MinMax2', checkStockProduct)
 
-                    if (checkStockProduct.length > 0) {
-
-
-                      const err_message =
-                        "Row no # " +
-                        rowcount +
-                        " Consumed Quantity must be between # " + checkStockProduct[0].toFixed(2) + " " + consumeProductUnit + " and # " + checkStockProduct[1].toFixed(2) + " " + consumeProductUnit;
-                      errors.push({ err_message });
-                    }
+                                    if (checkStockProduct.length > 0) {
+                                      const err_message =
+                                        "Row no # " +
+                                        rowcount +
+                                        " Consumed Quantity must be between # " + checkStockProduct[0].toFixed(2) + " " + consumeProductUnit + " and # " + checkStockProduct[1].toFixed(2) + " " + consumeProductUnit;
+                                      errors.push({ err_message });
+                                    }
+                                 // }
 
 
                     if (shipmentProductlotId == -1) {
