@@ -315,7 +315,8 @@ SELECT shipment_product_id,
   fabric_gsm,
   fabric_width,
   selected_process,
-	p.product_type_id as shipped_product_type_id
+	p.product_type_id as shipped_product_type_id,
+  p.product_classification
         FROM shipment_product AS sp
 	INNER JOIN product AS p
 	  ON sp.product_id = p.product_id
@@ -335,7 +336,8 @@ SELECT
   sp.selected_process,
   sl.product_uom,
   sl.blend_percentage as consumed_blend_percentage,
-	sp.shipped_product_type_id
+	sp.shipped_product_type_id,
+  sp.product_classification
       FROM shipment_product_lots AS spl
 	INNER JOIN shipment_products AS sp
 	  ON sp.shipment_product_id = spl.shipment_product_id
@@ -348,7 +350,8 @@ SELECT
 
 SELECT sum(consume_product_qty) as total_consumed_qty, max(product_uom) as consumed_product_uom, max(shipment_id) as shipment_id, shipment_product_id, 
 consumed_product_type_id, max(shipped_qty) as shipped_qty, max(blend_percentage) as blend_percentage, max(mpg) as mpg, max(fabric_gsm) as fabric_gsm, 
-max(fabric_width) as fabric_width, max(selected_process) as selected_process, shipped_product_type_id, max(consumed_blend_percentage) as consumed_blend_percentage
+max(fabric_width) as fabric_width, max(selected_process) as selected_process, shipped_product_type_id, max(consumed_blend_percentage) as consumed_blend_percentage,
+max(product_classification) as product_classification
 FROM total_stocks_consumed
 group by shipment_product_id, consumed_product_type_id, shipped_product_type_id order by consumed_product_type_id desc;`,
     {

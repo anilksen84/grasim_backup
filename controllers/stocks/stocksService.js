@@ -83,6 +83,7 @@ const getStockLotsByShipmentProductId = async(results)=>{
   results.minBlend = shipmentProduct?.blend_percentage === 100 ? 100 : shipmentProduct?.blend_percentage - 2;
   results.maxBlend = shipmentProduct?.blend_percentage === 100 ? 100 : shipmentProduct?.blend_percentage + 2;
   results.countValue = shipmentProduct?.count_value;
+  results.productClassification = shipmentProduct?.product_classification;
   results.consumedBlendPercentage = consumedBlendPercentage ? consumedBlendPercentage : null;
   console.log("results results results results", results)
  

@@ -13,7 +13,7 @@ import { OrderEntityMapper } from "../../utils/entitiesMappers/orderEntityMapper
 import orderServices from "../order/orderServices.js";
 import {
   validateProductStockLot,
-  validateProductStockLots,
+  validateProductStockLotForKnits,
 } from "./MassBalancingFunctions.js";
 import {
   validateProductStockLotCsv,
@@ -1125,13 +1125,16 @@ const placeShipmentServices = async (value) => {
         if(companyTypeId === 5 || companyTypeId === 4 || companyTypeId === 3 || companyTypeId === 2 || companyTypeId === 9){
         // MASS BALANCING LOGIC CONSIDERING APPROACH 1 STARTS
         const processLoss = await processLossDAO.getDefinedProcessLoss();
-        let processLossDict = {};
+        let processLossWoven = {}, processLossKnits = {};
         processLoss.map((item) => {
-          processLossDict[item["process_name"]] = parseFloat(
+          processLossWoven[item["process_name"]] = parseFloat(
             item["process_loss"]
           );
+          processLossKnits[item["process_name"]] = parseFloat(
+            item["process_loss_knits"]
+          );
         });
-        console.log("processLossDict", processLossDict);
+        console.log("processLossKnit", processLossKnits, "processLossWoven", processLossWoven);
        
           console.log("products products products products",products)
           let shipment_formula_id = await getNextIdToInsert('shipment_formula_id', 'shipment_formula')
@@ -1139,10 +1142,18 @@ const placeShipmentServices = async (value) => {
           // product.mpg = 2.4;
           // product.fabric_gsm = 110;
           // product.fabric_width = 63;
-          const [minQty, maxQty, formulas] = validateProductStockLot(
+          let minQty, maxQty, formulas;
+          if(product?.product_classification === 'Woven'){
+          [minQty, maxQty, formulas] = validateProductStockLot(
             product,
-            processLossDict
+            processLossWoven
           );
+        } else{
+          [minQty, maxQty, formulas] = validateProductStockLotForKnits(
+            product,
+            processLossKnits
+          );      
+        }
           console.log(product.total_consumed_qty < minQty || product.total_consumed_qty > maxQty, "product.total_consumed_qty < minQty || product.total_consumed_qty > maxQty")
           console.log(product.total_consumed_qty, minQty ,maxQty, "max min qty")
           console.log(product.total_consumed_qty > maxQty, product.total_consumed_qty < minQty , " product.total_consumed_qty < minQtymax min qty")
@@ -1206,6 +1217,7 @@ const placeShipmentServices = async (value) => {
         console.log("about to call generateShipmentAutoOrder")
         await generateShipmentAutoOrder({shipmentId, userId, orderNumber}, t)
       }
+
         // MASS BALANCING LOGIC CONSIDERING APPROACH 1 ENDS
 
         // MASS BALANCING LOGIC CONSIDERING APPROACH 2 STARTS
@@ -2002,13 +2014,13 @@ const calculateMinMaxQty = async (value) => {
   console.log('value', value)
   // Shivani Logic started
   const processLoss = await processLossDAO.getDefinedProcessLoss();
-  let processLossDict = {};
+  let processLossWoven = {};
   processLoss.map((item) => {
-    processLossDict[item["process_name"]] = parseFloat(
+    processLossWoven[item["process_name"]] = parseFloat(
       item["process_loss"]
     );
   });
-  console.log("processLossDict", processLossDict);
+  console.log("processLossWoven", processLossWoven);
 
   const products =
     await shipmentDAO.getProductAndLotsDataGroupByConsumedLotProductId(value.shipmentId);
@@ -2024,7 +2036,7 @@ const calculateMinMaxQty = async (value) => {
     product.consumed_blend_percentage = value.consumedBlendPercentage
     const [minQty, maxQty] = validateProductStockLotCsv(
       product,
-      processLossDict
+      processLossWoven
     );
     console.log('minQty', minQty)
     // if (
