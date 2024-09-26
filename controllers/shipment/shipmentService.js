@@ -1065,7 +1065,7 @@ const rejectShipmentServices = async (value) => {
 };
 
 const placeShipmentServices = async (value) => {
-  const { userId, companyId, shipmentId, isLinked } = value; 
+  const { userId, companyId, companyTypeId, shipmentId, isLinked } = value; 
   console.log("userId, companyId, shipmentId, isLinked",userId, companyId, shipmentId, isLinked)
 
   let b_result = 0,
@@ -1084,9 +1084,6 @@ const placeShipmentServices = async (value) => {
       b_result = 2;
     }
   }
-
-  const companyShortName = await shipmentDAO.getCompanyTypeShortNameFromCompanyId(companyId)
-  console.log("companyShortName", companyShortName)
 
   if (b_result == 0) {
     // update shipment flag ans shipment date against shipment id
@@ -1116,7 +1113,12 @@ const placeShipmentServices = async (value) => {
           isQtyAvailableForAllStock
         );
 
-        if(companyShortName[0]?.company_type_shortname === 'GM' || companyShortName[0]?.company_type_shortname === 'FFM' || companyShortName[0]?.company_type_shortname === 'GFM' || companyShortName[0]?.company_type_shortname === 'SPG' || companyShortName[0]?.company_type_shortname === 'IP'){
+         // BASIS THE TYPE ID OF CONSUMED LOT GROUPING THE DATA
+         const products = await shipmentDAO.getProductAndLotsDataGroupByConsumedLotProductId(
+          shipmentId
+        );
+
+        if(companyTypeId === 5 || companyTypeId === 4 || companyTypeId === 3 || companyTypeId === 2 || companyTypeId === 9){
         // MASS BALANCING LOGIC CONSIDERING APPROACH 1 STARTS
         const processLoss = await processLossDAO.getDefinedProcessLoss();
         let processLossDict = {};
@@ -1126,10 +1128,7 @@ const placeShipmentServices = async (value) => {
           );
         });
         console.log("processLossDict", processLossDict);
-        // BASIS THE TYPE ID OF CONSUMED LOT GROUPING THE DATA
-        const products = await shipmentDAO.getProductAndLotsDataGroupByConsumedLotProductId(
-            shipmentId
-          );
+       
           console.log("products products products products",products)
           let shipment_formula_id = await getNextIdToInsert('shipment_formula_id', 'shipment_formula')
           const data = products.map((product) => {
@@ -1160,7 +1159,7 @@ const placeShipmentServices = async (value) => {
             product['formula_gfm'] = formulas['formula_gfm'];
             product['formula_spinner'] = formulas['formula_spinner'];
             product['company_id'] = companyId;
-            product['company_type_short_name'] = companyShortName[0]?.company_type_shortname;
+            product['company_type_short_name'] = companyTypeId;
             // product['created_date'] = Date.now();
             product['created_by'] = userId;
             product['min_consumed_qty'] = minQty;
@@ -1184,6 +1183,18 @@ const placeShipmentServices = async (value) => {
           await shipmentDAO.updateConsumedProductQuantities(shipmentId, t);
           result = 1;
         }
+      }
+
+      if(companyTypeId === 7 || companyTypeId === 8){
+        const data = products.map((product) => {
+          if(product.total_consumed_qty !== product.shipped_qty){
+            throw new APIError(
+              httpStatus.CONFLICT,
+              "Consumed Quantity must be equals to the shipped quantity for each product."
+            );
+      }
+    }
+        )
       }
 
       if(isLinked !== 1){

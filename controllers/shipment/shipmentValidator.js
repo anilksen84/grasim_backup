@@ -48,7 +48,7 @@ const createExtShipment = Joi.object().keys({
     shipmentId: Joi.number().required(),
     invoiceNumber: Joi.string().required(),
     invoiceDate: Joi.string().required(),
-    orderNumber: Joi.string().required(),
+    orderNumber: Joi.string().default('').allow(''),
     shipmentTransportMode: Joi.string().required(),
     shipmentDescription: Joi.string().max(300).allow(''),
     buyerCompanyKeyId: Joi.number().required(),
@@ -192,6 +192,7 @@ const placeShipment = Joi.object().keys({
     isLinked: Joi.number().required(),
     userId: Joi.number().required(),
     companyId: Joi.number().required(),
+    companyTypeId: Joi.number().required(),
     shipmentId: Joi.number().required(),
     action: Joi.string().required()
 });

@@ -2467,12 +2467,12 @@ const downloadOutgoingShipments = async (
                                             
                                     FROM shipment
 
-                                    INNER JOIN shipment_product sp ON sp.shipment_id = shipment.shipment_id AND sp.Is_deleted=0
+                                    INNER JOIN shipment_product sp ON sp.shipment_id = shipment.shipment_id AND sp.is_deleted=0
                                     INNER JOIN product p ON p.product_id = sp.product_id
-                                    LEFT JOIN shipment_certificate sc on sc.shipment_id = shipment.shipment_id AND sp.Is_deleted=0
+                                    LEFT JOIN shipment_certificate sc on sc.shipment_id = shipment.shipment_id AND sp.is_deleted=0
                                     INNER JOIN vw_companies vwc ON vwc.company_key_id = shipment.buyer_company_key_id
                                     INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = shipment.seller_company_key_id
-                                    inner join shipment_product_lots spl ON sp.shipment_product_id = spl.shipment_product_id AND spl.Is_deleted=0
+                                    inner join shipment_product_lots spl ON sp.shipment_product_id = spl.shipment_product_id AND spl.is_deleted=0
                                     inner join stock_lots sl ON sl.stock_lot_id= spl.consume_stock_lot_id
                                     inner join shipment s ON sl.shipment_id= s.shipment_id
                                     inner join company c on c.company_id = sl.supplier_company_key_id

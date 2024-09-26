@@ -1313,7 +1313,7 @@ const addExternalShipmentProduct = async (req, res) => {
 const patchShipment = async (req, res) => {
   const actionQuery = req.query
   const action = req.body.action
-  const { companyId, userId } = req.user
+  const { companyId, companyTypeId, userId } = req.user
   const { reason, shipmentId, isLinked } = req.body
   logger.info(`${LoggerMessages.infoMessages.entered} patchShipment`, { filepath: filePath })
 
@@ -1369,7 +1369,7 @@ const patchShipment = async (req, res) => {
   }
 
   else if (req.body.action == SHIPMENTS.PLACE_SHIPMENT) {
-    const validationData = await shipmentValidator.placeShipment.validateAsync({ userId, companyId, isLinked, shipmentId, action });
+    const validationData = await shipmentValidator.placeShipment.validateAsync({ userId, companyId, companyTypeId, isLinked, shipmentId, action });
     logger.info(`${LoggerMessages.infoMessages.entered} placeShipment`, { filepath: filePath })
     const result = await shipmentServices.placeShipmentServices(validationData)
     console.log("result", result)
