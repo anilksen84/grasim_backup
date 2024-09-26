@@ -1069,8 +1069,8 @@ const rejectShipmentServices = async (value) => {
 };
 
 const placeShipmentServices = async (value) => {
-  const { userId, companyId, shipmentId, isLinked } = value;
-  console.log("userId, companyId, shipmentId, isLinked", userId, companyId, shipmentId, isLinked)
+  const { userId, companyId, companyTypeId, shipmentId, isLinked } = value; 
+  console.log("userId, companyId, shipmentId, isLinked",userId, companyId, shipmentId, isLinked)
 
   let b_result = 0,
     result,
@@ -1088,9 +1088,6 @@ const placeShipmentServices = async (value) => {
       b_result = 2;
     }
   }
-
-  const companyShortName = await shipmentDAO.getCompanyTypeShortNameFromCompanyId(companyId)
-  console.log("companyShortName", companyShortName)
 
   if (b_result == 0) {
     // update shipment flag ans shipment date against shipment id
@@ -1120,56 +1117,58 @@ const placeShipmentServices = async (value) => {
           isQtyAvailableForAllStock
         );
 
-        if (companyShortName[0]?.company_type_shortname === 'GM' || companyShortName[0]?.company_type_shortname === 'FFM' || companyShortName[0]?.company_type_shortname === 'GFM' || companyShortName[0]?.company_type_shortname === 'SPG' || companyShortName[0]?.company_type_shortname === 'IP') {
-          // MASS BALANCING LOGIC CONSIDERING APPROACH 1 STARTS
-          const processLoss = await processLossDAO.getDefinedProcessLoss();
-          let processLossDict = {};
-          processLoss.map((item) => {
-            processLossDict[item["process_name"]] = parseFloat(
-              item["process_loss"]
-            );
-          });
-          console.log("processLossDict", processLossDict);
-          // BASIS THE TYPE ID OF CONSUMED LOT GROUPING THE DATA
-          const products = await shipmentDAO.getProductAndLotsDataGroupByConsumedLotProductId(
-            shipmentId
+         // BASIS THE TYPE ID OF CONSUMED LOT GROUPING THE DATA
+         const products = await shipmentDAO.getProductAndLotsDataGroupByConsumedLotProductId(
+          shipmentId
+        );
+
+        if(companyTypeId === 5 || companyTypeId === 4 || companyTypeId === 3 || companyTypeId === 2 || companyTypeId === 9){
+        // MASS BALANCING LOGIC CONSIDERING APPROACH 1 STARTS
+        const processLoss = await processLossDAO.getDefinedProcessLoss();
+        let processLossDict = {};
+        processLoss.map((item) => {
+          processLossDict[item["process_name"]] = parseFloat(
+            item["process_loss"]
           );
-          console.log("products products products products", products)
+        });
+        console.log("processLossDict", processLossDict);
+       
+          console.log("products products products products",products)
           let shipment_formula_id = await getNextIdToInsert('shipment_formula_id', 'shipment_formula')
           const data = products.map((product) => {
-            // product.mpg = 2.4;
-            // product.fabric_gsm = 110;
-            // product.fabric_width = 63;
-            const [minQty, maxQty, formulas] = validateProductStockLot(
-              product,
-              processLossDict
-            );
-            console.log(product.total_consumed_qty < minQty || product.total_consumed_qty > maxQty, "product.total_consumed_qty < minQty || product.total_consumed_qty > maxQty")
-            console.log(product.total_consumed_qty, minQty, maxQty, "max min qty")
-            console.log(product.total_consumed_qty > maxQty, product.total_consumed_qty < minQty, " product.total_consumed_qty < minQtymax min qty")
-            if (
-              parseFloat(product.total_consumed_qty) < parseFloat(minQty) ||
-              parseFloat(product.total_consumed_qty) > parseFloat(maxQty)
-            ) {
-              const error = { shipmentProductId: product["shipment_product_id"], minQty, maxQty, consumedProductUnit: product["consumed_product_uom"] };
-              // error[product["shipment_product_id"]] = [minQty, maxQty];
-              errors.push(error);
-              errorCount++;
-            } else {
-              product['shipment_formula_id'] = shipment_formula_id++;
-              product['min_consumed_qty'] = minQty;
-              product['max_consumed_qty'] = maxQty;
-              product['formula_garmenter'] = formulas['formula_garmenter'];
-              product['formula_ffm'] = formulas['formula_ffm'];
-              product['formula_gfm'] = formulas['formula_gfm'];
-              product['formula_spinner'] = formulas['formula_spinner'];
-              product['company_id'] = companyId;
-              product['company_type_short_name'] = companyShortName[0]?.company_type_shortname;
-              // product['created_date'] = Date.now();
-              product['created_by'] = userId;
-              product['min_consumed_qty'] = minQty;
-            }
+          // product.mpg = 2.4;
+          // product.fabric_gsm = 110;
+          // product.fabric_width = 63;
+          const [minQty, maxQty, formulas] = validateProductStockLot(
+            product,
+            processLossDict
+          );
+          console.log(product.total_consumed_qty < minQty || product.total_consumed_qty > maxQty, "product.total_consumed_qty < minQty || product.total_consumed_qty > maxQty")
+          console.log(product.total_consumed_qty, minQty ,maxQty, "max min qty")
+          console.log(product.total_consumed_qty > maxQty, product.total_consumed_qty < minQty , " product.total_consumed_qty < minQtymax min qty")
+          if (
+            parseFloat(product.total_consumed_qty) < parseFloat(minQty) ||
+            parseFloat(product.total_consumed_qty) > parseFloat(maxQty)
+          ) {
+            const error = {shipmentProductId: product["shipment_product_id"], minQty, maxQty, consumedProductUnit: product["consumed_product_uom"]};
+            // error[product["shipment_product_id"]] = [minQty, maxQty];
+            errors.push(error);
+            errorCount++;
+          } else{
+            product['shipment_formula_id'] = shipment_formula_id++;
+            product['min_consumed_qty'] = minQty;
+            product['max_consumed_qty'] = maxQty;
+            product['formula_garmenter'] = formulas['formula_garmenter'];
+            product['formula_ffm'] = formulas['formula_ffm'];
+            product['formula_gfm'] = formulas['formula_gfm'];
+            product['formula_spinner'] = formulas['formula_spinner'];
+            product['company_id'] = companyId;
+            product['company_type_short_name'] = companyTypeId;
+            // product['created_date'] = Date.now();
+            product['created_by'] = userId;
+            product['min_consumed_qty'] = minQty;
             return product;
+          }
           });
           console.log("data of product", data)
           if (errorCount !== 0) {
@@ -1183,18 +1182,30 @@ const placeShipmentServices = async (value) => {
             await shipmentDAO.insertIntoShipmentFormula(data, t);
           }
 
-          if (isLinked !== 1) {
-            const orderNumber = '';
-            console.log("about to call generateShipmentAutoOrder")
-            await generateShipmentAutoOrder({ shipmentId, userId, orderNumber }, t)
-          }
-
-          if (isQtyAvailableForAllStock[0].condition_satisfied) {
-            // DEDUCTING THE CONSUMED QUANTITY FROM RESPECTIVE STOCKS IF AND ONLY IF THE STOCK IS AVAILABLE
-            await shipmentDAO.updateConsumedProductQuantities(shipmentId, t);
-            return 1;
-          }
+        if (isQtyAvailableForAllStock[0].condition_satisfied) {
+          // DEDUCTING THE CONSUMED QUANTITY FROM RESPECTIVE STOCKS IF AND ONLY IF THE STOCK IS AVAILABLE
+          await shipmentDAO.updateConsumedProductQuantities(shipmentId, t);
+          result = 1;
         }
+      }
+
+      if(companyTypeId === 7 || companyTypeId === 8){
+        const data = products.map((product) => {
+          if(product.total_consumed_qty !== product.shipped_qty){
+            throw new APIError(
+              httpStatus.CONFLICT,
+              "Consumed Quantity must be equals to the shipped quantity for each product."
+            );
+      }
+    }
+        )
+      }
+
+      if(isLinked !== 1){
+        const orderNumber = '';
+        console.log("about to call generateShipmentAutoOrder")
+        await generateShipmentAutoOrder({shipmentId, userId, orderNumber}, t)
+      }
         // MASS BALANCING LOGIC CONSIDERING APPROACH 1 ENDS
 
         // MASS BALANCING LOGIC CONSIDERING APPROACH 2 STARTS
@@ -3190,7 +3201,6 @@ const getExportDocumentShipmentIdServices = async (value) => {
 
 const getShipmentDocumentServices = async (value) => {
   const result = await shipmentDAO.getShipmentDocument(value);
-
   return result;
 };
 
@@ -3455,6 +3465,17 @@ const generateOrderCsv = async (shipmentId, orderNumber, userId) => {
   }
 }
 
+const uploadShipmentQADocument = async(value) => {
+  const isDocumentExists = await shipmentDAO.checkDocumentExists(value);
+  console.log(typeof(isDocumentExists), "isDocumentExists === 0", isDocumentExists === 0)
+  if (isDocumentExists === '0'){
+    await shipmentDAO.uploadShipmentQADocument(value);
+    return 0;
+  } else{
+    return 1;
+  }
+}
+
 export default {
   viewExtShipmentProduct,
   getNewShipmentCount,
@@ -3541,5 +3562,6 @@ export default {
   checkDuplicateInvoiceNumber,
   calculateMinMaxQty,
   checkStockAddedCorrectly,
-  generateOrderCsv
+  generateOrderCsv,
+  uploadShipmentQADocument
 };

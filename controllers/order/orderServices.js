@@ -316,11 +316,11 @@ const getUom = async (companyKeyId, unitMapType) => {
 
 const addOrderProductForCsv = async (value, company_key_id, productName) => {
   console.log("FDSJDK", value, company_key_id, productName)
-  
-    value.GLM = 0; 
- 
-    value.MPG = 0;
- 
+
+  value.GLM = 0;
+
+  value.MPG = 0;
+
   if (value.GPG == '') {
     value.GPG = 0;
   }
@@ -1125,6 +1125,13 @@ const getOrderIdByOrderNumberCsv = async (order_number, order_companykeyid) => {
 //  to update the order
 const updateOrder = async (value) => {
   const orderEntity = new OrderEntityMapper().map(value);
+  // const orderNoDuplicate = await orderDAO.checkOrderNumberDuplicate({ orderNo: orderEntity.order_number, companyKeyId: orderEntity.order_company_key_id })
+  const orderNoDuplicate = await orderDAO.checkOrderNumberDuplicateForEdit({ orderNo: orderEntity.order_number, companyKeyId: orderEntity.order_company_key_id })
+  if (orderNoDuplicate.length > 0) {
+    if (orderNoDuplicate[0].order_id != orderEntity.order_id) {
+      throw new APIError(httpStatus.CONFLICT, orderErrorMessage.error.invoiceExists);
+    }
+  }
   await orderDAO.updateOrder(orderEntity)
   return [1];
 }

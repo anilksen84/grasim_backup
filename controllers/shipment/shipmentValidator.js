@@ -48,7 +48,7 @@ const createExtShipment = Joi.object().keys({
     shipmentId: Joi.number().required(),
     invoiceNumber: Joi.string().required(),
     invoiceDate: Joi.string().required(),
-    orderNumber: Joi.string().required(),
+    orderNumber: Joi.string().default('').allow(''),
     shipmentTransportMode: Joi.string().required(),
     shipmentDescription: Joi.string().max(300).allow(''),
     buyerCompanyKeyId: Joi.number().required(),
@@ -192,6 +192,7 @@ const placeShipment = Joi.object().keys({
     isLinked: Joi.number().required(),
     userId: Joi.number().required(),
     companyId: Joi.number().required(),
+    companyTypeId: Joi.number().required(),
     shipmentId: Joi.number().required(),
     action: Joi.string().required()
 });
@@ -332,10 +333,18 @@ const checkDuplicateInvoiceNumber = Joi.object().keys({
     invoiceNumber: Joi.string().max(100).required(),
     sellerCompanyId: Joi.number().required()
   });
+
+  const uploadShipmentQADocument = Joi.object().keys({
+    shipmentId: Joi.number().required(),
+    documentName: Joi.string().max(100).required(),
+    documentFileName: Joi.string().max(100).required(),
+    userId: Joi.number().required()
+});
+
 export default {getShipmentIdByAssetsId,
     viewShipment, patchShipment, deleteShipment,
     addExternalShipmentProductValidator, linkUnlinkShipment, addShipmentProduct, deleteShipmentProduct
     , createExtShipment, viewExtShipment, createShipment,
     receiveShipmentValidator, receiveMultipleShipmentValidator, downloadShipmentsValidator, getShipmentsValidator, shipmentIdValidator, deleteShipmentProductLotsValidator, generateForestShipmentValidator, getNewShipmentCount, rejectShipmentDocument, updateShipmentProduct, updateShipment, cancelShipment, addShipmentProductLots, deleteExtVendorShipment, deleteExtVendorShipmentProduct, getShipmentProductId, getShipmentIdByInvoiceNumber, checkProductLotsDuplicate, uploadShipmentCsv, updateShipmentDocument, updateReturnShipmentStock, updateShipmentProductLot, getShipmentCertificate, extVendorProductUpdate, extVendorUpdate, getExportDocumentShipmentId, shipmentById, ShipmentProductsByOrderId, updateShipmentProductReceQty
-,getBuyerOrders, deleteStockLotsByShipmentProductId, placeShipment, checkDuplicateInvoiceNumber
+,getBuyerOrders, deleteStockLotsByShipmentProductId, placeShipment, checkDuplicateInvoiceNumber, uploadShipmentQADocument
 }

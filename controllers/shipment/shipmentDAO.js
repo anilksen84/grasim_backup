@@ -1788,8 +1788,8 @@ const getShipmentDocument = async (value) => {
       type: QueryTypes.SELECT,
     }
   );
-
-  return res[0];
+  console.log("res", res)
+  return res;
 };
 
 const getStockLotIdByShipmentId = async (value) => {
@@ -2468,12 +2468,12 @@ const downloadOutgoingShipments = async (
                                             
                                     FROM shipment
 
-                                    INNER JOIN shipment_product sp ON sp.shipment_id = shipment.shipment_id AND sp.Is_deleted=0
+                                    INNER JOIN shipment_product sp ON sp.shipment_id = shipment.shipment_id AND sp.is_deleted=0
                                     INNER JOIN product p ON p.product_id = sp.product_id
-                                    LEFT JOIN shipment_certificate sc on sc.shipment_id = shipment.shipment_id AND sp.Is_deleted=0
+                                    LEFT JOIN shipment_certificate sc on sc.shipment_id = shipment.shipment_id AND sp.is_deleted=0
                                     INNER JOIN vw_companies vwc ON vwc.company_key_id = shipment.buyer_company_key_id
                                     INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = shipment.seller_company_key_id
-                                    inner join shipment_product_lots spl ON sp.shipment_product_id = spl.shipment_product_id AND spl.Is_deleted=0
+                                    inner join shipment_product_lots spl ON sp.shipment_product_id = spl.shipment_product_id AND spl.is_deleted=0
                                     inner join stock_lots sl ON sl.stock_lot_id= spl.consume_stock_lot_id
                                     inner join shipment s ON sl.shipment_id= s.shipment_id
                                     inner join company c on c.company_id = sl.supplier_company_key_id
@@ -4288,7 +4288,7 @@ WHERE ext_vendor_shipment_product_id = $shipmentProductId AND evsp.is_deleted=0;
 };
 
 const generateOrder = async (value, t) => {
-  // console.log("inside generateOrder", value)
+  console.log("inside generateOrder", value)
   await sequelize.query(
     `INSERT INTO orders (
     order_id, order_number, order_company_key_id, supplier_company_key_id, 
@@ -4771,6 +4771,42 @@ AND product_type_id IN (
   );
 };
 
+const checkDocumentExists = async(value) => {
+  const res = await sequelize.query(
+    `SELECT COUNT(*) FROM shipment_document 
+     WHERE shipment_id = $shipmentId AND document_name = $documentName AND is_deleted = 0 `,
+    {
+      bind: value,
+      type: QueryTypes.SELECT,
+    }
+  );
+  console.log("res in checkDocumentExists", res);
+  return res[0]?.count;
+}
+
+const uploadShipmentQADocument = async (value) => {
+  //console.log(value);
+  await sequelize.query(
+    `INSERT INTO shipment_document
+                                (shipment_document_id,
+                                shipment_id, 
+                                document_name, 
+                                document_file_name,
+                                created_by)
+                          VALUES((select MAX(shipment_document_id) from shipment_document) + 1,
+                                $shipmentId, 
+                                $documentName,
+                                $documentFileName, 
+                                $userId)`,
+    {
+      bind: value,
+      type: QueryTypes.INSERT,
+    }
+  );
+
+  return 1;
+};
+
 export default {
   viewExtShipmentProduct,
   updateShipmentDocument,
@@ -4999,6 +5035,8 @@ export default {
   generateOrderCsv,
   updateShipmentCsvStatus,
   getShipmentProductsForCsv,
+  checkDocumentExists,
+  uploadShipmentQADocument,
   getStockLotsByProductIdGFMFFM,
   getStockLotsByProductIdBlend,
   getStockLotsByProductIdBlendGFM,
