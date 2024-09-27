@@ -103,6 +103,9 @@ const getUserbyEmail = async (req, res) => {
         if (user.is_marketing_lab) {
             role = "marketingLab"
         }
+        else if (user.is_tagging_team) {
+            role = "taggingTeam"
+        }
         const userData = {
             id: user.user_id,
             username: email,
