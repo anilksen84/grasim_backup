@@ -41,6 +41,7 @@
     "stoppable": "^1.1.0",
     "uuid": "^9.0.1",
     "winston": "^3.11.0",
+    "winston-logstash": "^1.2.1",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.1/xlsx-0.20.1.tgz"
   }
 }
