@@ -300,7 +300,7 @@ const ShipmentValidator = Joi.object().keys({
         });
         return errors; 
     }),
-    'Invoice Date*': Joi.date().format(['DD-MM-YYYY']).raw().min('02-01-2018').max(Date.now() + ONE_YEAR).required('required').error(errors => {
+    'Invoice Date*\n(DD-MM-YYYY)': Joi.date().format(['DD-MM-YYYY']).raw().min('02-01-2018').max(Date.now() + ONE_YEAR).required('required').error(errors => {
         errors.forEach(err => {
             console.log('Invoice Date',err.code)
             switch (err.code) {
