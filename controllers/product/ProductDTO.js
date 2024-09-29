@@ -11,6 +11,7 @@
 // modified_by int(11)
 
 class ProductDTO {
+    SNo
     productId
     productName
     productDescription
@@ -23,6 +24,9 @@ class ProductDTO {
     modifiedDate
     productTypeName
     companyTypeName
+    productClassification
+    birlaFibreName
+    countValue
 }
 
 export default ProductDTO

@@ -27,8 +27,9 @@ const getProductByID = async (req, res) => {
 const getProducts = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} getProducts`, { filepath: filePath })
     const { type } = req.query
+    console.log("KHANS", req.query)
     var result
-   // console.log(type)
+    // console.log(type)
     // API CALLED WHEN COMPANY_ROLE_ID & COMPANY_ID PASSED AS A QUERY PARAMETER
     if (PRODUCTS.COMPANY_ROLE == type) {
         logger.info(`${LoggerMessages.infoMessages.entered} getProductsByRoleIdValidator`, { filepath: filePath })
@@ -50,8 +51,9 @@ const getProducts = async (req, res) => {
 
     else if (PRODUCTS.COMPANY == type) {
         logger.info(`${LoggerMessages.infoMessages.entered} getProductsByCompanyID`, { filepath: filePath })
+        const result = await productValidator.getProductsByCompanyID.validateAsync({ buyerCompanyKeyId: req.user.companyId, sellerCompanyKeyId: req.query.sellerCompanyKeyId })
         // TODO : GET COMPANY ID FROM LOGIN DETAILS
-        const products = await productService.getProductsByCompanyID(req.user)
+        const products = await productService.getProductsByCompanyID(result)
         res.status(httpStatus.OK).
             send(
                 {
@@ -64,7 +66,7 @@ const getProducts = async (req, res) => {
     }
     else {
         // API TO GET ALL PRODUCTS
-       // console.log("PRODUCTS in CONTROLLER")
+        // console.log("PRODUCTS in CONTROLLER")
         logger.info(`${LoggerMessages.infoMessages.entered} getAllProducts`, { filepath: filePath })
         result = await productValidator.getAllProductsValidator.validateAsync(req.query)
         const [product, totalRecords] = await productService.getAllProducts(result);
@@ -100,7 +102,7 @@ const getProductsByProductTypeId = async (req, res) => {
 
 // CONTROLLER TO UPDATE PRODUCT
 const updateProduct = async (req, res) => {
-    const { userId } = req.user
+    // const { userId } = req.user
     logger.info(`${LoggerMessages.infoMessages.entered} updateProduct`, { filepath: filePath })
     const result = await productValidator.updateProductValidator.validateAsync({
         productId: req.params.productId,
@@ -108,6 +110,9 @@ const updateProduct = async (req, res) => {
         productName: req.body.productName,
         productDescription: req.body.productDescription,
         productUom: req.body.productUom,
+        productClassification: req.body.productClassification,
+        countValue: req.body.countValue,
+        birlaFibreName: req.body.birlaFibreName,
         userId: req.user.userId
     })
     await productService.updateProduct(result)
@@ -122,13 +127,16 @@ const updateProduct = async (req, res) => {
 
 // CONTROLLER TO ADD A NEW PRODUCT
 const addProduct = async (req, res) => {
-    const { userId } = req.user
+    // const { userId } = req.user
     logger.info(`${LoggerMessages.infoMessages.entered} addProduct`, { filepath: filePath })
     const result = await productValidator.addProductValidator.validateAsync({
         productTypeId: req.body.productTypeId,
         productName: req.body.productName,
         productDescription: req.body.productDescription,
         productUom: req.body.productUom,
+        productClassification: req.body.productClassification,
+        birlaFibreName: req.body.birlaFibreName,
+        countValue: req.body.countValue,
         userId: req.user.userId
     })
     const productId = await productService.addProduct(result);
@@ -176,10 +184,10 @@ const getProductType = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.exited} getProductType`, { filepath: filePath })
 }
 const getProductUom = async (req, res) => {
-    const {productTypeId} = req.query
+    const { productTypeId } = req.query
     //console.log("productTypeName",productTypeName)
     logger.info(`${LoggerMessages.infoMessages.entered} getProductUom`, { filepath: filePath })
-     const result = await productService.getProductUom({productTypeId})
+    const result = await productService.getProductUom({ productTypeId })
     res.send(
         {
             success: true,
@@ -190,6 +198,43 @@ const getProductUom = async (req, res) => {
     logger.info("Product deleted with id : " + result.id)
     logger.info(`${LoggerMessages.infoMessages.exited} getProductUom`, { filepath: filePath })
 }
+
+const checkProduct = async (req, res) => {
+
+    //console.log("productTypeName",productTypeName)
+    logger.info(`${LoggerMessages.infoMessages.entered} checkProduct`, { filepath: filePath })
+    const validationData = await productValidator.checkProduct.validateAsync(req.query)
+    const result = await productService.checkOrderProductExists(validationData)
+    res.status(httpStatus.OK).send({
+        error: 0,
+        data: result,
+    });
+
+    logger.info(`${LoggerMessages.infoMessages.exited} checkProduct`, { filepath: filePath })
+}
+
+// Controller to check for the duplicate Product name for create and update Product from the Admin Section
+const checkDuplicateProduct = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} checkDuplicateProduct`, { filepath: filePath })
+    const validationData = await productValidator.checkDuplicateProduct.validateAsync(req.query);
+    const result = await productService.checkDuplicateProduct(validationData);
+    res.status(httpStatus.OK).send({
+        error: 0,
+        data: result,
+    });
+    logger.info(`${LoggerMessages.infoMessages.exited} checkDuplicateProduct`, { filepath: filePath })
+};
+
+const getBirlaFibreType = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} getBirlaFibreType`, { filepath: filePath })
+    const result = await productService.getBirlaFibreType();
+    res.status(httpStatus.OK).send({
+        error: 0,
+        data: result
+    })
+    logger.info(`${LoggerMessages.infoMessages.exited} getBirlaFibreType`, { filepath: filePath })
+}
+
 export default {
     getProducts,
     getProductByID,
@@ -198,5 +243,8 @@ export default {
     deleteProduct,
     getProductsByProductTypeId,
     getProductType,
-    getProductUom
+    getProductUom,
+    checkProduct,
+    checkDuplicateProduct,
+    getBirlaFibreType
 }

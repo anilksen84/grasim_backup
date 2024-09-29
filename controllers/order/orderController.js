@@ -280,7 +280,8 @@ const createOrder = async (req, res) => {
       .send({
         error: 0,
         msg: "Order Created Succusfully",
-        data: result
+        data: result,
+        success: true
       });
   }
   logger.info(`${LoggerMessages.infoMessages.exited} createOrder`, { filepath: filePath })
@@ -401,9 +402,10 @@ const getLinkingOrders = async (req, res) => {
     pageNumber
   }
   );
+
   res
     .status(httpStatus.OK)
-    .send({ error: 0, msg: "Linking Orders extracted successfully", data: result, totalRecords: totalRecords });
+    .send({ error: 0, msg: "Linking Orders extracted successfully", data: result, totalRecords: parseInt(totalRecords) });
   logger.info(`${LoggerMessages.infoMessages.exited} getLinkingOrders`, { filepath: filePath })
 };
 // TODO: should be done in company module
@@ -439,9 +441,23 @@ const getSupplierType = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.exited} getSupplierType`, { filepath: filePath })
 };
 
+// Controller to check for the duplicate Purchase Order for create and update Order
+const checkDuplicatePurchaseOrder = async (req, res) => {
+  logger.info(`${LoggerMessages.infoMessages.entered} checkDuplicatePurchaseOrder`, { filepath: filePath })
+  req.query.companyId = req.user.companyId;
+  const validationData = await orderValidator.checkDuplicatePurchaseOrder.validateAsync(req.query);
+  const result = await orderServices.checkDuplicatePurchaseOrder(validationData);
+  res.status(httpStatus.OK).send({
+    error: 0,
+    data: result,
+  });
+  logger.info(`${LoggerMessages.infoMessages.exited} checkDuplicatePurchaseOrder`, { filepath: filePath })
+};
+
+
 export default {
   viewOrder, getOrders,
   getUom, addOrderProduct, createOrder, patchOrder, checkOrderNoDuplicate, uploadOrder, // getOrderEmailUsers, getOrderIdByOrderNumber, 
   updateOrder, updateOrderProduct, deleteOrder, deleteOrderProduct, isOrderShipmentStarted, getOrderProduct, getLinkingOrders,
-  getSupplierCompanies, getSupplierType,getSupplierCompaniesByCompanyId
+  getSupplierCompanies, getSupplierType, getSupplierCompaniesByCompanyId, checkDuplicatePurchaseOrder
 };

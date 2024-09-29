@@ -3,22 +3,27 @@ import { QueryTypes } from 'sequelize'
 
 // GET PRODUCTS BY PASSING IN SEARCH_TEXT , PAGE_SIZE AND RECORD_START_COUNT
 const getAllProducts = async (searchText, pageSize, recordStartCount) => {
-    return await sequelize.query(`SELECT	p.product_id, p.product_name, p.product_description,
+    return await sequelize.query(`SELECT
+        p.product_id, p.product_name, p.product_description,pt.product_type_id,
                                             pt.product_type_name, 
                                             string_agg(ct.company_type_name ,', ') as company_type_name,
-                                            p.product_uom             
+                                            p.product_uom,
+                                            p.product_classification,
+                                            p.count_value,
+                                            p.birla_fibre_name,
+                                            p.is_deleted          
                                             FROM product p
                                             INNER JOIN product_type pt ON pt.product_type_id = p.product_type_id
                                             INNER JOIN product_access_map pam ON pam.product_type_id = pt.product_type_id
                                             INNER JOIN company_type ct ON ct.company_type_id = pam.company_type_id            
-                                            WHERE 	p.is_deleted=0 AND pam.map_type = 'SHP' AND ct.company_type_name <> 'Trader'
+                                            WHERE  pam.map_type = 'SHP' AND ct.company_type_name <> 'Trader' AND p.is_deleted = 0
                                              AND (
-                                                p.product_name like concat('%', $1::varchar, '%')
-                                                OR p.product_description like concat('%', $1::varchar, '%')
-                                                OR pt.product_type_name like concat('%', $1::varchar, '%')
-                                                OR ct.company_type_name like concat('%', $1::varchar, '%')
+                                                p.product_name ILIKE concat($1::varchar, '%')
+                                                OR p.product_description ILIKE concat($1::varchar, '%')
+                                                OR pt.product_type_name ILIKE concat($1::varchar, '%')
+                                                OR ct.company_type_name ILIKE concat($1::varchar, '%')
                                             )
-                                            GROUP BY p.product_id, p.product_name, p.product_description,pt.product_type_name
+                                            GROUP BY p.product_id, p.product_name, p.product_description,pt.product_type_name,pt.product_type_id
                                             ORDER BY p.product_id desc 
                                             LIMIT $2 OFFSET $3;`, {
         type: QueryTypes.SELECT,
@@ -27,20 +32,23 @@ const getAllProducts = async (searchText, pageSize, recordStartCount) => {
 }
 // GET PRODUCTS BY PASSING IN SEARCH_TEXT , PAGE_SIZE AND RECORD_START_COUNT
 const getAllProducts1 = async (searchText) => {
-    return await sequelize.query(`SELECT	p.product_id, p.product_name, p.product_description,
+    return await sequelize.query(`SELECT ROW_NUMBER() OVER (ORDER BY 0) AS sno,	p.product_id, p.product_name, p.product_description,
                                             pt.product_type_name, 
                                             string_agg(ct.company_type_name ,', ') as company_type_name,
-                                            p.product_uom             
+                                            p.product_uom,
+                                            p.product_classification,
+                                            p.count_value,
+                                            p.birla_fibre_name          
                                             FROM product p
                                             INNER JOIN product_type pt ON pt.product_type_id = p.product_type_id
                                             INNER JOIN product_access_map pam ON pam.product_type_id = pt.product_type_id
                                             INNER JOIN company_type ct ON ct.company_type_id = pam.company_type_id            
                                             WHERE 	p.is_deleted=0 AND pam.map_type = 'SHP' AND ct.company_type_name <> 'Trader'
                                              AND (
-                                                p.product_name like concat('%', $1::varchar, '%')
-                                                OR p.product_description like concat('%', $1::varchar, '%')
-                                                OR pt.product_type_name like concat('%', $1::varchar, '%')
-                                                OR ct.company_type_name like concat('%', $1::varchar, '%')
+                                                p.product_name ILIKE concat($1::varchar, '%')
+                                                OR p.product_description ILIKE concat( $1::varchar, '%')
+                                                OR pt.product_type_name ILIKE concat($1::varchar, '%')
+                                                OR ct.company_type_name ILIKE concat( $1::varchar, '%')
                                             )
                                             GROUP BY p.product_id, p.product_name, p.product_description,pt.product_type_name
                                             ORDER BY p.product_id desc 
@@ -59,10 +67,10 @@ const getTotalProductCount = async (searchText) => {
                                                 INNER JOIN company_type ct ON ct.company_type_id = pam.company_type_id
                                                 WHERE 	p.is_deleted=0 AND pam.map_type = 'SHP' AND ct.company_type_name <> 'Trader'
                                                     AND (
-                                                    p.product_name like concat('%', $1::varchar, '%')
-                                                    OR p.product_description like concat('%', $1::varchar, '%')
-                                                    OR pt.product_type_name like concat('%', $1::varchar, '%')
-                                                    OR ct.company_type_name like concat('%', $1::varchar, '%')
+                                                    p.product_name ILIKE concat($1::varchar, '%')
+                                                    OR p.product_description ILIKE concat($1::varchar, '%')
+                                                    OR pt.product_type_name ILIKE concat($1::varchar, '%')
+                                                    OR ct.company_type_name ILIKE concat($1::varchar, '%')
                                                     )
                                                 GROUP BY p.product_id, p.product_name, p.product_description,pt.product_type_name; `, {
         type: QueryTypes.SELECT,
@@ -72,17 +80,7 @@ const getTotalProductCount = async (searchText) => {
 
 // GET PRODUCTS BY PASSING IN PRODUCT ID
 const getProductByID = async (productId) => {
-    return await sequelize.query(`SELECT product.product_id,
-                                        product.product_name,
-                                        product.product_description,
-                                        product.product_type_id,
-                                        product.product_uom,
-                                        product.company_key_id, 
-                                        product.created_date,
-                                        product.created_by,
-                                        product.modified_date,
-                                        product.modified_by,
-                                        pt.product_type_name
+    return await sequelize.query(`SELECT *
                                         FROM product
                                         INNER JOIN product_type pt ON pt.product_type_id = product.product_type_id
                                         WHERE product.product_id = $1 AND product.is_deleted = 0;`, {
@@ -108,23 +106,34 @@ const getCompanyType = async (companyId) => {
     });
 }
 // GET PRODUCTS BY PASSING A COMPANY ID
-const getProductsByCompanyID = async (companyId) => {
-    return await sequelize.query(`SELECT * from product
-                                                    WHERE product_type_id IN (
-                                                                            SELECT product_type_id FROM product_access_map 
-                                                                                WHERE company_type_id IN (
-                                                                                        SELECT company_role_id FROM company_roles_mapping 
-                                                                                            WHERE company_key_id= $1
-                                                                                ) 
-                                                                                AND map_type='ORP'
+const getProductsByCompanyID = async (value) => {
+    return await sequelize.query(
+        `SELECT DISTINCT * from product
+                                        WHERE product_type_id IN (
+                                                                    SELECT product_type_id FROM product_access_map 
+                                                                        WHERE company_type_id IN (
+                                                                                SELECT company_role_id FROM company_roles_mapping 
+                                                                                    WHERE company_key_id=$sellerCompanyKeyId
                                                                         ) 
-                                                        AND is_deleted=0
-                                                        AND ((SELECT company_type_shortname FROM vw_companies WHERE company_key_id= $1) = 'BH' OR company_key_id is NULL) 
-                                                    UNION			
-                                                    SELECT * from product WHERE company_key_id = $1 AND is_deleted=0;`, {
-        bind: [companyId],
-        type: QueryTypes.SELECT
-    });
+                                                                        AND map_type='SHP' AND is_deleted = 0
+                                                                )
+                                                AND is_deleted=0
+          INTERSECT
+          SELECT DISTINCT * from product
+                                        WHERE product_type_id IN (
+                                                                    SELECT product_type_id FROM product_access_map 
+                                                                        WHERE company_type_id IN (
+                                                                                SELECT company_role_id FROM company_roles_mapping 
+                                                                                    WHERE company_key_id=$buyerCompanyKeyId
+                                                                        ) 
+                                                                        AND map_type='ORP' AND is_deleted = 0
+                                                                )
+                                                AND is_deleted=0`,
+        {
+          bind: value,
+          type: QueryTypes.SELECT,
+        }
+      );
 }
 
 // GET PRODUCTS BY PASSING COMPANY ROLE ID
@@ -157,11 +166,15 @@ const isProductNameDuplicate = async (productName, productId) => {
 
 //UPDATE PRODUCT
 const updateProduct = async (product) => {
+    console.log("PRODUCT IS ", product)
     return await sequelize.query(` UPDATE product     
     SET product_name = $product_name,
         product_description = $product_description,
         product_type_id = $product_type_id,
         product_uom = $product_uom,
+        birla_fibre_name = $birla_fibre_name,
+        product_classification = $product_classification,
+        count_value = $count_value,
         modified_date = now(),
         modified_by = $created_by
 
@@ -176,9 +189,9 @@ const updateProduct = async (product) => {
 // INSERT PRODUCT
 const addProduct = async (result) => {
     return await sequelize.query(`INSERT INTO product (product_id, product_name, product_description, product_type_id, 
-                                        product_uom, created_by)
+                                        product_uom, birla_fibre_name, product_classification, count_value,  created_by)
                                         VALUES ($product_id ,$product_name, $product_description, $product_type_id,
-                                        $product_uom, $created_by);`, {
+                                        $product_uom, $birla_fibre_name, $product_classification,$count_value,   $created_by);`, {
         bind: result,
         type: QueryTypes.INSERT
     })
@@ -198,52 +211,77 @@ const deleteProduct = (result) => {
 
 const getProductType = async () => {
     const data = await sequelize.query(
-      `SELECT product_type_id, product_type_name FROM product_type where product_type_id<=5 and is_deleted=0;`,
-      {
-        type: QueryTypes.SELECT
-      }
+        `SELECT product_type_id, product_type_name FROM product_type where product_type_id<=5 and is_deleted=0;`,
+        {
+            type: QueryTypes.SELECT
+        }
     );
     return data;
-  };
+};
 
-  const getProductTypeId = async (result) => {
+const getProductTypeId = async (result) => {
     const data = await sequelize.query(
-      `SELECT product_type_id FROM product_type WHERE product_type_name=$productTypeName;`,
-      {
-        bind:result,
-        type: QueryTypes.SELECT
-      }
+        `SELECT product_type_id FROM product_type WHERE product_type_name=$productTypeName;`,
+        {
+            bind: result,
+            type: QueryTypes.SELECT
+        }
     );
     return data;
-  };
-  const getProductUom = async (result) => {
-    
+};
+const getProductUom = async (result) => {
+
     const data = await sequelize.query(
-      `SELECT distinct u.uom_id as id, u.uom 
+        `SELECT distinct u.uom_id as id, u.uom 
       FROM uomadmin u
           INNER JOIN uom_access_map uam ON uam.uom_id = u.uom_id
               WHERE uam.product_type_id IN (
                                           SELECT product_type_id FROM uom_access_map where product_type_id = $productTypeId
                                       )
                       AND u.is_deleted=0;;`,
-      {
-        bind:result,
-        type: QueryTypes.SELECT
-      }
+        {
+            bind: result,
+            type: QueryTypes.SELECT
+        }
     );
     return data;
-  };
-  const getProductAllUom = async () => {
-    
+};
+const getProductAllUom = async () => {
+
     const data = await sequelize.query(
-      `SELECT distinct u.uom_id as id, u.uom FROM uomadmin u`,
-      {
-       
-        type: QueryTypes.SELECT
-      }
+        `SELECT distinct u.uom_id as id, u.uom FROM uomadmin u`,
+        {
+
+            type: QueryTypes.SELECT
+        }
     );
     return data;
-  };
+};
+
+const checkOrderProductExists = async (value) => {
+    return await sequelize.query(`SELECT COUNT(*) FROM order_product 
+                                            WHERE order_id = $orderId and product_id = $productId and is_deleted=0 ;`, {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
+// DAO to check for the duplicate Product name for create and update Product from the admin section
+const checkProductExists = async (value) => {
+    return await sequelize.query(`SELECT COUNT(*) FROM product 
+                                            WHERE product_name = $productName and is_deleted=0 ;`, {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
+// DAO TO GET BIRLA FIBRE TYPE
+const getBirlaFibreType = async (value) => {
+    return await sequelize.query(`SELECT * FROM birla_fibre_names WHERE is_deleted = 0;`, {
+        type: QueryTypes.SELECT
+    })
+}
+
 export default {
     getAllProducts,
     getTotalProductCount,
@@ -254,11 +292,14 @@ export default {
     isProductNameDuplicate,
     updateProduct,
     addProduct,
+    getBirlaFibreType,
     deleteProduct,
     getProductType,
     getProductUom,
     getProductTypeId,
     getProductAllUom,
     getCompanyType,
-    getAllProducts1
+    getAllProducts1,
+    checkOrderProductExists,
+    checkProductExists
 }

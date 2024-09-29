@@ -3,10 +3,10 @@ class tracerTestDocumentDTO{
     trfId;
     documentName;
     documentFileName;
-    isDeleted;
-    createdDate;
-    createdBy;
-    modifiedDate;
-    modifiedBy;
+    //isDeleted;
+    //createdDate;
+   // createdBy;
+   // modifiedDate;
+   // modifiedBy;
 }
 export default tracerTestDocumentDTO;

@@ -15,6 +15,13 @@ class ShipmentProductEntity {
     modified_date	
     modified_by	
     order_id	
+    mpg
+    glm
+    fabric_gsm
+    fabric_width
+    epi
+    ppi
+    selected_process
 }
 export default ShipmentProductEntity
 

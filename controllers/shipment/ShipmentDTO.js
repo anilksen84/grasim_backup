@@ -32,9 +32,12 @@ class ShipmentDTO {
     consumeProductUom
     consumeProductQty
     tempWrapWeftConsume
+    forestCompanyKeyId
+    linkForestCompanyName
     supplierCompanyKeyId2
     sellerCompany = new CompanyDTO()
     buyerCompany = new CompanyDTO()
+   
    // shipmentProduct = new ShipmentProductDTO()
     shipmentProducts = []
     //TODO : import orderDTO

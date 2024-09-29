@@ -24,14 +24,14 @@ FROM users WHERE company_key_id IN
 const viewOrder = async (value) => {
     return await sequelize.query(`SELECT o.order_id, o.order_number,
     o.order_company_key_id,
-    vwc.company_name as orderCompanyName,
+    vwc.company_name as order_company_name,
     o.supplier_company_key_id,
     vwc1.company_name as supplier_company_name,
     o.order_date,
     o.order_expected_date,
     o.order_description,
     o.order_status,	
-    o2.order_number as linked_order_number,
+    o2.order_number as linked_order_number, 
     o.asset_id,
     o.created_date,
     o.created_by,
@@ -58,7 +58,7 @@ WHERE o.order_id = $orderId
 };
 
 const getOrderProduct = async (value) => {
-    const result = await sequelize.query(`SELECT op.order_product_id, p.product_id,p.product_name, op.product_description, p.product_type_id, op.product_uom,op.product_qty, op.GLM, op.MPG, op.blend_percentage, op.GPG
+    const result = await sequelize.query(`SELECT op.order_product_id, p.product_id,p.product_name, p.product_classification, p.birla_fibre_name, op.product_description, p.product_type_id, op.product_uom,op.product_qty, op.GLM, op.MPG, op.blend_percentage, op.GPG
   FROM order_product op INNER JOIN product p ON p.product_id= op.product_id WHERE op.order_id = $orderId AND op.is_deleted = 0;`,
         {
             bind: value,
@@ -68,6 +68,7 @@ const getOrderProduct = async (value) => {
 };
 
 const checkOrderExists = async (order_number, order_companykeyid, table_name, column_name1, column_name2) => {
+    console.log("LINKING11", order_number)
     const value = { order_number, order_companykeyid, table_name, column_name1, column_name2 };
     return await sequelize.query(`SELECT COUNT(*) FROM ${table_name}
     WHERE 	${column_name1} = $order_number
@@ -93,7 +94,19 @@ const checkIsOrderExists = async (order_number, order_companykeyid, table_name, 
 }
 
 const checkOrderPlaced = async (value) => {
+    console.log('Place', value)
     return await sequelize.query(`SELECT is_order_placed FROM orders 
+    WHERE 	order_number = $order_number
+           AND order_company_key_id = $order_companykeyid
+           AND is_deleted = 0 AND is_cancelled = 0 and is_csv = 0`,
+        {
+            bind: value,
+            type: QueryTypes.SELECT
+        });
+}
+
+const checkOrderPlacedCsv = async (value) => {
+    return await sequelize.query(`SELECT is_order_placed,is_csv FROM orders 
     WHERE 	order_number = $order_number
            AND order_company_key_id = $order_companykeyid
            AND is_deleted = 0 AND is_cancelled = 0`,
@@ -102,6 +115,16 @@ const checkOrderPlaced = async (value) => {
             type: QueryTypes.SELECT
         });
 }
+
+const updateIsCsv = async (value) => {
+    return await sequelize.query(`UPDATE orders
+    SET is_csv = 0`,
+        {
+            bind: value,
+            type: QueryTypes.UPDATE
+        });
+}
+
 
 const getOrderIdByOrderNumber = async (value) => {
     return await sequelize.query(`SELECT order_id FROM orders
@@ -112,6 +135,24 @@ const getOrderIdByOrderNumber = async (value) => {
             bind: value,
             type: QueryTypes.SELECT
         });
+}
+
+const getOrderIdByOrderNumberCSV = async (value) => {
+    console.log("LINKed", value)
+    const res = await sequelize.query(`SELECT order_id FROM orders
+    WHERE 	order_number = $linkPurchaseOrder
+    AND supplier_company_key_id = $companyKeyId
+    AND is_deleted = 0 AND is_cancelled = 0`,
+        {
+            bind: value,
+            type: QueryTypes.SELECT
+        });
+
+    if (res.length > 0) {
+        return res[0].order_id;
+    } else {
+        return 0;
+    }
 }
 
 const updateOrder = async (value) => {
@@ -268,6 +309,19 @@ const checkOrderNumberDuplicate = async (value) => {
     return res
 }
 
+const checkOrderNumberDuplicateForEdit = async (value) => {
+    const res = await sequelize.query(`SELECT * FROM orders 
+    WHERE 	order_number = $orderNo AND is_deleted =0 AND is_cancelled = 0
+    AND order_company_key_id = $companyKeyId`,
+        {
+            bind: value,
+            type: QueryTypes.SELECT
+        }
+    );
+    return res
+}
+
+
 const updateOrderLinking = async (value) => {
     await sequelize.query(`UPDATE order_linking
     SET is_deleted = 0,
@@ -348,10 +402,10 @@ const insertOrder = async (value) => {
     console.log(value)
     return await sequelize.query(`INSERT INTO orders (order_id,
         order_number, order_company_key_id, supplier_company_key_id, 
-        order_date, order_expected_date, order_description,order_status, asset_id, created_by)
+        order_date, order_expected_date, order_description,order_status, asset_id, created_by,created_date)
     VALUES (
 (select max(order_id) from orders)+1,$order_number, $order_company_key_id, $supplier_company_key_id,
-        $order_date, $order_expected_date, $order_description, $order_status, $asset_id, $created_by )`,
+        $order_date, $order_expected_date, $order_description, $order_status, $asset_id, $created_by,now())`,
 
         //return 
         {
@@ -361,6 +415,22 @@ const insertOrder = async (value) => {
     );
 }
 
+const insertOrderCSV = async (value) => {
+    console.log(value)
+    return await sequelize.query(`INSERT INTO orders (order_id,
+        order_number, order_company_key_id, supplier_company_key_id, 
+        order_date, order_expected_date, order_description,order_status, asset_id, created_by,is_csv)
+    VALUES (
+(select max(order_id) from orders)+1,$order_number, $order_company_key_id, $supplier_company_key_id,
+        $order_date, $order_expected_date, $order_description, $order_status, $asset_id, $created_by,1 )`,
+
+        //return 
+        {
+            bind: value,
+            type: QueryTypes.INSERT
+        }
+    );
+}
 
 const checkCompanyTypeMapping = async (value) => {
 
@@ -464,9 +534,11 @@ orders.supplier_company_key_id = ANY($orderCompanyKeyIds::int[])
     AND orders.is_deleted = 0 
     AND (orders.order_status != 'Open') 
     AND (	$searchText :: varchar is NULL 
-            OR vwc.company_name like concat('%', $searchText :: varchar, '%')
-            OR orders.order_number like concat('%', $searchText :: varchar, '%')
-            OR orders.order_description like concat('%', $searchText :: varchar, '%')                
+        OR vwc.company_name ILIKE  concat( $searchText::varchar, '%')
+        OR vwc1.company_name ILIKE  concat( $searchText::varchar, '%')
+        OR orders.order_number ILIKE  concat( $searchText::varchar, '%')
+        OR orders.order_description ILIKE  concat( $searchText::varchar, '%')  
+        OR orders.order_status ILIKE  concat( $searchText::varchar, '%')              
         )
             AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
             OR (orders.order_date >= CAST($fromDate::DATE AS DATE)  
@@ -497,9 +569,11 @@ orders.supplier_company_key_id = ANY($orderCompanyKeyIds::int[])
     AND orders.is_deleted = 0 
     AND (orders.order_status != 'Open') 
     AND (	$searchText :: varchar is NULL 
-            OR vwc.company_name like concat('%', $searchText :: varchar, '%')
-            OR orders.order_number like concat('%', $searchText :: varchar, '%')
-            OR orders.order_description like concat('%', $searchText :: varchar, '%')                
+        OR vwc.company_name ILIKE  concat( $searchText::varchar, '%')
+         OR vwc1.company_name ILIKE  concat( $searchText::varchar, '%')
+        OR orders.order_number ILIKE  concat( $searchText::varchar, '%')
+        OR orders.order_description ILIKE  concat( $searchText::varchar, '%')
+        OR orders.order_status ILIKE  concat( $searchText::varchar, '%')              
         )
             AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
             OR (orders.order_date >= CAST($fromDate::DATE AS DATE)  
@@ -563,28 +637,40 @@ const downloadIncomingOrders = async (value) => {
         op.blend_percentage,
         op.GLM,
         op.MPG,
-        op.GPG
+        op.GPG,
+         o1.order_number as linked_order_number,
+                vwc2.company_name as linked_buyer_name,
+                p1.product_name as linked_buyer_product_name,
+                op1.product_qty as linked_buyer_product_qty,
+                op1.product_uom as linked_buyer_product_uom
 
     
 FROM orders
 
-INNER JOIN order_product op ON op.order_id = orders.order_id AND op.Is_deleted=0
-INNER JOIN product p ON p.product_id = op.product_id
+LEFT JOIN order_product op ON op.order_id = orders.order_id AND op.Is_deleted=0
+LEFT JOIN product p ON p.product_id = op.product_id
 
 INNER JOIN vw_companies vwc ON vwc.company_key_id = orders.order_company_key_id
 INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = orders.supplier_company_key_id
 LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id    
 left outer join order_linking ol on orders.order_id=ol.linked_order_id AND ol.is_deleted=0
 left outer join orders o on o.order_id=ol.order_id
+-- from here added for linking details
+LEFT JOIN orders o1 ON o1.order_id = ol.linked_order_id
+LEFT JOIN vw_companies vwc2  ON vwc2.company_key_id = ol.linked_company_key_id
+LEFT JOIN order_product op1 ON op1.order_id = ol.linked_order_id
+LEFT JOIN product p1 ON p1.product_id = op1.product_id
 
 WHERE 
 orders.supplier_company_key_id = ANY($orderCompanyKeyIds::int[])
     AND orders.is_deleted = 0 
     AND (orders.order_status != 'Open')
     AND (	$searchText :: varchar is NULL 
-        OR vwc.company_name like concat('%', $searchText :: varchar, '%')
-        OR orders.order_number like concat('%', $searchText :: varchar, '%')
-        OR orders.order_description like concat('%', $searchText :: varchar, '%')                
+       OR vwc.company_name ILIKE  concat( $searchText::varchar, '%')
+        OR vwc1.company_name ILIKE  concat( $searchText::varchar, '%')
+        OR orders.order_number ILIKE  concat( $searchText::varchar, '%')
+        OR orders.order_description ILIKE  concat( $searchText::varchar, '%')
+        OR orders.order_status ILIKE  concat( $searchText::varchar, '%')               
     )
         AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
             OR (orders.order_date >= CAST($fromDate::DATE AS DATE)  
@@ -600,6 +686,7 @@ orders.supplier_company_key_id = ANY($orderCompanyKeyIds::int[])
 }
 
 const getOutgoingOrders = async (value) => {
+    console.log(value)
     // AND    //why are we using dbParamText? Need to confirm with Anil sir about its functionality.
     const result = await sequelize.query(
         `SELECT *
@@ -653,9 +740,11 @@ const getOutgoingOrders = async (value) => {
                 AND orders.is_deleted = 0
                 AND (
                     $searchText::varchar = ''
-                    OR vwc.company_name LIKE concat('%', $searchText::varchar, '%')
-                    OR orders.order_number LIKE concat('%', $searchText::varchar, '%')
-                    OR orders.order_description LIKE concat('%', $searchText::varchar, '%')
+        OR vwc.company_name ILIKE  concat( $searchText::varchar, '%')
+        OR vwc1.company_name ILIKE  concat( $searchText::varchar, '%')
+        OR orders.order_number ILIKE  concat( $searchText::varchar, '%')
+        OR orders.order_description ILIKE  concat( $searchText::varchar, '%')  
+        OR orders.order_status ILIKE  concat( $searchText::varchar, '%')
                 )
                 AND (
                     $fromDate::VARCHAR = '' OR $toDate::VARCHAR = ''
@@ -665,7 +754,7 @@ const getOutgoingOrders = async (value) => {
         ) AS subquery
         WHERE
             $dbParamText::VARCHAR = '' OR shipment_status = $dbParamText
-        ORDER BY subquery.order_id DESC
+    ORDER BY subquery.order_id DESC
         LIMIT $pageSize OFFSET $recordStartCount;
         `,
         {
@@ -726,9 +815,11 @@ const getOutgoingOrdersCount = async (value) => {
                 AND orders.is_deleted = 0
                 AND (
                     $searchText::varchar = ''
-                    OR vwc.company_name LIKE concat('%', $searchText::varchar, '%')
-                    OR orders.order_number LIKE concat('%', $searchText::varchar, '%')
-                    OR orders.order_description LIKE concat('%', $searchText::varchar, '%')
+        OR vwc.company_name ILIKE  concat( $searchText::varchar, '%')
+        OR vwc1.company_name ILIKE  concat( $searchText::varchar, '%')
+        OR orders.order_number ILIKE  concat( $searchText::varchar, '%')
+        OR orders.order_description ILIKE  concat( $searchText::varchar, '%')  
+        OR orders.order_status ILIKE  concat( $searchText::varchar, '%')
                 )
                 AND (
                     $fromDate::VARCHAR = '' OR $toDate::VARCHAR = ''
@@ -760,8 +851,8 @@ const downloadOutgoingOrders = async (value) => {
         orders.order_date, orders.order_expected_date, orders.order_description, 
         orders.order_status, 
          (CASE 
-            WHEN order_status = 'Fulfilled' THEN 'Completed'
-            WHEN order_status = 'Cancelled' THEN 'Cancelled'
+            WHEN orders.order_status = 'Fulfilled' THEN 'Completed'
+            WHEN orders.order_status = 'Cancelled' THEN 'Cancelled'
             WHEN (
                     SELECT COUNT(shipment_id) FROM shipment 
                         WHERE asset_id = orders.asset_id 							
@@ -772,7 +863,7 @@ const downloadOutgoingOrders = async (value) => {
         orders.is_order_placed,
         orders.is_linked, orders.is_deleted, orders.is_cancelled, orders.asset_id,
         orders.created_date, orders.created_by, orders.modified_date, orders.modified_by,
-        is_read,
+        orders.is_read,
         p.product_name,
         op.product_description,
         op.product_qty,
@@ -780,30 +871,44 @@ const downloadOutgoingOrders = async (value) => {
         op.blend_percentage,
         op.GLM,
         op.MPG,
-        op.GPG
+        op.GPG,
+        o1.order_number as linked_order_number,
+                vwc2.company_name as linked_buyer_name,
+                p1.product_name as linked_buyer_product_name,
+                op1.product_qty as linked_buyer_product_qty,
+                op1.product_uom as linked_buyer_product_uom
     
 FROM orders
 
-INNER JOIN order_product op ON op.order_id = orders.order_id AND op.Is_deleted=0
-INNER JOIN product p ON p.product_id = op.product_id
+LEFT JOIN order_product op ON op.order_id = orders.order_id AND op.Is_deleted=0
+LEFT JOIN product p ON p.product_id = op.product_id
 
 INNER JOIN vw_companies vwc ON vwc.company_key_id = orders.supplier_company_key_id
 INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = orders.order_company_key_id
-LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id    
+LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id  
+-- from here added for linking details
+LEFT JOIN order_linking ol ON ol.order_id = orders.order_id
+LEFT JOIN orders o1 ON o1.order_id = ol.linked_order_id
+LEFT JOIN vw_companies vwc2  ON vwc2.company_key_id = ol.linked_company_key_id
+LEFT JOIN order_product op1 ON op1.order_id = ol.linked_order_id
+LEFT JOIN product p1 ON p1.product_id = op1.product_id   
 
 WHERE 
-    order_company_key_id  = ANY($orderCompanyKeyIds::int[])
+    orders.order_company_key_id  = ANY($orderCompanyKeyIds::int[])
     AND orders.is_deleted = 0 
-    AND (	$searchText :: varchar is NULL 
-        OR vwc.company_name like concat('%', $searchText :: varchar, '%')
-        OR orders.order_number like concat('%', $searchText :: varchar, '%')
-        OR orders.order_description like concat('%', $searchText :: varchar, '%')                
-    )
+     AND (
+                    $searchText::varchar = ''
+        OR vwc.company_name ILIKE  concat( $searchText::varchar, '%')
+        OR vwc1.company_name ILIKE  concat( $searchText::varchar, '%')
+        OR orders.order_number ILIKE  concat( $searchText::varchar, '%')
+        OR orders.order_description ILIKE  concat( $searchText::varchar, '%')  
+        OR orders.order_status ILIKE  concat( $searchText::varchar, '%')
+                )
         AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
             OR (orders.order_date >= CAST($fromDate::DATE AS DATE)  
     AND orders.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
     ) 
-    ORDER BY orders.created_date DESC ;`,
+ ORDER BY orders.order_id DESC ;`,
         {
             bind: value,
             type: QueryTypes.SELECT
@@ -974,7 +1079,7 @@ const getCountProductByProductName = async (value) => {
     console.log('pppp', value)
     return await sequelize.query(`SELECT COUNT(*) as total FROM product 
     WHERE product_name = $product_name
-        AND company_key_id = $company_key_id
+       -- AND company_key_id = $company_key_id
         AND product_type_id IN (SELECT pam.product_type_id FROM company_type_map ctm
             INNER JOIN product_access_map pam 
                 ON pam.company_type_id = ctm.company_type_id AND pam.map_type='ORP'
@@ -990,11 +1095,26 @@ const getCountProductByProductName = async (value) => {
 }
 
 
+
 const getProductIdByProductName = async (value) => {
 
-    return await sequelize.query(`SELECT product_id FROM product 
+    if (value.company_key_id == null) {
+
+        return await sequelize.query(`SELECT product_id FROM product 
+        WHERE product_name = $product_name  AND is_deleted = 0`,
+
+            {
+                bind: value,
+                type: QueryTypes.SELECT
+            }
+        );
+
+
+    } else {
+
+        return await sequelize.query(`SELECT product_id FROM product 
     WHERE product_name = $product_name
-    AND company_key_id = $company_key_id
+  -- AND company_key_id = $company_key_id
     AND product_type_id IN (SELECT pam.product_type_id FROM company_type_map ctm
         INNER JOIN product_access_map pam 
             ON pam.company_type_id = ctm.company_type_id AND pam.map_type='ORP'
@@ -1002,16 +1122,20 @@ const getProductIdByProductName = async (value) => {
     AND is_deleted = 0
     limit 1`,
 
-        {
-            bind: value,
-            type: QueryTypes.SELECT
-        }
-    );
+            {
+                bind: value,
+                type: QueryTypes.SELECT
+            }
+        );
+
+    }
 
 }
 
+
+
 const insertProductByProductName = async (value) => {
-    console.log('here', value)
+
     return await sequelize.query(`INSERT INTO product (product_id,product_name, product_description,  product_type_id, product_uom, company_key_id, created_by)
     VALUES ((select max(product_id) from product) + 1, $product_name, $product_description,  $vProductTypeId, $product_uom,$company_key_id, $created_by)`,
 
@@ -1195,12 +1319,12 @@ const getLinkingOrdersList = async (value) => {
     INNER JOIN company_type_map ctm ON ctm.company_key_id = orders.order_company_key_id
     INNER JOIN company c ON c.company_id=ctm.company_id
     WHERE supplier_company_key_id = $companyKeyId AND orders.is_deleted = 0 AND is_fulfilled = 0
-        AND (orders.order_status = 'Placed')                                           
+     AND orders.order_number not like '%SYS-%' AND (orders.order_status = 'Placed')                                           
         AND (
             $searchText::varchar IS NULL
-            OR c.company_name LIKE concat('%', $searchText::varchar, '%')
-            OR orders.order_number LIKE concat('%', $searchText::varchar, '%')
-            OR orders.order_description LIKE concat('%', $searchText::varchar, '%')
+            OR c.company_name ILIKE concat('%', $searchText::varchar, '%')
+            OR orders.order_number ILIKE concat('%', $searchText::varchar, '%')
+            OR orders.order_description ILIKE concat($searchText::varchar, '%')
         )
         AND (
             $fromDate::VARCHAR IS NULL OR $toDate::VARCHAR IS NULL
@@ -1220,7 +1344,7 @@ const getLinkingOrdersList = async (value) => {
 }
 
 const getOrderLinkingCount = async (value) => {
-    console.log(value)
+
     const result = await sequelize.query(`SELECT COUNT(*)
 
     FROM orders
@@ -1228,12 +1352,12 @@ const getOrderLinkingCount = async (value) => {
     INNER JOIN company_type_map ctm ON ctm.company_key_id = orders.order_company_key_id
     INNER JOIN company c ON c.company_id=ctm.company_id
     WHERE supplier_company_key_id = $companyKeyId AND orders.is_deleted = 0 AND is_fulfilled = 0
-        AND (orders.order_status = 'Placed')                                               
+     AND orders.order_number not like '%SYS-%'   AND (orders.order_status = 'Placed')                                               
             AND (
                     $searchText::varchar IS NULL
-                    OR c.company_name LIKE concat('%', $searchText::varchar, '%')
-                    OR orders.order_number LIKE concat('%', $searchText::varchar, '%')
-                    OR orders.order_description LIKE concat('%', $searchText::varchar, '%')
+                      OR c.company_name ILIKE concat('%', $searchText::varchar, '%')
+            OR orders.order_number ILIKE concat('%', $searchText::varchar, '%')
+            OR orders.order_description ILIKE concat($searchText::varchar, '%')
                 )
                 AND (
                     $fromDate::VARCHAR IS NULL OR $toDate::VARCHAR IS NULL
@@ -1308,7 +1432,7 @@ const getProductUomCount = async (value) => {
 }
 
 const getOrderCountWithOrderNumber = async (value) => {
-
+    console.log('weHere', value)
     const res = await sequelize.query(`SELECT COUNT(*) FROM orders
     WHERE order_number = $purchaseOrder and order_company_key_id  =  $companyKeyId and is_deleted=0`,
         {
@@ -1318,6 +1442,8 @@ const getOrderCountWithOrderNumber = async (value) => {
 
     return res[0].count;
 }
+
+
 
 const getOrderUploadCountWithOrderNumber = async (value) => {
     console.log(value)
@@ -1408,10 +1534,10 @@ const updateCsv = async (value) => {
 }
 
 const getCountOrderByOrderNumber = async (value) => {
-
+    console.log("KHANS0000", value)
     const res = await sequelize.query(`SELECT COUNT(*) from orders 
-                                        WHERE order_number = $linkPurchaseOrder}'
-                                        AND supplier_company_key_id=$companyKeyId} and is_deleted =0`,
+                                        WHERE order_number = $linkPurchaseOrder
+                                        AND supplier_company_key_id=$companyKeyId and is_deleted =0`,
         {
             bind: value,
             type: QueryTypes.SELECT
@@ -1451,15 +1577,38 @@ const getCompanyKeyIdFromCompanyName = async (value) => {
             type: QueryTypes.SELECT
         });
 
-    return res[0].company_key_id;
+    if (res.length > 0) {
+        return res[0].company_key_id;
+    } else {
+        return 0;
+    }
 }
 
 
+const checkSameProduct = async (value) => {
 
+    const res = await sequelize.query(`SELECT COUNT(*) from orders 
+                                        WHERE order_id = $order_id         
+                                        AND is_csv= 1 and is_deleted =0`,
+        {
+            bind: value,
+            type: QueryTypes.SELECT
+        });
 
+    return res[0].count;
+}
+
+// DAO to check for the duplicate Purchase Order for create and update Order
+const checkPOExists = async (value) => {
+    return await sequelize.query(`SELECT COUNT(*) FROM orders 
+                                            WHERE order_number = $orderNumber and is_deleted=0 and order_company_key_id= $companyId;`, {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
 
 export default {
-    getOrderEmailUsers, getOrderProduct, viewOrder, checkIsOrderExists, checkOrderPlaced, getOrderIdByOrderNumber,
+    getOrderIdByOrderNumberCSV, getOrderEmailUsers, getOrderProduct, viewOrder, checkIsOrderExists, checkOrderPlaced, getOrderIdByOrderNumber,
     updateOrder, unlinkOrder, deleteOrder, deleteOrderProduct, checkIsGarmenter, checkIsFlatknitterOrYarnDyeing, updateOrderProduct,
     checkOrderNumberDuplicate, getCompanyKeyId, insertOrder, checkCompanyTypeMapping, checkCompanyTypeMappingFkYd, checkOrderProductCount,
     insertDataOrderProduct, getCompanyTypeShortName, saveProductTypeIds, insertProductByProductName, getProductIdByProductName,
@@ -1467,5 +1616,5 @@ export default {
     getIncomingOrders, getOutgoingOrders, cancelOrder, placeOrder, getAssetIdByLinkedId, updateOrderForLinkOrder, checkOrderExists,
     getCompanyTypeShortNameFromCompanyKeyID, getOrderStdQtyMeter, getOrderStdQtyKg, getOrderStdQtyPieces, getSupplierCompanyKeyIdFromOrderID,
     getLinkedOrderIDByOrderId, getOrderProcessFlowByOrderID, getNewIncomingOrdersCount, updateOrderRead, generateOrder, downloadIncomingOrders,
-    downloadOutgoingOrders, getSupplierCompanies, getSupplierType, getUomWithoutType, getUomWithType, getIncomingOrdersCount, getOutgoingOrdersCount, getLinkingOrdersList, getOrderLinkingCount, deleteCsvData, getOrderUploadData, getCsvCount, getOrderCompanyIdBylinkedNumber, getOrderIdByOrderNumber, getCountOrderByOrderNumber, updateCsv, deleteIdsByMinId, updateQtyByMinId, getMinId, getQtyOrderUpload, getOrderUploadCountWithProduct, getOrderUploadCountWithOrderNumber, getOrderCountWithOrderNumber, getProductUomCount, getCompanyKeyIdFromCompanyName
+    downloadOutgoingOrders, checkOrderNumberDuplicateForEdit, getSupplierCompanies, getSupplierType, getUomWithoutType, getUomWithType, getIncomingOrdersCount, getOutgoingOrdersCount, getLinkingOrdersList, getOrderLinkingCount, deleteCsvData, getOrderUploadData, getCsvCount, getOrderCompanyIdBylinkedNumber, getOrderIdByOrderNumber, getCountOrderByOrderNumber, updateCsv, deleteIdsByMinId, updateQtyByMinId, getMinId, getQtyOrderUpload, getOrderUploadCountWithProduct, getOrderUploadCountWithOrderNumber, getOrderCountWithOrderNumber, getProductUomCount, getCompanyKeyIdFromCompanyName, updateIsCsv, checkOrderPlacedCsv, checkSameProduct, insertOrderCSV, checkPOExists
 };

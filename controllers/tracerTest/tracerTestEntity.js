@@ -66,6 +66,7 @@ class tracerTestEntity {
   warp_weft_c;
   yarn_type;
   from_date;
+  save_as_draft;
 }
 
 export default tracerTestEntity;

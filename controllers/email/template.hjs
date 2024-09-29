@@ -1,0 +1,1693 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+{{!-- SECTION STARTS WITH #someValue AND ENDS ON /someValue
+THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
+
+{{!-- TODO : 1) CHANGE THE SECTION KEY  
+       2) CHANGE THE ACCESSOR KEY  --}}
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+    <head>
+        <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+        <meta name="viewport" content="width=device-width" />
+        <style>
+            @media only screen and (max-width: 600px) {
+                table[class="body"] .right-text-pad {
+                    padding-left: 10px !important;
+                }
+                table[class="body"] .left-text-pad {
+                    padding-right: 10px !important;
+                }
+            }
+        </style>
+    </head>
+    <body
+        style="
+            -ms-text-size-adjust: 100%;
+            -webkit-text-size-adjust: 100%;
+            color: #222;
+            font-family: Helvetica, Arial, sans-serif;
+            font-size: 14px;
+            font-weight: 400;
+            line-height: 19px;
+            margin: 0;
+            min-width: 100%;
+            padding: 0;
+            text-align: left;
+            width: 100% !important;
+        "
+    >
+        <style>
+            @media only screen and (max-width: 600px) {
+                table[class="body"] img {
+                    width: auto !important;
+                    height: auto !important;
+                }
+                table[class="body"] center {
+                    min-width: 0 !important;
+                }
+                table[class="body"] .container {
+                    width: 95% !important;
+                }
+                table[class="body"] .row {
+                    width: 100% !important;
+                    display: block !important;
+                }
+                table[class="body"] .wrapper {
+                    display: block !important;
+                    padding-right: 0 !important;
+                }
+                table[class="body"] .column,
+                table[class="body"] .columns {
+                    table-layout: fixed !important;
+                    float: none !important;
+                    width: 100% !important;
+                    padding-right: 0 !important;
+                    padding-left: 0 !important;
+                    display: block !important;
+                }
+                table[class="body"] .wrapper.first .column,
+                table[class="body"] .wrapper.first .columns {
+                    display: table !important;
+                }
+                table[class="body"] table.column td,
+                table[class="body"] table.columns td {
+                    width: 100% !important;
+                }
+                table[class="body"] .column td.one,
+                table[class="body"] .columns td.one {
+                    width: 8.333333% !important;
+                }
+                table[class="body"] .column td.two,
+                table[class="body"] .columns td.two {
+                    width: 16.666666% !important;
+                }
+                table[class="body"] .column td.three,
+                table[class="body"] .columns td.three {
+                    width: 25% !important;
+                }
+                table[class="body"] .column td.four,
+                table[class="body"] .columns td.four {
+                    width: 33.333333% !important;
+                }
+                table[class="body"] .column td.five,
+                table[class="body"] .columns td.five {
+                    width: 41.666666% !important;
+                }
+                table[class="body"] .column td.six,
+                table[class="body"] .columns td.six {
+                    width: 50% !important;
+                }
+                table[class="body"] .column td.seven,
+                table[class="body"] .columns td.seven {
+                    width: 58.333333% !important;
+                }
+                table[class="body"] .column td.eight,
+                table[class="body"] .columns td.eight {
+                    width: 66.666666% !important;
+                }
+                table[class="body"] .column td.nine,
+                table[class="body"] .columns td.nine {
+                    width: 75% !important;
+                }
+                table[class="body"] .column td.ten,
+                table[class="body"] .columns td.ten {
+                    width: 83.333333% !important;
+                }
+                table[class="body"] .column td.eleven,
+                table[class="body"] .columns td.eleven {
+                    width: 91.666666% !important;
+                }
+                table[class="body"] .column td.twelve,
+                table[class="body"] .columns td.twelve {
+                    width: 100% !important;
+                }
+                table[class="body"] td.offset-by-eight,
+                table[class="body"] td.offset-by-eleven,
+                table[class="body"] td.offset-by-five,
+                table[class="body"] td.offset-by-four,
+                table[class="body"] td.offset-by-nine,
+                table[class="body"] td.offset-by-one,
+                table[class="body"] td.offset-by-seven,
+                table[class="body"] td.offset-by-six,
+                table[class="body"] td.offset-by-ten,
+                table[class="body"] td.offset-by-three,
+                table[class="body"] td.offset-by-two {
+                    padding-left: 0 !important;
+                }
+                table[class="body"] table.columns td.expander {
+                    width: 1px !important;
+                }
+                table[class="body"] .right-text-pad,
+                table[class="body"] .text-pad-right {
+                    padding-left: 10px !important;
+                }
+                table[class="body"] .left-text-pad,
+                table[class="body"] .text-pad-left {
+                    padding-right: 10px !important;
+                }
+                table[class="body"] .hide-for-small,
+                table[class="body"] .show-for-desktop {
+                    display: none !important;
+                }
+                table[class="body"] .hide-for-desktop,
+                table[class="body"] .show-for-small {
+                    display: inherit !important;
+                }
+            }
+        </style>
+        <table
+            class="body"
+            style="
+                border-collapse: collapse;
+                border-spacing: 0;
+                color: #222;
+                font-family: Helvetica, Arial, sans-serif;
+                font-size: 14px;
+                font-weight: 400;
+                height: 100%;
+                line-height: 19px;
+                margin: 0;
+                padding: 0;
+                text-align: left;
+                vertical-align: top;
+                width: 100%;
+            "
+        >
+            <tbody>
+                <tr style="padding: 0; text-align: left; vertical-align: top;">
+                    <td
+                        class="center"
+                        align="center"
+                        valign="top"
+                        style="
+                            -moz-hyphens: auto;
+                            -webkit-hyphens: auto;
+                            border-collapse: collapse !important;
+                            color: #222;
+                            font-family: Helvetica, Arial, sans-serif;
+                            font-size: 14px;
+                            font-weight: 400;
+                            hyphens: auto;
+                            line-height: 19px;
+                            margin: 0;
+                            padding: 0;
+                            text-align: center;
+                            vertical-align: top;
+                            word-break: break-word;
+                        "
+                    >
+                        <center style="min-width: 580px; width: 100%;">
+                            <table class="container" style="border-collapse: collapse; border-spacing: 0; margin: 0 auto; padding: 0; text-align: inherit; vertical-align: top; width: 580px;">
+                                <tbody>
+                                    <tr style="padding: 0; text-align: left; vertical-align: top;">
+                                        <td
+                                            style="
+                                                -moz-hyphens: auto;
+                                                -webkit-hyphens: auto;
+                                                border-collapse: collapse !important;
+                                                color: #222;
+                                                font-family: Helvetica, Arial, sans-serif;
+                                                font-size: 14px;
+                                                font-weight: 400;
+                                                hyphens: auto;
+                                                line-height: 19px;
+                                                margin: 0;
+                                                padding: 0;
+                                                text-align: left;
+                                                vertical-align: top;
+                                                word-break: break-word;
+                                            "
+                                        >
+                                            <table class="row" style="border-collapse: collapse; border-spacing: 0; display: block; padding: 0; position: relative; text-align: left; vertical-align: top; width: 100%;">
+                                                <tbody>
+                                                    <tr style="padding: 0; text-align: left; vertical-align: top;">
+                                                        <td
+                                                            class="wrapper last"
+                                                            style="
+                                                                -moz-hyphens: auto;
+                                                                -webkit-hyphens: auto;
+                                                                border-collapse: collapse !important;
+                                                                color: #222;
+                                                                font-family: Helvetica, Arial, sans-serif;
+                                                                font-size: 14px;
+                                                                font-weight: 400;
+                                                                hyphens: auto;
+                                                                line-height: 19px;
+                                                                margin: 0;
+                                                                padding: 10px 20px 0 0;
+                                                                padding-right: 0;
+                                                                position: relative;
+                                                                text-align: left;
+                                                                vertical-align: top;
+                                                                word-break: break-word;
+                                                            "
+                                                        >
+                                                            <table class="twelve columns" style="border-collapse: collapse; border-spacing: 0; margin: 0 auto; padding: 0; text-align: left; vertical-align: top; width: 580px;">
+                                                                <tbody>
+                                                                    <tr style="padding: 0; text-align: left; vertical-align: top;">
+                                                                        {{!-- SECTION 1 : FOR ACCEPT/REJECT SHIPMENT --}}
+                                                                        {{#user_action}}
+                                                                        <td
+                                                                            style="
+                                                                                -moz-hyphens: auto;
+                                                                                -webkit-hyphens: auto;
+                                                                                border-collapse: collapse !important;
+                                                                                color: #222;
+                                                                                font-family: Helvetica, Arial, sans-serif;
+                                                                                font-size: 14px;
+                                                                                font-weight: 400;
+                                                                                hyphens: auto;
+                                                                                line-height: 19px;
+                                                                                margin: 0;
+                                                                                padding: 0 0 10px;
+                                                                                text-align: left;
+                                                                                vertical-align: top;
+                                                                                word-break: break-word;
+                                                                            "
+                                                                        >
+                                                                            <h5
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 20px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 1.3;
+                                                                                    margin: 0;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                    word-break: normal;
+                                                                                "
+                                                                            >
+                                                                                {{#companyData.recv_company}}Dear {{user_type}} ,{{/companyData.recv_company}}
+                                                                            </h5>
+                                                                            <p
+                                                                                class="lead"
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 18px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 21px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >
+                                                                                {{#companyData.recv_company}}Please be informed that, the {{/companyData.recv_company}}{{#order_number}}order with "purchase order" : <b>{{order_number}}</b>
+                                                                                <b>{{/order_number}}</b> <b>{{#invoice_number}}</b>shipment with "invoice number" : <b>{{invoice_number}}</b> <b>{{/invoice_number}}</b> has been {{action}}, {{#cancel_reason}}because
+                                                                                of :<b>{{cancel_reason}}</b> <b>{{/cancel_reason}}</b> by:
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            ></p>
+                                                                            <!-- <p style="color:#222;font-family:Helvetica,Arial,sans-serif;font-size:14px;font-weight:400;line-height:19px;margin:0;margin-bottom:10px;padding:0;text-align:left">{{#phone.length}}
+    {{#phone}}<li>{{.}}</li>{{/phone}}
+{{/phone.length}}</p> -->
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >
+                                                                                <b>Name :</b> {{companyData.company_name}}
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >
+                                                                                <b>Address :</b>
+                                                                                {{#companyData.company_address}}{{companyData.company_address}}{{/companyData.company_address}}{{^companyData.company_address}}N/A{{/companyData.company_address}}
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >
+                                                                                <b>City :</b>{{#companyData.city}} {{companyData.city}}{{/companyData.city}}{{^companyData.city}}N/A{{/companyData.city}}
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >
+                                                                                <b>Zip :</b> {{#companyData.zip}}{{companyData.zip}}{{/companyData.zip}}{{^companyData.zip}}N/A{{/companyData.zip}}
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >
+                                                                                <b>State :</b> {{#companyData.state}}{{companyData.state}}{{/companyData.state}}{{^companyData.state}}N/A{{/companyData.state}}
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >
+                                                                                <b>Country :</b>{{#companyData.country}} {{companyData.country}}{{/companyData.country}}{{^companyData.country}}N/A{{/companyData.country}}
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >
+                                                                                {{!--Prashant  --}}
+                                                                                Best Regards,<br />
+                                                                                Grasim Industries-Birla Cellulose | Aditya Birla Group <br />
+                                                                                <a href="https://traceability.livaconnect.com/">GreenTrack (livaconnect.com)</a>
+                                                                                <br />
+                                                                                <img src="cid:logo1" height = "42px" width ="179px">
+                                                                            </p>
+                                                                        </td>
+                                                                        {{/user_action}}
+                                                                        
+                                                                        
+                                                                        {{!-- SECTION 2 : FOR CHANGE PASSWORD --}}
+                                                                        {{#pass_reset}}
+                                                                        <td
+                                                                            style="
+                                                                                -moz-hyphens: auto;
+                                                                                -webkit-hyphens: auto;
+                                                                                border-collapse: collapse !important;
+                                                                                color: #222;
+                                                                                font-family: Helvetica, Arial, sans-serif;
+                                                                                font-size: 14px;
+                                                                                font-weight: 400;
+                                                                                hyphens: auto;
+                                                                                line-height: 19px;
+                                                                                margin: 0;
+                                                                                padding: 0 0 10px;
+                                                                                text-align: left;
+                                                                                vertical-align: top;
+                                                                                word-break: break-word;
+                                                                            "
+                                                                        >
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >
+                                                                                Dear {{first_name}},
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >
+                                                                                We have sent you this email in response to your request to reset your password on Grasim industry website. Please use following password to login. <br />
+                                                                                <b>Password : </b>{{password}}
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >
+                                                                                Note:
+                                                                                <i>
+                                                                                    We recommend that you keep your password secure and not share it with anyone. If you feel your password has been compromised, you can change it by going to
+                                                                                    setting section in your profile
+                                                                                </i>
+                                                                                .
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >   
+                                                                                Best Regards,<br />
+                                                                                Green Track™ team
+                                                                                <br />
+                                                                                <img src="cid:logo1" height = "42px" width ="179px">
+                                                                                
+                                                                            </p>
+                                                                        </td>
+                                                                        {{/pass_reset}}
+
+                                                                        {{!-- SECTION 3 : AFTER USER CREATE --}}
+                                                                        {{#user_create}}
+                                                                        <td
+                                                                            style="
+                                                                                -moz-hyphens: auto;
+                                                                                -webkit-hyphens: auto;
+                                                                                border-collapse: collapse !important;
+                                                                                color: #222;
+                                                                                font-family: Helvetica, Arial, sans-serif;
+                                                                                font-size: 14px;
+                                                                                font-weight: 400;
+                                                                                hyphens: auto;
+                                                                                line-height: 19px;
+                                                                                margin: 0;
+                                                                                padding: 0 0 10px;
+                                                                                text-align: left;
+                                                                                vertical-align: top;
+                                                                                word-break: break-word;
+                                                                            "
+                                                                        >
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >
+                                                                                Dear {{firstName}},
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >
+                                                                                Your account has been created, please use following details to login:
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >   
+                                                                                <b>URL:</b> <a href="https://traceability.livaconnect.com/">GreenTrack (livaconnect.com)</a><br />
+                                                                                <b>Email:</b> {{email}}<br />
+                                                                                <b>Password:</b>{{password}}
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >   
+                                                                                Best Regards,<br />
+                                                                                Green Track™ team
+                                                                                <br />
+                                                                                <img src="cid:logo1" height = "42px" width ="179px">
+                                                                                
+                                                                            </p>
+                                                                        </td>
+                                                                        {{/user_create}}
+                                                                        
+                                                                        {{!-- SECTION 4 : SHIPMENT CREATE --}}
+                                                                        {{#ship_with_alert}}
+                                                                        <td
+                                                                            style="
+                                                                                -moz-hyphens: auto;
+                                                                                -webkit-hyphens: auto;
+                                                                                border-collapse: collapse !important;
+                                                                                color: #222;
+                                                                                font-family: Helvetica, Arial, sans-serif;
+                                                                                font-size: 14px;
+                                                                                font-weight: 400;
+                                                                                hyphens: auto;
+                                                                                line-height: 19px;
+                                                                                margin: 0;
+                                                                                padding: 0 0 10px;
+                                                                                text-align: left;
+                                                                                vertical-align: top;
+                                                                                word-break: break-word;
+                                                                            "
+                                                                        >
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >
+                                                                                Dear Admin,
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >
+                                                                                The shipment, with invoice number:<b>{{invoice_number}}</b>,created by <b>{{company_name}}</b> against order number: <b>{{order_number}}</b>, for {{reciever_company}} containing
+                                                                                {{msg}}, has been placed.
+																				You can download Transaction Certificate ( TC ) post Login.<br />
+                                                                                 
+                                                                                Best Regards,<br />
+                                                                                Green Track™ team
+                                                                                <br />
+                                                                                <img src="cid:logo1" height = "42px" width ="179px">
+                                                                            </p>
+                                                                        </td>
+                                                                        {{/ship_with_alert}}
+                                                                        
+
+                                                                        {{!-- SECTION 5 : FOR SUBMIT TRF --}}
+                                                                        {{#SubmitTrf}}
+                                                                        <td
+                                                                            style="
+                                                                                -moz-hyphens: auto;
+                                                                                -webkit-hyphens: auto;
+                                                                                border-collapse: collapse !important;
+                                                                                color: #222;
+                                                                                font-family: Helvetica, Arial, sans-serif;
+                                                                                font-size: 14px;
+                                                                                font-weight: 400;
+                                                                                hyphens: auto;
+                                                                                line-height: 19px;
+                                                                                margin: 0;
+                                                                                padding: 0 0 10px;
+                                                                                text-align: left;
+                                                                                vertical-align: top;
+                                                                                word-break: break-word;
+                                                                            "
+                                                                        >
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >
+                                                                                Dear User,
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >
+                                                                                The Sample TRF with item number <b>{{invoiceNumber}}</b> is
+																				submitted by <b>{{companyName}}</b> against reference number <b>{{courierId}}</b>.
+																				<br />Brand Name:<b>{{brandName}}</b>
+                                                                                <p><u>Please read the below instructions carefully:</u></p>
+                                                                            </p> 
+                                                                            <p>a.  Request to send samples to following address:</p>
+                                                                            <p>{{tracerRegion}}<br/></p>
+																			<p>{{address1}}<br/>{{address2}}<br/>{{address3}}<br/>{{address4}}<br/>{{address5}}<br/>{{address6}}
+                                                                            </p>
+                                                                            <p>
+                                                                            b. Request to put a <u>fair value of consignment rather than 'Nil or Zero',</u> as Custom authorities take an exception to this.
+                                                                            </p>
+                                                                            <p>
+                                                                                c. Request to send sample in <u>DDP (delivery duty paid) mode,</u> otherwise sample delivery gets delayed <br/>
+                                                                                by 10-15 days due non-payment of custom duty or courier charges.
+                                                                            </p>
+                                                                            <p>
+                                                                                d. Request to send 1 Meter Fabric or 1 Garment piece or 1 Yarn Cone of 200-225 Gms along with filled TRF at above address for testing.
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >   
+                                                                                Best Regards,<br />
+                                                                                Green Track™ team
+                                                                                <br />
+                                                                                <img src="cid:logo1" height = "42px" width ="179px">
+                                                                                
+                                                                            </p>
+                                                                        </td>
+                                                                        {{/SubmitTrf}}
+                                                                        
+                                                                        {{!-- SECTION 6 : FOR SHORTLIST TRF --}}
+                                                                        {{#shortlistTrf}}
+                                                                        <td
+                                                                            style="
+                                                                                -moz-hyphens: auto;
+                                                                                -webkit-hyphens: auto;
+                                                                                border-collapse: collapse !important;
+                                                                                color: #222;
+                                                                                font-family: Helvetica, Arial, sans-serif;
+                                                                                font-size: 14px;
+                                                                                font-weight: 400;
+                                                                                hyphens: auto;
+                                                                                line-height: 19px;
+                                                                                margin: 0;
+                                                                                padding: 0 0 10px;
+                                                                                text-align: left;
+                                                                                vertical-align: top;
+                                                                                word-break: break-word;
+                                                                            "
+                                                                        >
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >
+                                                                                Dear User,
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >
+                                                                                 The <b>{{brandName}}</b> Sample TRF with item number <b>{{invoiceNumber}}</b> 
+																				submitted by <b>{{companyName}}</b> against reference number <b>{{courierId}}</b>
+																				is shortlisted.
+																				<br />Brand Name:{{brandName}}
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >   
+                                                                                Best Regards,<br />
+                                                                                Green Track™ team
+                                                                                <br />
+                                                                                <img src="cid:logo1" height = "42px" width ="179px">
+                                                                                
+                                                                            </p>
+                                                                        </td>
+                                                                        {{/shortlistTrf}}
+                                                                        
+                                                                        
+                                                                        {{!-- SECTION 7 : FOR VERIFIED TRF --}}
+                                                                        {{#verifyTrf}}
+                                                                        <td
+                                                                            style="
+                                                                                -moz-hyphens: auto;
+                                                                                -webkit-hyphens: auto;
+                                                                                border-collapse: collapse !important;
+                                                                                color: #222;
+                                                                                font-family: Helvetica, Arial, sans-serif;
+                                                                                font-size: 14px;
+                                                                                font-weight: 400;
+                                                                                hyphens: auto;
+                                                                                line-height: 19px;
+                                                                                margin: 0;
+                                                                                padding: 0 0 10px;
+                                                                                text-align: left;
+                                                                                vertical-align: top;
+                                                                                word-break: break-word;
+                                                                            "
+                                                                        >
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >
+                                                                                Dear User,
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >
+                                                                                The <b>{{brandName}}</b> Sample TRF with item number <b>{{invoiceNumber}}</b> 
+																				submitted by <b>{{companyName}}</b> against reference number <b>{{courierId}}</b>
+																				has been tested and verified.
+                                                                                Certificate is available online to download.
+																				<br />Brand Name: {{brandName}}
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >   
+                                                                                Best Regards,<br />
+                                                                                Green Track™ team
+                                                                                <br />
+                                                                                <img src="cid:logo1" height = "42px" width ="179px">
+                                                                                
+                                                                            </p>
+                                                                        </td>
+                                                                        {{/verifyTrf}}
+                                                                        
+                                                                        {{!-- SECTION 7 : FOR REJECTED TRF --}}
+                                                                        {{#rejectTrf}}
+                                                                        <td
+                                                                            style="
+                                                                                -moz-hyphens: auto;
+                                                                                -webkit-hyphens: auto;
+                                                                                border-collapse: collapse !important;
+                                                                                color: #222;
+                                                                                font-family: Helvetica, Arial, sans-serif;
+                                                                                font-size: 14px;
+                                                                                font-weight: 400;
+                                                                                hyphens: auto;
+                                                                                line-height: 19px;
+                                                                                margin: 0;
+                                                                                padding: 0 0 10px;
+                                                                                text-align: left;
+                                                                                vertical-align: top;
+                                                                                word-break: break-word;
+                                                                            "
+                                                                        >
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >
+                                                                                Dear User,
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >
+                                                                                The <b>{{brandName}}</b> Sample TRF with item number <b>{{invoiceNumber}}</b> 
+																				submitted by <b>{{companyName}}</b> against reference number <b>{{courierId}}</b>
+																				has been tested and not verified.
+																				Certificate is available online to download.
+																				<br />Brand Name: {{brandName}}
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >   
+                                                                                Best Regards,<br />
+                                                                                Green Track™ team
+                                                                                <br />
+                                                                                <img src="cid:logo1" height = "42px" width ="179px">
+                                                                                
+                                                                            </p>
+																			
+                                                                        </td>
+                                                                        {{/rejectTrf}}
+                                                                        
+                                                                        {{!-- SECTION 9 : FOR EMAILING REJECT REASON --}}
+                                                                        {{#rejectreason}}
+                                                                        <td
+                                                                            style="
+                                                                                -moz-hyphens: auto;
+                                                                                -webkit-hyphens: auto;
+                                                                                border-collapse: collapse !important;
+                                                                                color: #222;
+                                                                                font-family: Helvetica, Arial, sans-serif;
+                                                                                font-size: 14px;
+                                                                                font-weight: 400;
+                                                                                hyphens: auto;
+                                                                                line-height: 19px;
+                                                                                margin: 0;
+                                                                                padding: 0 0 10px;
+                                                                                text-align: left;
+                                                                                vertical-align: top;
+                                                                                word-break: break-word;
+                                                                            "
+                                                                        >
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >
+                                                                                Dear User,
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >
+                                                                                 The Sample test request with item number <b>{{invoice_number}}</b> submitted by <b>{{company_name}}</b> against 
+                                                                                  reference number: <b>{{courier_id}}</b>, Brand Name: <b>{{brand_name}}</b> has been REJECTED due to the following reason:
+                                                                                {{reject_reason_text}}<br/> <br/> 
+                                                                                <b>Action required: </b> <br/>
+                                                                                <li>{{reject_remark}}</li><br/>
+                                                                                <br/>
+                                                                                Please raise a new TRF application online and share the new TRF reference number by email to<br/>
+                                                                                greentrack@adityabirla.com; tiana.quinny@adityabirla.com; <b>{{respective_lab_email}}</b> <br/>
+                                                                                   
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >   
+                                                                                Best Regards,<br />
+                                                                                Green Track™ team
+                                                                                <br />
+                                                                                <img src="cid:logo1" height = "42px" width ="179px">
+                                                                                
+                                                                            </p>
+																			
+                                                                        </td>
+                                                                        {{/rejectreason}}
+                                                                        
+
+                                                                         {{!-- SECTION 9 : ACCEPT EXPORT REBATE --}}
+                                                                        {{#AcceptExportReb}}
+                                                                        <td
+                                                                            style="
+                                                                                -moz-hyphens: auto;
+                                                                                -webkit-hyphens: auto;
+                                                                                border-collapse: collapse !important;
+                                                                                color: #222;
+                                                                                font-family: Helvetica, Arial, sans-serif;
+                                                                                font-size: 14px;
+                                                                                font-weight: 400;
+                                                                                hyphens: auto;
+                                                                                line-height: 19px;
+                                                                                margin: 0;
+                                                                                padding: 0 0 10px;
+                                                                                text-align: left;
+                                                                                vertical-align: top;
+                                                                                word-break: break-word;
+                                                                            "
+                                                                        >
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >
+                                                                                Dear User,
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >
+                                                                                The Claimed export rebate with invoice number <b>{{id}}</b> 
+																				has been accepted.<br/>
+                                                                                   
+                                                                                Best Regards,<br />
+                                                                                Green Track™ team
+                                                                                <br />
+                                                                                <img src="cid:logo1" height = "42px" width ="179px">
+                                                                            </p>
+                                                                        </td>
+                                                                        {{/AcceptExportReb}}
+                                                                        
+                                                                         {{!-- SECTION 10 : REJECT EXPORT REBATE --}}
+                                                                        {{#RejectExportReb}}
+                                                                        <td
+                                                                            style="
+                                                                                -moz-hyphens: auto;
+                                                                                -webkit-hyphens: auto;
+                                                                                border-collapse: collapse !important;
+                                                                                color: #222;
+                                                                                font-family: Helvetica, Arial, sans-serif;
+                                                                                font-size: 14px;
+                                                                                font-weight: 400;
+                                                                                hyphens: auto;
+                                                                                line-height: 19px;
+                                                                                margin: 0;
+                                                                                padding: 0 0 10px;
+                                                                                text-align: left;
+                                                                                vertical-align: top;
+                                                                                word-break: break-word;
+                                                                            "
+                                                                        >
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >
+                                                                                Dear User,
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >
+                                                                                The Claimed export rebate with invoice number <b>{{id}}</b> 
+																				has not been accepted.<br/>
+                                                                                   
+                                                                                Best Regards,<br />
+                                                                                Green Track™ team
+                                                                                <br />
+                                                                                <img src="cid:logo1" height = "42px" width ="179px">
+                                                                            </p>
+                                                                        </td>
+                                                                        {{/RejectExportReb}}
+                                                                        
+                                                                        
+                                                                         {{!-- SECTION 10 : QUERY ALERT --}}
+                                                                        {{#QueryAlert}}
+                                                                        <td
+                                                                            style="
+                                                                                -moz-hyphens: auto;
+                                                                                -webkit-hyphens: auto;
+                                                                                border-collapse: collapse !important;
+                                                                                color: #222;
+                                                                                font-family: Helvetica, Arial, sans-serif;
+                                                                                font-size: 14px;
+                                                                                font-weight: 400;
+                                                                                hyphens: auto;
+                                                                                line-height: 19px;
+                                                                                margin: 0;
+                                                                                padding: 0 0 10px;
+                                                                                text-align: left;
+                                                                                vertical-align: top;
+                                                                                word-break: break-word;
+                                                                            "
+                                                                        >
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >
+                                                                                Dear User,
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >
+                                                                                Query Testing<br/>
+                                                                                   
+                                                                                Best Regards,<br />
+                                                                                Green Track™ team
+                                                                                <br />
+                                                                                <img src="cid:logo1" height = "42px" width ="179px">
+                                                                            </p>
+                                                                        </td>
+                                                                        {{/QueryAlert}}
+                                                                        
+                                                                        
+                                                                          {{!-- SECTION 11 : TAG REQUEST--}}
+                                                                        {{#TagRequest}}
+                                                                        <td
+                                                                            style="
+                                                                                -moz-hyphens: auto;
+                                                                                -webkit-hyphens: auto;
+                                                                                border-collapse: collapse !important;
+                                                                                color: #222;
+                                                                                font-family: Helvetica, Arial, sans-serif;
+                                                                                font-size: 14px;
+                                                                                font-weight: 400;
+                                                                                hyphens: auto;
+                                                                                line-height: 19px;
+                                                                                margin: 0;
+                                                                                padding: 0 0 10px;
+                                                                                text-align: left;
+                                                                                vertical-align: top;
+                                                                                word-break: break-word;
+                                                                            "
+                                                                        >
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >
+                                                                                Dear {{person_name}},
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >
+                                                                                A Tag request has been placed for <b>{{style_number}}</b>.
+                                                                                <br />
+                                                                                Sellername : <b>{{supplier_name}}</b>
+                                                                                <br />
+                                                                                Buyername : <b>{{buyer_name}}</b>
+                                                                                <br />
+                                                                                Please login <a href="https://traceability.livaconnect.com/">here</a> for more details.
+                                                                                
+
+                                                                                
+                                                                                
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >
+                                                                                Best Regards,<br />
+                                                                                Grasim Industries-Birla Cellulose | Aditya Birla Group <br />
+                                                                                <a href="https://traceability.livaconnect.com/">GreenTrack (livaconnect.com)</a>
+                                                                                <br />
+                                                                                <img src="cid:logo1" height = "42px" width ="179px">
+                                                                            </p>
+                                                                        </td>
+                                                                        {{/TagRequest}}
+                                                                        
+                                                                        
+                                                                        {{!-- SECTION 11 : TAG DISPATCH--}}
+                                                                        {{#TagDispatch}}
+                                                                        <td
+                                                                            style="
+                                                                                -moz-hyphens: auto;
+                                                                                -webkit-hyphens: auto;
+                                                                                border-collapse: collapse !important;
+                                                                                color: #222;
+                                                                                font-family: Helvetica, Arial, sans-serif;
+                                                                                font-size: 14px;
+                                                                                font-weight: 400;
+                                                                                hyphens: auto;
+                                                                                line-height: 19px;
+                                                                                margin: 0;
+                                                                                padding: 0 0 10px;
+                                                                                text-align: left;
+                                                                                vertical-align: top;
+                                                                                word-break: break-word;
+                                                                            "
+                                                                        >
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >
+                                                                                Dear {{contactPersonName}},
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >
+                                                                                Tag Quantity Dispatched: <b>{{quantity_to_disptach}}</b> for <b>{{purchase_order}}</b>
+                                                                                <br />
+                                                                                Sellername : <b>{{sup_name}}</b>
+                                                                                <br />
+                                                                                Buyername : <b>{{order_name}}</b>
+                                                                                <br />
+                                                                                Please login <a href="https://traceability.livaconnect.com/">here</a> for more details.
+                                                                                
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >
+                                                                                Best Regards,<br />
+                                                                                Grasim Industries-Birla Cellulose | Aditya Birla Group <br />
+                                                                                <a href="https://traceability.livaconnect.com/">GreenTrack (livaconnect.com)</a>
+                                                                                <br />
+                                                                                <img src="cid:logo1" height = "42px" width ="179px">
+
+                                                                                
+                                                                            </p>
+                                                                        </td>
+                                                                        {{/TagDispatch}}
+                                                                        
+                                                                        {{!-- SECTION 12 : REJECT USER/COMPANY--}}
+                                                                        {{#RejectReason}}
+                                                                        <td
+                                                                            style="
+                                                                                -moz-hyphens: auto;
+                                                                                -webkit-hyphens: auto;
+                                                                                border-collapse: collapse !important;
+                                                                                color: #222;
+                                                                                font-family: Helvetica, Arial, sans-serif;
+                                                                                font-size: 14px;
+                                                                                font-weight: 400;
+                                                                                hyphens: auto;
+                                                                                line-height: 19px;
+                                                                                margin: 0;
+                                                                                padding: 0 0 10px;
+                                                                                text-align: left;
+                                                                                vertical-align: top;
+                                                                                word-break: break-word;
+                                                                            "
+                                                                        >
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >
+                                                                                Dear {{firstName}},
+                                                                            </p>
+                                                                            <b
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >
+                                                                                Your GreenTrack™ registration request for Company <b>{{companyName}}</b>. with userid: <b>{{email}}</b> has not been approved for the following reason:
+                                                                                
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >   
+                                                                                
+                                                                                <b>{{rejectReason}}</b><br />
+                                                                                <br />
+                                                                                We will be in touch with you shortly.<br />
+                                                                                <br />
+                                                                                Or you can reach out to us at greentrack@adityabirla.com for further assistance.<br />
+                                                                               
+                                                                                
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >   
+                                                                                Best Regards,<br />
+                                                                                Green Track™ team
+                                                                                <br />
+                                                                                <img src="cid:logo1" height = "42px" width ="179px">
+                                                                                
+                                                                            </p>
+                                                                        </td>
+                                                                        {{/RejectReason}}
+                                                                        
+                                                                        
+                                                                            {{!-- SECTION 12 : AFTER USER APPROVED--}}
+                                                                        {{#user_approve}}
+                                                                        <td
+                                                                            style="
+                                                                                -moz-hyphens: auto;
+                                                                                -webkit-hyphens: auto;
+                                                                                border-collapse: collapse !important;
+                                                                                color: #222;
+                                                                                font-family: Helvetica, Arial, sans-serif;
+                                                                                font-size: 14px;
+                                                                                font-weight: 400;
+                                                                                hyphens: auto;
+                                                                                line-height: 19px;
+                                                                                margin: 0;
+                                                                                padding: 0 0 10px;
+                                                                                text-align: left;
+                                                                                vertical-align: top;
+                                                                                word-break: break-word;
+                                                                            "
+                                                                        >
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >
+                                                                                Dear {{firstName}},
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >
+                                                                                Thank you for registering on GreenTrack™ <br />
+                                                                                <br />
+                                                                                Your account registration has been approved. Please use the following details to login: 
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #000000;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >   
+                                                                                <b>URL:</b> <a href="https://traceability.livaconnect.com/">GreenTrack (livaconnect.com)</a><br />
+                                                                                
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #000000;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >   
+                                                                                
+                                                                                <b>Email:</b> {{email}}<br />
+                                                                                <b>Password:</b>{{password}}<br />
+                                                                                
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #000000;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >   
+                                                                                
+                                                                                <b>IMPORTANT:</b> Please ensure that you change your password immediately on first login using “Change Password” section<br/> 
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #000000;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >   
+                                                                                
+                                                                                
+                                                                                For any further assistance you can email us at greentrack@adityabirla.com<br />
+                                                                                <br/>
+                                                                                Thank you for joining, let's invest in our planet by building sustainable businesses together!
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >   
+                                                                                Best Regards,<br />
+                                                                                Green Track™ team
+                                                                                <br />
+                                                                                <img src="cid:logo1" height = "42px" width ="179px">
+                                                                                
+                                                                            </p>
+                                                                        </td>
+                                                                        {{/user_approve}}
+                                                                        <td
+                                                                            class="expander"
+                                                                            style="
+                                                                                -moz-hyphens: auto;
+                                                                                -webkit-hyphens: auto;
+                                                                                border-collapse: collapse !important;
+                                                                                color: #222;
+                                                                                font-family: Helvetica, Arial, sans-serif;
+                                                                                font-size: 14px;
+                                                                                font-weight: 400;
+                                                                                hyphens: auto;
+                                                                                line-height: 19px;
+                                                                                margin: 0;
+                                                                                padding: 0 !important;
+                                                                                text-align: left;
+                                                                                vertical-align: top;
+                                                                                visibility: hidden;
+                                                                                width: 0;
+                                                                                word-break: break-word;
+                                                                            "
+                                                                        ></td>
+                                                                    </tr>
+                                                                </tbody>
+                                                            </table>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </center>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </body>
+</html>

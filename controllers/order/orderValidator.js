@@ -59,13 +59,13 @@ const updateOrderProduct = Joi.object().keys({
   orderProductId: Joi.number().required(),
   //companyKeyId: Joi.number().required(),
   productName: Joi.string().required(), 
-  productDescription: Joi.string().allow(""), 
+  productDescription: Joi.string().max(300).allow(""), 
   productId: Joi.number().required(),  
-  productQty: Joi.number().required(),
+  productQty: Joi.number().max(13).required(),
   productUom: Joi.string().required(), 
-  glm: Joi.number(),  
-  mpg: Joi.number(),  
-  blendPercentage: Joi.number().required(),
+  glm: Joi.number().allow(""),  
+  mpg: Joi.number().allow(""),  
+  blendPercentage: Joi.number().required().min(1).max(100),
   userId: Joi.number().required(),
   gpg: Joi.number()  
 }).options({ abortEarly: false});;
@@ -77,8 +77,8 @@ const updateOrder = Joi.object().keys({
   orderCompanyKeyId: Joi.number().required(),
   supplierCompanyKeyId: Joi.number().required(),
   orderDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default("").required(),
-  orderExpectedDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default("").required(),
-  orderDescription: Joi.string().allow(""),
+  orderExpectedDate: Joi.date().format('YYYY-MM-DD').raw().allow("",null).default("").required(),
+  orderDescription: Joi.string().max(300).allow(""),
   userId: Joi.number().required()
 });
 
@@ -112,10 +112,10 @@ const createOrder = Joi.object().keys({
  // orderCompanyKeyId: Joi.number().required(),
   supplierCompanyKeyId: Joi.number().required(),
   orderDate: Joi.string().required(),
-  orderNumber: Joi.string().required(),
+  orderNumber: Joi.string().max(100).required(),
   orderStatus: Joi.string().required(),
-  orderDescription: Joi.string().default('').allow(''),
-  orderExpectedDate: Joi.string().default('').allow(''),   
+  orderDescription: Joi.string().default('').allow('').max(300),
+  orderExpectedDate: Joi.string().default('').allow('',null),   
 });
 
 const validateUnlinkOrder = Joi.object().keys({
@@ -135,12 +135,12 @@ const addOrderProduct = Joi.object().keys({
   productId: Joi.number().required(),
   companyKeyId: Joi.number().required(),
   productName: Joi.string().required(),
-  productDescription: Joi.string().default('').allow(''),
+  productDescription: Joi.string().default('').allow('').max(300),
   productQty: Joi.number().required(),
   productUom: Joi.string().required(),
-  glm: Joi.string().default('').allow(''),
-  mpg: Joi.string().default('').allow(''),  
-  blendPercentage: Joi.number().required(),
+  glm: Joi.number().default('').allow(''),
+  mpg: Joi.number().default('').allow(''),  
+  blendPercentage: Joi.number().required().min(1).max(100),
   userId: Joi.number().required(),
   gpg: Joi.string().default('').allow(''),
   
@@ -162,7 +162,7 @@ const getOrderProduct = Joi.object().keys({
 
   const cancelOrder = Joi.object().keys({
     orderId: Joi.number().required(),
-    cancelReason: Joi.string().default(''),
+    cancelReason: Joi.string().default('').max(300),
     userId: Joi.number().required()
   });
 
@@ -194,9 +194,15 @@ const validateUom = Joi.object().keys({
   
 }); 
 
+// To check for the duplicate purchase order while creating or editing order
+const checkDuplicatePurchaseOrder = Joi.object().keys({
+  orderNumber: Joi.string().required(),
+  companyId: Joi.number().required()
+});
+
   
 export default {viewOrder, getNewIncomingOrdersCount , getOrderProduct , updateOrderRead ,cancelOrder, placeOrder,
   createOrder, validateUnlinkOrder, addOrderProduct, uploadOrder, getOrderEmailUsers, getOrderIdByOrderNumber,
   updateOrder, updateOrder, unlinkOrder, deleteOrder, deleteOrderProduct, OrderId, validateLinkingOrders, getOrders, downloadOrders ,
-  orderNoDuplicate, linkOrder, updateOrderProduct,getSupplierCompanies
+  orderNoDuplicate, linkOrder, updateOrderProduct,getSupplierCompanies, checkDuplicatePurchaseOrder
   }

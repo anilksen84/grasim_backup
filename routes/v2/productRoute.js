@@ -5,12 +5,21 @@ import authHandler from '../../middlewares/authHandler.js'
 const product = express.Router()
 product.use(authHandler.checkTokenValidation)
 
+
 // TO GET THE PRODUCT TYPE
 product.get("/type", productController.getProductType)
+
+// TO GET BIRLA FIBRE TYPE
+product.get("/birla-fibre", productController.getBirlaFibreType)
+
+// Route to check for the duplicate Product name for create and update Product from the Admin Section
+product.get("/check-duplicate-product", productController.checkDuplicateProduct)  // to check for the duplicate product name
 
 
 // TO GET THE PRODUCT UOM
 product.get("/product-type", productController.getProductUom)
+
+product.get("/checkProduct", productController.checkProduct)
 
 product.get("/:productId", productController.getProductByID)
 
@@ -24,16 +33,17 @@ product.get("/", productController.getProducts)
 product.get("/type/:productTypeId", productController.getProductsByProductTypeId)
 
 // TO UPDATE PRODUCT
-product.put("/:productId", productController.updateProduct)
+// ADMIN ROUTE
+product.put("/:productId", authHandler.checkAdmin, productController.updateProduct)
 
 // TO ADD PRODUCT
-product.post("/", productController.addProduct)
+// ADMIN ROUTE
+product.post("/", authHandler.checkAdmin, productController.addProduct)
 
 // TO DELETE PRODUCT
-product.delete("/:productId", productController.deleteProduct)
+// ADMIN ROUTE
 
-
-product.use(authHandler.checkTokenValidation)
+product.delete("/:productId", authHandler.checkAdmin, productController.deleteProduct)
 
 // TO GET PRODUCT BY ID
 // product.get("/:productId", productController.getProductByID)
@@ -42,16 +52,20 @@ product.use(authHandler.checkTokenValidation)
 product.get("/", productController.getProducts)
 
 // TO GET PRODUCTS BY PRODUCT ID
+// ADMIN ROUTE
 product.get("/type/:productTypeId", productController.getProductsByProductTypeId)
 
 // TO UPDATE PRODUCT
-product.put("/:productId", productController.updateProduct)
+// ADMIN ROUTE
+product.put("/:productId", authHandler.checkAdmin, productController.updateProduct)
 
 // TO ADD PRODUCT
-product.post("/", productController.addProduct)
+// ADMIN ROUTE
+product.post("/", authHandler.checkAdmin, productController.addProduct)
 
 // TO DELETE PRODUCT
-product.delete("/:productId", productController.deleteProduct)
+// ADMIN ROUTE
+product.delete("/:productId", authHandler.checkAdmin, productController.deleteProduct)
 
 //product.post("/upload", productController.productUpload)
 

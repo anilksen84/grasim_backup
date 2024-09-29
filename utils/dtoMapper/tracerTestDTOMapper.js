@@ -1,13 +1,15 @@
 
 import tracerTestDTO from "../../controllers/tracerTest/tracerTestDTO.js";
 import IDTOMapper from "./IDTOMapper.js";
+import tracerTestDocumentDTOMapper from "./tracerTestDocumentDTOMapper.js"
 
 class tracerTestDTOMapper extends IDTOMapper {
   constructor() {
     super();
   }
-  map(data) {
+  map(data,documentData) {
     const tracerTest = new tracerTestDTO()
+    tracerTest.sno = data.sno;
     tracerTest.trfId = data.trf_id;
     tracerTest.companyName = data.company_name;
     tracerTest.companyAddress = data.company_address;
@@ -82,9 +84,28 @@ class tracerTestDTOMapper extends IDTOMapper {
     tracerTest.status=data.status;
     tracerTest.country=data.country;
     tracerTest.productTypeName = data.product_type_name;
+    tracerTest.saveAsDraft = data.save_as_draft;
     tracerTest.productTypeId = data.product_type_id!=undefined?data.product_type_id:'';
-    tracerTest.tracerDocument.documentName = data.document_name;
-    tracerTest.tracerDocument.documentFileName = data.document_file_name;
+    if(documentData != undefined){ // this condition is executed in the case of view Shipment
+      tracerTest.tracerDocument = new tracerTestDocumentDTOMapper().map(documentData)
+
+     // const productArray = [ {trf_document_id:data.trf_document_id, 
+     //   document_name:data.document_name, 
+      //  document_file_name:data.document_file_name}]
+      //  tracerTest.tracerDocument = productArray.map((data) => new tracerTestDocumentDTOMapper().map(data))
+  } else if(data.document_name != undefined){
+    tracerTest.tracerDocument = data.document_name
+    tracerTest.tracerDocumentFileName = data.document_file_name
+  }
+  else if(data.documentData != undefined){
+    tracerTest.tracerDocument = new tracerTestDocumentDTOMapper().map(data.documentData)
+  } 
+  else { // this condition is executed in the case of Incoming Shipment
+
+    tracerTest.tracerDocument = []
+      }
+  //  tracerTest.tracerDocument.documentName = data.document_name;
+   // tracerTest.tracerDocument.documentFileName = data.document_file_name;
     return tracerTest;
   }
 }

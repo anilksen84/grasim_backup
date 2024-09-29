@@ -8,6 +8,7 @@ class ProductDTOMapper extends IDTOMapper {
 
     map(data) {
         const product = new ProductDTO()
+        product.SNo = data.sno
         product.productId = data.product_id
         product.productName = data.product_name
         product.productDescription = data.product_description
@@ -18,6 +19,9 @@ class ProductDTOMapper extends IDTOMapper {
         product.createdBy = data.created_by
         product.companyTypeName = data.company_type_name
         product.productTypeName = data.product_type_name
+        product.birlaFibreName = data.birla_fibre_name
+        product.countValue = data.count_value
+        product.productClassification = data.product_classification
         return product
     }
 }

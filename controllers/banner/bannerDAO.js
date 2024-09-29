@@ -10,8 +10,10 @@ const getAllBanners = async (searchText, pageSize, recordStartCount) => {
                                             end_time,
                                             is_visible_to_all,
                                             CASE 
-                                                WHEN ( EXTRACT(EPOCH FROM start_time - CURRENT_TIMESTAMP ) <= 0 )
-                                                    and (end_time is Null or (EXTRACT(EPOCH FROM end_time - CURRENT_TIMESTAMP) >= 0))
+                                               -- WHEN ( EXTRACT(EPOCH FROM start_time - CURRENT_TIMESTAMP ) <= 0 )
+                                                --    and (end_time is Null or (EXTRACT(EPOCH FROM end_time - CURRENT_TIMESTAMP) >= 0))
+                                                WHEN (DATE_PART('day', start_time - current_date) <= 0)
+                                                and (DATE_PART('day', end_time - current_date) >= 0)
                                                 then 'LIVE'
                                                 ELSE 'CLOSED'
                                             END AS banner_status
@@ -86,11 +88,11 @@ const deleteBanner = async (bannerId, userId) => {
 }
 
 const getBannersForIntegratedPlayer = async (companyId) => {
-    return await sequelize.query(`SELECT * from banner where ( (EXTRACT(EPOCH FROM start_time - CURRENT_TIMESTAMP )) <= 0) and       
-                                    (end_time is null or ((EXTRACT(EPOCH FROM end_time - CURRENT_TIMESTAMP )) >= 0)) and is_deleted = 0 and is_visible_to_all = 1
+    return await sequelize.query(`SELECT * from banner where ( DATE_PART('day', start_time - current_date) <= 0) and       
+                                    (end_time is null or (DATE_PART('day', end_time - current_date) >= 0)) and is_deleted = 0 and is_visible_to_all = 1
                                 UNION
-SELECT b.* from banner b, banner_company_type_map bctm WHERE b.banner_id = bctm.banner_id and ((EXTRACT(EPOCH FROM start_time - CURRENT_TIMESTAMP )) <= 0) and (end_time is null or (EXTRACT(EPOCH FROM end_time - CURRENT_TIMESTAMP) ) >= 0)
-                                      and bctm.is_deleted = 0 and b.is_deleted = 0 and bctm.company_type_id in (select crm.company_role_id from company_roles_mapping crm where crm.company_key_id = $1);`,
+SELECT b.* from banner b, banner_company_type_map bctm WHERE b.banner_id = bctm.banner_id and (DATE_PART('day', start_time - current_date) <= 0) and (end_time is null or (DATE_PART('day', end_time - current_date) >= 0))
+                                      and bctm.is_deleted = 0 and b.is_deleted = 0 and bctm.company_type_id in (select crm.company_role_id from company_roles_mapping crm where crm.company_key_id = $1) order by banner_id DESC;`,
         {
             bind: [companyId],
             type: QueryTypes.SELECT
@@ -98,18 +100,18 @@ SELECT b.* from banner b, banner_company_type_map bctm WHERE b.banner_id = bctm.
 }
 
 const getBannersByCompanyId = async (companyId) => {
-    return await sequelize.query(`SELECT * from banner where ( (EXTRACT(EPOCH FROM start_time - CURRENT_TIMESTAMP )) <= 0) and       
-                                    (end_time is null or ((EXTRACT(EPOCH FROM end_time - CURRENT_TIMESTAMP )) >= 0)) and is_deleted = 0 and is_visible_to_all = 1
+    return await sequelize.query(`SELECT * from banner where ( DATE_PART('day', start_time - current_date) <= 0) and       
+                                    (end_time is null or (DATE_PART('day', end_time - current_date) >= 0)) and is_deleted = 0 and is_visible_to_all = 1
                                 UNION
-SELECT b.* from banner b, banner_company_type_map bctm WHERE b.banner_id = bctm.banner_id and ((EXTRACT(EPOCH FROM start_time - CURRENT_TIMESTAMP )) <= 0) and (end_time is null or (EXTRACT(EPOCH FROM end_time - CURRENT_TIMESTAMP) ) >= 0)
-                                      and bctm.is_deleted = 0 and b.is_deleted = 0 and bctm.company_type_id = $1;`,
+SELECT b.* from banner b, banner_company_type_map bctm WHERE b.banner_id = bctm.banner_id and (DATE_PART('day', start_time - current_date) <= 0) and (end_time is null or (DATE_PART('day', end_time - current_date) >= 0))
+                                      and bctm.is_deleted = 0 and b.is_deleted = 0 and bctm.company_type_id = $1 order by banner_id DESC;`,
         {
             bind: [companyId],
             type: QueryTypes.SELECT
         })
 }
 
-const updateBannerByBannerId = async(value, t) => {
+const updateBannerByBannerId = async (value, t) => {
     await sequelize.query(`UPDATE banner
     SET
       banner_header = $banner_header,
@@ -121,26 +123,26 @@ const updateBannerByBannerId = async(value, t) => {
       modified_by = $modified_by,
       modified_date = now()
     WHERE
-      banner_id = $banner_id`,{
-        bind : value,
-        type : QueryTypes.UPDATE,
+      banner_id = $banner_id`, {
+        bind: value,
+        type: QueryTypes.UPDATE,
         transaction: t
     })
-    await sequelize.query(`DELETE FROM banner_company_type_map where banner_id = $banner_id`,{
-        bind : value,
-        type : QueryTypes.DELETE,
+    await sequelize.query(`DELETE FROM banner_company_type_map where banner_id = $banner_id`, {
+        bind: value,
+        type: QueryTypes.DELETE,
         transaction: t
     })
 
 }
 
-const insertBannerCompanyTypeMap = async(value, t) => {
+const insertBannerCompanyTypeMap = async (value, t) => {
     await sequelize.query(
-        'INSERT INTO banner_company_type_map (banner_id, company_type_id, created_by) VALUES ($banner_id, $company_type_id, $created_by)',{
-            bind : value,
-            type : QueryTypes.INSERT,
-            transaction: t
-        })
+        'INSERT INTO banner_company_type_map (banner_company_type_map_id, banner_id, company_type_id, created_by) VALUES ($banner_company_type_map_id, $banner_id, $company_type_id, $created_by)', {
+        bind: value,
+        type: QueryTypes.INSERT,
+        transaction: t
+    })
 }
 
 

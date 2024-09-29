@@ -68,6 +68,7 @@ class tracerTestDTO {
   warpWeftConstruction;
   yarnType;
   fromDate;
+  saveAsDraft;
   userId;
   status;
   productTypeName;
@@ -76,6 +77,8 @@ class tracerTestDTO {
   rejectReason1;
   rejectReason2;
   rejectReason3;
+  tracerDocument ;
+  tracerDocumentFileName;
   tracerDocument = new tracerTestDocumentDTO();
 }
 

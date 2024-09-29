@@ -9,11 +9,11 @@ businessUnitRoute.get("/company", businessUnitController.getBusinessUnit)
 
 businessUnitRoute.get("/:businessUnitId", businessUnitController.getBusinessUnitById)
 
-businessUnitRoute.delete("/:businessUnitId", businessUnitController.deleteBusinessUnit)
+businessUnitRoute.delete("/:businessUnitId", authHandler.checkAdmin, businessUnitController.deleteBusinessUnit)
 
-businessUnitRoute.post("/", businessUnitController.createCompanyBusinessUnit)
+businessUnitRoute.post("/", authHandler.checkAdmin, businessUnitController.createCompanyBusinessUnit)
 
-businessUnitRoute.put("/", businessUnitController.updateCompanyBusinessUnit)
+businessUnitRoute.put("/", authHandler.checkAdmin, businessUnitController.updateCompanyBusinessUnit)
 
 // API ENDPOINT TO GET BUSINESS UNIT DETAILS BY COMPANY BU ID
 businessUnitRoute.get("/:id", businessUnitController.getBusniessUnitDetailsbyID);
