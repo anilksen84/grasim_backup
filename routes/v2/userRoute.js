@@ -22,7 +22,7 @@ user.delete("/:userId", authHandler.checkAdmin, userController.deleteUser)
 
 user.patch("/", userController.updateUser)
 
-user.put("/", authHandler.checkAdmin, userController.updateUserDetails)
+user.put("/", userController.updateUserDetails)
 
 user.patch("/user-managment", userController.updateUserManagementDetails)
 

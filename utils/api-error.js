@@ -11,10 +11,11 @@ export class APIError extends Error {
    * @param {number} status - HTTP status code representing error type
    * @param {string} message - Error message describing cause of error
    */
-  constructor(status, message) {
+  constructor(status, message, error='') {
     super();
     this.status = status;
     this.message = message;
+    this.error = error;
   }
 }
 
@@ -53,8 +54,8 @@ const apiErrors = Object.entries({
   },
 }).reduce((map, [name, data]) => {
   map[`${name}Error`] = map[name] = class extends APIError {
-    constructor(message = data.message) {
-      super(data.statusCode, message);
+    constructor(message = data.message, error = data.error) {
+      super(data.statusCode, message, error);
     }
   };
   return map;

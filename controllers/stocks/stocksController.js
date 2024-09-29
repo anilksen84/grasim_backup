@@ -54,6 +54,7 @@ const getStocklots = async(req,res)=>{
     const results = await stocksValidator.getStocklotsValidator.validateAsync({companyKeyid:companyId, searchText: action.searchText, fromDate: action.fromDate, toDate: action.toDate, pageSize: action.pageSize, pageNumber: action.pageNumber})
     
     const data = await stocksService.getStocklots(results);
+    console.log("data data data data", data)
     
     const totalCount = await stocksService.getStocklotsCount(results);
     
@@ -74,8 +75,42 @@ const getStocklots = async(req,res)=>{
 
 }
 
+// TO GET ALL THE PERMISSIBLE STOCKS BASIS SHIPPED PRODUCT COUNT VALUE, BLEND PERCENTAGE AND PROCESS SELECTED.
+const getStockLotsByShipmentProductId = async(req,res)=>{
+    logger.info(`${LoggerMessages.infoMessages.entered} getStockLotsByShipmentProductId`, { filepath: filePath }); 
+    const { companyId, companyTypeId } = req.user
+    const action = req.query;
+    const shipmentProductId = req.params.shipmentProductId;
+    let data, totalCount;
+    
+    const results = await stocksValidator.getStockLotsByShipmentProductId.validateAsync({companyKeyid:companyId, shipmentProductId, searchText: action.searchText, fromDate: action.fromDate, toDate: action.toDate, pageSize: action.pageSize, pageNumber: action.pageNumber})
+    
+    // IF BLOCK WILL BE EXECUTED WHEN THE SELLER IS TRADER OR BH. IN THIS CASE NEED TO FETCH THE STOCK OF SAME PRODUCT TYPE AS OF SHIPPED PRODUCT.
+    if(companyTypeId === 7 || companyTypeId === 8){
+        data = await stocksService.getStockLotsForTradersAndBuyingHouse(results);    
+        totalCount = await stocksService.getStockLotsForTradersAndBuyingHouseCount(results);    
+    } else{
+        data = await stocksService.getStockLotsByShipmentProductId(results);    
+        totalCount = await stocksService.getStockLotsByShipmentProductIdCount(results);
+    }
+    
+    const stocks = data.map((stock)=> new stockLotsDTOMapper().map(stock))
+
+    var successMessage = getStocklotsMessages.success.fetchData;
+     //send response
+     res.send({
+        error: 0,
+        msg: successMessage,
+        data: stocks,
+        totalRecords:totalCount
+    })
+    logger.info(`${LoggerMessages.infoMessages.exited} getStocklots`, { filepath: filePath });
+
+}
+
 export default {
     getStocklotByid,
     getAllstocksLotsforCompany,
-    getStocklots
+    getStocklots,
+    getStockLotsByShipmentProductId
 }

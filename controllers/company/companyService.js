@@ -674,7 +674,6 @@ const createCompany = async (value) => {
     // await sequelize.query(`COMMIT`);
   } catch (error) {
     // await sequelize.query(`ROLLBACK`);
-    console.log(" error in cc", error);
     throw new APIError(httpStatus.CONFLICT, error);
   }
 };

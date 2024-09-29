@@ -21,7 +21,7 @@ shipment.delete("/:shipmentId/extVendorShipment/:extVendorShipmentId", shipmentC
 
 shipment.get('/:shipmentId/products', shipmentController.getShipmentProductsByOrderId)
 
-
+// TO GET STOCK LOTS ATTACHED WITH A PRODUCT IN THE SHIPMENT (GET LOTS BY SHIPMENTPRODUCTID)
 shipment.get('/:shipmentProductId/shipment-lots', shipmentController.shipmentLots) // DTO Done
 
 shipment.get('/shipmentId-invoiceNumber/:invoiceNumber', shipmentController.getShipmentIdByInvoiceNumber)//NoDTO
@@ -52,8 +52,11 @@ shipment.get('/:orderId/shipment-trace-orderId', shipmentController.shipmentTrac
 // // // SHOULD PASS BULK IN THE PARAMETER FOR CSV UPLOAD
  shipment.post('/upload', shipmentController.uploadShipmentCsv)
 
+ shipment.post('/upload-document', shipmentController.uploadShipmentQADocument) // TO UPLOAD QA DOCUMENTS IN A SHIPMENT.
 
 shipment.delete("/:shipmentId/product-lots/:shipmentProductLotId", shipmentController.deleteShipmentProductLots)
+
+shipment.delete("/:shipmentProductId/product-lots", shipmentController.deleteStockLotsByShipmentProductId)
 
 shipment.post("/", shipmentController.createShipment)
 
@@ -69,6 +72,8 @@ shipment.patch('/', shipmentController.patchShipment) // it has link,unlink,ship
 shipment.post('/:shipmentId/shipment-product', shipmentController.addShipmentProduct)
 
 shipment.delete('/:shipmentId/shipment-product/:productId', shipmentController.deleteShipmentProduct)
+
+shipment.delete('/:shipmentId/shipment-products', shipmentController.deleteShipmentAllProductsAndLots)
 
 shipment.post('/external-vendor', shipmentController.createExtShipment)
 

@@ -11,7 +11,7 @@ class UploadShipmentEntityMapper extends IEntityMapper {
     map(data, userId) {
         const uploadShipmentEntity = new UploadShipmentEntity()
         uploadShipmentEntity.invoice_number = data['Invoice Number*']
-        uploadShipmentEntity.invoice_date = data['Invoice Date*']
+        uploadShipmentEntity.invoice_date = data['Invoice Date*\n(DD-MM-YYYY)']
         uploadShipmentEntity.supplier_name = data['Supplier Name*']
         uploadShipmentEntity.buyer_name = data['Buyer Name*']
         uploadShipmentEntity.shipment_description = data['Shipment Description'] != undefined ? data['Shipment Description'] : null

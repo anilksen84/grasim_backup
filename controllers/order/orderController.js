@@ -280,7 +280,8 @@ const createOrder = async (req, res) => {
       .send({
         error: 0,
         msg: "Order Created Succusfully",
-        data: result
+        data: result,
+        success: true
       });
   }
   logger.info(`${LoggerMessages.infoMessages.exited} createOrder`, { filepath: filePath })
@@ -401,8 +402,8 @@ const getLinkingOrders = async (req, res) => {
     pageNumber
   }
   );
- 
-  res 
+
+  res
     .status(httpStatus.OK)
     .send({ error: 0, msg: "Linking Orders extracted successfully", data: result, totalRecords: parseInt(totalRecords) });
   logger.info(`${LoggerMessages.infoMessages.exited} getLinkingOrders`, { filepath: filePath })
@@ -447,8 +448,8 @@ const checkDuplicatePurchaseOrder = async (req, res) => {
   const validationData = await orderValidator.checkDuplicatePurchaseOrder.validateAsync(req.query);
   const result = await orderServices.checkDuplicatePurchaseOrder(validationData);
   res.status(httpStatus.OK).send({
-      error: 0,
-      data: result,
+    error: 0,
+    data: result,
   });
   logger.info(`${LoggerMessages.infoMessages.exited} checkDuplicatePurchaseOrder`, { filepath: filePath })
 };
@@ -458,5 +459,5 @@ export default {
   viewOrder, getOrders,
   getUom, addOrderProduct, createOrder, patchOrder, checkOrderNoDuplicate, uploadOrder, // getOrderEmailUsers, getOrderIdByOrderNumber, 
   updateOrder, updateOrderProduct, deleteOrder, deleteOrderProduct, isOrderShipmentStarted, getOrderProduct, getLinkingOrders,
-  getSupplierCompanies, getSupplierType,getSupplierCompaniesByCompanyId, checkDuplicatePurchaseOrder
+  getSupplierCompanies, getSupplierType, getSupplierCompaniesByCompanyId, checkDuplicatePurchaseOrder
 };

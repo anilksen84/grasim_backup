@@ -12,4 +12,6 @@ stocksRoute.get("/:companyKeyid/stocksLotforCompany",stocksController.getAllstoc
 
 //endpoints for getStocklots
 stocksRoute.get("/",stocksController.getStocklots);
+stocksRoute.get("/:shipmentProductId/lots",stocksController.getStockLotsByShipmentProductId);
+
 export default stocksRoute;
