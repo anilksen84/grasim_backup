@@ -81,11 +81,11 @@ const checkTokenValidation = (req, res, next) => {
               req.user = user;
               let isAdmin = false
               // CHECKING IF THE USER IS ADMIN AND ADDING A FLAG OF ADMIN IF THE USER IS ADMIN
-              // if (response.data.resource_access?.['realm-management']) {
-              //   isAdmin = response.data.resource_access['realm-management'].roles.includes('realm-admin')
-              // }
-              // req.user.isAdmin = isAdmin
-              // console.log("req.user", req.user)
+              if (response.data.resource_access?.['realm-management']) {
+                isAdmin = response.data.resource_access['realm-management'].roles.includes('realm-admin')
+              }
+              req.user.isAdmin = isAdmin
+              console.log("req.user", req.user)
               next();
             });
         }

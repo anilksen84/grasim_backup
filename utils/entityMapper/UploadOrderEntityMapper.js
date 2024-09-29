@@ -22,9 +22,9 @@ class UploadOrderEntityMapper extends IEntityMapper {
         uploadOrderEntity.blend_percentage = data['blend_percentage*'] != undefined ? data['blend_percentage*'] : null
         uploadOrderEntity.link_purchase_order = data['link_purchase_order'] != undefined ? data['link_purchase_order'] : null
         uploadOrderEntity.created_by = userId
-        uploadOrderEntity.mpg = data['mpg*'] != undefined ? data['mpg*'] : null
+       // uploadOrderEntity.mpg = data['mpg*'] != undefined ? data['mpg*'] : null
         uploadOrderEntity.gpg = data['gpg*'] != undefined ? data['gpg*'] : null
-        uploadOrderEntity.glm = data['glm*'] != undefined ? data['glm*'] : null
+       // uploadOrderEntity.glm = data['glm*'] != undefined ? data['glm*'] : null
         return uploadOrderEntity
 
     }

@@ -113,6 +113,7 @@ const updateShipment = async (req, res) => {
   });
 };
 
+// CONTROLLER TO ADD STOCK LOT IN A SHIPMENT PRODUCT
 const addShipmentProductLots = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} addShipmentProductLots`, {
     filepath: filePath,
@@ -339,7 +340,7 @@ const patchShipmentDocument = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} patchShipmentDocument`, {
     filepath: filePath,
   });
-
+  console.log("request dot body", req.body)
   const { userId } = req.user;
   const { reason, documentId, action } = req.body;
   const validationData =
@@ -464,10 +465,12 @@ const getShipmentById = async (req, res) => {
       filepath: filePath,
     });
 
-    const result = await shipmentServices.getShipmentDocumentServices(
+    const results = await shipmentServices.getShipmentDocumentServices(
       validationData
     );
-    const responseData = new ShipmentDocumentDTOMapper().map(result);
+    const responseData = results.map((result) =>
+      new ShipmentDocumentDTOMapper().map(result)
+    );
     res.status(httpStatus.OK).send({
       error: 0,
       msg: SHIPMENTS.FETCHED_SUCCESS_MESSAGE,
@@ -1312,7 +1315,7 @@ const addExternalShipmentProduct = async (req, res) => {
 const patchShipment = async (req, res) => {
   const actionQuery = req.query
   const action = req.body.action
-  const { companyId, userId } = req.user
+  const { companyId, companyTypeId, userId } = req.user
   const { reason, shipmentId, isLinked } = req.body
   logger.info(`${LoggerMessages.infoMessages.entered} patchShipment`, { filepath: filePath })
 
@@ -1395,8 +1398,9 @@ const patchShipment = async (req, res) => {
   }
 
   else if (req.body.action == SHIPMENTS.PLACE_SHIPMENT) {
-    const validationData = await shipmentValidator.cancelShipment.validateAsync({ userId, reason, shipmentId, action });
-    console.log("action",await shipmentValidator.cancelShipment.validateAsync({ userId, reason, shipmentId, action }));
+    // const validationData = await shipmentValidator.cancelShipment.validateAsync({ userId, reason, shipmentId, action });
+    // console.log("action",await shipmentValidator.cancelShipment.validateAsync({ userId, reason, shipmentId, action }));
+    const validationData = await shipmentValidator.placeShipment.validateAsync({ userId, companyId, companyTypeId, isLinked, shipmentId, action });
     logger.info(`${LoggerMessages.infoMessages.entered} placeShipment`, { filepath: filePath })
     //const result = await shipmentServices.placeShipmentServices(validationData)
     const invoiceNumber = await shipmentServices.placeShipmentServices(validationData);
@@ -1891,6 +1895,25 @@ const checkDuplicateInvoiceNumber = async (req, res) => {
   );
 };
 
+const uploadShipmentQADocument = async (req, res) => {
+  logger.info(`${LoggerMessages.infoMessages.entered} uploadShipmentQADocument`, {
+    filepath: filePath,
+  });
+  const { shipmentId, documentName, documentFileName } = req.body;
+  const { userId } = req.user;
+  const validationData =
+    await shipmentValidator.uploadShipmentQADocument.validateAsync({ shipmentId, documentName, documentFileName, userId });
+  const result = await shipmentServices.uploadShipmentQADocument(validationData);
+  res.status(httpStatus.OK).send({
+    error: result,
+    msg: result ? 'Document already exists' : SHIPMENTS.DOCUMENT_UPLOAD_SUCCESS_MESSAGE,
+    data: result,
+  });
+  logger.info(`${LoggerMessages.infoMessages.exited} uploadShipmentQADocument`, {
+    filepath: filePath,
+  });
+};
+
 export default {
   getShipments, viewShipment, patchShipment, deleteShipment, addShipmentProduct, deleteShipmentProduct, createExtShipment,
   viewExtShipment, createShipment, patchShipmentById, getExternalVendorShipment, addExternalShipmentProduct, deleteShipmentProductLots, createShipment, getShipmentProducts
@@ -1899,6 +1922,6 @@ export default {
   updateReversalReceRejShipment, updateShipmentProductReceQty, validateShipmentLotExistence, getShipmentIdByAssetsId,
   getShipmentProductsByOrderId, getShipmentById, patchShipment, patchShipmentProduct, updateShipment, addShipmentProductLots
   , deleteExtVendorShipment, deleteExtVendorShipmentProduct, getShipmentProductId, shipmentLots, getUom, patchShipmentDocument, getBuyerCompanies, getCompanyBu//getNewShipmentCount shipmentLots
-  , getBuyerOrders, viewExtShipmentProduct, deleteStockLotsByShipmentProductId, deleteShipmentAllProductsAndLots, checkDuplicateInvoiceNumber
+  , getBuyerOrders, viewExtShipmentProduct, deleteStockLotsByShipmentProductId, deleteShipmentAllProductsAndLots, checkDuplicateInvoiceNumber, uploadShipmentQADocument
 };
 //deleteExtVendorShipment,deleteExtVendorShipmentProduct,getShipmentProductId,shipmentLots

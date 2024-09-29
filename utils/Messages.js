@@ -44,7 +44,8 @@ const orderErrorMessage = {
     error: {
         "invoiceExists": "Invoice number already exist",
         "productExists": "Product already exists with order number",
-
+        "orderPOExists": "Purchase Order already exist!",
+        "orderPOProductExists": "Product already exists with Purchase order!",
 
     }
 }
@@ -81,7 +82,7 @@ const shipmentMessage = {
     },
     error: {
         "productExist": "Product already exists.",
-        "invoiceExist": "Invoice number already exists.",
+        "invoiceExist": "Invoice number already exists. Please use another Invoice number.",
         "productAlreadyDeleted": "Cannot delete the product as it is already shipped"
     }
 

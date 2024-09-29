@@ -1,5 +1,6 @@
 import { createLogger, format, transports } from "winston";
 const { combine, timestamp, printf, align, errors, prettyPrint } = format;
+import LogstashTransport from 'winston-logstash/lib/winston-logstash-latest.js'
 
 /** TO Set NODE_ENV */
 const { NODE_ENV, JSON_LOG = 'false', LOG_LEVEL, ERROR_LOGS_FILE, COMBINED_LOGS_FILE, EXCEPTION_LOGS_FILE, REJECTION_LOGS_FILE } = process.env;
@@ -26,7 +27,13 @@ const logFormat = printf(({ level, message, timestamp, stack, errorContext }) =>
  * and an error file (which logs only those whose severity-level is error) --- **/
 const setTrasnsport = () => [new transports.Console(),
 new transports.File({ filename: COMBINED_LOGS_FILE, }), //combined logs
-new transports.File({ filename: ERROR_LOGS_FILE, level: 'error' })
+new transports.File({ filename: ERROR_LOGS_FILE, level: 'error' }),
+new LogstashTransport({
+  port: 50000,
+  node_name: "logstash",
+  host: "74.225.194.106",
+}),
+
 ]
 
 /** --- Creating Logger object for logging --- **/

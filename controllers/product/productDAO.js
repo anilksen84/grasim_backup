@@ -16,7 +16,7 @@ const getAllProducts = async (searchText, pageSize, recordStartCount) => {
                                             INNER JOIN product_type pt ON pt.product_type_id = p.product_type_id
                                             INNER JOIN product_access_map pam ON pam.product_type_id = pt.product_type_id
                                             INNER JOIN company_type ct ON ct.company_type_id = pam.company_type_id            
-                                            WHERE  pam.map_type = 'SHP' AND ct.company_type_name <> 'Trader'
+                                            WHERE  pam.map_type = 'SHP' AND ct.company_type_name <> 'Trader' AND p.is_deleted = 0
                                              AND (
                                                 p.product_name ILIKE concat($1::varchar, '%')
                                                 OR p.product_description ILIKE concat($1::varchar, '%')
@@ -106,23 +106,34 @@ const getCompanyType = async (companyId) => {
     });
 }
 // GET PRODUCTS BY PASSING A COMPANY ID
-const getProductsByCompanyID = async (companyId) => {
-    return await sequelize.query(`SELECT * from product
-                                                    WHERE product_type_id IN (
-                                                                            SELECT product_type_id FROM product_access_map 
-                                                                                WHERE company_type_id IN (
-                                                                                        SELECT company_role_id FROM company_roles_mapping 
-                                                                                            WHERE company_key_id= $1
-                                                                                ) 
-                                                                                AND map_type='ORP'
+const getProductsByCompanyID = async (value) => {
+    return await sequelize.query(
+        `SELECT DISTINCT * from product
+                                        WHERE product_type_id IN (
+                                                                    SELECT product_type_id FROM product_access_map 
+                                                                        WHERE company_type_id IN (
+                                                                                SELECT company_role_id FROM company_roles_mapping 
+                                                                                    WHERE company_key_id=$sellerCompanyKeyId
                                                                         ) 
-                                                        AND is_deleted=0
-                                                        AND ((SELECT company_type_shortname FROM vw_companies WHERE company_key_id= $1) = 'BH' OR company_key_id is NULL) 
-                                                    UNION			
-                                                    SELECT * from product WHERE company_key_id = $1 AND is_deleted=0;`, {
-        bind: [companyId],
-        type: QueryTypes.SELECT
-    });
+                                                                        AND map_type='SHP' AND is_deleted = 0
+                                                                )
+                                                AND is_deleted=0
+          INTERSECT
+          SELECT DISTINCT * from product
+                                        WHERE product_type_id IN (
+                                                                    SELECT product_type_id FROM product_access_map 
+                                                                        WHERE company_type_id IN (
+                                                                                SELECT company_role_id FROM company_roles_mapping 
+                                                                                    WHERE company_key_id=$buyerCompanyKeyId
+                                                                        ) 
+                                                                        AND map_type='ORP' AND is_deleted = 0
+                                                                )
+                                                AND is_deleted=0`,
+        {
+          bind: value,
+          type: QueryTypes.SELECT,
+        }
+      );
 }
 
 // GET PRODUCTS BY PASSING COMPANY ROLE ID

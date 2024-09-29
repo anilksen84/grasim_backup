@@ -321,11 +321,11 @@ const getUom = async (companyKeyId, unitMapType) => {
 
 const addOrderProductForCsv = async (value, company_key_id, productName) => {
   console.log("FDSJDK", value, company_key_id, productName)
-  
-    value.GLM = 0; 
- 
-    value.MPG = 0;
- 
+
+  value.GLM = 0;
+
+  value.MPG = 0;
+
   if (value.GPG == '') {
     value.GPG = 0;
   }
@@ -562,7 +562,7 @@ const createOrder = async (orderNumber, orderCompanyKeyId, supplierCompanyKeyId,
   const companytype_id = data1[0].company_type_id;
   const orderNoDuplicate = await orderDAO.checkOrderNumberDuplicate({ orderNo: orderNumber, companyKeyId: orderCompanyKeyId })
   if (orderNoDuplicate[0].count > 0) {
-    throw new APIError(httpStatus.CONFLICT, orderErrorMessage.error.invoiceExists);
+    throw new APIError(httpStatus.CONFLICT, orderErrorMessage.error.orderPOExists);
   }
   else {
     if (companytype_id == 6) {
@@ -582,7 +582,7 @@ const checkOrderNoDuplicate = async (value) => {
   console.log("checkOrderNoDuplicate SERVICE", value)
   const data1 = await orderDAO.checkOrderNumberDuplicate(value);
   if (data1[0].count > 0) {
-    throw new APIError(httpStatus.CONFLICT, orderErrorMessage.error.invoiceExists);
+    throw new APIError(httpStatus.CONFLICT, orderErrorMessage.error.orderPOExists);
   }
 
   // const checkExists = data1[0].total;
@@ -732,12 +732,12 @@ const uploadOrder = async (value, companyId, userId) => {
 
     let checkPurchaseCount = value.getByPurchaseOrder(entities[i].purchase_order)
     let checkCompanyCount = value.getBySupplierCompanyNameCount(entities[i].supplier_company_name)
-    console.log("CSV Check", checkCompanyCount.length, checkPurchaseCount.length)
-    if (checkCompanyCount.length != checkPurchaseCount.length) {
-      var err_message = 'Row no# ' + rowcount + ' same invoice number ' + entities[i].purchase_order + ' for different companies #  ' + entities[i].supplier_company_name;
-      err_message = { rowcount: err_message }
-      errors.push(err_message);
-    }
+    // console.log("CSV Check ew", checkCompanyCount.length, checkPurchaseCount.length)
+    // if (checkCompanyCount.length != checkPurchaseCount.length) {
+    //   var err_message = 'Row no# ' + rowcount + ' same invoice number ' + entities[i].purchase_order + ' for different companies #  ' + entities[i].supplier_company_name;
+    //   err_message = { rowcount: err_message }
+    //   errors.push(err_message);
+    // }
 
     if (checkPurchaseCount.length > 1) {
       let checkPurchaseAndSupplierCount = value.getByPurchaseOrderAndSupplierCompanyName(entities[i].purchase_order, entities[i].supplier_company_name)
@@ -900,16 +900,16 @@ const uploadOrder = async (value, companyId, userId) => {
 
 
 
-
-    } else {
-
-      var err_message = 'Row no # ' + rowcount + ' Found issue in creating order...';
-      err_message = { rowcount: err_message }
-      errors.push(err_message);
-
-      //await errorInsertService(err_message, error_id, user_id);
-
     }
+    // } else {
+
+    //   var err_message = 'Row no # ' + rowcount + ' Found issue in creating order...';
+    //   err_message = { rowcount: err_message }
+    //   errors.push(err_message);
+
+     
+
+    // }
 
     // const errorCount = await orderDAO.getCsvCount({userId:userId})
 
@@ -1130,6 +1130,13 @@ const getOrderIdByOrderNumberCsv = async (order_number, order_companykeyid) => {
 //  to update the order
 const updateOrder = async (value) => {
   const orderEntity = new OrderEntityMapper().map(value);
+  // const orderNoDuplicate = await orderDAO.checkOrderNumberDuplicate({ orderNo: orderEntity.order_number, companyKeyId: orderEntity.order_company_key_id })
+  const orderNoDuplicate = await orderDAO.checkOrderNumberDuplicateForEdit({ orderNo: orderEntity.order_number, companyKeyId: orderEntity.order_company_key_id })
+  if (orderNoDuplicate.length > 0) {
+    if (orderNoDuplicate[0].order_id != orderEntity.order_id) {
+      throw new APIError(httpStatus.CONFLICT, orderErrorMessage.error.orderPOExists);
+    }
+  }
   await orderDAO.updateOrder(orderEntity)
   return [1];
 }
