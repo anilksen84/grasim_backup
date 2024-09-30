@@ -4807,6 +4807,26 @@ const uploadShipmentQADocument = async (value) => {
   return 1;
 };
 
+const getShippedShipments = async () => {
+  const res = await sequelize.query(
+    `SELECT 	shipment.shipment_id                      
+                                FROM shipment     
+                               
+                                WHERE 
+                                   
+								                shipment.is_deleted = 0 and shipment.is_rejected=0 
+                                and shipment.is_cancelled =0 and shipment.is_shipped =1 and shipment.is_received = 0 
+                                and shipment.created_date < '2024-05-01'
+                                ORDER BY shipment.created_date DESC;`,
+    {
+      bind: value,
+      type: QueryTypes.SELECT,
+    }
+  );
+
+  return res;
+};
+
 export default {
   viewExtShipmentProduct,
   updateShipmentDocument,
@@ -5040,6 +5060,7 @@ export default {
   getStockLotsByProductIdGFMFFM,
   getStockLotsByProductIdBlend,
   getStockLotsByProductIdBlendGFM,
-  insertIntoShipmentProductShipmentCsv
+  insertIntoShipmentProductShipmentCsv,
+  getShippedShipments
   
 };

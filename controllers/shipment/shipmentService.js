@@ -3476,7 +3476,19 @@ const uploadShipmentQADocument = async(value) => {
   }
 }
 
+const revertStockCancelShipments = async(value) => {
+  const isDocumentExists = await shipmentDAO.getShippedShipments();
+ 
+  if (isDocumentExists.length > 0){
+    await shipmentDAO.uploadShipmentQADocument(value);
+    return 0;
+  } else{
+    return 1;
+  }
+}
+
 export default {
+  revertStockCancelShipments,
   viewExtShipmentProduct,
   getNewShipmentCount,
   receiveMultipleShipment,
