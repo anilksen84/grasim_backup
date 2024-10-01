@@ -8,6 +8,12 @@ const { NODE_ENV, JSON_LOG = 'false', LOG_LEVEL, ERROR_LOGS_FILE, COMBINED_LOGS_
 /** logging levels */
 const logLevels = { error: 0, warn: 1, info: 2, http: 3, verbose: 4, debug: 5, silly: 6 };
 
+const logstashTransport = new LogstashTransport({
+  port: 50000,
+  node_name: "logstash",
+  host: "74.225.194.106"
+})
+
 /** --- Set Log Format like [timestamp serviity:message||stack_tarce] [errorContext] [userId: user_id] --- **/
 const logFormat = printf(({ level, message, timestamp, stack, errorContext }) => {
   if (errorContext !== undefined) {
@@ -28,12 +34,7 @@ const logFormat = printf(({ level, message, timestamp, stack, errorContext }) =>
 const setTrasnsport = () => [new transports.Console(),
 new transports.File({ filename: COMBINED_LOGS_FILE, }), //combined logs
 new transports.File({ filename: ERROR_LOGS_FILE, level: 'error' }),
-new LogstashTransport({
-  port: 50000,
-  node_name: "logstash",
-  host: "74.225.194.106",
-}),
-
+  logstashTransport
 ]
 
 /** --- Creating Logger object for logging --- **/
@@ -53,5 +54,10 @@ const logger = createLogger({
   //exceptionHandlers: [new transports.File({ filename: EXCEPTION_LOGS_FILE })], // to log uncaught exceptions
   //rejectionHandlers: [new transports.File({ filename: REJECTION_LOGS_FILE })], // to log uncaught promise rejections
 });
+
+logger.on("error", (err) => {
+  logger.remove(logstashTransport)
+  logger.info("Cannot connect with the Logstash Transport")
+})
 
 export { logger };
