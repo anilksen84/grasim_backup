@@ -11,7 +11,7 @@ const logLevels = { error: 0, warn: 1, info: 2, http: 3, verbose: 4, debug: 5, s
 const logstashTransport = new LogstashTransport({
   port: 50000,
   node_name: "logstash",
-  host: "74.225.194.107",
+  host: "74.225.194.106"
 })
 
 /** --- Set Log Format like [timestamp serviity:message||stack_tarce] [errorContext] [userId: user_id] --- **/
