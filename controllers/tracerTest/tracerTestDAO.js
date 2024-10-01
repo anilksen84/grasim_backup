@@ -1423,6 +1423,7 @@ OR $trfStatus:: varchar = 'Rejected' AND tracer_trf.is_submitted = 1 AND tracer_
 const downloadTrf = async (values) => {
   const resp = await sequelize.query(
     `SELECT
+  ROW_NUMBER() OVER (ORDER BY ttf.trf_id DESC) AS sno,
   ttf.courier_id,
   ttf.company_name,
   ttf.invoice_number,
