@@ -54,63 +54,44 @@ if (process.env.CORS_ENABLED == "Y") {
 app.use(cookieParser(process.env.COOKIE_SECRET_STRING));
 
 //performance logging using morgan and winston
-app.
-  use
+
+morgan.
+  token
   (
-    morgan
-      (
-        function
-          (tokens, req, res) {
-          const
-            logMessage =
-              JSON
-                .
-                stringify
-                ({
-                  timestamp
-                    :
-                    new
-                      Date
-                      ().
-                      toISOString
-                      (),
-                  level
-                    :
-                    'info'
-                  ,
-                  method
-                    : tokens.
-                      method
-                      (req, res),
-                  url
-                    : tokens.
-                      url
-                      (req, res),
-                  status
-                    : tokens.
-                      status
-                      (req, res),
-                  responseTime
-                    : tokens[
-                      'response-time'
-                    ](req, res),
-                  clientIp
-                    : tokens[
-                      'remote-addr'
-                    ](req, res),
-                  userId
-                    : req.user ? req.user :
-                      'anonymous'
-                  // Add user ID if available
-                });
-          // Log with Winston
-          logger.
-            info
-            (logMessage);
-          return
-          null;
-          // Return null to prevent default Morgan logging
-        }));
+    'userId'
+    ,
+    (req) =>
+    (req.user ? req.user.userId :
+      'anonymous'
+    ));
+morgan.
+  token
+  (
+    'companyId'
+    ,
+    (req) =>
+    (req.user ? req.user.companyId :
+      'unknown'
+    ));
+morgan.token('client-ip', (req) => req.headers['x-forwarded-for'] || req.connection.remoteAddress);
+morgan.token('hostname', (req) => req.hostname);
+
+app.use(
+  morgan(
+    '[method: :method] [url: :url] [status: :status] [response_content_length: :res[content-length]] [response-time: :response-time ms] [userId: :userId] [companyId: :companyId] [clientIp: :client-ip] [hostname: :hostname]'
+    ,
+    {
+      stream: {
+        // Configure Morgan to use our custom logger with the http severity
+        write: (message) => logger.http(message.trim()),
+      },
+      skip() {
+        return process.env.NODE_ENV === "test1";
+      },
+    }
+  )
+);
+
 // handle bad json format
 app.use(badJsonHandler);
 
