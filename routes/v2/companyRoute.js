@@ -64,7 +64,7 @@ company.put("/", authHandler.checkAdmin, companyController.updateCompanyAdmin)
 
 company.put("/pending", authHandler.checkAdmin, companyController.updatePendingCompanyAdmin)
 
-company.put("/:companyId", authHandler.checkAdmin, companyController.updateCompany)
+company.put("/:companyId", companyController.updateCompany)
 
 
 
