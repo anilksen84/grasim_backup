@@ -12,6 +12,7 @@ import {
 } from "./middlewares/index.js";
 import { logger } from "./config/logger.js";
 import v2Routes from "./routes/v2/index.js";
+import axios from "axios";
 
 const app = express();
 
@@ -96,6 +97,13 @@ app.use(
 app.use(badJsonHandler);
 
 // version 2 api routes
+app.get("/testing", (req, res) => {
+  console.log("TESTING--------------")
+  axios.get("http://172.25.144.33:3000/getquery")
+  .then((response) => {
+      console.log("Blockchain",response)
+  } )
+})
 app.use("/v2", v2Routes);
 
 // handle 404 not found error
