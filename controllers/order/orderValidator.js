@@ -61,7 +61,7 @@ const updateOrderProduct = Joi.object().keys({
   productName: Joi.string().required(), 
   productDescription: Joi.string().max(300).allow(""), 
   productId: Joi.number().required(),  
-  productQty: Joi.number().max(13).required(),
+  productQty: Joi.number().max(99999999).required(),
   productUom: Joi.string().required(), 
   glm: Joi.number().allow(""),  
   mpg: Joi.number().allow(""),  

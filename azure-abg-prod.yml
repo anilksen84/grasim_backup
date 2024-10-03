@@ -1,5 +1,12 @@
+pr:
+  branches:
+    include:
+      - release/deploy_1.0_abg_prod
+
 trigger:
-- release/deploy_1.0_abg_prod
+  branches:
+    include:
+      - release/deploy_1.0_abg_prod
 
 variables:
 - group: prod-api-group

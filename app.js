@@ -54,9 +54,32 @@ if (process.env.CORS_ENABLED == "Y") {
 app.use(cookieParser(process.env.COOKIE_SECRET_STRING));
 
 //performance logging using morgan and winston
+
+morgan.
+  token
+  (
+    'userId'
+    ,
+    (req) =>
+    (req.user ? req.user.userId :
+      'anonymous'
+    ));
+morgan.
+  token
+  (
+    'companyId'
+    ,
+    (req) =>
+    (req.user ? req.user.companyId :
+      'unknown'
+    ));
+morgan.token('client-ip', (req) => req.headers['x-forwarded-for'] || req.connection.remoteAddress);
+morgan.token('hostname', (req) => req.hostname);
+
 app.use(
   morgan(
-    "[method: :method] [url: :url] [status: :status] [response_content_length: :res[content-length]] [response-time: :response-time ms]",
+    '[method: :method] [url: :url] [status: :status] [response_content_length: :res[content-length]] [response-time: :response-time ms] [userId: :userId] [companyId: :companyId] [clientIp: :client-ip] [hostname: :hostname]'
+    ,
     {
       stream: {
         // Configure Morgan to use our custom logger with the http severity
