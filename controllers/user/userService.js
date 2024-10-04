@@ -29,7 +29,12 @@ const listUsersforCompany = async (results) => {
 const getUserById = async (results) => {
     const user = await userDAO.getUserById(results.userId)
     const userDTO = user.map((user) => new UserDTOMapper().map(user))
-    userDTO[0].userId = results.userId;
+    if (userDTO.length > 0) {
+        userDTO[0].userId = results.userId;
+    }
+    else {
+        userDTO[0].userId = null
+    }
     return userDTO;
 }
 

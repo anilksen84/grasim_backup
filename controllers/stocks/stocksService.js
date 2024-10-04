@@ -121,11 +121,52 @@ const getStockLotsByShipmentProductIdCount = async(results)=>{
   
 }
 
+const getStockLotsForTradersAndBuyingHouse = async(results)=>{
+  
+  if (results.searchText == '') {
+    results.searchText = null
+  }
+
+  const recordEndCount = results.pageNumber * results.pageSize;
+  const recordStartCount = recordEndCount - results.pageSize;
+
+  const companyId = await stocksDAO.getCompanyidOfstocksLot(results);
+  
+  results.recordStartCount=recordStartCount;
+  results.companyId= companyId;
+
+  const shipmentProduct = await stocksDAO.getShipmentProductById(results.shipmentProductId)
+  results.blendPercentage = shipmentProduct?.blend_percentage;
+  results.productId = shipmentProduct?.product_id;
+  console.log("results results results results", results)
+ 
+  const result = await stocksDAO.getStockLotsByShipmentProductIdAndBlendPercentage(results); 
+  return result;
+}
+
+const getStockLotsForTradersAndBuyingHouseCount = async(results)=>{
+  if (results.searchText == '') {
+      results.searchText = null
+    }
+    
+    const recordEndCount = results.pageNumber * results.pageSize;
+    const recordStartCount = recordEndCount - results.pageSize;
+    const companyId = await stocksDAO.getCompanyidOfstocksLot(results);
+  
+    results.recordStartCount=recordStartCount;
+    results.companyId= companyId;
+    
+    const getTotalrecordCount = await stocksDAO.getStockLotsForTradersAndBuyingHouseCount(results);  
+    return getTotalrecordCount; 
+}
+
 export default {
     getAllstocksLotsforCompany,
     getStocklotByid,
     getStocklots,
     getStocklotsCount,
     getStockLotsByShipmentProductId,
-    getStockLotsByShipmentProductIdCount
+    getStockLotsByShipmentProductIdCount,
+    getStockLotsForTradersAndBuyingHouse,
+    getStockLotsForTradersAndBuyingHouseCount
 }

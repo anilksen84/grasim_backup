@@ -61,7 +61,7 @@ const updateOrderProduct = Joi.object().keys({
   productName: Joi.string().required(), 
   productDescription: Joi.string().max(300).allow(""), 
   productId: Joi.number().required(),  
-  productQty: Joi.number().max(13).required(),
+  productQty: Joi.number().max(99999999).required(),
   productUom: Joi.string().required(), 
   glm: Joi.number().allow(""),  
   mpg: Joi.number().allow(""),  
@@ -77,7 +77,7 @@ const updateOrder = Joi.object().keys({
   orderCompanyKeyId: Joi.number().required(),
   supplierCompanyKeyId: Joi.number().required(),
   orderDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default("").required(),
-  orderExpectedDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default("").required(),
+  orderExpectedDate: Joi.date().format('YYYY-MM-DD').raw().allow("",null).default("").required(),
   orderDescription: Joi.string().max(300).allow(""),
   userId: Joi.number().required()
 });
@@ -115,7 +115,7 @@ const createOrder = Joi.object().keys({
   orderNumber: Joi.string().max(100).required(),
   orderStatus: Joi.string().required(),
   orderDescription: Joi.string().default('').allow('').max(300),
-  orderExpectedDate: Joi.string().default('').allow(''),   
+  orderExpectedDate: Joi.string().default('').allow('',null),   
 });
 
 const validateUnlinkOrder = Joi.object().keys({

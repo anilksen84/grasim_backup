@@ -13,6 +13,7 @@ class ShipmentDocumentDTOMapper extends IDTOMapper {
         document.documentName = data.document_name
         document.documentFileName = data.document_file_name
         document.isApproved = data.is_approved
+        document.isShipped = data.is_shipped
         document.isDeleted = data.is_deleted
         document.createdDate = data.created_date
         document.createdBy = data.created_by

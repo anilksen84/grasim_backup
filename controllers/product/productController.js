@@ -27,6 +27,7 @@ const getProductByID = async (req, res) => {
 const getProducts = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} getProducts`, { filepath: filePath })
     const { type } = req.query
+    console.log("KHANS", req.query)
     var result
     // console.log(type)
     // API CALLED WHEN COMPANY_ROLE_ID & COMPANY_ID PASSED AS A QUERY PARAMETER
@@ -50,8 +51,9 @@ const getProducts = async (req, res) => {
 
     else if (PRODUCTS.COMPANY == type) {
         logger.info(`${LoggerMessages.infoMessages.entered} getProductsByCompanyID`, { filepath: filePath })
+        const result = await productValidator.getProductsByCompanyID.validateAsync({ buyerCompanyKeyId: req.user.companyId, sellerCompanyKeyId: req.query.sellerCompanyKeyId })
         // TODO : GET COMPANY ID FROM LOGIN DETAILS
-        const products = await productService.getProductsByCompanyID(req.user)
+        const products = await productService.getProductsByCompanyID(result)
         res.status(httpStatus.OK).
             send(
                 {

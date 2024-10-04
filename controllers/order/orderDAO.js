@@ -24,7 +24,7 @@ FROM users WHERE company_key_id IN
 const viewOrder = async (value) => {
     return await sequelize.query(`SELECT o.order_id, o.order_number,
     o.order_company_key_id,
-    vwc.company_name as orderCompanyName,
+    vwc.company_name as order_company_name,
     o.supplier_company_key_id,
     vwc1.company_name as supplier_company_name,
     o.order_date,
@@ -309,6 +309,19 @@ const checkOrderNumberDuplicate = async (value) => {
     return res
 }
 
+const checkOrderNumberDuplicateForEdit = async (value) => {
+    const res = await sequelize.query(`SELECT * FROM orders 
+    WHERE 	order_number = $orderNo AND is_deleted =0 AND is_cancelled = 0
+    AND order_company_key_id = $companyKeyId`,
+        {
+            bind: value,
+            type: QueryTypes.SELECT
+        }
+    );
+    return res
+}
+
+
 const updateOrderLinking = async (value) => {
     await sequelize.query(`UPDATE order_linking
     SET is_deleted = 0,
@@ -522,8 +535,10 @@ orders.supplier_company_key_id = ANY($orderCompanyKeyIds::int[])
     AND (orders.order_status != 'Open') 
     AND (	$searchText :: varchar is NULL 
         OR vwc.company_name ILIKE  concat( $searchText::varchar, '%')
+        OR vwc1.company_name ILIKE  concat( $searchText::varchar, '%')
         OR orders.order_number ILIKE  concat( $searchText::varchar, '%')
-        OR orders.order_description ILIKE  concat( $searchText::varchar, '%')                
+        OR orders.order_description ILIKE  concat( $searchText::varchar, '%')  
+        OR orders.order_status ILIKE  concat( $searchText::varchar, '%')              
         )
             AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
             OR (orders.order_date >= CAST($fromDate::DATE AS DATE)  
@@ -555,8 +570,10 @@ orders.supplier_company_key_id = ANY($orderCompanyKeyIds::int[])
     AND (orders.order_status != 'Open') 
     AND (	$searchText :: varchar is NULL 
         OR vwc.company_name ILIKE  concat( $searchText::varchar, '%')
+         OR vwc1.company_name ILIKE  concat( $searchText::varchar, '%')
         OR orders.order_number ILIKE  concat( $searchText::varchar, '%')
-        OR orders.order_description ILIKE  concat( $searchText::varchar, '%')             
+        OR orders.order_description ILIKE  concat( $searchText::varchar, '%')
+        OR orders.order_status ILIKE  concat( $searchText::varchar, '%')              
         )
             AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
             OR (orders.order_date >= CAST($fromDate::DATE AS DATE)  
@@ -650,8 +667,10 @@ orders.supplier_company_key_id = ANY($orderCompanyKeyIds::int[])
     AND (orders.order_status != 'Open')
     AND (	$searchText :: varchar is NULL 
        OR vwc.company_name ILIKE  concat( $searchText::varchar, '%')
+        OR vwc1.company_name ILIKE  concat( $searchText::varchar, '%')
         OR orders.order_number ILIKE  concat( $searchText::varchar, '%')
-        OR orders.order_description ILIKE  concat( $searchText::varchar, '%')              
+        OR orders.order_description ILIKE  concat( $searchText::varchar, '%')
+        OR orders.order_status ILIKE  concat( $searchText::varchar, '%')               
     )
         AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
             OR (orders.order_date >= CAST($fromDate::DATE AS DATE)  
@@ -687,7 +706,7 @@ const getOutgoingOrders = async (value) => {
                 orders.order_status,
                 orders.cancellation_reason,
                 orders.cancellation_date,
-                (select product_name from product where product_id in (select product_id from order_product where order_id = orders.order_id) limit 1),
+                (select product_name from product where product_id in (select product_id from order_product where order_id = orders.order_id and is_deleted=0) limit 1),
                 (CASE
                     WHEN order_status = 'Fulfilled' THEN 'Completed'
                     WHEN order_status = 'Cancelled' THEN 'Cancelled'
@@ -721,9 +740,11 @@ const getOutgoingOrders = async (value) => {
                 AND orders.is_deleted = 0
                 AND (
                     $searchText::varchar = ''
-                    OR vwc.company_name ILIKE  concat( $searchText::varchar, '%')
-                    OR orders.order_number ILIKE  concat( $searchText::varchar, '%')
-                    OR orders.order_description ILIKE  concat( $searchText::varchar, '%')
+        OR vwc.company_name ILIKE  concat( $searchText::varchar, '%')
+        OR vwc1.company_name ILIKE  concat( $searchText::varchar, '%')
+        OR orders.order_number ILIKE  concat( $searchText::varchar, '%')
+        OR orders.order_description ILIKE  concat( $searchText::varchar, '%')  
+        OR orders.order_status ILIKE  concat( $searchText::varchar, '%')
                 )
                 AND (
                     $fromDate::VARCHAR = '' OR $toDate::VARCHAR = ''
@@ -794,9 +815,11 @@ const getOutgoingOrdersCount = async (value) => {
                 AND orders.is_deleted = 0
                 AND (
                     $searchText::varchar = ''
-                    OR vwc.company_name ILIKE  concat( $searchText::varchar, '%')
-                    OR orders.order_number ILIKE  concat( $searchText::varchar, '%')
-                    OR orders.order_description ILIKE  concat( $searchText::varchar, '%')
+        OR vwc.company_name ILIKE  concat( $searchText::varchar, '%')
+        OR vwc1.company_name ILIKE  concat( $searchText::varchar, '%')
+        OR orders.order_number ILIKE  concat( $searchText::varchar, '%')
+        OR orders.order_description ILIKE  concat( $searchText::varchar, '%')  
+        OR orders.order_status ILIKE  concat( $searchText::varchar, '%')
                 )
                 AND (
                     $fromDate::VARCHAR = '' OR $toDate::VARCHAR = ''
@@ -875,9 +898,11 @@ WHERE
     AND orders.is_deleted = 0 
      AND (
                     $searchText::varchar = ''
-                    OR vwc.company_name ILIKE  concat( $searchText::varchar, '%')
-                    OR orders.order_number ILIKE  concat( $searchText::varchar, '%')
-                    OR orders.order_description ILIKE  concat( $searchText::varchar, '%')
+        OR vwc.company_name ILIKE  concat( $searchText::varchar, '%')
+        OR vwc1.company_name ILIKE  concat( $searchText::varchar, '%')
+        OR orders.order_number ILIKE  concat( $searchText::varchar, '%')
+        OR orders.order_description ILIKE  concat( $searchText::varchar, '%')  
+        OR orders.order_status ILIKE  concat( $searchText::varchar, '%')
                 )
         AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
             OR (orders.order_date >= CAST($fromDate::DATE AS DATE)  
@@ -1294,12 +1319,12 @@ const getLinkingOrdersList = async (value) => {
     INNER JOIN company_type_map ctm ON ctm.company_key_id = orders.order_company_key_id
     INNER JOIN company c ON c.company_id=ctm.company_id
     WHERE supplier_company_key_id = $companyKeyId AND orders.is_deleted = 0 AND is_fulfilled = 0
-        AND (orders.order_status = 'Placed')                                           
+     AND orders.order_number not like '%SYS-%' AND (orders.order_status = 'Placed')                                           
         AND (
             $searchText::varchar IS NULL
-            OR c.company_name LIKE concat('%', $searchText::varchar, '%')
-            OR orders.order_number LIKE concat('%', $searchText::varchar, '%')
-            OR orders.order_description LIKE concat('%', $searchText::varchar, '%')
+            OR c.company_name ILIKE concat('%', $searchText::varchar, '%')
+            OR orders.order_number ILIKE concat('%', $searchText::varchar, '%')
+            OR orders.order_description ILIKE concat($searchText::varchar, '%')
         )
         AND (
             $fromDate::VARCHAR IS NULL OR $toDate::VARCHAR IS NULL
@@ -1327,12 +1352,12 @@ const getOrderLinkingCount = async (value) => {
     INNER JOIN company_type_map ctm ON ctm.company_key_id = orders.order_company_key_id
     INNER JOIN company c ON c.company_id=ctm.company_id
     WHERE supplier_company_key_id = $companyKeyId AND orders.is_deleted = 0 AND is_fulfilled = 0
-        AND (orders.order_status = 'Placed')                                               
+     AND orders.order_number not like '%SYS-%'   AND (orders.order_status = 'Placed')                                               
             AND (
                     $searchText::varchar IS NULL
-                    OR c.company_name LIKE concat('%', $searchText::varchar, '%')
-                    OR orders.order_number LIKE concat('%', $searchText::varchar, '%')
-                    OR orders.order_description LIKE concat('%', $searchText::varchar, '%')
+                      OR c.company_name ILIKE concat('%', $searchText::varchar, '%')
+            OR orders.order_number ILIKE concat('%', $searchText::varchar, '%')
+            OR orders.order_description ILIKE concat($searchText::varchar, '%')
                 )
                 AND (
                     $fromDate::VARCHAR IS NULL OR $toDate::VARCHAR IS NULL
@@ -1509,7 +1534,7 @@ const updateCsv = async (value) => {
 }
 
 const getCountOrderByOrderNumber = async (value) => {
-console.log("KHANS0000", value)
+    console.log("KHANS0000", value)
     const res = await sequelize.query(`SELECT COUNT(*) from orders 
                                         WHERE order_number = $linkPurchaseOrder
                                         AND supplier_company_key_id=$companyKeyId and is_deleted =0`,
@@ -1591,5 +1616,5 @@ export default {
     getIncomingOrders, getOutgoingOrders, cancelOrder, placeOrder, getAssetIdByLinkedId, updateOrderForLinkOrder, checkOrderExists,
     getCompanyTypeShortNameFromCompanyKeyID, getOrderStdQtyMeter, getOrderStdQtyKg, getOrderStdQtyPieces, getSupplierCompanyKeyIdFromOrderID,
     getLinkedOrderIDByOrderId, getOrderProcessFlowByOrderID, getNewIncomingOrdersCount, updateOrderRead, generateOrder, downloadIncomingOrders,
-    downloadOutgoingOrders, getSupplierCompanies, getSupplierType, getUomWithoutType, getUomWithType, getIncomingOrdersCount, getOutgoingOrdersCount, getLinkingOrdersList, getOrderLinkingCount, deleteCsvData, getOrderUploadData, getCsvCount, getOrderCompanyIdBylinkedNumber, getOrderIdByOrderNumber, getCountOrderByOrderNumber, updateCsv, deleteIdsByMinId, updateQtyByMinId, getMinId, getQtyOrderUpload, getOrderUploadCountWithProduct, getOrderUploadCountWithOrderNumber, getOrderCountWithOrderNumber, getProductUomCount, getCompanyKeyIdFromCompanyName, updateIsCsv, checkOrderPlacedCsv, checkSameProduct, insertOrderCSV, checkPOExists
+    downloadOutgoingOrders, checkOrderNumberDuplicateForEdit, getSupplierCompanies, getSupplierType, getUomWithoutType, getUomWithType, getIncomingOrdersCount, getOutgoingOrdersCount, getLinkingOrdersList, getOrderLinkingCount, deleteCsvData, getOrderUploadData, getCsvCount, getOrderCompanyIdBylinkedNumber, getOrderIdByOrderNumber, getCountOrderByOrderNumber, updateCsv, deleteIdsByMinId, updateQtyByMinId, getMinId, getQtyOrderUpload, getOrderUploadCountWithProduct, getOrderUploadCountWithOrderNumber, getOrderCountWithOrderNumber, getProductUomCount, getCompanyKeyIdFromCompanyName, updateIsCsv, checkOrderPlacedCsv, checkSameProduct, insertOrderCSV, checkPOExists
 };
