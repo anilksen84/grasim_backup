@@ -509,7 +509,7 @@ const updateAddStockPlaceSecond = async (value, t) => {
 
 const getStockLotProductId = async (value) => {
   const res = await sequelize.query(
-    `SELECT product_id FROM stock_lots 
+    `SELECT product_id, fibre_product_names, fibre_product_qty_per_unit FROM stock_lots 
                                             WHERE stock_lot_id = $stockLotId AND is_deleted=0 limit 1`,
     {
       bind: value,
@@ -518,7 +518,7 @@ const getStockLotProductId = async (value) => {
   );
 
   if (res.length > 0) {
-    return res[0].product_id;
+    return res[0];
   } else {
     return 0;
   }
@@ -562,7 +562,9 @@ const getshipmentProductLotId = async (value) => {
 const updateConsumeProductQty = async (value) => {
   await sequelize.query(
     `UPDATE shipment_product_lots
-                            SET consume_product_qty = $consumeProductQty
+                            SET consume_product_qty = $consumeProductQty,
+                                fibre_product_names = $fibreProductNames,
+                                fibre_product_quantities = $fibreProductQuantities
                             WHERE shipment_product_lot_id = $shipmentProductLotId`,
     {
       bind: value,
@@ -659,6 +661,8 @@ const insertShipmentProductLots = async (value) => {
                                 consume_lot_number, 
                                 consume_product_id, 
                                 consume_product_qty, 
+                                fibre_product_names,
+                                fibre_product_quantities,
                                 created_by)
                                 
                             SELECT 	(select MAX(shipment_product_lot_id) from shipment_product_lots) + 1,
@@ -667,6 +671,8 @@ const insertShipmentProductLots = async (value) => {
                                 lot_number, 
                                 product_id, 
                                 $consumeProductQty, 
+                                $fibreProductNames,
+                                $fibreProductQuantities,
                                 $userId 
                                 
                             FROM stock_lots 
@@ -2056,6 +2062,7 @@ const getShipmentCreatedDate = async (value) => {
   }
 };
 
+// NEED TO DO THESE CHANGES IN SEPARATE DAO MAYBE
 const getShipmentOrderProduct = async (value) => {
   // console.log("value",value)
   const res = await sequelize.query(
@@ -2069,6 +2076,8 @@ const getShipmentOrderProduct = async (value) => {
 				sp.product_qty_received,
 				sp.product_uom,
 				sp.blend_percentage, 
+        sl.fibre_product_names,
+        sl.fibre_product_qty_per_unit,
 				sp.created_date,
                 od.product_qty  as original_product_qty,
                 sp.product_qty  as product_qty,
@@ -2094,6 +2103,7 @@ const getShipmentOrderProduct = async (value) => {
 			LEFT JOIN order_product od   
 				on od.order_id = os.order_id AND od.is_deleted=0
                 
+		LEFT JOIN stock_lots sl on sl.shipment_id = sp.shipment_id and sl.product_id = sp.product_id
 		RIGHT JOIN shipment s on s.shipment_id = sp.shipment_id and s.is_deleted = 0 and s.is_received = 1
 					  
 				
@@ -3002,37 +3012,17 @@ const insertStockLotDataFromShipmentProductTableByShipmentId = async (
   buyer_company_key_id,
   seller_company_key_id,
   userId,
+  fibreProductNames,
+  fibreProductQuantitiesPerUnit,
   t
 ) => {
-  //     {
-  //   shipment_product_lot_no: null,
-  //   shipment_id: 35934,
-  //   product_id: 3654,
-  //   product_qty_received: '10.000',
-  //   '?column?': 0,
-  //   product_uom: 'Pieces',
-  //   blend_percentage: 100,
-  //   buyer_company_key_id: 223,
-  //   seller_company_key_id: 224
-  // }
-  console.log(
-    stockLotsId,
-    shipment_product_lot_no,
-    shipment_id,
-    product_id,
-    product_qty_received,
-    product_uom,
-    blend_percentage,
-    buyer_company_key_id,
-    seller_company_key_id,
-    userId
-  );
+  console.log(" fibreProductNames, fibreProductQuantitiesPerUnit,", fibreProductNames, fibreProductQuantitiesPerUnit);
   return await sequelize.query(
     `INSERT INTO stock_lots (stock_lot_id, lot_number, shipment_id, 
 							product_id, product_qty, product_consume_qty, product_uom, blend_percentage,
 							company_key_id, supplier_company_key_id, 
-							created_date, created_by) VALUES
-                            ($1, $2, $3, $4, $5, 0, $6, $7, $8, $9, now(), $10
+							created_date, created_by, fibre_product_names, fibre_product_qty_per_unit) VALUES
+                            ($1, $2, $3, $4, $5, 0, $6, $7, $8, $9, now(), $10, $11, $12
                             )
                             `,
     {
@@ -3047,6 +3037,8 @@ const insertStockLotDataFromShipmentProductTableByShipmentId = async (
         buyer_company_key_id,
         seller_company_key_id,
         userId,
+        fibreProductNames,
+        fibreProductQuantitiesPerUnit,
       ],
       type: QueryTypes.INSERT,
       transaction: t,
@@ -4774,6 +4766,46 @@ AND product_type_id IN (
   );
 };
 
+const getShipmentProductsWithLotsByShipmentId = async (shipmentId) => {
+  return await sequelize.query(
+    `SELECT sp.shipment_product_lot_no, sp.shipment_id, sp.shipment_product_id,
+                                sp.product_id, p.product_name, p.product_type_id, sp.product_qty, sp.product_qty_received, sp.product_uom, sp.blend_percentage,
+                                s.buyer_company_key_id, s.seller_company_key_id
+								 , spl.shipment_product_lot_id,
+                                 spl.consume_lot_number, spl.consume_product_id, spl.consume_product_qty, spl.fibre_product_names, spl.fibre_product_quantities   
+								FROM shipment_product sp
+								inner join shipment s ON s.shipment_id = sp.shipment_id
+								inner join product p ON p.product_id = sp.product_id
+								left join shipment_product_lots spl ON spl.shipment_product_id = sp.shipment_product_id
+								where s.shipment_id = $1 
+								and sp.is_deleted = 0 
+								and (spl.is_deleted is null or spl.is_deleted = 0) 
+								order by sp.shipment_product_id;`,
+    {
+      bind: [shipmentId],
+      type: QueryTypes.SELECT,
+    }
+  );
+};
+
+const getShipmentProductsWithLotsFromShipmentId = async (shipmentId) => {
+  return await sequelize.query(
+    `SELECT sp.shipment_product_lot_no, sp.shipment_id, 
+                                sp.product_id, sp.product_qty_received, sp.product_uom, sp.blend_percentage,
+                                s.buyer_company_key_id, s.seller_company_key_id
+          
+                            FROM shipment_product sp
+                            
+                                INNER JOIN shipment s ON s.shipment_id = sp.shipment_id
+                                
+                                WHERE s.shipment_id = $1 and sp.is_deleted = 0;`,
+    {
+      bind: [shipmentId],
+      type: QueryTypes.SELECT,
+    }
+  );
+}
+
 const checkDocumentExists = async(value) => {
   const res = await sequelize.query(
     `SELECT COUNT(*) FROM shipment_document 
@@ -5038,6 +5070,8 @@ export default {
   generateOrderCsv,
   updateShipmentCsvStatus,
   getShipmentProductsForCsv,
+  getShipmentProductsWithLotsByShipmentId,
+  getShipmentProductsWithLotsFromShipmentId,
   checkDocumentExists,
   uploadShipmentQADocument,
   getStockLotsByProductIdGFMFFM,
