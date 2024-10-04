@@ -9,6 +9,8 @@ class ShipmentProductDTO {
     productTypeId
     productClassification
     birlaFibreName
+    fibreProductNames
+    fibreProductQtyPerUnit
     mpg
     glm
     fabricGsm
