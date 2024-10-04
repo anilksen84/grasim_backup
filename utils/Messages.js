@@ -44,7 +44,8 @@ const orderErrorMessage = {
     error: {
         "invoiceExists": "Invoice number already exist",
         "productExists": "Product already exists with order number",
-
+        "orderPOExists": "Purchase Order already exist!",
+        "orderPOProductExists": "Product already exists with Purchase order!",
 
     }
 }

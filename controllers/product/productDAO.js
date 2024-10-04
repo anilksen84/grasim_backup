@@ -16,7 +16,7 @@ const getAllProducts = async (searchText, pageSize, recordStartCount) => {
                                             INNER JOIN product_type pt ON pt.product_type_id = p.product_type_id
                                             INNER JOIN product_access_map pam ON pam.product_type_id = pt.product_type_id
                                             INNER JOIN company_type ct ON ct.company_type_id = pam.company_type_id            
-                                            WHERE  pam.map_type = 'SHP' AND ct.company_type_name <> 'Trader'
+                                            WHERE  pam.map_type = 'SHP' AND ct.company_type_name <> 'Trader' AND p.is_deleted = 0
                                              AND (
                                                 p.product_name ILIKE concat($1::varchar, '%')
                                                 OR p.product_description ILIKE concat($1::varchar, '%')
