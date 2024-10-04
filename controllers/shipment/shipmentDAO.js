@@ -2055,6 +2055,7 @@ const getShipmentCreatedDate = async (value) => {
   }
 };
 
+// NEED TO DO THESE CHANGES IN SEPARATE DAO MAYBE
 const getShipmentOrderProduct = async (value) => {
   // console.log("value",value)
   const res = await sequelize.query(
@@ -2068,6 +2069,8 @@ const getShipmentOrderProduct = async (value) => {
 				sp.product_qty_received,
 				sp.product_uom,
 				sp.blend_percentage, 
+        sl.fibre_product_names,
+        sl.fibre_product_qty_per_unit,
 				sp.created_date,
                 od.product_qty  as original_product_qty,
                 sp.product_qty  as product_qty,
@@ -2093,6 +2096,7 @@ const getShipmentOrderProduct = async (value) => {
 			LEFT JOIN order_product od   
 				on od.order_id = os.order_id AND od.is_deleted=0
                 
+		LEFT JOIN stock_lots sl on sl.shipment_id = sp.shipment_id and sl.product_id = sp.product_id
 		RIGHT JOIN shipment s on s.shipment_id = sp.shipment_id and s.is_deleted = 0 and s.is_received = 1
 					  
 				

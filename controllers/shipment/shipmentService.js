@@ -685,13 +685,14 @@ const receiveShipment = async (results) => {
 
     const shipmentProducts =
       await shipmentDAO.getShipmentProductsWithLotsByShipmentId(results.shipmentId);
+      // console.log("shipmentProducts getShipmentProductsWithLotsByShipmentId shipmentProducts", shipmentProducts)
     let stockLotsId = await getNextIdToInsert("stock_lot_id", "stock_lots");
     let shipmentProductQty = 0;
     let fibreNamesArr=[], fibreQuantitiesArr=[];
-    // ADDING THE SUM OF QUANTITY OF PRODUCT QUANTITY IN SHIPMENT PRODUCT TABLE
+    // ADDING THE SUM OF FIBRE PRODUCT QUANTITY IN SHIPMENT PRODUCT TABLE
     // ITERATING THROUGH EACH SHIPMENT PRODUCT WITH THEIR ATTACHED LOT COMBINATION.
     shipmentProducts.map(async (prod, index) => {
-      console.log("prod", prod)
+      // console.log("prod", prod)
       if(prod.product_type_id === 1){
         // IF BLOCK WILL EXECUTE WHEN SPINNER ENTITY WILL RECEIVE THE SHIPMENT - IN THIS CASE SHIPPED PRODUCT IS THE FIBRE NAME .
       const fibreIndex = fibreNamesArr.indexOf(prod.product_name);
@@ -704,31 +705,31 @@ const receiveShipment = async (results) => {
         // }
       } else{
         //  ELSE BLOCK WILL RUN WHEN ANY ENTITY OTHER THAN SPINNER RECEIVES THE SHIPMENT.
-        const fibreProducts = prod.fibre_product_names.split(',') || [];
-        const quantities = prod.fibre_product_quantities
+        const fibreProducts = prod.fibre_product_names ? prod.fibre_product_names.split(',').trim() : [];
+        const quantities = prod.fibre_product_quantities ? prod.fibre_product_quantities
         .split(',')
-        .map(item => parseFloat(item.trim()) || 0);
-      console.log(quantities,"fibreProducts", fibreProducts)
+        .map(item => parseFloat(item.trim()) || 0) : [];
+      // console.log(fibreQuantitiesArr, quantities,"fibreProducts fibreQuantitiesArr", fibreProducts)
           fibreProducts.map((fibre, index)=>{
-            console.log("fibre", fibre)
+            // console.log("fibre", fibre)
             // LOOPING THROUGH EACH FIBRE PRODUCT NAME PRESENT IN CONSUMED PRODUCT
             if(fibreNamesArr.length === 0 && fibreQuantitiesArr.length === 0){
-              console.log("inside if")
+              // console.log("inside if")
               // INSERTING FIBRE PRODUCT NAME AND TOTAL QUANTITY CONSUMED OF THAT PARTICULAR FIBRE INTO THEIR RESPECTIVE ARRAYS IF THE fibreNamesArr IS EMPTY.
               fibreNamesArr.push(fibre);
               fibreQuantitiesArr.push(quantities[index]);
             } else{
               const fibreIndex = fibreNamesArr.indexOf(fibre);
-              console.log(typeof(fibreIndex), "fibreIndex", fibreIndex)
+              // console.log(typeof(fibreIndex), "fibreIndex", fibreIndex)
               if(fibreIndex<0){
-              console.log("inside else-if")
+              // console.log("inside else-if")
                 // IF BLOCK WILL RUN IF THE CURRENT FIBRE PRODUCT NAME IS NOT ALREADY PRESENT IN fibreNamesArr, OTHERWISE ELSE WILL RUN
                 // INSERTING FIBRE NAME AND ITS CORRESPONDING TOTAL CONSUMED QUANTITY.
               fibreNamesArr.push(fibre);
               fibreQuantitiesArr.push(quantities[index]);
               } else{
-              console.log("inside else else")
-              console.log(typeof(fibreIndex), "fibreIndex", fibreIndex)
+              // console.log("inside else else")
+              // console.log(typeof(fibreIndex), "fibreIndex", fibreIndex)
                 // ADDING THE TOTAL CONSUMED QUANTITY OF FIBRE INTO THE ALREADY PRESENT FIBRE PRODUCT NAME
                 fibreQuantitiesArr[fibreIndex] += quantities[index]
               }
@@ -740,7 +741,7 @@ const receiveShipment = async (results) => {
         
       } else{
         // FOR LOOP TO REPLACE TOTAL QUANTITY OF ALL FIBRES IN A SHIPPED PRODUCT BY QUANTITY PER UNIT.
-        console.log(fibreQuantitiesArr, "fibreQuantitiesArr")
+        // console.log(fibreQuantitiesArr , "elseeeeeeeeeee fibreQuantitiesArr")
 
         for (let i = 0; i < fibreQuantitiesArr.length; i++) {
           fibreQuantitiesArr[i] = Math.round((fibreQuantitiesArr[i] / prod.product_qty) * 1000) / 1000;
@@ -749,6 +750,9 @@ const receiveShipment = async (results) => {
         const fibreProductNames = fibreNamesArr.toString();
         const fibreProductQuantitiesPerUnit = fibreQuantitiesArr.toString();
         console.log(fibreProductQuantitiesPerUnit, "fibreProductQuantitiesPerUnit fibreProductNames", fibreProductNames)
+        fibreNamesArr = [];
+      fibreQuantitiesArr = [];
+      // console.log("AT LAST fibreQuantitiesArr",fibreQuantitiesArr,"fibreNamesArr",fibreNamesArr);
       stockLotsId += 1;
       shipmentProductQty += parseInt(prod.product_qty_received);
       await shipmentDAO.insertStockLotDataFromShipmentProductTableByShipmentId(
@@ -766,8 +770,6 @@ const receiveShipment = async (results) => {
         fibreProductQuantitiesPerUnit,
         t
       );
-      fibreNamesArr = [];
-      fibreQuantitiesArr = [];
     }
     });
 
