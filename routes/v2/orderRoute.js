@@ -25,5 +25,5 @@ orders.get("/supplier-companiesid", orderController.getSupplierCompaniesByCompan
 orders.get("/supplier-type", orderController.getSupplierType) // to get incoming and outgoing order for the user it is still WIP
 orders.get("/:orderId", orderController.viewOrder)
 orders.get("/orderTrace/:orderId", orderController.orderTrace) // this route is called to get a particular order by order_id
-
+orders.delete("/deleteProductOrder/:orderId", orderController.deleteProductOrder)
 export default orders;

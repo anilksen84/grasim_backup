@@ -806,6 +806,25 @@ const getCompanyProfile = async (req, res) => {
         responseData[0]['companyRolesIds'] = companyRolesId;
 
     }
+    const validatorResult =
+                await companyValidator.validateForCertificateDataFetch.validateAsync(
+                    {
+                        pageSize: 50,
+                        pageNumber: 1,
+                        searchText: '',
+                        companyKeyId: req.user.companyId
+
+                    }
+                );
+
+        
+        const dataCert = await companyService.getCertificateDataByCompanyKeyId(
+            validatorResult
+        );
+        const cartificate = dataCert.map((certificate) => new CertificateDTOMapper().map(certificate))
+
+        responseData[0]['certificateList'] = cartificate;
+
     res.status(httpStatus.OK).send({
         error: 0,
         msg: COMPANIES.FETCHED_SUCCESS_MESSAGE,

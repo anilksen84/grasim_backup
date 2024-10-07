@@ -1374,6 +1374,11 @@ console.log('gggggg',shpIds)
   
 };
 
+const deleteProductOrder = async (value) => {
+  await orderDAO.deleteProductOrder(value)
+  return 1
+}
+
 export default {
   viewOrder,
   getNewIncomingOrdersCount,
@@ -1391,5 +1396,6 @@ export default {
   createOrderCSV,
   getOrderIdByOrderNumberCsv,
   checkDuplicatePurchaseOrder,
-  getOrderTraceService
+  getOrderTraceService,
+  deleteProductOrder
 }
