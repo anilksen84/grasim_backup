@@ -1,11 +1,18 @@
 import { createLogger, format, transports } from "winston";
 const { combine, timestamp, printf, align, errors, prettyPrint } = format;
+import LogstashTransport from 'winston-logstash/lib/winston-logstash-latest.js'
 
 /** TO Set NODE_ENV */
 const { NODE_ENV, JSON_LOG = 'false', LOG_LEVEL, ERROR_LOGS_FILE, COMBINED_LOGS_FILE, EXCEPTION_LOGS_FILE, REJECTION_LOGS_FILE } = process.env;
 
 /** logging levels */
 const logLevels = { error: 0, warn: 1, info: 2, http: 3, verbose: 4, debug: 5, silly: 6 };
+
+const logstashTransport = new LogstashTransport({
+  port: 50000,
+  node_name: "logstash",
+  host: "74.225.194.106"
+})
 
 /** --- Set Log Format like [timestamp serviity:message||stack_tarce] [errorContext] [userId: user_id] --- **/
 const logFormat = printf(({ level, message, timestamp, stack, errorContext }) => {
@@ -26,7 +33,8 @@ const logFormat = printf(({ level, message, timestamp, stack, errorContext }) =>
  * and an error file (which logs only those whose severity-level is error) --- **/
 const setTrasnsport = () => [new transports.Console(),
 new transports.File({ filename: COMBINED_LOGS_FILE, }), //combined logs
-new transports.File({ filename: ERROR_LOGS_FILE, level: 'error' })
+new transports.File({ filename: ERROR_LOGS_FILE, level: 'error' }),
+  logstashTransport
 ]
 
 /** --- Creating Logger object for logging --- **/
@@ -46,5 +54,10 @@ const logger = createLogger({
   //exceptionHandlers: [new transports.File({ filename: EXCEPTION_LOGS_FILE })], // to log uncaught exceptions
   //rejectionHandlers: [new transports.File({ filename: REJECTION_LOGS_FILE })], // to log uncaught promise rejections
 });
+
+logger.on("error", (err) => {
+  logger.remove(logstashTransport)
+  logger.info("Cannot connect with the Logstash Transport")
+})
 
 export { logger };

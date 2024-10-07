@@ -689,12 +689,76 @@ const receiveShipment = async (results) => {
     // const stockLotsId = await getNextIdToInsert("stock_lot_id", "stock_lots")
 
     const shipmentProducts =
-      await shipmentDAO.getShipmentProductsFromShipmentId(results.shipmentId);
+      await shipmentDAO.getShipmentProductsWithLotsByShipmentId(results.shipmentId);
+      // console.log("shipmentProducts getShipmentProductsWithLotsByShipmentId shipmentProducts", shipmentProducts)
     let stockLotsId = await getNextIdToInsert("stock_lot_id", "stock_lots");
     let shipmentProductQty = 0;
-    // ADDING THE SUM OF QUANTITY OF PRODUCT QUANTITY IN SHIPMENT PRODUCT TABLE
+    let fibreNamesArr=[], fibreQuantitiesArr=[];
+    // ADDING THE SUM OF FIBRE PRODUCT QUANTITY IN SHIPMENT PRODUCT TABLE
+    // ITERATING THROUGH EACH SHIPMENT PRODUCT WITH THEIR ATTACHED LOT COMBINATION.
     shipmentProducts.map(async (prod, index) => {
-      stockLotsId += index;
+      // console.log("prod", prod)
+      if(prod.product_type_id === 1){
+        // IF BLOCK WILL EXECUTE WHEN SPINNER ENTITY WILL RECEIVE THE SHIPMENT - IN THIS CASE SHIPPED PRODUCT IS THE FIBRE NAME .
+      const fibreIndex = fibreNamesArr.indexOf(prod.product_name);
+        if(fibreIndex < 0){
+          fibreNamesArr.push(prod.product_name);
+          fibreQuantitiesArr.push(prod.product_qty);
+        } 
+        // else{
+        //   fibreNamesArr[fibreIndex] += prod.consume_product_qty
+        // }
+      } else{
+        //  ELSE BLOCK WILL RUN WHEN ANY ENTITY OTHER THAN SPINNER RECEIVES THE SHIPMENT.
+        const fibreProducts = prod.fibre_product_names ? prod.fibre_product_names.split(',') : [];
+        const quantities = prod.fibre_product_quantities ? prod.fibre_product_quantities
+        .split(',')
+        .map(item => parseFloat(item.trim()) || 0) : [];
+      // console.log(fibreQuantitiesArr, quantities,"fibreProducts fibreQuantitiesArr", fibreProducts)
+          fibreProducts.map((fibre, index)=>{
+            // console.log("fibre", fibre)
+            // LOOPING THROUGH EACH FIBRE PRODUCT NAME PRESENT IN CONSUMED PRODUCT
+            if(fibreNamesArr.length === 0 && fibreQuantitiesArr.length === 0){
+              // console.log("inside if")
+              // INSERTING FIBRE PRODUCT NAME AND TOTAL QUANTITY CONSUMED OF THAT PARTICULAR FIBRE INTO THEIR RESPECTIVE ARRAYS IF THE fibreNamesArr IS EMPTY.
+              fibreNamesArr.push(fibre);
+              fibreQuantitiesArr.push(quantities[index]);
+            } else{
+              const fibreIndex = fibreNamesArr.indexOf(fibre);
+              // console.log(typeof(fibreIndex), "fibreIndex", fibreIndex)
+              if(fibreIndex<0){
+              // console.log("inside else-if")
+                // IF BLOCK WILL RUN IF THE CURRENT FIBRE PRODUCT NAME IS NOT ALREADY PRESENT IN fibreNamesArr, OTHERWISE ELSE WILL RUN
+                // INSERTING FIBRE NAME AND ITS CORRESPONDING TOTAL CONSUMED QUANTITY.
+              fibreNamesArr.push(fibre);
+              fibreQuantitiesArr.push(quantities[index]);
+              } else{
+              // console.log("inside else else")
+              // console.log(typeof(fibreIndex), "fibreIndex", fibreIndex)
+                // ADDING THE TOTAL CONSUMED QUANTITY OF FIBRE INTO THE ALREADY PRESENT FIBRE PRODUCT NAME
+                fibreQuantitiesArr[fibreIndex] += quantities[index]
+              }
+            }
+            console.log(typeof(fibreQuantitiesArr), index, fibreQuantitiesArr,"fibreNamesArr index", fibreNamesArr)
+          })
+      }
+      if(index < shipmentProducts.length - 1 && prod.shipment_product_id === shipmentProducts[`${index+1}`].shipment_product_id){
+        
+      } else{
+        // FOR LOOP TO REPLACE TOTAL QUANTITY OF ALL FIBRES IN A SHIPPED PRODUCT BY QUANTITY PER UNIT.
+        // console.log(fibreQuantitiesArr , "elseeeeeeeeeee fibreQuantitiesArr")
+
+        for (let i = 0; i < fibreQuantitiesArr.length; i++) {
+          fibreQuantitiesArr[i] = Math.round((fibreQuantitiesArr[i] / prod.product_qty) * 1000) / 1000;
+        }
+        
+        const fibreProductNames = fibreNamesArr.toString();
+        const fibreProductQuantitiesPerUnit = fibreQuantitiesArr.toString();
+        console.log(fibreProductQuantitiesPerUnit, "fibreProductQuantitiesPerUnit fibreProductNames", fibreProductNames)
+        fibreNamesArr = [];
+      fibreQuantitiesArr = [];
+      // console.log("AT LAST fibreQuantitiesArr",fibreQuantitiesArr,"fibreNamesArr",fibreNamesArr);
+      stockLotsId += 1;
       shipmentProductQty += parseInt(prod.product_qty_received);
       await shipmentDAO.insertStockLotDataFromShipmentProductTableByShipmentId(
         stockLotsId,
@@ -707,8 +771,11 @@ const receiveShipment = async (results) => {
         prod.buyer_company_key_id,
         prod.seller_company_key_id,
         results.userId,
+        fibreProductNames,
+        fibreProductQuantitiesPerUnit,
         t
       );
+    }
     });
 
     // await shipmentDAO.insertStockLotDataFromShipmentProductTableByShipmentId(results.shipmentId, results.userId, stockLotsId, t)
@@ -1185,12 +1252,6 @@ const placeShipmentServices = async (value) => {
           } else {
             await shipmentDAO.insertIntoShipmentFormula(data, t);
           }
-
-        if (isQtyAvailableForAllStock[0].condition_satisfied) {
-          // DEDUCTING THE CONSUMED QUANTITY FROM RESPECTIVE STOCKS IF AND ONLY IF THE STOCK IS AVAILABLE
-          await shipmentDAO.updateConsumedProductQuantities(shipmentId, t);
-          result = 1;
-        }
       }
 
       if(companyTypeId === 7 || companyTypeId === 8){
@@ -1203,6 +1264,12 @@ const placeShipmentServices = async (value) => {
       }
     }
         )
+      }
+
+      if (isQtyAvailableForAllStock[0].condition_satisfied) {
+        // DEDUCTING THE CONSUMED QUANTITY FROM RESPECTIVE STOCKS IF AND ONLY IF THE STOCK IS AVAILABLE
+        await shipmentDAO.updateConsumedProductQuantities(shipmentId, t);
+        result = 1;
       }
 
       if(isLinked !== 1){
@@ -1431,9 +1498,19 @@ const addShipmentProductLotsServices = async (value) => {
   const userId = value.userId;
 
   //get stock product id from stock lot id
-  const stockLotProductId = await shipmentDAO.getStockLotProductId({
+  const stockLotProduct = await shipmentDAO.getStockLotProductId({
     stockLotId,
   });
+  const stockLotProductId = stockLotProduct.product_id;
+  const fibreProductNames = stockLotProduct.fibre_product_names;
+  const fibreProductQtyPerUnit = stockLotProduct.fibre_product_qty_per_unit;
+  let fibreProductQuantities = '';
+  if (fibreProductQtyPerUnit && fibreProductQtyPerUnit.trim() !== '') {
+    fibreProductQuantities = fibreProductQtyPerUnit
+      .split(',')
+      .map(value => (parseFloat(value.trim()) * consumeProductQty).toString())
+      .join(', ');
+  }
 
   //check if same product lot is already added for shipment product id
 
@@ -1456,6 +1533,8 @@ const addShipmentProductLotsServices = async (value) => {
       const isUpdated = await shipmentDAO.updateConsumeProductQty({
         consumeProductQty,
         shipmentProductLotId,
+        fibreProductNames,
+        fibreProductQuantities,
       });
 
       if (isUpdated == 1) {
@@ -1470,6 +1549,8 @@ const addShipmentProductLotsServices = async (value) => {
       shipmentProductId,
       stockLotId,
       consumeProductQty,
+      fibreProductNames,
+      fibreProductQuantities,
       userId,
     });
     const id = await sequelize.query(

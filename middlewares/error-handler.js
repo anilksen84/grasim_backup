@@ -7,7 +7,6 @@ import * as errors from '../utils/api-error.js';
 const { APIError } = errors.default;
 
 export default async (err, req, res, next) => {
-  console.log('Request data is', req)
   let { status } = err;
   const { message } = err;
   let error = {};
@@ -24,19 +23,19 @@ export default async (err, req, res, next) => {
     errorObject = {
       'userId': `${req?.user?.userId || 'Unknown'}`,
       'companyId': `${req?.user?.companyId || 'Unknown'}`,
-      'parameters' : {...req?.body},
+      'parameters': { ...req?.body },
       'message': `${err?.message}`,
     }
     error = err?.error;
     msg = message;
     loggerMsg = LoggerMessages.errorMessages.validationError;
-  } 
+  }
   else if (err.isJoi) {
     // Defining errorObject for cases of Joi validation errors
     errorObject = {
       'userId': `${req?.user?.userId}`,
       'companyId': `${req?.user?.companyId}`,
-      'parameters' : {...err?._original},
+      'parameters': { ...err?._original },
       'message': `${err?.details[0]?.message}`
     }
     status = httpStatus.PRECONDITION_FAILED;
@@ -51,8 +50,8 @@ export default async (err, req, res, next) => {
       'userId': `${req?.user?.userId}`,
       'companyId': `${req?.user?.companyId}`,
       'errorName': `${err?.name}`,
-      'errorParamters' : {'code': `${err?.parent?.code}`, 'where':`${err?.parent?.where}`, 'sql':`${err?.parent?.sql}`, 'parameters':`${err?.parent?.parameters}`},
-      'paramters': req?.body!=null ? JSON.parse(JSON.stringify(req?.body, null, 2)) : `empty body`,
+      'errorParamters': { 'code': `${err?.parent?.code}`, 'where': `${err?.parent?.where}`, 'sql': `${err?.parent?.sql}`, 'parameters': `${err?.parent?.parameters}` },
+      'paramters': req?.body != null ? JSON.parse(JSON.stringify(req?.body, null, 2)) : `empty body`,
       'message': `${err?.message}`
     }
     status = httpStatus.INTERNAL_SERVER_ERROR;
@@ -63,9 +62,8 @@ export default async (err, req, res, next) => {
   errorObject['method'] = req?.method || 'Unable to fetch';
   errorObject['url'] = req?.url || 'Unable to fetch';
   errorObject['userType'] = req?.user?.userType || 'Unable to fetch';
-  logger.error(JSON.stringify(errorObject, null, 2));
-  logger.error(`${loggerMsg}${msg}`);
-
+  console.log("errorObject  ", errorObject)
+  logger.error(errorObject);
   // connect all errors
   return res.status(status).send({
     success: false,

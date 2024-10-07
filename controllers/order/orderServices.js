@@ -559,7 +559,7 @@ const createOrder = async (orderNumber, orderCompanyKeyId, supplierCompanyKeyId,
   const companytype_id = data1[0].company_type_id;
   const orderNoDuplicate = await orderDAO.checkOrderNumberDuplicate({ orderNo: orderNumber, companyKeyId: orderCompanyKeyId })
   if (orderNoDuplicate[0].count > 0) {
-    throw new APIError(httpStatus.CONFLICT, orderErrorMessage.error.invoiceExists);
+    throw new APIError(httpStatus.CONFLICT, orderErrorMessage.error.orderPOExists);
   }
   else {
     if (companytype_id == 6) {
@@ -579,7 +579,7 @@ const checkOrderNoDuplicate = async (value) => {
   console.log("checkOrderNoDuplicate SERVICE", value)
   const data1 = await orderDAO.checkOrderNumberDuplicate(value);
   if (data1[0].count > 0) {
-    throw new APIError(httpStatus.CONFLICT, orderErrorMessage.error.invoiceExists);
+    throw new APIError(httpStatus.CONFLICT, orderErrorMessage.error.orderPOExists);
   }
 
   // const checkExists = data1[0].total;
@@ -1131,7 +1131,7 @@ const updateOrder = async (value) => {
   const orderNoDuplicate = await orderDAO.checkOrderNumberDuplicateForEdit({ orderNo: orderEntity.order_number, companyKeyId: orderEntity.order_company_key_id })
   if (orderNoDuplicate.length > 0) {
     if (orderNoDuplicate[0].order_id != orderEntity.order_id) {
-      throw new APIError(httpStatus.CONFLICT, orderErrorMessage.error.invoiceExists);
+      throw new APIError(httpStatus.CONFLICT, orderErrorMessage.error.orderPOExists);
     }
   }
   await orderDAO.updateOrder(orderEntity)

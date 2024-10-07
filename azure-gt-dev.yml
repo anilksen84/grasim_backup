@@ -1,5 +1,12 @@
+pr:
+  branches:
+    include:
+      - release/deploy_1.0_gt_dev
+      
 trigger:
-- release/deploy_1.0_gt_dev
+  branches:
+    include:
+      - release/deploy_1.0_gt_dev
 
 variables:
 - group: dev-api-group

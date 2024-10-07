@@ -706,7 +706,7 @@ const getOutgoingOrders = async (value) => {
                 orders.order_status,
                 orders.cancellation_reason,
                 orders.cancellation_date,
-                (select product_name from product where product_id in (select product_id from order_product where order_id = orders.order_id) limit 1),
+                (select product_name from product where product_id in (select product_id from order_product where order_id = orders.order_id and is_deleted=0) limit 1),
                 (CASE
                     WHEN order_status = 'Fulfilled' THEN 'Completed'
                     WHEN order_status = 'Cancelled' THEN 'Cancelled'

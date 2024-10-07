@@ -276,7 +276,7 @@ const createExtVendorCompany = Joi.object().keys({
 
 const upoadCertificate = Joi.object().keys({
     companyId: Joi.number().required(),
-    certificateName: Joi.string().required().trim(), // allowing empty string to be passed
+    certificateName: Joi.string().allow('', null).trim(), // allowing empty string to be passed
     certificateId : Joi.string().default("").allow(''),
     certificateIssuingBodyId: Joi.number().required(),
     dateOfIssue: Joi.string().required(), 
