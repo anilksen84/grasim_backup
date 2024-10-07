@@ -4817,15 +4817,66 @@ const getShippedShipments = async () => {
 								                shipment.is_deleted = 0 and shipment.is_rejected=0 
                                 and shipment.is_cancelled =0 and shipment.is_shipped =1 and shipment.is_received = 0 
                                 and shipment.created_date < '2024-05-01'
-                                ORDER BY shipment.created_date DESC;`,
+                                ORDER BY shipment.created_date DESC limit 5;`,
     {
-      bind: value,
+      
       type: QueryTypes.SELECT,
     }
   );
 
   return res;
 };
+
+const getConsumeProductQtyTemp = async (value) => {
+  const res = await sequelize.query(
+    `select sum(spl4.consume_product_qty) as pqty,sl7.stock_lot_id,sl7.product_qty from stock_lots as sl7
+                                        INNER JOIN shipment_product_lots as spl4 
+                                        ON spl4.consume_stock_lot_id = sl7.stock_lot_id AND spl4.is_deleted=0
+                                        WHERE spl4.shipment_product_id IN 
+                                            (SELECT shipment_product_id FROM shipment_product
+                                                WHERE shipment_id = $shipmentId and is_deleted=0) and sl7.is_deleted=0 group by sl7.stock_lot_id`,
+    {
+      bind: value,
+      type: QueryTypes.SELECT,
+    
+    }
+  );
+
+  return res
+};
+
+const getConsumeProductQtyByStock = async (value) => {
+  const res = await sequelize.query(
+    `select product_consume_qty from stock_lots 
+                                       
+                                        WHERE stock_lot_id = $stockLotId`,
+    {
+      bind: value,
+      type: QueryTypes.SELECT,
+    
+    }
+  );
+
+  return res[0]
+};
+
+const updateStockTemp = async (value) => {
+  const res = await sequelize.query(
+    `UPDATE stock_lots
+                                SET product_consume_qty = $total
+                                    
+                                        
+                                        WHERE stock_lot_id = $stockLotId`,
+    {
+      bind: value,
+      type: QueryTypes.SELECT,
+    
+    }
+  );
+
+  return 1
+};
+
 
 export default {
   viewExtShipmentProduct,
@@ -5061,6 +5112,9 @@ export default {
   getStockLotsByProductIdBlend,
   getStockLotsByProductIdBlendGFM,
   insertIntoShipmentProductShipmentCsv,
-  getShippedShipments
+  getShippedShipments,
+  getConsumeProductQtyTemp,
+  getConsumeProductQtyByStock,
+  updateStockTemp
   
 };

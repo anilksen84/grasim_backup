@@ -790,6 +790,32 @@ const checkCompanyBuName = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.exited} checkCompanyBuName`, { filepath: filePath })
 };
 
+const getCompanyProfile = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} getCompanyProfile`, { filepath: filePath })
+    
+    req.body.companyId = req.user.companyId
+
+       
+    const validationData = await companyValidator.getCompanyProfile.validateAsync(req.body);
+    const data = await companyService.getCompanyDetailService(validationData);
+    const responseData = data.map((company) => new CompanyDTOMapper().map(company))
+
+    const companyRolesId = await companyService.getCompanyRolesIdArray(validationData);
+
+    if (responseData.length > 0) {
+        responseData[0]['companyRolesIds'] = companyRolesId;
+
+    }
+    res.status(httpStatus.OK).send({
+        error: 0,
+        msg: COMPANIES.FETCHED_SUCCESS_MESSAGE,
+        data: responseData,
+        result: true,
+    });
+
+    logger.info(`${LoggerMessages.infoMessages.exited} getCompanyProfile`, { filepath: filePath })
+};
+
 
 export default {
     updateCertificate,
@@ -817,5 +843,6 @@ export default {
     getCompanyByRoleDummy,
     approveCompany,
     createExtVendorCompany,
-    checkCompanyBuName
+    checkCompanyBuName,
+    getCompanyProfile
 };

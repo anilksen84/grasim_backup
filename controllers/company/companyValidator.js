@@ -133,24 +133,24 @@ const validateForForestDocument = Joi.object().keys({
 });
 
 const register = Joi.object().keys({
-    companyName: Joi.string().required().trim(),
+    companyName: Joi.string().max(300).required(),
     parentCompanyId: Joi.number().allow(null,''),
-    parentCompanyName: Joi.string().allow(null,'').trim(),
+    parentCompanyName: Joi.string().max(300).allow(null,''),
     companyRolesIds: Joi.array().allow(null,''),
     productId: Joi.number().allow(null,''),
     conversionFactor: Joi.string().allow(null,'').trim(),
     companyTypeId: Joi.number().required(),
-    address: Joi.string().allow(null,'').trim(),
-    url: Joi.string().allow(null,'').trim(),
-    description: Joi.string().allow(null,'').trim(),
-    gst: Joi.string().required().trim(),
+    address: Joi.string().max(300).allow(null,''),
+    url: Joi.string().max(300).allow(null,''),
+    description: Joi.string().max(500).allow(null,''),
+    gst: Joi.string().max(100).required(),
     country: Joi.string().allow(null,''),
     state: Joi.string().required(),
     city: Joi.string().required(),
-    zip: Joi.string().required().trim(),
-    phoneNumber: Joi.number().required(),
-    latitude: Joi.string().allow(null,'').trim(),
-    longitude: Joi.string().allow(null,'').trim(),
+    zip: Joi.string().max(10).required(),
+    phoneNumber: Joi.number().max(20).required(),
+    latitude: Joi.string().allow(null,''),
+    longitude: Joi.string().allow(null,''),
     isExport: Joi.number().allow(null,''),
     referredName: Joi.string().allow(null,'').trim(),
     referredCompanyName: Joi.string().allow(null,'').trim(),
@@ -306,6 +306,12 @@ const updateCertificate = Joi.object().keys({
     certificateDoesNotExpireYn:Joi.string().default("").allow(''),
 });
 
+const getCompanyProfile = Joi.object().keys({
+    companyId: Joi.number().required(),
+    
+    
+});
+
 export default {
     createExtVendorCompany,
     updateCertificate,
@@ -335,5 +341,6 @@ export default {
     updateCompanyAdmin,
     getParentCompany,
     updatePendingCompanyAdmin,
-    getCompaniesListingBasedOnVcp
+    getCompaniesListingBasedOnVcp,
+    getCompanyProfile
 }

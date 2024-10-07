@@ -23,6 +23,7 @@ orders.get('/', orderController.getOrders) // to get incoming and outgoing order
 orders.get("/supplier-companies", orderController.getSupplierCompanies)
 orders.get("/supplier-companiesid", orderController.getSupplierCompaniesByCompanyId)  // to get incoming and outgoing order for the user it is still WIP
 orders.get("/supplier-type", orderController.getSupplierType) // to get incoming and outgoing order for the user it is still WIP
-orders.get("/:orderId", orderController.viewOrder) // this route is called to get a particular order by order_id
+orders.get("/:orderId", orderController.viewOrder)
+orders.get("/orderTrace/:orderId", orderController.orderTrace) // this route is called to get a particular order by order_id
 
 export default orders;

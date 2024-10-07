@@ -19,30 +19,30 @@ const companyIdValidator = Joi.object().keys({
 // VALIDATOR FOR CREATE COMPANY BU
 const createCompanyBusinessUnitValidator = Joi.object().keys({
     companyId: Joi.number().required(),
-    companyBuName: Joi.string().required().trim(),
-    companyBuAddress: Joi.string().allow('').trim(),
+    companyBuName: Joi.string().max(300).required(),
+    companyBuAddress: Joi.string().max(300).allow(''),
     country: Joi.string().required(),
     state: Joi.string().required(),
     city: Joi.string().required(),
-    zip: Joi.string().required().trim(),
-    emailAddress: Joi.string().required().trim(), // EMAIL VALIDATION
-    isdCode: Joi.string().required().trim(),
-    phoneNumber: Joi.string().required().trim(),
+    zip: Joi.string().max(10).required(),
+    emailAddress: Joi.string().required(), // EMAIL VALIDATION
+    isdCode: Joi.string().required(),
+    phoneNumber: Joi.string().max(20).required(),
 }).options({ abortEarly: false })
 
 const updateCompanyBusinessUnitValidator = Joi.object().keys({
     companyId: Joi.number().required().allow(null,''),
     companyBuId: Joi.number().required(),
-    companyName: Joi.string().required().allow(null,'').trim(),
-    companyBuName: Joi.string().required().allow(null,'').trim(),
-    companyBuAddress: Joi.string().allow(null,'').trim(),
+    companyName: Joi.string().max(300).required().allow(null,''),
+    companyBuName: Joi.string().max(300).required().allow(null,''),
+    companyBuAddress: Joi.string().max(300).allow(null,''),
     country: Joi.string().required().allow(null,''),
     state: Joi.string().required().allow(null,''),
     city: Joi.string().required().allow(null,''),
-    zip: Joi.string().required().allow(null,'').trim(),
-    emailAddress: Joi.string().required().allow(null,'').trim(),
-    isdCode: Joi.string().required().allow(null,'').trim(),
-    phoneNumber: Joi.string().required().allow(null,'').trim(),
+    zip: Joi.string().required().max(10).allow(null,''),
+    emailAddress: Joi.string().required().allow(null,''),
+    isdCode: Joi.string().required().allow(null,''),
+    phoneNumber: Joi.string().max(20).required().allow(null,''),
 }).options({ abortEarly: false })
 
 const getCompanyBusinessUnitValidator = Joi.object().keys({

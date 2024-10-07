@@ -46,7 +46,7 @@ company.get("/role-dummy/:companyTypeId", companyController.getCompanyByRoleDumm
 company.get("/exists", companyController.checkCompanyName)
 
 company.get("/perentCompany", companyController.getParentCompany)
-
+company.get("/getCompanyProfile", companyController.getCompanyProfile)
 company.get("/:companyId", companyController.getCompanyById)
 
 

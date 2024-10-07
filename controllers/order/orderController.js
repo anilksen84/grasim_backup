@@ -25,6 +25,7 @@ const viewOrder = async (req, res) => {
   const orderId = req.params.orderId;
   const validationData = await orderValidator.viewOrder.validateAsync({ orderId });
   const result = await orderServices.viewOrder(validationData);
+  //await orderServices.getOrderTraceService(validationData);
   res.status(httpStatus.OK).send({
     error: 0,
     msg: orderErrorMessage.success.orderDetails,
@@ -454,10 +455,25 @@ const checkDuplicatePurchaseOrder = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.exited} checkDuplicatePurchaseOrder`, { filepath: filePath })
 };
 
+const orderTrace = async (req, res) => {
+  logger.info(`${LoggerMessages.infoMessages.entered} orderTrace`, { filepath: filePath })
+  const orderId = req.params.orderId;
+  const validationData = await orderValidator.viewOrder.validateAsync({ orderId });
+  const result = await orderServices.getOrderTraceService(validationData);
+  
+  res.status(httpStatus.OK).send({
+    error: 0,
+    msg: orderErrorMessage.success.orderDetails,
+    data: result,
+  });
+
+  logger.info(`${LoggerMessages.infoMessages.exited} orderTrace`, { filepath: filePath })
+};
+
 
 export default {
   viewOrder, getOrders,
   getUom, addOrderProduct, createOrder, patchOrder, checkOrderNoDuplicate, uploadOrder, // getOrderEmailUsers, getOrderIdByOrderNumber, 
   updateOrder, updateOrderProduct, deleteOrder, deleteOrderProduct, isOrderShipmentStarted, getOrderProduct, getLinkingOrders,
-  getSupplierCompanies, getSupplierType, getSupplierCompaniesByCompanyId, checkDuplicatePurchaseOrder
+  getSupplierCompanies, getSupplierType,getSupplierCompaniesByCompanyId, checkDuplicatePurchaseOrder,orderTrace
 };

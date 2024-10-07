@@ -502,19 +502,21 @@ const addProductByProductName = async (value) => {
 
     } else {
       // TODO: need product DTO and DAO have to extend here
-      if (v_companytype == 'BR') {
-        const vProductTypeId = data2[0].product_type_id;
-        value.vProductTypeId = vProductTypeId
-        const data6 = await orderDAO.insertProductByProductName(value);
+      // if (v_companytype == 'BR') {
+      //   const vProductTypeId = data2[0].product_type_id;
+      //   value.vProductTypeId = vProductTypeId
+      //   const data6 = await orderDAO.insertProductByProductName(value);
 
-        productId = await sequelize.query(`select MAX(product_id) as product_id from product`);
+      //   productId = await sequelize.query(`select MAX(product_id) as product_id from product`);
 
-        productId = productId[0][0].product_id
+      //   productId = productId[0][0].product_id
 
-      } else {
-        productId = 0;
+      // } else {
+      //   productId = 0;
 
-      }
+      // }
+
+      productId = 0;
 
     }
   } else {
@@ -1295,6 +1297,83 @@ const checkDuplicatePurchaseOrder = async (values) => {
   }
 };
 
+const getOrderTraceService = async (value) => {
+  
+
+  
+    const resultShip = await orderDAO.getViewOrderIds({
+      linkedOrderId: value.orderId,
+    });
+
+    var shpIds = [];
+    var oldVal = new Array();
+    //var currentVal = ['44010'];
+console.log('resultShip',resultShip)
+    if (resultShip.length > 0) {
+      for (var k = 0; k < resultShip.length; k++) {
+        shpIds.push(resultShip[k].order_id);
+      }
+    
+    }
+
+console.log('gggggg',shpIds)
+    //shpIds.push(currentVal)
+
+    let bRunLoop = 1;
+
+    if(shpIds.length > 0) {
+
+    while (bRunLoop === 1) {
+      var inVal = shpIds.toString();
+
+      const data1 = await orderDAO.getCountLinkedOrderIds({
+        inVal: inVal,
+      });
+
+      console.log("data1", data1);
+      
+      console.log('oldVal',oldVal)
+      if (data1.length > 0) {
+        var oldVal = oldVal.concat(shpIds);
+
+        var shpIds = new Array();
+
+        for (var i = 0; i < data1.length; i++) {
+          // console.log(data1[0].consume_shipment_id)
+          if (data1[i].order_id != null) {
+            // shpIds = data1[i].consume_shipment_id
+
+            shpIds.push(data1[i].order_id);
+          }
+        }
+
+        if (Array.isArray(shpIds)) {
+          if (shpIds.length == 0) {
+            bRunLoop = 0;
+          }
+        }
+      } else {
+        var oldVal = oldVal.concat(shpIds);
+        bRunLoop = 0;
+      }
+    }
+
+  }
+
+    //var shipmentIdVals = oldVal.toString();
+    oldVal.push(value.orderId)
+    var shipmentIdVals = oldVal.map((d) => `'${d}'`).join();
+
+    console.log('shipmentIdVals',shipmentIdVals)
+
+    const result = await orderDAO.getTracerResult({
+      shipmentIdVals: shipmentIdVals,
+    });
+    console.log('res',result)
+     return result
+  
+};
+
 export default {
   viewOrder,
   getNewIncomingOrdersCount,
@@ -1311,5 +1390,6 @@ export default {
   addOrderProductForCsv,
   createOrderCSV,
   getOrderIdByOrderNumberCsv,
-  checkDuplicatePurchaseOrder
+  checkDuplicatePurchaseOrder,
+  getOrderTraceService
 }
