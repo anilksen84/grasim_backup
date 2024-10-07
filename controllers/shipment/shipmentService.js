@@ -709,7 +709,7 @@ const receiveShipment = async (results) => {
         // }
       } else{
         //  ELSE BLOCK WILL RUN WHEN ANY ENTITY OTHER THAN SPINNER RECEIVES THE SHIPMENT.
-        const fibreProducts = prod.fibre_product_names ? prod.fibre_product_names.split(',').trim() : [];
+        const fibreProducts = prod.fibre_product_names ? prod.fibre_product_names.split(',') : [];
         const quantities = prod.fibre_product_quantities ? prod.fibre_product_quantities
         .split(',')
         .map(item => parseFloat(item.trim()) || 0) : [];
