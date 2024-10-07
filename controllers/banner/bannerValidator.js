@@ -8,14 +8,14 @@ const bannerIdValidator = Joi.object().keys({
 }).options({ abortEarly: false })
 
 const addBannerValidator = Joi.object().keys({
-    bannerHeader: Joi.string().required(),
+    bannerHeader: Joi.string().max(200).required(),
     bannerId: Joi.number().allow("").default(""),
-    bannerText: Joi.string().required(),
+    bannerText: Joi.string().max(1200).required(),
     startTime: Joi.date().format('YYYY-MM-DD').raw().required().default(null),
     endTime: Joi.date().format('YYYY-MM-DD').raw().required().default(null),
     companyTypeId: Joi.array().items(Joi.number()).required(),
     isVisibleToAll: Joi.number().required(),
-    bannerImagePath: Joi.string().required()
+    bannerImagePath: Joi.string().required().trim()
 }).options({ abortEarly: false })
 
 const deleteBannerValidator = Joi.object().keys({
@@ -26,13 +26,13 @@ const deleteBannerValidator = Joi.object().keys({
 const getBannersValidator = Joi.object().keys({
     pageSize: Joi.number().required(),
     pageNumber: Joi.number().required(),
-    searchText: Joi.string().default("").allow('')
+    searchText: Joi.string().default("").allow('').trim()
 }).options({ abortEarly: false })
 
 const updateBannerByBannerIdValidator = Joi.object().keys({
     bannerId: Joi.number().required() ,
-    bannerHeader: Joi.string().required() ,
-    bannerText: Joi.string().required() ,
+    bannerHeader: Joi.string().max(200).required() ,
+    bannerText: Joi.string().max(1200).required() ,
     bannerImagePath: Joi.string().allow('') ,
     companyTypeId: Joi.array().items(Joi.number()), 
     startTime: Joi.date().format('YYYY-MM-DD').raw().required().default(null),

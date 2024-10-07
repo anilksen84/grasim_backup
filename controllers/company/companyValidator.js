@@ -14,13 +14,13 @@ const companyTypeIDvalidator = Joi.object().keys({
 // VALIDATOR FOR getCompaniesByID CONTROLLER FOR getCertificateDataByCompanyKeyId SERVICE
 const validateForCertificateDataFetch = Joi.object().keys({
     companyKeyId: Joi.number().required(),
-      searchText: Joi.string().default("").allow(""), // allowing empty string to be passed
+      searchText: Joi.string().default("").allow("").trim(), // allowing empty string to be passed
       pageSize: Joi.number().required(),
       pageNumber: Joi.number().required(),
 });
 const validateForCertificateDataFetchWithId = Joi.object().keys({
     companyKeyId: Joi.number().required(),
-    searchText: Joi.string().default("").allow(""), // allowing empty string to be passed
+    searchText: Joi.string().default("").allow("").trim(), // allowing empty string to be passed
     pageSize: Joi.number().required(),
     pageNumber: Joi.number().required(),
     certificateId: Joi.number().required(),
@@ -34,14 +34,14 @@ const deleteCompanyValidator = Joi.object().keys({
 
 const updateCompanyValidator = Joi.object().keys({
     companyId: Joi.number().required(),
-    companyUrl: Joi.string().required().allow("",null),
-    companyDesc: Joi.string().required().allow("",null),
-    companyGst: Joi.string().required().allow("",null),
-    companyLogo: Joi.string().required().allow("",null),
-    awards: Joi.string().required().allow("",null),
-    additionalIsdCode: Joi.string().required().allow("",null),
-    additionalPhone: Joi.string().required().allow("",null),
-    additionalEmail: Joi.string().required().allow("",null),
+    companyUrl: Joi.string().required().allow("",null).trim(),
+    companyDesc: Joi.string().required().allow("",null).trim(),
+    companyGst: Joi.string().required().allow("",null).trim(),
+    companyLogo: Joi.string().required().allow("",null).trim(),
+    awards: Joi.string().required().allow("",null).trim(),
+    additionalIsdCode: Joi.string().required().allow("",null).trim(),
+    additionalPhone: Joi.string().required().allow("",null).trim(),
+    additionalEmail: Joi.string().required().allow("",null).trim(),
     userId: Joi.number().required()
 }).options({ abortEarly: false })
 
@@ -70,7 +70,7 @@ const linkParentCompanyValidator = Joi.object().keys({
 
 // Validator for getting company listing based on VCP for admin
 const getCompanyListingBasedOnVCPForAdminValidator = Joi.object().keys({
-    searchText: Joi.string().default("").allow(''), // Allowing an empty string for search_text with a default value of ''
+    searchText: Joi.string().default("").allow('').trim(), // Allowing an empty string for search_text with a default value of ''
     inCompanyType: Joi.string().required(), // Validation for company type as a required string
     inCountry: Joi.string().required(), // Validation for country as a required string
     pageSize: Joi.number().required(), // Validation for page size as a required number
@@ -90,7 +90,7 @@ const getVcpPartnerCompanyTypesValidator = Joi.object().keys({
 
 // VALIDATOR FOR getAllCompanies CONTROLLER FOR getAllActiveCompanies SERVICE
 const validateForActiveCompaniesList = Joi.object().keys({
-    searchText: Joi.string().default("").allow(""), // allowing empty string to be passed
+    searchText: Joi.string().default("").allow("").trim(), // allowing empty string to be passed
     pageSize: Joi.number().required(),
     pageNumber: Joi.number().required(),
     companyTypeName: Joi.string().default("").allow(""),
@@ -98,7 +98,7 @@ const validateForActiveCompaniesList = Joi.object().keys({
 });
 // VALIDATOR FOR getAllCompanies CONTROLLER FOR getAllPendingCompanies SERVICE
 const validateForPendingCompaniesList = Joi.object().keys({
-    searchText: Joi.string().default("").allow(""), // allowing empty string to be passed
+    searchText: Joi.string().default("").allow("").trim(), // allowing empty string to be passed
     pageSize: Joi.number().required(),
     pageNumber: Joi.number().required(),
     companyTypeName: Joi.string().default("").allow(""),
@@ -107,7 +107,7 @@ const validateForPendingCompaniesList = Joi.object().keys({
 });
 
 const getCompaniesListingBasedOnVcp = Joi.object().keys({
-    searchText: Joi.string().default("").allow(""), // allowing empty string to be passed
+    searchText: Joi.string().default("").allow("").trim(), // allowing empty string to be passed
     pageSize: Joi.number().required(),
     pageNumber: Joi.number().required(),
     companyTypeName: Joi.string().default("").allow(""),
@@ -117,7 +117,7 @@ const getCompaniesListingBasedOnVcp = Joi.object().keys({
 
 // Validator for getting company listing for brand
 const getCompanyListingForBrandValidator = Joi.object().keys({
-    searchText: Joi.string().default("").allow(''), // Allowing an empty string for search_text with a default value of ''
+    searchText: Joi.string().default("").allow('').trim(), // Allowing an empty string for search_text with a default value of ''
     pageSize: Joi.number().required(), // Validation for page size as a required number
     pageNo: Joi.number().required() // Validation for page number as a required number
 })
@@ -133,113 +133,113 @@ const validateForForestDocument = Joi.object().keys({
 });
 
 const register = Joi.object().keys({
-    companyName: Joi.string().required(),
+    companyName: Joi.string().max(300).required(),
     parentCompanyId: Joi.number().allow(null,''),
-    parentCompanyName: Joi.string().allow(null,''),
+    parentCompanyName: Joi.string().max(300).allow(null,''),
     companyRolesIds: Joi.array().allow(null,''),
     productId: Joi.number().allow(null,''),
-    conversionFactor: Joi.string().allow(null,''),
+    conversionFactor: Joi.string().allow(null,'').trim(),
     companyTypeId: Joi.number().required(),
-    address: Joi.string().allow(null,''),
-    url: Joi.string().allow(null,''),
-    description: Joi.string().allow(null,''),
-    gst: Joi.string().required(),
+    address: Joi.string().max(300).allow(null,''),
+    url: Joi.string().max(300).allow(null,''),
+    description: Joi.string().max(500).allow(null,''),
+    gst: Joi.string().max(100).required(),
     country: Joi.string().allow(null,''),
     state: Joi.string().required(),
     city: Joi.string().required(),
-    zip: Joi.string().required(),
-    phoneNumber: Joi.number().required(),
+    zip: Joi.string().max(10).required(),
+    phoneNumber: Joi.number().max(20).required(),
     latitude: Joi.string().allow(null,''),
     longitude: Joi.string().allow(null,''),
     isExport: Joi.number().allow(null,''),
-    referredName: Joi.string().allow(null,''),
-    referredCompanyName: Joi.string().allow(null,''),
-    referredEmail: Joi.string().allow(null,''),
-    referredPhone: Joi.string().allow(null,''),
+    referredName: Joi.string().allow(null,'').trim(),
+    referredCompanyName: Joi.string().allow(null,'').trim(),
+    referredEmail: Joi.string().allow(null,'').trim(),
+    referredPhone: Joi.string().allow(null,'').trim(),
     isExternal: Joi.number().allow(null,''),
-    emailAddress: Joi.string().required(),
-    additionalPhone: Joi.string().allow(null,''),
-    additionalEmail: Joi.string().allow(null,''),
-    additionalIsdCode: Joi.string().allow(null,''),
-    isdCode: Joi.string().allow(null,''),
+    emailAddress: Joi.string().required().trim(),
+    additionalPhone: Joi.string().allow(null,'').trim(),
+    additionalEmail: Joi.string().allow(null,'').trim(),
+    additionalIsdCode: Joi.string().allow(null,'').trim(),
+    isdCode: Joi.string().allow(null,'').trim(),
     userId: Joi.number().required(),
     awards:Joi.string().allow(null,'')
 });
 
 const updateCompanyAdmin = Joi.object().keys({
-    companyName: Joi.string().required().allow(null,""),
+    companyName: Joi.string().required().allow(null,"").trim(),
     parentCompanyId: Joi.number().allow(null,''),
-    parentCompanyName: Joi.string().allow(null,''),
+    parentCompanyName: Joi.string().allow(null,'').trim(),
     companyRolesIds: Joi.array().allow(null,''),
     productId: Joi.number().allow(null,''),
-    conversionFactor: Joi.string().allow(null,''),
+    conversionFactor: Joi.string().allow(null,'').trim(),
     companyTypeId: Joi.number().required().allow(null,""),
-    address: Joi.string().allow(null,''),
-    url: Joi.string().allow(null,''),
-    description: Joi.string().allow(null,''),
-    gst: Joi.string().required().allow("",null),
+    address: Joi.string().allow(null,'').trim(),
+    url: Joi.string().allow(null,'').trim(),
+    description: Joi.string().allow(null,'').trim(),
+    gst: Joi.string().required().allow("",null).trim(),
     country: Joi.string().allow(null,''),
     state: Joi.string().required().allow(null,""),
     city: Joi.string().required().allow(null,""),
-    zip: Joi.string().required().allow(null,""),
+    zip: Joi.string().required().allow(null,"").trim(),
     phoneNumber: Joi.number().required().allow(null,""),
-    latitude: Joi.string().allow(null,''),
-    longitude: Joi.string().allow(null,''),
+    latitude: Joi.string().allow(null,'').trim(),
+    longitude: Joi.string().allow(null,'').trim(),
     isExport: Joi.number().allow(null,''),
-    referredName: Joi.string().allow(null,''),
-    referredCompanyName: Joi.string().allow(null,''),
-    referredEmail: Joi.string().allow(null,''),
-    referredPhone: Joi.string().allow(null,''),
+    referredName: Joi.string().allow(null,'').trim(),
+    referredCompanyName: Joi.string().allow(null,'').trim(),
+    referredEmail: Joi.string().allow(null,'').trim(),
+    referredPhone: Joi.string().allow(null,'').trim(),
     isExternal: Joi.number().allow(null,''),
-    emailAddress: Joi.string().required().allow(null,""),
-    additionalPhone: Joi.string().allow(null,''),
-    additionalEmail: Joi.string().allow(null,''),
-    additionalIsdCode: Joi.string().allow(null,''),
-    isdCode: Joi.string().allow(null,''),
+    emailAddress: Joi.string().required().allow(null,"").trim(),
+    additionalPhone: Joi.string().allow(null,'').trim(),
+    additionalEmail: Joi.string().allow(null,'').trim(),
+    additionalIsdCode: Joi.string().allow(null,'').trim(),
+    isdCode: Joi.string().allow(null,'').trim(),
     userId: Joi.number().required(),
     companyId:Joi.number().required(),
-    awards:Joi.string().allow(null,'')
+    awards:Joi.string().allow(null,'').trim()
 });
 
 const updatePendingCompanyAdmin = Joi.object().keys({
-    companyName: Joi.string().required(),
-    parentCompanyName: Joi.string().allow(null,''),
+    companyName: Joi.string().required().trim(),
+    parentCompanyName: Joi.string().allow(null,'').trim(),
     companyRolesIds: Joi.array().allow(null,''),
     productId: Joi.number().allow(null,''),
-    conversionFactor: Joi.string().allow(null,''),
+    conversionFactor: Joi.string().allow(null,'').trim(),
     companyTypeId: Joi.number().required().allow(null,''),
-    address: Joi.string().allow(null,''),
-    url: Joi.string().allow(null,''),
-    description: Joi.string().allow(null,''),
-    gst: Joi.string().required().allow(null,''),
-    companyBuName: Joi.string().required().allow(null,''),
+    address: Joi.string().allow(null,'').trim(),
+    url: Joi.string().allow(null,'').trim(),
+    description: Joi.string().allow(null,'').trim(),
+    gst: Joi.string().required().allow(null,'').trim(),
+    companyBuName: Joi.string().required().allow(null,'').trim(),
     companyBuId: Joi.number().required().allow(null,''),
     parentCompanyId: Joi.number().allow('',null),
     country: Joi.string().allow(null,''),
     state: Joi.string().required().allow(null,''),
     city: Joi.string().required().allow(null,''),
-    zip: Joi.string().required().allow(null,''),
-    phoneNumber: Joi.string().required().allow(null,''),
-    awards: Joi.string().allow(null,''),
-    latitude: Joi.string().allow(null,''),
-    longitude: Joi.string().allow(null,''),
+    zip: Joi.string().required().allow(null,'').trim(),
+    phoneNumber: Joi.string().required().allow(null,'').trim(),
+    awards: Joi.string().allow(null,'').trim(),
+    latitude: Joi.string().allow(null,'').trim(),
+    longitude: Joi.string().allow(null,'').trim(),
     isExport: Joi.number().allow(null,''),
-    referredName: Joi.string().allow(null,''),
-    referredCompanyName: Joi.string().allow(null,''),
-    referredEmail: Joi.string().allow(null,''),
-    referredPhone: Joi.string().allow(null,''),
+    referredName: Joi.string().allow(null,'').trim(),
+    referredCompanyName: Joi.string().allow(null,'').trim(),
+    referredEmail: Joi.string().allow(null,'').trim(),
+    referredPhone: Joi.string().allow(null,'').trim(),
     isExternal: Joi.number().allow(null,''),
-    emailAddress: Joi.string().required().allow(null,''),
-    additionalPhone: Joi.string().allow(null,''),
-    additionalEmail:Joi.string().allow(null,''),
-    isdCode: Joi.string().allow(null,''),
-    additionalIsdCode: Joi.string().allow(null,''),
+    emailAddress: Joi.string().required().allow(null,'').trim(),
+    additionalPhone: Joi.string().allow(null,'').trim(),
+    additionalEmail:Joi.string().allow(null,'').trim(),
+    isdCode: Joi.string().allow(null,'').trim(),
+    additionalIsdCode: Joi.string().allow(null,'').trim(),
     //userId: Joi.number().required(),
     companyId:Joi.number().required(), //companyKeyId
    // prefix: Joi.string().required(),
    // firstName: Joi.string().required(), // fName
    // lastName: Joi.string().required(), // lName
-    companyTypeName: Joi.string().allow(null,''), // added
+    companyTypeName: Joi.string().allow(null,'').trim(), // added
     isActive:Joi.number().required()
 });
 const companyName = Joi.object().keys({
@@ -248,7 +248,7 @@ const companyName = Joi.object().keys({
 
 const getParentCompany = Joi.object().keys({
     companyKeyId: Joi.number().required(),
-    searchText: Joi.string().default("").allow(''), // Allowing an empty string for search_text with a default value of ''
+    searchText: Joi.string().default("").allow('').trim(), // Allowing an empty string for search_text with a default value of ''
     pageSize: Joi.number().required(), // Validation for page size as a required number
     pageNumber: Joi.number().required()
 });
@@ -256,7 +256,7 @@ const getParentCompany = Joi.object().keys({
 const approveCompany = Joi.object().keys({
     companyId: Joi.number().required(),
     status: Joi.number().required(), 
-    rejectReason:Joi.string().default("").allow(''), // Validation for page size as a required number
+    rejectReason:Joi.string().default("").allow('').trim(), // Validation for page size as a required number
     
 });
 
@@ -276,13 +276,13 @@ const createExtVendorCompany = Joi.object().keys({
 
 const upoadCertificate = Joi.object().keys({
     companyId: Joi.number().required(),
-    certificateName: Joi.string().allow('', null), // allowing empty string to be passed
+    certificateName: Joi.string().allow('', null).trim(), // allowing empty string to be passed
     certificateId : Joi.string().default("").allow(''),
     certificateIssuingBodyId: Joi.number().required(),
     dateOfIssue: Joi.string().required(), 
     userId: Joi.number().required(),
     certificateListId: Joi.number().required(),
-    credentialsUrl:Joi.string().default("").allow(''),
+    credentialsUrl:Joi.string().default("").allow('').trim(),
     dateOfExpiry:Joi.string().default("").allow(''),
     credentialsId: Joi.string().default("").allow(''),
     certificatePath:Joi.string().default("").allow(''),
@@ -298,12 +298,18 @@ const updateCertificate = Joi.object().keys({
     dateOfExpiry:Joi.string().allow(null,''),
     userId: Joi.number().required(),
     certificateListId: Joi.number().required(),
-    credentialsUrl:Joi.string().default("").allow(''),
+    credentialsUrl:Joi.string().default("").allow('').trim(),
     dateOfExpiry:Joi.string().default("").allow(''),
     credentialsId: Joi.string().default("").allow(''),
     certificatePath:Joi.string().default("").allow(''),
     otherCertName:Joi.string().default("").allow(''),
     certificateDoesNotExpireYn:Joi.string().default("").allow(''),
+});
+
+const getCompanyProfile = Joi.object().keys({
+    companyId: Joi.number().required(),
+    
+    
 });
 
 export default {
@@ -335,5 +341,6 @@ export default {
     updateCompanyAdmin,
     getParentCompany,
     updatePendingCompanyAdmin,
-    getCompaniesListingBasedOnVcp
+    getCompaniesListingBasedOnVcp,
+    getCompanyProfile
 }

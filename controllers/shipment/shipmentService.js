@@ -30,6 +30,7 @@ const viewShipment = async (value) => {
   let data;
   let receivedShipmentIds = "";
   let tempInvoices = await shipmentDAO.getShipmentDetailsInvoice(value);
+  await revertStockCancelShipments();
   if (tempInvoices.length != 0) {
     tempInvoices.map(
       (i) =>
@@ -1024,7 +1025,7 @@ const cancelShipmentServices = async (value) => {
   const userId = value.userId;
   const cancelReason = value.reason;
   const shipmentId = value.shipmentId;
-  // delete shipment from shipment table
+  // delete shipment from shipment table  
 
   const checkExist = await shipmentDAO.cancelShipment({
     cancelReason,
@@ -1073,6 +1074,9 @@ const cancelShipmentServices = async (value) => {
       }
     }
   }
+
+
+  
 
   return 1;
 };
@@ -3557,7 +3561,129 @@ const uploadShipmentQADocument = async(value) => {
   }
 }
 
+const revertStockCancelShipments = async() => {
+  const shipped = await shipmentDAO.getShippedShipments();
+  console.log('slength',shipped.length)
+  
+  const userId = 1;
+  if (shipped.length > 0){
+
+    for(let i =0 ; i < shipped.length; i++) {
+         
+      const shipmentId = shipped[i].shipment_id;
+
+      console.log('shippedId',shipmentId)
+
+  const checkExist = await shipmentDAO.cancelShipment({
+    cancelReason : 'test',
+    userId : 1,
+    shipmentId:shipmentId,
+  });
+
+  let consumeProductQty = 0
+
+  if (checkExist == 1) {
+    // if shipment is shipped and cancelled then we need to add back stock to supplier raw stock
+    // for making further shipment
+
+    
+    const shipmentOrderId = await shipmentDAO.getShipmentOrderId({
+      shipmentId,
+    });
+
+  
+      const data = await shipmentDAO.checkStockLotsCount({ shipmentId });
+      console.log('shippedId1',data) 
+      if(data.length != 0) { 
+      if (data.length > 1) {
+        
+        consumeProductQty = await shipmentDAO.getConsumeProductQtyTemp({
+          shipmentId,
+        });
+
+        for(let k = 0; k < consumeProductQty.length; k++){
+
+            const cqty = consumeProductQty[k].pqty
+            const stockLotId = consumeProductQty[k].stock_lot_id
+            console.log('stockLotId1',stockLotId)
+            console.log('cqty1',cqty)
+
+          const consumeProductQtyStock = await shipmentDAO.getConsumeProductQtyByStock({
+            stockLotId:stockLotId
+            });
+
+            const stockConsumeQty = consumeProductQtyStock.product_consume_qty
+
+            console.log('stockConsumeQty1',stockConsumeQty)
+            
+
+            const total = Number(stockConsumeQty) - Number(cqty)
+
+            if(total > consumeProductQty[k].product_qty){
+              total = 0
+            }
+
+            console.log('total1',total)
+
+            const isUpdated = await shipmentDAO.updateStockTemp({
+              total:total,
+              stockLotId:stockLotId,
+            });
+
+            if (isUpdated == 1) {
+              await shipmentDAO.updateOrderStatus({ userId, shipmentOrderId });
+            }
+        }
+
+       
+
+
+      } else {
+         consumeProductQty = await shipmentDAO.getConsumeProductQtyTemp({
+          shipmentId,
+        });
+
+        const cqty = consumeProductQty[0].pqty
+        const stockLotId = consumeProductQty[0].stock_lot_id
+        console.log('stockLotId',stockLotId)
+        console.log('cqty',cqty)
+
+       const consumeProductQtyStock = await shipmentDAO.getConsumeProductQtyByStock({
+        stockLotId:stockLotId
+        });
+
+        const stockConsumeQty = consumeProductQtyStock.product_consume_qty
+
+        console.log('stockConsumeQty',stockConsumeQty)
+
+        const total = Number(stockConsumeQty) - Number(cqty)
+
+        if(total > consumeProductQty[0].product_qty){
+          total = 0
+        }
+
+        console.log('total',total)
+
+        const isUpdated = await shipmentDAO.updateStockTemp({
+          total:total,
+          stockLotId:stockLotId,
+        });
+
+        if (isUpdated == 1) {
+          await shipmentDAO.updateOrderStatus({ userId, shipmentOrderId });
+        }
+      }
+
+    }
+   
+  }
+
+}
+  }
+}
+
 export default {
+  revertStockCancelShipments,
   viewExtShipmentProduct,
   getNewShipmentCount,
   receiveMultipleShipment,
