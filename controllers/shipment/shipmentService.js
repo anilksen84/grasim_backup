@@ -30,7 +30,7 @@ const viewShipment = async (value) => {
   let data;
   let receivedShipmentIds = "";
   let tempInvoices = await shipmentDAO.getShipmentDetailsInvoice(value);
-  await revertStockCancelShipments();
+ // await revertStockCancelShipments();
   if (tempInvoices.length != 0) {
     tempInvoices.map(
       (i) =>
@@ -3656,10 +3656,10 @@ const revertStockCancelShipments = async() => {
 
         console.log('stockConsumeQty',stockConsumeQty)
 
-        const total = Number(stockConsumeQty) - Number(cqty)
+        var total = Number(stockConsumeQty) - Number(cqty)
 
         if(total > consumeProductQty[0].product_qty){
-          total = 0
+         var total = 0
         }
 
         console.log('total',total)

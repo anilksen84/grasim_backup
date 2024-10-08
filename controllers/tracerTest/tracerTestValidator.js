@@ -155,7 +155,7 @@ const validateForSubscribersEmails = Joi.object().keys({
 const validateForTrfInTaggingTeam = Joi.object().keys({
   fromDate: Joi.date().format("YYYY-MM-DD").raw().allow(""),
   toDate: Joi.date().format("YYYY-MM-DD").raw().allow(""),
-  searchText: Joi.string().default("").allow(""),
+  searchText: Joi.string().default("").allow("").trim() ,
   companyKeyId: Joi.number().required(),
   userId: Joi.number().required(),
   pageSize: Joi.number().required(),
@@ -178,7 +178,7 @@ const validateForTrfCourierId = Joi.object().keys({
 const validateForTrfVerification = Joi.object().keys({
   trfId: Joi.number().required(),
   companyKeyId: Joi.number().required(),
-  testedBy: Joi.string().required(),
+  testedBy: Joi.string().required().trim() ,
   userId: Joi.number().required(),
 })
 
@@ -188,15 +188,15 @@ const validateForDownloadTrfVcp = Joi.object().keys({
   companyKeyId: Joi.number().required(),
   fromDate: Joi.date().format("YYYY-MM-DD").raw().allow(''),
   toDate: Joi.date().format("YYYY-MM-DD").raw().allow(''),
-  searchText: Joi.string().required().allow(''),
-  trfStatus: Joi.string().allow(''),
+  searchText: Joi.string().required().allow('').trim() ,
+  trfStatus: Joi.string().allow('').trim() ,
 })
 
 // VALIDATOR FOR getTrfCourierIds Service
 const validateForGetTrfCourierIds = Joi.object().keys({
   fromDate: Joi.string().required(),
   toDate: Joi.string().required(),
-  searchText: Joi.string().required(),
+  searchText: Joi.string().required().trim() ,
   pageSize: Joi.number().required(),
   pageNo: Joi.number().required(),
   pCompanyId: Joi.number().required(),
@@ -204,27 +204,27 @@ const validateForGetTrfCourierIds = Joi.object().keys({
 })
 // VALIDATOR FOR getAllTracerTRF CONTROLLER FOR getAllTracerTRF SERVICE
 const validateForGetAllTRF = Joi.object().keys({
-  searchText: Joi.string().allow(''),
+  searchText: Joi.string().allow('').trim() ,
   pageSize: Joi.number().required(),
   pageNumber: Joi.number().required(),
   fromDate: Joi.date().format("YYYY-MM-DD").raw().allow(''),
   toDate: Joi.date().format("YYYY-MM-DD").raw().allow(''),
   companyKeyId: Joi.number().required(),
   userId: Joi.number().required(),
-  trfStatus: Joi.string().allow(''),
+  trfStatus: Joi.string().allow('').trim() ,
 });
 
 // VALIDATOR FOR setTracerTestStatus CONTROLLER FOR rejectTracerTRF SERVICE
 const validateForRejectTRF = Joi.object().keys({
   trfId: Joi.number().required(),
-  rejectReasonText: Joi.string().required(),
-  rejectRemark: Joi.string().allow(""),
+  rejectReasonText: Joi.string().required().trim() ,
+  rejectRemark: Joi.string().allow("").trim() ,
   userId: Joi.number().required(),
 });
 
 // VALIDATOR FOR setTracerTestStatus CONTROLLER FOR upadteReferenceCourierId SERVICE
 const validateForUpdateReferenceCourierId = Joi.object().keys({
-  referenceCourierId: Joi.string().required(),
+  referenceCourierId: Joi.string().required().trim() ,
   trfId: Joi.number().required(),
   userId: Joi.number().required(),
 });
@@ -232,12 +232,12 @@ const validateForUpdateReferenceCourierId = Joi.object().keys({
 // VALIDATOR FOR getAllTracerTRF CONTROLLER FOR getTracerTRFListForNonBrand SERVICE
 const validateForTRFListByCompanyKeyId = Joi.object().keys({
   companyKeyId: Joi.number().required(),
-  searchText: Joi.string().allow(''),
+  searchText: Joi.string().allow('').trim() ,
   pageSize: Joi.number().required(),
   pageNumber: Joi.number().required(),
   fromDate: Joi.date().format("YYYY-MM-DD").raw().allow(''),
   toDate: Joi.date().format("YYYY-MM-DD").raw().allow(''),
-  trfStatus: Joi.string().allow(''),
+  trfStatus: Joi.string().allow('').trim() ,
 });
 
 // VALIDATOR FOR setTracerTestStatus CONTROLLER FOR notVerifyTracerTRF SERVICE
@@ -258,7 +258,7 @@ const validateForDelteTRF = Joi.object().keys({
 
 const validateDownloadBrandTrf = Joi.object().keys({
   companyKeyId: Joi.number().required(),
-  searchText: Joi.string().allow(''),
+  searchText: Joi.string().allow('').trim() ,
   fromDate: Joi.date().format("YYYY-MM-DD").raw().allow(''),
   toDate: Joi.date().format("YYYY-MM-DD").raw().allow(''),
   trfStatus: Joi.string().allow(''),
