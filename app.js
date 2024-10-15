@@ -3,6 +3,7 @@ import "express-async-errors";
 // import helmet from 'helmet';
 import cookieParser from "cookie-parser";
 import cors from "cors";
+import https from 'https'
 import morgan from "morgan";
 import { fileURLToPath } from "url";
 import {
@@ -37,7 +38,7 @@ app.use(express.static("uploadFolder"));
 if (process.env.CORS_ENABLED == "Y") {
   app.use(
     cors({
-      origin: [process.env.CORS_DOMAIN, 'https://localhost:8081'], // Allow only specific origin
+      origin: [process.env.CORS_DOMAIN, 'https://greentrack-gt.gtbharat.in/auth'], // Allow only specific origin
       methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"], // Allowed methods
       allowedHeaders: [
         "Content-Type",
@@ -98,11 +99,20 @@ app.use(badJsonHandler);
 
 // version 2 api routes
 app.get("/testing", (req, res) => {
+  const httpsAgent = new https.Agent({
+    rejectUnauthorized: false
+  });
+
   console.log("TESTING--------------")
-  axios.get("http://172.25.144.33:3000/getquery")
-  .then((response) => {
-      console.log("Blockchain",response)
-  } )
+  axios.get("https://greentrack-dev.gtbharat.in/api/getquery", {
+    headers: {
+      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36'
+    },
+    httpsAgent: httpsAgent
+  })
+    .then((response) => {
+      console.log("Blockchain", response)
+    })
 })
 app.use("/v2", v2Routes);
 
