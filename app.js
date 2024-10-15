@@ -3,6 +3,7 @@ import "express-async-errors";
 // import helmet from 'helmet';
 import cookieParser from "cookie-parser";
 import cors from "cors";
+import https from 'https'
 import morgan from "morgan";
 import { fileURLToPath } from "url";
 import {
@@ -98,8 +99,17 @@ app.use(badJsonHandler);
 
 // version 2 api routes
 app.get("/testing", (req, res) => {
+  const httpsAgent = new https.Agent({
+    rejectUnauthorized: false
+  });
+
   console.log("TESTING--------------")
-  axios.get("http://172.25.144.33:3000/getquery")
+  axios.get("https://greentrack-dev.gtbharat.in/api/getquery", {
+    headers: {
+      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36'
+    },
+    httpsAgent: httpsAgent
+  })
     .then((response) => {
       console.log("Blockchain", response)
     })
