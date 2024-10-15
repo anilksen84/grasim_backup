@@ -37,7 +37,7 @@ app.use(express.static("uploadFolder"));
 if (process.env.CORS_ENABLED == "Y") {
   app.use(
     cors({
-      origin: [process.env.CORS_DOMAIN, 'https://localhost:8081'], // Allow only specific origin
+      origin: [process.env.CORS_DOMAIN, 'https://greentrack-gt.gtbharat.in/auth'], // Allow only specific origin
       methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"], // Allowed methods
       allowedHeaders: [
         "Content-Type",
@@ -100,9 +100,9 @@ app.use(badJsonHandler);
 app.get("/testing", (req, res) => {
   console.log("TESTING--------------")
   axios.get("http://172.25.144.33:3000/getquery")
-  .then((response) => {
-      console.log("Blockchain",response)
-  } )
+    .then((response) => {
+      console.log("Blockchain", response)
+    })
 })
 app.use("/v2", v2Routes);
 
