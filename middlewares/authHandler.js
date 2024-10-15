@@ -96,7 +96,7 @@ const checkTokenValidation = (req, res, next) => {
         if (err.response?.status == 401) {
           res.status(httpStatus.UNAUTHORIZED).json({
             error: 1,
-            msg: "UNAUTHORIZED1"
+            msg: "UNAUTHORIZED"
           });
           return
         }
