@@ -1047,7 +1047,15 @@ const getTracerResult = async (value) => {
                                         vwc.longitude as seller_lng,
                                         vwc1.latitude as buyer_lat,
                                         vwc1.longitude as buyer_lng,
-                                        sc.certificate
+                                        sc.certificate,
+                                        vwc.state as seller_state,
+                                        vwc.city as seller_city,
+                                        vwc.country as seller_country,
+                                        vwc1.state as buyer_state,
+                                        vwc1.city as buyer_city,
+                                        vwc1.country as buyer_country
+                                        
+                                      
 
                                     FROM shipment s
                                     inner join vw_shipment_product_data st ON st.shipment_id = s.shipment_id
@@ -1077,6 +1085,12 @@ const getTracerResult = async (value) => {
                                         seller_lng,
                                         buyer_lat,
                                         buyer_lng,
+                                        '',
+                                        '',
+                                        '',
+                                        '',
+                                        '',
+                                        '',
                                         ''
                                     FROM vw_ext_shipment_product_data
                                     WHERE shipment_id IN (${value.shipmentIdVals})
@@ -4839,6 +4853,77 @@ const uploadShipmentQADocument = async (value) => {
   return 1;
 };
 
+const getShippedShipments = async () => {
+  const res = await sequelize.query(
+    `SELECT 	shipment.shipment_id                      
+                                FROM shipment     
+                               
+                                WHERE 
+                                   
+								                shipment.is_deleted = 0 and shipment.is_rejected=0 
+                                and shipment.is_cancelled =0 and shipment.is_shipped =1 and shipment.is_received = 0 
+                                and shipment.created_date < '2024-05-01'
+                                ORDER BY shipment.created_date DESC limit 5;`,
+    {
+      
+      type: QueryTypes.SELECT,
+    }
+  );
+
+  return res;
+};
+
+const getConsumeProductQtyTemp = async (value) => {
+  const res = await sequelize.query(
+    `select sum(spl4.consume_product_qty) as pqty,sl7.stock_lot_id,sl7.product_qty from stock_lots as sl7
+                                        INNER JOIN shipment_product_lots as spl4 
+                                        ON spl4.consume_stock_lot_id = sl7.stock_lot_id AND spl4.is_deleted=0
+                                        WHERE spl4.shipment_product_id IN 
+                                            (SELECT shipment_product_id FROM shipment_product
+                                                WHERE shipment_id = $shipmentId and is_deleted=0) and sl7.is_deleted=0 group by sl7.stock_lot_id`,
+    {
+      bind: value,
+      type: QueryTypes.SELECT,
+    
+    }
+  );
+
+  return res
+};
+
+const getConsumeProductQtyByStock = async (value) => {
+  const res = await sequelize.query(
+    `select product_consume_qty from stock_lots 
+                                       
+                                        WHERE stock_lot_id = $stockLotId`,
+    {
+      bind: value,
+      type: QueryTypes.SELECT,
+    
+    }
+  );
+
+  return res[0]
+};
+
+const updateStockTemp = async (value) => {
+  const res = await sequelize.query(
+    `UPDATE stock_lots
+                                SET product_consume_qty = $total
+                                    
+                                        
+                                        WHERE stock_lot_id = $stockLotId`,
+    {
+      bind: value,
+      type: QueryTypes.SELECT,
+    
+    }
+  );
+
+  return 1
+};
+
+
 export default {
   viewExtShipmentProduct,
   updateShipmentDocument,
@@ -5074,6 +5159,10 @@ export default {
   getStockLotsByProductIdGFMFFM,
   getStockLotsByProductIdBlend,
   getStockLotsByProductIdBlendGFM,
-  insertIntoShipmentProductShipmentCsv
+  insertIntoShipmentProductShipmentCsv,
+  getShippedShipments,
+  getConsumeProductQtyTemp,
+  getConsumeProductQtyByStock,
+  updateStockTemp
   
 };

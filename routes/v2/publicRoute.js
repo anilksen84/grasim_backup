@@ -21,5 +21,6 @@ publicRoute.get("/audit-trail/:assetsId", shipmentController.getShipmentIdByAsse
 
 //TracerTest Qr code
 //publicRoute.get("/tracer-test/:id", tracerTestController.viewTracerTest);
+publicRoute.get("/tracer-test/:id", tracerTestController.getAllTracerTRFById);
 
 export default publicRoute;
