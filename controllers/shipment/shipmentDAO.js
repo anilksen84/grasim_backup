@@ -1047,7 +1047,15 @@ const getTracerResult = async (value) => {
                                         vwc.longitude as seller_lng,
                                         vwc1.latitude as buyer_lat,
                                         vwc1.longitude as buyer_lng,
-                                        sc.certificate
+                                        sc.certificate,
+                                        vwc.state as seller_state,
+                                        vwc.city as seller_city,
+                                        vwc.country as seller_country,
+                                        vwc1.state as buyer_state,
+                                        vwc1.city as buyer_city,
+                                        vwc1.country as buyer_country
+                                        
+                                      
 
                                     FROM shipment s
                                     inner join vw_shipment_product_data st ON st.shipment_id = s.shipment_id
@@ -1077,6 +1085,12 @@ const getTracerResult = async (value) => {
                                         seller_lng,
                                         buyer_lat,
                                         buyer_lng,
+                                        '',
+                                        '',
+                                        '',
+                                        '',
+                                        '',
+                                        '',
                                         ''
                                     FROM vw_ext_shipment_product_data
                                     WHERE shipment_id IN (${value.shipmentIdVals})

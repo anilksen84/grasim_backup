@@ -133,16 +133,16 @@ const validateForForestDocument = Joi.object().keys({
 });
 
 const register = Joi.object().keys({
-    companyName: Joi.string().max(300).required(),
+    companyName: Joi.string().max(300).required().trim() ,
     parentCompanyId: Joi.number().allow(null,''),
-    parentCompanyName: Joi.string().max(300).allow(null,''),
+    parentCompanyName: Joi.string().max(300).allow(null,'').trim() ,
     companyRolesIds: Joi.array().allow(null,''),
     productId: Joi.number().allow(null,''),
     conversionFactor: Joi.string().allow(null,'').trim(),
     companyTypeId: Joi.number().required(),
-    address: Joi.string().max(300).allow(null,''),
-    url: Joi.string().max(300).allow(null,''),
-    description: Joi.string().max(500).allow(null,''),
+    address: Joi.string().max(300).allow(null,'').trim() ,
+    url: Joi.string().max(300).allow(null,'').trim() ,
+    description: Joi.string().max(500).allow(null,'').trim() ,
     gst: Joi.string().max(100).required(),
     country: Joi.string().allow(null,''),
     state: Joi.string().required(),
@@ -271,7 +271,7 @@ const createExtVendorCompany = Joi.object().keys({
     companyId: Joi.number().required(),
    // searchText: Joi.string().default("").allow(""), // allowing empty string to be passed
     userId: Joi.number().required(),
-    companyName: Joi.string().required(),
+    companyName: Joi.string().required().trim() ,
 });
 
 const upoadCertificate = Joi.object().keys({

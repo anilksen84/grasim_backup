@@ -21,7 +21,7 @@ const getOrders = Joi.object().keys({
   fromDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default(""),
   toDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default(""),
  searchText: Joi.string().allow("").trim(),
- dbParamText: Joi.string().allow(""),
+ dbParamText: Joi.string().allow("").trim() ,
  pageSize: Joi.number().required(),
  pageNumber: Joi.number().required(),
 });

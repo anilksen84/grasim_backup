@@ -19,8 +19,8 @@ const companyIdValidator = Joi.object().keys({
 // VALIDATOR FOR CREATE COMPANY BU
 const createCompanyBusinessUnitValidator = Joi.object().keys({
     companyId: Joi.number().required(),
-    companyBuName: Joi.string().max(300).required(),
-    companyBuAddress: Joi.string().max(300).allow(''),
+    companyBuName: Joi.string().max(300).required().trim() ,
+    companyBuAddress: Joi.string().max(300).allow('').trim() ,
     country: Joi.string().required(),
     state: Joi.string().required(),
     city: Joi.string().required(),
@@ -33,16 +33,16 @@ const createCompanyBusinessUnitValidator = Joi.object().keys({
 const updateCompanyBusinessUnitValidator = Joi.object().keys({
     companyId: Joi.number().required().allow(null,''),
     companyBuId: Joi.number().required(),
-    companyName: Joi.string().max(300).required().allow(null,''),
-    companyBuName: Joi.string().max(300).required().allow(null,''),
-    companyBuAddress: Joi.string().max(300).allow(null,''),
+    companyName: Joi.string().max(300).required().allow(null,'').trim() ,
+    companyBuName: Joi.string().max(300).required().allow(null,'').trim() ,
+    companyBuAddress: Joi.string().max(300).allow(null,'').trim() ,
     country: Joi.string().required().allow(null,''),
     state: Joi.string().required().allow(null,''),
     city: Joi.string().required().allow(null,''),
     zip: Joi.string().required().max(10).allow(null,''),
-    emailAddress: Joi.string().required().allow(null,''),
+    emailAddress: Joi.string().required().allow(null,'').trim() ,
     isdCode: Joi.string().required().allow(null,''),
-    phoneNumber: Joi.string().max(20).required().allow(null,''),
+    phoneNumber: Joi.string().max(20).required().allow(null,'').trim() ,
 }).options({ abortEarly: false })
 
 const getCompanyBusinessUnitValidator = Joi.object().keys({
