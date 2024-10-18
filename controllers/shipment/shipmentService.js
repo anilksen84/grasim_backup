@@ -3355,8 +3355,23 @@ const getShipmentIdByAssetsIdServices = async (value) => {
 
   if (result.length > 0) {
     const shipmentId = result[0].shipment_id;
+    
+    const shipmentTraceData =  await getShipmentTraceForAssetIdService({ shipmentId: shipmentId });  
 
-    return await getShipmentTraceForAssetIdService({ shipmentId: shipmentId });
+  //   // console.log('data',data)
+   shipmentTraceData.forEach( async object => {
+    let docData = []
+      var documentData1 = await shipmentDAO.getProductDetailsByOrderShipment({ shipmentId: object.shipment_id })
+      console.log('HHHHH',object.shipment_id)
+      
+      docData.push(documentData1)
+      object.productData = docData;
+     // console.log('DATA2',data)
+    // console.log('shipmentTraceData',shipmentTraceData)
+    // console.log('docData1',docData)
+  }); 
+  await new Promise(resolve => setTimeout(resolve, 5000));
+  return shipmentTraceData
   } else {
     throw new APIError(httpStatus.NOT_FOUND, "Shipment Id not Found ");
   }

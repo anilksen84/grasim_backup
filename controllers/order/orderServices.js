@@ -650,7 +650,7 @@ const uploadOrder = async (value, companyId, userId) => {
 
 
     if (supplierCompanyId < 1) {
-      var err_message = 'Row no # ' + rowcount + ' Company does not exists for purchase order # ' + entities[i].purchase_order;
+      var err_message = 'Row Number # ' + rowcount + ' Company does not exists for purchase order # ' + entities[i].purchase_order;
       err_message = { rowcount: err_message }
       errors.push(err_message);
 
@@ -662,7 +662,7 @@ const uploadOrder = async (value, companyId, userId) => {
 
     if (b_result == 0) {
 
-      var err_message = 'Row no # ' + rowcount + ' ' + entities[i].supplier_company_name + ' does not exists in Supplier list for purchase order # ' + entities[i].purchase_order;
+      var err_message = 'Row Number # ' + rowcount + ' ' + entities[i].supplier_company_name + ' does not exists in Supplier list for purchase order # ' + entities[i].purchase_order;
       err_message = { rowcount: err_message }
       errors.push(err_message);
 
@@ -678,7 +678,7 @@ const uploadOrder = async (value, companyId, userId) => {
         punit = 'blank';
       }
 
-      var err_message = 'Row no # ' + rowcount + ' Product #' + entities[i].product + 'Unit # ' + punit + ' not valid for # ' + entities[i].purchase_order;
+      var err_message = 'Row Number # ' + rowcount + ' Product #' + entities[i].product + 'Unit # ' + punit + ' not valid for # ' + entities[i].purchase_order;
       err_message = { rowcount: err_message }
       errors.push(err_message);
 
@@ -690,7 +690,7 @@ const uploadOrder = async (value, companyId, userId) => {
     console.log("ORDERDATE", orderdate)
     if (orderdate == 0) {
 
-      var err_message = 'Row no # ' + rowcount + ' Incorrect Date Format other than DD-MM-YYYY for purchase order  ' + entities[i].purchase_order;
+      var err_message = 'Row Number # ' + rowcount + ' Incorrect Date Format other than DD-MM-YYYY for purchase order  ' + entities[i].purchase_order;
       err_message = { rowcount: err_message }
       errors.push(err_message);
 
@@ -704,7 +704,7 @@ const uploadOrder = async (value, companyId, userId) => {
       console.log("ORDEREXPECTED", orderexpecteddate)
       if (orderexpecteddate == 0) {
 
-        var err_message = 'Row no # ' + rowcount + ' Incorrect order expected Date Format other than DD-MM-YYYY for purchase order  ' + entities[i].purchase_order;
+        var err_message = 'Row Number # ' + rowcount + ' Incorrect order expected Date Format other than DD-MM-YYYY for purchase order  ' + entities[i].purchase_order;
         err_message = { rowcount: err_message }
         errors.push(err_message);
 
@@ -740,14 +740,14 @@ const uploadOrder = async (value, companyId, userId) => {
       let checkPurchaseAndSupplierCount = value.getByPurchaseOrderAndSupplierCompanyName(entities[i].purchase_order, entities[i].supplier_company_name)
 
       if (checkPurchaseAndSupplierCount.length < 2) {
-        var err_message = 'Row no # ' + rowcount + ' Invoice No #' + entities[i].purchase_order + ' already exists # ' + entities[i].supplier_company_name;
+        var err_message = 'Row Number # ' + rowcount + ' Invoice No #' + entities[i].purchase_order + ' already exists # ' + entities[i].supplier_company_name;
         err_message = { rowcount: err_message }
         errors.push(err_message);
       }
     }
     else if (checkExists12 > 0) {
 
-      var err_message = 'Row no # ' + rowcount + ' Invoice number already exits #  ' + entities[i].purchase_order;
+      var err_message = 'Row Number # ' + rowcount + ' Invoice number already exits #  ' + entities[i].purchase_order;
       err_message = { rowcount: err_message }
       errors.push(err_message);
 
@@ -790,7 +790,7 @@ const uploadOrder = async (value, companyId, userId) => {
 
     if (orderId == -1) {
 
-      var err_message = 'Row no # ' + rowcount + ' Order is already placed # ' + entities[i].purchase_order;
+      var err_message = 'Row Number # ' + rowcount + ' Order is already placed # ' + entities[i].purchase_order;
       err_message = { rowcount: err_message }
       errors.push(err_message);
 
@@ -838,7 +838,7 @@ const uploadOrder = async (value, companyId, userId) => {
 
       if (b_result_add_order_product == -1) {
 
-        var err_message = 'Row no # ' + rowcount + ' Product # ' + entities[i].product + ' already added in # ' + entities[i].purchase_order;
+        var err_message = 'Row Number # ' + rowcount + ' Product # ' + entities[i].product + ' already added in # ' + entities[i].purchase_order;
         err_message = { rowcount: err_message }
         errors.push(err_message);
 
@@ -846,7 +846,7 @@ const uploadOrder = async (value, companyId, userId) => {
 
       if (b_result_add_order_product == -2) {
 
-        var err_message = 'Row no # ' + rowcount + ' Product # ' + entities[i].product + ' does not exist for this Purchase order # ' + entities[i].purchase_order;
+        var err_message = 'Row Number # ' + rowcount + ' Product # ' + entities[i].product + ' does not exist for this Purchase order # ' + entities[i].purchase_order;
         err_message = { rowcount: err_message }
         errors.push(err_message);
 
@@ -872,14 +872,14 @@ const uploadOrder = async (value, companyId, userId) => {
               } else {
                 console.log('err')
                 console.log("KHANSLINKING1")
-                var err_message = 'Row no # ' + rowcount + ' Link purchase order # ' + entities[i].link_purchase_order + ' does not exists for purchase order # ' + entities[i].purchase_order;
+                var err_message = 'Row Number # ' + rowcount + ' Link Purchase Order # ' + entities[i].link_purchase_order + ' does not exists for purchase order # ' + entities[i].purchase_order;
                 err_message = { rowcount: err_message }
                 errors.push(err_message);
 
               }
             }
             else {
-              var err_message = 'Row no # ' + rowcount + ' Link purchase order # ' + entities[i].link_purchase_order + ' does not exists for purchase order # ' + entities[i].purchase_order;
+              var err_message = 'Row Number # ' + rowcount + ' Link Purchase Order # ' + entities[i].link_purchase_order + ' does not exists for purchase order # ' + entities[i].purchase_order;
               err_message = { rowcount: err_message }
               errors.push(err_message);
             }
@@ -889,7 +889,7 @@ const uploadOrder = async (value, companyId, userId) => {
 
       } else {
 
-        var err_message = 'Row no # ' + rowcount + ' Found issue in product addition...';
+        var err_message = 'Row Number # ' + rowcount + ' Found issue in product addition...';
         err_message = { rowcount: err_message }
         errors.push(err_message);
 
