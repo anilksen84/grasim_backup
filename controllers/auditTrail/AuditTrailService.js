@@ -65,10 +65,20 @@ console.log('companyId',companyId)
 
 }
 
+// Service to ge the audit trail data from blockchain
+const getAuditDataFromBlockchain = async(assetId)=>{
+    
+    // const result = await AuditTrailDAO.getAuditDataFromBlockchain(); 
+    const result = await AuditTrailDAO.getAllAuditTrailDataFromBlockchain(assetId); 
+    return result;
+  
+}
+
 export default {
     getAuditDisplay,
     getAuditListing,
     updateAuditListing,
-    getCompanyIdByAssetsId
+    getCompanyIdByAssetsId,
+    getAuditDataFromBlockchain
     
 }

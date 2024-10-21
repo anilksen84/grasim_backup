@@ -58,6 +58,7 @@ const USERS = {
 const PRODUCTS = {
     PRODUCT_TYPE_ID: "productTypeId",
     COMPANY: "company",
+    ORDERCATAELOGUE : "orderCatalogue",
     COMPANY_ROLE: "companyRole",
     FETCHED_SUCCESS_MESSAGE: "FETCHED SUCCESSFULLY!!",
     CREATED_SUCCESS_MESSAGE: "ADDED SUCCESSFULLY!!",

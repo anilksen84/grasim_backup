@@ -67,6 +67,10 @@ const getProductsByCompanyID = Joi.object().keys({
     sellerCompanyKeyId: Joi.number().required()
 }).options({ abortEarly: false })
 
+const getProductsForOrderCatalogue = Joi.object().keys({
+    buyerCompanyKeyId: Joi.number().required()
+}).options({ abortEarly: false })
+
 export default {
     getAllProductsValidator,
     getProductsByCompanyRoleIdValidator,
@@ -77,5 +81,6 @@ export default {
     productTypeId,
     checkProduct,
     checkDuplicateProduct,
-    getProductsByCompanyID
+    getProductsByCompanyID,
+    getProductsForOrderCatalogue
 }

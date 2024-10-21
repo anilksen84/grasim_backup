@@ -416,7 +416,7 @@ const uploadPdf = async (req, res) => {
     if (!req.files) {
         res.status(httpStatus.NOT_ACCEPTABLE).send({
             success: false,
-            msg: "PLEASE ATTACH A FILE"
+            Message: "PLEASE ATTACH A FILE"
         })
         return
     }
