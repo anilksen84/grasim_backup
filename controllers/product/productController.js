@@ -64,6 +64,19 @@ const getProducts = async (req, res) => {
             );
         logger.info(`${LoggerMessages.infoMessages.exited} getProductsByCompanyID`, { filepath: filePath })
     }
+    else if (PRODUCTS.SHIPMENT_CATALOGUE == type) {
+        logger.info(`${LoggerMessages.infoMessages.entered} getShipmentCatalogueProducts`, { filepath: filePath })
+        const products = await productService.getShipmentCatalogueProducts(req.user.companyId)
+        res.status(httpStatus.OK).
+            send(
+                {
+                    success: true,
+                    msg: PRODUCTS.FETCHED_SUCCESS_MESSAGE,
+                    data: products
+                }
+            );
+        logger.info(`${LoggerMessages.infoMessages.exited} getShipmentCatalogueProducts`, { filepath: filePath })
+    }
     else {
         // API TO GET ALL PRODUCTS
         // console.log("PRODUCTS in CONTROLLER")

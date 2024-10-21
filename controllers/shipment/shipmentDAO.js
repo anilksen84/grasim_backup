@@ -506,7 +506,7 @@ const updateAddStockPlaceSecond = async (value, t) => {
 
 const getStockLotProductId = async (value) => {
   const res = await sequelize.query(
-    `SELECT product_id, fibre_product_names, fibre_product_qty_per_unit FROM stock_lots 
+    `SELECT product_id, fibre_product_names, fibre_product_qty_per_unit, birla_fibre_names, birla_fibre_qty_per_unit FROM stock_lots 
                                             WHERE stock_lot_id = $stockLotId AND is_deleted=0 limit 1`,
     {
       bind: value,
@@ -561,7 +561,9 @@ const updateConsumeProductQty = async (value) => {
     `UPDATE shipment_product_lots
                             SET consume_product_qty = $consumeProductQty,
                                 fibre_product_names = $fibreProductNames,
-                                fibre_product_quantities = $fibreProductQuantities
+                                fibre_product_quantities = $fibreProductQuantities,
+                                birla_fibre_names = $birlaFibreNames,
+                                birla_fibre_quantities = $birlaFibreQuantities
                             WHERE shipment_product_lot_id = $shipmentProductLotId`,
     {
       bind: value,
@@ -660,6 +662,8 @@ const insertShipmentProductLots = async (value) => {
                                 consume_product_qty, 
                                 fibre_product_names,
                                 fibre_product_quantities,
+                                birla_fibre_names,
+                                birla_fibre_quantities,
                                 created_by)
                                 
                             SELECT 	(select MAX(shipment_product_lot_id) from shipment_product_lots) + 1,
@@ -670,6 +674,8 @@ const insertShipmentProductLots = async (value) => {
                                 $consumeProductQty, 
                                 $fibreProductNames,
                                 $fibreProductQuantities,
+                                $birlaFibreNames,
+                                $birlaFibreQuantities,
                                 $userId 
                                 
                             FROM stock_lots 
@@ -1013,6 +1019,7 @@ const getShipmentIdByInvoiceNumberCsv = async (value) => {
   }
 };
 
+// DAO TO GET AUDIT TRAIL DATA
 const getTracerResult = async (value) => {
   const res = await sequelize.query(
     `SELECT distinct
@@ -1041,6 +1048,10 @@ const getTracerResult = async (value) => {
                                         st.product_qty,
                                         st.product_uom,
                                         st.blend_percentage,
+                                        st.fibre_product_names,
+                                        st.fibre_product_qty_per_unit,
+                                        st.birla_fibre_names,
+                                        st.birla_fibre_qty_per_unit,
                                         s.modified_date,
                                         u.email as owner,
                                         vwc.latitude as seller_lat,
@@ -1079,6 +1090,10 @@ const getTracerResult = async (value) => {
                                         product_qty,
                                         product_uom,
                                         blend_percentage,
+                                         '',
+                                        '',
+                                        '',
+                                        '',
                                         modified_date,
                                         null, 
                                         seller_lat,
@@ -1636,9 +1651,14 @@ const updateOrderStatusReturn = async (value) => {
 };
 
 const updateShipmentProductLot = async (value) => {
+  console.log("valuesssssssssssssssss", value)
   const res = await sequelize.query(
     ` UPDATE shipment_product_lots
                                             SET consume_product_qty = $consumeProductQty,
+                                                fibre_product_names = $fibreProductNames,
+                                                fibre_product_quantities = $fibreProductQuantities,
+                                                birla_fibre_names = $birlaFibreNames,
+                                                birla_fibre_quantities = $birlaFibreQuantities,
                                                 modified_by = $userId,
                                                 modified_date = now()
                                             WHERE shipment_product_lot_id = $shipmentProductLotId;`,
@@ -2395,13 +2415,19 @@ const downloadIncomingShipments = async (
                                     sc.certificate,
                                     sp.shipment_product_lot_no,
                                     p.product_name,
+                                    p.birla_fibre_name,
+                                    p.product_classification,
+                                    p.count_value,
                                     sp.product_description,
                                     sp.product_qty,
                                     sp.product_uom,
                                     sp.blend_percentage,
                                     sp.product_qty_received,
-                                    
-                                    sp.product_received_description                         
+                                    sp.product_received_description,
+                                    sl.fibre_product_names,
+                                    sl.birla_fibre_names,
+                                    sl.birla_fibre_qty_per_unit,
+                                    sl.fibre_product_qty_per_unit                       
                                 FROM shipment     
                                 INNER JOIN shipment_product sp ON sp.shipment_id = shipment.shipment_id AND sp.is_deleted=0
                                 INNER JOIN product p ON p.product_id = sp.product_id
@@ -2411,6 +2437,7 @@ const downloadIncomingShipments = async (
                                 LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id     
                                 LEFT JOIN order_shipments os ON os.shipment_id = shipment.shipment_id
                                 LEFT JOIN orders o ON o.order_id = os.order_id
+                                INNER JOIN stock_lots sl ON sl.shipment_id = shipment.shipment_id AND sl.product_id = sp.product_id
                                 
                                 WHERE 
                                     buyer_company_key_id = ANY($1::int[])
@@ -2478,6 +2505,9 @@ const downloadOutgoingShipments = async (
                                             sc.certificate,
                                             sp.shipment_product_lot_no,
                                             p.product_name,
+                                            p.birla_fibre_name,
+                                            p.product_classification,
+                                            p.count_value,
                                             sp.product_description,
                                             sp.product_qty,
                                             sp.product_uom,
@@ -3025,15 +3055,17 @@ const insertStockLotDataFromShipmentProductTableByShipmentId = async (
   userId,
   fibreProductNames,
   fibreProductQuantitiesPerUnit,
+  birlaFibreNames,
+  birlaFibreQuantitiesPerUnit,
   t
 ) => {
   console.log(" fibreProductNames, fibreProductQuantitiesPerUnit,", fibreProductNames, fibreProductQuantitiesPerUnit);
   return await sequelize.query(
     `INSERT INTO stock_lots (stock_lot_id, lot_number, shipment_id, 
 							product_id, product_qty, product_consume_qty, product_uom, blend_percentage,
-							company_key_id, supplier_company_key_id, 
-							created_date, created_by, fibre_product_names, fibre_product_qty_per_unit) VALUES
-                            ($1, $2, $3, $4, $5, 0, $6, $7, $8, $9, now(), $10, $11, $12
+							company_key_id, supplier_company_key_id, created_date, created_by, 
+              fibre_product_names, fibre_product_qty_per_unit, birla_fibre_names, birla_fibre_qty_per_unit) VALUES
+                            ($1, $2, $3, $4, $5, 0, $6, $7, $8, $9, now(), $10, $11, $12, $13, $14
                             )
                             `,
     {
@@ -3050,6 +3082,8 @@ const insertStockLotDataFromShipmentProductTableByShipmentId = async (
         userId,
         fibreProductNames,
         fibreProductQuantitiesPerUnit,
+        birlaFibreNames,
+        birlaFibreQuantitiesPerUnit,
       ],
       type: QueryTypes.INSERT,
       transaction: t,
@@ -4780,10 +4814,9 @@ AND product_type_id IN (
 const getShipmentProductsWithLotsByShipmentId = async (shipmentId) => {
   return await sequelize.query(
     `SELECT sp.shipment_product_lot_no, sp.shipment_id, sp.shipment_product_id,
-                                sp.product_id, p.product_name, p.product_type_id, sp.product_qty, sp.product_qty_received, sp.product_uom, sp.blend_percentage,
-                                s.buyer_company_key_id, s.seller_company_key_id
-								 , spl.shipment_product_lot_id,
-                                 spl.consume_lot_number, spl.consume_product_id, spl.consume_product_qty, spl.fibre_product_names, spl.fibre_product_quantities   
+                                sp.product_id, p.product_name, p.birla_fibre_name, p.product_type_id, sp.product_qty, sp.product_qty_received, sp.product_uom, sp.blend_percentage,
+                                s.buyer_company_key_id, s.seller_company_key_id, spl.shipment_product_lot_id, spl.consume_lot_number, spl.consume_product_id, spl.consume_product_qty,
+                                spl.fibre_product_names, spl.fibre_product_quantities, spl.birla_fibre_names, spl.birla_fibre_quantities   
 								FROM shipment_product sp
 								inner join shipment s ON s.shipment_id = sp.shipment_id
 								inner join product p ON p.product_id = sp.product_id

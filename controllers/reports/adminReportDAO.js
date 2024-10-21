@@ -10,6 +10,9 @@ SELECT
 distinct
 sp.product_id,
 pr.product_name,
+pr.birla_fibre_name,
+pr.product_classification,
+pr.count_value,
 pt.product_type_name,
 
 CASE
@@ -275,6 +278,12 @@ s.modified_by,
 u1.first_name as modified_by_first_name,
 u1.last_name as modified_by_last_name,
 u1.email as modified_by_email,
+sp.mpg,
+sp.glm,
+sp.fabric_gsm,
+sp.fabric_width,
+sp.epi,
+sp.ppi,
 sp.shipment_product_id,
 sp.shipment_product_lot_no,
 
@@ -527,6 +536,9 @@ const getAllStockProductData = async () => {
     const res = await sequelize.query(`SELECT  
             s.Invoice_number,
             p.product_name,
+            p.birla_fibre_name,
+            p.product_classification,
+            p.count_value,
             vwc.company_name,           
             pt.product_type_name,
             (sl.product_qty - sl.product_consume_qty) as product_qty,
@@ -569,6 +581,9 @@ const getOrderShipmentData = async () => {
             vwc1.company_name as supplier_company_name,
             s.Invoice_number,
             p.product_name,
+            p.birla_fibre_name,
+            p.product_classification,
+            p.count_value,
             sp.product_qty_received,
             sp.product_uom,
             sp.product_description

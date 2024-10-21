@@ -143,6 +143,12 @@ const getBirlaFibreType = async (values) => {
     return result.map((data) => new BirlaFibreDTOMapper().map(data))
 }
 
+// SERVICE TO GET PRODUCTS FOR PRODUCT CATALOGUE
+const getShipmentCatalogueProducts = async (result) => {
+    const products = await productDAO.getShipmentCatalogueProducts(result) // PASSING A COMPANY ID
+    return products.map((product) => new ProductDTOMapper().map(product))
+}
+
 export default {
     getAllProducts,
     getProductByID,
@@ -156,5 +162,6 @@ export default {
     getProductUom,
     checkOrderProductExists,
     checkDuplicateProduct,
-    getBirlaFibreType
+    getBirlaFibreType,
+    getShipmentCatalogueProducts
 }

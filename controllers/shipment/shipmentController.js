@@ -411,10 +411,11 @@ const patchShipmentProductLot = async (req, res) => {
   );
 
   const { userId } = req.user;
-  const { shipmentProductLotId, consumeProductQty } = req.body;
+  const { stockLotId, shipmentProductLotId, consumeProductQty } = req.body;
 
   const validationData =
     await shipmentValidator.updateShipmentProductLot.validateAsync({
+      stockLotId,
       shipmentProductLotId,
       consumeProductQty,
       userId,
