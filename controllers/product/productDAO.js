@@ -136,6 +136,29 @@ const getProductsByCompanyID = async (value) => {
       );
 }
 
+// GET PRODUCTS BY PASSING A COMPANY ID
+const getProductsForOrderCatalogue = async (value) => {
+    return await sequelize.query(
+        `SELECT pd.product_id, pd.product_name, pt.product_type_name from product as pd   
+        INNER JOIN product_type pt ON pt.product_type_id = pd.product_type_id 
+        WHERE pd.product_type_id IN (
+                        SELECT product_type_id FROM product_access_map
+                               WHERE company_type_id IN (
+                                 SELECT company_role_id FROM company_roles_mapping
+                                          WHERE company_key_id= $buyerCompanyKeyId
+                                                  )
+                                      AND map_type='ORP'
+                                               )
+             
+                                AND pd.is_deleted=0
+                                AND (SELECT company_type_shortname FROM vw_companies WHERE company_key_id= $buyerCompanyKeyId) = 'BH' OR company_key_id is NULL`,
+        {
+          bind: value,
+          type: QueryTypes.SELECT,
+        }
+      );
+}
+
 // GET PRODUCTS BY PASSING COMPANY ROLE ID
 const getProductsByCompanyRoleId = async (companyId, companyRoleId) => {
     return await sequelize.query(`SELECT * from product
@@ -326,5 +349,6 @@ export default {
     getAllProducts1,
     checkOrderProductExists,
     checkProductExists,
-    getShipmentCatalogueProducts
+    getShipmentCatalogueProducts,
+    getProductsForOrderCatalogue
 }

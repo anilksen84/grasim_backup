@@ -71,7 +71,10 @@ class ShipmentDTOMapper extends IDTOMapper {
                     product_classification:shipmentData.product_classification, count_value:shipmentData.count_value, product_qty:shipmentData.product_qty,product_uom:shipmentData.product_uom,product_description:shipmentData.product_description,
                     blend_percentage:shipmentData.blend_percentage,product_qty_received:shipmentData.product_qty_received,product_received_description:shipmentData.product_received_description}]
                shipment.shipmentProducts = productArray.map((product) => new ShipmentProductDTOMapper().map(product))
-            } else { // this condition is executed in the case of Incoming Shipment
+            } else if(shipmentData.productData != undefined){ // this condition is executed in the case of Incoming Shipment
+const rawData = shipmentData.productData[0]
+                shipment.shipmentProducts = rawData.map((product) => new ShipmentProductDTOMapper().map(product))
+            } else{ // this condition is executed in the case of Incoming Shipment
 
                 shipment.shipmentProducts = []
             }

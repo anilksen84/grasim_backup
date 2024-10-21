@@ -17,7 +17,7 @@ import ExternalVendorShipmentDTOMapper from "../../utils/dtoMapper/ExternalVendo
 import ShipmentDocumentDTOMapper from "../../utils/dtoMapper/ShipmentDocumentDTOMapper.js";
 import { getNextIdToInsert, getStatus } from "../../helpers/commonFunctions.js";
 import ExternalVendorShipmentProductDTOMapper from "../../utils/dtoMapper/ExternalVendorShipmentProductDTOMapper.js";
-
+import shipmentDAO from "./shipmentDAO.js";
 var filePath = fileURLToPath(import.meta.url);
 
 // 1) MESSAGES TO BE SENT FROM A COMMON FILE
@@ -690,6 +690,7 @@ const getShipmentById = async (req, res) => {
       shipmentId: req.params.shipmentId,
     });
     const data = await shipmentServices.viewShipment(validationData);
+   // console.log('check123',data.products)
     const responseData = new ShipmentDTOMapper().map(
       data.shipment[0],
       data.products
@@ -924,6 +925,12 @@ const getShipmentIdByAssetsId = async (req, res) => {
   const result = await shipmentServices.getShipmentIdByAssetsIdServices(
     validationData
   );
+
+ 
+
+  console.log('result123',result)
+
+ 
   const responseData = result.map((result) =>
     new ShipmentDTOMapper().map(result)
   );
@@ -1007,6 +1014,7 @@ const viewShipment = async (req, res) => {
       shipmentId: req.params.shipmentId,
     });
     const data = await shipmentServices.viewShipment(validationData);
+    
     const responseData = new ShipmentDTOMapper().map(
       data.shipment[0],
       data.products

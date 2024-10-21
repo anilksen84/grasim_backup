@@ -78,9 +78,26 @@ const updateAuditListing = async(req,res)=>{
 
 }
 
+// Controller to get the audit trail data from the blockchain
+const getAuditDataFromBlockchain = async(req,res)=>{
+    logger.info(`${LoggerMessages.infoMessages.entered} getAuditDataFromBlockchain`, { filepath: filePath });
+    const {assetId} = req.params;
+    const data = await AuditTrailService.getAuditDataFromBlockchain(assetId);
+    // const respData = data.map((result)=> new orderDTOMapper().map(result))
+     //send response
+     res.send({
+        error: 0,
+        msg: AUDIT.FETCHED_SUCCESS_MESSAGE,
+        data: data,
+    })
+    logger.info(`${LoggerMessages.infoMessages.exited} getAuditDataFromBlockchain`, { filepath: filePath });
+
+}
+
 
 export default {
     getAuditDisplay,
     getAuditListing,
-    updateAuditListing
+    updateAuditListing,
+    getAuditDataFromBlockchain
 }

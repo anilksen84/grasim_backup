@@ -496,7 +496,7 @@ const getIncomingOrders = async (value) => {
         pc.company_name as receiver_parent_company_name,
         orders.order_date, 
         orders.order_description,  
-        orders.order_status,
+       --  orders.order_status,
         orders.cancellation_reason,
         orders.cancellation_date,
         (CASE 
@@ -509,6 +509,10 @@ const getIncomingOrders = async (value) => {
                      )>0 THEN 'In Progress'	
             ELSE 'Not Linked'
         END) AS order_stage,
+        (CASE
+            WHEN orders.order_status = 'Cancelled' THEN 'Decline'
+            ELSE orders.order_status
+        END) AS order_status,
         orders.is_order_placed,
         orders.is_linked, 
         orders.is_deleted, 
@@ -608,7 +612,7 @@ const downloadIncomingOrders = async (value) => {
         pc.company_name as receiver_parent_company_name,
         orders.order_date, 
         orders.order_description,  
-        orders.order_status,
+       -- orders.order_status,
         (CASE 
             WHEN orders.order_status = 'Fulfilled' THEN 'Completed'
             WHEN orders.order_status = 'Cancelled' THEN 'Cancelled'
@@ -619,6 +623,10 @@ const downloadIncomingOrders = async (value) => {
                     )>0 THEN 'In Progress'	
             ELSE 'Not Linked'
          END) AS order_stage,
+          (CASE
+            WHEN orders.order_status = 'Cancelled' THEN 'Decline'
+            ELSE orders.order_status
+        END) AS order_status,
         orders.is_order_placed,
         orders.is_linked, 
         orders.is_deleted, 
@@ -1686,5 +1694,5 @@ export default {
     getCompanyTypeShortNameFromCompanyKeyID, getOrderStdQtyMeter, getOrderStdQtyKg, getOrderStdQtyPieces, getSupplierCompanyKeyIdFromOrderID,
     getLinkedOrderIDByOrderId, getOrderProcessFlowByOrderID, getNewIncomingOrdersCount, updateOrderRead, generateOrder, downloadIncomingOrders,
     downloadOutgoingOrders, getSupplierCompanies, getSupplierType, getUomWithoutType, getUomWithType, getIncomingOrdersCount, getOutgoingOrdersCount, getLinkingOrdersList, getOrderLinkingCount, deleteCsvData, getOrderUploadData, getCsvCount, getOrderCompanyIdBylinkedNumber, getOrderIdByOrderNumber, getCountOrderByOrderNumber, updateCsv, deleteIdsByMinId, updateQtyByMinId, getMinId, getQtyOrderUpload, getOrderUploadCountWithProduct, getOrderUploadCountWithOrderNumber, getOrderCountWithOrderNumber, getProductUomCount, getCompanyKeyIdFromCompanyName, updateIsCsv, checkOrderPlacedCsv, checkSameProduct, insertOrderCSV, checkPOExists, getViewOrderIds, getCountLinkedOrderIds,
-    getTracerResult,deleteProductOrder
+    getTracerResult,deleteProductOrder,checkOrderNumberDuplicateForEdit
 };
