@@ -1069,7 +1069,7 @@ const getTracerResult = async (value) => {
                                       
 
                                     FROM shipment s
-                                   -- inner join vw_shipment_product_data st ON st.shipment_id = s.shipment_id
+                                    inner join vw_shipment_product_data st ON st.shipment_id = s.shipment_id
                                     INNER JOIN users u ON u.user_id = s.created_by
                                     INNER JOIN vw_companies vwc ON vwc.company_key_id = s.seller_company_key_id
                                     INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = s.buyer_company_key_id    

@@ -3419,20 +3419,112 @@ const getShipmentIdByAssetsIdServices = async (value) => {
     
     const shipmentTraceData =  await getShipmentTraceForAssetIdService({ shipmentId: shipmentId });  
 
-  //   // console.log('data',data)
-   shipmentTraceData.forEach( async object => {
-    let docData = []
-      var documentData1 = await shipmentDAO.getProductDetailsByOrderShipment({ shipmentId: object.shipment_id })
-      console.log('HHHHH',object.shipment_id)
-      
-      docData.push(documentData1)
-      object.productData = docData;
-     // console.log('DATA2',data)
-    // console.log('shipmentTraceData',shipmentTraceData)
-    // console.log('docData1',docData)
-  }); 
-  await new Promise(resolve => setTimeout(resolve, 5000));
-  return shipmentTraceData
+    const shipmentMap = new Map();
+    shipmentTraceData.map((shipment)=>{
+      const {
+        shipment_id,
+        asset_id,
+        invoice_number,
+        invoice_date,
+        shipment_transport_mode,
+        seller_company_key_id,
+        seller_company_name,
+        seller_company_type_name,
+        buyer_company_key_id,
+        buyer_company_name,
+        buyer_company_type_name,
+        seller_company_bu_id,
+        seller_company_bu_name,
+        buyer_company_bu_id,
+        buyer_company_bu_name,
+        shipment_date,
+        received_date,
+        order_id,
+        order_number,
+        product_id,
+        product_name,
+        product_description,
+        product_qty,
+        product_uom,
+        blend_percentage,
+        fibre_product_names,
+        fibre_product_qty_per_unit,
+        birla_fibre_names,
+        birla_fibre_qty_per_unit,
+        modified_date,
+        owner,
+        seller_lat,
+        seller_lng,
+        buyer_lat,
+        buyer_lng,
+        certificate,
+        seller_state,
+        seller_city,
+        seller_country,
+        buyer_state,
+        buyer_city,
+        buyer_country,
+      } = shipment;
+      if (shipmentMap.has(shipment_id)) {
+        shipmentMap.get(shipment_id).products.push({product_id,
+          product_name,
+          product_description,
+          product_qty,
+          product_uom,
+          blend_percentage,
+          fibre_product_names,
+          fibre_product_qty_per_unit,
+          birla_fibre_names,
+          birla_fibre_qty_per_unit});
+    } else {
+        shipmentMap.set(shipment_id, {
+          shipment_id,
+          asset_id,
+          invoice_number,
+          invoice_date,
+          shipment_transport_mode,
+          seller_company_key_id,
+          seller_company_name,
+          seller_company_type_name,
+          buyer_company_key_id,
+          buyer_company_name,
+          buyer_company_type_name,
+          seller_company_bu_id,
+          seller_company_bu_name,
+          buyer_company_bu_id,
+          buyer_company_bu_name,
+          shipment_date,
+          received_date,
+          order_id,
+          order_number,
+          modified_date,
+          owner,
+          seller_lat,
+          seller_lng,
+          buyer_lat,
+          buyer_lng,
+          certificate,
+          seller_state,
+          seller_city,
+          seller_country,
+          buyer_state,
+          buyer_city,
+          buyer_country,
+          products: [{product_id,
+            product_name,
+            product_description,
+            product_qty,
+            product_uom,
+            blend_percentage,
+            fibre_product_names,
+            fibre_product_qty_per_unit,
+            birla_fibre_names,
+            birla_fibre_qty_per_unit}]
+        });
+    }
+    })
+    const shipments = Array.from(shipmentMap.values())
+    return shipments
   } else {
     throw new APIError(httpStatus.NOT_FOUND, "Shipment Id not Found ");
   }

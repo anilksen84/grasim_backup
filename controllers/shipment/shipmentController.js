@@ -922,18 +922,14 @@ const getShipmentIdByAssetsId = async (req, res) => {
   );
   const validationData =
     await shipmentValidator.getShipmentIdByAssetsId.validateAsync(req.params);
-  const result = await shipmentServices.getShipmentIdByAssetsIdServices(
+  const shipments = await shipmentServices.getShipmentIdByAssetsIdServices(
     validationData
   );
 
- 
-
-  console.log('result123',result)
-
- 
-  const responseData = result.map((result) =>
-    new ShipmentDTOMapper().map(result)
+  const responseData = shipments.map((shipment) =>
+    new ShipmentDTOMapper().map(shipment, shipment.products)
   );
+  
   res.status(httpStatus.OK).send({
     error: 0,
     msg: SHIPMENTS.FETCHED_SUCCESS_MESSAGE,
