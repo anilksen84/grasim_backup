@@ -80,15 +80,15 @@ export const getId = async (id, columnValue1, tableName, columnName1) => {
 }
 
 export const getKeyCloakURL = () => {
-    return `https://greentrack-vm.centralindia.cloudapp.azure.com/realms/greentrack-realm/protocol/openid-connect/userinfo`
+    return `https://greentrack-dev.gtbharat.in/auth/realms/greentrack-realm/protocol/openid-connect/userinfo`
 }
 
 export const getKeyCloakAdminURL = (userId) => {
-    return `https://greentrack-vm.centralindia.cloudapp.azure.com/admin/realms/greentrack-realm/users/${userId}`
+    return `https://greentrack-dev.gtbharat.in/auth/admin/realms/greentrack-realm/users/${userId}`
 }
 
 export const getKeyCloakUserByEmailURL = (email) => {
-    return `https://greentrack-vm.centralindia.cloudapp.azure.com/admin/realms/greentrack-realm/users?email=${email}`
+    return `https://greentrack-dev.gtbharat.in/auth/admin/realms/greentrack-realm/users?email=${email}`
 }
 
 export const getUserRoleFromCompanyTypeId = (companyTypeId) => {

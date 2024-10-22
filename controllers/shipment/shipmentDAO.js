@@ -1018,9 +1018,9 @@ const getShipmentIdByInvoiceNumberCsv = async (value) => {
 
 const getTracerResult = async (value) => {
   const res = await sequelize.query(
-    `SELECT distinct
+    `SELECT distinct s.shipment_id AS shipment_id,
                                         s.asset_id,
-                                        s.shipment_id AS shipment_id,
+                                        
                                         s.Invoice_number,
                                         s.Invoice_date,
                                         s.shipment_transport_mode,
@@ -1038,51 +1038,61 @@ const getTracerResult = async (value) => {
                                         s.received_date,
                                         o.order_id,
                                         o.order_number,
-                                        st.product_id,
-                                        st.product_name,
-                                        st.product_description,
-                                        st.product_qty,
-                                        st.product_uom,
-                                        st.blend_percentage,
+                                       -- st.product_id,
+                                       -- st.product_name as pp,
+                                       -- st.product_description,
+                                       -- st.product_qty,
+                                       -- st.product_uom,
+                                       -- st.blend_percentage,
                                         s.modified_date,
                                         u.email as owner,
                                         vwc.latitude as seller_lat,
                                         vwc.longitude as seller_lng,
                                         vwc1.latitude as buyer_lat,
                                         vwc1.longitude as buyer_lng,
-                                        sc.certificate
+                                        sc.certificate,
+                                        vwc.state as seller_state,
+                                        vwc.city as seller_city,
+                                        vwc.country as seller_country,
+                                        vwc1.state as buyer_state,
+                                        vwc1.city as buyer_city,
+                                        vwc1.country as buyer_country
+                                        
+                                      
 
                                     FROM shipment s
-                                    inner join vw_shipment_product_data st ON st.shipment_id = s.shipment_id
+                                   -- inner join vw_shipment_product_data st ON st.shipment_id = s.shipment_id
                                     INNER JOIN users u ON u.user_id = s.created_by
                                     INNER JOIN vw_companies vwc ON vwc.company_key_id = s.seller_company_key_id
                                     INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = s.buyer_company_key_id    
                                     LEFT OUTER JOIN order_shipments os on os.shipment_id = s.shipment_id AND os.is_deleted = 0	
                                     LEFT JOIN shipment_certificate sc on sc.shipment_id = s.shipment_id AND sc.is_deleted = 0				
                                     LEFT OUTER JOIN orders o on o.order_id = os.order_id
-                                    where st.shipment_id IN (${value.shipmentIdVals})
+                                    where s.shipment_id IN (${value.shipmentIdVals}) 
 
                                     UNION
                                     SELECT 
-                                        asset_id, ext_vendor_shipment_id, Invoice_number, Invoice_date,
+                                        ext_vendor_shipment_id, asset_id,  Invoice_number, Invoice_date,
                                         shipment_transport_mode, null, seller_company_name, seller_company_type_name,
                                         buyer_company_key_id, buyer_company_name, buyer_company_type_name,
                                         null, null,null,null, shipment_date, null,
-                                        null, order_number, null,
-                                        product_name,
-                                        product_description,
-                                        product_qty,
-                                        product_uom,
-                                        blend_percentage,
+                                        null, order_number, 
                                         modified_date,
                                         null, 
                                         seller_lat,
                                         seller_lng,
                                         buyer_lat,
                                         buyer_lng,
+                                        '',
+                                        '',
+                                        '',
+                                        '',
+                                        '',
+                                        '',
                                         ''
                                     FROM vw_ext_shipment_product_data
-                                    WHERE shipment_id IN (${value.shipmentIdVals})
+                                    WHERE shipment_id IN (${value.shipmentIdVals}) 
+
                                     ORDER BY modified_date DESC, seller_company_type_name;`,
 
     {
@@ -4167,9 +4177,9 @@ WHERE supplier_company_key_id = $companyKeyId
 AND orders.order_company_key_id = $buyerCompanyKeyId
 
 AND orders.is_deleted = 0 AND s.is_shipped = 1 
-AND s.is_cancelled = 0 and s.is_rejected = 0 and s.is_deleted = 0 
+AND s.is_cancelled = 0 and s.is_rejected = 0 and s.is_deleted = 0  and os.is_deleted = 0
 GROUP BY orders.order_id,op.order_id  having (Select sum(shipment_product.product_qty) from shipment_product where shipment_id in (select order_shipments.shipment_id from order_shipments inner join shipment 
- on order_shipments.shipment_id = shipment.shipment_id where order_shipments.order_id = orders.order_id and shipment.is_shipped=1 and shipment.is_cancelled=0 and shipment.is_rejected=0) and is_deleted=0)>= (select sum(product_qty) from order_product where order_id=orders.order_id group by order_id) 
+ on order_shipments.shipment_id = shipment.shipment_id where order_shipments.order_id = orders.order_id and shipment.is_shipped=1 and shipment.is_cancelled=0 and shipment.is_rejected=0) and shipment_product.is_deleted=0)>= (select sum(product_qty) from order_product where order_id=orders.order_id group by order_id) 
 ORDER BY orders.created_date DESC ;`,
     {
       bind: value,
@@ -4181,6 +4191,11 @@ ORDER BY orders.created_date DESC ;`,
 };
 
 const getBuyerOrders = async (value) => {
+  //WHERE orders.order_id != ANY($orderIds::int[])
+  console.log('value',value)
+  //var inVal = orderIds.toString();
+  const temp_restOfWorld = value.orderIds.toString().replace("'", "");
+  console.log('temp_restOfWorld',temp_restOfWorld)
   return await sequelize.query(
     `SELECT
     orders.order_id as orderId, 
@@ -4195,7 +4210,9 @@ const getBuyerOrders = async (value) => {
 FROM orders 
 INNER JOIN company_type_map ctm ON ctm.company_key_id = orders.order_company_key_id
 INNER JOIN company c ON c.company_id=ctm.company_id
-WHERE orders.order_id != ANY($orderIds::int[])
+
+WHERE orders.order_id NOT IN (${temp_restOfWorld})
+
 AND supplier_company_key_id = $companyKeyId
 AND orders.order_company_key_id = $buyerCompanyKeyId
 AND orders.is_deleted = 0 
@@ -4222,12 +4239,14 @@ ORDER BY orders.created_date DESC
   );
 };
 const getTotalBuyerOrderCount = async (value) => {
+  //WHERE orders.order_id != ANY($orderIds::int[])
+  const temp_restOfWorld = value.orderIds.toString().replace("'", "");
   const count = await sequelize.query(
     `SELECT count(*)
 FROM orders 
 INNER JOIN company_type_map ctm ON ctm.company_key_id = orders.order_company_key_id
 INNER JOIN company c ON c.company_id=ctm.company_id
-WHERE orders.order_id != ANY($orderIds::int[])
+WHERE orders.order_id NOT IN (${temp_restOfWorld})
 AND supplier_company_key_id = $companyKeyId
 AND orders.order_company_key_id = $buyerCompanyKeyId
 AND orders.is_deleted = 0 
@@ -4842,6 +4861,77 @@ const uploadShipmentQADocument = async (value) => {
   return 1;
 };
 
+const getShippedShipments = async () => {
+  const res = await sequelize.query(
+    `SELECT 	shipment.shipment_id                      
+                                FROM shipment     
+                               
+                                WHERE 
+                                   
+								                shipment.is_deleted = 0 and shipment.is_rejected=0 
+                                and shipment.is_cancelled =0 and shipment.is_shipped =1 and shipment.is_received = 0 
+                                and shipment.created_date < '2024-05-01'
+                                ORDER BY shipment.created_date DESC limit 4;`,
+    {
+      
+      type: QueryTypes.SELECT,
+    }
+  );
+
+  return res;
+};
+
+const getConsumeProductQtyTemp = async (value) => {
+  const res = await sequelize.query(
+    `select sum(spl4.consume_product_qty) as pqty,sl7.stock_lot_id,sl7.product_qty from stock_lots as sl7
+                                        INNER JOIN shipment_product_lots as spl4 
+                                        ON spl4.consume_stock_lot_id = sl7.stock_lot_id AND spl4.is_deleted=0
+                                        WHERE spl4.shipment_product_id IN 
+                                            (SELECT shipment_product_id FROM shipment_product
+                                                WHERE shipment_id = $shipmentId and is_deleted=0) and sl7.is_deleted=0 group by sl7.stock_lot_id`,
+    {
+      bind: value,
+      type: QueryTypes.SELECT,
+    
+    }
+  );
+
+  return res
+};
+
+const getConsumeProductQtyByStock = async (value) => {
+  const res = await sequelize.query(
+    `select product_consume_qty from stock_lots 
+                                       
+                                        WHERE stock_lot_id = $stockLotId`,
+    {
+      bind: value,
+      type: QueryTypes.SELECT,
+    
+    }
+  );
+
+  return res[0]
+};
+
+const updateStockTemp = async (value) => {
+  const res = await sequelize.query(
+    `UPDATE stock_lots
+                                SET product_consume_qty = $total
+                                    
+                                        
+                                        WHERE stock_lot_id = $stockLotId`,
+    {
+      bind: value,
+      type: QueryTypes.SELECT,
+    
+    }
+  );
+
+  return 1
+};
+
+
 export default {
   viewExtShipmentProduct,
   updateShipmentDocument,
@@ -5077,6 +5167,10 @@ export default {
   getStockLotsByProductIdGFMFFM,
   getStockLotsByProductIdBlend,
   getStockLotsByProductIdBlendGFM,
-  insertIntoShipmentProductShipmentCsv
+  insertIntoShipmentProductShipmentCsv,
+  getShippedShipments,
+  getConsumeProductQtyTemp,
+  getConsumeProductQtyByStock,
+  updateStockTemp
   
 };

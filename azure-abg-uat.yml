@@ -1,5 +1,12 @@
+pr:
+  branches:
+    include:
+      - release/deploy_1.0_abg_uat
+
 trigger:
-- release/deploy_1.0_abg_uat
+  branches:
+    include:
+      - release/deploy_1.0_abg_uat
 
 variables:
 - group: uat-api-group

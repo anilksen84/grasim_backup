@@ -85,6 +85,20 @@ const getOrderShipmentData = async(req,res)=>{
     logger.info(`${LoggerMessages.infoMessages.exited} getOrderShipmentData`, { filepath: filePath });
 }
 
+// Controller to get the order data in the Admin Reports
+const getOrderData = async(req,res)=>{
+    logger.info(`${LoggerMessages.infoMessages.entered} getOrderData`, { filepath: filePath }); 
+  
+    const data = await adminReportService.getOrderData();   
+    console.log('Data from orders is', data)
+     res.send({
+        error: 0,
+        msg: 'Reports Fetched',
+        data: data
+    })
+    logger.info(`${LoggerMessages.infoMessages.exited} getOrderData`, { filepath: filePath });
+}
+
 
 
 
@@ -93,6 +107,7 @@ export default {
     getAdminUserData,
     getAdminProductData,
     getAllStockProductData,
-    getOrderShipmentData
+    getOrderShipmentData,
+    getOrderData
     
 }

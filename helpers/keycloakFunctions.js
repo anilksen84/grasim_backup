@@ -12,7 +12,10 @@ export const deleteKeycloakUser = async (token, id) => {
     return await axios.delete(
         getKeyCloakAdminURL(id),
         {
-            headers: { Authorization: token },
+            headers: {
+                Authorization: token,
+                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36'
+            },
             httpsAgent: httpsAgent
         }
     );
@@ -30,7 +33,10 @@ export const updateKeyCloakUser = async (token, results) => {
             email: results.email,
         },
         {
-            headers: { Authorization: token },
+            headers: {
+                Authorization: token,
+                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36'
+            },
             httpsAgent: httpsAgent
         }
     );
@@ -44,7 +50,10 @@ export const getKeyCloakUser = async (token, email) => {
     return await axios.get(
         getKeyCloakUserByEmailURL(email),
         {
-            headers: { Authorization: token },
+            headers: {
+                Authorization: token,
+                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36'
+            },
             httpsAgent: httpsAgent
         }
     );
@@ -56,7 +65,10 @@ export const getKeyCloakUserByUserId = async (token, id) => {
     return await axios.get(
         getKeyCloakAdminURL(id),
         {
-            headers: { Authorization: token },
+            headers: {
+                Authorization: token,
+                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36'
+            },
             httpsAgent: httpsAgent
         }
     );

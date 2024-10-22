@@ -556,7 +556,7 @@ const getOrderShipmentData = async () => {
             
             vwc.company_name as buyer_company_name,
            -- orders.order_date, 
-           TO_CHAR(orders.order_date, 'DD-MON-YYYY') as order_date, TO_CHAR(orders.order_expected_date, 'DD-MON-YYYY') as order_expected_date,
+           TO_CHAR(orders.order_date, 'DD-MON-YYYY') as order_date, TO_CHAR(orders.order_expected_date::DATE, 'DD-MON-YYYY') as order_expected_date,
            -- orders.order_expected_date, 
             orders.order_description,
             (CASE 
@@ -592,11 +592,45 @@ const getOrderShipmentData = async () => {
     return res
 }
 
+// DAO to get the order data in the Admin Reports
+const getOrderData = async () => {
+    const res = await sequelize.query(`SELECT orders.order_number,  
+            vwc.company_name as buyer_company_name,
+           TO_CHAR(orders.order_date::DATE, 'DD-MON-YYYY') as order_date, 
+           TO_CHAR(orders.order_expected_date::DATE, 'DD-MON-YYYY') as order_expected_date,
+           orders.order_description,
+           orders.order_status,
+            vwc1.company_name as supplier_company_name,
+            p.product_name,
+            op.product_qty as product_order_qty,
+            op.product_uom,
+            op.product_description,
+            TO_CHAR(orders.created_date, 'DD-MON-YYYY') as created_date,
+		   TO_CHAR(orders.modified_date, 'DD-MON-YYYY') as modified_date
+            
+	FROM orders 
+    
+    INNER JOIN vw_companies vwc ON vwc.company_key_id = orders.order_company_key_id
+    INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = orders.supplier_company_key_id
+    INNER JOIN order_product op ON op.order_id = orders.order_id
+    INNER JOIN product p ON p.product_id = op.product_id
+    
+    
+	WHERE 
+			orders.is_deleted = 0 and orders.is_order_placed = 1 and op.is_deleted=0 
+		Order by orders.created_date DESC`, { 
+        type: QueryTypes.SELECT 
+    })
+
+    return res
+}
+
 
 export default {
     getAdminReport,
     getAdminUserData,
     getAdminProductData,
     getAllStockProductData,
-    getOrderShipmentData
+    getOrderShipmentData,
+    getOrderData
 }

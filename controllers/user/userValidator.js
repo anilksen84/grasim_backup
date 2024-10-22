@@ -4,7 +4,7 @@ import Joi from 'joi'
 const listUsersValidator = Joi.object().keys({
     pageSize: Joi.number().required(),
     pageNumber: Joi.number().required(),
-    searchText: Joi.string().default("").allow('') // ALLOWING TO PASS '' FOR search_text
+    searchText: Joi.string().default("").allow('').trim()  // ALLOWING TO PASS '' FOR search_text
 }).options({ abortEarly: false })
 
 const listUsersCompanyValidator = Joi.object().keys({
@@ -12,7 +12,7 @@ const listUsersCompanyValidator = Joi.object().keys({
     userId: Joi.number().required(),
     pageSize: Joi.number().required(),
     pageNumber: Joi.number().required(),
-    searchText: Joi.string().default("").allow('') // ALLOWING TO PASS '' FOR search_text
+    searchText: Joi.string().default("").allow('').trim()  // ALLOWING TO PASS '' FOR search_text
 }).options({ abortEarly: false })
 
 // VALIDATOR FOR getUserDetails CONTROLLER 
@@ -23,12 +23,12 @@ const userIDvalidator = Joi.object().keys({
 
 // VALIDATOR FOR CREATE USER
 const updateUserDetailsValidator = Joi.object().keys({
-    prefix: Joi.string().allow(null,'').allow(null,''),
-    firstName: Joi.string().required().allow(null,''),
-    lastName: Joi.string().required().allow(null,''),
-    email: Joi.string().required().allow(null,''), // EMAIL VALIDATION
+    prefix: Joi.string().allow(null,'').trim() ,
+    firstName: Joi.string().required().allow(null,'').trim() ,
+    lastName: Joi.string().required().allow(null,'').trim() ,
+    email: Joi.string().required().allow(null,'').trim() , // EMAIL VALIDATION
     isdCode: Joi.string().allow('',null),
-    phoneNumber: Joi.string().required().allow(null,''),
+    phoneNumber: Joi.string().required().allow(null,'').trim() ,
     companyId: Joi.number().required(),
     userId: Joi.number().required(),
     notifyUsersEmail: Joi.string().allow(''),
@@ -48,12 +48,12 @@ const checkUser = Joi.object().keys({
 }).options({ abortEarly: false })
 
 const addUserValidator = Joi.object().keys({
-    prefix: Joi.string().allow('', null),
-    firstName: Joi.string().required(),
-    lastName: Joi.string().required(),
-    email: Joi.string().required(), // EMAIL VALIDATION
-    isdCode: Joi.string().required(),
-    phoneNumber: Joi.string().required(),
+    prefix: Joi.string().allow('', null).trim() ,
+    firstName: Joi.string().required().trim() ,
+    lastName: Joi.string().required().trim() ,
+    email: Joi.string().required().trim() , // EMAIL VALIDATION
+    isdCode: Joi.string().required().trim() ,
+    phoneNumber: Joi.string().required().trim() ,
     password: Joi.string().required(),
     companyId: Joi.number().required(),
     isActive: Joi.number().max(1).required(),
@@ -66,9 +66,9 @@ const addUserValidator = Joi.object().keys({
 
 
 const updateUserValidator = Joi.object().keys({
-    prefix: Joi.string().allow(null,''),
-    firstName: Joi.string().required().allow(null,''),
-    lastName: Joi.string().required().allow(null,''),
+    prefix: Joi.string().allow(null,'').trim() ,
+    firstName: Joi.string().required().allow(null,'').trim() ,
+    lastName: Joi.string().required().allow(null,'').trim() ,
    // additionalPhone: Joi.string().required(),
     userId:Joi.number().required(),
     

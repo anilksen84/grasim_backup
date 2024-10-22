@@ -64,6 +64,21 @@ const getProducts = async (req, res) => {
             );
         logger.info(`${LoggerMessages.infoMessages.exited} getProductsByCompanyID`, { filepath: filePath })
     }
+    else if (PRODUCTS.ORDERCATAELOGUE == type) {
+        logger.info(`${LoggerMessages.infoMessages.entered} getProductsByCompanyID`, { filepath: filePath })
+        const result = await productValidator.getProductsForOrderCatalogue.validateAsync({ buyerCompanyKeyId: req.user.companyId })
+        // TODO : GET COMPANY ID FROM LOGIN DETAILS
+        const products = await productService.getProductsForOrderCatalogue(result)
+        res.status(httpStatus.OK).
+            send(
+                {
+                    success: true,
+                    msg: PRODUCTS.FETCHED_SUCCESS_MESSAGE,
+                    data: products
+                }
+            );
+        logger.info(`${LoggerMessages.infoMessages.exited} getProductsByCompanyID`, { filepath: filePath })
+    }
     else {
         // API TO GET ALL PRODUCTS
         // console.log("PRODUCTS in CONTROLLER")

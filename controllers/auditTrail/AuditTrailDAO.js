@@ -1,5 +1,8 @@
 import sequelize from "../../config/config.js";
 import { QueryTypes } from 'sequelize';
+import axios from "axios";
+import https from 'https'
+const BLOCKCHAIN_URL = process.env.BLOCKCHAIN_URL;
 
 const getCompanyId = async(results)=>{
     
@@ -247,6 +250,69 @@ if(res.length > 0){
 
 }
 
+// Function to get all shipment data from the blockchain
+const getAllShipmentDataFromBlockchain = async() => {
+    const httpsAgent = new https.Agent({
+        rejectUnauthorized: false
+      });
+    const response = await axios.get(`${BLOCKCHAIN_URL}/getquery`, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36'
+        },
+        httpsAgent: httpsAgent
+      })
+      return response;
+}
+
+// Function to get all audit trail data from the blockchain
+const getAllAuditTrailDataFromBlockchain = async(assetId) => {
+    const httpsAgent = new https.Agent({
+        rejectUnauthorized: false
+      });
+    const response = await axios.post(`${BLOCKCHAIN_URL}/audittrail`,
+        {asset_id: assetId}, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36'
+        },
+        httpsAgent: httpsAgent
+      })
+    //   console.log('Response from block is', response.data)
+      return response.data;
+}
+
+// Function to register the shipment data on the Blockchain
+const registerShipmentOnBlockchain = async() =>{
+    const httpsAgent = new https.Agent({
+        rejectUnauthorized: false
+      });
+    const response = await axios.post(`${BLOCKCHAIN_URL}/registerShipment`, {
+        headers: {
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36'
+        },
+        httpsAgent: httpsAgent
+    })
+    return response;
+}
+
+// Function to delete/remove shipment from the Blockchain
+const deleteShipmentFromBlockchain = async() => {
+    const httpsAgent = new https.Agent({
+        rejectUnauthorized: false
+      });
+    const response = await axios.delete(`${BLOCKCHAIN_URL}/deletequery`, {
+        headers: {
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36'
+        },
+        httpsAgent: httpsAgent
+    })
+    return response || 'Shipment Deleted Successfully!';
+}
+
+const getAuditDataFromBlockchain = async(results)=>{
+    // Call the necessary functions here and return the required response
+    return `Response will be returned from here`
+}
+
 export default {
     getAuditListing,
     getAuditDisplay,
@@ -255,5 +321,10 @@ export default {
     getAuditDisplayCount,
     updateAuditTrail,
     insertAuditTrail,
-    getCompanyIdByAssetsId
+    getCompanyIdByAssetsId,
+    getAuditDataFromBlockchain,
+    getAllAuditTrailDataFromBlockchain,
+    deleteShipmentFromBlockchain,
+    registerShipmentOnBlockchain,
+    getAllShipmentDataFromBlockchain
 }
