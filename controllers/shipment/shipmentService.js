@@ -769,10 +769,10 @@ const receiveShipment = async (results) => {
           birlaFibreQuantitiesArr[i] = birlaFibreQuantitiesArr[i].toFixed(2);
         }
         
-        const fibreProductNames = fibreNamesArr.toString();
-        const fibreProductQuantitiesPerUnit = fibreQuantitiesArr.toString();
-        const birlaFibreNames = birlaFibreNamesArr?.length > 0 ? birlaFibreNamesArr.toString() : null;
-        const birlaFibreQuantitiesPerUnit = birlaFibreQuantitiesArr.toString();
+        const fibreProductNames = fibreNamesArr.join(', ');
+        const fibreProductQuantitiesPerUnit = fibreQuantitiesArr.join(', ');
+        const birlaFibreNames = birlaFibreNamesArr?.length > 0 ? birlaFibreNamesArr.join(', ') : null;
+        const birlaFibreQuantitiesPerUnit = birlaFibreQuantitiesArr.join(', ');
         // console.log(fibreProductQuantitiesPerUnit, "fibreProductQuantitiesPerUnit fibreProductNames", fibreProductNames)
         // console.log(birlaFibreNames, "birlaFibreNames birlaFibreQuantitiesPerUnit", birlaFibreQuantitiesPerUnit)
         fibreNamesArr = [];
