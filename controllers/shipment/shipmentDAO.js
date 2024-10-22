@@ -2428,7 +2428,9 @@ const downloadIncomingShipments = async (
                                     sl.fibre_product_names,
                                     sl.birla_fibre_names,
                                     sl.birla_fibre_qty_per_unit,
-                                    sl.fibre_product_qty_per_unit                       
+                                    sl.fibre_product_qty_per_unit, 
+                                    shipment.linked_forest_key_id,
+                                    (select company_name from vw_companies where company_key_id=shipment.linked_forest_key_id) as linked_forest_name                 
                                 FROM shipment     
                                 INNER JOIN shipment_product sp ON sp.shipment_id = shipment.shipment_id AND sp.is_deleted=0
                                 INNER JOIN product p ON p.product_id = sp.product_id
@@ -2438,7 +2440,7 @@ const downloadIncomingShipments = async (
                                 LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id     
                                 LEFT JOIN order_shipments os ON os.shipment_id = shipment.shipment_id
                                 LEFT JOIN orders o ON o.order_id = os.order_id
-                                INNER JOIN stock_lots sl ON sl.shipment_id = shipment.shipment_id AND sl.product_id = sp.product_id
+                                LEFT JOIN stock_lots sl ON sl.shipment_id = shipment.shipment_id AND sl.product_id = sp.product_id
                                 
                                 WHERE 
                                     buyer_company_key_id = ANY($1::int[])
