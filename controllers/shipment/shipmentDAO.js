@@ -3465,7 +3465,7 @@ const getProductDetailsByOrderShipment = async (value) => {
         sp.fabric_width,
         sp.epi,
         sp.ppi,
-        sp.selected_process
+        sp.selected_process        
         -- os.order_id,
         --  (od.product_qty) as product_qty_requested
     FROM shipment_product sp 
@@ -4213,7 +4213,7 @@ INNER JOIN shipment s ON   sp.shipment_id = s.shipment_id
 
 WHERE supplier_company_key_id = $companyKeyId
 AND orders.order_company_key_id = $buyerCompanyKeyId
-
+AND orders.order_status != 'Partially Fulfilled'
 AND orders.is_deleted = 0 AND s.is_shipped = 1 
 AND s.is_cancelled = 0 and s.is_rejected = 0 and s.is_deleted = 0  and os.is_deleted = 0
 GROUP BY orders.order_id,op.order_id  having (Select sum(shipment_product.product_qty) from shipment_product where shipment_id in (select order_shipments.shipment_id from order_shipments inner join shipment 
@@ -4230,7 +4230,7 @@ ORDER BY orders.created_date DESC ;`,
 
 const getBuyerOrders = async (value) => {
   //WHERE orders.order_id != ANY($orderIds::int[])
-  console.log('value',value)
+  //console.log('value',value)
   //var inVal = orderIds.toString();
   const temp_restOfWorld = value.orderIds.toString().replace("'", "");
   console.log('temp_restOfWorld',temp_restOfWorld)
@@ -4967,6 +4967,47 @@ const updateStockTemp = async (value) => {
 
   return 1
 };
+const getProductForBlockChain = async (value) => {
+  return await sequelize.query(
+    `SELECT 
+        distinct on (sp.product_id) sp.product_id,
+        p.product_name, 
+        p.birla_fibre_name,
+        p.product_classification, 
+        p.product_type_id,              
+        sp.shipment_product_id,
+        sp.shipment_id,
+        sp.shipment_product_lot_no,				
+        sp.product_description,
+        -- sp.product_qty,
+        sp.product_qty_received,
+        sp.product_uom,
+        sp.blend_percentage, 
+        od.product_qty  as original_product_qty,
+        sp.product_qty  as product_qty,
+        sp.mpg,
+        sp.glm,
+           
+        '' as field1,
+        '' as field2,
+        '' as field3
+        -- os.order_id,
+        --  (od.product_qty) as product_qty_requested
+    FROM shipment_product sp 
+        INNER JOIN product p ON p.product_id = sp.product_id
+   LEFT JOIN order_shipments os 
+             on os.shipment_id = sp.shipment_id AND os.is_deleted = 0
+       LEFT JOIN order_product od   
+          on od.order_id = os.order_id AND od.is_deleted=0				  
+         WHERE sp.is_deleted = 0
+                AND sp.shipment_id = $shipmentId     
+             ORDER BY sp.product_id;`,
+    {
+      bind: value,
+      type: QueryTypes.SELECT,
+    }
+  );
+};
 
 
 export default {
@@ -5208,6 +5249,7 @@ export default {
   getShippedShipments,
   getConsumeProductQtyTemp,
   getConsumeProductQtyByStock,
-  updateStockTemp
+  updateStockTemp,
+  getProductForBlockChain
   
 };
