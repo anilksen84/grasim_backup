@@ -24,6 +24,7 @@ class StockLotsDTOMapper extends IDTOMapper {
         stock.productUOM = data.product_uom
         stock.blendPercentage = data.blend_percentage
         stock.productQty = data.product_qty
+        stock.invoiceQty = data.invoice_qty
         stock.productConsumeQty = data.product_consume_qty
         stock.productTypeName = data.product_type_name
         stock.invoiceNumber = data.invoice_number

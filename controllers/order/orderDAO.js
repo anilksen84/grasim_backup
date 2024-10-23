@@ -510,7 +510,7 @@ const getIncomingOrders = async (value) => {
             ELSE 'Not Linked'
         END) AS order_stage,
         (CASE
-            WHEN orders.order_status = 'Cancelled' THEN 'Decline'
+            WHEN orders.order_status = 'Cancelled' THEN 'Declined'
             ELSE orders.order_status
         END) AS order_status,
         orders.is_order_placed,
@@ -624,7 +624,7 @@ const downloadIncomingOrders = async (value) => {
             ELSE 'Not Linked'
          END) AS order_stage,
           (CASE
-            WHEN orders.order_status = 'Cancelled' THEN 'Decline'
+            WHEN orders.order_status = 'Cancelled' THEN 'Declined'
             ELSE orders.order_status
         END) AS order_status,
         orders.is_order_placed,
