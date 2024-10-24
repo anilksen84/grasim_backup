@@ -8,7 +8,7 @@ class ShipmentDTOMapper extends IDTOMapper {
         super()
     }
 
-    map(shipmentData,productData) {
+    map(shipmentData, productData) {
         const shipment = new ShipmentDTO()
         shipment.shipmentId = shipmentData.shipment_id
         shipment.invoiceNumber = shipmentData.invoice_number
@@ -21,8 +21,8 @@ class ShipmentDTOMapper extends IDTOMapper {
         shipment.buyerCompany.parentCompanyId = shipmentData.buyer_parent_company_id != undefined ? shipmentData.buyer_parent_company_id : null
         shipment.buyerCompany.parentCompanyName = shipmentData.buyer_parent_company_name != undefined ? shipmentData.buyer_parent_company_name : null
         shipment.buyerCompany.companyId = shipmentData.buyer_company_key_id != undefined ? shipmentData.buyer_company_key_id : null
-        shipment.buyerCompany.longitude = shipmentData.buyer_lat != undefined ? shipmentData.buyer_lat : null
-        shipment.buyerCompany.latitude = shipmentData.buyer_lng != undefined ? shipmentData.buyer_lng : null
+        shipment.buyerCompany.latitude = shipmentData.buyer_lat != undefined ? shipmentData.buyer_lat : null
+        shipment.buyerCompany.longitude = shipmentData.buyer_lng != undefined ? shipmentData.buyer_lng : null
         shipment.buyerCompany.city = shipmentData.buyer_city != undefined ? shipmentData.buyer_city : null
         shipment.buyerCompany.state = shipmentData.buyer_state != undefined ? shipmentData.buyer_state : null
         shipment.buyerCompany.country = shipmentData.buyer_country != undefined ? shipmentData.buyer_country : null
@@ -61,23 +61,25 @@ class ShipmentDTOMapper extends IDTOMapper {
         shipment.orderNumber = shipmentData.order_number
         shipment.forestCompanyKeyId = shipmentData.linked_forest_key_id
         shipment.linkForestCompanyName = shipmentData.linked_forest_name
-        shipment.linkedPo=shipmentData.linked_po != undefined ? shipmentData.linked_po : null
-        if(productData != undefined){ // this condition is executed in the case of view Shipment
+        shipment.linkedPo = shipmentData.linked_po != undefined ? shipmentData.linked_po : null
+        if (productData != undefined) { // this condition is executed in the case of view Shipment
             shipment.shipmentProducts = productData.map((product) => new ShipmentProductDTOMapper().map(product))
-        } else if(shipmentData.product_name != undefined){// this condition is executed in the case of download Shipment
-            
-                const productArray = [ {shipment_product_lot_no:shipmentData.shipment_product_lot_no, 
-                    product_name:shipmentData.product_name, 
-                    product_qty:shipmentData.product_qty,product_uom:shipmentData.product_uom,product_description:shipmentData.product_description,
-                    blend_percentage:shipmentData.blend_percentage,product_qty_received:shipmentData.product_qty_received,product_received_description:shipmentData.product_received_description}]
-               shipment.shipmentProducts = productArray.map((product) => new ShipmentProductDTOMapper().map(product))
-            } else if(shipmentData.productData != undefined){ // this condition is executed in the case of Incoming Shipment
-const rawData = shipmentData.productData[0]
-                shipment.shipmentProducts = rawData.map((product) => new ShipmentProductDTOMapper().map(product))
-            } else{ // this condition is executed in the case of Incoming Shipment
+        } else if (shipmentData.product_name != undefined) {// this condition is executed in the case of download Shipment
 
-                shipment.shipmentProducts = []
-            }
+            const productArray = [{
+                shipment_product_lot_no: shipmentData.shipment_product_lot_no,
+                product_name: shipmentData.product_name,
+                product_qty: shipmentData.product_qty, product_uom: shipmentData.product_uom, product_description: shipmentData.product_description,
+                blend_percentage: shipmentData.blend_percentage, product_qty_received: shipmentData.product_qty_received, product_received_description: shipmentData.product_received_description
+            }]
+            shipment.shipmentProducts = productArray.map((product) => new ShipmentProductDTOMapper().map(product))
+        } else if (shipmentData.productData != undefined) { // this condition is executed in the case of Incoming Shipment
+            const rawData = shipmentData.productData[0]
+            shipment.shipmentProducts = rawData.map((product) => new ShipmentProductDTOMapper().map(product))
+        } else { // this condition is executed in the case of Incoming Shipment
+
+            shipment.shipmentProducts = []
+        }
 
         // shipment.shipmentProduct.productName = shipmentData.product_name
         // shipment.shipmentProduct.productDescription = shipmentData.product_description
@@ -125,8 +127,8 @@ const rawData = shipmentData.productData[0]
     //                 product_qty:orderData.product_qty, 
     //            product_uom:orderData.product_uom, glm:orderData.glm, mpg:orderData.mpg,gpg:orderData.gpg}]
     //            shipment.shipmentProducts = productArray.map((product) => new ShipmentProductDTO().map(product))
-           
-            
+
+
 
 
 
