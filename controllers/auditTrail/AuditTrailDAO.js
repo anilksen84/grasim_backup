@@ -47,7 +47,7 @@ const getTotalrecordCount = async(results)=>{
 
                                             AND (
                                                 $searchText::varchar IS NULL 
-                                                OR orders.order_number LIKE CONCAT('%', $searchText::varchar, '%')
+                                                OR orders.order_number ILIKE CONCAT('%', $searchText::varchar, '%')
                                                 
                                             )
                                             AND (
@@ -105,7 +105,7 @@ const getAuditListing = async(results)=>{
 
                                             AND (
                                                 $searchText::varchar IS NULL 
-                                                OR orders.order_number LIKE CONCAT('%', $searchText::varchar, '%')
+                                                OR orders.order_number ILIKE CONCAT('%', $searchText::varchar, '%')
                                                 
                                             )
                                             AND (

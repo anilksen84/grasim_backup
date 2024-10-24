@@ -305,6 +305,30 @@ const getBirlaFibreType = async (value) => {
     })
 }
 
+const getShipmentCatalogueProducts = async (companyId) => {
+    console.log("companyIdv",companyId)
+    return await sequelize.query(
+      `SELECT DISTINCT p.product_name, pt.product_type_name 
+FROM product p , product_type pt
+ WHERE p.product_type_id IN (
+										SELECT DISTINCT product_type_id FROM product_access_map 
+											WHERE company_type_id IN (
+													SELECT company_role_id FROM company_roles_mapping 
+														WHERE company_key_id=$1
+											) 
+                                            AND map_type= 'SHP'
+									)
+                                    
+					AND p.is_deleted=0 
+                    
+                    and p.product_type_id = pt.product_type_id order by pt.product_type_name Desc;`,
+      {
+        bind: [companyId],
+        type: QueryTypes.SELECT,
+      }
+    );
+  };
+
 export default {
     getAllProducts,
     getTotalProductCount,
@@ -325,5 +349,6 @@ export default {
     getAllProducts1,
     checkOrderProductExists,
     checkProductExists,
+    getShipmentCatalogueProducts,
     getProductsForOrderCatalogue
 }

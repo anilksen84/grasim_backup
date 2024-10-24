@@ -693,37 +693,30 @@ const receiveShipment = async (results) => {
       // console.log("shipmentProducts getShipmentProductsWithLotsByShipmentId shipmentProducts", shipmentProducts)
     let stockLotsId = await getNextIdToInsert("stock_lot_id", "stock_lots");
     let shipmentProductQty = 0;
-    let fibreNamesArr=[], fibreQuantitiesArr=[];
+    let fibreNamesArr=[], fibreQuantitiesArr=[], birlaFibreNamesArr=[], birlaFibreQuantitiesArr=[];
     // ADDING THE SUM OF FIBRE PRODUCT QUANTITY IN SHIPMENT PRODUCT TABLE
     // ITERATING THROUGH EACH SHIPMENT PRODUCT WITH THEIR ATTACHED LOT COMBINATION.
     shipmentProducts.map(async (prod, index) => {
-      // console.log("prod", prod)
+      // console.log("prod issssss", prod)
       if(prod.product_type_id === 1){
         // IF BLOCK WILL EXECUTE WHEN SPINNER ENTITY WILL RECEIVE THE SHIPMENT - IN THIS CASE SHIPPED PRODUCT IS THE FIBRE NAME .
-      const fibreIndex = fibreNamesArr.indexOf(prod.product_name);
-        if(fibreIndex < 0){
           fibreNamesArr.push(prod.product_name);
           fibreQuantitiesArr.push(prod.product_qty);
-        } 
-        // else{
-        //   fibreNamesArr[fibreIndex] += prod.consume_product_qty
-        // }
+          birlaFibreNamesArr.push(prod.birla_fibre_name);
+          birlaFibreQuantitiesArr.push(prod.product_qty);
       } else{
         //  ELSE BLOCK WILL RUN WHEN ANY ENTITY OTHER THAN SPINNER RECEIVES THE SHIPMENT.
-        const fibreProducts = prod.fibre_product_names ? prod.fibre_product_names.split(',') : [];
-        const quantities = prod.fibre_product_quantities ? prod.fibre_product_quantities
+        const fibreProducts = prod.fibre_product_names ? prod.fibre_product_names.split(',') : []; // CONTAINS ARRAY OF FIBRE PRODUCT NAME PRESENT IN ATTACHED STOCK TO THIS PRODUCT
+        const quantities = prod.fibre_product_quantities ? prod.fibre_product_quantities // CONTAINS ARRAY OF FIBRE PRODUCT QUANTITIES CORRESPONDING TO FIBRE PRODUCT NAME
+        .split(',')
+        .map(item => parseFloat(item.trim()) || 0) : [];
+        const birlaFibres = prod.birla_fibre_names ? prod.birla_fibre_names.split(',') : []; // CONTAINS ARRAY OF BIRLA FIBRE NAME PRESENT IN ATTACHED STOCK TO THIS PRODUCT
+        const birlaFibreQuantities = prod.birla_fibre_quantities ? prod.birla_fibre_quantities // CONTAINS ARRAY OF BIRLA FIBRE QUANTITIES CORRESPONDING TO BIRLA FIBRE NAME
         .split(',')
         .map(item => parseFloat(item.trim()) || 0) : [];
       // console.log(fibreQuantitiesArr, quantities,"fibreProducts fibreQuantitiesArr", fibreProducts)
+      // LOOPING THROUGH EACH FIBRE PRODUCT NAME PRESENT IN CONSUMED PRODUCT
           fibreProducts.map((fibre, index)=>{
-            // console.log("fibre", fibre)
-            // LOOPING THROUGH EACH FIBRE PRODUCT NAME PRESENT IN CONSUMED PRODUCT
-            if(fibreNamesArr.length === 0 && fibreQuantitiesArr.length === 0){
-              // console.log("inside if")
-              // INSERTING FIBRE PRODUCT NAME AND TOTAL QUANTITY CONSUMED OF THAT PARTICULAR FIBRE INTO THEIR RESPECTIVE ARRAYS IF THE fibreNamesArr IS EMPTY.
-              fibreNamesArr.push(fibre);
-              fibreQuantitiesArr.push(quantities[index]);
-            } else{
               const fibreIndex = fibreNamesArr.indexOf(fibre);
               // console.log(typeof(fibreIndex), "fibreIndex", fibreIndex)
               if(fibreIndex<0){
@@ -738,26 +731,55 @@ const receiveShipment = async (results) => {
                 // ADDING THE TOTAL CONSUMED QUANTITY OF FIBRE INTO THE ALREADY PRESENT FIBRE PRODUCT NAME
                 fibreQuantitiesArr[fibreIndex] += quantities[index]
               }
-            }
             console.log(typeof(fibreQuantitiesArr), index, fibreQuantitiesArr,"fibreNamesArr index", fibreNamesArr)
+          })
+
+            // LOOPING THROUGH EACH BIRLA FIBRE NAME PRESENT IN CONSUMED PRODUCT
+            birlaFibres.map((birlaFibre, index)=>{
+              const fibreIndex = birlaFibreNamesArr.indexOf(birlaFibre);
+              // console.log(typeof(fibreIndex), "fibreIndex", fibreIndex)
+              if(fibreIndex<0){
+              // console.log("inside else-if")
+                // IF BLOCK WILL RUN IF THE CURRENT FIBRE PRODUCT NAME IS NOT ALREADY PRESENT IN birlaFibreNamesArr, OTHERWISE ELSE WILL RUN
+                // INSERTING FIBRE NAME AND ITS CORRESPONDING TOTAL CONSUMED QUANTITY.
+              birlaFibreNamesArr.push(birlaFibre);
+              birlaFibreQuantitiesArr.push(birlaFibreQuantities[index]);
+              } else{
+              // console.log("inside else else")
+              // console.log(typeof(fibreIndex), "fibreIndex", fibreIndex)
+                // ADDING THE TOTAL CONSUMED QUANTITY OF FIBRE INTO THE ALREADY PRESENT FIBRE PRODUCT NAME
+                birlaFibreQuantitiesArr[fibreIndex] += birlaFibreQuantities[index]
+              }
+            // console.log(typeof(birlaFibreQuantitiesArr), index, birlaFibreQuantitiesArr,"birlaFibreNamesArr index", birlaFibreNamesArr)
           })
       }
       if(index < shipmentProducts.length - 1 && prod.shipment_product_id === shipmentProducts[`${index+1}`].shipment_product_id){
         
       } else{
-        // FOR LOOP TO REPLACE TOTAL QUANTITY OF ALL FIBRES IN A SHIPPED PRODUCT BY QUANTITY PER UNIT.
-        // console.log(fibreQuantitiesArr , "elseeeeeeeeeee fibreQuantitiesArr")
+        // FOR LOOP TO REPLACE TOTAL QUANTITY OF ALL FIBRE PRODUCTS IN A SHIPPED PRODUCT BY QUANTITY PER UNIT.
+        // console.log(birlaFibreNamesArr , "elseeeeeeeeeee birlaFibreNamesArr")
 
         for (let i = 0; i < fibreQuantitiesArr.length; i++) {
-          fibreQuantitiesArr[i] = Math.round((fibreQuantitiesArr[i] / prod.product_qty) * 1000) / 1000;
+          fibreQuantitiesArr[i] = fibreQuantitiesArr[i] / prod.product_qty;
+          fibreQuantitiesArr[i] = fibreQuantitiesArr[i].toFixed(2);
+        }
+        // FOR LOOP TO REPLACE TOTAL QUANTITY OF ALL BIRLA FIBRES IN A SHIPPED PRODUCT BY QUANTITY PER UNIT.
+        for (let i = 0; i < birlaFibreQuantitiesArr.length; i++) {
+          birlaFibreQuantitiesArr[i] = birlaFibreQuantitiesArr[i] / prod.product_qty;
+          birlaFibreQuantitiesArr[i] = birlaFibreQuantitiesArr[i].toFixed(2);
         }
         
-        const fibreProductNames = fibreNamesArr.toString();
-        const fibreProductQuantitiesPerUnit = fibreQuantitiesArr.toString();
-        console.log(fibreProductQuantitiesPerUnit, "fibreProductQuantitiesPerUnit fibreProductNames", fibreProductNames)
+        const fibreProductNames = fibreNamesArr.join(', ');
+        const fibreProductQuantitiesPerUnit = fibreQuantitiesArr.join(', ');
+        const birlaFibreNames = birlaFibreNamesArr?.length > 0 ? birlaFibreNamesArr.join(', ') : null;
+        const birlaFibreQuantitiesPerUnit = birlaFibreQuantitiesArr.join(', ');
+        // console.log(fibreProductQuantitiesPerUnit, "fibreProductQuantitiesPerUnit fibreProductNames", fibreProductNames)
+        // console.log(birlaFibreNames, "birlaFibreNames birlaFibreQuantitiesPerUnit", birlaFibreQuantitiesPerUnit)
         fibreNamesArr = [];
-      fibreQuantitiesArr = [];
-      // console.log("AT LAST fibreQuantitiesArr",fibreQuantitiesArr,"fibreNamesArr",fibreNamesArr);
+        fibreQuantitiesArr = [];
+        birlaFibreNamesArr = [];
+        birlaFibreQuantitiesArr = [];
+      console.log("AT LAST fibreQuantitiesArr",fibreQuantitiesArr,"fibreNamesArr",fibreNamesArr);
       stockLotsId += 1;
       shipmentProductQty += parseInt(prod.product_qty_received);
       await shipmentDAO.insertStockLotDataFromShipmentProductTableByShipmentId(
@@ -773,6 +795,8 @@ const receiveShipment = async (results) => {
         results.userId,
         fibreProductNames,
         fibreProductQuantitiesPerUnit,
+        birlaFibreNames,
+        birlaFibreQuantitiesPerUnit,
         t
       );
     }
@@ -797,7 +821,7 @@ const receiveShipment = async (results) => {
       await shipmentDAO.getSumOfProductQuantityFromOrderProductByOrderId(
         orderId
       );
-
+      console.log("orderId", orderId, "_orderProductQuantity", _orderProductQuantity);
     let orderFulfillStatus = 0;
     if (_orderProductQuantity.length == 0) {
       throw new APIError(
@@ -1504,14 +1528,21 @@ const addShipmentProductLotsServices = async (value) => {
   const stockLotProductId = stockLotProduct.product_id;
   const fibreProductNames = stockLotProduct.fibre_product_names;
   const fibreProductQtyPerUnit = stockLotProduct.fibre_product_qty_per_unit;
-  let fibreProductQuantities = '';
+  const birlaFibreNames = stockLotProduct.birla_fibre_names;
+  const birlaFibreQtyPerUnit = stockLotProduct.birla_fibre_qty_per_unit;
+  let fibreProductQuantities = '', birlaFibreQuantities = '';
   if (fibreProductQtyPerUnit && fibreProductQtyPerUnit.trim() !== '') {
     fibreProductQuantities = fibreProductQtyPerUnit
       .split(',')
       .map(value => (parseFloat(value.trim()) * consumeProductQty).toString())
       .join(', ');
   }
-
+  if (birlaFibreQtyPerUnit && birlaFibreQtyPerUnit.trim() !== '') {
+    birlaFibreQuantities = birlaFibreQtyPerUnit
+      .split(',')
+      .map(value => (parseFloat(value.trim()) * consumeProductQty).toString())
+      .join(', ');
+  }
   //check if same product lot is already added for shipment product id
 
   const checkExist = await shipmentDAO.getCountStockLotProduct({
@@ -1535,6 +1566,8 @@ const addShipmentProductLotsServices = async (value) => {
         shipmentProductLotId,
         fibreProductNames,
         fibreProductQuantities,
+        birlaFibreNames,
+        birlaFibreQuantities
       });
 
       if (isUpdated == 1) {
@@ -1551,6 +1584,8 @@ const addShipmentProductLotsServices = async (value) => {
       consumeProductQty,
       fibreProductNames,
       fibreProductQuantities,
+      birlaFibreNames,
+      birlaFibreQuantities,
       userId,
     });
     const id = await sequelize.query(
@@ -3227,6 +3262,32 @@ const updateReturnShipmentStockServices = async (value) => {
 };
 
 const updateShipmentProductLotServices = async (value) => {
+  const stockLotId = value.stockLotId;
+  const consumeProductQty = value.consumeProductQty;
+  const stockLotProduct = await shipmentDAO.getStockLotProductId({
+    stockLotId,
+  });
+  const fibreProductNames = stockLotProduct.fibre_product_names;
+  const fibreProductQtyPerUnit = stockLotProduct.fibre_product_qty_per_unit;
+  const birlaFibreNames = stockLotProduct.birla_fibre_names;
+  const birlaFibreQtyPerUnit = stockLotProduct.birla_fibre_qty_per_unit;
+  let fibreProductQuantities = '', birlaFibreQuantities = '';
+  if (fibreProductQtyPerUnit && fibreProductQtyPerUnit.trim() !== '') {
+    fibreProductQuantities = fibreProductQtyPerUnit
+      .split(',')
+      .map(value => (parseFloat(value.trim()) * consumeProductQty).toString())
+      .join(', ');
+  }
+  if (birlaFibreQtyPerUnit && birlaFibreQtyPerUnit.trim() !== '') {
+    birlaFibreQuantities = birlaFibreQtyPerUnit
+      .split(',')
+      .map(value => (parseFloat(value.trim()) * consumeProductQty).toString())
+      .join(', ');
+  }
+  value.fibreProductNames = fibreProductNames;
+  value.fibreProductQuantities = fibreProductQuantities;
+  value.birlaFibreNames = birlaFibreNames;
+  value.birlaFibreQuantities = birlaFibreQuantities;
   const isUpdated = await shipmentDAO.updateShipmentProductLot(value);
 
   return isUpdated;
@@ -3358,20 +3419,112 @@ const getShipmentIdByAssetsIdServices = async (value) => {
     
     const shipmentTraceData =  await getShipmentTraceForAssetIdService({ shipmentId: shipmentId });  
 
-  //   // console.log('data',data)
-   shipmentTraceData.forEach( async object => {
-    let docData = []
-      var documentData1 = await shipmentDAO.getProductDetailsByOrderShipment({ shipmentId: object.shipment_id })
-      console.log('HHHHH',object.shipment_id)
-      
-      docData.push(documentData1)
-      object.productData = docData;
-     // console.log('DATA2',data)
-    // console.log('shipmentTraceData',shipmentTraceData)
-    // console.log('docData1',docData)
-  }); 
-  await new Promise(resolve => setTimeout(resolve, 5000));
-  return shipmentTraceData
+    const shipmentMap = new Map();
+    shipmentTraceData.map((shipment)=>{
+      const {
+        shipment_id,
+        asset_id,
+        invoice_number,
+        invoice_date,
+        shipment_transport_mode,
+        seller_company_key_id,
+        seller_company_name,
+        seller_company_type_name,
+        buyer_company_key_id,
+        buyer_company_name,
+        buyer_company_type_name,
+        seller_company_bu_id,
+        seller_company_bu_name,
+        buyer_company_bu_id,
+        buyer_company_bu_name,
+        shipment_date,
+        received_date,
+        order_id,
+        order_number,
+        product_id,
+        product_name,
+        product_description,
+        product_qty,
+        product_uom,
+        blend_percentage,
+        fibre_product_names,
+        fibre_product_qty_per_unit,
+        birla_fibre_names,
+        birla_fibre_qty_per_unit,
+        modified_date,
+        owner,
+        seller_lat,
+        seller_lng,
+        buyer_lat,
+        buyer_lng,
+        certificate,
+        seller_state,
+        seller_city,
+        seller_country,
+        buyer_state,
+        buyer_city,
+        buyer_country,
+      } = shipment;
+      if (shipmentMap.has(shipment_id)) {
+        shipmentMap.get(shipment_id).products.push({product_id,
+          product_name,
+          product_description,
+          product_qty,
+          product_uom,
+          blend_percentage,
+          fibre_product_names,
+          fibre_product_qty_per_unit,
+          birla_fibre_names,
+          birla_fibre_qty_per_unit});
+    } else {
+        shipmentMap.set(shipment_id, {
+          shipment_id,
+          asset_id,
+          invoice_number,
+          invoice_date,
+          shipment_transport_mode,
+          seller_company_key_id,
+          seller_company_name,
+          seller_company_type_name,
+          buyer_company_key_id,
+          buyer_company_name,
+          buyer_company_type_name,
+          seller_company_bu_id,
+          seller_company_bu_name,
+          buyer_company_bu_id,
+          buyer_company_bu_name,
+          shipment_date,
+          received_date,
+          order_id,
+          order_number,
+          modified_date,
+          owner,
+          seller_lat,
+          seller_lng,
+          buyer_lat,
+          buyer_lng,
+          certificate,
+          seller_state,
+          seller_city,
+          seller_country,
+          buyer_state,
+          buyer_city,
+          buyer_country,
+          products: [{product_id,
+            product_name,
+            product_description,
+            product_qty,
+            product_uom,
+            blend_percentage,
+            fibre_product_names,
+            fibre_product_qty_per_unit,
+            birla_fibre_names,
+            birla_fibre_qty_per_unit}]
+        });
+    }
+    })
+    const shipments = Array.from(shipmentMap.values())
+    return shipments
   } else {
     throw new APIError(httpStatus.NOT_FOUND, "Shipment Id not Found ");
   }
@@ -3697,6 +3850,33 @@ const revertStockCancelShipments = async() => {
   }
 }
 
+
+const registerShipmentsForblockChain = async(value) => {
+  const shipmentTraceData =  await shipmentDAO.getShipmentDetailsReceivedInvoice({ shipmentId: shipmentId });  
+
+  //   // console.log('data',data)
+   shipmentTraceData.forEach( async object => {
+    let docData = []
+      var documentData1 = await shipmentDAO.getProductForBlockChain({ shipmentId: object.shipment_id })
+      console.log('HHHHH',object.shipment_id)
+      
+      docData.push(documentData1)
+      object.productData = docData[0];
+      object.field1  = ''
+      object.field2  = ''
+      object.field3  = ''
+      object.field4  = ''
+     // console.log('DATA2',data)
+    // console.log('shipmentTraceData',shipmentTraceData)
+    // console.log('docData1',docData)
+  }); 
+//  await new Promise(resolve => setTimeout(resolve, 1000));
+
+console.log('weHere',JSON.stringify(shipmentTraceData[0]))  
+}
+
+
+
 export default {
   revertStockCancelShipments,
   viewExtShipmentProduct,
@@ -3785,5 +3965,6 @@ export default {
   calculateMinMaxQty,
   checkStockAddedCorrectly,
   generateOrderCsv,
-  uploadShipmentQADocument
+  uploadShipmentQADocument,
+  registerShipmentsForblockChain
 };

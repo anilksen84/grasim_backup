@@ -250,6 +250,7 @@ const updateReturnShipmentStock = Joi.object().keys({
 });
 
 const updateShipmentProductLot = Joi.object().keys({
+    stockLotId: Joi.number().required(),
     shipmentProductLotId: Joi.number().required(),
     consumeProductQty: Joi.number().required(),
     userId: Joi.number().required()

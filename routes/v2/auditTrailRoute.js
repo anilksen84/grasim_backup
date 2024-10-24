@@ -2,9 +2,8 @@ import express from "express"
 import AuditTrailController from "../../controllers/auditTrail/AuditTrailController.js";
 import authHandler from '../../middlewares/authHandler.js'
 const auditTrailRoute = express.Router()
-//endpoint for getAllstocksLotforCompany
-
 auditTrailRoute.use(authHandler.checkTokenValidation)
+
 auditTrailRoute.get("/auditDisplay", AuditTrailController.getAuditDisplay);
 
 auditTrailRoute.get("/", AuditTrailController.getAuditListing);

@@ -2117,13 +2117,13 @@ const getCompaniesListingBasedOnVcp = async (values) => {
         LEFT JOIN company pc ON pc.company_id = c.parent_company_id
         WHERE c.is_deleted=0 and c.is_active = 1  and crm.company_role_id in (SELECT partner_company_type_id FROM vcp_partner_role_type_mapping where company_role_id in (SELECT company_role_id from company_roles_mapping where company_key_id = $companyId  AND is_deleted = 0))
         AND ($searchText :: varchar is null 
-            OR c.company_name like concat('%', $searchText :: varchar, '%')
-            OR pc.company_name like concat('%', $searchText :: varchar, '%')
-            OR c.state like concat('%', $searchText :: varchar, '%')
-            OR c.city like concat('%', $searchText :: varchar, '%')   
-            OR c.email_address like concat('%', $searchText :: varchar, '%') 
-            OR c.country like concat('%', $searchText :: varchar, '%') 
-            OR ct.company_type_name like concat('%', $searchText :: varchar, '%'))
+            OR c.company_name ilike concat('%', $searchText :: varchar, '%')
+            OR pc.company_name ilike concat('%', $searchText :: varchar, '%')
+            OR c.state ilike concat('%', $searchText :: varchar, '%')
+            OR c.city ilike concat('%', $searchText :: varchar, '%')   
+            OR c.email_address ilike concat('%', $searchText :: varchar, '%') 
+            OR c.country ilike concat('%', $searchText :: varchar, '%') 
+            OR ct.company_type_name ilike concat('%', $searchText :: varchar, '%'))
         AND ( $companyTypeName :: varchar is null or $companyTypeName :: varchar = '' or company_type_name = ANY (String_to_array($companyTypeName :: varchar,',')))
         AND ($country :: varchar is null or $country :: varchar ='' or c.country = ANY (String_to_array($country :: varchar,',')))
         
@@ -2148,13 +2148,13 @@ const getCompaniesListingBasedOnVcpCount = async (values) => {
         LEFT JOIN company pc ON pc.company_id = c.parent_company_id
         WHERE c.is_deleted=0 and c.is_active = 1  and crm.company_role_id in (SELECT partner_company_type_id FROM vcp_partner_role_type_mapping where company_role_id in (SELECT company_role_id from company_roles_mapping where company_key_id = $companyId  AND is_deleted = 0))
         AND ($searchText :: varchar is null 
-            OR c.company_name like concat('%', $searchText :: varchar, '%')
-            OR pc.company_name like concat('%', $searchText :: varchar, '%')
-            OR c.state like concat('%', $searchText :: varchar, '%')
-            OR c.city like concat('%', $searchText :: varchar, '%')   
-            OR c.email_address like concat('%', $searchText :: varchar, '%') 
-            OR c.country like concat('%', $searchText :: varchar, '%') 
-            OR ct.company_type_name like concat('%', $searchText :: varchar, '%'))
+            OR c.company_name ilike concat('%', $searchText :: varchar, '%')
+            OR pc.company_name ilike concat('%', $searchText :: varchar, '%')
+            OR c.state ilike concat('%', $searchText :: varchar, '%')
+            OR c.city ilike concat('%', $searchText :: varchar, '%')   
+            OR c.email_address ilike concat('%', $searchText :: varchar, '%') 
+            OR c.country ilike concat('%', $searchText :: varchar, '%') 
+            OR ct.company_type_name ilike concat('%', $searchText :: varchar, '%'))
         AND ( $companyTypeName :: varchar is null or $companyTypeName :: varchar = '' or company_type_name = ANY (String_to_array($companyTypeName :: varchar,',')))
         AND ($country :: varchar is null or $country :: varchar ='' or c.country = ANY (String_to_array($country :: varchar,',')))`,
         {
