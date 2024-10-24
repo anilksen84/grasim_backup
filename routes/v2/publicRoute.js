@@ -4,6 +4,7 @@ import lookUpsRoute from './lookupsRoute.js';
 import authRoute from './authRoute.js'
 import shipmentController from '../../controllers/shipment/shipmentController.js';
 import tracerTestController from '../../controllers/tracerTest/tracerTestController.js';
+import AuditTrailController from '../../controllers/auditTrail/AuditTrailController.js';
 
 const publicRoute = express.Router();
 
@@ -18,6 +19,8 @@ publicRoute.use("/register", registerRoute)
 
 //PUBLIC GEOLOCATION
 publicRoute.get("/audit-trail/:assetsId", shipmentController.getShipmentIdByAssetsId)
+
+publicRoute.get("/auditDisplay", AuditTrailController.getAuditDisplay);
 
 //TracerTest Qr code
 //publicRoute.get("/tracer-test/:id", tracerTestController.viewTracerTest);
