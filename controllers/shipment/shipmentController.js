@@ -17,7 +17,7 @@ import ExternalVendorShipmentDTOMapper from "../../utils/dtoMapper/ExternalVendo
 import ShipmentDocumentDTOMapper from "../../utils/dtoMapper/ShipmentDocumentDTOMapper.js";
 import { getNextIdToInsert, getStatus } from "../../helpers/commonFunctions.js";
 import ExternalVendorShipmentProductDTOMapper from "../../utils/dtoMapper/ExternalVendorShipmentProductDTOMapper.js";
-
+import shipmentDAO from "./shipmentDAO.js";
 var filePath = fileURLToPath(import.meta.url);
 
 // 1) MESSAGES TO BE SENT FROM A COMMON FILE
@@ -411,10 +411,11 @@ const patchShipmentProductLot = async (req, res) => {
   );
 
   const { userId } = req.user;
-  const { shipmentProductLotId, consumeProductQty } = req.body;
+  const { stockLotId, shipmentProductLotId, consumeProductQty } = req.body;
 
   const validationData =
     await shipmentValidator.updateShipmentProductLot.validateAsync({
+      stockLotId,
       shipmentProductLotId,
       consumeProductQty,
       userId,
@@ -689,6 +690,7 @@ const getShipmentById = async (req, res) => {
       shipmentId: req.params.shipmentId,
     });
     const data = await shipmentServices.viewShipment(validationData);
+   // console.log('check123',data.products)
     const responseData = new ShipmentDTOMapper().map(
       data.shipment[0],
       data.products
@@ -920,12 +922,14 @@ const getShipmentIdByAssetsId = async (req, res) => {
   );
   const validationData =
     await shipmentValidator.getShipmentIdByAssetsId.validateAsync(req.params);
-  const result = await shipmentServices.getShipmentIdByAssetsIdServices(
+  const shipments = await shipmentServices.getShipmentIdByAssetsIdServices(
     validationData
   );
-  const responseData = result.map((result) =>
-    new ShipmentDTOMapper().map(result)
+
+  const responseData = shipments.map((shipment) =>
+    new ShipmentDTOMapper().map(shipment, shipment.products)
   );
+  
   res.status(httpStatus.OK).send({
     error: 0,
     msg: SHIPMENTS.FETCHED_SUCCESS_MESSAGE,
@@ -1006,6 +1010,7 @@ const viewShipment = async (req, res) => {
       shipmentId: req.params.shipmentId,
     });
     const data = await shipmentServices.viewShipment(validationData);
+    
     const responseData = new ShipmentDTOMapper().map(
       data.shipment[0],
       data.products

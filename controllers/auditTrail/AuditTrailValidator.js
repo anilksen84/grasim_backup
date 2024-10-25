@@ -15,7 +15,7 @@ const auditListing = Joi.object().keys({
     // toDate: Joi.date().format('YYYY-MM-DD').raw().allow(""),
     fromDate: Joi.date().allow(""),
     toDate: Joi.date().allow(""),
-    searchText: Joi.string().required().allow("").default(""),
+    searchText: Joi.string().required().allow("").default("").trim(),
     pageSize : Joi.number().required(),
     pageNumber: Joi.number().required(),
 }).options({abortEarly: false});

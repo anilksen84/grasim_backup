@@ -9,6 +9,7 @@ class CompanyDTOMapper extends IDTOMapper {
     map(data) {
         const company = new CompanyDTO()
         company.companyId = data.company_key_id == undefined ? data.company_id : data.company_id
+        company.companyKeyId = data.company_key_id  //Adding company_key_id to the mapper
         company.companyName = data.company_name
         company.companyLogo = data.company_logo
         company.companyTypeId = data.company_type_id
