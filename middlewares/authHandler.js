@@ -92,7 +92,7 @@ const checkTokenValidation = (req, res, next) => {
         }
       })
       .catch((err) => {
-        console.log(err);
+        console.log("response.hostname-->", err.hostname)
         if (err.response?.status == 401) {
           res.status(httpStatus.UNAUTHORIZED).json({
             error: 1,
@@ -102,7 +102,8 @@ const checkTokenValidation = (req, res, next) => {
         }
         res.status(httpStatus.INTERNAL_SERVER_ERROR).json({
           error: 1,
-          msg: "SOME ERROR HAS OCCURRED"
+          msg: "SOME ERROR HAS OCCURRED",
+          hostname: err.hostname
         });
       });
   }
