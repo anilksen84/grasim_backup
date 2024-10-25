@@ -224,8 +224,8 @@ const sendEmail = async (data) => {
     console.log("mailOptions", mailOptions)
 
     // TODO : FUNCTION TO SEND EMAIL
-    return await transport.sendMail(mailOptions)
-    // return
+    // return await transport.sendMail(mailOptions)
+    return
 }
 
 
