@@ -18,6 +18,7 @@ import ShipmentDocumentDTOMapper from "../../utils/dtoMapper/ShipmentDocumentDTO
 import { getNextIdToInsert, getStatus } from "../../helpers/commonFunctions.js";
 import ExternalVendorShipmentProductDTOMapper from "../../utils/dtoMapper/ExternalVendorShipmentProductDTOMapper.js";
 import shipmentDAO from "./shipmentDAO.js";
+import OrderDTOMapper from "../../utils/dtoMappers/orderDTOMapper.js";
 var filePath = fileURLToPath(import.meta.url);
 
 // 1) MESSAGES TO BE SENT FROM A COMMON FILE
@@ -922,18 +923,28 @@ const getShipmentIdByAssetsId = async (req, res) => {
   );
   const validationData =
     await shipmentValidator.getShipmentIdByAssetsId.validateAsync(req.params);
-  const shipments = await shipmentServices.getShipmentIdByAssetsIdServices(
+  const resultFromService = await shipmentServices.getShipmentIdByAssetsIdServices(
     validationData
   );
 
-  const responseData = shipments.map((shipment) =>
-    new ShipmentDTOMapper().map(shipment, shipment.products)
-  );
+  let responseData;
+  let moduleFlag;
   
+  if(resultFromService[0] === 'shipmentTrace'){
+    moduleFlag = 'shipments';
+    responseData = resultFromService[1].map((shipment) =>
+      new ShipmentDTOMapper().map(shipment, shipment.products)
+    );
+  } else{
+    moduleFlag = 'orders'
+    responseData = resultFromService[1].map((order) =>
+      new OrderDTOMapper().map(order))
+  }
+
   res.status(httpStatus.OK).send({
     error: 0,
     msg: SHIPMENTS.FETCHED_SUCCESS_MESSAGE,
-    data: responseData,
+    data: [moduleFlag, responseData],
     result: true,
   });
   logger.info(`${LoggerMessages.infoMessages.exited} getShipmentIdByAssetsId`, {

@@ -1733,10 +1733,14 @@ const getShipmentTraceForAssetIdService = async (value) => {
 
     while (bRunLoop === 1) {
       var inVal = shpIds.toString();
-
-      const data1 = await shipmentDAO.getCountConsusmeShipmentIds({
-        inVal: inVal,
+      let data1 = []
+      if(inVal.length > 0) {
+        data1 = await shipmentDAO.getCountConsusmeShipmentIds({
+          inVal: inVal,
       });
+      }
+        
+       
 
       // console.log('data1', data1)
 
@@ -3524,9 +3528,12 @@ const getShipmentIdByAssetsIdServices = async (value) => {
     }
     })
     const shipments = Array.from(shipmentMap.values())
-    return shipments
+    return ['shipmentTrace',shipments]
   } else {
-    throw new APIError(httpStatus.NOT_FOUND, "Shipment Id not Found ");
+    // throw new APIError(httpStatus.NOT_FOUND, "Shipment Id not Found ");
+    let orderId = '57769'
+    const orders = await orderServices.getOrderTraceService({orderId: orderId});
+    return ['orderTrace', orders]
   }
 };
 
