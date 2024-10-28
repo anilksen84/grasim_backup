@@ -3815,6 +3815,13 @@ const generateAutoOrderCsv = async (shipment, orderId, orderNumber, userId, t) =
   }
 }
 
+const checkSubset = (consumedParam, shippedParam) => {
+  const consumedParamSet = new Set(consumedParam.split(', ').map(item => item.trim()));
+  const shippedParamArr = shippedParam.split(', ').map(item => item.trim());
+  
+  return shippedParamArr.every(item => consumedParamSet.has(item));
+}
+
 // SERVICE TO UPLOAD SHIPMENTS VIA EXCEL
 const shipmentBulkUpload = async (data, companyId, companyTypeId, userId) => {
   console.log("shipmentBulkUpload starts here...................", data)
@@ -3908,10 +3915,11 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId) => {
           buyerOrderNumber: buyer_order_number,
           companyKeyId: companyId,
         });
-        linkedOrder.created_by = userId;
-        linkedOrder.shipment_id = shipment_id;
-        shipmentDAO.linkManualPO(linkedOrder, t)
-        console.log("linkedPO linkedOrder", linkedOrder)
+        shipmentDAO.linkManualPO({
+          shipment_id: shipment_id, 
+          order_id: linkedOrder?.order_id, 
+          created_by: userId,
+          asset_id: linkedOrder?.asset_id}, t)
       }
         console.log("Shipment IDDDDDDDD shipment_id", shipment_id)
       // }
@@ -3927,7 +3935,7 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId) => {
     const shipmentMap = mapInvoiceNumber.get(keyInvoiceNumber); // USED TO GET THE SHIPMENT ID FOR THE ALREADY CREATED SHIPMENT
 
     if (mapInvoiceNumberAndProductName.has(keyInvoiceNumberAndProduct)) {
-      const { row_numbers: rowNumbers, shipment_id: shipmentId, shipment_product_id: shipmentProductId, invoice_number: invoiceNumber, product: product, product_quantity: productQuantity, product_description: productDescription, product_lot_number: productLotNumber, mpg: storedMpg, glm: storedGlm, fabric_gsm: fabricGsm, fabric_width: fabricWidth, epi: storedEpi, ppi: storedPpi, blend_percentage: blendPercentage, count_value: countValue, product_classification: productClassification, birla_fibre_name: birlaFibreName, total_consumed_quantity: totalConsumedQuantity, created_by: createdBy } = mapInvoiceNumberAndProductName.get(keyInvoiceNumberAndProduct);
+      const { row_numbers: rowNumbers, shipment_id: shipmentId, shipment_product_id: shipmentProductId, invoice_number: invoiceNumber, product: product, product_quantity: productQuantity, product_description: productDescription, product_lot_number: productLotNumber, mpg: storedMpg, glm: storedGlm, fabric_gsm: fabricGsm, fabric_width: fabricWidth, epi: storedEpi, ppi: storedPpi, blend_percentage: blendPercentage, count_value: countValue, product_classification: productClassification, birla_fibre_name: birlaFibreName, product_type_id: productTypeId, total_consumed_quantity: totalConsumedQuantity, created_by: createdBy } = mapInvoiceNumberAndProductName.get(keyInvoiceNumberAndProduct);
       // const totalProductQty = product_quantity + productQuantity;
       // If 'invoice_number' and 'product' are the same, check that 'product, product_description, product_lot_number, mpg, glm, fabric_gsm, fabric_width, epi, ppi, blend_percentage' are consistent
       if (product_quantity !== productQuantity || product_description !== productDescription || product_lot_number !== productLotNumber || mpg !== storedMpg  || glm !== storedGlm || fabric_gsm !== fabricGsm || fabric_width !== fabricWidth || epi !== storedEpi || ppi !== storedPpi || blend_percentage !== blendPercentage) {
@@ -3937,12 +3945,12 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId) => {
       } else{ 
       const rowNumberStr = rowNumbers+', '+ rowCount.toString();
       console.log("rowNumberStr rowNumberStr", rowNumberStr)
-      mapInvoiceNumberAndProductName.set(keyInvoiceNumberAndProduct, { row_numbers: rowNumberStr, shipment_id: shipmentId, shipment_product_id: shipmentProductId, invoice_number, product, product_quantity, product_description, product_lot_number, mpg, glm, fabric_gsm, fabric_width, epi, ppi, blend_percentage, count_value: countValue, product_clasification: productClassification, birla_fibre_name: birlaFibreName, total_consumed_quantity: totalConsumedQuantity + consumed_quantity, created_by });
+      mapInvoiceNumberAndProductName.set(keyInvoiceNumberAndProduct, { row_numbers: rowNumberStr, shipment_id: shipmentId, shipment_product_id: shipmentProductId, invoice_number, product, product_quantity, product_description, product_lot_number, mpg, glm, fabric_gsm, fabric_width, epi, ppi, blend_percentage, count_value: countValue, product_classification: productClassification, birla_fibre_name: birlaFibreName, product_type_id: productTypeId, total_consumed_quantity: totalConsumedQuantity + consumed_quantity, created_by });
       }
     } else {
       // if(shipmentMap?.invoice_number === invoice_number){
         shipmentProduct = await shipmentDAO.getProductIdByProductName({
-          productName: value.productName,
+          productName: product,
         });
         console.log(shipmentProduct?.length, "shipmentProduct", shipmentProduct, shipmentProduct?.product_id > 0)
 // TO CHECK WHETHER THE SHIPPED PRODUCT EXISTS OR NOT
@@ -4001,7 +4009,7 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId) => {
   }
       // }
       // Store the first occurrence of the combination of 'product, product_description, product_lot_number, mpg, glm, fabric_gsm, fabric_width, epi, ppi, blend_percentage' for this {invoice_number, product}
-      mapInvoiceNumberAndProductName.set(keyInvoiceNumberAndProduct, { row_numbers:rowCount.toString(), shipment_id, shipment_product_id, invoice_number, product, product_quantity, product_description, product_lot_number, mpg, glm, fabric_gsm, fabric_width, epi, ppi, blend_percentage, count_value : shipmentProduct?.count_value, product_classification: shipmentProduct?.product_clasification, birla_fibre_name: shipmentProduct?.birla_fibre_name, total_consumed_quantity: consumed_quantity, created_by });
+      mapInvoiceNumberAndProductName.set(keyInvoiceNumberAndProduct, { row_numbers:rowCount.toString(), shipment_id, shipment_product_id, invoice_number, product, product_quantity, product_description, product_lot_number, mpg, glm, fabric_gsm, fabric_width, epi, ppi, blend_percentage, count_value : shipmentProduct?.count_value, product_classification: shipmentProduct?.product_classification, birla_fibre_name: shipmentProduct?.birla_fibre_name, product_type_id: shipmentProduct?.product_type_id, total_consumed_quantity: consumed_quantity, created_by });
     }
 
     shipmentProductMap = mapInvoiceNumberAndProductName.get(keyInvoiceNumberAndProduct); // contains all required data about current shipment product.
@@ -4048,6 +4056,7 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId) => {
                   errors.push({ err_message });
                 } else{ 
                   if(shipmentProductMap?.shipment_product_id !== 0){ 
+                    console.log("insideiffffff")
                 // PERFORM STOCK VALIDATION IF AND ONLY IF THE CORRESPONDING PRODUCT IS INSERTED INTO THE DB SUCCESSFULLY.
                 if(consumedProduct?.product_type_id < shipmentProduct?.product_type_id){
                   const stockLot = await shipmentDAO.getStockLotId({
@@ -4056,7 +4065,7 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId) => {
                     companyKeyId: companyId,
                   });
   
-                 console.log("consumedProduct", consumedProduct ,'stockLot stockLot', stockLot)
+                 console.log(shipmentProductMap, " shipmentProductMap consumedProduct", consumedProduct ,'stockLot stockLot', stockLot)
                   if (stockLot.length < 1) { 
                     const err_message =
                       "Row no # " +
@@ -4070,19 +4079,20 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId) => {
                     let shipmentProductLot = {};
                     let stockError = 0;
                     
+                    console.log(consumedProduct, "OUTSIDEE", shipmentProductMap);
                     if(consumedProduct?.product_type_id > 0 && consumedProduct?.product_type_id < 6 && consumedProduct?.product_type_id >= shipmentProductMap?.product_type_id ){
                       console.log("INSIDE 1 IF");
                           err_message = `Row no # ${rowCount} Please select a permissible consumed product basis the shipped product type.`;
                           errors.push({ err_message }); 
                         stockError++;
-                      } else if(shipmentProductMap?.product_clasification !== consumedProduct?.product_clasification){ // IF BLOCK EXECUTES WHEN PRODUCT CLASSIFICATION DOESN'T MATCH.
-                      console.log("INSIDE 2 IF - ELSE");
-                      err_message = `Row no # ${rowCount} Consumed Product does not fulfills the required specifications. Product classification of shipped product must match with the product classification of consumed product.`;
+                      } else if(shipmentProductMap?.product_classification !== consumedProduct?.product_classification && (shipmentProductMap?.product_type_id === 4 || shipmentProductMap?.product_type_id === 5)){ // IF BLOCK EXECUTES WHEN PRODUCT CLASSIFICATION DOESN'T MATCH.
+                      console.log(consumedProduct, "INSIDE 222 IF - ELSE", shipmentProductMap);
+                      err_message = `Row no # ${rowCount} Consumed Product does not fulfills the required specifications. Product classification of shipped product must match with the product classification of consumed product.`; // APPLICABLE FOR FINISHED AND GARMENT PRODUCTS ONLY.
                         errors.push({ err_message });
                         stockError++;
                       } else{
                         console.log("count value and product classification of consumed product is correct.")
-                        if(shipmentProductMap?.product_clasification === "Woven"){
+                        if(shipmentProductMap?.product_classification === "Woven"){
                       if(shipmentProduct?.product_type_id === 5 && consumedProduct?.product_type_id === 4 && (mpg === '' || glm === '')){
                         err_message = `Row no # ${rowCount} Meters Per Garment (MPG) and Grams Per Linear Meter (GLM) is required.`;
                         errors.push({ err_message });
@@ -4105,16 +4115,16 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId) => {
                         stockError++;
                       }
                     }
-                    if(consumedProduct?.product_type_id === 2 || consumedProduct?.product_type_id === 3){
+                    if(shipmentProductMap?.product_type_id === 4 || shipmentProductMap?.product_type_id === 3){
                       // EXECUTES IF ATTACHED STOCK FULFILLS THE CRITERIA OF PRODUCT CLASSIFICATION
-                      // COUNT VALUE OF CONSUMED PRODUCT MUST BE THE SUBSET OF COUNT VALUE OF SHIPPED PRODUCT, APPLICABLE ONLY IF THE CONSUMED PRODUCT IS EITHER YARN OR GREIGE.
+                      // COUNT VALUE OF CONSUMED PRODUCT MUST BE THE SUBSET OF COUNT VALUE OF SHIPPED PRODUCT, APPLICABLE ONLY IF THE SHIPPED PRODUCT IS EITHER FINISH OR GREIGE.
                       console.log("INSIDE 3 IF - ELSE");
                         const shippedProductCountValue = shipmentProductMap?.count_value;
-                        if(shippedProductCountValue){
+                        if(shippedProductCountValue !== 'NA' && shippedProductCountValue !== '#N/A'){
                       console.log("INSIDE 3 IF - ELSE IF" );
                       // COUNT VALUE CHECK NEEDS TO BE REDONE AS IT IS SUBSET CHECK(LOGIC IS NOT CORRECT YET) AND NEED TO CONFIRM ON THE CASES WHERE COUNT_VALUE IS NA FOR SHIPPED AND CONSUMED PRODUCT
-                        const shippedProductCountList = shippedProductCountValue.split(', ').map(item => item.trim());
-                        if(!shippedProductCountList.includes(consumedProduct?.count_value)){
+                        const isSubset = checkSubset(consumedProduct?.count_value, shippedProductCountValue)
+                        if(!isSubset){
                       console.log("INSIDE 3 IF - ELSE IF KA IF" );
                           err_message = `Row no # ${rowCount} Consumed Product does not fulfills the required specifications in terms of count value.`;
                           errors.push({ err_message });  
@@ -4311,7 +4321,7 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId) => {
     console.log(lotWithMaxBlendPercentage?.length, "lotWithMaxBlendPercentage",lotWithMaxBlendPercentage)
     if(lotWithMaxBlendPercentage !== null){
     let minQty, maxQty, formulas;
-            if(shipmentProductMap?.product_clasification === 'Woven'){
+            if(shipmentProductMap?.product_classification === 'Woven'){
             [minQty, maxQty, formulas] = validateProductStockLot(
               {
                 shipped_qty: shipmentProductWithLot.product_quantity,
