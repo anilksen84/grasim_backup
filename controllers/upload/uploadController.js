@@ -132,7 +132,7 @@ class ProductEntity {
 }
 //TODO: errors should be logs
 const uploadFile = async (req, res) => {
-    const { companyId, userId, companyTypeId } = req.user
+        const { companyId, userId, companyTypeId } = req.user
     // const companyId = 888
     // const userId = 61
     // const companyTypeId = 3
@@ -189,7 +189,7 @@ const uploadFile = async (req, res) => {
 
        
 
-    workbook.SheetNames.forEach((sheetName) => {
+    workbook.SheetNames.forEach(async (sheetName) => {
         var header = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header:1, raw: false,
             dateNF: ['DD-MM-YYYY']})[0]
 
@@ -200,6 +200,7 @@ const uploadFile = async (req, res) => {
                     success: false,
                     errors: "Please do not change the file header. Only default column headings are allowed. To proceed, consider re-downloading the file and Uploading again."
                 })
+                await uploadService.deleteFile(uploadPath)
                 return false
             }
 
@@ -228,6 +229,7 @@ const uploadFile = async (req, res) => {
             success: false,
             errors: "Blank file is not allowed. Please use default format to proceed. "
         })
+        await uploadService.deleteFile(uploadPath)
         return
     }
 
@@ -236,6 +238,7 @@ const uploadFile = async (req, res) => {
             success: false,
             errors: "Only up to 100 rows are allowed in a file. To add more, please upload in a separate file. "
         })
+        await uploadService.deleteFile(uploadPath)
         return
     }
 
@@ -264,7 +267,7 @@ const uploadFile = async (req, res) => {
             logger.info(`${LoggerMessages.infoMessages.exited} OrderUpload`, { filepath: filePath })
 
         }
-
+  
         if (type == 'Shipment') {
 
             logger.info(`${LoggerMessages.infoMessages.entered} ShipmentUpload`, { filepath: filePath })
@@ -311,6 +314,7 @@ const uploadFile = async (req, res) => {
             success: false,
             errors: [...validationErrors]
         })
+        await uploadService.deleteFile(uploadPath)
         return
     }
 
@@ -322,12 +326,12 @@ const uploadFile = async (req, res) => {
     //     return
     // }
 
-    const result = ''
+    let result = ''
 
     //6
     // await uploadDAO.insertBulk(entities, type, userId)
     if (type == 'Order') {
-        const result = await orderServices.uploadOrder(entities, companyId, userId)
+        result = await orderServices.uploadOrder(entities, companyId, userId)
 
         if (result.status == false) {
             res.status(412).send({
@@ -339,20 +343,19 @@ const uploadFile = async (req, res) => {
 
     }
     if (type == 'Shipment') {
-
-        const result = await shipmentService.uploadShipmentServices(shipmentEntities, companyId, userId)
-
-        if (result.status == false) {
+        result = await shipmentService.shipmentBulkUpload(shipmentEntities, companyId, companyTypeId, userId)
+        if (result?.status == false) {
+            console.log("inside shipment status set", result)
             res.status(412).send({
                 success: false,
                 errors: result.errors
             })
-        }
+        } 
     }
 
     if (type == 'Product') {
         console.log('hereeee')
-        const result = await shipmentService.uploadProductServices(productEntities, companyId, userId)
+        result = await shipmentService.uploadProductServices(productEntities, companyId, userId)
 
         if (result.status == false) {
             res.status(412).send({
@@ -364,11 +367,13 @@ const uploadFile = async (req, res) => {
 
     // DUMMY CALL
     // await sequelize.query(`CALL usp_upload_order_data(${userId}, ${companyId},'')`)
-
+    await uploadService.deleteFile(uploadPath)
+    if(result?.status != false){
     res.status(httpStatus.OK).send({
         success: true,
         msg: "Uploaded Successfully"
     })
+}
 
 }
 

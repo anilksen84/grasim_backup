@@ -93,9 +93,9 @@ export const GreigeToFinishedKnitsConversion = (
 
 // FUNCTION INVOKES WHEN USER SHIPS GREIGE PRODUCT
 export const YarnToGreigeKnitsConversion = (shippedQty, processLossFactor, data) => {
-  const minQty = shippedQty/((100-processLossFactor)/100)*(data.blend_percentage/ 100);
+  const minQty = (shippedQty/((100-processLossFactor)/100)*(data.blend_percentage/ 100)) / (data.consumed_blend_percentage/100);
   const maxQty = 1.15 * minQty;
-  const formulaUsed = `shippedQty/((100-processLossFactor)/100)*(data.blend_percentage/ 100) && ${shippedQty}/((100-${processLossFactor})/100)*(${data.blend_percentage}/ 100)`;
+  const formulaUsed = `(shippedQty/((100-processLossFactor)/100)*(data.blend_percentage/ 100)) / (data.consumed_blend_percentage/100) && (${shippedQty}/((100-${processLossFactor})/100)*(${data.blend_percentage}/ 100)) / (${data.consumed_blend_percentage}/ 100)`;
   return [minQty, maxQty, formulaUsed];
 };
 
@@ -165,14 +165,14 @@ export const validateProductStockLot = (product, processLossDict) => {
     formulas['formula_spinner'] = formulaUsed;
   }
   console.log("minQty", minQty, "maxQty", maxQty, "formulaUsed", formulaUsed);
-  return [minQty.toFixed(3), maxQty.toFixed(3), formulas];
+  return [minQty ? minQty.toFixed(2) : 0, maxQty ? maxQty.toFixed(2) : 0, formulas];
 };
 
 // APPROACH 1 - CONSUMED STOCK VALIDATION FOR KNITS
 export const validateProductStockLotForKnits = (product, processLossDict) => {
   console.log("product knitt", product);
   console.log("processLossDict['Designing'] knitt", processLossDict["Designing"]);
-  let minQty = product.shipped_qty,
+  let minQty = parseFloat(product.shipped_qty),
     maxQty = 0,
     formulaUsed = "",
     formulas = {};
@@ -225,7 +225,7 @@ export const validateProductStockLotForKnits = (product, processLossDict) => {
     formulas['formula_spinner'] = formulaUsed;
   }
   console.log("minQty", minQty, "maxQty", maxQty, "formulaUsed", formulaUsed);
-  return [minQty.toFixed(3), maxQty.toFixed(3), formulas];
+  return [minQty ? minQty.toFixed(2) : 0, maxQty ? maxQty.toFixed(2) : 0, formulas];
 };
 
 // APPROACH 2 - IN ONE PRODUCT USER IS ALLOWED TO ADD MULTIPLE TYPES OF STOCK IN CASE OF IP's

@@ -98,7 +98,10 @@ const getStockLotsByShipmentProductId = async(results)=>{
   } else {
     results.productTypeId = 0
   }
-  const result = await stocksDAO.getStockLotsByShipmentProductId(results); 
+  let result = await stocksDAO.getStockLotsByShipmentProductId(results); 
+  if(shipmentProduct.product_type_id === 4 || shipmentProduct.product_type_id === 5){ // FILTERATION BASIS PRODUCT CLASSIFICATION IS ONLY APPLICABLE FOR FINISHED AND GARMENT PRODUCTS.
+  result = result.filter((item) => item.product_classification === shipmentProduct?.product_classification)
+  }
   return result;
 }
 

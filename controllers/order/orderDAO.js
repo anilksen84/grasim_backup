@@ -1047,7 +1047,7 @@ const checkOrderProductCount = async (value) => {
 const insertDataOrderProduct = async (value) => {
     console.log("DAO VALUE", value)
     return await sequelize.query(`INSERT INTO order_product (order_product_id, order_id, product_id,product_description,product_qty, product_uom,GLM, MPG, GPG, blend_percentage,created_by)
-     VALUES ((select max(order_product_id) from order_product) + 1, $order_id, $product_id, $product_description, $product_qty, $product_uom, 
+     VALUES (nextval('order_product_order_product_id_seq'), $order_id, $product_id, $product_description, $product_qty, $product_uom, 
         $GLM, $MPG, $GPG, $blend_percentage, $created_by)`,
 
         {
@@ -1197,7 +1197,7 @@ const generateOrder = async (value) => {
         await sequelize.query(
             `
           INSERT INTO order_product (order_product_id, order_id, product_id, product_description, product_qty, product_uom, blend_percentage, created_by)
-          SELECT (SELECT MAX(order_product_id) from order_product) + 1, $order_id, product_id, product_description, product_qty, product_uom, blend_percentage, $created_by
+          SELECT (SELECT nextval('order_product_order_product_id_seq'), $order_id, product_id, product_description, product_qty, product_uom, blend_percentage, $created_by
           FROM shipment_product WHERE shipment_id = $shipment_id AND is_deleted = 0;
           `,
             {
@@ -1210,7 +1210,7 @@ const generateOrder = async (value) => {
         await sequelize.query(
             `
           INSERT INTO order_shipments (order_shipment_id, order_id, shipment_id, created_by)
-          VALUES ((SELECT MAX(order_shipment_id) from order_shipments) + 1, $order_id, $shipment_id, $created_by);
+          VALUES (nextval('order_shipments_order_shipment_id_seq'), $order_id, $shipment_id, $created_by);
           `,
             {
                 bind: value,

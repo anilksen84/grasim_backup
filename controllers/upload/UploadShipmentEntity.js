@@ -19,7 +19,13 @@ class UploadShipmentEntity {
     buyer_order_number
     received_invoice_number
     created_by
-
+    mpg
+    glm
+    fabric_gsm
+    fabric_width
+    epi
+    ppi
+    selected_process
 }
 
 export default UploadShipmentEntity

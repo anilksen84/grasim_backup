@@ -79,6 +79,17 @@ export const getId = async (id, columnValue1, tableName, columnName1) => {
         });
 }
 
+export const getIdCsv = async (id, columnValue1, tableName, columnName1, t) => {
+    const value = { id, columnValue1, tableName, columnName1 }
+    return await sequelize.query(`
+    SELECT ${id} FROM ${tableName} WHERE ${columnName1}=$columnValue1 LIMIT 1`,
+        {
+            bind: value,
+            type: QueryTypes.SELECT,
+            Transaction: t
+        });
+}
+
 export const getKeyCloakURL = () => {
     return `https://greentrack-dev.gtbharat.in/auth/realms/greentrack-realm/protocol/openid-connect/userinfo`
 }
