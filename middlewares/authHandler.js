@@ -26,8 +26,6 @@ const checkTokenValidation = (req, res, next) => {
       rejectUnauthorized: false
     });
 
-
-
     axios
       .get(
         getKeyCloakURL(),
