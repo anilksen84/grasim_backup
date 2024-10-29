@@ -83,6 +83,7 @@ const getStockLotsByShipmentProductId = async(results)=>{
   results.minBlend = shipmentProduct?.blend_percentage === 100 ? 100 : shipmentProduct?.blend_percentage - 2;
   results.maxBlend = shipmentProduct?.blend_percentage === 100 ? 100 : shipmentProduct?.blend_percentage + 2;
   results.countValue = shipmentProduct?.count_value;
+  results.productClassification = shipmentProduct?.product_classification;
   results.consumedBlendPercentage = consumedBlendPercentage ? consumedBlendPercentage : null;
   console.log("results results results results", results)
  
@@ -97,7 +98,10 @@ const getStockLotsByShipmentProductId = async(results)=>{
   } else {
     results.productTypeId = 0
   }
-  const result = await stocksDAO.getStockLotsByShipmentProductId(results); 
+  let result = await stocksDAO.getStockLotsByShipmentProductId(results); 
+  if(shipmentProduct.product_type_id === 4 || shipmentProduct.product_type_id === 5){ // FILTERATION BASIS PRODUCT CLASSIFICATION IS ONLY APPLICABLE FOR FINISHED AND GARMENT PRODUCTS.
+  result = result.filter((item) => item.product_classification === shipmentProduct?.product_classification)
+  }
   return result;
 }
 
