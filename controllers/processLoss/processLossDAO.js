@@ -263,7 +263,7 @@ const getTotalCountActualProcessLoss = async (search_text, from_date, to_date) =
 }
 
 const getDefinedProcessLoss = async () => {
-    return await sequelize.query(`SELECT process_loss_id, process_name, process_loss
+    return await sequelize.query(`SELECT process_loss_id, process_name, process_loss, process_loss_knits
 		                                        FROM process_loss;`, {
         type: QueryTypes.SELECT
     })

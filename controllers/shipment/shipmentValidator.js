@@ -321,7 +321,8 @@ const getBuyerOrders = Joi.object().keys({
 });
 
 const getShipmentIdByAssetsId = Joi.object().keys({
-    assetsId: Joi.string().required()
+    assetsId: Joi.string().required(),
+    orderId: Joi.string()
 });
 
 const deleteStockLotsByShipmentProductId = Joi.object().keys({
