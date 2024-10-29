@@ -14,6 +14,12 @@ const logstashTransport = new LogstashTransport({
   host: process.env.LOGSTASH_HOST
 })
 
+logger.info("port ", {
+  port: process.env.LOGSTASH_PORT,
+  node_name: process.env.LOGSTASH_NODE,
+  host: process.env.LOGSTASH_HOST
+})
+
 /** --- Set Log Format like [timestamp serviity:message||stack_tarce] [errorContext] [userId: user_id] --- **/
 const logFormat = printf(({ level, message, timestamp, stack, errorContext }) => {
   if (errorContext !== undefined) {
@@ -56,6 +62,7 @@ const logger = createLogger({
 });
 
 logger.on("error", (err) => {
+  logger.info(err)
   logger.remove(logstashTransport)
   logger.info("Cannot connect with the Logstash Transport")
 })
