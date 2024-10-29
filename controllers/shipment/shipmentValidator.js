@@ -250,6 +250,7 @@ const updateReturnShipmentStock = Joi.object().keys({
 });
 
 const updateShipmentProductLot = Joi.object().keys({
+    stockLotId: Joi.number().required(),
     shipmentProductLotId: Joi.number().required(),
     consumeProductQty: Joi.number().required(),
     userId: Joi.number().required()
@@ -320,7 +321,8 @@ const getBuyerOrders = Joi.object().keys({
 });
 
 const getShipmentIdByAssetsId = Joi.object().keys({
-    assetsId: Joi.string().required()
+    assetsId: Joi.string().required(),
+    orderId: Joi.string()
 });
 
 const deleteStockLotsByShipmentProductId = Joi.object().keys({

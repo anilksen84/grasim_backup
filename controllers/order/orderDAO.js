@@ -510,7 +510,7 @@ const getIncomingOrders = async (value) => {
             ELSE 'Not Linked'
         END) AS order_stage,
         (CASE
-            WHEN orders.order_status = 'Cancelled' THEN 'Decline'
+            WHEN orders.order_status = 'Cancelled' THEN 'Declined'
             ELSE orders.order_status
         END) AS order_status,
         orders.is_order_placed,
@@ -624,7 +624,7 @@ const downloadIncomingOrders = async (value) => {
             ELSE 'Not Linked'
          END) AS order_stage,
           (CASE
-            WHEN orders.order_status = 'Cancelled' THEN 'Decline'
+            WHEN orders.order_status = 'Cancelled' THEN 'Declined'
             ELSE orders.order_status
         END) AS order_status,
         orders.is_order_placed,
@@ -1047,7 +1047,7 @@ const checkOrderProductCount = async (value) => {
 const insertDataOrderProduct = async (value) => {
     console.log("DAO VALUE", value)
     return await sequelize.query(`INSERT INTO order_product (order_product_id, order_id, product_id,product_description,product_qty, product_uom,GLM, MPG, GPG, blend_percentage,created_by)
-     VALUES ((select max(order_product_id) from order_product) + 1, $order_id, $product_id, $product_description, $product_qty, $product_uom, 
+     VALUES (nextval('order_product_order_product_id_seq'), $order_id, $product_id, $product_description, $product_qty, $product_uom, 
         $GLM, $MPG, $GPG, $blend_percentage, $created_by)`,
 
         {
@@ -1197,7 +1197,7 @@ const generateOrder = async (value) => {
         await sequelize.query(
             `
           INSERT INTO order_product (order_product_id, order_id, product_id, product_description, product_qty, product_uom, blend_percentage, created_by)
-          SELECT (SELECT MAX(order_product_id) from order_product) + 1, $order_id, product_id, product_description, product_qty, product_uom, blend_percentage, $created_by
+          SELECT (SELECT nextval('order_product_order_product_id_seq'), $order_id, product_id, product_description, product_qty, product_uom, blend_percentage, $created_by
           FROM shipment_product WHERE shipment_id = $shipment_id AND is_deleted = 0;
           `,
             {
@@ -1210,7 +1210,7 @@ const generateOrder = async (value) => {
         await sequelize.query(
             `
           INSERT INTO order_shipments (order_shipment_id, order_id, shipment_id, created_by)
-          VALUES ((SELECT MAX(order_shipment_id) from order_shipments) + 1, $order_id, $shipment_id, $created_by);
+          VALUES (nextval('order_shipments_order_shipment_id_seq'), $order_id, $shipment_id, $created_by);
           `,
             {
                 bind: value,
@@ -1648,7 +1648,9 @@ const getCountLinkedOrderIds = async (value) => {
             vwc1.company_type_name as order_company_type_name,
             o2.order_number as linked_order_number,
             vwc2.company_name as supplier_company_name,
-            vwc2.company_type_name as supplier_company_type_name
+            vwc2.company_type_name as supplier_company_type_name,
+            vwc1.company_type_name as sender_company_type,
+            vwc2.company_type_name as seller_company_type_name
             
     FROM orders o
 		LEFT OUTER JOIN order_linking ol ON ol.order_id = o.order_id
@@ -1663,7 +1665,7 @@ const getCountLinkedOrderIds = async (value) => {
         type: QueryTypes.SELECT,
       }
     );
-  
+    console.log('Returnin11', res)
     return res;
   };
 

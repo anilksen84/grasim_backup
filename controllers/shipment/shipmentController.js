@@ -18,6 +18,7 @@ import ShipmentDocumentDTOMapper from "../../utils/dtoMapper/ShipmentDocumentDTO
 import { getNextIdToInsert, getStatus } from "../../helpers/commonFunctions.js";
 import ExternalVendorShipmentProductDTOMapper from "../../utils/dtoMapper/ExternalVendorShipmentProductDTOMapper.js";
 import shipmentDAO from "./shipmentDAO.js";
+import OrderDTOMapper from "../../utils/dtoMappers/orderDTOMapper.js";
 var filePath = fileURLToPath(import.meta.url);
 
 // 1) MESSAGES TO BE SENT FROM A COMMON FILE
@@ -411,10 +412,11 @@ const patchShipmentProductLot = async (req, res) => {
   );
 
   const { userId } = req.user;
-  const { shipmentProductLotId, consumeProductQty } = req.body;
+  const { stockLotId, shipmentProductLotId, consumeProductQty } = req.body;
 
   const validationData =
     await shipmentValidator.updateShipmentProductLot.validateAsync({
+      stockLotId,
       shipmentProductLotId,
       consumeProductQty,
       userId,
@@ -919,24 +921,31 @@ const getShipmentIdByAssetsId = async (req, res) => {
       filepath: filePath,
     }
   );
+  const toValidate = {...req.params, orderId: req.query.orderId};
   const validationData =
-    await shipmentValidator.getShipmentIdByAssetsId.validateAsync(req.params);
-  const result = await shipmentServices.getShipmentIdByAssetsIdServices(
+    await shipmentValidator.getShipmentIdByAssetsId.validateAsync(toValidate);
+  const resultFromService = await shipmentServices.getShipmentIdByAssetsIdServices(
     validationData
   );
 
- 
+  let responseData;
+  let moduleFlag;
+  
+  if(resultFromService[0] === 'shipmentTrace'){
+    moduleFlag = 'shipments';
+    responseData = resultFromService[1].map((shipment) =>
+      new ShipmentDTOMapper().map(shipment, shipment.products)
+    );
+  } else{
+    moduleFlag = 'orders'
+    responseData = resultFromService[1].map((order) =>
+      new OrderDTOMapper().map(order))
+  }
 
-  console.log('result123',result)
-
- 
-  const responseData = result.map((result) =>
-    new ShipmentDTOMapper().map(result)
-  );
   res.status(httpStatus.OK).send({
     error: 0,
     msg: SHIPMENTS.FETCHED_SUCCESS_MESSAGE,
-    data: responseData,
+    data: [moduleFlag, responseData],
     result: true,
   });
   logger.info(`${LoggerMessages.infoMessages.exited} getShipmentIdByAssetsId`, {

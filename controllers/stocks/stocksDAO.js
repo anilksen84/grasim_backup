@@ -120,6 +120,8 @@ const getStocklots = async(results)=>{
         p.product_name,
         pt.product_type_name,
         (sl.product_qty - sl.product_consume_qty) as product_qty,
+        sl.product_qty as invoice_qty,
+        sl.product_consume_qty,
         sl.product_uom,
         sl.blend_percentage,
         sl.product_source,
@@ -168,6 +170,8 @@ const getStocklotsDownload = async(results)=>{
         p.product_name,
         pt.product_type_name,
         (sl.product_qty - sl.product_consume_qty) as product_qty,
+        sl.product_qty as invoice_qty,
+        sl.product_consume_qty,
         sl.product_uom,
         sl.blend_percentage,
         sl.product_source,
@@ -215,6 +219,7 @@ const getStockLotsByShipmentProductId = async(results)=>{
         sl.stock_lot_id,
             sl.lot_number,
             p.product_name,
+            p.product_classification,
             pt.product_type_name,
             (sl.product_qty - sl.product_consume_qty) as product_qty,
             sl.product_uom,
@@ -236,7 +241,7 @@ const getStockLotsByShipmentProductId = async(results)=>{
         WHERE  
          ($countValue::varchar IS NULL OR string_to_array(p.count_value, ', ') <@ string_to_array($countValue::varchar, ', ') OR p.product_type_id NOT IN (2,3)) 
         AND (($consumedBlendPercentage::varchar IS NULL AND ((sl.blend_percentage between $minBlend and $maxBlend OR (sl.blend_percentage = 100 AND p.product_type_id in (1, 2)))) OR ($consumedBlendPercentage::varchar LIKE '100' AND sl.blend_percentage = 100) OR ($consumedBlendPercentage::varchar NOT LIKE '100' AND sl.blend_percentage between $minBlend and $maxBlend)))  
-        AND ($productTypeId = 0 OR p.product_type_id = $productTypeId) AND sl.company_key_id IN (
+         AND sl.company_key_id IN (
                 SELECT company_key_id FROM vw_companies WHERE company_key_id = $companyKeyid
                 UNION
                 SELECT company_key_id FROM vw_companies WHERE parent_company_id = $companyId

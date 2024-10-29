@@ -9,6 +9,7 @@ class StockLotsDTO {
     productUOM
     blendPercentage
     productQty
+    invoiceQty
     productConsumeQty
     isDeleted
     createdBy
