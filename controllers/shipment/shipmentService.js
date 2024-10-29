@@ -3531,8 +3531,7 @@ const getShipmentIdByAssetsIdServices = async (value) => {
     return ['shipmentTrace',shipments]
   } else {
     // throw new APIError(httpStatus.NOT_FOUND, "Shipment Id not Found ");
-    let orderId = '57769'
-    const orders = await orderServices.getOrderTraceService({orderId: orderId});
+    const orders = await orderServices.getOrderTraceService({orderId: value.orderId});
     return ['orderTrace', orders]
   }
 };

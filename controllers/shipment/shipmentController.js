@@ -921,8 +921,9 @@ const getShipmentIdByAssetsId = async (req, res) => {
       filepath: filePath,
     }
   );
+  const toValidate = {...req.params, orderId: req.query.orderId};
   const validationData =
-    await shipmentValidator.getShipmentIdByAssetsId.validateAsync(req.params);
+    await shipmentValidator.getShipmentIdByAssetsId.validateAsync(toValidate);
   const resultFromService = await shipmentServices.getShipmentIdByAssetsIdServices(
     validationData
   );

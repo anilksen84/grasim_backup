@@ -19,6 +19,7 @@ class  OrderDTOMapper extends IDTOMapper{
         orderDto.buyerCompany.companyName = orderData.sender_company_name || orderData.order_company_name;
         orderDto.buyerCompany.companyKeyId = orderData.order_company_key_id || orderData.sender_company_key_id;
         orderDto.buyerCompany.companyTypeName = orderData.sender_company_type;
+        orderDto.supplierCompany.companyTypeName = orderData.supplier_company_type_name;
         orderDto.supplierCompany.parentCompanyId = orderData.receiver_parent_company_id;
         orderDto.supplierCompany.companyKeyId = orderData.receiver_company_key_id || orderData.supplier_company_key_id;
         orderDto.supplierCompany.parentCompanyName = orderData.receiver_parent_company_name 

@@ -1975,7 +1975,7 @@ const countShipmentProducts = async (value) => {
 const getShipmentIdByAssetsId = async (value) => {
   const res = await sequelize.query(
     `SELECT shipment_id FROM shipment
-                WHERE asset_id = $assetsId AND is_deleted=0 AND is_cancelled = 0 order by created_date desc limit 1`,
+                WHERE asset_id = $assetsId AND is_deleted=0 AND is_cancelled = 0 AND is_rejected = 0 order by created_date desc limit 1`,
     {
       bind: value,
       type: QueryTypes.SELECT,
