@@ -14,7 +14,7 @@ const logstashTransport = new LogstashTransport({
   host: process.env.LOGSTASH_HOST
 })
 
-logger.info("port ", {
+console.log("port ", {
   port: process.env.LOGSTASH_PORT,
   node_name: process.env.LOGSTASH_NODE,
   host: process.env.LOGSTASH_HOST
