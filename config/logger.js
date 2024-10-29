@@ -9,9 +9,9 @@ const { NODE_ENV, JSON_LOG = 'false', LOG_LEVEL, ERROR_LOGS_FILE, COMBINED_LOGS_
 const logLevels = { error: 0, warn: 1, info: 2, http: 3, verbose: 4, debug: 5, silly: 6 };
 
 const logstashTransport = new LogstashTransport({
-  port: 50000,
-  node_name: "logstash",
-  host: "74.225.194.106"
+  port: process.env.LOGSTASH_PORT,
+  node_name: process.env.LOGSTASH_NODE,
+  host: process.env.LOGSTASH_HOST
 })
 
 /** --- Set Log Format like [timestamp serviity:message||stack_tarce] [errorContext] [userId: user_id] --- **/
