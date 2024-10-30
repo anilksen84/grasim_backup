@@ -3708,7 +3708,7 @@ const insertIntoShipmentProduct = async (value) => {
 
   const res = await sequelize.query(
     `SELECT product_id, product_description, product_qty, product_qty, product_uom, blend_percentage
-    FROM order_product where order_id = $orderId AND NOT EXISTS (select product_id from temp_rec_ship where total = 0 and order_id = $orderId group by product_id)`,
+    FROM order_product where order_id = $orderId AND is_deleted = 0 AND NOT EXISTS (select product_id from temp_rec_ship where total = 0 and order_id = $orderId group by product_id)`,
     {
       bind: value,
       type: QueryTypes.SELECT,
@@ -4971,34 +4971,27 @@ const getProductForBlockChain = async (value) => {
   return await sequelize.query(
     `SELECT 
         distinct on (sp.product_id) sp.product_id,
-        p.product_name, 
-        p.birla_fibre_name,
-        p.product_classification, 
-        p.product_type_id,              
-        sp.shipment_product_id,
-        sp.shipment_id,
-        sp.shipment_product_lot_no,				
+        p.product_name,           			
         sp.product_description,
-        -- sp.product_qty,
         sp.product_qty_received,
         sp.product_uom,
         sp.blend_percentage, 
-        od.product_qty  as original_product_qty,
-        sp.product_qty  as product_qty,
-        sp.mpg,
-        sp.glm,
-           
+        sp.product_qty  as product_qty,                
         '' as field1,
         '' as field2,
-        '' as field3
-        -- os.order_id,
+        '' as field3,
+        '' as field4,
+        '' as field5,
+        '' as field6,
+        '' as field7,
+        '' as field8,
+        '' as field9,
+        '' as field10
         --  (od.product_qty) as product_qty_requested
     FROM shipment_product sp 
         INNER JOIN product p ON p.product_id = sp.product_id
-   LEFT JOIN order_shipments os 
-             on os.shipment_id = sp.shipment_id AND os.is_deleted = 0
-       LEFT JOIN order_product od   
-          on od.order_id = os.order_id AND od.is_deleted=0				  
+   
+       			  
          WHERE sp.is_deleted = 0
                 AND sp.shipment_id = $shipmentId     
              ORDER BY sp.product_id;`,
