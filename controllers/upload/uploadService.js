@@ -1,10 +1,22 @@
 import Joi from 'joi'
+import {unlink} from 'fs'
 
 const uploadFile = (file, uploadPath) => {
     return new Promise((resolve, reject) => {
         file.mv(uploadPath, (err) => {
             if (err) {
                 reject("UNABLE TO UPLOAD THE FILE")
+            }
+            resolve("SUCCESS");
+        });
+    });
+};
+
+const deleteFile = (uploadPath) => {
+    return new Promise((resolve, reject) => {
+        unlink(uploadPath, (err) => {
+            if (err) {
+                reject("UNABLE TO DELETE THE FILE")
             }
             resolve("SUCCESS");
         });
@@ -396,8 +408,11 @@ function toString(row) {
     return row;
 }
 
+
+
 export default {
     uploadFile,
+    deleteFile,
     validateFields,
     createError,
     toString
