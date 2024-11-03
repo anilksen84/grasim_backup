@@ -1648,7 +1648,9 @@ const getCountLinkedOrderIds = async (value) => {
             vwc1.company_type_name as order_company_type_name,
             o2.order_number as linked_order_number,
             vwc2.company_name as supplier_company_name,
-            vwc2.company_type_name as supplier_company_type_name
+            vwc2.company_type_name as supplier_company_type_name,
+            vwc1.company_type_name as sender_company_type,
+            vwc2.company_type_name as seller_company_type_name
             
     FROM orders o
 		LEFT OUTER JOIN order_linking ol ON ol.order_id = o.order_id
@@ -1663,7 +1665,7 @@ const getCountLinkedOrderIds = async (value) => {
         type: QueryTypes.SELECT,
       }
     );
-  
+    console.log('Returnin11', res)
     return res;
   };
 

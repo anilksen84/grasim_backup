@@ -8,18 +8,14 @@ import { EMAIL_SUBJECTS } from '../../helpers/commonStrings.js'
 // IMPORTING THE TEMPLATE
 const template = fs.readFileSync(path.join('controllers/email/template.hjs'), 'utf-8');
 
-
-const emailHost = 'greentrack-vm.centralindia.cloudapp.azure.com'
-const emailPort = 1025
-
 // CREATING A TRANSPORT USING NODE MAILER AND ADDING CREDENTIALS
 const transport = nodemailer.createTransport({
-    host: emailHost,
-    port: emailPort,
-    // auth: {
-    //     user: process.env.EMAIL_USER,
-    //     pass: process.env.EMAIL_PASSWORD
-    // }
+    host: process.env.EMAIL_HOST,
+    port: process.env.EMAIL_PORT,
+    auth: {
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASSWORD
+    }
 });
 
 // FUNCTION TO SEND EMAIL
@@ -223,7 +219,8 @@ const sendEmail = async (data) => {
 
     console.log("mailOptions", mailOptions)
 
-    // TODO : FUNCTION TO SEND EMAIL
+    // TODO : FUNCTION TO SEND EMAIL 
+    // TODO : CHANGE THE FUNCTION CALL ACCORDING TO ENVIRONMENT WHEN PROPER CREDS ARE RECEIVED
     // return await transport.sendMail(mailOptions)
     return
 }
