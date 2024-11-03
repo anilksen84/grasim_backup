@@ -431,7 +431,7 @@ const ShipmentValidator = Joi.object().keys({
 
     'Meters Per Garment (MPG)*': Joi.alternatives().conditional('companyTypeId',
         {
-            is: Joi.valid(COMPANIES.GARMENT_MANUFACTURER),
+            is: Joi.valid(COMPANIES.GARMENT_MANUFACTURER, COMPANIES.BUYING_HOUSE),
             then: Joi.number().precision(2).min(0.1).max(9).required().error(errors => {
                 errors.forEach(err => {           
            
@@ -497,7 +497,7 @@ const ShipmentValidator = Joi.object().keys({
 
     'Grams Per Linear Meter (GLM)*': Joi.alternatives().conditional('companyTypeId',
         {
-            is: Joi.valid(COMPANIES.GARMENT_MANUFACTURER),
+            is: Joi.valid(COMPANIES.GARMENT_MANUFACTURER, COMPANIES.BUYING_HOUSE),
             then: Joi.number().integer().min(1).max(1000).required().error(errors => {
                 errors.forEach(err => {               
            
@@ -591,7 +591,7 @@ const ShipmentValidator = Joi.object().keys({
 
     'Grams Per Square Meter (GSM)': Joi.alternatives().conditional('companyTypeId',
         {
-            is: Joi.valid(COMPANIES.GARMENT_MANUFACTURER, COMPANIES.INTEGRATED_PLAYER),
+            is: Joi.valid(COMPANIES.GARMENT_MANUFACTURER, COMPANIES.INTEGRATED_PLAYER, COMPANIES.TRADER),
             then: Joi.number().integer().min(1).max(1000).allow("").required().error(errors => {
                 errors.forEach(err => {               
            
@@ -655,7 +655,7 @@ const ShipmentValidator = Joi.object().keys({
     
     'Fabric Width (in inches)': Joi.alternatives().conditional('companyTypeId',
         {
-            is: Joi.valid(COMPANIES.GARMENT_MANUFACTURER, COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.INTEGRATED_PLAYER),
+            is: Joi.valid(COMPANIES.GARMENT_MANUFACTURER, COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.INTEGRATED_PLAYER, COMPANIES.TRADER),
             then: Joi.number().integer().min(1).max(100).allow("").required().error(errors => {
                 errors.forEach(err => {               
            
@@ -716,7 +716,7 @@ const ShipmentValidator = Joi.object().keys({
 
     'Ends Per Inch (EPI)': Joi.alternatives().conditional('companyTypeId',
         {
-            is: Joi.valid(COMPANIES.GARMENT_MANUFACTURER, COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.INTEGRATED_PLAYER),
+            is: Joi.valid(COMPANIES.GARMENT_MANUFACTURER, COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.INTEGRATED_PLAYER, COMPANIES.TRADER),
             then: Joi.number().integer().min(1).max(200).allow("").required().error(errors => {
                 errors.forEach(err => {               
            
@@ -777,7 +777,7 @@ const ShipmentValidator = Joi.object().keys({
 
     'Picks Per Inch (PPI)': Joi.alternatives().conditional('companyTypeId',
         {
-            is: Joi.valid(COMPANIES.GARMENT_MANUFACTURER, COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.INTEGRATED_PLAYER),
+            is: Joi.valid(COMPANIES.GARMENT_MANUFACTURER, COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.INTEGRATED_PLAYER, COMPANIES.TRADER),
             then: Joi.number().integer().min(1).max(200).allow("").required().error(errors => {
                 errors.forEach(err => {               
            

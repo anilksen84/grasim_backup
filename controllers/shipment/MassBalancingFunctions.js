@@ -112,7 +112,7 @@ export const FibreToYarnKnitsConversion = (shippedQty, processLossFactor, data) 
 export const validateProductStockLot = (product, processLossDict) => {
   console.log("product", product);
   console.log("processLossDict['Designing']", processLossDict["Designing"]);
-  let minQty = product.shipped_qty,
+  let minQty = parseFloat(product.shipped_qty),
     maxQty = 0,
     formulaUsed = "",
     formulas = {};
