@@ -246,60 +246,58 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                 <tbody>
                                                                     <tr style="padding: 0; text-align: left; vertical-align: top;">
                                                                         {{!-- SECTION 1 : FOR ORDERS AND SHIPMENT MODULE --}}
-                                                                        {{#orderShipment}}
-                                                                        <td
-                                                                            style="
-                                                                                -moz-hyphens: auto;
-                                                                                -webkit-hyphens: auto;
-                                                                                border-collapse: collapse !important;
-                                                                                color: #222;
-                                                                                font-family: Helvetica, Arial, sans-serif;
-                                                                                font-size: 14px;
-                                                                                font-weight: 400;
-                                                                                hyphens: auto;
-                                                                                line-height: 19px;
-                                                                                margin: 0;
-                                                                                padding: 0 0 10px;
-                                                                                text-align: left;
-                                                                                vertical-align: top;
-                                                                                word-break: break-word;
-                                                                            "
-                                                                        >
-                                                                            <h5
+                                                                       {{#orderShipment}}
+                                                                            <td
                                                                                 style="
+                                                                                    -moz-hyphens: auto;
+                                                                                    -webkit-hyphens: auto;
+                                                                                    border-collapse: collapse !important;
                                                                                     color: #222;
                                                                                     font-family: Helvetica, Arial, sans-serif;
-                                                                                    font-size: 20px;
+                                                                                    font-size: 14px;
                                                                                     font-weight: 400;
-                                                                                    line-height: 1.3;
+                                                                                    hyphens: auto;
+                                                                                    line-height: 19px;
                                                                                     margin: 0;
-                                                                                    padding: 0;
+                                                                                    padding: 0 0 10px;
                                                                                     text-align: left;
-                                                                                    word-break: normal;
+                                                                                    vertical-align: top;
+                                                                                    word-break: break-word;
                                                                                 "
                                                                             >
-                                                                                {{#companyData.company_key_id}}Dear {{userType}} ,{{/companyData.company_key_id}}
-                                                                            </h5>
-                                                                            <p
-                                                                                class="lead"
-                                                                                style="
-                                                                                    color: #222;
-                                                                                    font-family: Helvetica, Arial, sans-serif;
-                                                                                    font-size: 18px;
-                                                                                    font-weight: 400;
-                                                                                    line-height: 21px;
-                                                                                    margin: 0;
-                                                                                    margin-bottom: 10px;
-                                                                                    padding: 0;
-                                                                                    text-align: left;
-                                                                                "
-                                                                            >
-                                                                                {{#companyData.company_name}}Please be informed that, the {{/companyData.company_name}}{{#orderNumber}}order with "purchase order" : <b>{{orderNumber}}</b>
-                                                                                <b>{{/orderNumber}}</b> <b>{{#invoiceNumber}}</b>shipment with "invoice number" : <b>{{invoiceNumber}}</b> <b>{{/invoiceNumber}}</b> has been {{action}}, {{#cancelReason}}because
-                                                                                of :<b>{{cancelReason}}</b> <b>{{/cancelReason}}</b> by:
-                                                                            </p>
-                                                                            <p
-                                                                                style="
+                                                                                <h5
+                                                                                    style="
+                                                                                        color: #222;
+                                                                                        font-family: Helvetica, Arial, sans-serif;
+                                                                                        font-size: 20px;
+                                                                                        font-weight: 400;
+                                                                                        line-height: 1.3;
+                                                                                        margin: 0;
+                                                                                        padding: 0;
+                                                                                        text-align: left;
+                                                                                        word-break: normal;
+                                                                                    "
+                                                                                >
+                                                                                    {{#companyData.company_key_id}}Dear {{userType}} ,{{/companyData.company_key_id}}
+                                                                                </h5>
+                                                                                <p class="lead"
+                                                                                    style="
+                                                                                        color: #222;
+                                                                                        font-family: Helvetica, Arial, sans-serif;
+                                                                                        font-size: 18px;
+                                                                                        font-weight: 400;
+                                                                                        line-height: 21px;
+                                                                                        margin: 0;
+                                                                                        margin-bottom: 10px;
+                                                                                        padding: 0;
+                                                                                        text-align: left;
+                                                                                    "
+                                                                                >
+                                                                                    {{#companyData.company_name}}Please be informed that, the {{/companyData.company_name}}{{#orderNumber}}order with "purchase order" : <b>{{orderNumber}}</b>
+                                                                                    <b>{{/orderNumber}}</b> <b>{{#invoiceNumber}}</b>shipment with "invoice number" : <b>{{invoiceNumber}}</b> <b>{{/invoiceNumber}}</b> has been {{action}}, {{#cancelReason}}because
+                                                                                    of :<b>{{cancelReason}}</b> <b>{{/cancelReason}}</b> by:
+                                                                                </p>
+                                                                                <p style="
                                                                                     color: #222;
                                                                                     font-family: Helvetica, Arial, sans-serif;
                                                                                     font-size: 14px;
@@ -309,13 +307,8 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                     margin-bottom: 10px;
                                                                                     padding: 0;
                                                                                     text-align: left;
-                                                                                "
-                                                                            ></p>
-                                                                            <!-- <p style="color:#222;font-family:Helvetica,Arial,sans-serif;font-size:14px;font-weight:400;line-height:19px;margin:0;margin-bottom:10px;padding:0;text-align:left">{{#phone.length}}
-    {{#phone}}<li>{{.}}</li>{{/phone}}
-{{/phone.length}}</p> -->
-                                                                            <p
-                                                                                style="
+                                                                                "></p>
+                                                                                <p style="
                                                                                     color: #222;
                                                                                     font-family: Helvetica, Arial, sans-serif;
                                                                                     font-size: 14px;
@@ -325,12 +318,10 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                     margin-bottom: 10px;
                                                                                     padding: 0;
                                                                                     text-align: left;
-                                                                                "
-                                                                            >
-                                                                                <b>Name :</b> {{companyData.company_name}}
-                                                                            </p>
-                                                                            <p
-                                                                                style="
+                                                                                ">
+                                                                                    <b>Name :</b> {{companyData.company_name}}
+                                                                                </p>
+                                                                                <p style="
                                                                                     color: #222;
                                                                                     font-family: Helvetica, Arial, sans-serif;
                                                                                     font-size: 14px;
@@ -340,13 +331,11 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                     margin-bottom: 10px;
                                                                                     padding: 0;
                                                                                     text-align: left;
-                                                                                "
-                                                                            >
-                                                                                <b>Address :</b>
-                                                                                {{#companyData.company_address}}{{companyData.company_address}}{{/companyData.company_address}}{{^companyData.company_address}}N/A{{/companyData.company_address}}
-                                                                            </p>
-                                                                            <p
-                                                                                style="
+                                                                                ">
+                                                                                    <b>Address :</b>
+                                                                                    {{#companyData.company_address}}{{companyData.company_address}}{{/companyData.company_address}}{{^companyData.company_address}}N/A{{/companyData.company_address}}
+                                                                                </p>
+                                                                                <p style="
                                                                                     color: #222;
                                                                                     font-family: Helvetica, Arial, sans-serif;
                                                                                     font-size: 14px;
@@ -356,12 +345,10 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                     margin-bottom: 10px;
                                                                                     padding: 0;
                                                                                     text-align: left;
-                                                                                "
-                                                                            >
-                                                                                <b>City :</b>{{#companyData.city}} {{companyData.city}}{{/companyData.city}}{{^companyData.city}}N/A{{/companyData.city}}
-                                                                            </p>
-                                                                            <p
-                                                                                style="
+                                                                                ">
+                                                                                    <b>City :</b>{{#companyData.city}} {{companyData.city}}{{/companyData.city}}{{^companyData.city}}N/A{{/companyData.city}}
+                                                                                </p>
+                                                                                <p style="
                                                                                     color: #222;
                                                                                     font-family: Helvetica, Arial, sans-serif;
                                                                                     font-size: 14px;
@@ -371,12 +358,10 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                     margin-bottom: 10px;
                                                                                     padding: 0;
                                                                                     text-align: left;
-                                                                                "
-                                                                            >
-                                                                                <b>Zip :</b> {{#companyData.zip}}{{companyData.zip}}{{/companyData.zip}}{{^companyData.zip}}N/A{{/companyData.zip}}
-                                                                            </p>
-                                                                            <p
-                                                                                style="
+                                                                                ">
+                                                                                    <b>Zip :</b> {{#companyData.zip}}{{companyData.zip}}{{/companyData.zip}}{{^companyData.zip}}N/A{{/companyData.zip}}
+                                                                                </p>
+                                                                                <p style="
                                                                                     color: #222;
                                                                                     font-family: Helvetica, Arial, sans-serif;
                                                                                     font-size: 14px;
@@ -386,12 +371,10 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                     margin-bottom: 10px;
                                                                                     padding: 0;
                                                                                     text-align: left;
-                                                                                "
-                                                                            >
-                                                                                <b>State :</b> {{#companyData.state}}{{companyData.state}}{{/companyData.state}}{{^companyData.state}}N/A{{/companyData.state}}
-                                                                            </p>
-                                                                            <p
-                                                                                style="
+                                                                                ">
+                                                                                    <b>State :</b> {{#companyData.state}}{{companyData.state}}{{/companyData.state}}{{^companyData.state}}N/A{{/companyData.state}}
+                                                                                </p>
+                                                                                <p style="
                                                                                     color: #222;
                                                                                     font-family: Helvetica, Arial, sans-serif;
                                                                                     font-size: 14px;
@@ -401,12 +384,12 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                     margin-bottom: 10px;
                                                                                     padding: 0;
                                                                                     text-align: left;
-                                                                                "
-                                                                            >
-                                                                                <b>Country :</b>{{#companyData.country}} {{companyData.country}}{{/companyData.country}}{{^companyData.country}}N/A{{/companyData.country}}
-                                                                            </p>
-                                                                            <p
-                                                                                style="
+                                                                                ">
+                                                                                    <b>Country :</b>{{#companyData.country}} {{companyData.country}}{{/companyData.country}}{{^companyData.country}}N/A{{/companyData.country}}
+                                                                                </p>
+
+                                                                                {{#orderId}} <!-- Check for order -->
+                                                                                <p style="
                                                                                     color: #222;
                                                                                     font-family: Helvetica, Arial, sans-serif;
                                                                                     font-size: 14px;
@@ -416,17 +399,50 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                     margin-bottom: 10px;
                                                                                     padding: 0;
                                                                                     text-align: left;
-                                                                                "
-                                                                            >
-                                                                                {{!--Prashant  --}}
-                                                                                Best Regards,<br />
-                                                                                Grasim Industries-Birla Cellulose | Aditya Birla Group <br />
-                                                                                <a href="https://traceability.livaconnect.com/">GreenTrack (livaconnect.com)</a>
-                                                                                <br />
-                                                                                <img src="cid:logo1" height = "42px" width ="179px">
-                                                                            </p>
-                                                                        </td>
+                                                                                ">
+                                                                                    Please login to your account and go to Purchase Orders > Received Orders section to view this order request.
+                                                                                </p>
+                                                                                {{/orderId}} <!-- End of order check -->
+
+                                                                                {{#shipmentId}} <!-- Check for shipment -->
+                                                                                <p style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                ">
+                                                                                    Please login to your account and go to Shipments > Received Shipments section to view this Shipment and accept/decline it. 
+                                                                                    Please make sure to review the shipment-invoice details thoroughly before accepting the shipment. Shipment once accepted cannot be cancelled/reversed.
+                                                                                    Please note Transaction certificate will get auto-generated once you accept this shipment.
+                                                                                </p>
+                                                                                {{/shipmentId}} <!-- End of shipment check -->
+
+                                                                                <p style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                ">
+                                                                                    Best Regards,<br />
+                                                                                    Grasim Industries-Birla Cellulose | Aditya Birla Group <br />
+                                                                                    <a href="https://traceability.livaconnect.com/">GreenTrack (livaconnect.com)</a>
+                                                                                    <br />
+                                                                                    <img src="cid:logo1" height="42px" width="179px">
+                                                                                </p>
+                                                                            </td>
                                                                         {{/orderShipment}}
+
+
                                                                         
                                                                         
                                                                         {{!-- SECTION 2 : FOR CHANGE PASSWORD --}}
