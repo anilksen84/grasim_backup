@@ -11,6 +11,7 @@ import { SHIPMENTS } from "../../helpers/commonStrings.js";
 import orderDAO from "../order/orderDAO.js";
 import { OrderEntityMapper } from "../../utils/entitiesMappers/orderEntityMapper.js";
 import orderServices from "../order/orderServices.js";
+import AuditTrailDAO from "../auditTrail/AuditTrailDAO.js";
 import {
   validateProductStockLot,
   validateProductStockLotForKnits,
@@ -1741,6 +1742,8 @@ const getShipmentTraceForAssetIdService = async (value) => {
       }
     }
 
+   // shpIds.push(value.shipmentId)
+
     let bRunLoop = 1;
 
     while (bRunLoop === 1) {
@@ -1781,6 +1784,7 @@ const getShipmentTraceForAssetIdService = async (value) => {
     }
 
     //var shipmentIdVals = oldVal.toString();
+    oldVal.push(value.shipmentId)
     var shipmentIdVals = oldVal.map((buyer_name) => `'${buyer_name}'`).join();
 
     const result = await shipmentDAO.getTracerResult({
@@ -1788,6 +1792,8 @@ const getShipmentTraceForAssetIdService = async (value) => {
     });
 
     return result;
+  }else {
+    return []
   }
 };
 
@@ -3769,27 +3775,138 @@ const revertStockCancelShipments = async() => {
 
 
 const registerShipmentsForblockChain = async(value) => {
-  const shipmentTraceData =  await shipmentDAO.getShipmentDetailsReceivedInvoice({ shipmentId: shipmentId });  
+  var shipmentTraceData =  await getShipmentTraceForAssetIdService({ shipmentId: value.shipmentId });  
 
-  //   // console.log('data',data)
-   shipmentTraceData.forEach( async object => {
-    let docData = []
-      var documentData1 = await shipmentDAO.getProductForBlockChain({ shipmentId: object.shipment_id })
-      console.log('HHHHH',object.shipment_id)
-      
-      docData.push(documentData1)
-      object.productData = docData[0];
-      object.field1  = ''
-      object.field2  = ''
-      object.field3  = ''
-      object.field4  = ''
-     // console.log('DATA2',data)
-    // console.log('shipmentTraceData',shipmentTraceData)
-    // console.log('docData1',docData)
-  }); 
-//  await new Promise(resolve => setTimeout(resolve, 1000));
+  if(shipmentTraceData.length < 1) {
+    var shipmentTraceData = await shipmentDAO.registerShipmentWithNoassetId({ shipmentId: value.shipmentId });
+  }
 
-console.log('weHere',JSON.stringify(shipmentTraceData[0]))  
+  console.log('shipmentTraceData',shipmentTraceData)
+
+    const shipmentMap = new Map();
+    shipmentTraceData.map((shipment)=>{
+      const {
+        shipment_id,
+        asset_id,
+        invoice_number,
+        invoice_date,
+        shipment_transport_mode,
+        seller_company_key_id,
+        seller_company_name,
+        seller_company_type_name,
+        buyer_company_key_id,
+        buyer_company_name,
+        buyer_company_type_name,
+        seller_company_bu_id,
+        seller_company_bu_name,
+        buyer_company_bu_id,
+        buyer_company_bu_name,
+        shipment_date,
+        received_date,
+        order_id,
+        order_number,
+        product_id,
+        product_name,
+        product_description,
+        product_qty,
+        product_uom,
+        blend_percentage,
+        fibre_product_names,
+        fibre_product_qty_per_unit,
+        birla_fibre_names,
+        birla_fibre_qty_per_unit,
+        modified_date,
+        owner,
+        seller_lat,
+        seller_lng,
+        buyer_lat,
+        buyer_lng,
+        certificate,
+        seller_state,
+        seller_city,
+        seller_country,
+        buyer_state,
+        buyer_city,
+        buyer_country,
+      } = shipment;
+      if (shipmentMap.has(shipment_id)) {
+        shipmentMap.get(shipment_id).products.push({product_id,
+          product_name,
+          product_description,
+          product_qty,
+          product_uom,
+          blend_percentage,
+          fibre_product_names,
+          fibre_product_qty_per_unit,
+          birla_fibre_names,
+          birla_fibre_qty_per_unit});
+    } else {
+        shipmentMap.set(shipment_id, {
+          shipment_id,
+          asset_id,
+          invoice_number,
+          invoice_date,
+          shipment_transport_mode,
+          seller_company_key_id,
+          seller_company_name,
+          seller_company_type_name,
+          buyer_company_key_id,
+          buyer_company_name,
+          buyer_company_type_name,
+          seller_company_bu_id,
+          seller_company_bu_name,
+          buyer_company_bu_id,
+          buyer_company_bu_name,
+          shipment_date,
+          received_date,
+          order_id,
+          order_number,
+          modified_date,
+          owner,
+          seller_lat,
+          seller_lng,
+          buyer_lat,
+          buyer_lng,
+          certificate,
+          seller_state,
+          seller_city,
+          seller_country,
+          buyer_state,
+          buyer_city,
+          buyer_country,
+          products: [{product_id,
+            product_name,
+            product_description,
+            product_qty,
+            product_uom,
+            blend_percentage,
+            fibre_product_names,
+            fibre_product_qty_per_unit,
+            birla_fibre_names,
+            birla_fibre_qty_per_unit}]
+        });
+    }
+    })
+    const shipments = Array.from(shipmentMap.values())
+    
+   console.log('weHere',shipments)
+ 
+ const shipmentIdVal = shipments[0].shipment_id
+ const assetIdVal = shipments[0].asset_id
+
+
+ 
+
+ const obj = {shipment_id:shipmentIdVal, asset_id:assetIdVal,shipment:shipments};
+ 
+ const obj2 = JSON.stringify(obj);
+ 
+//var blockchainPayload = '{"shipment_id" : '+ shipmentIdVal +', "asset_id": '+ assetIdVal +', "shipment" :'+ shipments+' }'
+console.log('blockchainPayload',obj2 ) 
+ const auditResult = await AuditTrailDAO.registerShipmentOnBlockchain(obj2)
+ 
+
+console.log('weHere',auditResult)  
 }
 
 const generateAutoOrderCsv = async (shipment, orderId, orderNumber, userId, t) => {
