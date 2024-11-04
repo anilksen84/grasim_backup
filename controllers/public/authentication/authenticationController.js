@@ -88,10 +88,10 @@ const logout = async (req, res) => {
 
 const getUserbyEmail = async (req, res) => {
     const authHeader = req.headers['authorization']
-    // if (authHeader.slice(7, authHeader.length) !== process.env.KEYCLOAK_SECRET) {
-    //     res.status(httpStatus.INTERNAL_SERVER_ERROR).send("UNAUTHORIZED")
-    //     return
-    // }
+    if (authHeader.slice(7, authHeader.length) !== process.env.KEYCLOAK_SECRET) {
+        res.status(httpStatus.UNAUTHORIZED).send("UNAUTHORIZED")
+        return
+    }
     const email = req.params.email.toString().toLowerCase()
     console.log("EMAIL IS ", email)
     const user = await authenticationDAO.getUserFromUserEmail(email);
@@ -143,10 +143,10 @@ const verifyPassword = async (req, res) => {
     const email = req.params.email.toString().toLowerCase()
     const user = await authenticationDAO.getUserFromUserEmail(email);
     const authHeader = req.headers['authorization']
-    // if (authHeader.slice(7, authHeader.length) !== process.env.KEYCLOAK_SECRET) {
-    //     res.status(httpStatus.INTERNAL_SERVER_ERROR).send("UNAUTHORIZED")
-    //     return
-    // }
+    if (authHeader.slice(7, authHeader.length) !== process.env.KEYCLOAK_SECRET) {
+        res.status(httpStatus.UNAUTHORIZED).send("UNAUTHORIZED")
+        return
+    }
     const status = bcrypt.compareSync(req.body.password, user.password);
     if (status) {
         res.status(httpStatus.OK).send("OK");

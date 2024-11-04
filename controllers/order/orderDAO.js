@@ -507,7 +507,7 @@ const getIncomingOrders = async (value) => {
         pc.company_name as receiver_parent_company_name,
         orders.order_date, 
         orders.order_description,  
-        orders.order_status,
+       --  orders.order_status,
         orders.cancellation_reason,
         orders.cancellation_date,
         (CASE 
@@ -520,6 +520,10 @@ const getIncomingOrders = async (value) => {
                      )>0 THEN 'In Progress'	
             ELSE 'Not Linked'
         END) AS order_stage,
+        (CASE
+            WHEN orders.order_status = 'Cancelled' THEN 'Declined'
+            ELSE orders.order_status
+        END) AS order_status,
         orders.is_order_placed,
         orders.is_linked, 
         orders.is_deleted, 
@@ -619,7 +623,7 @@ const downloadIncomingOrders = async (value) => {
         pc.company_name as receiver_parent_company_name,
         orders.order_date, 
         orders.order_description,  
-        orders.order_status,
+       -- orders.order_status,
         (CASE 
             WHEN orders.order_status = 'Fulfilled' THEN 'Completed'
             WHEN orders.order_status = 'Cancelled' THEN 'Cancelled'
@@ -630,6 +634,10 @@ const downloadIncomingOrders = async (value) => {
                     )>0 THEN 'In Progress'	
             ELSE 'Not Linked'
          END) AS order_stage,
+          (CASE
+            WHEN orders.order_status = 'Cancelled' THEN 'Declined'
+            ELSE orders.order_status
+        END) AS order_status,
         orders.is_order_placed,
         orders.is_linked, 
         orders.is_deleted, 
@@ -717,7 +725,7 @@ const getOutgoingOrders = async (value) => {
                 orders.order_status,
                 orders.cancellation_reason,
                 orders.cancellation_date,
-                (select product_name from product where product_id in (select product_id from order_product where order_id = orders.order_id) limit 1),
+                (select product_name from product where product_id in (select product_id from order_product where order_id = orders.order_id and is_deleted=0) limit 1),
                 (CASE
                     WHEN order_status = 'Fulfilled' THEN 'Completed'
                     WHEN order_status = 'Cancelled' THEN 'Cancelled'
@@ -1050,7 +1058,7 @@ const checkOrderProductCount = async (value) => {
 const insertDataOrderProduct = async (value) => {
     console.log("DAO VALUE", value)
     return await sequelize.query(`INSERT INTO order_product (order_product_id, order_id, product_id,product_description,product_qty, product_uom,GLM, MPG, GPG, blend_percentage,created_by)
-     VALUES ((select max(order_product_id) from order_product) + 1, $order_id, $product_id, $product_description, $product_qty, $product_uom, 
+     VALUES (nextval('order_product_order_product_id_seq'), $order_id, $product_id, $product_description, $product_qty, $product_uom, 
         $GLM, $MPG, $GPG, $blend_percentage, $created_by)`,
 
         {
@@ -1200,7 +1208,7 @@ const generateOrder = async (value) => {
         await sequelize.query(
             `
           INSERT INTO order_product (order_product_id, order_id, product_id, product_description, product_qty, product_uom, blend_percentage, created_by)
-          SELECT (SELECT MAX(order_product_id) from order_product) + 1, $order_id, product_id, product_description, product_qty, product_uom, blend_percentage, $created_by
+          SELECT (SELECT nextval('order_product_order_product_id_seq'), $order_id, product_id, product_description, product_qty, product_uom, blend_percentage, $created_by
           FROM shipment_product WHERE shipment_id = $shipment_id AND is_deleted = 0;
           `,
             {
@@ -1213,7 +1221,7 @@ const generateOrder = async (value) => {
         await sequelize.query(
             `
           INSERT INTO order_shipments (order_shipment_id, order_id, shipment_id, created_by)
-          VALUES ((SELECT MAX(order_shipment_id) from order_shipments) + 1, $order_id, $shipment_id, $created_by);
+          VALUES (nextval('order_shipments_order_shipment_id_seq'), $order_id, $shipment_id, $created_by);
           `,
             {
                 bind: value,
@@ -1618,6 +1626,77 @@ const checkPOExists = async (value) => {
     })
 }
 
+const getViewOrderIds = async (value) => {
+    console.log('value', value)
+    return await sequelize.query(`SELECT order_id FROM order_linking 
+                                            WHERE linked_order_id = $linkedOrderId and is_deleted=0;`, {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
+const getCountLinkedOrderIds = async (value) => {
+    const temp_restOfWorld = value.inVal.replace("'", "");
+   // console.log("temp_restOfWorld", temp_restOfWorld);
+    const res = await sequelize.query(
+      `SELECT order_id FROM order_linking
+      WHERE linked_order_id in (${temp_restOfWorld})`,
+      {
+        bind: value,
+        type: QueryTypes.SELECT,
+      }
+    );
+  
+    return res;
+  };
+
+  const getTracerResult = async (value) => {
+    const res = await sequelize.query(
+      ` SELECT 
+			o.order_id,
+			o.order_number,
+            vwc1.company_name as order_company_name,
+            vwc1.company_type_name as order_company_type_name,
+            o2.order_number as linked_order_number,
+            vwc2.company_name as supplier_company_name,
+            vwc2.company_type_name as supplier_company_type_name,
+            vwc1.company_type_name as sender_company_type,
+            vwc2.company_type_name as seller_company_type_name
+            
+    FROM orders o
+		LEFT OUTER JOIN order_linking ol ON ol.order_id = o.order_id
+        LEFT OUTER JOIN orders o2 ON o2.order_id = ol.linked_order_id
+		INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = o.order_company_key_id
+		INNER JOIN vw_companies vwc2 ON vwc2.company_key_id = o.supplier_company_key_id 
+        
+		WHERE o.order_id IN (${value.shipmentIdVals})`,
+  
+      {
+        bind: value,
+        type: QueryTypes.SELECT,
+      }
+    );
+    console.log('Returnin11', res)
+    return res;
+  };
+
+  const deleteProductOrder = async (value) => {
+
+
+    await sequelize.query(`UPDATE order_product 
+        SET is_deleted = 1,
+            modified_date = now(),
+            modified_by = $userId
+        WHERE order_id = $orderId`, {
+        bind: value,
+        type: QueryTypes.UPDATE
+    })
+
+    
+}
+
+  
+
 export default {
     getOrderIdByOrderNumberCSV, getOrderEmailUsers, getOrderProduct, viewOrder, checkIsOrderExists, checkOrderPlaced, getOrderIdByOrderNumber,
     updateOrder, unlinkOrder, deleteOrder, deleteOrderProduct, checkIsGarmenter, checkIsFlatknitterOrYarnDyeing, updateOrderProduct,
@@ -1632,10 +1711,20 @@ export default {
     //   getCountOrderByOrderNumber, updateCsv, deleteIdsByMinId, updateQtyByMinId, getMinId, getQtyOrderUpload, getOrderUploadCountWithProduct, 
     //   getOrderUploadCountWithOrderNumber, getOrderCountWithOrderNumber, getProductUomCount, getCompanyKeyIdFromCompanyName, updateIsCsv, checkOrderPlacedCsv,
     //    checkSameProduct, insertOrderCSV, checkPOExists
-    getCompanyTypeShortNameFromCompanyKeyID,getOrderStdQtyMeter,getOrderStdQtyKg,getOrderStdQtyPieces,getSupplierCompanyKeyIdFromOrderID,
-    getLinkedOrderIDByOrderId,getOrderProcessFlowByOrderID, getNewIncomingOrdersCount,updateOrderRead, generateOrder, downloadIncomingOrders, 
-    downloadOutgoingOrders,getSupplierCompanies,getSupplierType,getUomWithoutType,getUomWithType,getIncomingOrdersCount,getOutgoingOrdersCount,
-    getLinkingOrdersList,getOrderLinkingCount,deleteCsvData,getOrderUploadData,getCsvCount,getOrderCompanyIdBylinkedNumber, getOrderIdByOrderNumber, getCountOrderByOrderNumber,updateCsv, 
-    deleteIdsByMinId, updateQtyByMinId, getMinId, getQtyOrderUpload, getOrderUploadCountWithProduct, getOrderUploadCountWithOrderNumber, getOrderCountWithOrderNumber,
-     getProductUomCount,getCompanyKeyIdFromCompanyName,updateIsCsv,checkOrderPlacedCsv,checkSameProduct,insertOrderCSV, getOrderNumberByOrderId, checkPOExists
+    // getCompanyTypeShortNameFromCompanyKeyID,getOrderStdQtyMeter,getOrderStdQtyKg,getOrderStdQtyPieces,getSupplierCompanyKeyIdFromOrderID,
+    // getLinkedOrderIDByOrderId,getOrderProcessFlowByOrderID, getNewIncomingOrdersCount,updateOrderRead, generateOrder, downloadIncomingOrders, 
+    // downloadOutgoingOrders,getSupplierCompanies,getSupplierType,getUomWithoutType,getUomWithType,getIncomingOrdersCount,getOutgoingOrdersCount,
+    // getLinkingOrdersList,getOrderLinkingCount,deleteCsvData,getOrderUploadData,getCsvCount,getOrderCompanyIdBylinkedNumber, getOrderIdByOrderNumber, getCountOrderByOrderNumber,updateCsv, 
+    // deleteIdsByMinId, updateQtyByMinId, getMinId, getQtyOrderUpload, getOrderUploadCountWithProduct, getOrderUploadCountWithOrderNumber, getOrderCountWithOrderNumber,
+    //  getProductUomCount,getCompanyKeyIdFromCompanyName,updateIsCsv,checkOrderPlacedCsv,checkSameProduct,insertOrderCSV, getOrderNumberByOrderId, checkPOExists
+    
+
+getCompanyTypeShortNameFromCompanyKeyID, getOrderStdQtyMeter, getOrderStdQtyKg, getOrderStdQtyPieces, getSupplierCompanyKeyIdFromOrderID,
+    getLinkedOrderIDByOrderId, getOrderProcessFlowByOrderID, getNewIncomingOrdersCount, updateOrderRead, generateOrder, downloadIncomingOrders,
+    downloadOutgoingOrders, getSupplierCompanies, getSupplierType, getUomWithoutType, getUomWithType, getIncomingOrdersCount, getOutgoingOrdersCount,
+     getLinkingOrdersList, getOrderLinkingCount, deleteCsvData, getOrderUploadData, getCsvCount, getOrderCompanyIdBylinkedNumber, getOrderIdByOrderNumber,
+      getCountOrderByOrderNumber, updateCsv, deleteIdsByMinId, updateQtyByMinId, getMinId, getQtyOrderUpload, getOrderUploadCountWithProduct,
+       getOrderUploadCountWithOrderNumber, getOrderCountWithOrderNumber, getProductUomCount, getCompanyKeyIdFromCompanyName, updateIsCsv, checkOrderPlacedCsv,
+        checkSameProduct, insertOrderCSV, checkPOExists, getViewOrderIds, getCountLinkedOrderIds,
+    getTracerResult,deleteProductOrder,checkOrderNumberDuplicateForEdit, getOrderNumberByOrderId
 };

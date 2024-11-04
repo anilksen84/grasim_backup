@@ -413,10 +413,11 @@ const patchShipmentProductLot = async (req, res) => {
   );
 
   const { userId } = req.user;
-  const { shipmentProductLotId, consumeProductQty } = req.body;
+  const { stockLotId, shipmentProductLotId, consumeProductQty } = req.body;
 
   const validationData =
     await shipmentValidator.updateShipmentProductLot.validateAsync({
+      stockLotId,
       shipmentProductLotId,
       consumeProductQty,
       userId,
@@ -691,6 +692,7 @@ const getShipmentById = async (req, res) => {
       shipmentId: req.params.shipmentId,
     });
     const data = await shipmentServices.viewShipment(validationData);
+   // console.log('check123',data.products)
     const responseData = new ShipmentDTOMapper().map(
       data.shipment[0],
       data.products
@@ -920,18 +922,31 @@ const getShipmentIdByAssetsId = async (req, res) => {
       filepath: filePath,
     }
   );
+  const toValidate = {...req.params, orderId: req.query.orderId};
   const validationData =
-    await shipmentValidator.getShipmentIdByAssetsId.validateAsync(req.params);
-  const result = await shipmentServices.getShipmentIdByAssetsIdServices(
+    await shipmentValidator.getShipmentIdByAssetsId.validateAsync(toValidate);
+  const resultFromService = await shipmentServices.getShipmentIdByAssetsIdServices(
     validationData
   );
-  const responseData = result.map((result) =>
-    new ShipmentDTOMapper().map(result)
-  );
+
+  let responseData;
+  let moduleFlag;
+  
+  if(resultFromService[0] === 'shipmentTrace'){
+    moduleFlag = 'shipments';
+    responseData = resultFromService[1].map((shipment) =>
+      new ShipmentDTOMapper().map(shipment, shipment.products)
+    );
+  } else{
+    moduleFlag = 'orders'
+    responseData = resultFromService[1].map((order) =>
+      new OrderDTOMapper().map(order))
+  }
+
   res.status(httpStatus.OK).send({
     error: 0,
     msg: SHIPMENTS.FETCHED_SUCCESS_MESSAGE,
-    data: responseData,
+    data: [moduleFlag, responseData],
     result: true,
   });
   logger.info(`${LoggerMessages.infoMessages.exited} getShipmentIdByAssetsId`, {
@@ -1008,6 +1023,7 @@ const viewShipment = async (req, res) => {
       shipmentId: req.params.shipmentId,
     });
     const data = await shipmentServices.viewShipment(validationData);
+    
     const responseData = new ShipmentDTOMapper().map(
       data.shipment[0],
       data.products
@@ -1400,35 +1416,40 @@ const patchShipment = async (req, res) => {
   else if (req.body.action == SHIPMENTS.PLACE_SHIPMENT) {
     // const validationData = await shipmentValidator.cancelShipment.validateAsync({ userId, reason, shipmentId, action });
     // console.log("action",await shipmentValidator.cancelShipment.validateAsync({ userId, reason, shipmentId, action }));
-    const validationData = await shipmentValidator.placeShipment.validateAsync({ userId, companyId, companyTypeId, isLinked, shipmentId, action });
-    logger.info(`${LoggerMessages.infoMessages.entered} placeShipment`, { filepath: filePath })
-    //const result = await shipmentServices.placeShipmentServices(validationData)
-    const invoiceNumber = await shipmentServices.placeShipmentServices(validationData);
-    console.log(await shipmentServices.placeShipmentServices(validationData),"service")
-    const emails = await shipmentServices.getShipmentEmailUsersServices({shipmentId});
-    console.log(await shipmentServices.getShipmentEmailUsersServices({shipmentId}),"Mail fetch")
-    //const emailLists = emails.map((email) => email.email);
-    const emailLists = Array.isArray(emails) ? emails.map((email) => email.email) : [];
-    console.log("emailList",emailLists)
-    console.log("INVOICENUMBER",invoiceNumber)
-    let emailData = {
+    // const validationData = await shipmentValidator.placeShipment.validateAsync({ userId, companyId, companyTypeId, isLinked, shipmentId, action });
+    // logger.info(`${LoggerMessages.infoMessages.entered} placeShipment`, { filepath: filePath })
+    // //const result = await shipmentServices.placeShipmentServices(validationData)
+    // const invoiceNumber = await shipmentServices.placeShipmentServices(validationData);
+    // console.log(await shipmentServices.placeShipmentServices(validationData),"service")
+    // const emails = await shipmentServices.getShipmentEmailUsersServices({shipmentId});
+    // console.log(await shipmentServices.getShipmentEmailUsersServices({shipmentId}),"Mail fetch")
+    // //const emailLists = emails.map((email) => email.email);
+    // const emailLists = Array.isArray(emails) ? emails.map((email) => email.email) : [];
+    // console.log("emailList",emailLists)
+    // console.log("INVOICENUMBER",invoiceNumber)
+    // let emailData = {
 
-      orderShipment: true, // ADDING KEY
-      usrData: req.user,
-      companyKeyId: req.user.companyId,
-      action: "shipped",
-      subject: EMAIL_SUBJECTS.SHIPMENT_PLACED,
-      //subject: `Shipment placed: invoice number - ${invoiceNumber || "N/A"}`,
-      shipmentId: shipmentId,
-      invoiceNumber: invoiceNumber,
-      userType: "Buyers",
-      email: emailLists
-    };
+    //   orderShipment: true, // ADDING KEY
+    //   usrData: req.user,
+    //   companyKeyId: req.user.companyId,
+    //   action: "shipped",
+    //   subject: EMAIL_SUBJECTS.SHIPMENT_PLACED,
+    //   //subject: `Shipment placed: invoice number - ${invoiceNumber || "N/A"}`,
+    //   shipmentId: shipmentId,
+    //   invoiceNumber: invoiceNumber,
+    //   userType: "Buyers",
+    //   email: emailLists
+    // };
     
-    console.log("emailData",emailData)
-    emailController.sendEmail(emailData)
-    console.log("emails",emails)
+    // console.log("emailData",emailData)
+    // emailController.sendEmail(emailData)
+    // console.log("emails",emails)
 
+   const result = await shipmentServices.placeShipmentServices(validationData)
+    if(result) {
+    const registerShipment = await shipmentServices.registerShipmentsForblockChain(validationData)
+    }
+  //  console.log("result", result)
     res.status(httpStatus.OK).send({
       error: 0,
       msg: SHIPMENTS.ADDED_SUCCESS_MESSAGE,

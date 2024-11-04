@@ -4,9 +4,9 @@ const Joi = JoiBase.extend(JoiDate);
 
 // VALIDATOR FOR createTracerTest CONTROLLER FOR createTRF SERVICE
 const validateForCreateTRF = Joi.object().keys({
-  invoiceNumber: Joi.string().allow(""),
-  birlaFibre: Joi.string().allow(""),
-  companyAddress: Joi.string().allow("").default(null),
+  invoiceNumber: Joi.string().allow("").trim(),
+  birlaFibre: Joi.string().allow("").trim(),
+  companyAddress: Joi.string().allow("").default(null).trim(),
   productTypeId: Joi.alternatives().conditional('productTypeId',
   {
       is: '',
@@ -19,27 +19,27 @@ const validateForCreateTRF = Joi.object().keys({
       otherwise: Joi.number().required()
   }
 ),
-  fabricOrderNumber: Joi.string().allow(""),
-  brandName: Joi.string().allow(""),
-  otherBrandName: Joi.string().allow("").default(""),
-  sampleBatchNumber: Joi.string().allow("").default(""),
-  garmenterName: Joi.string().allow(""),
-  otherGarmenterName: Joi.string().allow("").default(""),
-  finishedFabricManufacturerName: Joi.string().allow(""),
-  otherFinishedFabricManufacturerName: Joi.string().allow("").default(""),
-  greigeFabricManufacturerName: Joi.string().allow(""),
-  otherGreigeFabricManufacturerName: Joi.string().allow("").default(""),
-  spinnerName: Joi.string().allow(""),
-  otherSpinnerName: Joi.string().allow("").default(""),
+  fabricOrderNumber: Joi.string().allow("").trim(),
+  brandName: Joi.string().allow("").trim(),
+  otherBrandName: Joi.string().allow("").default("").trim(),
+  sampleBatchNumber: Joi.string().allow("").default("").trim(),
+  garmenterName: Joi.string().allow("").trim(),
+  otherGarmenterName: Joi.string().allow("").default("").trim(),
+  finishedFabricManufacturerName: Joi.string().allow("").trim(),
+  otherFinishedFabricManufacturerName: Joi.string().allow("").default("").trim(),
+  greigeFabricManufacturerName: Joi.string().allow("").trim(),
+  otherGreigeFabricManufacturerName: Joi.string().allow("").default("").trim(),
+  spinnerName: Joi.string().allow("").trim(),
+  otherSpinnerName: Joi.string().allow("").default("").trim(),
   claimedComposition: Joi.number().default(0).allow(""),
-  warpWeft: Joi.string().allow(""),
-  warpWeftBlend: Joi.string().allow(""),
-  warpWeftConstruction: Joi.string().allow(""),
+  warpWeft: Joi.string().allow("").trim(),
+  warpWeftBlend: Joi.string().allow("").trim(),
+  warpWeftConstruction: Joi.string().allow("").trim(),
   warpWeftWidth: Joi.number().allow(""),
   fabricGsm: Joi.number().default(0).allow(""),
   // courierId: Joi.string().allow(""),
   companyKeyId: Joi.number().default(0).allow(""),
-  tracerRegion: Joi.string().allow(""),
+  tracerRegion: Joi.string().allow("").trim(),
   productionDate: Joi.date().format("YYYY-MM-DD").raw().allow(""),
   notifyUsersEmail: Joi.string().allow(""),
   claimedComposition1: Joi.number().default(0).allow("").default(""),
@@ -54,11 +54,11 @@ const validateForCreateTRF = Joi.object().keys({
   otherClaimedCompositionText2: Joi.string().allow("").default(""),
   otherClaimedCompositionText3: Joi.string().allow("").default(""),
   otherClaimedCompositionText4: Joi.string().allow("").default(""),
-  productDetails: Joi.string().allow("").default(""), //check the use of this
+  productDetails: Joi.string().allow("").default("").trim(), //check the use of this
   yarnType: Joi.string().allow("").default(""),
   fromDate: Joi.date().format("YYYY-MM-DD").raw().allow(null), //check the use of this
-  documentName: Joi.string().allow(""), // allowing empty string to be passed
-  documentFileName: Joi.string().allow(""),
+  documentName: Joi.string().allow("").trim(), // allowing empty string to be passed
+  documentFileName: Joi.string().allow("").trim(),
   saveAsDraft: Joi.number(),
   userId: Joi.number().greater(0),
 });
@@ -66,17 +66,17 @@ const validateForCreateTRF = Joi.object().keys({
 // VALIDATOR FOR createTracerTest CONTROLLER FOR createTRFDocument SERVICE
 const validateForCreateTRFDoc = Joi.object().keys({
   trfId: Joi.number().required().greater(0),
-  documentName: Joi.string().allow(""), // allowing empty string to be passed
-  documentFileName: Joi.string().allow(""),
+  documentName: Joi.string().allow("").trim(), // allowing empty string to be passed
+  documentFileName: Joi.string().allow("").trim(),
   createdBy: Joi.number().required().greater(0),
 });
 
 // VALIDATOR FOR editTracerTest CONTROLLER FOR editTRF SERVICE
 const validateForEditTRF = Joi.object().keys({
   trfId: Joi.number().required(),
-  invoiceNumber: Joi.string().allow(""),
-  birlaFibre: Joi.string().allow(""),
-  companyAddress: Joi.string().allow("").default(""),
+  invoiceNumber: Joi.string().allow("").trim(),
+  birlaFibre: Joi.string().allow("").trim(),
+  companyAddress: Joi.string().allow("").default("").trim(),
   productTypeId: Joi.alternatives().conditional('productTypeId',
   {
       is: '',
@@ -89,18 +89,18 @@ const validateForEditTRF = Joi.object().keys({
       otherwise: Joi.number().required()
   }
 ),
-  fabricOrderNumber: Joi.string().allow(""),
-  brandName: Joi.string().allow(""),
-  otherBrandName: Joi.string().allow("").default(""),
-  sampleBatchNumber: Joi.string().allow("").default(""),
-  garmenterName: Joi.string().allow(""),
-  otherGarmenterName: Joi.string().allow("").default(""),
-  finishedFabricManufacturerName: Joi.string().allow(""),
-  otherFinishedFabricManufacturerName: Joi.string().allow("").default(""),
-  greigeFabricManufacturerName: Joi.string().allow(""),
-  otherGreigeFabricManufacturerName: Joi.string().allow("").default(""),
-  spinnerName: Joi.string().allow(""),
-  otherSpinnerName: Joi.string().allow("").default(""),
+  fabricOrderNumber: Joi.string().allow("").trim(),
+  brandName: Joi.string().allow("").trim(),
+  otherBrandName: Joi.string().allow("").default("").trim(),
+  sampleBatchNumber: Joi.string().allow("").default("").trim(),
+  garmenterName: Joi.string().allow("").trim(),
+  otherGarmenterName: Joi.string().allow("").default("").trim(),
+  finishedFabricManufacturerName: Joi.string().allow("").trim(),
+  otherFinishedFabricManufacturerName: Joi.string().allow("").default("").trim(),
+  greigeFabricManufacturerName: Joi.string().allow("").trim(),
+  otherGreigeFabricManufacturerName: Joi.string().allow("").default("").trim(),
+  spinnerName: Joi.string().allow("").trim(),
+  otherSpinnerName: Joi.string().allow("").default("").trim(),
   claimedComposition: Joi.number().allow(""),
   warpWeft: Joi.string().allow(""),
   warpWeftBlend: Joi.string().allow(""),
@@ -126,8 +126,8 @@ const validateForEditTRF = Joi.object().keys({
   productDetails: Joi.string().allow("").default(""), //check the use of this
   yarnType: Joi.string().allow("").default(""),
   fromDate: Joi.date().format("YYYY-MM-DD").raw().allow(null), //check the use of this
-  documentName: Joi.string().allow(""), // allowing empty string to be passed
-  documentFileName: Joi.string().allow(""),
+  documentName: Joi.string().allow("").trim(), // allowing empty string to be passed
+  documentFileName: Joi.string().allow("").trim(),
   saveAsDraft: Joi.number(),
   userId: Joi.number().required(),
 });
@@ -135,8 +135,8 @@ const validateForEditTRF = Joi.object().keys({
 // VALIDATOR FOR editTracerTest CONTROLLER FOR editTRFDocument SERVICE
 const validateForEditTRFDoc = Joi.object().keys({
   trfId: Joi.number().required().greater(0),
-  documentName: Joi.string().allow(""), // allowing empty string to be passed
-  documentFileName: Joi.string().allow(""),
+  documentName: Joi.string().allow("").trim(), // allowing empty string to be passed
+  documentFileName: Joi.string().allow("").trim(),
   modifiedBy: Joi.number().required().greater(0),
 });
 
@@ -155,7 +155,7 @@ const validateForSubscribersEmails = Joi.object().keys({
 const validateForTrfInTaggingTeam = Joi.object().keys({
   fromDate: Joi.date().format("YYYY-MM-DD").raw().allow(""),
   toDate: Joi.date().format("YYYY-MM-DD").raw().allow(""),
-  searchText: Joi.string().default("").allow(""),
+  searchText: Joi.string().default("").allow("").trim() ,
   companyKeyId: Joi.number().required(),
   userId: Joi.number().required(),
   pageSize: Joi.number().required(),
@@ -178,7 +178,7 @@ const validateForTrfCourierId = Joi.object().keys({
 const validateForTrfVerification = Joi.object().keys({
   trfId: Joi.number().required(),
   companyKeyId: Joi.number().required(),
-  testedBy: Joi.string().required(),
+  testedBy: Joi.string().required().trim() ,
   userId: Joi.number().required(),
 })
 
@@ -188,15 +188,15 @@ const validateForDownloadTrfVcp = Joi.object().keys({
   companyKeyId: Joi.number().required(),
   fromDate: Joi.date().format("YYYY-MM-DD").raw().allow(''),
   toDate: Joi.date().format("YYYY-MM-DD").raw().allow(''),
-  searchText: Joi.string().required().allow(''),
-  trfStatus: Joi.string().allow(''),
+  searchText: Joi.string().required().allow('').trim() ,
+  trfStatus: Joi.string().allow('').trim() ,
 })
 
 // VALIDATOR FOR getTrfCourierIds Service
 const validateForGetTrfCourierIds = Joi.object().keys({
   fromDate: Joi.string().required(),
   toDate: Joi.string().required(),
-  searchText: Joi.string().required(),
+  searchText: Joi.string().required().trim() ,
   pageSize: Joi.number().required(),
   pageNo: Joi.number().required(),
   pCompanyId: Joi.number().required(),
@@ -204,27 +204,27 @@ const validateForGetTrfCourierIds = Joi.object().keys({
 })
 // VALIDATOR FOR getAllTracerTRF CONTROLLER FOR getAllTracerTRF SERVICE
 const validateForGetAllTRF = Joi.object().keys({
-  searchText: Joi.string().allow(''),
+  searchText: Joi.string().allow('').trim() ,
   pageSize: Joi.number().required(),
   pageNumber: Joi.number().required(),
   fromDate: Joi.date().format("YYYY-MM-DD").raw().allow(''),
   toDate: Joi.date().format("YYYY-MM-DD").raw().allow(''),
   companyKeyId: Joi.number().required(),
   userId: Joi.number().required(),
-  trfStatus: Joi.string().allow(''),
+  trfStatus: Joi.string().allow('').trim() ,
 });
 
 // VALIDATOR FOR setTracerTestStatus CONTROLLER FOR rejectTracerTRF SERVICE
 const validateForRejectTRF = Joi.object().keys({
   trfId: Joi.number().required(),
-  rejectReasonText: Joi.string().required(),
-  rejectRemark: Joi.string().allow(""),
+  rejectReasonText: Joi.string().required().trim() ,
+  rejectRemark: Joi.string().allow("").trim() ,
   userId: Joi.number().required(),
 });
 
 // VALIDATOR FOR setTracerTestStatus CONTROLLER FOR upadteReferenceCourierId SERVICE
 const validateForUpdateReferenceCourierId = Joi.object().keys({
-  referenceCourierId: Joi.string().required(),
+  referenceCourierId: Joi.string().required().trim() ,
   trfId: Joi.number().required(),
   userId: Joi.number().required(),
 });
@@ -232,12 +232,12 @@ const validateForUpdateReferenceCourierId = Joi.object().keys({
 // VALIDATOR FOR getAllTracerTRF CONTROLLER FOR getTracerTRFListForNonBrand SERVICE
 const validateForTRFListByCompanyKeyId = Joi.object().keys({
   companyKeyId: Joi.number().required(),
-  searchText: Joi.string().allow(''),
+  searchText: Joi.string().allow('').trim() ,
   pageSize: Joi.number().required(),
   pageNumber: Joi.number().required(),
   fromDate: Joi.date().format("YYYY-MM-DD").raw().allow(''),
   toDate: Joi.date().format("YYYY-MM-DD").raw().allow(''),
-  trfStatus: Joi.string().allow(''),
+  trfStatus: Joi.string().allow('').trim() ,
 });
 
 // VALIDATOR FOR setTracerTestStatus CONTROLLER FOR notVerifyTracerTRF SERVICE
@@ -258,7 +258,7 @@ const validateForDelteTRF = Joi.object().keys({
 
 const validateDownloadBrandTrf = Joi.object().keys({
   companyKeyId: Joi.number().required(),
-  searchText: Joi.string().allow(''),
+  searchText: Joi.string().allow('').trim() ,
   fromDate: Joi.date().format("YYYY-MM-DD").raw().allow(''),
   toDate: Joi.date().format("YYYY-MM-DD").raw().allow(''),
   trfStatus: Joi.string().allow(''),

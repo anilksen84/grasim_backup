@@ -27,6 +27,7 @@ const viewOrder = async (req, res) => {
   const orderId = req.params.orderId;
   const validationData = await orderValidator.viewOrder.validateAsync({ orderId });
   const result = await orderServices.viewOrder(validationData);
+  //await orderServices.getOrderTraceService(validationData);
   res.status(httpStatus.OK).send({
     error: 0,
     msg: orderErrorMessage.success.orderDetails,
@@ -507,10 +508,42 @@ const checkDuplicatePurchaseOrder = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.exited} checkDuplicatePurchaseOrder`, { filepath: filePath })
 };
 
+const orderTrace = async (req, res) => {
+  logger.info(`${LoggerMessages.infoMessages.entered} orderTrace`, { filepath: filePath })
+  const orderId = req.params.orderId;
+  const validationData = await orderValidator.viewOrder.validateAsync({ orderId });
+  const result = await orderServices.getOrderTraceService(validationData);
+  
+  res.status(httpStatus.OK).send({
+    error: 0,
+    msg: orderErrorMessage.success.orderDetails,
+    data: result,
+  });
+
+  logger.info(`${LoggerMessages.infoMessages.exited} orderTrace`, { filepath: filePath })
+};
+
+const deleteProductOrder = async (req, res) => {
+  logger.info(`${LoggerMessages.infoMessages.entered} deleteProductOrder`, { filepath: filePath })
+  const { userId: userId } = req.user
+  // const userId = 62; // to be fetched from userDetails later
+  const { orderId: orderId } = req.params;
+  const result = await orderValidator.deleteOrder.validateAsync({ orderId, userId })
+  const data = await orderServices.deleteProductOrder(result);
+  res.send(
+    {
+      error: 0,
+      msg: `Order Product deleted Successfully `,
+      data: data
+    }
+  )
+  logger.info(`${LoggerMessages.infoMessages.exited} deleteProductOrder`, { filepath: filePath })
+};
+
 
 export default {
   viewOrder, getOrders,
   getUom, addOrderProduct, createOrder, patchOrder, checkOrderNoDuplicate, uploadOrder, // getOrderEmailUsers, getOrderIdByOrderNumber, 
   updateOrder, updateOrderProduct, deleteOrder, deleteOrderProduct, isOrderShipmentStarted, getOrderProduct, getLinkingOrders,
-  getSupplierCompanies, getSupplierType, getSupplierCompaniesByCompanyId, checkDuplicatePurchaseOrder
+  getSupplierCompanies, getSupplierType,getSupplierCompaniesByCompanyId, checkDuplicatePurchaseOrder,orderTrace,deleteProductOrder
 };

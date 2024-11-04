@@ -31,11 +31,18 @@ const getOrderShipmentData = async () => {
   return res;
 };
 
+// Service to get the order data in the Admin Reports
+const getOrderData = async () => {
+  const res = await adminReportDAO.getOrderData();
+  return res;
+};
+
 
 export default {
     getAdminReport,
     getAdminUserData,
     getAdminProductData,
     getAllStockProductData,
-    getOrderShipmentData
+    getOrderShipmentData,
+    getOrderData
 }

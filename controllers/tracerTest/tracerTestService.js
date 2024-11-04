@@ -185,6 +185,7 @@ const downloadTrf = async (values) => {
     let reject_reason_text = resp[i].reject_reason_text != null ? resp[i].reject_reason_text.split(",") : ""
 
     const objValue = {
+       sno : resp[i].sno != null ? resp[i].sno : '',
       courier_id: resp[i].courier_id != null ? resp[i].courier_id : '',
       invoice_number: resp[i].invoice_number != null ? resp[i].invoice_number : " ",
       company_name: resp[i].company_name != null ? resp[i].company_name : "",
