@@ -5122,6 +5122,70 @@ const linkManualPO = async(value, t) => {
           });
 }
 
+
+const registerShipmentWithNoassetId = async(value) => {
+
+  return await sequelize.query(`SELECT distinct s.shipment_id AS shipment_id,
+                                        s.asset_id,
+                                        
+                                        s.Invoice_number,
+                                        s.Invoice_date,
+                                        s.shipment_transport_mode,
+                                        s.seller_company_key_id,
+                                        vwc.company_name as seller_company_name,
+                                        vwc.company_type_name as seller_company_type_name,
+                                        s.buyer_company_key_id,
+                                        vwc1.company_name as buyer_company_name,
+                                        vwc1.company_type_name as buyer_company_type_name,
+                                        s.seller_company_bu_id,
+                                        (select company_bu_name from company_bu where company_bu_id=s.seller_company_bu_id)as seller_company_bu_name,
+                                        s.buyer_company_bu_id,
+                                        (select company_bu_name from company_bu where company_bu_id=s.buyer_company_bu_id)as buyer_company_bu_name,  
+                                        s.shipment_date,
+                                        s.received_date,
+                                        o.order_id,
+                                        o.order_number,
+                                        st.product_id,
+                                        st.product_name,
+                                        st.product_description,
+                                        st.product_qty,
+                                        st.product_uom,
+                                        st.blend_percentage,
+                                        st.fibre_product_names,
+                                        st.fibre_product_qty_per_unit,
+                                        st.birla_fibre_names,
+                                        st.birla_fibre_qty_per_unit,
+                                        s.modified_date,
+                                        u.email as owner,
+                                        vwc.latitude as seller_lat,
+                                        vwc.longitude as seller_lng,
+                                        vwc1.latitude as buyer_lat,
+                                        vwc1.longitude as buyer_lng,
+                                        sc.certificate,
+                                        vwc.state as seller_state,
+                                        vwc.city as seller_city,
+                                        vwc.country as seller_country,
+                                        vwc1.state as buyer_state,
+                                        vwc1.city as buyer_city,
+                                        vwc1.country as buyer_country
+                                        
+                                      
+
+                                    FROM shipment s
+                                    inner join vw_shipment_product_data st ON st.shipment_id = s.shipment_id
+                                    INNER JOIN users u ON u.user_id = s.created_by
+                                    INNER JOIN vw_companies vwc ON vwc.company_key_id = s.seller_company_key_id
+                                    INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = s.buyer_company_key_id    
+                                    LEFT OUTER JOIN order_shipments os on os.shipment_id = s.shipment_id AND os.is_deleted = 0	
+                                    LEFT JOIN shipment_certificate sc on sc.shipment_id = s.shipment_id AND sc.is_deleted = 0				
+                                    LEFT OUTER JOIN orders o on o.order_id = os.order_id
+                                    where s.shipment_id = $shipmentId  `,
+          {
+              bind: value,
+              type: QueryTypes.SELECT
+          });
+}
+
 export default {
   viewExtShipmentProduct,
   updateShipmentDocument,
@@ -5370,5 +5434,6 @@ export default {
   getConsumeProductQtyByStock,
   updateStockTemp,
   getProductForBlockChain,
-  linkManualPO
+  linkManualPO,
+  registerShipmentWithNoassetId
 };
