@@ -1745,6 +1745,8 @@ const getShipmentTraceForAssetIdService = async (value) => {
       }
     }
 
+   // shpIds.push(value.shipmentId)
+
     let bRunLoop = 1;
 
     while (bRunLoop === 1) {
@@ -1785,6 +1787,7 @@ const getShipmentTraceForAssetIdService = async (value) => {
     }
 
     //var shipmentIdVals = oldVal.toString();
+    oldVal.push(value.shipmentId)
     var shipmentIdVals = oldVal.map((buyer_name) => `'${buyer_name}'`).join();
 
     const result = await shipmentDAO.getTracerResult({
@@ -1792,6 +1795,8 @@ const getShipmentTraceForAssetIdService = async (value) => {
     });
 
     return result;
+  }else {
+    return []
   }
 };
 
@@ -3773,7 +3778,13 @@ const revertStockCancelShipments = async() => {
 
 
 const registerShipmentsForblockChain = async(value) => {
-  const shipmentTraceData =  await getShipmentTraceForAssetIdService({ shipmentId: value.shipmentId });  
+  var shipmentTraceData =  await getShipmentTraceForAssetIdService({ shipmentId: value.shipmentId });  
+
+  if(shipmentTraceData.length < 1) {
+    var shipmentTraceData = await shipmentDAO.registerShipmentWithNoassetId({ shipmentId: value.shipmentId });
+  }
+
+  console.log('shipmentTraceData',shipmentTraceData)
 
     const shipmentMap = new Map();
     shipmentTraceData.map((shipment)=>{
@@ -3881,7 +3892,7 @@ const registerShipmentsForblockChain = async(value) => {
     })
     const shipments = Array.from(shipmentMap.values())
     
-   
+   console.log('weHere',shipments)
  
  const shipmentIdVal = shipments[0].shipment_id
  const assetIdVal = shipments[0].asset_id
