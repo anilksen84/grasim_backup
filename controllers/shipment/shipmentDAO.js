@@ -3284,7 +3284,7 @@ const addShipmentProductFromForestProductMapping = async (
             fpm.product_id as product_id,
             forest_product_qty as product_qty ,
             'odmt', sp.blend_percentage,sp.product_qty,
-            0, now(), $2            
+            sp.product_qty, now(), $2            
             FROM forest_product_mapping fpm 
             INNER JOIN shipment_product sp 
             ON (sp.shipment_id= $1)
@@ -3726,7 +3726,7 @@ const insertIntoShipmentProduct = async (value) => {
       //console.log("hereeee");
       await sequelize.query(
         `INSERT INTO shipment_product(shipment_product_id,shipment_id, product_id, product_description, product_qty, product_qty_received, product_uom, blend_percentage, created_by)
-    VALUES ((select MAX(shipment_product_id) from shipment_product) +1 , $shipment_id, ${res[i].product_id}, '${res[i].product_description}', ${res[i].product_qty}, 0, '${res[i].product_uom}', ${res[i].blend_percentage}, $userId)
+    VALUES ((select MAX(shipment_product_id) from shipment_product) +1 , $shipment_id, ${res[i].product_id}, '${res[i].product_description}', ${res[i].product_qty}, ${res[i].product_qty}, '${res[i].product_uom}', ${res[i].blend_percentage}, $userId)
        `,
         {
           bind: value,
@@ -3840,7 +3840,7 @@ const insertIntoShipmentProductShipment = async (value) => {
     product_id, product_description, product_qty, product_qty_received, product_uom, created_by, mpg, glm,
     fabric_gsm, fabric_width, epi, ppi, selected_process)
 VALUES ((SELECT MAX(shipment_product_id) from shipment_product)+1,$shipmentId, $shipmentProductLotNo, $blendPercentage,
-    $productId, $productDescription, $productQty, 0, $productUom, $userId, $mpg, $glm, $fabricGsm,
+    $productId, $productDescription, $productQty, $productQty, $productUom, $userId, $mpg, $glm, $fabricGsm,
     $fabricWidth, $epi, $ppi, $selectedProcess);`,
     {
       bind: value,
@@ -3855,7 +3855,7 @@ const insertIntoShipmentProductShipmentCsv = async (value) => {
     `INSERT INTO shipment_product(shipment_product_id,shipment_id, shipment_product_lot_no, blend_percentage,
     product_id, product_description, product_qty, product_qty_received, product_uom, created_by)
 VALUES ((SELECT MAX(shipment_product_id) from shipment_product)+1,$shipmentId, $shipmentProductLotNo, $blendPercentage,
-    $productId, $productDescription, $productQty, 0, $productUom, $userId);`,
+    $productId, $productDescription, $productQty, $productQty, $productUom, $userId);`,
     {
       bind: value,
       type: QueryTypes.INSERT,
@@ -4478,6 +4478,7 @@ const insertProduct = async (value) => {
   return true;
 };
 
+// TODO: To handle order status updation if shipment is done but not received.
 const checkTotalReceiveQty = async (value) => {
   console.log(value);
   const res = await sequelize.query(

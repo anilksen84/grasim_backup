@@ -4085,6 +4085,10 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId) => {
              err_message = `Row no # ${rowCount} Product Name ${product} is not permitted to be shipped to Buyer Name ${buyer_name}`;
             errors.push({ err_message });
         } else {
+          if(shipmentProduct?.product_type_id === 5 && Math.floor(product_quantity) !== product_quantity){
+            err_message = `Row no # ${rowCount} Product Quantity must be a natural number`;
+            errors.push({ err_message });
+          }
           // TODO: TO HANDLE LINK PO CASE AND GENERATE AUTO-ORDER.
           if (buyer_order_number != ""  && buyer_order_number != null) {
             console.log("code for linked PO is running.......")
@@ -4242,9 +4246,9 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId) => {
                           err_message = `Row no # ${rowCount} Please select a permissible consumed product basis the shipped product type.`;
                           errors.push({ err_message }); 
                         stockError++;
-                      } else if(shipmentProductMap?.product_classification !== consumedProduct?.product_classification && (shipmentProductMap?.product_type_id === 4 || shipmentProductMap?.product_type_id === 5)){ // IF BLOCK EXECUTES WHEN PRODUCT CLASSIFICATION DOESN'T MATCH.
+                      } else if(shipmentProductMap?.product_classification !== consumedProduct?.product_classification && (consumedProduct?.product_classification === 4 || consumedProduct?.product_classification === 3)){ // IF BLOCK EXECUTES WHEN PRODUCT CLASSIFICATION DOESN'T MATCH.
                       console.log(consumedProduct, "INSIDE 222 IF - ELSE", shipmentProductMap);
-                      err_message = `Row no # ${rowCount} Consumed Product does not fulfills the required specifications. Product classification of shipped product must match with the product classification of consumed product.`; // APPLICABLE FOR FINISHED AND GARMENT PRODUCTS ONLY.
+                      err_message = `Row no # ${rowCount} Consumed Product does not fulfills the required specifications. Product classification of shipped product must match with the product classification of consumed product.`; // APPLICABLE ONLY IF CONSUMED PRODUCT IS EITHER FINISHED AND GREIGE.
                         errors.push({ err_message });
                         stockError++;
                       } else{
@@ -4272,14 +4276,14 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId) => {
                         stockError++;
                       }
                     }
-                    if(shipmentProductMap?.product_type_id === 4 || shipmentProductMap?.product_type_id === 3){
+                    if(consumedProduct?.product_type_id === 4 || consumedProduct?.product_type_id === 3 || consumedProduct?.product_type_id === 2){
                       // EXECUTES IF ATTACHED STOCK FULFILLS THE CRITERIA OF PRODUCT CLASSIFICATION
-                      // COUNT VALUE OF CONSUMED PRODUCT MUST BE THE SUBSET OF COUNT VALUE OF SHIPPED PRODUCT, APPLICABLE ONLY IF THE SHIPPED PRODUCT IS EITHER FINISH OR GREIGE.
+                      // COUNT VALUE OF CONSUMED PRODUCT MUST BE THE SUBSET OF COUNT VALUE OF SHIPPED PRODUCT, APPLICABLE ONLY IF THE CONSUMED PRODUCT IS FINISH, GREIGE OR YARN.
                       console.log("INSIDE 3 IF - ELSE");
                         const shippedProductCountValue = shipmentProductMap?.count_value;
                         if(shippedProductCountValue !== 'NA' && shippedProductCountValue !== '#N/A'){
                       console.log("INSIDE 3 IF - ELSE IF" );
-                      // COUNT VALUE CHECK NEEDS TO BE REDONE AS IT IS SUBSET CHECK(LOGIC IS NOT CORRECT YET) AND NEED TO CONFIRM ON THE CASES WHERE COUNT_VALUE IS NA FOR SHIPPED AND CONSUMED PRODUCT
+                      // NEED TO CONFIRM ON THE CASES WHERE COUNT_VALUE IS NA FOR SHIPPED AND CONSUMED PRODUCT
                         const isSubset = checkSubset(consumedProduct?.count_value, shippedProductCountValue)
                         if(!isSubset){
                       console.log("INSIDE 3 IF - ELSE IF KA IF" );
@@ -4316,7 +4320,7 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId) => {
               }
 
                    if(consumedProduct?.product_type_id === 2 && ((stockLot[0]?.blend_percentage > maxBlendPercentage && stockLot[0]?.blend_percentage !== 100)  || stockLot[0]?.blend_percentage < minBlendPercentage)){ 
-                    console.log("INSIDE 5 IF - ELSE" );
+                    console.log("INSIDE 5 IF - ELSE stockLot[0] is", stockLot[0] );
                     // TO ALLOW USER TO ATTACH STOCK WITH EITHER 100 % OR +,-2 BLEND% OF SHIPPED PRODUCT FOR THE FIRST TIME IN CASE OF GREIGE PRODUCT
                     err_message = `Row no # ${rowCount} Consumed Product does not fulfills the required specifications. Please ensure that the consumed product blend % is present at either 100% or in the range of +2 or -2 of blend % of shipped product.`;
                     errors.push({ err_message });
@@ -4328,7 +4332,7 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId) => {
                     errors.push({ err_message });
                     stockError++;
                   } else{
-                    // IF THE CONSUMED PRODUCT FULFILLS EVERY FILTERATION CRITERIA, THEN NEED TO MAKE SURE MANDATORY FIELDS ARE FILLED IN.
+                    // IF THE CONSUMED PRODUCT FULFILLS EVERY FILTRATION CRITERIA, THEN NEED TO MAKE SURE MANDATORY FIELDS ARE FILLED IN.
                     console.log("INSIDE LAST ELSE", shipmentProduct, consumedProduct );
                     console.log("stockError in wde", stockError)
                     console.log("errors in wde", errors)
