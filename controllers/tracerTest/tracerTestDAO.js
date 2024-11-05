@@ -307,6 +307,7 @@ const getTracerTRFListForNonBrand = async (values) => {
       pt.product_type_name,
       trf1.document_name,
       trf1.document_file_name,
+      bf.birla_fibre_id,
       (CASE 
         WHEN ( tracer_trf.is_submitted = 1 AND  tracer_trf.is_shortlisted = 0 AND  tracer_trf.is_verified = 0 AND  tracer_trf.is_rejected = 0 AND  tracer_trf.is_reject_reason = 0) THEN 'Submitted'
         WHEN ( tracer_trf.is_submitted = 0 AND  tracer_trf.is_shortlisted = 0 AND  tracer_trf.is_verified = 0 AND  tracer_trf.is_rejected = 0 AND  tracer_trf.is_reject_reason = 0) THEN 'Pending'
@@ -321,6 +322,7 @@ const getTracerTRFListForNonBrand = async (values) => {
     INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = tracer_trf.company_key_id
     LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id    
     LEFT JOIN product_type pt ON pt.product_type_id= tracer_trf.product_type_id 
+    left join birla_fibre_list bf ON bf.fibre_name = tracer_trf.birla_fibre
     WHERE  (tracer_trf.company_key_id = $companyKeyId and tracer_trf.is_deleted=0
     OR tracer_trf.company_key_id in (SELECT company_id FROM vw_companies WHERE parent_company_id = $companyKeyId)) -- Added this line to fetch tracer test of child company in parent company
         AND (   $searchText :: varchar is null OR $searchText :: varchar = ''
@@ -708,10 +710,12 @@ const getTrfByTracerId = async (values) => {
   tracer_trf.yarn_type,
   tracer_trf.from_date, 
   tracer_trf.save_as_draft, 
-  crm.company_role_id
+  crm.company_role_id,
+  bf.birla_fibre_id
 FROM tracer_trf
 inner join company_roles_mapping crm ON crm.company_key_id=tracer_trf.company_key_id
 left join product_type pt ON pt.product_type_id= tracer_trf.product_type_id  
+left join birla_fibre_list bf ON bf.fibre_name = tracer_trf.birla_fibre
 WHERE tracer_trf.trf_id = $id and tracer_trf.is_deleted=0;`, {
     bind: values,
     type: QueryTypes.SELECT
