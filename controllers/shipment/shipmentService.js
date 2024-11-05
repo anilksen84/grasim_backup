@@ -1450,9 +1450,18 @@ const placeShipmentServices = async (value) => {
     //   result = error.message;
     // });
     // return errors.length > 0 ? errors : result;
+
     return result;
+   
   }
 };
+
+
+const getInvoiceNumberByShipmentId = async (value) => {
+  console.log(value,"I am fetching");
+  return await shipmentDAO.getInvoiceNumberByShipmentId(value)
+      
+}
 
 
 const placeShipmentCsvServices = async (value) => {
@@ -4709,5 +4718,6 @@ export default {
   generateOrderCsv,
   uploadShipmentQADocument,
   registerShipmentsForblockChain,
-  shipmentBulkUpload
+  shipmentBulkUpload,
+  getInvoiceNumberByShipmentId
 };

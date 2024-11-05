@@ -1413,15 +1413,15 @@ const patchShipment = async (req, res) => {
 
   }
 
-  else if (req.body.action == SHIPMENTS.PLACE_SHIPMENT) {
-    // const validationData = await shipmentValidator.cancelShipment.validateAsync({ userId, reason, shipmentId, action });
+  //else if (req.body.action == SHIPMENTS.PLACE_SHIPMENT) {
+     //const validationData = await shipmentValidator.cancelShipment.validateAsync({ userId, reason, shipmentId, action });
     // console.log("action",await shipmentValidator.cancelShipment.validateAsync({ userId, reason, shipmentId, action }));
-    // const validationData = await shipmentValidator.placeShipment.validateAsync({ userId, companyId, companyTypeId, isLinked, shipmentId, action });
+     //const validationData = await shipmentValidator.placeShipment.validateAsync({ userId, companyId, companyTypeId, isLinked, shipmentId, action });
     // logger.info(`${LoggerMessages.infoMessages.entered} placeShipment`, { filepath: filePath })
     // //const result = await shipmentServices.placeShipmentServices(validationData)
-    // const invoiceNumber = await shipmentServices.placeShipmentServices(validationData);
+     //const invoiceNumber = await shipmentServices.placeShipmentServices(validationData);
     // console.log(await shipmentServices.placeShipmentServices(validationData),"service")
-    // const emails = await shipmentServices.getShipmentEmailUsersServices({shipmentId});
+    //const emails = await shipmentServices.getShipmentEmailUsersServices({shipmentId});
     // console.log(await shipmentServices.getShipmentEmailUsersServices({shipmentId}),"Mail fetch")
     // //const emailLists = emails.map((email) => email.email);
     // const emailLists = Array.isArray(emails) ? emails.map((email) => email.email) : [];
@@ -1445,17 +1445,62 @@ const patchShipment = async (req, res) => {
     // emailController.sendEmail(emailData)
     // console.log("emails",emails)
 
-   const result = await shipmentServices.placeShipmentServices(validationData)
-    if(result) {
-    const registerShipment = await shipmentServices.registerShipmentsForblockChain(validationData)
-    }
+  //  const result = await shipmentServices.placeShipmentServices(validationData)
+  //   if(result) {
+  //   const registerShipment = await shipmentServices.registerShipmentsForblockChain(validationData)
+  //   }
   //  console.log("result", result)
+    // res.status(httpStatus.OK).send({
+    //   error: 0,
+    //   msg: SHIPMENTS.ADDED_SUCCESS_MESSAGE,
+    //   data: invoiceNumber,
+    // });
+  //}
+
+  else if (req.body.action == SHIPMENTS.PLACE_SHIPMENT) {
+    const validationData = await shipmentValidator.placeShipment.validateAsync({ userId, companyId, companyTypeId, isLinked, shipmentId, action });
+    logger.info(`${LoggerMessages.infoMessages.entered} placeShipment`, { filepath: filePath })
+
+   const result = await shipmentServices.placeShipmentServices(validationData)
+   console.log(result,"resultt")
+   if(result) {
+
+       const registerShipment = await shipmentServices.registerShipmentsForblockChain(validationData)
+       const invoiceNumber = await shipmentServices.getInvoiceNumberByShipmentId(validationData);
+       console.log(invoiceNumber,"Invoice Numberr")
+       const emails = await shipmentServices.getShipmentEmailUsersServices({shipmentId});
+       //const emailLists = emails.map((email) => email.email);
+       const emailLists = Array.isArray(emails) ? emails.map((email) => email.email) : [];
+       console.log("emailList",emailLists)
+       console.log("INVOICENUMBER",invoiceNumber)
+       let emailData = {
+   
+         orderShipment: true, // ADDING KEY
+         usrData: req.user,
+         companyKeyId: req.user.companyId,
+         action: "shipped",
+         subject: EMAIL_SUBJECTS.SHIPMENT_PLACED,
+         //subject: `Shipment placed: invoice number - ${invoiceNumber || "N/A"}`,
+         shipmentId: shipmentId,
+         invoiceNumber: invoiceNumber,
+         userType: "Buyers",
+         email: emailLists
+       };
+       
+       console.log("emailData",emailData)
+       emailController.sendEmail(emailData)
+       console.log("emails",emails)
+    }
+    console.log("result", result)
     res.status(httpStatus.OK).send({
       error: 0,
-      msg: SHIPMENTS.ADDED_SUCCESS_MESSAGE,
-      data: invoiceNumber,
+      msg: SHIPMENTS.SENT_SUCCESS_MESSAGE,
+      data: result,
     });
   }
+
+
+ 
 
   else if (req.body.action == SHIPMENTS.REVERSAL) {
     const validationData = await shipmentValidator.cancelShipment.validateAsync({ userId, reason, shipmentId, action });

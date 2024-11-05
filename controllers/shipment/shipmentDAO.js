@@ -23,13 +23,14 @@ const getShipmentDetailsInvoice = async (value) => {
 const getInvoiceNumberByShipmentId = async (value) => {
     console.log(value,"I am fetching");
 
-    return await sequelize.query(`SELECT invoice_number FROM shipment
+    const res = await sequelize.query(`SELECT invoice_number FROM shipment
     WHERE 	shipment_id = $shipmentId
     AND is_deleted = 0`,
         {
             bind: value,
             type: QueryTypes.SELECT
         });
+    return res[0].invoice_number
         
 }
 

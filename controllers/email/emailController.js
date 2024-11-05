@@ -17,12 +17,14 @@ const emailPort = process.env.EMAIL_PORT || 1025
 
 // CREATING A TRANSPORT USING NODE MAILER AND ADDING CREDENTIALS
 const transport = nodemailer.createTransport({
-    host: process.env.EMAIL_HOST,
-    port: process.env.EMAIL_PORT,
-    auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASSWORD
-    }
+    // host: process.env.EMAIL_HOST,
+    // port: process.env.EMAIL_PORT,
+    host: emailHost,
+    port: emailPort,
+    // auth: {
+    //     user: process.env.EMAIL_USER,
+    //     pass: process.env.EMAIL_PASSWORD
+    // }
 });
 
 // FUNCTION TO SEND EMAIL
@@ -269,7 +271,7 @@ const sendEmail = async (data) => {
                 const companyData5 = await companyService.getCompanyDetailService({companyId: data.companyKeyId});
                 data.companyData = companyData5[0];
                 console.log("data data data",data)
-                console.log("companyData5 companyData v",companyData4);
+                console.log("companyData5 companyData v",companyData5);
                 mailOptions = {
                     to: data.email,
                     from: '"Green Track" <greentrack@adityabirla.com>',
@@ -299,8 +301,8 @@ const sendEmail = async (data) => {
 
     // TODO : FUNCTION TO SEND EMAIL 
     // TODO : CHANGE THE FUNCTION CALL ACCORDING TO ENVIRONMENT WHEN PROPER CREDS ARE RECEIVED
-    // return await transport.sendMail(mailOptions)
-    return
+     return await transport.sendMail(mailOptions)
+    //return
 }
 
 
