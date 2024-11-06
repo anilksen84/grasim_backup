@@ -36,6 +36,7 @@ class  OrderDTOMapper extends IDTOMapper{
         orderDto.createdBy = orderData.created_by;
         orderDto.modifiedDate = orderData.modified_date;
         orderDto.modifiedBy = orderData.modified_by;
+        orderDto.shipmentStatus = orderData.shipment_status;
         orderDto.isRead = orderData.is_read;
         orderDto.orderExpectedDate = orderData.order_expected_date;
         orderDto.cancellationReason = orderData.cancellation_reason;

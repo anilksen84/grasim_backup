@@ -47,6 +47,7 @@ import OrderProductDTO from "./OrderProductDTO.js";
   linkedBuyerProductName
   linkedBuyerProductQty
   linkedBuyerProductUom
+  shipmentStatus
   orderProducts = []
 }
 export default OrderDTO

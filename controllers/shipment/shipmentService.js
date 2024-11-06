@@ -3785,6 +3785,7 @@ const registerShipmentsForblockChain = async(value) => {
 
     const shipmentMap = new Map();
     shipmentTraceData.map((shipment)=>{
+      
       const {
         shipment_id,
         asset_id,
@@ -3830,7 +3831,7 @@ const registerShipmentsForblockChain = async(value) => {
         buyer_country,
       } = shipment;
       if (shipmentMap.has(shipment_id)) {
-        shipmentMap.get(shipment_id).products.push({product_id,
+        shipmentMap.get(shipment_id).product.push({product_id,
           product_name,
           product_description,
           product_qty,
@@ -3841,6 +3842,7 @@ const registerShipmentsForblockChain = async(value) => {
           birla_fibre_names,
           birla_fibre_qty_per_unit});
     } else {
+      
         shipmentMap.set(shipment_id, {
           shipment_id,
           asset_id,
@@ -3874,7 +3876,7 @@ const registerShipmentsForblockChain = async(value) => {
           buyer_state,
           buyer_city,
           buyer_country,
-          products: [{product_id,
+          product: [{product_id,
             product_name,
             product_description,
             product_qty,
@@ -3889,24 +3891,24 @@ const registerShipmentsForblockChain = async(value) => {
     })
     const shipments = Array.from(shipmentMap.values())
     
-   console.log('weHere',shipments)
+  // console.log('weHere',shipments)
  
  const shipmentIdVal = shipments[0].shipment_id
- const assetIdVal = shipments[0].asset_id
-
-
- 
+ const assetIdVal = shipments[0].asset_id 
 
  const obj = {shipment_id:shipmentIdVal, asset_id:assetIdVal,shipment:shipments};
  
  const obj2 = JSON.stringify(obj);
  
 //var blockchainPayload = '{"shipment_id" : '+ shipmentIdVal +', "asset_id": '+ assetIdVal +', "shipment" :'+ shipments+' }'
-console.log('blockchainPayload',obj2 ) 
- const auditResult = await AuditTrailDAO.registerShipmentOnBlockchain(obj2)
- 
+//console.log('blockchainPayload',obj2 ) 
+ const auditResult = await AuditTrailDAO.registerShipmentOnBlockchain(obj2) 
 
-console.log('weHere',auditResult)  
+ if (auditResult.status != 200) {
+  throw new APIError(httpStatus.SERVICE_UNAVAILABLE, "BLOCKCHAIN NOT WORKING");
+}
+
+ 
 }
 
 const generateAutoOrderCsv = async (shipment, orderId, orderNumber, userId, t) => {
