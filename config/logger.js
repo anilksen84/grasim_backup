@@ -10,7 +10,7 @@ const logLevels = { error: 0, warn: 1, info: 2, http: 3, verbose: 4, debug: 5, s
 
 const logstashTransport = new LogstashTransport({
   port: process.env.LOGSTASH_PORT,
-  node_name: process.env.LOGSTASH_NODE,
+  // node_name: process.env.LOGSTASH_NODE,
   host: process.env.LOGSTASH_HOST,
   max_connect_retries: -1
 })
