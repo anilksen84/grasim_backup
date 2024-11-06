@@ -3857,7 +3857,7 @@ const registerShipmentsForblockChain = async (value) => {
           seller_company_bu_id,
           seller_company_bu_name,
           buyer_company_bu_id,
-          buyer_company_bu_name,
+          buyer_company_bu_name, 
           shipment_date,
           received_date,
           order_id,
