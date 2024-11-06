@@ -3794,8 +3794,7 @@ const registerShipmentsForblockChain = async (value) => {
   //console.log('shipmentTraceData', shipmentTraceData)
 
     const shipmentMap = new Map();
-    shipmentTraceData.map((shipment)=>{
-      
+    shipmentTraceData.map((shipment) => {
       const {
         shipment_id,
         asset_id,
@@ -3816,6 +3815,16 @@ const registerShipmentsForblockChain = async (value) => {
         received_date,
         order_id,
         order_number,
+        product_id,
+        product_name,
+        product_description,
+        product_qty,
+        product_uom,
+        blend_percentage,
+        fibre_product_names,
+        fibre_product_qty_per_unit,
+        birla_fibre_names,
+        birla_fibre_qty_per_unit,
         modified_date,
         owner,
         seller_lat,
@@ -3831,7 +3840,8 @@ const registerShipmentsForblockChain = async (value) => {
         buyer_country,
       } = shipment;
       if (shipmentMap.has(shipment_id)) {
-        shipmentMap.get(shipment_id).product.push({product_id,
+        shipmentMap.get(shipment_id).product.push({
+          product_id,
           product_name,
           product_description,
           product_qty,
@@ -3840,8 +3850,9 @@ const registerShipmentsForblockChain = async (value) => {
           fibre_product_names,
           fibre_product_qty_per_unit,
           birla_fibre_names,
-          birla_fibre_qty_per_unit});
-    } else {      
+          birla_fibre_qty_per_unit
+        });
+      } else {
         shipmentMap.set(shipment_id, {
           shipment_id,
           asset_id,
@@ -3857,7 +3868,7 @@ const registerShipmentsForblockChain = async (value) => {
           seller_company_bu_id,
           seller_company_bu_name,
           buyer_company_bu_id,
-          buyer_company_bu_name, 
+          buyer_company_bu_name,
           shipment_date,
           received_date,
           order_id,
@@ -3875,7 +3886,8 @@ const registerShipmentsForblockChain = async (value) => {
           buyer_state,
           buyer_city,
           buyer_country,
-          product: [{product_id,
+          product: [{
+            product_id,
             product_name,
             product_description,
             product_qty,
@@ -3884,8 +3896,11 @@ const registerShipmentsForblockChain = async (value) => {
             fibre_product_names,
             fibre_product_qty_per_unit,
             birla_fibre_names,
-            birla_fibre_qty_per_unit}]
+            birla_fibre_qty_per_unit
+          }]
         });
+      }
+    })
     
     const shipments = Array.from(shipmentMap.values())
     
