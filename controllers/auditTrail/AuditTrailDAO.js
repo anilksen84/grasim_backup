@@ -3,6 +3,7 @@ import { QueryTypes } from 'sequelize';
 import axios from "axios";
 import https from 'https'
 const BLOCKCHAIN_URL = process.env.BLOCKCHAIN_URL;
+console.log("BLOCKCHAIN_URL is ", BLOCKCHAIN_URL)
 
 const getCompanyId = async (results) => {
 
@@ -81,7 +82,7 @@ const getAuditListing = async (results) => {
                                             WHEN (
                                                     SELECT COUNT(shipment_id) FROM shipment
                                                         WHERE asset_id = orders.asset_id                            
-                                                            AND is_shipped=1 AND is_deleted=0 AND is_cancelled=0 AND is_rejected=0
+                                                            AND is_shipped=1 AND is_deleted=0 AND is_cancelled=0
                                                     )>0 THEN 'In Progress'   
                                             ELSE 'Not Linked'
                                         END) AS shipment_status,

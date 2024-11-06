@@ -103,15 +103,18 @@ app.get("/testing", (req, res) => {
     rejectUnauthorized: false
   });
 
-  console.log("TESTING--------------")
-  axios.get("https://greentrack-dev.gtbharat.in/api/getquery", {
+  const BLOCKCHAIN_URL = process.env.BLOCKCHAIN_URL;
+  console.log("BLOCKCHAIN_URL is ", BLOCKCHAIN_URL)
+  axios.get(`${BLOCKCHAIN_URL}/getquery`, {
     headers: {
       'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36'
     },
     httpsAgent: httpsAgent
   })
     .then((response) => {
-      console.log("Blockchain", response)
+      res.send(response.data)
+    }).catch((err) => {
+      logger.error(err)
     })
 })
 app.use("/v2", v2Routes);

@@ -3286,7 +3286,7 @@ const addShipmentProductFromForestProductMapping = async (
             fpm.product_id as product_id,
             forest_product_qty as product_qty ,
             'odmt', sp.blend_percentage,sp.product_qty,
-            0, now(), $2            
+            sp.product_qty, now(), $2            
             FROM forest_product_mapping fpm 
             INNER JOIN shipment_product sp 
             ON (sp.shipment_id= $1)
@@ -4480,6 +4480,7 @@ const insertProduct = async (value) => {
   return true;
 };
 
+// TODO: To handle order status updation if shipment is done but not received.
 const checkTotalReceiveQty = async (value) => {
   console.log(value);
   const res = await sequelize.query(
@@ -5034,10 +5035,21 @@ await sequelize.query(`INSERT INTO shipment_product_lots (shipment_product_lot_i
 // STOCK DEDUCTION IN CSV- TO UPDATE THE PRODUCT CONSUME QUANTITY
 const updateStockLots = async (values, t) => {
   return await sequelize.query(
-    `UPDATE stock_lots
-      SET product_consume_qty = product_consume_qty + temp_data.new_quantity
-      FROM (VALUES ${values}) AS temp_data(stock_lot_id, product_id, new_quantity)
-      WHERE stock_lots.stock_lot_id = temp_data.stock_lot_id AND stock_lots.product_id = temp_data.product_id;`,
+    `WITH temp_data (stock_lot_id, product_id, new_quantity) AS (
+  VALUES ${values}
+),
+summed_data AS (
+  SELECT t.stock_lot_id, t.product_id, SUM(t.new_quantity) AS new_quantity
+  FROM temp_data AS t
+  GROUP BY t.stock_lot_id, t.product_id
+)
+
+UPDATE stock_lots
+SET product_consume_qty = product_consume_qty + summed_data.new_quantity
+FROM summed_data
+WHERE stock_lots.stock_lot_id = summed_data.stock_lot_id 
+  AND stock_lots.product_id = summed_data.product_id;
+`,
     {
       type: QueryTypes.UPDATE,
       transaction: t,

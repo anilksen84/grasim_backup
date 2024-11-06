@@ -90,7 +90,7 @@ const checkTokenValidation = (req, res, next) => {
         }
       })
       .catch((err) => {
-        console.log("response.hostname-->", err.cause)
+        console.log("ERROR", err)
         if (err.response?.status == 401) {
           res.status(httpStatus.UNAUTHORIZED).json({
             error: 1,
