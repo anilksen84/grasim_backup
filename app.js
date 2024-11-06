@@ -112,7 +112,7 @@ app.get("/testing", (req, res) => {
     httpsAgent: httpsAgent
   })
     .then((response) => {
-      console.log("Blockchain", response)
+      res.send(response.data)
     }).catch((err) => {
       logger.error(err)
     })
