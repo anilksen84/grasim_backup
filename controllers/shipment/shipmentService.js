@@ -4287,9 +4287,9 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId) => {
                         stockError++;
                       }
                     }
-                    if(consumedProduct?.product_type_id === 4 || consumedProduct?.product_type_id === 3 || consumedProduct?.product_type_id === 2){
+                    if(shipmentProductMap?.product_type_id !== 5 && consumedProduct?.product_type_id === 3 || consumedProduct?.product_type_id === 2){
                       // EXECUTES IF ATTACHED STOCK FULFILLS THE CRITERIA OF PRODUCT CLASSIFICATION
-                      // COUNT VALUE OF CONSUMED PRODUCT MUST BE THE SUBSET OF COUNT VALUE OF SHIPPED PRODUCT, APPLICABLE ONLY IF THE CONSUMED PRODUCT IS FINISH, GREIGE OR YARN.
+                      // COUNT VALUE OF CONSUMED PRODUCT MUST BE THE SUBSET OF COUNT VALUE OF SHIPPED PRODUCT, APPLICABLE ONLY IF THE CONSUMED PRODUCT IS GREIGE OR YARN.
                       console.log("INSIDE 3 IF - ELSE");
                         const shippedProductCountValue = shipmentProductMap?.count_value;
                         if(shippedProductCountValue !== 'NA' && shippedProductCountValue !== '#N/A'){
