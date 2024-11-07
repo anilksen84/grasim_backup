@@ -4265,199 +4265,199 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId) => {
                         if (consumedProduct?.product_type_id > 0 && consumedProduct?.product_type_id < 6 && consumedProduct?.product_type_id >= shipmentProductMap?.product_type_id) {
                           console.log("INSIDE 1 IF");
                           err_message = `Row no # ${rowCount} Please select a permissible consumed product basis the shipped product type.`;
-                          errors.push({ err_message });
-                          stockError++;
-                        } else if (shipmentProductMap?.product_classification !== consumedProduct?.product_classification && (consumedProduct?.product_classification === 4 || consumedProduct?.product_classification === 3)) { // IF BLOCK EXECUTES WHEN PRODUCT CLASSIFICATION DOESN'T MATCH.
-                          console.log(consumedProduct, "INSIDE 222 IF - ELSE", shipmentProductMap);
-                          err_message = `Row no # ${rowCount} Consumed Product does not fulfills the required specifications. Product classification of shipped product must match with the product classification of consumed product.`; // APPLICABLE ONLY IF CONSUMED PRODUCT IS EITHER FINISHED AND GREIGE.
-                          errors.push({ err_message });
-                          stockError++;
-                        } else {
-                          console.log("count value and product classification of consumed product is correct.")
-                          if (shipmentProductMap?.product_classification === "Woven") {
-                            if (shipmentProduct?.product_type_id === 5 && consumedProduct?.product_type_id === 4 && (mpg === '' || glm === '')) {
-                              err_message = `Row no # ${rowCount} Meters Per Garment (MPG) and Grams Per Linear Meter (GLM) is required.`;
-                              errors.push({ err_message });
-                            } else if (shipmentProduct?.product_type_id === 5 && consumedProduct?.product_type_id >= 1 && consumedProduct?.product_type_id < 4 && (mpg === '' || glm === '' || fabric_gsm === '' || fabric_width === '' || epi === '' || ppi === '')) {
-                              err_message = `Row no # ${rowCount} Meters Per Garment (MPG), Grams Per Linear Meter (GLM), Grams Per Square Meter (GSM), Fabric Width (in inches), Ends Per Inch (EPI) and Picks Per Inch (PPI) is required.`;
-                              errors.push({ err_message });
-                            } else if (shipmentProduct?.product_type_id >= 3 && consumedProduct?.product_type_id >= 1 && consumedProduct?.product_type_id < 4 && (fabric_gsm === '' || fabric_width === '' || epi === '' || ppi === '')) {
-                              err_message = `Row no # ${rowCount} Grams Per Square Meter (GSM), Fabric Width (in inches), Ends Per Inch (EPI) and Picks Per Inch (PPI) are required.`;
-                              errors.push({ err_message });
-                            }
-                          } else {
-                            if (shipmentProductMap?.product_type_id === 5 && consumedProduct?.product_type_id >= 1 && (mpg === '' || glm === '' || fabric_gsm === '' || fabric_width === '')) {
-                              err_message = `Row no # ${rowCount} Meters Per Garment (MPG), Grams Per Linear Meter (GLM), Grams Per Square Meter (GSM) and Fabric Width (in inches) are required.`;
-                              errors.push({ err_message });
-                              stockError++;
-                            }
-                            if (shipmentProductMap?.product_type_id >= 3 && consumedProduct?.product_type_id >= 1 && consumedProduct?.product_type_id < 4 && fabric_gsm === '') {
-                              err_message = `Row no # ${rowCount} Grams Per Square Meter (GSM) is required.`;
-                              errors.push({ err_message });
-                              stockError++;
-                            }
-                          }
-                          if (consumedProduct?.product_type_id === 4 || consumedProduct?.product_type_id === 3 || consumedProduct?.product_type_id === 2) {
-                            // EXECUTES IF ATTACHED STOCK FULFILLS THE CRITERIA OF PRODUCT CLASSIFICATION
-                            // COUNT VALUE OF CONSUMED PRODUCT MUST BE THE SUBSET OF COUNT VALUE OF SHIPPED PRODUCT, APPLICABLE ONLY IF THE CONSUMED PRODUCT IS FINISH, GREIGE OR YARN.
-                            console.log("INSIDE 3 IF - ELSE");
-                            const shippedProductCountValue = shipmentProductMap?.count_value;
-                            if (shippedProductCountValue !== 'NA' && shippedProductCountValue !== '#N/A') {
-                              console.log("INSIDE 3 IF - ELSE IF");
-                              // NEED TO CONFIRM ON THE CASES WHERE COUNT_VALUE IS NA FOR SHIPPED AND CONSUMED PRODUCT
-                              const isSubset = checkSubset(consumedProduct?.count_value, shippedProductCountValue)
-                              if (!isSubset) {
-                                console.log("INSIDE 3 IF - ELSE IF KA IF");
-                                err_message = `Row no # ${rowCount} Consumed Product does not fulfills the required specifications in terms of count value.`;
-                                errors.push({ err_message });
-                                stockError++;
-                              }
-                            }
-                          }
-                        }
-                        if (shipmentProductLots?.length !== 0) {
-                          console.log("INSIDE 4 IF - ELSE shipmentProductLots?.length !== 0");
-                          // IF USER HAS ALREADY ATTACHED A LOT TO A PRODUCT THEN WE HAVE TO MAKE SURE SUBSEQUENT LOTS MUST FULFILL THE CRITERIA i.e, IF ONE STOCK IS AT 100 THEN ALL SHOULD BE AT 100, OTHERWISE + OR -2 CRITERIA SHALL BE FOLLOWED. 
-                          shipmentProductLot = shipmentProductLots.find((product) => product.shipment_product_id === shipmentProductMap?.shipment_product_id);
-                          console.log("shipmentProductLot ISS", shipmentProductLot)
-                          console.log(stockLot[0], "consumedProduct ISS", consumedProduct)
-                          if (shipmentProductLot !== undefined && shipmentProductLot?.consumed_product_type_id !== consumedProduct?.product_type_id) {
-                            err_message = `Row no # ${rowCount} Please ensure that the consumed product type is same for all stock lots attached to a single product in a shipment.`;
-                            errors.push({ err_message });
-                            stockError++;
-                          } else if (consumedProduct?.product_type_id !== 1) { // SINCE BLEND PERCENTAGE OF FIBER PRODUCT IS ALWAYS 100.
-                            if (shipmentProductLot !== undefined && shipmentProductLot?.consumed_blend_percentage === 100 && stockLot[0]?.blend_percentage !== 100) {
-                              err_message = `Row no # ${rowCount} Consumed Product does not fulfills the required specifications. Please ensure that the consumed product is present at 100 blend % in inventory.`;
-                              errors.push({ err_message });
-                              stockError++;
-                            } else if (shipmentProductLot !== undefined && shipmentProductLot?.consumed_blend_percentage !== 100 && (stockLot[0]?.blend_percentage > maxBlendPercentage || stockLot[0]?.blend_percentage < minBlendPercentage)) {
-                              err_message = `Row no # ${rowCount} Consumed Product does not fulfills the required specifications. Please ensure that consumed product blend % is in the range of +2 or -2 of blend % of shipped product.`;
-                              errors.push({ err_message });
-                              stockError++;
-                            }
-                          }
-                        }
+                          errors.push({ err_message }); 
+                        stockError++;
+                      } else if(shipmentProductMap?.product_classification !== consumedProduct?.product_classification && (consumedProduct?.product_classification === 4 || consumedProduct?.product_classification === 3)){ // IF BLOCK EXECUTES WHEN PRODUCT CLASSIFICATION DOESN'T MATCH.
+                      console.log(consumedProduct, "INSIDE 222 IF - ELSE", shipmentProductMap);
+                      err_message = `Row no # ${rowCount} Consumed Product does not fulfills the required specifications. Product classification of shipped product must match with the product classification of consumed product.`; // APPLICABLE ONLY IF CONSUMED PRODUCT IS EITHER FINISHED AND GREIGE.
+                        errors.push({ err_message });
+                        stockError++;
+                      } else{
+                        console.log("count value and product classification of consumed product is correct.")
+                        if(shipmentProductMap?.product_classification === "Woven"){
+                      if(shipmentProduct?.product_type_id === 5 && consumedProduct?.product_type_id === 4 && (mpg === '' || glm === '')){
+                        err_message = `Row no # ${rowCount} Meters Per Garment (MPG) and Grams Per Linear Meter (GLM) is required.`;
+                        errors.push({ err_message });
+                      } else if(shipmentProduct?.product_type_id === 5 && consumedProduct?.product_type_id >= 1 && consumedProduct?.product_type_id < 4 && (mpg === '' || glm === '' || fabric_gsm === '' || fabric_width === '' || epi === '' || ppi === '')){
+                        err_message = `Row no # ${rowCount} Meters Per Garment (MPG), Grams Per Linear Meter (GLM), Grams Per Square Meter (GSM), Fabric Width (in inches), Ends Per Inch (EPI) and Picks Per Inch (PPI) is required.`;
+                        errors.push({ err_message });
+                      } else if(shipmentProduct?.product_type_id >= 3 && consumedProduct?.product_type_id >= 1 && consumedProduct?.product_type_id < 4 && (fabric_gsm === '' || fabric_width === '' || epi === '' || ppi === '')){
+                        err_message = `Row no # ${rowCount} Grams Per Square Meter (GSM), Fabric Width (in inches), Ends Per Inch (EPI) and Picks Per Inch (PPI) are required.`;
+                        errors.push({ err_message });
+                      } 
+                    } else{
+                      if(shipmentProductMap?.product_type_id === 5 && consumedProduct?.product_type_id >= 1 && (mpg === '' || glm === '' || fabric_gsm === '' || fabric_width === '')){
+                        err_message = `Row no # ${rowCount} Meters Per Garment (MPG), Grams Per Linear Meter (GLM), Grams Per Square Meter (GSM) and Fabric Width (in inches) are required.`;
+                        errors.push({ err_message });
+                        stockError++;
+                      }
+                      if(shipmentProductMap?.product_type_id >= 3 && consumedProduct?.product_type_id >= 1 && consumedProduct?.product_type_id < 4 && fabric_gsm === ''){
+                        err_message = `Row no # ${rowCount} Grams Per Square Meter (GSM) is required.`;
+                        errors.push({ err_message });
+                        stockError++;
                       }
                     }
+                    if(shipmentProductMap?.product_type_id !== 5 && consumedProduct?.product_type_id === 3 || consumedProduct?.product_type_id === 2){
+                      // EXECUTES IF ATTACHED STOCK FULFILLS THE CRITERIA OF PRODUCT CLASSIFICATION
+                      // COUNT VALUE OF CONSUMED PRODUCT MUST BE THE SUBSET OF COUNT VALUE OF SHIPPED PRODUCT, APPLICABLE ONLY IF THE CONSUMED PRODUCT IS GREIGE OR YARN.
+                      console.log("INSIDE 3 IF - ELSE");
+                        const shippedProductCountValue = shipmentProductMap?.count_value;
+                        if(shippedProductCountValue !== 'NA' && shippedProductCountValue !== '#N/A'){
+                      console.log("INSIDE 3 IF - ELSE IF" );
+                      // NEED TO CONFIRM ON THE CASES WHERE COUNT_VALUE IS NA FOR SHIPPED AND CONSUMED PRODUCT
+                        const isSubset = checkSubset(consumedProduct?.count_value, shippedProductCountValue)
+                        if(!isSubset){
+                      console.log("INSIDE 3 IF - ELSE IF KA IF" );
+                          err_message = `Row no # ${rowCount} Consumed Product does not fulfills the required specifications in terms of count value.`;
+                          errors.push({ err_message });  
+                        stockError++;
+                      }
+                        }
+                      }
+                      }
+                    if(shipmentProductLots?.length !== 0){
+                      console.log("INSIDE 4 IF - ELSE shipmentProductLots?.length !== 0" );
+                      // IF USER HAS ALREADY ATTACHED A LOT TO A PRODUCT THEN WE HAVE TO MAKE SURE SUBSEQUENT LOTS MUST FULFILL THE CRITERIA i.e, IF ONE STOCK IS AT 100 THEN ALL SHOULD BE AT 100, OTHERWISE + OR -2 CRITERIA SHALL BE FOLLOWED. 
+                      shipmentProductLot = shipmentProductLots.find((product) => product.shipment_product_id === shipmentProductMap?.shipment_product_id);
+                      console.log("shipmentProductLot ISS", shipmentProductLot)
+                      console.log(stockLot[0], "consumedProduct ISS", consumedProduct)
+                      if(shipmentProductLot !== undefined && shipmentProductLot?.consumed_product_type_id !== consumedProduct?.product_type_id){
+                        err_message = `Row no # ${rowCount} Please ensure that the consumed product type is same for all stock lots attached to a single product in a shipment.`;
+                        errors.push({ err_message });
+                        stockError++;
+                      } else if(consumedProduct?.product_type_id !== 1){ // SINCE BLEND PERCENTAGE OF FIBER PRODUCT IS ALWAYS 100.
+                      if(shipmentProductLot !== undefined && shipmentProductLot?.consumed_blend_percentage === 100 && stockLot[0]?.blend_percentage !== 100){ 
+                        err_message = `Row no # ${rowCount} Consumed Product does not fulfills the required specifications. Please ensure that the consumed product is present at 100 blend % in inventory.`;
+                        errors.push({ err_message });
+                        stockError++;
+                      } else if(shipmentProductLot !== undefined && shipmentProductLot?.consumed_blend_percentage !== 100 && (stockLot[0]?.blend_percentage > maxBlendPercentage || stockLot[0]?.blend_percentage < minBlendPercentage)){
+                        err_message = `Row no # ${rowCount} Consumed Product does not fulfills the required specifications. Please ensure that consumed product blend % is in the range of +2 or -2 of blend % of shipped product.`;
+                        errors.push({ err_message });
+                        stockError++;
+                      }
+                    } 
+                  } 
+                }
+              }
 
-                    if (consumedProduct?.product_type_id === 2 && ((stockLot[0]?.blend_percentage > maxBlendPercentage && stockLot[0]?.blend_percentage !== 100) || stockLot[0]?.blend_percentage < minBlendPercentage)) {
-                      console.log("INSIDE 5 IF - ELSE stockLot[0] is", stockLot[0]);
-                      // TO ALLOW USER TO ATTACH STOCK WITH EITHER 100 % OR +,-2 BLEND% OF SHIPPED PRODUCT FOR THE FIRST TIME IN CASE OF GREIGE PRODUCT
-                      err_message = `Row no # ${rowCount} Consumed Product does not fulfills the required specifications. Please ensure that the consumed product blend % is present at either 100% or in the range of +2 or -2 of blend % of shipped product.`;
-                      errors.push({ err_message });
-                      stockError++;
-                    } else if ((consumedProduct?.product_type_id === 3 || consumedProduct?.product_type_id === 4) && (stockLot[0]?.blend_percentage > maxBlendPercentage || stockLot[0]?.blend_percentage < minBlendPercentage)) {
-                      // TO ALLOW USER TO ATTACH STOCK WITH +,-2 BLEND% OF SHIPPED PRODUCT FOR THE FIRST TIME IN CASE OF FINISHED OR GARMENT PRODUCT
-                      console.log("INSIDE 6 IF - ELSE");
-                      err_message = `Row no # ${rowCount} Consumed Product does not fulfills the required specifications. Consumed product blend % must be in the range of +2 or -2 of blend % of shipped product.`;
-                      errors.push({ err_message });
-                      stockError++;
-                    } else {
-                      // IF THE CONSUMED PRODUCT FULFILLS EVERY FILTRATION CRITERIA, THEN NEED TO MAKE SURE MANDATORY FIELDS ARE FILLED IN.
-                      console.log("INSIDE LAST ELSE", shipmentProduct, consumedProduct);
-                      console.log("stockError in wde", stockError)
-                      console.log("errors in wde", errors)
-                      if (stockError === 0) {
-                        // CALCULATING TOTAL QUANTITY CONSUMED TILL NOW FOR THE STOCK CONSUMED IN CURRENT ROW.
-                        const totalQty = shipmentProductLots.reduce((sum, stock) => {
-                          // Check the condition within reduce itself
-                          if (stock.consume_stock_lot_id === stockLot[0].stock_lot_id && stock.consume_product_id === stockLot[0].product_id) {
-                            return sum + stock.consume_product_qty;
+                   if(consumedProduct?.product_type_id === 2 && ((stockLot[0]?.blend_percentage > maxBlendPercentage && stockLot[0]?.blend_percentage !== 100)  || stockLot[0]?.blend_percentage < minBlendPercentage)){ 
+                    console.log("INSIDE 5 IF - ELSE stockLot[0] is", stockLot[0] );
+                    // TO ALLOW USER TO ATTACH STOCK WITH EITHER 100 % OR +,-2 BLEND% OF SHIPPED PRODUCT FOR THE FIRST TIME IN CASE OF GREIGE PRODUCT
+                    err_message = `Row no # ${rowCount} Consumed Product does not fulfills the required specifications. Please ensure that the consumed product blend % is present at either 100% or in the range of +2 or -2 of blend % of shipped product.`;
+                    errors.push({ err_message });
+                        stockError++;
+                      } else if((consumedProduct?.product_type_id === 3 || consumedProduct?.product_type_id === 4) && (stockLot[0]?.blend_percentage > maxBlendPercentage  || stockLot[0]?.blend_percentage < minBlendPercentage)){
+                    // TO ALLOW USER TO ATTACH STOCK WITH +,-2 BLEND% OF SHIPPED PRODUCT FOR THE FIRST TIME IN CASE OF FINISHED OR GARMENT PRODUCT
+                    console.log("INSIDE 6 IF - ELSE" );
+                    err_message = `Row no # ${rowCount} Consumed Product does not fulfills the required specifications. Consumed product blend % must be in the range of +2 or -2 of blend % of shipped product.`;
+                    errors.push({ err_message });
+                    stockError++;
+                  } else{
+                    // IF THE CONSUMED PRODUCT FULFILLS EVERY FILTRATION CRITERIA, THEN NEED TO MAKE SURE MANDATORY FIELDS ARE FILLED IN.
+                    console.log("INSIDE LAST ELSE", shipmentProduct, consumedProduct );
+                    console.log("stockError in wde", stockError)
+                    console.log("errors in wde", errors)
+                    if(stockError === 0){
+                      // CALCULATING TOTAL QUANTITY CONSUMED TILL NOW FOR THE STOCK CONSUMED IN CURRENT ROW.
+                      const totalQty = shipmentProductLots.reduce((sum, stock) => {
+                        // Check the condition within reduce itself
+                        if (stock.consume_stock_lot_id === stockLot[0].stock_lot_id && stock.consume_product_id === stockLot[0].product_id) {
+                          return sum + stock.consume_product_qty;
+                        }
+                        return sum;
+                      }, 0);
+                      console.log("totalQty + consumed_quantity", totalQty + consumed_quantity,"taoay", totalQty)
+                      if(totalQty + consumed_quantity > stockLot[0]?.available_qty){
+                        err_message = `Row no # ${rowCount} Insufficient stock lot - Consumed quantity is more than the quantity present in inventory.`;
+                        errors.push({ err_message });
+                      } else{
+                        console.log(" INSIDE THIS TO VALIDATE MIN AND MAX")
+                        // CODE FOR FIBRE COMPUTATION BEGINS
+                        let fibreProductNames = '', fibreProductQuantities = '', birlaFibreNames = '', birlaFibreQuantities = '';
+                        if(consumedProduct?.product_type_id === 1){
+                          fibreProductNames = consumed_product;
+                          fibreProductQuantities = consumed_quantity;
+                        } else{
+                          console.log("TAKE REST AND DO NOTHING!")
+                        }
+                        const lot = shipmentProductLots.find((product) => 
+                          product.shipment_product_id === shipmentProductMap?.shipment_product_id && 
+                          product.consume_stock_lot_id === stockLot[0].stock_lot_id && 
+                          product.consume_product_id === stockLot[0].product_id);
+                        const lotIndex = shipmentProductLots.indexOf(lot);
+                        if(lotIndex === -1){
+                          fibreProductNames = stockLot[0].fibre_product_names;
+                          birlaFibreNames = stockLot[0].birla_fibre_names;
+                          const fibreProductQtyPerUnit = stockLot[0].fibre_product_qty_per_unit;
+                          if (fibreProductQtyPerUnit && fibreProductQtyPerUnit.trim() !== '') {
+                            fibreProductQuantities = fibreProductQtyPerUnit
+                              .split(',')
+                              .map(value => (parseFloat(value.trim()) * consumed_quantity).toString())
+                              .join(', ');
                           }
-                          return sum;
-                        }, 0);
-                        console.log("totalQty + consumed_quantity", totalQty + consumed_quantity, "taoay", totalQty)
-                        if (totalQty + consumed_quantity > stockLot[0]?.available_qty) {
-                          err_message = `Row no # ${rowCount} Insufficient stock lot - Consumed quantity is more than the quantity present in inventory.`;
-                          errors.push({ err_message });
-                        } else {
-                          console.log(" INSIDE THIS TO VALIDATE MIN AND MAX")
-                          // CODE FOR FIBRE COMPUTATION BEGINS
-                          let fibreProductNames = '', fibreProductQuantities = '', birlaFibreNames = '', birlaFibreQuantities = '';
-                          if (consumedProduct?.product_type_id === 1) {
-                            fibreProductNames = consumed_product;
-                            fibreProductQuantities = consumed_quantity;
-                          } else {
-                            console.log("TAKE REST AND DO NOTHING!")
+                          const birlaFibreQtyPerUnit = stockLot[0].birla_fibre_qty_per_unit;
+                          if (birlaFibreQtyPerUnit && birlaFibreQtyPerUnit.trim() !== '') {
+                            birlaFibreQuantities = birlaFibreQtyPerUnit
+                              .split(',')
+                              .map(value => (parseFloat(value.trim()) * consumed_quantity).toString())
+                              .join(', ');
                           }
-                          const lot = shipmentProductLots.find((product) =>
-                            product.shipment_product_id === shipmentProductMap?.shipment_product_id &&
-                            product.consume_stock_lot_id === stockLot[0].stock_lot_id &&
-                            product.consume_product_id === stockLot[0].product_id);
-                          const lotIndex = shipmentProductLots.indexOf(lot);
-                          if (lotIndex === -1) {
-                            fibreProductNames = stockLot[0].fibre_product_names;
-                            birlaFibreNames = stockLot[0].birla_fibre_names;
-                            const fibreProductQtyPerUnit = stockLot[0].fibre_product_qty_per_unit;
-                            if (fibreProductQtyPerUnit && fibreProductQtyPerUnit.trim() !== '') {
-                              fibreProductQuantities = fibreProductQtyPerUnit
-                                .split(',')
-                                .map(value => (parseFloat(value.trim()) * consumed_quantity).toString())
-                                .join(', ');
-                            }
-                            const birlaFibreQtyPerUnit = stockLot[0].birla_fibre_qty_per_unit;
-                            if (birlaFibreQtyPerUnit && birlaFibreQtyPerUnit.trim() !== '') {
-                              birlaFibreQuantities = birlaFibreQtyPerUnit
-                                .split(',')
-                                .map(value => (parseFloat(value.trim()) * consumed_quantity).toString())
-                                .join(', ');
-                            }
-                            shipmentProductLots.push({
-                              shipment_product_id: shipmentProductMap?.shipment_product_id,
-                              company_key_id: companyId,
-                              consume_stock_lot_id: stockLot[0].stock_lot_id,
-                              consume_product_id: stockLot[0].product_id,
-                              consumed_blend_percentage: stockLot[0]?.blend_percentage,
-                              consumed_product_type_id: consumedProduct?.product_type_id,
-                              shipped_product_type_id: shipmentProduct?.product_type_id,
-                              consume_product_qty: consumed_quantity,
-                              consumed_product_unit: consumedProduct?.product_uom,
-                              fibre_product_names: fibreProductNames,
-                              fibre_product_quantities: fibreProductQuantities,
-                              birla_fibre_names: birlaFibreNames,
-                              birla_fibre_quantities: birlaFibreQuantities,
-                              created_by: userId,
-                            })
-                          } else {
-                            fibreProductNames = stockLot[0].fibre_product_names;
-                            birlaFibreNames = stockLot[0].birla_fibre_names;
-                            const fibreProductQtyPerUnit = stockLot[0].fibre_product_qty_per_unit;
-                            if (fibreProductQtyPerUnit && fibreProductQtyPerUnit.trim() !== '') {
-                              fibreProductQuantities = fibreProductQtyPerUnit
-                                .split(',')
-                                .map(value => (parseFloat(value.trim()) * (lot.consume_product_qty + consumed_quantity)).toString())
-                                .join(', ');
-                            }
-                            const birlaFibreQtyPerUnit = stockLot[0].birla_fibre_qty_per_unit;
-                            if (birlaFibreQtyPerUnit && birlaFibreQtyPerUnit.trim() !== '') {
-                              fibreProductQuantities = birlaFibreQtyPerUnit
-                                .split(',')
-                                .map(value => (parseFloat(value.trim()) * (lot.consume_product_qty + consumed_quantity)).toString())
-                                .join(', ');
-                            }
-                            shipmentProductLots[lotIndex] = {
-                              shipment_product_id: shipmentProductMap?.shipment_product_id,
-                              company_key_id: companyId,
-                              consume_stock_lot_id: stockLot[0].stock_lot_id,
-                              consume_product_id: stockLot[0].product_id,
-                              consumed_blend_percentage: stockLot[0]?.blend_percentage,
-                              consumed_product_type_id: consumedProduct?.product_type_id,
-                              shipped_product_type_id: shipmentProduct?.product_type_id,
-                              consume_product_qty: lot.consume_product_qty + consumed_quantity,
-                              consumed_product_unit: consumedProduct?.product_uom,
-                              fibre_product_names: fibreProductNames,
-                              fibre_product_quantities: fibreProductQuantities,
-                              birla_fibre_names: birlaFibreNames,
-                              birla_fibre_quantities: birlaFibreQuantities,
-                              created_by: userId,
-                            }
+                        shipmentProductLots.push({
+                          shipment_product_id: shipmentProductMap?.shipment_product_id,
+                          company_key_id: companyId,
+                          consume_stock_lot_id: stockLot[0].stock_lot_id,
+                          consume_product_id: stockLot[0].product_id,
+                          consumed_blend_percentage: stockLot[0]?.blend_percentage,
+                          consumed_product_type_id: consumedProduct?.product_type_id,
+                          shipped_product_type_id: shipmentProduct?.product_type_id,
+                          consume_product_qty: consumed_quantity,
+                          consumed_product_unit: consumedProduct?.product_uom,
+                          fibre_product_names: fibreProductNames,
+                          fibre_product_quantities: fibreProductQuantities,
+                          birla_fibre_names: birlaFibreNames,
+                          birla_fibre_quantities: birlaFibreQuantities,
+                          created_by: userId,
+                        })
+                      } else{
+                        fibreProductNames = stockLot[0].fibre_product_names;
+                        birlaFibreNames = stockLot[0].birla_fibre_names;
+                        const fibreProductQtyPerUnit = stockLot[0].fibre_product_qty_per_unit;
+                          if (fibreProductQtyPerUnit && fibreProductQtyPerUnit.trim() !== '') {
+                            fibreProductQuantities = fibreProductQtyPerUnit
+                              .split(',')
+                              .map(value => (parseFloat(value.trim()) * (lot.consume_product_qty + consumed_quantity)).toString())
+                              .join(', ');
                           }
-                          // CODE FOR FIBRE COMPUTATION ENDS
+                          const birlaFibreQtyPerUnit = stockLot[0].birla_fibre_qty_per_unit;
+                          if (birlaFibreQtyPerUnit && birlaFibreQtyPerUnit.trim() !== '') {
+                            fibreProductQuantities = birlaFibreQtyPerUnit
+                              .split(',')
+                              .map(value => (parseFloat(value.trim()) * (lot.consume_product_qty + consumed_quantity)).toString())
+                              .join(', ');
+                          }
+                        shipmentProductLots[lotIndex] = {
+                          shipment_product_id: shipmentProductMap?.shipment_product_id,
+                          company_key_id: companyId,
+                          consume_stock_lot_id: stockLot[0].stock_lot_id,
+                          consume_product_id: stockLot[0].product_id,
+                          consumed_blend_percentage: stockLot[0]?.blend_percentage,
+                          consumed_product_type_id: consumedProduct?.product_type_id,
+                          shipped_product_type_id: shipmentProduct?.product_type_id,
+                          consume_product_qty: lot.consume_product_qty + consumed_quantity,
+                          consumed_product_unit: consumedProduct?.product_uom,
+                          fibre_product_names: fibreProductNames,
+                          fibre_product_quantities: fibreProductQuantities,
+                          birla_fibre_names: birlaFibreNames,
+                          birla_fibre_quantities: birlaFibreQuantities,
+                          created_by: userId,
                         }
                       }
+                        // CODE FOR FIBRE COMPUTATION ENDS
+                      }                    
                     }
-                    console.log("shipmentProductLot", shipmentProductLot)
-                    console.log("shipmentProductLots containsssssss", shipmentProductLots)
+                  } 
+                  console.log("shipmentProductLot", shipmentProductLot)
+                  console.log("shipmentProductLots containsssssss", shipmentProductLots)
                   }
                 } else {
                   // IF CONSUMED PRODUCT IS NOT AS PER THE SHIPPED PRODUCT AS USER CAN'T CONSUME FINISHED PRODUCT TO SHIP YARN.

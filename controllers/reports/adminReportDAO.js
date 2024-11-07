@@ -9,6 +9,9 @@ CREATE TEMPORARY TABLE trc_rep
 SELECT 
 distinct
 sp.product_id,
+st.birla_fibre_names,
+st.birla_fibre_qty_per_unit,
+sp.product_qty_received as actual_product_qty_received,
 pr.product_name,
 pr.birla_fibre_name,
 pr.product_classification,
@@ -348,7 +351,8 @@ where sp.shipment_id = s.shipment_id and sp.is_deleted = 0 limit 1)
 
 
 FROM shipment as s
-LEFT JOIN shipment_product as sp ON  sp.shipment_id = s.shipment_id and sp.is_deleted = 0
+INNER JOIN vw_shipment_product_data st ON st.shipment_id = s.shipment_id and s.is_shipped = 1 and s.is_cancelled=0
+INNER JOIN shipment_product sp on sp.shipment_id = st.shipment_id AND sp.product_id = st.product_id AND sp.is_deleted = 0
 LEFT JOIN product as pr ON sp.product_id = pr.product_id and sp.is_deleted = 0
 LEFT JOIN users as u ON s.created_by = u.user_id
 LEFT JOIN users as u1 ON s.modified_by = u1.user_id 
