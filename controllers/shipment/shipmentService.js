@@ -11,7 +11,7 @@ import { SHIPMENTS } from "../../helpers/commonStrings.js";
 import orderDAO from "../order/orderDAO.js";
 import { OrderEntityMapper } from "../../utils/entitiesMappers/orderEntityMapper.js";
 import orderServices from "../order/orderServices.js";
-import AuditTrailDAO from "../auditTrail/AuditTrailDAO.js";
+
 import {
   validateProductStockLot,
   validateProductStockLotForKnits,
@@ -23,6 +23,7 @@ import {
 import processLossDAO from "../processLoss/processLossDAO.js";
 import ProductDTOMapper from "../../utils/dtoMapper/ProductDTOMapper.js";
 import AuditTrailService from "../auditTrail/AuditTrailService.js";
+import AuditTrailDAO from "../auditTrail/AuditTrailDAO.js";
 
 const getNewShipmentCount = async (value) => {
   return await shipmentDAO.getNewShipmentCount(value);
@@ -3903,19 +3904,20 @@ const registerShipmentsForblockChain = async (value) => {
     })
     
     const shipments = Array.from(shipmentMap.values())
-    
+    var shipmentIdVal  = shipments[0].shipment_id
+    var assetIdVal  = shipments[0].asset_id
 
  const obj = {shipment_id:shipmentIdVal, asset_id:assetIdVal,shipment:shipments};
  
  const obj2 = JSON.stringify(obj);
  
-//var blockchainPayload = '{"shipment_id" : '+ shipmentIdVal +', "asset_id": '+ assetIdVal +', "shipment" :'+ shipments+' }'
-//console.log('blockchainPayload',obj2 ) 
- const auditResult = await AuditTrailDAO.registerShipmentOnBlockchain(obj2) 
-
- if (auditResult.status != 200) {
-  throw new APIError(httpStatus.SERVICE_UNAVAILABLE, "BLOCKCHAIN NOT WORKING");
-}
+  //var blockchainPayload = '{"shipment_id" : '+ shipmentIdVal +', "asset_id": '+ assetIdVal +', "shipment" :'+ shipments+' }'
+ // console.log('blockchainPayload',obj2 ) 
+  const auditResult = await AuditTrailDAO.registerShipmentOnBlockchain(obj2) 
+  //console.log('auditResult',auditResult ) 
+   if (auditResult.status != 200) {
+     throw new APIError(httpStatus.SERVICE_UNAVAILABLE, "BLOCKCHAIN NOT WORKING");
+   }
 
  
 }
