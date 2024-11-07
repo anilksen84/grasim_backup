@@ -78,6 +78,7 @@ class tracerTestDTO {
   rejectReason2;
   rejectReason3;
   tracerDocument ;
+  birlaFibreId;
   tracerDocumentFileName;
   tracerDocument = new tracerTestDocumentDTO();
 }
