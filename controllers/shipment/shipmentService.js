@@ -3339,8 +3339,6 @@ const validateShipmentLotExistenceServices = async (value) => {
 const getShipmentIdByAssetsIdServices = async (value) => {
   // TODO : CHECK IF THE ASSET-ID IS PRESENT IN BLOCKCHAIN
   const result = await shipmentDAO.getShipmentIdByAssetsId(value);
-  const blockResult = await AuditTrailService.getAuditDataFromBlockchain(value.assetId)
-  console.log("BLOCK_RESULT ", blockResult)
   if (result.length > 0) {
     const shipmentId = result[0].shipment_id;
 
@@ -3794,9 +3792,67 @@ const registerShipmentsForblockChain = async (value) => {
 
   //console.log('shipmentTraceData', shipmentTraceData)
 
-    const shipmentMap = new Map();
-    shipmentTraceData.map((shipment) => {
-      const {
+  const shipmentMap = new Map();
+  shipmentTraceData.map((shipment) => {
+    const {
+      shipment_id,
+      asset_id,
+      invoice_number,
+      invoice_date,
+      shipment_transport_mode,
+      seller_company_key_id,
+      seller_company_name,
+      seller_company_type_name,
+      buyer_company_key_id,
+      buyer_company_name,
+      buyer_company_type_name,
+      seller_company_bu_id,
+      seller_company_bu_name,
+      buyer_company_bu_id,
+      buyer_company_bu_name,
+      shipment_date,
+      received_date,
+      order_id,
+      order_number,
+      product_id,
+      product_name,
+      product_description,
+      product_qty,
+      product_uom,
+      blend_percentage,
+      fibre_product_names,
+      fibre_product_qty_per_unit,
+      birla_fibre_names,
+      birla_fibre_qty_per_unit,
+      modified_date,
+      owner,
+      seller_lat,
+      seller_lng,
+      buyer_lat,
+      buyer_lng,
+      certificate,
+      seller_state,
+      seller_city,
+      seller_country,
+      buyer_state,
+      buyer_city,
+      buyer_country,
+    } = shipment;
+    if (shipmentMap.has(shipment_id)) {
+      shipmentMap.get(shipment_id).product.push({
+        product_id,
+        product_name,
+        product_description,
+        product_qty,
+        product_uom,
+        blend_percentage,
+        fibre_product_names,
+        fibre_product_qty_per_unit,
+        birla_fibre_names,
+        birla_fibre_qty_per_unit
+      });
+    } else {
+      shipmentMap.set(shipment_id, {
         shipment_id,
         asset_id,
         invoice_number,
@@ -3816,16 +3872,6 @@ const registerShipmentsForblockChain = async (value) => {
         received_date,
         order_id,
         order_number,
-        product_id,
-        product_name,
-        product_description,
-        product_qty,
-        product_uom,
-        blend_percentage,
-        fibre_product_names,
-        fibre_product_qty_per_unit,
-        birla_fibre_names,
-        birla_fibre_qty_per_unit,
         modified_date,
         owner,
         seller_lat,
@@ -3839,9 +3885,7 @@ const registerShipmentsForblockChain = async (value) => {
         buyer_state,
         buyer_city,
         buyer_country,
-      } = shipment;
-      if (shipmentMap.has(shipment_id)) {
-        shipmentMap.get(shipment_id).product.push({
+        product: [{
           product_id,
           product_name,
           product_description,
@@ -3852,74 +3896,29 @@ const registerShipmentsForblockChain = async (value) => {
           fibre_product_qty_per_unit,
           birla_fibre_names,
           birla_fibre_qty_per_unit
-        });
-      } else {
-        shipmentMap.set(shipment_id, {
-          shipment_id,
-          asset_id,
-          invoice_number,
-          invoice_date,
-          shipment_transport_mode,
-          seller_company_key_id,
-          seller_company_name,
-          seller_company_type_name,
-          buyer_company_key_id,
-          buyer_company_name,
-          buyer_company_type_name,
-          seller_company_bu_id,
-          seller_company_bu_name,
-          buyer_company_bu_id,
-          buyer_company_bu_name,
-          shipment_date,
-          received_date,
-          order_id,
-          order_number,
-          modified_date,
-          owner,
-          seller_lat,
-          seller_lng,
-          buyer_lat,
-          buyer_lng,
-          certificate,
-          seller_state,
-          seller_city,
-          seller_country,
-          buyer_state,
-          buyer_city,
-          buyer_country,
-          product: [{
-            product_id,
-            product_name,
-            product_description,
-            product_qty,
-            product_uom,
-            blend_percentage,
-            fibre_product_names,
-            fibre_product_qty_per_unit,
-            birla_fibre_names,
-            birla_fibre_qty_per_unit
-          }]
-        });
-      }
-    })
+        }]
+      });
+    }
+  })
+
     
-    const shipments = Array.from(shipmentMap.values())
-    var shipmentIdVal  = shipments[0].shipment_id
-    var assetIdVal  = shipments[0].asset_id
+  const shipments = Array.from(shipmentMap.values())
+  const shipmentIdVal = shipments[0].shipment_id
+  const assetIdVal = shipments[0].asset_id
 
- const obj = {shipment_id:shipmentIdVal, asset_id:assetIdVal,shipment:shipments};
- 
- const obj2 = JSON.stringify(obj);
- 
+  const obj = { shipment_id: shipmentIdVal, asset_id: assetIdVal, shipment: shipments };
+
+  const obj2 = JSON.stringify(obj);
+
   //var blockchainPayload = '{"shipment_id" : '+ shipmentIdVal +', "asset_id": '+ assetIdVal +', "shipment" :'+ shipments+' }'
- // console.log('blockchainPayload',obj2 ) 
-  const auditResult = await AuditTrailDAO.registerShipmentOnBlockchain(obj2) 
-  //console.log('auditResult',auditResult ) 
-   if (auditResult.status != 200) {
-     throw new APIError(httpStatus.SERVICE_UNAVAILABLE, "BLOCKCHAIN NOT WORKING");
-   }
+  //console.log('blockchainPayload',obj2 ) 
+  const auditResult = await AuditTrailDAO.registerShipmentOnBlockchain(obj2)
 
- 
+  if (auditResult.status != 200) {
+    throw new APIError(httpStatus.SERVICE_UNAVAILABLE, "BLOCKCHAIN NOT WORKING");
+  }
+
+
 }
 
 const generateAutoOrderCsv = async (shipment, orderId, orderNumber, userId, t) => {
