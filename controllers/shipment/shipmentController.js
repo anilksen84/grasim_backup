@@ -1388,9 +1388,9 @@ const patchShipment = async (req, res) => {
   else if (req.body.action == SHIPMENTS.PLACE_SHIPMENT) {
     const validationData = await shipmentValidator.placeShipment.validateAsync({ userId, companyId, companyTypeId, isLinked, shipmentId, action });
     logger.info(`${LoggerMessages.infoMessages.entered} placeShipment`, { filepath: filePath })
-   const result = await shipmentServices.placeShipmentServices(validationData)
+    const result = await shipmentServices.placeShipmentServices(validationData)
     if(result) {
-    const registerShipment = await shipmentServices.registerShipmentsForblockChain(validationData)
+          await shipmentServices.registerShipmentsForblockChain(validationData)
     }
   //  console.log("result", result)
     res.status(httpStatus.OK).send({
