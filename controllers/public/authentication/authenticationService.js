@@ -6,6 +6,7 @@ import userDAO from "../../user/userDAO.js";
 import jwt from 'jsonwebtoken'
 
 const login = async (result) => {
+    
     const _user = await authenticationDAO.getUserFromUserEmail(result.email)
     if (_user == null) {
         throw new APIError(httpStatus.NOT_FOUND, "USER NOT FOUND ")

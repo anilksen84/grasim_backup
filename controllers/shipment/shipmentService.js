@@ -3338,8 +3338,6 @@ const validateShipmentLotExistenceServices = async (value) => {
 const getShipmentIdByAssetsIdServices = async (value) => {
   // TODO : CHECK IF THE ASSET-ID IS PRESENT IN BLOCKCHAIN
   const result = await shipmentDAO.getShipmentIdByAssetsId(value);
-  const blockResult = await AuditTrailService.getAuditDataFromBlockchain(value.assetId)
-  console.log("BLOCK_RESULT ", blockResult)
   if (result.length > 0) {
     const shipmentId = result[0].shipment_id;
 
@@ -3791,7 +3789,7 @@ const registerShipmentsForblockChain = async (value) => {
     var shipmentTraceData = await shipmentDAO.registerShipmentWithNoassetId({ shipmentId: value.shipmentId });
   }
 
-  console.log('shipmentTraceData', shipmentTraceData)
+  //console.log('shipmentTraceData', shipmentTraceData)
 
   const shipmentMap = new Map();
   shipmentTraceData.map((shipment) => {
@@ -3840,7 +3838,7 @@ const registerShipmentsForblockChain = async (value) => {
       buyer_country,
     } = shipment;
     if (shipmentMap.has(shipment_id)) {
-      shipmentMap.get(shipment_id).products.push({
+      shipmentMap.get(shipment_id).product.push({
         product_id,
         product_name,
         product_description,
@@ -3886,7 +3884,7 @@ const registerShipmentsForblockChain = async (value) => {
         buyer_state,
         buyer_city,
         buyer_country,
-        products: [{
+        product: [{
           product_id,
           product_name,
           product_description,
@@ -3901,14 +3899,8 @@ const registerShipmentsForblockChain = async (value) => {
       });
     }
   })
+
   const shipments = Array.from(shipmentMap.values())
-
-  console.log('weHere', shipments)
-
-  const shipmentIdVal = shipments[0].shipment_id
-  const assetIdVal = shipments[0].asset_id
-
-
 
 
   const obj = { shipment_id: shipmentIdVal, asset_id: assetIdVal, shipment: shipments };
@@ -3916,11 +3908,14 @@ const registerShipmentsForblockChain = async (value) => {
   const obj2 = JSON.stringify(obj);
 
   //var blockchainPayload = '{"shipment_id" : '+ shipmentIdVal +', "asset_id": '+ assetIdVal +', "shipment" :'+ shipments+' }'
-  console.log('blockchainPayload', obj2)
+  //console.log('blockchainPayload',obj2 ) 
   const auditResult = await AuditTrailDAO.registerShipmentOnBlockchain(obj2)
 
+  if (auditResult.status != 200) {
+    throw new APIError(httpStatus.SERVICE_UNAVAILABLE, "BLOCKCHAIN NOT WORKING");
+  }
 
-  console.log('weHere', auditResult)
+
 }
 
 const generateAutoOrderCsv = async (shipment, orderId, orderNumber, userId, t) => {
