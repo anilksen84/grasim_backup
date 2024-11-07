@@ -11,7 +11,7 @@ import { SHIPMENTS } from "../../helpers/commonStrings.js";
 import orderDAO from "../order/orderDAO.js";
 import { OrderEntityMapper } from "../../utils/entitiesMappers/orderEntityMapper.js";
 import orderServices from "../order/orderServices.js";
-import AuditTrailDAO from "../auditTrail/AuditTrailDAO.js";
+
 import {
   validateProductStockLot,
   validateProductStockLotForKnits,
@@ -23,6 +23,7 @@ import {
 import processLossDAO from "../processLoss/processLossDAO.js";
 import ProductDTOMapper from "../../utils/dtoMapper/ProductDTOMapper.js";
 import AuditTrailService from "../auditTrail/AuditTrailService.js";
+import AuditTrailDAO from "../auditTrail/AuditTrailDAO.js";
 
 const getNewShipmentCount = async (value) => {
   return await shipmentDAO.getNewShipmentCount(value);
@@ -3900,8 +3901,10 @@ const registerShipmentsForblockChain = async (value) => {
     }
   })
 
+    
   const shipments = Array.from(shipmentMap.values())
-
+  const shipmentIdVal = shipments[0].shipment_id
+  const assetIdVal = shipments[0].asset_id
 
   const obj = { shipment_id: shipmentIdVal, asset_id: assetIdVal, shipment: shipments };
 
