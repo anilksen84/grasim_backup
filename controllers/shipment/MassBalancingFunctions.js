@@ -169,7 +169,7 @@ export const validateProductStockLot = (product, processLossDict) => {
     formulas['formula_spinner'] = formulaUsed;
   }
   console.log("minQty", minQty, "maxQty", maxQty, "formulaUsed", formulaUsed);
-  return [minQty ? parseInt(minQty).toFixed(2) : 0, maxQty ? parseInt(maxQty).toFixed(2) : 0, formulas];
+  return [minQty ? parseFloat(minQty).toFixed(2) : 0, maxQty ? parseFloat(maxQty).toFixed(2) : 0, formulas];
 };
 
 // APPROACH 1 - CONSUMED STOCK VALIDATION FOR KNITS
@@ -229,7 +229,7 @@ export const validateProductStockLotForKnits = (product, processLossDict) => {
     formulas['formula_spinner'] = formulaUsed;
   }
   console.log("minQty", minQty, "maxQty", maxQty, "formulaUsed", formulaUsed);
-  return [minQty ? parseInt(minQty).toFixed(2) : 0, maxQty ? parseInt(maxQty).toFixed(2) : 0, formulas];
+  return [minQty ? parseFloat(minQty).toFixed(2) : 0, maxQty ? parseFloat(maxQty).toFixed(2) : 0, formulas];
 };
 
 // APPROACH 2 - IN ONE PRODUCT USER IS ALLOWED TO ADD MULTIPLE TYPES OF STOCK IN CASE OF IP's
@@ -252,5 +252,5 @@ export const validateProductStockLots = (shippedQty, product) => {
     [minQty, maxQty] = FibreToYarnConversion(shippedQty, 6, product);
   }
   console.log("minQty", minQty.toFixed(3), "maxQty", maxQty);
-  return [parseInt(minQty).toFixed(3), parseInt(maxQty).toFixed(3)];
+  return [parseFloat(minQty).toFixed(3), parseFloat(maxQty).toFixed(3)];
 };
