@@ -45,6 +45,7 @@ class  OrderDTOMapper extends IDTOMapper{
         orderDto.linkedBuyerProductName = orderData.linked_buyer_product_name;
         orderDto.linkedBuyerProductQty = orderData.linked_buyer_product_qty;
         orderDto.linkedBuyerProductUom = orderData.linked_buyer_product_uom;
+        orderDto.shipmentStatus = orderData.shipment_status;
         if(productData != undefined){
             orderDto.orderProducts = productData.map((product) => new OrderProductDTOMapper().map(product))
         } else if(orderData.product_name != undefined){
