@@ -9,6 +9,9 @@ const sequelize = new Sequelize(process.env.POSTGRES_STRING, {
   pool: {
     idle: 5000, // milliseconds
     evict: 20000, // milliseconds
+    max: 200,
+    min: 0,
+    acquire: 60000,
   },
   logging: true
 })// Example for postgres

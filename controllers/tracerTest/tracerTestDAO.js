@@ -154,6 +154,7 @@ const getAllTracerTRF = async (values) => {
     tracer_trf.tracer_region,
     tracer_trf.reference_courier_id,
     pt.product_type_name,
+    tracer_trf.yarn_type,
     tracer_trf.not_verified_reason_text,
     bf.birla_fibre_id,
     (CASE 
