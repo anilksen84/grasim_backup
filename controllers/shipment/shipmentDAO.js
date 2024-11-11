@@ -2495,11 +2495,12 @@ const downloadOutgoingShipments = async (
                                             (
                                                 CASE
                                                    
-                                                WHEN shipment.is_shipped = 1 AND shipment.is_cancelled = 1 THEN 'Rejected'
+                                                WHEN shipment.is_shipped = 1 AND shipment.is_cancelled = 1 THEN 'Cancelled'
+                                                WHEN shipment.is_shipped = 1 AND shipment.is_rejected = 1 THEN 'Rejected'
                                                 WHEN shipment.is_shipped = 1 AND shipment.is_received = 1 THEN 'Received'
                                                 WHEN shipment.is_shipped = 1 THEN 'Shipped'
                                                 WHEN shipment.is_received = 1 THEN 'Received'
-                                                WHEN shipment.is_cancelled = 1 THEN 'Rejected'
+                                                WHEN shipment.is_cancelled = 1 THEN 'Cancelled'
                                                 ELSE 'Open'
                                                 END 
                                             ) as Status,
@@ -3067,6 +3068,7 @@ const insertStockLotDataFromShipmentProductTableByShipmentId = async (
   birlaFibreQuantitiesPerUnit,
   t
 ) => {
+  console.log(" stockQty,", product_qty_received);
   console.log(" fibreProductNames, fibreProductQuantitiesPerUnit,", fibreProductNames, fibreProductQuantitiesPerUnit);
   return await sequelize.query(
     `INSERT INTO stock_lots (stock_lot_id, lot_number, shipment_id, 
