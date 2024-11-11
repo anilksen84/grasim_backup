@@ -871,7 +871,7 @@ const updateShipmentProductReceQty = async (req, res) => {
     });
 
   const entityData = new ShipmentProductEntityMapper().map(validationData);
-  console.log("entityData", entityData);
+  //console.log("entityData", entityData);
 
   const result = await shipmentServices.updateShipmentProductReceQtyServices(
     entityData
