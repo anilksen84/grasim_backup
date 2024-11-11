@@ -888,9 +888,11 @@ const getShipmentLots = async (value) => {
                                                 spl.consume_product_qty,
                                                 sl.product_uom,
                                                 spl.consume_stock_lot_id,
-                                                sl.blend_percentage
+                                                sl.blend_percentage,
+												                        s.invoice_number
                                                 FROM shipment_product_lots spl
                                                     INNER JOIN stock_lots sl ON sl.stock_lot_id = spl.consume_stock_lot_id  
+													                          INNER JOIN shipment s ON sl.shipment_id = s.shipment_id 
                                                     INNER JOIN product p ON p.product_id = sl.product_id
                                                     WHERE spl.is_deleted = 0
                                                         AND spl.shipment_product_id = $shipmentProductId;`,
