@@ -3908,7 +3908,7 @@ const registerShipmentsForblockChain = async (value) => {
   const shipmentIdVal = shipments[0].shipment_id
   const assetIdVal = shipments[0].asset_id
   console.log('assetIdVal',assetIdVal ) 
-  if(assetIdVal !== '') {
+  //if(assetIdVal !== '') {
 
       const obj = { shipment_id: shipmentIdVal, asset_id: assetIdVal, shipment: shipments };
 
@@ -3926,9 +3926,7 @@ const registerShipmentsForblockChain = async (value) => {
           throw new APIError(httpStatus.SERVICE_UNAVAILABLE, 'BlockChain Error: ' + auditResult.data.error);
       }
 
-  }
-
-  
+//  } 
 
 
 }

@@ -139,10 +139,36 @@ const OrderValidator = Joi.object().keys({
     }),
     'quantity*': Joi.alternatives().conditional('companyTypeId',
         {
-            is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.GARMENT_MANUFACTURER, COMPANIES.TRADER),
-            then: Joi.number().precision(3).required(),
-            otherwise: Joi.number().precision(0).required()
+            // is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.GARMENT_MANUFACTURER, COMPANIES.TRADER),
+            // then: Joi.number().precision(3).required(),
+            // otherwise: Joi.number().precision(0).required()
+            is: Joi.valid(COMPANIES.BRAND),
+            then: Joi.number().integer().positive().max(100000).precision(2).required().error(errors => {
+                errors.forEach(err => {               
+           console.log('errorCode',err.code)
+     
+            switch (err.code) {                
+                case "number.max":
+                    err.message = "Product Quantity max upto 100000";
+                    break;
+                case "number.positive":
+                        err.message = "Product Quantity must be a positive number";
+                        break;
+                case "number.integer":
+                            err.message = "Product Quantity must be a integer number";
+                            break;
+               
+                   
+                default:
+                    break;
+                   
+            }
+                });
+            return errors;
+        }),
+            otherwise: Joi.number().min(1).max(100000).required()
         }
+        
     ),
     'product_unit*': Joi.alternatives().conditional('companyTypeId',
         {
@@ -403,7 +429,7 @@ const ShipmentValidator = Joi.object().keys({
     'Product Quantity*': Joi.alternatives().conditional('companyTypeId',
         {
             is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.TRADER, COMPANIES.BIRLA_CELLULOSE, COMPANIES.INTEGRATED_PLAYER, COMPANIES.PULP),
-            then: Joi.number().integer().positive().max(100000).precision(2).required().error(errors => {
+            then: Joi.number().positive().max(100000).precision(2).required().error(errors => {
                 errors.forEach(err => {               
            
      
