@@ -1732,6 +1732,7 @@ const getShipmentIdByInvoiceNumberCsvServices = async (value) => {
   return shipmentId;
 };
 
+// SERVICE TO GET AUDIT TRAIL DATA
 const getShipmentTraceForAssetIdService = async (value) => {
   const assetsId = await shipmentDAO.getAssetsIdForTrace(value);
 
@@ -3368,12 +3369,17 @@ const getShipmentIdByAssetsIdServices = async (value) => {
         received_date,
         order_id,
         order_number,
+        order_created_date,
         product_id,
         product_name,
         product_description,
         product_qty,
+        product_qty_received,
         product_uom,
         blend_percentage,
+        consume_product_name,
+        consume_product_qty,
+        consume_product_uom,
         fibre_product_names,
         fibre_product_qty_per_unit,
         birla_fibre_names,
@@ -3393,18 +3399,35 @@ const getShipmentIdByAssetsIdServices = async (value) => {
         buyer_country,
       } = shipment;
       if (shipmentMap.has(shipment_id)) {
-        shipmentMap.get(shipment_id).products.push({
-          product_id,
-          product_name,
-          product_description,
-          product_qty,
-          product_uom,
-          blend_percentage,
-          fibre_product_names,
-          fibre_product_qty_per_unit,
-          birla_fibre_names,
-          birla_fibre_qty_per_unit
-        });
+        const existingProductIndex = shipmentMap.get(shipment_id).products.findIndex(p => p.product_id === product_id);
+        if (existingProductIndex !== -1) {
+            // Product exists, insert the consumed product details into the stocks array
+            shipmentMap.get(shipment_id).products[existingProductIndex].stocks.push({
+              consume_product_name,
+              consume_product_qty,
+              consume_product_uom,
+            });
+        } else {
+            // Product does not exist, insert the product with lot details
+            shipmentMap.get(shipment_id).products.push({
+              product_id,
+              product_name,
+              product_description,
+              product_qty,
+              product_qty_received,
+              product_uom,
+              blend_percentage,
+              fibre_product_names,
+              fibre_product_qty_per_unit,
+              birla_fibre_names,
+              birla_fibre_qty_per_unit,
+              stocks:[{
+                consume_product_name,
+                consume_product_qty,
+                consume_product_uom,
+              }]
+            });
+        }
       } else {
         shipmentMap.set(shipment_id, {
           shipment_id,
@@ -3426,6 +3449,7 @@ const getShipmentIdByAssetsIdServices = async (value) => {
           received_date,
           order_id,
           order_number,
+          order_created_date,
           modified_date,
           owner,
           seller_lat,
@@ -3444,12 +3468,18 @@ const getShipmentIdByAssetsIdServices = async (value) => {
             product_name,
             product_description,
             product_qty,
+            product_qty_received,
             product_uom,
             blend_percentage,
             fibre_product_names,
             fibre_product_qty_per_unit,
             birla_fibre_names,
-            birla_fibre_qty_per_unit
+            birla_fibre_qty_per_unit,
+            stocks:[{
+              consume_product_name,
+              consume_product_qty,
+              consume_product_uom,
+            }]
           }]
         });
       }
