@@ -693,6 +693,7 @@ const receiveShipment = async (results) => {
 
     const shipmentProducts =
       await shipmentDAO.getShipmentProductsWithLotsByShipmentId(results.shipmentId);
+      console.log('shipmentProducts',shipmentProducts)
     // console.log("shipmentProducts getShipmentProductsWithLotsByShipmentId shipmentProducts", shipmentProducts)
     let stockLotsId = await getNextIdToInsert("stock_lot_id", "stock_lots");
     let shipmentProductQty = 0;
@@ -785,6 +786,7 @@ const receiveShipment = async (results) => {
         console.log("AT LAST fibreQuantitiesArr", fibreQuantitiesArr, "fibreNamesArr", fibreNamesArr);
         stockLotsId += 1;
         shipmentProductQty += parseInt(prod.product_qty_received);
+        console.log('stockQtyCheck',prod.product_qty_received)
         await shipmentDAO.insertStockLotDataFromShipmentProductTableByShipmentId(
           stockLotsId,
           prod.shipment_product_lot_no,
@@ -3916,18 +3918,26 @@ const registerShipmentsForblockChain = async (value) => {
   const shipments = Array.from(shipmentMap.values())
   const shipmentIdVal = shipments[0].shipment_id
   const assetIdVal = shipments[0].asset_id
+  console.log('assetIdVal',assetIdVal ) 
+  //if(assetIdVal !== '') {
 
-  const obj = { shipment_id: shipmentIdVal, asset_id: assetIdVal, shipment: shipments };
+      const obj = { shipment_id: shipmentIdVal, asset_id: assetIdVal, shipment: shipments };
 
-  const obj2 = JSON.stringify(obj);
+      const obj2 = JSON.stringify(obj);
 
-  //var blockchainPayload = '{"shipment_id" : '+ shipmentIdVal +', "asset_id": '+ assetIdVal +', "shipment" :'+ shipments+' }'
-  //console.log('blockchainPayload',obj2 ) 
-  const auditResult = await AuditTrailDAO.registerShipmentOnBlockchain(obj2)
+      //var blockchainPayload = '{"shipment_id" : '+ shipmentIdVal +', "asset_id": '+ assetIdVal +', "shipment" :'+ shipments+' }'
+      //console.log('blockchainPayload',obj2 ) 
+      const auditResult = await AuditTrailDAO.registerShipmentOnBlockchain(obj2)
+     // console.log('blockchainPayload',auditResult.data.error ) 
+      if (auditResult.status == 400) {
+        throw new APIError(httpStatus.SERVICE_UNAVAILABLE, 'BlockChain Error: ' + auditResult.data.error);
+      }
 
-  if (auditResult.status != 200) {
-    throw new APIError(httpStatus.SERVICE_UNAVAILABLE, "BLOCKCHAIN NOT WORKING");
-  }
+      if (auditResult.status == 500) {
+          throw new APIError(httpStatus.SERVICE_UNAVAILABLE, 'BlockChain Error: ' + auditResult.data.error);
+      }
+
+//  } 
 
 
 }

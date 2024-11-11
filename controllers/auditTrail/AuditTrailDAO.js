@@ -290,19 +290,27 @@ const registerShipmentOnBlockchain = async (value) => {
         rejectUnauthorized: false
     });
 
+    try {
+        const response = await axios.post(`${BLOCKCHAIN_URL}/registerShipment`,
 
-    const response = await axios.post(`${BLOCKCHAIN_URL}/registerShipment`,
+            value,
+            {
 
-        value,
-        {
+                headers: {
+                    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36',
+                    'Content-Type': 'application/json'
+                },
+                httpsAgent: httpsAgent
 
-            headers: {
-                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36',
-                'Content-Type': 'application/json'
-            },
-            httpsAgent: httpsAgent
-        })
-    return response;
+
+            });
+        return response;
+    } catch (error) {
+        console.log(error.response); // this is the main part. Use the response property from the error object
+
+        return error.response;
+    }
+
 }
 
 // Function to delete/remove shipment from the Blockchain
