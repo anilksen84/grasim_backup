@@ -269,6 +269,7 @@ const getAllShipmentDataFromBlockchain = async () => {
 
 // Function to get all audit trail data from the blockchain
 const getAllAuditTrailDataFromBlockchain = async (assetId) => {
+    console.log("ASSET ID IS ", assetId)
     const httpsAgent = new https.Agent({
         rejectUnauthorized: false
     });
@@ -279,7 +280,7 @@ const getAllAuditTrailDataFromBlockchain = async (assetId) => {
         },
         httpsAgent: httpsAgent
     })
-    //   console.log('Response from block is', response.data)
+    console.log('Response from block is', response.data)
     return response.data;
 }
 
@@ -288,20 +289,28 @@ const registerShipmentOnBlockchain = async (value) => {
     const httpsAgent = new https.Agent({
         rejectUnauthorized: false
     });
-     
-    
-    const response = await axios.post(`${BLOCKCHAIN_URL}/registerShipment`, 
-        
-        value,
-        {
-       
-        headers: {
-            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36',
-            'Content-Type': 'application/json'
-        },
-        httpsAgent: httpsAgent
-    })
-    return response;
+
+    try {
+        const response = await axios.post(`${BLOCKCHAIN_URL}/registerShipment`,
+
+            value,
+            {
+
+                headers: {
+                    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36',
+                    'Content-Type': 'application/json'
+                },
+                httpsAgent: httpsAgent
+
+
+            });
+        return response;
+    } catch (error) {
+        console.log(error.response); // this is the main part. Use the response property from the error object
+
+        return error.response;
+    }
+
 }
 
 // Function to delete/remove shipment from the Blockchain
