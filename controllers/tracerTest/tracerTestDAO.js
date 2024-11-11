@@ -154,6 +154,7 @@ const getAllTracerTRF = async (values) => {
     tracer_trf.tracer_region,
     tracer_trf.reference_courier_id,
     pt.product_type_name,
+    tracer_trf.yarn_type,
     tracer_trf.not_verified_reason_text,
     bf.birla_fibre_id,
     (CASE 
@@ -776,7 +777,7 @@ const getTrfDetailsInTaggingTeam = async (values) => {
         ttf.product_details,
         ttf.yarn_type,
         ttf.sanitized_brandame,
-        bf.birla_fibre_id
+        bf.birla_fibre_id,
         to_char(ttf.created_date, 'dd-mm-YYYY') as created_date,
         to_char(ttf.shortlist_date, 'dd-mm-YYYY') as shortlist_date,
         to_char(ttf.tested_date, 'dd-mm-YYYY') as tested_date,
@@ -1229,7 +1230,7 @@ const getTracerTRFListForBrand = async (values) => {
     tracer_trf.modified_date,
     tracer_trf.production_date,
     tracer_trf.from_date,
-    bf.birla_fibre_id
+    bf.birla_fibre_id,
     (CASE 
 		WHEN (tracer_trf.is_submitted = 1 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0) THEN 'Submitted'
         WHEN (tracer_trf.is_submitted = 0 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0) THEN 'Pending'

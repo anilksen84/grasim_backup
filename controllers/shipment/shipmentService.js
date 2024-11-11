@@ -11,7 +11,7 @@ import { SHIPMENTS } from "../../helpers/commonStrings.js";
 import orderDAO from "../order/orderDAO.js";
 import { OrderEntityMapper } from "../../utils/entitiesMappers/orderEntityMapper.js";
 import orderServices from "../order/orderServices.js";
-import AuditTrailDAO from "../auditTrail/AuditTrailDAO.js";
+
 import {
   validateProductStockLot,
   validateProductStockLotForKnits,
@@ -23,6 +23,7 @@ import {
 import processLossDAO from "../processLoss/processLossDAO.js";
 import ProductDTOMapper from "../../utils/dtoMapper/ProductDTOMapper.js";
 import AuditTrailService from "../auditTrail/AuditTrailService.js";
+import AuditTrailDAO from "../auditTrail/AuditTrailDAO.js";
 
 const getNewShipmentCount = async (value) => {
   return await shipmentDAO.getNewShipmentCount(value);
@@ -3800,7 +3801,7 @@ const registerShipmentsForblockChain = async (value) => {
     var shipmentTraceData = await shipmentDAO.registerShipmentWithNoassetId({ shipmentId: value.shipmentId });
   }
 
-  console.log('shipmentTraceData', shipmentTraceData)
+  //console.log('shipmentTraceData', shipmentTraceData)
 
   const shipmentMap = new Map();
   shipmentTraceData.map((shipment) => {
@@ -3849,7 +3850,7 @@ const registerShipmentsForblockChain = async (value) => {
       buyer_country,
     } = shipment;
     if (shipmentMap.has(shipment_id)) {
-      shipmentMap.get(shipment_id).products.push({
+      shipmentMap.get(shipment_id).product.push({
         product_id,
         product_name,
         product_description,
@@ -3895,7 +3896,7 @@ const registerShipmentsForblockChain = async (value) => {
         buyer_state,
         buyer_city,
         buyer_country,
-        products: [{
+        product: [{
           product_id,
           product_name,
           product_description,
@@ -3910,26 +3911,25 @@ const registerShipmentsForblockChain = async (value) => {
       });
     }
   })
+
+
   const shipments = Array.from(shipmentMap.values())
-
-  console.log('weHere', shipments)
-
   const shipmentIdVal = shipments[0].shipment_id
   const assetIdVal = shipments[0].asset_id
-
-
-
 
   const obj = { shipment_id: shipmentIdVal, asset_id: assetIdVal, shipment: shipments };
 
   const obj2 = JSON.stringify(obj);
 
   //var blockchainPayload = '{"shipment_id" : '+ shipmentIdVal +', "asset_id": '+ assetIdVal +', "shipment" :'+ shipments+' }'
-  console.log('blockchainPayload', obj2)
+  //console.log('blockchainPayload',obj2 ) 
   const auditResult = await AuditTrailDAO.registerShipmentOnBlockchain(obj2)
 
+  if (auditResult.status != 200) {
+    throw new APIError(httpStatus.SERVICE_UNAVAILABLE, "BLOCKCHAIN NOT WORKING");
+  }
 
-  console.log('weHere', auditResult)
+
 }
 
 const generateAutoOrderCsv = async (shipment, orderId, orderNumber, userId, t) => {
@@ -4308,9 +4308,9 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId) => {
                               stockError++;
                             }
                           }
-                          if (consumedProduct?.product_type_id === 4 || consumedProduct?.product_type_id === 3 || consumedProduct?.product_type_id === 2) {
+                          if (shipmentProductMap?.product_type_id !== 5 && consumedProduct?.product_type_id === 3 || consumedProduct?.product_type_id === 2) {
                             // EXECUTES IF ATTACHED STOCK FULFILLS THE CRITERIA OF PRODUCT CLASSIFICATION
-                            // COUNT VALUE OF CONSUMED PRODUCT MUST BE THE SUBSET OF COUNT VALUE OF SHIPPED PRODUCT, APPLICABLE ONLY IF THE CONSUMED PRODUCT IS FINISH, GREIGE OR YARN.
+                            // COUNT VALUE OF CONSUMED PRODUCT MUST BE THE SUBSET OF COUNT VALUE OF SHIPPED PRODUCT, APPLICABLE ONLY IF THE CONSUMED PRODUCT IS GREIGE OR YARN.
                             console.log("INSIDE 3 IF - ELSE");
                             const shippedProductCountValue = shipmentProductMap?.count_value;
                             if (shippedProductCountValue !== 'NA' && shippedProductCountValue !== '#N/A') {

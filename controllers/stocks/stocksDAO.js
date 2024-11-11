@@ -213,7 +213,7 @@ const getStocklotsDownload = async(results)=>{
 }
 
 // DAO to get all the permissible stocks basis count value, blend percentage, product classification and selected process.
-// COUNT VALUE - Filtration basis count value is applicable if the consumed product is Finish, Greige or Yarn. (NEED TO CONFIRM ON THE CASES WHERE COUNT_VALUE IS NA FOR SHIPPED AND CONSUMED PRODUCT).
+// COUNT VALUE - Filtration basis count value is applicable if the consumed product is Greige or Yarn and shipped product is finish or greige. (NEED TO CONFIRM ON THE CASES WHERE COUNT_VALUE IS NA FOR SHIPPED AND CONSUMED PRODUCT).
 // PRODUCT CLASSIFICATION - Filtration basis product classification is applicable if and only if the consumed product is either Finish or Greige.
 // BLEND PERCENTAGE - Stock lots with +/- 2 and 100% blends are allowed if consumed product is either Yarn or Fibre, otherwise +/- 2 of shipped product blend percentage is applicable. Once a lot is attached then on subequent attachment, if 1st lot is at 100 then all shall be at 100, otherwise +/- 2 shall be followed.
 // SELECTED PROCESS - Used when shipment is placed from IP login. Basis selected process we shall be displaying the stock lots and only one type of lot shall be allowed for a single product in a shipment.
@@ -243,7 +243,7 @@ const getStockLotsByShipmentProductId = async(results)=>{
         INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = sl.company_key_id
         LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id
         WHERE  
-         ($countValue::varchar IS NULL OR string_to_array(p.count_value, ', ') <@ string_to_array($countValue::varchar, ', ') OR p.product_type_id NOT IN (2,3,4)) 
+         ($countValue::varchar IS NULL OR string_to_array(p.count_value, ', ') <@ string_to_array($countValue::varchar, ', ') OR p.product_type_id NOT IN (2,3) OR $productTypeId = 5) 
          AND ($productTypeId = 0 OR p.product_type_id = $productTypeId)
          AND ((p.product_type_id IN (3,4) AND p.product_classification = $productClassification)
          OR (p.product_type_id NOT IN (3,4)))
