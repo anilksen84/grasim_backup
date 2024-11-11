@@ -7,7 +7,7 @@ import { EMAIL_SUBJECTS } from '../../helpers/commonStrings.js'
 
 // IMPORTING THE TEMPLATE
 const template = fs.readFileSync(path.join('controllers/email/template.hjs'), 'utf-8');
-
+console.log("process.env", process.env)
 // CREATING A TRANSPORT USING NODE MAILER AND ADDING CREDENTIALS
 const transport = nodemailer.createTransport({
     host: process.env.EMAIL_HOST,
@@ -20,6 +20,7 @@ const transport = nodemailer.createTransport({
 
 // FUNCTION TO SEND EMAIL
 const sendEmail = async (data) => {
+    console.log("process.env.EMAIL_HOST", process.env)
     // ADDING CC MAIL LIST 
     var indiaCcMaillist = 'birlatest.in@adityabirla.com,greentrack@adityabirla.com,gt.support@adityabirla.com';
 
@@ -221,8 +222,8 @@ const sendEmail = async (data) => {
 
     // TODO : FUNCTION TO SEND EMAIL 
     // TODO : CHANGE THE FUNCTION CALL ACCORDING TO ENVIRONMENT WHEN PROPER CREDS ARE RECEIVED
-    // return await transport.sendMail(mailOptions)
-    return
+    return await transport.sendMail(mailOptions)
+    // return
 }
 
 
