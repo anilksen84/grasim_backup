@@ -510,7 +510,8 @@ const getIncomingOrders = async (value) => {
             ELSE 'Not Linked'
         END) AS order_stage,
         (CASE
-            WHEN orders.order_status = 'Cancelled' THEN 'Declined'
+            WHEN orders.order_status = 'Cancelled' and orders.created_by = orders.modified_by THEN 'Cancelled'
+            WHEN orders.order_status = 'Cancelled' and orders.created_by != orders.modified_by THEN 'Declined'
             ELSE orders.order_status
         END) AS order_status,
         orders.is_order_placed,
@@ -694,7 +695,7 @@ orders.supplier_company_key_id = ANY($orderCompanyKeyIds::int[])
 }
 
 const getOutgoingOrders = async (value) => {
-    console.log(value)
+   // console.log(value)
     // AND    //why are we using dbParamText? Need to confirm with Anil sir about its functionality.
     const result = await sequelize.query(
         `SELECT *
@@ -710,14 +711,21 @@ const getOutgoingOrders = async (value) => {
                 pc.company_name as sender_parent_company_name,
                 orders.order_date,
                 orders.order_expected_date,
-                orders.order_description,
-                orders.order_status,
+                orders.order_description,               
+                 (CASE
+                   
+                    WHEN order_status = 'Cancelled' and orders.created_by = orders.modified_by THEN 'Cancelled'
+                    WHEN order_status = 'Cancelled' and orders.created_by != orders.modified_by THEN 'Declined'
+                    
+                    ELSE orders.order_status
+                END) AS order_status,
                 orders.cancellation_reason,
                 orders.cancellation_date,
                 (select product_name from product where product_id in (select product_id from order_product where order_id = orders.order_id and is_deleted=0) limit 1),
                 (CASE
                     WHEN order_status = 'Fulfilled' THEN 'Completed'
-                    WHEN order_status = 'Cancelled' THEN 'Cancelled'
+                    WHEN order_status = 'Cancelled' and orders.created_by = orders.modified_by THEN 'Cancelled'
+                    WHEN order_status = 'Cancelled' and orders.created_by != orders.modified_by THEN 'Declined'
                     WHEN (
                         SELECT COUNT(shipment_id)
                         FROM shipment
