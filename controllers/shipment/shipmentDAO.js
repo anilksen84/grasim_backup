@@ -2599,7 +2599,7 @@ const getIncomingShipments = async (
 				WHEN is_shipped = 1 AND shipment.is_cancelled = 1 THEN 'Cancelled'
                 WHEN is_shipped = 1 AND shipment.is_rejected = 1 THEN 'Rejected'                
                 WHEN is_shipped = 1 AND is_received = 1 THEN 'Received'					
-				WHEN is_shipped = 1  THEN 'Shipped'
+				        WHEN is_shipped = 1  THEN 'Shipped'
                 WHEN is_received = 1 THEN 'Received'
                 WHEN shipment.is_cancelled = 1 THEN 'Cancelled'
                 ELSE 'Open'
