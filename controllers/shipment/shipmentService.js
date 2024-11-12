@@ -1173,7 +1173,7 @@ const rejectShipmentServices = async (value) => {
 
 const placeShipmentServices = async (value) => {
   const { userId, companyId, companyTypeId, shipmentId, isLinked } = value;
-  console.log("userId, companyId, shipmentId, isLinked", userId, companyId, shipmentId, isLinked)
+  //console.log("userId, companyId, shipmentId, isLinked", userId, companyId, shipmentId, isLinked)
 
   let b_result = 0,
     result,
@@ -1376,6 +1376,9 @@ const placeShipmentServices = async (value) => {
         // });
         // MASS BALANCING LOGIC CONSIDERING APPROACH 2 ENDS
       }
+
+      await registerShipmentsForblockChain(value)
+
     });
     // .catch((error) => {
     //   // Handle the error, the transaction has already been rolled back
@@ -1732,6 +1735,7 @@ const getShipmentIdByInvoiceNumberCsvServices = async (value) => {
   return shipmentId;
 };
 
+// SERVICE TO GET AUDIT TRAIL DATA
 const getShipmentTraceForAssetIdService = async (value) => {
   const assetsId = await shipmentDAO.getAssetsIdForTrace(value);
 
@@ -3376,12 +3380,17 @@ const getShipmentIdByAssetsIdServices = async (value) => {
         received_date,
         order_id,
         order_number,
+        order_created_date,
         product_id,
         product_name,
         product_description,
         product_qty,
+        product_qty_received,
         product_uom,
         blend_percentage,
+        consume_product_name,
+        consume_product_qty,
+        consume_product_uom,
         fibre_product_names,
         fibre_product_qty_per_unit,
         birla_fibre_names,
@@ -3401,18 +3410,35 @@ const getShipmentIdByAssetsIdServices = async (value) => {
         buyer_country,
       } = shipment;
       if (shipmentMap.has(shipment_id)) {
-        shipmentMap.get(shipment_id).products.push({
-          product_id,
-          product_name,
-          product_description,
-          product_qty,
-          product_uom,
-          blend_percentage,
-          fibre_product_names,
-          fibre_product_qty_per_unit,
-          birla_fibre_names,
-          birla_fibre_qty_per_unit
-        });
+        const existingProductIndex = shipmentMap.get(shipment_id).products.findIndex(p => p.product_id === product_id);
+        if (existingProductIndex !== -1) {
+            // Product exists, insert the consumed product details into the stocks array
+            shipmentMap.get(shipment_id).products[existingProductIndex].stocks.push({
+              consume_product_name,
+              consume_product_qty,
+              consume_product_uom,
+            });
+        } else {
+            // Product does not exist, insert the product with lot details
+            shipmentMap.get(shipment_id).products.push({
+              product_id,
+              product_name,
+              product_description,
+              product_qty,
+              product_qty_received,
+              product_uom,
+              blend_percentage,
+              fibre_product_names,
+              fibre_product_qty_per_unit,
+              birla_fibre_names,
+              birla_fibre_qty_per_unit,
+              stocks:[{
+                consume_product_name,
+                consume_product_qty,
+                consume_product_uom,
+              }]
+            });
+        }
       } else {
         shipmentMap.set(shipment_id, {
           shipment_id,
@@ -3434,6 +3460,7 @@ const getShipmentIdByAssetsIdServices = async (value) => {
           received_date,
           order_id,
           order_number,
+          order_created_date,
           modified_date,
           owner,
           seller_lat,
@@ -3452,12 +3479,18 @@ const getShipmentIdByAssetsIdServices = async (value) => {
             product_name,
             product_description,
             product_qty,
+            product_qty_received,
             product_uom,
             blend_percentage,
             fibre_product_names,
             fibre_product_qty_per_unit,
             birla_fibre_names,
-            birla_fibre_qty_per_unit
+            birla_fibre_qty_per_unit,
+            stocks:[{
+              consume_product_name,
+              consume_product_qty,
+              consume_product_uom,
+            }]
           }]
         });
       }
@@ -3925,7 +3958,7 @@ const registerShipmentsForblockChain = async (value) => {
   const shipments = Array.from(shipmentMap.values())
   const shipmentIdVal = shipments[0].shipment_id
   const assetIdVal = shipments[0].asset_id
-  console.log('assetIdVal', assetIdVal)
+  console.log('assetIdVal23',assetIdVal ) 
   //if(assetIdVal !== '') {
 
   const obj = { shipment_id: shipmentIdVal, asset_id: assetIdVal, shipment: shipments };
@@ -4165,7 +4198,7 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId) => {
                   product_id: shipmentProduct?.product_id,
                   product_description: product_description,
                   product_qty: product_quantity,
-                  product_qty_received: 0,
+                  product_qty_received: product_quantity,  // TODO: TO MARK RECEIVED QTY AS 0 WHENEVER CREATING A SHIPMENT
                   product_uom: shipmentProduct?.product_uom,
                   mpg: mpg || null,
                   glm: glm || null,
