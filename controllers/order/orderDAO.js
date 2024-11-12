@@ -1655,7 +1655,7 @@ const getCountLinkedOrderIds = async (value) => {
 
   const getTracerResult = async (value) => {
     const res = await sequelize.query(
-      ` SELECT 
+      ` SELECT DISTINCT ON (o.order_id)
 			o.order_id,
 			o.order_number,
             vwc1.company_name as order_company_name,
@@ -1672,7 +1672,14 @@ const getCountLinkedOrderIds = async (value) => {
 		INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = o.order_company_key_id
 		INNER JOIN vw_companies vwc2 ON vwc2.company_key_id = o.supplier_company_key_id 
         
-		WHERE o.order_id IN (${value.shipmentIdVals})`,
+		WHERE o.order_id IN (${value.shipmentIdVals}) GROUP BY o.order_id, o.order_number,
+            vwc1.company_name,
+            vwc1.company_type_name,
+            o2.order_number,
+            vwc2.company_name,
+            vwc2.company_type_name,
+            vwc1.company_type_name,
+            vwc2.company_type_name`,
   
       {
         bind: value,
