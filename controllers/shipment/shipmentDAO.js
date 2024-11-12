@@ -2409,11 +2409,11 @@ const downloadIncomingShipments = async (
                                     shipment.asset_id,
                                     (
                                         CASE
-                                            WHEN is_shipped = 1 AND shipment.is_cancelled = 1 THEN 'Rejected'
+                                            WHEN is_shipped = 1 AND shipment.is_cancelled = 1 THEN 'Cancelled'
                                             WHEN is_shipped = 1 AND is_received = 1 THEN 'Received'					
-                                            WHEN is_shipped = 1 THEN 'Shipped'
+                                            WHEN is_shipped = 1 and shipment.is_cancelled = 0 AND shipment.is_rejected = 0 THEN 'Shipped'
                                             WHEN is_received = 1 THEN 'Received'
-                                            WHEN shipment.is_cancelled = 1 THEN 'Rejected'
+                                            WHEN shipment.is_rejected = 1 THEN 'Rejected'
                                             ELSE 'Open'
                                         END 
                                     ) as status,
