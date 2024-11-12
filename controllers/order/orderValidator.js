@@ -77,7 +77,8 @@ const updateOrder = Joi.object().keys({
   orderCompanyKeyId: Joi.number().required(),
   supplierCompanyKeyId: Joi.number().required(),
   orderDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default("").required(),
-  orderExpectedDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default("").required(),
+  // orderExpectedDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default("").required(),
+  orderExpectedDate: Joi.string().default('').allow('',null),   
   orderDescription: Joi.string().max(300).allow("").trim(),
   userId: Joi.number().required()
 });
