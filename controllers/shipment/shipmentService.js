@@ -1173,7 +1173,7 @@ const rejectShipmentServices = async (value) => {
 
 const placeShipmentServices = async (value) => {
   const { userId, companyId, companyTypeId, shipmentId, isLinked } = value;
-  console.log("userId, companyId, shipmentId, isLinked", userId, companyId, shipmentId, isLinked)
+  //console.log("userId, companyId, shipmentId, isLinked", userId, companyId, shipmentId, isLinked)
 
   let b_result = 0,
     result,
@@ -1376,6 +1376,9 @@ const placeShipmentServices = async (value) => {
         // });
         // MASS BALANCING LOGIC CONSIDERING APPROACH 2 ENDS
       }
+
+      await registerShipmentsForblockChain(value)
+
     });
     // .catch((error) => {
     //   // Handle the error, the transaction has already been rolled back
@@ -3918,7 +3921,7 @@ const registerShipmentsForblockChain = async (value) => {
   const shipments = Array.from(shipmentMap.values())
   const shipmentIdVal = shipments[0].shipment_id
   const assetIdVal = shipments[0].asset_id
-  console.log('assetIdVal',assetIdVal ) 
+  console.log('assetIdVal23',assetIdVal ) 
   //if(assetIdVal !== '') {
 
       const obj = { shipment_id: shipmentIdVal, asset_id: assetIdVal, shipment: shipments };
@@ -3934,7 +3937,7 @@ const registerShipmentsForblockChain = async (value) => {
       }
 
       if (auditResult.status == 500) {
-          throw new APIError(httpStatus.SERVICE_UNAVAILABLE, 'BlockChain Error: ' + auditResult.data.error);
+          throw new APIError(httpStatus.SERVICE_UNAVAILABLE, 'BlockChain Error: ' + auditResult.statusText);
       }
 
 //  } 
