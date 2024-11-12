@@ -888,9 +888,11 @@ const getShipmentLots = async (value) => {
                                                 spl.consume_product_qty,
                                                 sl.product_uom,
                                                 spl.consume_stock_lot_id,
-                                                sl.blend_percentage
+                                                sl.blend_percentage,
+												                        s.invoice_number
                                                 FROM shipment_product_lots spl
                                                     INNER JOIN stock_lots sl ON sl.stock_lot_id = spl.consume_stock_lot_id  
+													                          INNER JOIN shipment s ON sl.shipment_id = s.shipment_id 
                                                     INNER JOIN product p ON p.product_id = sl.product_id
                                                     WHERE spl.is_deleted = 0
                                                         AND spl.shipment_product_id = $shipmentProductId;`,
@@ -2400,11 +2402,11 @@ const downloadIncomingShipments = async (
                                     shipment.asset_id,
                                     (
                                         CASE
-                                            WHEN is_shipped = 1 AND shipment.is_cancelled = 1 THEN 'Rejected'
+                                            WHEN is_shipped = 1 AND shipment.is_cancelled = 1 THEN 'Cancelled'
                                             WHEN is_shipped = 1 AND is_received = 1 THEN 'Received'					
-                                            WHEN is_shipped = 1 THEN 'Shipped'
+                                            WHEN is_shipped = 1 and shipment.is_cancelled = 0 AND shipment.is_rejected = 0 THEN 'Shipped'
                                             WHEN is_received = 1 THEN 'Received'
-                                            WHEN shipment.is_cancelled = 1 THEN 'Rejected'
+                                            WHEN shipment.is_rejected = 1 THEN 'Rejected'
                                             ELSE 'Open'
                                         END 
                                     ) as status,
