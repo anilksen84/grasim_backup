@@ -4188,7 +4188,7 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId) => {
                   product_id: shipmentProduct?.product_id,
                   product_description: product_description,
                   product_qty: product_quantity,
-                  product_qty_received: 0,
+                  product_qty_received: product_quantity,  // TODO: TO MARK RECEIVED QTY AS 0 WHENEVER CREATING A SHIPMENT
                   product_uom: shipmentProduct?.product_uom,
                   mpg: mpg || null,
                   glm: glm || null,
