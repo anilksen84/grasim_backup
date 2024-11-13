@@ -32,6 +32,7 @@ class ShipmentProductDTO {
     modifiedDate
     modifiedBy
     orderId
+    stocks = []
 }
 
 export default ShipmentProductDTO

@@ -500,8 +500,9 @@ const getIncomingOrders = async (value) => {
         orders.cancellation_reason,
         orders.cancellation_date,
         (CASE 
+           
             WHEN orders.order_status = 'Fulfilled' THEN 'Completed'
-            WHEN orders.order_status = 'Cancelled' THEN 'Cancelled'
+            WHEN  orders.order_status = 'Cancelled' THEN 'Cancelled'
              WHEN (
                  SELECT COUNT(shipment_id) FROM shipment 
                      WHERE asset_id = orders.asset_id							
@@ -510,8 +511,12 @@ const getIncomingOrders = async (value) => {
             ELSE 'Not Linked'
         END) AS order_stage,
         (CASE
-            WHEN orders.order_status = 'Cancelled' and orders.created_by = orders.modified_by THEN 'Cancelled'
-            WHEN orders.order_status = 'Cancelled' and orders.created_by != orders.modified_by THEN 'Declined'
+            When orders.order_description = 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by = orders.modified_by THEN 'Declined'
+            When orders.order_description = 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by != orders.modified_by THEN 'Cancelled'
+            WHEN orders.order_description != 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by != orders.modified_by THEN 'Declined'
+            WHEN orders.order_description != 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by = orders.modified_by THEN 'Cancelled'
+            WHEN orders.order_status = 'Fulfilled' THEN 'Fulfilled'
+            WHEN orders.order_status = 'Cancelled' THEN 'Cancelled'
             ELSE orders.order_status
         END) AS order_status,
         orders.is_order_placed,
@@ -713,9 +718,10 @@ const getOutgoingOrders = async (value) => {
                 orders.order_expected_date,
                 orders.order_description,               
                  (CASE
-                   
-                    WHEN order_status = 'Cancelled' and orders.created_by = orders.modified_by THEN 'Cancelled'
-                    WHEN order_status = 'Cancelled' and orders.created_by != orders.modified_by THEN 'Declined'
+                   When orders.order_description = 'AUTO-GENERATED Order by system' AND order_status = 'Cancelled' and orders.created_by = orders.modified_by THEN 'Declined'
+                   When orders.order_description = 'AUTO-GENERATED Order by system' AND order_status = 'Cancelled' and orders.created_by != orders.modified_by THEN 'Cancelled'
+                    WHEN orders.order_description != 'AUTO-GENERATED Order by system' AND order_status = 'Cancelled' and orders.created_by = orders.modified_by THEN 'Cancelled'
+                    WHEN orders.order_description != 'AUTO-GENERATED Order by system' AND order_status = 'Cancelled' and orders.created_by != orders.modified_by THEN 'Declined'
                     
                     ELSE orders.order_status
                 END) AS order_status,
