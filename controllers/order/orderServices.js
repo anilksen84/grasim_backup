@@ -38,6 +38,7 @@ const getIncomingOrders = async (companyKeyId, fromDate = '', toDate = '', searc
   console.log("orderCompanyKeyIds", orderCompanyKeyIds)
   if (orderCompanyKeyIds != undefined && action === ORDERS.DOWNLOAD) {
     const orders = await orderDAO.downloadIncomingOrders({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText });
+    console.log(orders,"checking data")
     orderDTO = orders.map((order) => new OrderDTOMapper().map(order))
     return orderDTO
   }
