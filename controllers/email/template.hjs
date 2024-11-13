@@ -295,7 +295,8 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 >
                                                                                     {{#companyData.company_name}}Please be informed that, the {{/companyData.company_name}}{{#orderNumber}}order with "purchase order" : <b>{{orderNumber}}</b>
                                                                                     <b>{{/orderNumber}}</b> <b>{{#invoiceNumber}}</b>shipment with "invoice number" : <b>{{invoiceNumber}}</b> <b>{{/invoiceNumber}}</b> has been {{action}}, {{#cancelReason}}because
-                                                                                    of :<b>{{cancelReason}}</b> <b>{{/cancelReason}}</b> by:
+                                                                                    of :<b>{{cancelReason}}</b> <b>{{/cancelReason}}</b> {{#rejectedReason}}because
+                                                                                    of :<b>{{rejectedReason}}</b> <b>{{/rejectedReason}}</b> by:
                                                                                 </p>
                                                                                 <p style="
                                                                                     color: #222;
@@ -437,7 +438,8 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                     Grasim Industries-Birla Cellulose | Aditya Birla Group <br />
                                                                                     <a href="https://traceability.livaconnect.com/">GreenTrack (livaconnect.com)</a>
                                                                                     <br />
-                                                                                    <img src="cid:logo1" height="42px" width="179px">
+                                                                                    {{!-- <img src="cid:logo1" height="42px" width="179px"> --}}
+                                                                                    <img src={{imageSrc}} height = "42px" width ="179px">
                                                                                 </p>
                                                                             </td>
                                                                         {{/orderShipment}}
@@ -532,7 +534,8 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 Best Regards,<br />
                                                                                 Green Track™ team
                                                                                 <br />
-                                                                                <img src="cid:logo1" height = "42px" width ="179px">
+                                                                                {{!-- <img src="cid:logo1" height = "42px" width ="179px"> --}}
+                                                                                <img src={{imageSrc}} height = "42px" width ="179px">
                                                                                 
                                                                             </p>
                                                                         </td>
@@ -621,7 +624,8 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 Best Regards,<br />
                                                                                 Green Track™ team
                                                                                 <br />
-                                                                                <img src="cid:logo1" height = "42px" width ="179px">
+                                                                                {{!-- <img src="cid:logo1" height = "42px" width ="179px"> --}}
+                                                                                <img src={{imageSrc}} height = "42px" width ="179px">
                                                                                 
                                                                             </p>
                                                                         </td>
@@ -682,7 +686,8 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 Best Regards,<br />
                                                                                 Green Track™ team
                                                                                 <br />
-                                                                                <img src="cid:logo1" height = "42px" width ="179px">
+                                                                                {{!-- <img src="cid:logo1" height = "42px" width ="179px"> --}}
+                                                                                <img src={{imageSrc}} height = "42px" width ="179px">
                                                                             </p>
                                                                         </td>
                                                                         {{/ship_with_alert}}
@@ -773,8 +778,8 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 Best Regards,<br />
                                                                                 Green Track™ team
                                                                                 <br />
-                                                                                <img src="cid:logo1" height = "42px" width ="179px">
-                                                                                
+                                                                                {{!-- <img src="cid:logo1" height = "42px" width ="179px"> --}}
+                                                                                <img src={{imageSrc}} height = "42px" width ="179px">
                                                                             </p>
                                                                         </td>
                                                                         {{/SubmitTrf}}
@@ -848,7 +853,8 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 Best Regards,<br />
                                                                                 Green Track™ team
                                                                                 <br />
-                                                                                <img src="cid:logo1" height = "42px" width ="179px">
+                                                                                {{!-- <img src="cid:logo1" height = "42px" width ="179px"> --}}
+                                                                                <img src={{imageSrc}} height = "42px" width ="179px">
                                                                                 
                                                                             </p>
                                                                         </td>
@@ -925,7 +931,7 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 Best Regards,<br />
                                                                                 Green Track™ team
                                                                                 <br />
-                                                                                <img src="cid:logo1" height = "42px" width ="179px">
+                                                                                <img src={{imageSrc}} height = "42px" width ="179px">
                                                                                 
                                                                             </p>
                                                                         </td>
@@ -1001,7 +1007,8 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 Best Regards,<br />
                                                                                 Green Track™ team
                                                                                 <br />
-                                                                                <img src="cid:logo1" height = "42px" width ="179px">
+                                                                                {{!-- <img src="cid:logo1" height = "42px" width ="179px"> --}}
+                                                                                <img src={{imageSrc}} height = "42px" width ="179px">
                                                                                 
                                                                             </p>
 																			
@@ -1082,7 +1089,8 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 Best Regards,<br />
                                                                                 Green Track™ team
                                                                                 <br />
-                                                                                <img src="cid:logo1" height = "42px" width ="179px">
+                                                                                {{!-- <img src="cid:logo1" height = "42px" width ="179px"> --}}
+                                                                                <img src={{imageSrc}} height = "42px" width ="179px">
                                                                                 
                                                                             </p>
 																			
@@ -1144,7 +1152,8 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 Best Regards,<br />
                                                                                 Green Track™ team
                                                                                 <br />
-                                                                                <img src="cid:logo1" height = "42px" width ="179px">
+                                                                                {{!-- <img src="cid:logo1" height = "42px" width ="179px"> --}}
+                                                                                <img src={{imageSrc}} height = "42px" width ="179px">
                                                                             </p>
                                                                         </td>
                                                                         {{/AcceptExportReb}}
@@ -1203,7 +1212,8 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 Best Regards,<br />
                                                                                 Green Track™ team
                                                                                 <br />
-                                                                                <img src="cid:logo1" height = "42px" width ="179px">
+                                                                                {{!-- <img src="cid:logo1" height = "42px" width ="179px"> --}}
+                                                                                <img src={{imageSrc}} height = "42px" width ="179px">
                                                                             </p>
                                                                         </td>
                                                                         {{/RejectExportReb}}
@@ -1262,7 +1272,8 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 Best Regards,<br />
                                                                                 Green Track™ team
                                                                                 <br />
-                                                                                <img src="cid:logo1" height = "42px" width ="179px">
+                                                                                {{!-- <img src="cid:logo1" height = "42px" width ="179px"> --}}
+                                                                                <img src={{imageSrc}} height = "42px" width ="179px">
                                                                             </p>
                                                                         </td>
                                                                         {{/QueryAlert}}
@@ -1345,7 +1356,8 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 Grasim Industries-Birla Cellulose | Aditya Birla Group <br />
                                                                                 <a href="https://traceability.livaconnect.com/">GreenTrack (livaconnect.com)</a>
                                                                                 <br />
-                                                                                <img src="cid:logo1" height = "42px" width ="179px">
+                                                                                {{!-- <img src="cid:logo1" height = "42px" width ="179px"> --}}
+                                                                                <img src={{imageSrc}} height = "42px" width ="179px">
                                                                             </p>
                                                                         </td>
                                                                         {{/TagRequest}}
@@ -1425,8 +1437,8 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 Grasim Industries-Birla Cellulose | Aditya Birla Group <br />
                                                                                 <a href="https://traceability.livaconnect.com/">GreenTrack (livaconnect.com)</a>
                                                                                 <br />
-                                                                                <img src="cid:logo1" height = "42px" width ="179px">
-
+                                                                                {{!-- <img src="cid:logo1" height = "42px" width ="179px"> --}}
+                                                                                <img src={{imageSrc}} height = "42px" width ="179px">
                                                                                 
                                                                             </p>
                                                                         </td>
@@ -1521,7 +1533,8 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 Best Regards,<br />
                                                                                 Green Track™ team
                                                                                 <br />
-                                                                                <img src="cid:logo1" height = "42px" width ="179px">
+                                                                                {{!-- <img src="cid:logo1" height = "42px" width ="179px"> --}}
+                                                                                <img src={{imageSrc}} height = "42px" width ="179px">
                                                                                 
                                                                             </p>
                                                                         </td>
@@ -1665,7 +1678,8 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 Best Regards,<br />
                                                                                 Green Track™ team
                                                                                 <br />
-                                                                                <img src="cid:logo1" height = "42px" width ="179px">
+                                                                                {{!-- <img src="cid:logo1" height = "42px" width ="179px"> --}}
+                                                                                <img src={{imageSrc}} height = "42px" width ="179px">
                                                                                 
                                                                             </p>
                                                                         </td>

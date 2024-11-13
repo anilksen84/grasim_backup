@@ -1089,9 +1089,9 @@ const cancelShipmentServices = async (value) => {
 
         if (isUpdated == 1) {
           await shipmentDAO.updateOrderStatus({ userId, shipmentOrderId })
-          const data = await shipmentDAO.getInvoiceNumberByShipmentId(value);
-              console.log(data,"I am fetching invoice number");
-              return data[0]['invoice_number'];
+          // const data = await shipmentDAO.getInvoiceNumberByShipmentId(value);
+          //     console.log(data,"I am fetching invoice number");
+          //     return data[0]['invoice_number'];
         }
       } else {
         const consumeProductQty = await shipmentDAO.getConsumeProductQty({
@@ -1105,9 +1105,9 @@ const cancelShipmentServices = async (value) => {
 
         if (isUpdated == 1) {
           await shipmentDAO.updateOrderStatus({ userId, shipmentOrderId })
-          const data = await shipmentDAO.getInvoiceNumberByShipmentId(value);
-              console.log(data,"I am fetching invoice number");
-              return data[0]['invoice_number'];
+          // const data = await shipmentDAO.getInvoiceNumberByShipmentId(value);
+          //     console.log(data,"I am fetching invoice number");
+          //     return data[0]['invoice_number'];
         }
       }
     }
@@ -1156,9 +1156,9 @@ const rejectShipmentServices = async (value) => {
 
         if (isUpdated == 1) {
           await shipmentDAO.updateOrderStatus({ userId, shipmentOrderId })
-          const data = await shipmentDAO.getInvoiceNumberByShipmentId(value);
-          console.log(data,"I am fetching invoice number");
-          return data[0]['invoice_number'];
+          // const data = await shipmentDAO.getInvoiceNumberByShipmentId(value);
+          // console.log(data,"I am fetching invoice number");
+          // return data[0]['invoice_number'];
         }
       } else {
         const consumeProductQty = await shipmentDAO.getConsumeProductQty({
@@ -1172,9 +1172,9 @@ const rejectShipmentServices = async (value) => {
 
         if (isUpdated == 1) {
           await shipmentDAO.updateOrderStatus({ userId, shipmentOrderId })
-          const data = await shipmentDAO.getInvoiceNumberByShipmentId(value);
-          console.log(data,"I am fetching invoice number");
-          return data[0]['invoice_number'];
+          // const data = await shipmentDAO.getInvoiceNumberByShipmentId(value);
+          // console.log(data,"I am fetching invoice number1");
+          // return data[0]['invoice_number'];
         }
       }
     }

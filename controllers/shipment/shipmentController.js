@@ -1343,7 +1343,9 @@ const patchShipment = async (req, res) => {
       filepath: filePath,
     });
 
-    const invoiceNumber = await shipmentServices.cancelShipmentServices(validationData);
+    await shipmentServices.cancelShipmentServices(validationData);
+    const invoiceNumber = await shipmentServices.getInvoiceNumberByShipmentId(validationData);
+
     const emails = await shipmentServices.getShipmentEmailUsersServices({shipmentId});
     console.log(await shipmentServices.getShipmentEmailUsersServices({shipmentId}),"Mail fetch")
     //const emailLists = emails.map((email) => email.email);
@@ -1362,7 +1364,7 @@ const patchShipment = async (req, res) => {
       shipmentId: shipmentId,
       invoiceNumber: invoiceNumber,
       userType: "Buyers",
-      cancelReason : "cancelReason",
+      cancelReason : reason,
       email: emailLists
     };
 
@@ -1379,7 +1381,10 @@ const patchShipment = async (req, res) => {
   else if (req.body.action == SHIPMENTS.REJECT_SHIPMENT) {
     const validationData = await shipmentValidator.cancelShipment.validateAsync({ userId, reason, shipmentId, action });
     logger.info(`${LoggerMessages.infoMessages.entered} rejectShipment`, { filepath: filePath })
-    const invoiceNumber = await shipmentServices.rejectShipmentServices(validationData)
+    await shipmentServices.rejectShipmentServices(validationData)
+    const invoiceNumber = await shipmentServices.getInvoiceNumberByShipmentId(validationData)
+
+    
     const emails = await shipmentServices.getShipmentEmailUsersServices({shipmentId});
     console.log(await shipmentServices.getShipmentEmailUsersServices({shipmentId}),"Mail fetch")
     //const emailLists = emails.map((email) => email.email);
@@ -1392,13 +1397,13 @@ const patchShipment = async (req, res) => {
       orderShipment: true, // ADDING KEY
       usrData: req.user,
       companyKeyId: req.user.companyId,
-      action: "cancelled",
+      action: "rejected",
       subject: EMAIL_SUBJECTS.SHIPMENT_REJECTED,
       //subject: `Shipment placed: invoice number - ${invoiceNumber || "N/A"}`,
       shipmentId: shipmentId,
       invoiceNumber: invoiceNumber,
       userType: "Buyers",
-      cancelReason : "cancelReason",
+      rejectedReason : reason,
       email: emailLists
     };
 
@@ -1543,6 +1548,8 @@ const patchShipment = async (req, res) => {
     filepath: filePath,
   });
 };
+}
+
 
 const patchShipmentById = async (req, res) => {
   const action = req.body;
