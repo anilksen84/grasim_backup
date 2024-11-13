@@ -3958,26 +3958,26 @@ const registerShipmentsForblockChain = async (value) => {
   const shipments = Array.from(shipmentMap.values())
   const shipmentIdVal = shipments[0].shipment_id
   const assetIdVal = shipments[0].asset_id
-  console.log('assetIdVal23',assetIdVal ) 
-  //if(assetIdVal !== '') {
+ // console.log('assetIdVal23',assetIdVal ) 
+  if(assetIdVal !== '' && assetIdVal != null) {
 
-  const obj = { shipment_id: shipmentIdVal, asset_id: assetIdVal, shipment: shipments };
+    const obj = { shipment_id: shipmentIdVal, asset_id: assetIdVal, shipment: shipments };
 
-  const obj2 = JSON.stringify(obj);
+    const obj2 = JSON.stringify(obj);
 
-  //var blockchainPayload = '{"shipment_id" : '+ shipmentIdVal +', "asset_id": '+ assetIdVal +', "shipment" :'+ shipments+' }'
-  //console.log('blockchainPayload',obj2 ) 
-  const auditResult = await AuditTrailDAO.registerShipmentOnBlockchain(obj2)
-  // console.log('blockchainPayload',auditResult.data.error ) 
-  if (auditResult.status == 400) {
-    throw new APIError(httpStatus.SERVICE_UNAVAILABLE, 'BlockChain Error: ' + auditResult.data.error);
-  }
+    //var blockchainPayload = '{"shipment_id" : '+ shipmentIdVal +', "asset_id": '+ assetIdVal +', "shipment" :'+ shipments+' }'
+    //console.log('blockchainPayload',obj2 ) 
+    const auditResult = await AuditTrailDAO.registerShipmentOnBlockchain(obj2)
+    // console.log('blockchainPayload',auditResult.data.error ) 
+    if (auditResult.status == 400) {
+      throw new APIError(httpStatus.SERVICE_UNAVAILABLE, 'BlockChain Error: ' + auditResult.data.error);
+    }
 
-  if (auditResult.status == 500) {
-    throw new APIError(httpStatus.SERVICE_UNAVAILABLE, 'BlockChain Error: ' + auditResult.data.error);
-  }
+    if (auditResult.status == 500) {
+      throw new APIError(httpStatus.SERVICE_UNAVAILABLE, 'BlockChain Error: ' + auditResult.data.error);
+    }
 
-  //  } 
+  } 
 
 
 }
