@@ -693,7 +693,7 @@ const receiveShipment = async (results) => {
 
     const shipmentProducts =
       await shipmentDAO.getShipmentProductsWithLotsByShipmentId(results.shipmentId);
-      console.log('shipmentProducts',shipmentProducts)
+    console.log('shipmentProducts', shipmentProducts)
     // console.log("shipmentProducts getShipmentProductsWithLotsByShipmentId shipmentProducts", shipmentProducts)
     let stockLotsId = await getNextIdToInsert("stock_lot_id", "stock_lots");
     let shipmentProductQty = 0;
@@ -786,7 +786,7 @@ const receiveShipment = async (results) => {
         console.log("AT LAST fibreQuantitiesArr", fibreQuantitiesArr, "fibreNamesArr", fibreNamesArr);
         stockLotsId += 1;
         shipmentProductQty += parseInt(prod.product_qty_received);
-        console.log('stockQtyCheck',prod.product_qty_received)
+        console.log('stockQtyCheck', prod.product_qty_received)
         await shipmentDAO.insertStockLotDataFromShipmentProductTableByShipmentId(
           stockLotsId,
           prod.shipment_product_lot_no,
@@ -3343,21 +3343,22 @@ const validateShipmentLotExistenceServices = async (value) => {
 };
 
 const getShipmentIdByAssetsIdServices = async (value) => {
-  try {
-    // CHECK IF THE DATA EXISTS IS BLOCKCHAIN
-    const blockResult = await AuditTrailDAO.getAllAuditTrailDataFromBlockchain(value.assetsId)
-    console.log("BLOCK RESULT ---> ", blockResult)
+  // try {
+  // CHECK IF THE DATA EXISTS IS BLOCKCHAIN
+  // const blockResult = await AuditTrailDAO.getAllAuditTrailDataFromBlockchain(value.assetsId)
+  // console.log("BLOCK RESULT ---> ", blockResult)
 
-    const result = await shipmentDAO.getShipmentIdByAssetsId(value);
+  const result = await shipmentDAO.getShipmentIdByAssetsId(value);
 
-    // CHECK IF THE SHIPMENT IDs ARE SAME IN BOTH CASE 
-    // OPTIONAL
-    if (result.length > 0 && blockResult?.value?.shipment[blockResult.value.shipment.length - 1]?.shipment_id == result[0]?.shipment_id) {
-      const shipmentId = result[0].shipment_id;
+  // CHECK IF THE SHIPMENT IDs ARE SAME IN BOTH CASE 
+  // OPTIONAL
+  // if (result.length > 0 && blockResult?.value?.shipment[blockResult.value.shipment.length - 1]?.shipment_id == result[0]?.shipment_id) {
+  if (result.length > 0) {
+    const shipmentId = result[0].shipment_id;
 
-      const shipmentTraceData = await getShipmentTraceForAssetIdService({ shipmentId: shipmentId });
+    const shipmentTraceData = await getShipmentTraceForAssetIdService({ shipmentId: shipmentId });
 
-      const shipmentMap = new Map();
+    const shipmentMap = new Map();
     shipmentTraceData.map((shipment) => {
       const {
         shipment_id,
@@ -3496,16 +3497,22 @@ const getShipmentIdByAssetsIdServices = async (value) => {
     })
     const shipments = Array.from(shipmentMap.values())
     return ['shipmentTrace', shipments]
-    } else {
-      // throw new APIError(httpStatus.NOT_FOUND, "Shipment Id not Found ");
-      const orders = await orderServices.getOrderTraceService({ orderId: value.orderId });
-      return ['orderTrace', orders]
-    }
-  } catch (err) {
+  }
+  else {
     const orders = await orderServices.getOrderTraceService({ orderId: value.orderId });
     return ['orderTrace', orders]
   }
-};
+}
+// else {
+//   // throw new APIError(httpStatus.NOT_FOUND, "Shipment Id not Found ");
+//   const orders = await orderServices.getOrderTraceService({ orderId: value.orderId });
+//   return ['orderTrace', orders]
+// }
+// } catch (err) {
+//   const orders = await orderServices.getOrderTraceService({ orderId: value.orderId });
+//   return ['orderTrace', orders]
+// }
+
 
 const getShipmentProductsByOrderIdServices = async (value) => {
   const createdDate = await shipmentDAO.getShipmentCreatedDate(value);
@@ -3951,26 +3958,26 @@ const registerShipmentsForblockChain = async (value) => {
   const shipments = Array.from(shipmentMap.values())
   const shipmentIdVal = shipments[0].shipment_id
   const assetIdVal = shipments[0].asset_id
-  console.log('assetIdVal23',assetIdVal ) 
-  //if(assetIdVal !== '') {
+ // console.log('assetIdVal23',assetIdVal ) 
+  if(assetIdVal !== '' && assetIdVal != null) {
 
-      const obj = { shipment_id: shipmentIdVal, asset_id: assetIdVal, shipment: shipments };
+    const obj = { shipment_id: shipmentIdVal, asset_id: assetIdVal, shipment: shipments };
 
-      const obj2 = JSON.stringify(obj);
+    const obj2 = JSON.stringify(obj);
 
-      //var blockchainPayload = '{"shipment_id" : '+ shipmentIdVal +', "asset_id": '+ assetIdVal +', "shipment" :'+ shipments+' }'
-      //console.log('blockchainPayload',obj2 ) 
-      const auditResult = await AuditTrailDAO.registerShipmentOnBlockchain(obj2)
-     // console.log('blockchainPayload',auditResult.data.error ) 
-      if (auditResult.status == 400) {
-        throw new APIError(httpStatus.SERVICE_UNAVAILABLE, 'BlockChain Error: ' + auditResult.data.error);
-      }
+    //var blockchainPayload = '{"shipment_id" : '+ shipmentIdVal +', "asset_id": '+ assetIdVal +', "shipment" :'+ shipments+' }'
+    //console.log('blockchainPayload',obj2 ) 
+    const auditResult = await AuditTrailDAO.registerShipmentOnBlockchain(obj2)
+    // console.log('blockchainPayload',auditResult.data.error ) 
+    if (auditResult.status == 400) {
+      throw new APIError(httpStatus.SERVICE_UNAVAILABLE, 'BlockChain Error: ' + auditResult.data.error);
+    }
 
-      if (auditResult.status == 500) {
-          throw new APIError(httpStatus.SERVICE_UNAVAILABLE, 'BlockChain Error: ' + auditResult.statusText);
-      }
+    if (auditResult.status == 500) {
+      throw new APIError(httpStatus.SERVICE_UNAVAILABLE, 'BlockChain Error: ' + auditResult.data.error);
+    }
 
-//  } 
+  } 
 
 
 }
