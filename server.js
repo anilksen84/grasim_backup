@@ -7,7 +7,8 @@ import app from './app.js';
 import { gracefulShutdown } from './utils/graceful-shutdown.js';
 import { logger } from './config/logger.js';
 
-const port = process.env.APP_PORT || 3200;
+// const port = process.env.APP_PORT || 3200;
+const port = process.env.APP_PORT || 8080;
 
 const server = app.listen(port, () => {
   logger.info(`App running on port ${port}...`);
