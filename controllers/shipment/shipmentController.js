@@ -872,7 +872,7 @@ const updateShipmentProductReceQty = async (req, res) => {
     });
 
   const entityData = new ShipmentProductEntityMapper().map(validationData);
-  console.log("entityData", entityData);
+  //console.log("entityData", entityData);
 
   const result = await shipmentServices.updateShipmentProductReceQtyServices(
     entityData
@@ -1490,7 +1490,10 @@ const patchShipment = async (req, res) => {
        console.log("emailData",emailData)
        emailController.sendEmail(emailData)
        console.log("emails",emails)
-    }
+    // const result = await shipmentServices.placeShipmentServices(validationData)
+    // if(result) {
+    //       await shipmentServices.registerShipmentsForblockChain(validationData)
+    // }
     console.log("result", result)
     res.status(httpStatus.OK).send({
       error: 0,

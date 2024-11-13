@@ -15,6 +15,7 @@ const emailPort = process.env.EMAIL_PORT || 1025
 // const emailHost = 'greentrack-vm.centralindia.cloudapp.azure.com'
 // const emailPort = 1025
 
+console.log("process.env", process.env)
 // CREATING A TRANSPORT USING NODE MAILER AND ADDING CREDENTIALS
 const transport = nodemailer.createTransport({
     // host: process.env.EMAIL_HOST,
@@ -29,6 +30,7 @@ const transport = nodemailer.createTransport({
 
 // FUNCTION TO SEND EMAIL
 const sendEmail = async (data) => {
+    console.log("process.env.EMAIL_HOST", process.env)
     // ADDING CC MAIL LIST 
     var indiaCcMaillist = 'birlatest.in@adityabirla.com,greentrack@adityabirla.com,gt.support@adityabirla.com';
 

@@ -143,24 +143,24 @@ const insertAuditTrail = async (value) => {
         sd_invoice_number_col ,  sd_MoT_col , sd_country_col ,
         sd_state_col , sd_city_col , sd_buyer_country_col ,
         sd_buyer_state_col , sd_buyer_city_col , sd_shipment_date_col , 
-        sd_received_date_col ,  pd_product_col ,  pd_quantity_col , 
+        sd_received_date_col ,  pd_product_col ,  pd_quantity_col , pd_unit_col ,
          pd_description_col ,  tier_brand , tier_garmentor , tier_ffm , tier_gfm , tier_pulp , tier_forest , tier_birla , tier_spinner , tier_trader , tier_integrated_player , tier_buying_house , tier_yarn_dyer ,
         tier_invoice_number_col ,  tier_MoT_col , tier_seller_country_col ,
         tier_seller_state_col , tier_seller_city_col , tier_buyer_country_col ,
         tier_buyer_state_col , tier_buyer_city_col , tier_shipment_date_col , 
-        tier_received_date_col ,  tier_product_col ,  tier_quantity_col , 
+        tier_received_date_col ,  tier_product_col ,  tier_quantity_col , tier_unit_col ,
           tier_description_col , 
         modified_by ,  modified_date )
 VALUES ((Select MAX(audit_display_preference_id) from audit_display_preference)+1, $companyId, $sdSellerCol, $sdBuyerCol, 
        $sdInvoiceNumberCol, $sdMotCol,$sdCountryCol,
        $sdStateCol,$sdCityCol,$sdBuyerCountryCol,
        $sdBuyerStateCol,$sdBuyerCityCol,$sdShipmentDateCol, 
-       $sdReceivedDateCol, $pdProductCol, $pdQuantityCol, 
+       $sdReceivedDateCol, $pdProductCol, $pdQuantityCol, $pdUnitCol,
         $pdDescriptionCol, $tierBrand,$tierGarmentor,$tierFfm,$tierGfm,$tierPulp,$tierForest,$tierBirla,$tierSpinner,$tierTrader,$tierIntegratedPlayer,$tierBuyingHouse,$tierYarnDyer,
        $tierInvoiceNumberCol, $tierMotCol,$tierSellerCountryCol,
        $tierSellerStateCol,$tierSellerCityCol,$tierBuyerCountryCol,
        $tierBuyerStateCol,$tierBuyerCityCol,$tierShipmentDateCol, 
-       $tierReceivedDateCol, $tierProductCol, $tierQuantityCol, 
+       $tierReceivedDateCol, $tierProductCol, $tierQuantityCol, $tierUnitCol, 
         $tierDescriptionCol,
        $userId, now()
        );`,
@@ -188,6 +188,7 @@ const updateAuditTrail = async (value) => {
         sd_received_date_col = $sdReceivedDateCol,
         pd_product_col = $pdProductCol,
         pd_quantity_col = $pdQuantityCol,
+        pd_unit_col = $pdUnitCol,
         pd_description_col = $pdDescriptionCol,
         tier_brand = $tierBrand,
         tier_garmentor = $tierGarmentor,
@@ -212,6 +213,7 @@ const updateAuditTrail = async (value) => {
         tier_shipment_date_col = $tierShipmentDateCol,
         tier_received_date_col = $tierReceivedDateCol,
         tier_product_col = $tierProductCol,
+        tier_unit_col = $tierUnitCol,
         tier_quantity_col = $tierQuantityCol,
         tier_description_col = $tierDescriptionCol,
         
@@ -267,6 +269,7 @@ const getAllShipmentDataFromBlockchain = async () => {
 
 // Function to get all audit trail data from the blockchain
 const getAllAuditTrailDataFromBlockchain = async (assetId) => {
+    console.log("ASSET ID IS ", assetId)
     const httpsAgent = new https.Agent({
         rejectUnauthorized: false
     });
@@ -277,7 +280,7 @@ const getAllAuditTrailDataFromBlockchain = async (assetId) => {
         },
         httpsAgent: httpsAgent
     })
-    //   console.log('Response from block is', response.data)
+    console.log('Response from block is', response.data)
     return response.data;
 }
 
@@ -286,20 +289,28 @@ const registerShipmentOnBlockchain = async (value) => {
     const httpsAgent = new https.Agent({
         rejectUnauthorized: false
     });
-     
-    
-    const response = await axios.post(`${BLOCKCHAIN_URL}/registerShipment`, 
-        
-        value,
-        {
-       
-        headers: {
-            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36',
-            'Content-Type': 'application/json'
-        },
-        httpsAgent: httpsAgent
-    })
-    return response;
+
+    try {
+        const response = await axios.post(`${BLOCKCHAIN_URL}/registerShipment`,
+
+            value,
+            {
+
+                headers: {
+                    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36',
+                    'Content-Type': 'application/json'
+                },
+                httpsAgent: httpsAgent
+
+
+            });
+        return response;
+    } catch (error) {
+        console.log(error.response); // this is the main part. Use the response property from the error object
+
+        return error.response;
+    }
+
 }
 
 // Function to delete/remove shipment from the Blockchain

@@ -905,9 +905,11 @@ const getShipmentLots = async (value) => {
                                                 spl.consume_product_qty,
                                                 sl.product_uom,
                                                 spl.consume_stock_lot_id,
-                                                sl.blend_percentage
+                                                sl.blend_percentage,
+												                        s.invoice_number
                                                 FROM shipment_product_lots spl
                                                     INNER JOIN stock_lots sl ON sl.stock_lot_id = spl.consume_stock_lot_id  
+													                          INNER JOIN shipment s ON sl.shipment_id = s.shipment_id 
                                                     INNER JOIN product p ON p.product_id = sl.product_id
                                                     WHERE spl.is_deleted = 0
                                                         AND spl.shipment_product_id = $shipmentProductId;`,
@@ -1065,9 +1067,10 @@ const getTracerResult = async (value) => {
                                         st.product_id,
                                         st.product_name,
                                         st.product_description,
-                                        st.product_qty,
+                                        CAST (st.product_qty AS DOUBLE PRECISION),
+                                        
                                         st.product_uom,
-                                        st.blend_percentage,
+                                        trim(TO_CHAR(st.blend_percentage,'9999')) as blend_percentage,
                                         st.fibre_product_names,
                                         st.fibre_product_qty_per_unit,
                                         st.birla_fibre_names,
@@ -1107,9 +1110,10 @@ const getTracerResult = async (value) => {
                                         null, order_number, null,
                                         product_name,
                                         product_description,
-                                        product_qty,
+                                        CAST (product_qty AS DOUBLE PRECISION),
+                                       
                                         product_uom,
-                                        blend_percentage,
+                                        trim(TO_CHAR(blend_percentage,'9999')) as blend_percentage,
                                          '',
                                         '',
                                         '',
@@ -2456,11 +2460,11 @@ const downloadIncomingShipments = async (
                                     shipment.asset_id,
                                     (
                                         CASE
-                                            WHEN is_shipped = 1 AND shipment.is_cancelled = 1 THEN 'Rejected'
+                                            WHEN is_shipped = 1 AND shipment.is_cancelled = 1 THEN 'Cancelled'
                                             WHEN is_shipped = 1 AND is_received = 1 THEN 'Received'					
-                                            WHEN is_shipped = 1 THEN 'Shipped'
+                                            WHEN is_shipped = 1 and shipment.is_cancelled = 0 AND shipment.is_rejected = 0 THEN 'Shipped'
                                             WHEN is_received = 1 THEN 'Received'
-                                            WHEN shipment.is_cancelled = 1 THEN 'Rejected'
+                                            WHEN shipment.is_rejected = 1 THEN 'Rejected'
                                             ELSE 'Open'
                                         END 
                                     ) as status,
@@ -2549,11 +2553,12 @@ const downloadOutgoingShipments = async (
                                             (
                                                 CASE
                                                    
-                                                WHEN shipment.is_shipped = 1 AND shipment.is_cancelled = 1 THEN 'Rejected'
+                                                WHEN shipment.is_shipped = 1 AND shipment.is_cancelled = 1 THEN 'Cancelled'
+                                                WHEN shipment.is_shipped = 1 AND shipment.is_rejected = 1 THEN 'Rejected'
                                                 WHEN shipment.is_shipped = 1 AND shipment.is_received = 1 THEN 'Received'
                                                 WHEN shipment.is_shipped = 1 THEN 'Shipped'
                                                 WHEN shipment.is_received = 1 THEN 'Received'
-                                                WHEN shipment.is_cancelled = 1 THEN 'Rejected'
+                                                WHEN shipment.is_cancelled = 1 THEN 'Cancelled'
                                                 ELSE 'Open'
                                                 END 
                                             ) as Status,
@@ -3121,6 +3126,7 @@ const insertStockLotDataFromShipmentProductTableByShipmentId = async (
   birlaFibreQuantitiesPerUnit,
   t
 ) => {
+  console.log(" stockQty,", product_qty_received);
   console.log(" fibreProductNames, fibreProductQuantitiesPerUnit,", fibreProductNames, fibreProductQuantitiesPerUnit);
   return await sequelize.query(
     `INSERT INTO stock_lots (stock_lot_id, lot_number, shipment_id, 
@@ -3342,7 +3348,7 @@ const addShipmentProductFromForestProductMapping = async (
             fpm.product_id as product_id,
             forest_product_qty as product_qty ,
             'odmt', sp.blend_percentage,sp.product_qty,
-            0, now(), $2            
+            sp.product_qty, now(), $2            
             FROM forest_product_mapping fpm 
             INNER JOIN shipment_product sp 
             ON (sp.shipment_id= $1)
@@ -4536,6 +4542,7 @@ const insertProduct = async (value) => {
   return true;
 };
 
+// TODO: To handle order status updation if shipment is done but not received.
 const checkTotalReceiveQty = async (value) => {
   console.log(value);
   const res = await sequelize.query(
@@ -5090,10 +5097,21 @@ await sequelize.query(`INSERT INTO shipment_product_lots (shipment_product_lot_i
 // STOCK DEDUCTION IN CSV- TO UPDATE THE PRODUCT CONSUME QUANTITY
 const updateStockLots = async (values, t) => {
   return await sequelize.query(
-    `UPDATE stock_lots
-      SET product_consume_qty = product_consume_qty + temp_data.new_quantity
-      FROM (VALUES ${values}) AS temp_data(stock_lot_id, product_id, new_quantity)
-      WHERE stock_lots.stock_lot_id = temp_data.stock_lot_id AND stock_lots.product_id = temp_data.product_id;`,
+    `WITH temp_data (stock_lot_id, product_id, new_quantity) AS (
+  VALUES ${values}
+),
+summed_data AS (
+  SELECT t.stock_lot_id, t.product_id, SUM(t.new_quantity) AS new_quantity
+  FROM temp_data AS t
+  GROUP BY t.stock_lot_id, t.product_id
+)
+
+UPDATE stock_lots
+SET product_consume_qty = product_consume_qty + summed_data.new_quantity
+FROM summed_data
+WHERE stock_lots.stock_lot_id = summed_data.stock_lot_id 
+  AND stock_lots.product_id = summed_data.product_id;
+`,
     {
       type: QueryTypes.UPDATE,
       transaction: t,
@@ -5208,7 +5226,8 @@ const registerShipmentWithNoassetId = async(value) => {
                                         st.product_description,
                                         st.product_qty,
                                         st.product_uom,
-                                        st.blend_percentage,
+                                        CAST (st.product_qty AS DOUBLE PRECISION),
+                                        trim(TO_CHAR(st.blend_percentage,'9999')) as blend_percentage,
                                         st.fibre_product_names,
                                         st.fibre_product_qty_per_unit,
                                         st.birla_fibre_names,
