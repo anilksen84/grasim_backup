@@ -1064,13 +1064,17 @@ const getTracerResult = async (value) => {
                                         s.received_date,
                                         o.order_id,
                                         o.order_number,
+                                        o.created_date as order_created_date,
                                         st.product_id,
                                         st.product_name,
                                         st.product_description,
                                         CAST (st.product_qty AS DOUBLE PRECISION),
-                                        
+                                        CAST (st.product_qty_received AS DOUBLE PRECISION),
                                         st.product_uom,
                                         trim(TO_CHAR(st.blend_percentage,'9999')) as blend_percentage,
+                                        st.consume_product_name,
+                                        st.consume_product_qty,
+                                        st.consume_product_uom,
                                         st.fibre_product_names,
                                         st.fibre_product_qty_per_unit,
                                         st.birla_fibre_names,
@@ -1107,14 +1111,17 @@ const getTracerResult = async (value) => {
                                         shipment_transport_mode, null, seller_company_name, seller_company_type_name,
                                         buyer_company_key_id, buyer_company_name, buyer_company_type_name,
                                         null, null,null,null, shipment_date, null,
-                                        null, order_number, null,
+                                        null, order_number, null, null,
                                         product_name,
                                         product_description,
                                         CAST (product_qty AS DOUBLE PRECISION),
-                                       
+                                        null,
                                         product_uom,
                                         trim(TO_CHAR(blend_percentage,'9999')) as blend_percentage,
-                                         '',
+                                        '',
+                                        null,
+                                        '',
+                                        '',
                                         '',
                                         '',
                                         '',
@@ -2657,7 +2664,7 @@ const getIncomingShipments = async (
 				WHEN is_shipped = 1 AND shipment.is_cancelled = 1 THEN 'Cancelled'
                 WHEN is_shipped = 1 AND shipment.is_rejected = 1 THEN 'Rejected'                
                 WHEN is_shipped = 1 AND is_received = 1 THEN 'Received'					
-				WHEN is_shipped = 1  THEN 'Shipped'
+				        WHEN is_shipped = 1  THEN 'Shipped'
                 WHEN is_received = 1 THEN 'Received'
                 WHEN shipment.is_cancelled = 1 THEN 'Cancelled'
                 ELSE 'Open'

@@ -30,7 +30,6 @@ const transport = nodemailer.createTransport({
 
 // FUNCTION TO SEND EMAIL
 const sendEmail = async (data) => {
-    console.log("process.env.EMAIL_HOST", process.env)
     // ADDING CC MAIL LIST 
     var indiaCcMaillist = 'birlatest.in@adityabirla.com,greentrack@adityabirla.com,gt.support@adityabirla.com';
 
