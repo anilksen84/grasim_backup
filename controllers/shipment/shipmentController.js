@@ -1835,10 +1835,11 @@ const getUom = async (req, res) => {
 };
 const getBuyerCompanies = async (req, res) => {
   const companyKeyId = req.user.companyId;
+  const companyTypeId = req.user.companyTypeId;
   logger.info(`${LoggerMessages.infoMessages.entered} getBuyerCompanies`, {
     filepath: filePath,
   });
-  const result = await shipmentServices.getBuyerCompanies({ companyKeyId });
+  const result = await shipmentServices.getBuyerCompanies({ companyKeyId, companyTypeId });
   res
     .status(httpStatus.OK)
     .send({ error: 0, msg: SHIPMENTS.GET_BUYER, data: result });

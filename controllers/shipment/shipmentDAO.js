@@ -4225,12 +4225,14 @@ const getBuyerCompanies = async (value) => {
 										WHERE company_key_id=$companyKeyId)
 						) AND vwc.is_external = 0 AND vwc.company_key_id <> $companyKeyId
                         AND  c.is_active = 1 AND vwc.company_key_id <> 1636
+                        ${value.companyTypeId == 5 ? "AND vwc.company_type_name <> 'Trader'" : ""}
                         UNION
 	SELECT vwc1.company_key_id, vwc1.company_name, vwc1.company_type_shortname , vwc1.company_type_name 
 		FROM vw_companies vwc1
         INNER JOIN company_vendor_mapping cvm ON vwc1.company_key_id = cvm.vendor_company_key_id
         AND vwc1.is_external = 1 AND cvm.company_key_id=$companyKeyId
-        AND vwc1.company_key_id <> $companyKeyId ;`,
+        AND vwc1.company_key_id <> $companyKeyId 
+        ${value.companyTypeId == 5 ? "AND vwc1.company_type_name <> 'Trader'" : ""};`,
     {
       bind: value,
       type: QueryTypes.SELECT,
