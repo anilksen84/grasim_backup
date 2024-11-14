@@ -1088,7 +1088,10 @@ const cancelShipmentServices = async (value) => {
         const isUpdated = await shipmentDAO.updateStockFirst({ shipmentId });
 
         if (isUpdated == 1) {
-          await shipmentDAO.updateOrderStatus({ userId, shipmentOrderId });
+          await shipmentDAO.updateOrderStatus({ userId, shipmentOrderId })
+          // const data = await shipmentDAO.getInvoiceNumberByShipmentId(value);
+          //     console.log(data,"I am fetching invoice number");
+          //     return data[0]['invoice_number'];
         }
       } else {
         const consumeProductQty = await shipmentDAO.getConsumeProductQty({
@@ -1101,7 +1104,10 @@ const cancelShipmentServices = async (value) => {
         });
 
         if (isUpdated == 1) {
-          await shipmentDAO.updateOrderStatus({ userId, shipmentOrderId });
+          await shipmentDAO.updateOrderStatus({ userId, shipmentOrderId })
+          // const data = await shipmentDAO.getInvoiceNumberByShipmentId(value);
+          //     console.log(data,"I am fetching invoice number");
+          //     return data[0]['invoice_number'];
         }
       }
     }
@@ -1149,7 +1155,10 @@ const rejectShipmentServices = async (value) => {
         const isUpdated = await shipmentDAO.updateStockFirst({ shipmentId });
 
         if (isUpdated == 1) {
-          await shipmentDAO.updateOrderStatus({ userId, shipmentOrderId });
+          await shipmentDAO.updateOrderStatus({ userId, shipmentOrderId })
+          // const data = await shipmentDAO.getInvoiceNumberByShipmentId(value);
+          // console.log(data,"I am fetching invoice number");
+          // return data[0]['invoice_number'];
         }
       } else {
         const consumeProductQty = await shipmentDAO.getConsumeProductQty({
@@ -1162,7 +1171,10 @@ const rejectShipmentServices = async (value) => {
         });
 
         if (isUpdated == 1) {
-          await shipmentDAO.updateOrderStatus({ userId, shipmentOrderId });
+          await shipmentDAO.updateOrderStatus({ userId, shipmentOrderId })
+          // const data = await shipmentDAO.getInvoiceNumberByShipmentId(value);
+          // console.log(data,"I am fetching invoice number1");
+          // return data[0]['invoice_number'];
         }
       }
     }
@@ -1170,6 +1182,71 @@ const rejectShipmentServices = async (value) => {
 
   return 1;
 };
+
+// const placeShipmentServices = async (value) => {
+//   const userId = value.userId
+//   const shipmentId = value.shipmentId
+
+//   let b_result = 0;
+
+//   const checkExist = await shipmentDAO.extVendorShipmentCount({ shipmentId })
+
+//   if (checkExist > 0) {
+
+//     const checkExist2 = await shipmentDAO.extVendorShipmentProductCount({ shipmentId })
+
+//     if (checkExist2 < 1) {
+
+//       b_result = 2;
+//     }
+
+//   }
+
+//   if (b_result == 0) {
+
+//     // update shipment flag ans shipment date against shipment id
+//     await sequelize.transaction(async (t) => {
+
+//       const updateStatus = await shipmentDAO.updateShipmentStatus({ userId, shipmentId }, t);  // UPDATING SHIPMENT STATUS TO SHIPPED
+
+//       if (updateStatus == 1) {
+
+
+//         const checkExist2 = await shipmentDAO.checkStockLotsCount({ shipmentId }, t)
+
+//         if (checkExist2.length > 1) { //EXECUTES IF THERE IS MULTIPLE STOCKS CONSUMED IN THE SHIPMENT
+
+//           const result = await shipmentDAO.updateAddStockPlace({ shipmentId }, t)
+
+//           if (result == 1) {
+//             // return 1;
+//             const data = await shipmentDAO.getInvoiceNumberByShipmentId(value);
+//             return data[0]['invoice_number'];
+//           }
+
+//         } else {
+
+//           const consumeProductQty = await shipmentDAO.getConsumeProductQty({ shipmentId }, t)
+
+//           const result = await shipmentDAO.updateAddStockPlaceSecond({ consumeProductQty, shipmentId }, t)
+
+//           if (result == 1) {
+//            // return 1;
+//            const data = await shipmentDAO.getInvoiceNumberByShipmentId(value);
+//             return data[0]['invoice_number'];
+//           }
+//         }
+
+//       }
+      
+//     })
+
+//   }
+
+//   // const data = await shipmentDAO.getInvoiceNumberByShipmentId(value);
+//   // return data[0]['invoice_number'];
+
+// }
 
 const placeShipmentServices = async (value) => {
   const { userId, companyId, companyTypeId, shipmentId, isLinked } = value;
@@ -1180,13 +1257,10 @@ const placeShipmentServices = async (value) => {
     errors = [],
     errorCount = 0;
 
+  // Check if the shipment exists and meets certain conditions
   const checkExist = await shipmentDAO.extVendorShipmentCount({ shipmentId });
-
   if (checkExist > 0) {
-    const checkExist2 = await shipmentDAO.extVendorShipmentProductCount({
-      shipmentId,
-    });
-
+    const checkExist2 = await shipmentDAO.extVendorShipmentProductCount({ shipmentId });
     if (checkExist2 < 1) {
       b_result = 2;
     }
@@ -1386,9 +1460,19 @@ const placeShipmentServices = async (value) => {
     //   result = error.message;
     // });
     // return errors.length > 0 ? errors : result;
+
     return result;
+   
   }
 };
+
+
+const getInvoiceNumberByShipmentId = async (value) => {
+  console.log(value,"I am fetching");
+  return await shipmentDAO.getInvoiceNumberByShipmentId(value)
+      
+}
+
 
 const placeShipmentCsvServices = async (value) => {
   const userId = value.userId;
@@ -4761,5 +4845,6 @@ export default {
   generateOrderCsv,
   uploadShipmentQADocument,
   registerShipmentsForblockChain,
-  shipmentBulkUpload
+  shipmentBulkUpload,
+  getInvoiceNumberByShipmentId
 };
