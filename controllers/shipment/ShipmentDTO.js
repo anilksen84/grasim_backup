@@ -36,6 +36,7 @@ class ShipmentDTO {
     forestCompanyKeyId
     linkForestCompanyName
     supplierCompanyKeyId2
+    shipmentCompanyKeyId
     sellerCompany = new CompanyDTO()
     buyerCompany = new CompanyDTO()
    

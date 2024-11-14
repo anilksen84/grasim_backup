@@ -48,7 +48,9 @@ class  OrderDTOMapper extends IDTOMapper{
         if(productData != undefined){
             orderDto.orderProducts = productData.map((product) => new OrderProductDTOMapper().map(product))
         } else if(orderData.product_name != undefined){
-                const productArray = [ {product_name:orderData.product_name, product_description:orderData.product_description, product_qty:orderData.product_qty, product_uom:orderData.product_uom, glm:orderData.glm, mpg:orderData.mpg,gpg:orderData.gpg}]
+                const productArray = [ {product_name:orderData.product_name, product_description:orderData.product_description, product_qty:orderData.product_qty, product_uom:orderData.product_uom, glm:orderData.glm, mpg:orderData.mpg,gpg:orderData.gpg, 
+                    count_value:orderData.count_value, birla_fibre_name:orderData.birla_fibre_name, 
+                    product_classification:orderData.product_classification}]
                 orderDto.orderProducts = productArray.map((product) => new OrderProductDTOMapper().map(product))
             } else {
                 orderDto.orderProducts = []

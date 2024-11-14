@@ -96,7 +96,7 @@ const getStockLotsByShipmentProductId = async(results)=>{
   } else if(shipmentProduct?.selected_process.endsWith('SPG')){
     results.productTypeId = 1
   } else {
-    results.productTypeId = shipmentProduct.product_type_id === 1 ? 0 : shipmentProduct.product_type_id - 1;
+    results.productTypeId = shipmentProduct.product_type_id === 2 || shipmentProduct.product_type_id === 3 || shipmentProduct.product_type_id === 4 || shipmentProduct.product_type_id === 5 ? shipmentProduct.product_type_id - 1 : 0 ;
   }
   return await stocksDAO.getStockLotsByShipmentProductId(results); 
 }

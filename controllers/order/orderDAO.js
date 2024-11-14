@@ -137,6 +137,17 @@ const getOrderIdByOrderNumber = async (value) => {
         });
 }
 
+// DAO TO GET ORDER NUMBER AND OTHER FIELDS(IF REQ) FOR AUTO-EMAIL ALERT
+const getOrderNumberByOrderId = async (value) => {
+    return await sequelize.query(`SELECT order_number FROM orders
+    WHERE 	order_id = $orderId
+    AND is_deleted = 0`,
+        {
+            bind: value,
+            type: QueryTypes.SELECT
+        });
+}
+
 const getOrderIdByOrderNumberCSV = async (value) => {
     console.log("LINKed", value)
     const res = await sequelize.query(`SELECT order_id FROM orders
@@ -630,7 +641,12 @@ const downloadIncomingOrders = async (value) => {
             ELSE 'Not Linked'
          END) AS order_stage,
           (CASE
-            WHEN orders.order_status = 'Cancelled' THEN 'Declined'
+            When orders.order_description = 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by = orders.modified_by THEN 'Declined'
+            When orders.order_description = 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by != orders.modified_by THEN 'Cancelled'
+            WHEN orders.order_description != 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by != orders.modified_by THEN 'Declined'
+            WHEN orders.order_description != 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by = orders.modified_by THEN 'Cancelled'
+            WHEN orders.order_status = 'Fulfilled' THEN 'Fulfilled'
+            WHEN orders.order_status = 'Cancelled' THEN 'Cancelled'
             ELSE orders.order_status
         END) AS order_status,
         orders.is_order_placed,
@@ -645,10 +661,16 @@ const downloadIncomingOrders = async (value) => {
         orders.is_read,
         orders.order_expected_date,
         p.product_name,
+        p.count_value,
+        p.birla_fibre_name,
+        p.product_classification,
         op.product_description,
         op.product_qty,
         op.product_uom,
         op.blend_percentage,
+        p.count_value,
+        p.birla_fibre_name,
+        p.product_classification,
         op.GLM,
         op.MPG,
         op.GPG,
@@ -871,7 +893,14 @@ const downloadOutgoingOrders = async (value) => {
         vwc1.parent_company_id as sender_parent_company_id,
         pc.company_name as sender_parent_company_name,
         orders.order_date, orders.order_expected_date, orders.order_description, 
-        orders.order_status, 
+        (CASE
+                   When orders.order_description = 'AUTO-GENERATED Order by system' AND order_status = 'Cancelled' and orders.created_by = orders.modified_by THEN 'Declined'
+                   When orders.order_description = 'AUTO-GENERATED Order by system' AND order_status = 'Cancelled' and orders.created_by != orders.modified_by THEN 'Cancelled'
+                    WHEN orders.order_description != 'AUTO-GENERATED Order by system' AND order_status = 'Cancelled' and orders.created_by = orders.modified_by THEN 'Cancelled'
+                    WHEN orders.order_description != 'AUTO-GENERATED Order by system' AND order_status = 'Cancelled' and orders.created_by != orders.modified_by THEN 'Declined'
+                    
+                    ELSE orders.order_status
+                END) AS order_status,
          (CASE 
             WHEN orders.order_status = 'Fulfilled' THEN 'Completed'
             WHEN orders.order_status = 'Cancelled' THEN 'Cancelled'
@@ -891,6 +920,9 @@ const downloadOutgoingOrders = async (value) => {
         op.product_qty,
         op.product_uom,
         op.blend_percentage,
+        p.count_value,
+        p.birla_fibre_name,
+        p.product_classification,
         op.GLM,
         op.MPG,
         op.GPG,
@@ -1714,8 +1746,27 @@ export default {
     insertDataOrderProduct, getCompanyTypeShortName, saveProductTypeIds, insertProductByProductName, getProductIdByProductName,
     getOrderLinkingId, updateOrderLinking, insertOrderLinking, getId, getOrderCompanyKeyId, getCountProductByProductName,
     getIncomingOrders, getOutgoingOrders, cancelOrder, placeOrder, getAssetIdByLinkedId, updateOrderForLinkOrder, checkOrderExists,
-    getCompanyTypeShortNameFromCompanyKeyID, getOrderStdQtyMeter, getOrderStdQtyKg, getOrderStdQtyPieces, getSupplierCompanyKeyIdFromOrderID,
+    // getCompanyTypeShortNameFromCompanyKeyID, getOrderStdQtyMeter, getOrderStdQtyKg, getOrderStdQtyPieces, getSupplierCompanyKeyIdFromOrderID,
+    // getLinkedOrderIDByOrderId, getOrderProcessFlowByOrderID, getNewIncomingOrdersCount, updateOrderRead, generateOrder, downloadIncomingOrders,
+    // downloadOutgoingOrders, getSupplierCompanies, getSupplierType, getUomWithoutType, getUomWithType, getIncomingOrdersCount, getOutgoingOrdersCount,
+    //  getLinkingOrdersList, getOrderLinkingCount, deleteCsvData, getOrderUploadData, getCsvCount, getOrderCompanyIdBylinkedNumber, getOrderIdByOrderNumber,
+    //   getCountOrderByOrderNumber, updateCsv, deleteIdsByMinId, updateQtyByMinId, getMinId, getQtyOrderUpload, getOrderUploadCountWithProduct, 
+    //   getOrderUploadCountWithOrderNumber, getOrderCountWithOrderNumber, getProductUomCount, getCompanyKeyIdFromCompanyName, updateIsCsv, checkOrderPlacedCsv,
+    //    checkSameProduct, insertOrderCSV, checkPOExists
+    // getCompanyTypeShortNameFromCompanyKeyID,getOrderStdQtyMeter,getOrderStdQtyKg,getOrderStdQtyPieces,getSupplierCompanyKeyIdFromOrderID,
+    // getLinkedOrderIDByOrderId,getOrderProcessFlowByOrderID, getNewIncomingOrdersCount,updateOrderRead, generateOrder, downloadIncomingOrders, 
+    // downloadOutgoingOrders,getSupplierCompanies,getSupplierType,getUomWithoutType,getUomWithType,getIncomingOrdersCount,getOutgoingOrdersCount,
+    // getLinkingOrdersList,getOrderLinkingCount,deleteCsvData,getOrderUploadData,getCsvCount,getOrderCompanyIdBylinkedNumber, getOrderIdByOrderNumber, getCountOrderByOrderNumber,updateCsv, 
+    // deleteIdsByMinId, updateQtyByMinId, getMinId, getQtyOrderUpload, getOrderUploadCountWithProduct, getOrderUploadCountWithOrderNumber, getOrderCountWithOrderNumber,
+    //  getProductUomCount,getCompanyKeyIdFromCompanyName,updateIsCsv,checkOrderPlacedCsv,checkSameProduct,insertOrderCSV, getOrderNumberByOrderId, checkPOExists
+    
+
+getCompanyTypeShortNameFromCompanyKeyID, getOrderStdQtyMeter, getOrderStdQtyKg, getOrderStdQtyPieces, getSupplierCompanyKeyIdFromOrderID,
     getLinkedOrderIDByOrderId, getOrderProcessFlowByOrderID, getNewIncomingOrdersCount, updateOrderRead, generateOrder, downloadIncomingOrders,
-    downloadOutgoingOrders, getSupplierCompanies, getSupplierType, getUomWithoutType, getUomWithType, getIncomingOrdersCount, getOutgoingOrdersCount, getLinkingOrdersList, getOrderLinkingCount, deleteCsvData, getOrderUploadData, getCsvCount, getOrderCompanyIdBylinkedNumber, getOrderIdByOrderNumber, getCountOrderByOrderNumber, updateCsv, deleteIdsByMinId, updateQtyByMinId, getMinId, getQtyOrderUpload, getOrderUploadCountWithProduct, getOrderUploadCountWithOrderNumber, getOrderCountWithOrderNumber, getProductUomCount, getCompanyKeyIdFromCompanyName, updateIsCsv, checkOrderPlacedCsv, checkSameProduct, insertOrderCSV, checkPOExists, getViewOrderIds, getCountLinkedOrderIds,
-    getTracerResult,deleteProductOrder,checkOrderNumberDuplicateForEdit
+    downloadOutgoingOrders, getSupplierCompanies, getSupplierType, getUomWithoutType, getUomWithType, getIncomingOrdersCount, getOutgoingOrdersCount,
+     getLinkingOrdersList, getOrderLinkingCount, deleteCsvData, getOrderUploadData, getCsvCount, getOrderCompanyIdBylinkedNumber, getOrderIdByOrderNumber,
+      getCountOrderByOrderNumber, updateCsv, deleteIdsByMinId, updateQtyByMinId, getMinId, getQtyOrderUpload, getOrderUploadCountWithProduct,
+       getOrderUploadCountWithOrderNumber, getOrderCountWithOrderNumber, getProductUomCount, getCompanyKeyIdFromCompanyName, updateIsCsv, checkOrderPlacedCsv,
+        checkSameProduct, insertOrderCSV, checkPOExists, getViewOrderIds, getCountLinkedOrderIds,
+    getTracerResult,deleteProductOrder,checkOrderNumberDuplicateForEdit, getOrderNumberByOrderId
 };
