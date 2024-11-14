@@ -13,7 +13,7 @@ const template = fs.readFileSync(path.join('controllers/email/template.hjs'), 'u
 
 // ADDED TO SHOW THE LOGO AT THE END OF THE MAIL
 // const logoPath = path.resolve(process.cwd(), '../grasim-revamp-ui/src/assets/images/ABG logo_pdf.png')
-const logoPath = path.resolve(process.cwd(), '../grasim/controllers/email/ABG logo_pdf.png')
+const logoPath = path.resolve(process.cwd(), 'controllers/email/Images/ABG logo_pdf.png')
 const imageAsBase64 = fs.readFileSync(logoPath, 'base64');
 const imageSrc = `data:image/png;base64,${imageAsBase64}`;
 console.log(logoPath, "chchchch")
@@ -412,7 +412,7 @@ const sendEmail = async (data) => {
 
     // TODO : FUNCTION TO SEND EMAIL 
     // TODO : CHANGE THE FUNCTION CALL ACCORDING TO ENVIRONMENT WHEN PROPER CREDS ARE RECEIVED
-    //  return await transport.sendMail(mailOptions)
+     //return await transport.sendMail(mailOptions)
     return
 }
 
