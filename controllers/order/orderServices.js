@@ -38,6 +38,7 @@ const getIncomingOrders = async (companyKeyId, fromDate = '', toDate = '', searc
   console.log("orderCompanyKeyIds", orderCompanyKeyIds)
   if (orderCompanyKeyIds != undefined && action === ORDERS.DOWNLOAD) {
     const orders = await orderDAO.downloadIncomingOrders({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText });
+    console.log(orders,"checking data")
     orderDTO = orders.map((order) => new OrderDTOMapper().map(order))
     return orderDTO
   }
@@ -90,7 +91,10 @@ const updateOrderRead = async (value) => {
   return await orderDAO.updateOrderRead(value)
 };
 const cancelOrder = async (value) => {
-  return await orderDAO.cancelOrder(value);
+   await orderDAO.cancelOrder(value);
+   console.log(value,"valuee")
+   const data = await orderDAO.getOrderNumberByOrderId(value);
+    return data[0]['order_number'];
 };
 
 const placeOrder = async (value) => {
@@ -105,6 +109,8 @@ const placeOrder = async (value) => {
   // // var avgGPG = 0;
   // console.log("companyTypeShortName", value)
   const order = await orderDAO.placeOrder(value);
+  const data = await orderDAO.getOrderNumberByOrderId(value);
+   return data[0]['order_number'];
   //    const companyTypeShortName = await orderDAO.getCompanyTypeShortNameFromCompanyKeyID(value)
   //    value.companyTypeShortName=companyTypeShortName[0].company_type_shortname
   //    if(value.companyTypeShortName!='BR'&&value.companyTypeShortName!='BC' && value.companyTypeShortName!='TR' ){
