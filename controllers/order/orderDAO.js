@@ -630,7 +630,12 @@ const downloadIncomingOrders = async (value) => {
             ELSE 'Not Linked'
          END) AS order_stage,
           (CASE
-            WHEN orders.order_status = 'Cancelled' THEN 'Declined'
+            When orders.order_description = 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by = orders.modified_by THEN 'Declined'
+            When orders.order_description = 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by != orders.modified_by THEN 'Cancelled'
+            WHEN orders.order_description != 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by != orders.modified_by THEN 'Declined'
+            WHEN orders.order_description != 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by = orders.modified_by THEN 'Cancelled'
+            WHEN orders.order_status = 'Fulfilled' THEN 'Fulfilled'
+            WHEN orders.order_status = 'Cancelled' THEN 'Cancelled'
             ELSE orders.order_status
         END) AS order_status,
         orders.is_order_placed,
@@ -645,6 +650,9 @@ const downloadIncomingOrders = async (value) => {
         orders.is_read,
         orders.order_expected_date,
         p.product_name,
+        p.count_value,
+        p.birla_fibre_name,
+        p.product_classification,
         op.product_description,
         op.product_qty,
         op.product_uom,
@@ -871,7 +879,14 @@ const downloadOutgoingOrders = async (value) => {
         vwc1.parent_company_id as sender_parent_company_id,
         pc.company_name as sender_parent_company_name,
         orders.order_date, orders.order_expected_date, orders.order_description, 
-        orders.order_status, 
+        (CASE
+                   When orders.order_description = 'AUTO-GENERATED Order by system' AND order_status = 'Cancelled' and orders.created_by = orders.modified_by THEN 'Declined'
+                   When orders.order_description = 'AUTO-GENERATED Order by system' AND order_status = 'Cancelled' and orders.created_by != orders.modified_by THEN 'Cancelled'
+                    WHEN orders.order_description != 'AUTO-GENERATED Order by system' AND order_status = 'Cancelled' and orders.created_by = orders.modified_by THEN 'Cancelled'
+                    WHEN orders.order_description != 'AUTO-GENERATED Order by system' AND order_status = 'Cancelled' and orders.created_by != orders.modified_by THEN 'Declined'
+                    
+                    ELSE orders.order_status
+                END) AS order_status,
          (CASE 
             WHEN orders.order_status = 'Fulfilled' THEN 'Completed'
             WHEN orders.order_status = 'Cancelled' THEN 'Cancelled'
