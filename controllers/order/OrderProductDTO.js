@@ -11,6 +11,7 @@ class OrderProductDTO{
     productUom
     productClassification
     birlaFibreName
+    countValue
     glm
     mpg
     gpg
