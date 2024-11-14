@@ -1466,7 +1466,37 @@ const patchShipment = async (req, res) => {
     const validationData = await shipmentValidator.placeShipment.validateAsync({ userId, companyId, companyTypeId, isLinked, shipmentId, action });
     logger.info(`${LoggerMessages.infoMessages.entered} placeShipment`, { filepath: filePath })
     const result = await shipmentServices.placeShipmentServices(validationData)
-    // if(result) {
+  
+  console.log(result,"resultt")
+  if(result) {
+
+      const registerShipment = await shipmentServices.registerShipmentsForblockChain(validationData)
+      const invoiceNumber = await shipmentServices.getInvoiceNumberByShipmentId(validationData);
+      console.log(invoiceNumber,"Invoice Numberr")
+      const emails = await shipmentServices.getShipmentEmailUsersServices({shipmentId});
+      //const emailLists = emails.map((email) => email.email);
+      const emailLists = Array.isArray(emails) ? emails.map((email) => email.email) : [];
+      console.log("emailList",emailLists)
+      console.log("INVOICENUMBER",invoiceNumber)
+      let emailData = {
+  
+        orderShipment: true, // ADDING KEY
+        usrData: req.user,
+        companyKeyId: req.user.companyId,
+        action: "shipped",
+        subject: EMAIL_SUBJECTS.SHIPMENT_PLACED,
+        //subject: `Shipment placed: invoice number - ${invoiceNumber || "N/A"}`,
+        shipmentId: shipmentId,
+        invoiceNumber: invoiceNumber,
+        userType: "Buyers",
+        email: emailLists
+      };
+      
+      console.log("emailData",emailData)
+      emailController.sendEmail(emailData)
+      console.log("emails",emails)
+  }
+  // if(result) {
     //       await shipmentServices.registerShipmentsForblockChain(validationData)
     // }
   //  console.log("result", result)
@@ -1835,10 +1865,11 @@ const getUom = async (req, res) => {
 };
 const getBuyerCompanies = async (req, res) => {
   const companyKeyId = req.user.companyId;
+  const companyTypeId = req.user.companyTypeId;
   logger.info(`${LoggerMessages.infoMessages.entered} getBuyerCompanies`, {
     filepath: filePath,
   });
-  const result = await shipmentServices.getBuyerCompanies({ companyKeyId });
+  const result = await shipmentServices.getBuyerCompanies({ companyKeyId, companyTypeId });
   res
     .status(httpStatus.OK)
     .send({ error: 0, msg: SHIPMENTS.GET_BUYER, data: result });
