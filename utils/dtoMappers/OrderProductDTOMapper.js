@@ -17,6 +17,7 @@ class  OrderProductDTOMapper extends IDTOMapper{
         orderProductDto.productUom = data.product_uom
         orderProductDto.productClassification = data.product_classification
         orderProductDto.birlaFibreName = data.birla_fibre_name
+        orderProductDto.countValue = data.count_value
         orderProductDto.glm = data.glm
         orderProductDto.mpg = data.mpg
         orderProductDto.gpg = data.gpg

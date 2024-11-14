@@ -12,12 +12,29 @@ const getShipmentDetailsInvoice = async (value) => {
 		inner join stock_lots sl ON sl.stock_lot_id= spl.consume_stock_lot_id
 		inner join shipment s ON sl.shipment_id= s.shipment_id
 		where s.shipment_id = $shipmentId  and s.is_deleted = 0;`,
-    {
-      type: QueryTypes.SELECT,
-      bind: value,
-    }
-  );
-};
+        {
+            type: QueryTypes.SELECT,
+            bind: value
+        }
+    );
+}
+
+// DAO TO GET INVOICE NUMBER AND OTHER FIELDS(IF REQ) FOR AUTO-EMAIL ALERT
+const getInvoiceNumberByShipmentId = async (value) => {
+    console.log(value,"I am fetching");
+
+    const res = await sequelize.query(`SELECT invoice_number FROM shipment
+    WHERE 	shipment_id = $shipmentId
+    AND is_deleted = 0`,
+        {
+            bind: value,
+            type: QueryTypes.SELECT
+        });
+    return res[0].invoice_number
+        
+}
+
+
 
 const updateShipmentDocument = async (value) => {
   await sequelize.query(
@@ -1901,29 +1918,70 @@ const updateStockLot = async (value) => {
   return 1;
 };
 
-const getShipmentEmailUsers = async (value) => {
-  const res = await sequelize.query(
-    `SELECT 
-        (case when notify_users_email is not null then concat(email, ',', notify_users_email) 
-            else email
-        end) as email
-    FROM users WHERE company_key_id IN 
-        (SELECT seller_company_key_id FROM shipment WHERE shipment_id=$shipmentId) and is_deleted =0 and is_active= 1 and email not in ('labchina@marketing.com','william.xiao@adityabirla.com','jiang.fang@adityabirla.com','ravi.k.sharma@adityabirla.com','zhang.qun@adityabirla.com')
-UNION
-SELECT 
-        (case when notify_users_email is not null then concat(email, ',', notify_users_email) 
-            else email
-        end) as email
-    FROM users WHERE company_key_id IN 
-        (SELECT buyer_company_key_id FROM shipment WHERE shipment_id=$shipmentId) and is_deleted =0 and is_active= 1 and email not in ('labchina@marketing.com','william.xiao@adityabirla.com','jiang.fang@adityabirla.com','ravi.k.sharma@adityabirla.com','zhang.qun@adityabirla.com');`,
-    {
-      bind: value,
-      type: QueryTypes.SELECT,
-    }
-  );
+// const getShipmentEmailUsers = async (value) => {
 
-  return res[0];
-};
+//     const res = await sequelize.query(`SELECT 
+//         (case when notify_users_email is not null then concat(email, ',', notify_users_email) 
+//             else email
+//         end) as email
+//     FROM users WHERE company_key_id IN 
+//         (SELECT seller_company_key_id FROM shipment WHERE shipment_id=$shipmentId) and is_deleted =0 and is_active= 1 and email not in ('labchina@marketing.com','william.xiao@adityabirla.com','jiang.fang@adityabirla.com','ravi.k.sharma@adityabirla.com','zhang.qun@adityabirla.com')
+// UNION
+// SELECT 
+//         (case when notify_users_email is not null then concat(email, ',', notify_users_email) 
+//             else email
+//         end) as email
+//     FROM users WHERE company_key_id IN 
+//         (SELECT buyer_company_key_id FROM shipment WHERE shipment_id=$shipmentId) and is_deleted =0 and is_active= 1 and email not in ('labchina@marketing.com','william.xiao@adityabirla.com','jiang.fang@adityabirla.com','ravi.k.sharma@adityabirla.com','zhang.qun@adityabirla.com');`,
+//         {
+//             bind: value,
+//             type: QueryTypes.SELECT
+//         });
+
+//     return res[0];
+// }
+
+const getShipmentEmailUsers = async (value) => {
+    const res = await sequelize.query(`
+        SELECT 
+            (CASE WHEN notify_users_email IS NOT NULL THEN concat(email, ',', notify_users_email) 
+                  ELSE email
+             END) as email
+        FROM users 
+        WHERE company_key_id IN (
+            SELECT seller_company_key_id FROM shipment WHERE shipment_id=$shipmentId
+        ) 
+        AND is_deleted = 0 
+        AND is_active = 1 
+        AND email NOT IN (
+            'labchina@marketing.com', 'william.xiao@adityabirla.com', 'jiang.fang@adityabirla.com', 
+            'ravi.k.sharma@adityabirla.com', 'zhang.qun@adityabirla.com'
+        )
+        
+        UNION
+        
+        SELECT 
+            (CASE WHEN notify_users_email IS NOT NULL THEN concat(email, ',', notify_users_email) 
+                  ELSE email
+             END) as email
+        FROM users 
+        WHERE company_key_id IN (
+            SELECT buyer_company_key_id FROM shipment WHERE shipment_id=$shipmentId
+        ) 
+        AND is_deleted = 0 
+        AND is_active = 1 
+        AND email NOT IN (
+            'labchina@marketing.com', 'william.xiao@adityabirla.com', 'jiang.fang@adityabirla.com', 
+            'ravi.k.sharma@adityabirla.com', 'zhang.qun@adityabirla.com'
+        );
+    `, {
+        bind: value,
+        type: QueryTypes.SELECT
+    });
+
+    return res;  // Return the entire array of results, not just the first item
+}
+
 
 const updateShipmentProductReceQty = async (value) => {
   const res = await sequelize.query(
@@ -5441,6 +5499,7 @@ export default {
   deleteShipmentCsv,
   generateOrderCsv,
   updateShipmentCsvStatus,
+  getInvoiceNumberByShipmentId,
   getShipmentProductsForCsv,
   getShipmentProductsWithLotsByShipmentId,
   getShipmentProductsWithLotsFromShipmentId,
