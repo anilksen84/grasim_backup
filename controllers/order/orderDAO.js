@@ -894,10 +894,10 @@ const downloadOutgoingOrders = async (value) => {
         pc.company_name as sender_parent_company_name,
         orders.order_date, orders.order_expected_date, orders.order_description, 
         (CASE
-                   When orders.order_description = 'AUTO-GENERATED Order by system' AND order_status = 'Cancelled' and orders.created_by = orders.modified_by THEN 'Declined'
-                   When orders.order_description = 'AUTO-GENERATED Order by system' AND order_status = 'Cancelled' and orders.created_by != orders.modified_by THEN 'Cancelled'
-                    WHEN orders.order_description != 'AUTO-GENERATED Order by system' AND order_status = 'Cancelled' and orders.created_by = orders.modified_by THEN 'Cancelled'
-                    WHEN orders.order_description != 'AUTO-GENERATED Order by system' AND order_status = 'Cancelled' and orders.created_by != orders.modified_by THEN 'Declined'
+                    When orders.order_description = 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by = orders.modified_by THEN 'Declined'
+                    When orders.order_description = 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by != orders.modified_by THEN 'Cancelled'
+                    WHEN orders.order_description != 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by = orders.modified_by THEN 'Cancelled'
+                    WHEN orders.order_description != 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by != orders.modified_by THEN 'Declined'
                     
                     ELSE orders.order_status
                 END) AS order_status,

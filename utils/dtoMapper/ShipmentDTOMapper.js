@@ -2,6 +2,7 @@ import ShipmentDTO from "../../controllers/shipment/ShipmentDTO.js";
 import ShipmentProductDTO from "../../controllers/shipment/ShipmentProductDTO.js";
 import IDTOMapper from "./IDTOMapper.js";
 import ShipmentProductDTOMapper from "./ShipmentProductDTOMapper.js";
+import { qtyCheck } from "../../helpers/commonFunctions.js";
 
 class ShipmentDTOMapper extends IDTOMapper {
     constructor() {
@@ -41,7 +42,7 @@ class ShipmentDTOMapper extends IDTOMapper {
         shipment.certificate = shipmentData.certificate != undefined ? shipmentData.certificate : null
         shipment.rInvoiceNumber = shipmentData.r_invoice_number != undefined ? shipmentData.r_invoice_number : null
         shipment.consumeProductUom = shipmentData.consume_product_uom != undefined ? shipmentData.consume_product_uom : null
-        shipment.consumeProductQty = shipmentData.consume_product_qty != undefined ? shipmentData.consume_product_qty : null
+        shipment.consumeProductQty = shipmentData.consume_product_qty != undefined ? qtyCheck(shipmentData.consume_product_qty) : null
         shipment.tempWrapWeftConsume = shipmentData.temp_wrap_weft_consume != undefined ? shipmentData.temp_wrap_weft_consume : null
         shipment.supplierCompanyKeyId2 = shipmentData.supplier_company_key_id != undefined ? shipmentData.supplier_company_key_id : null
         shipment.status = shipmentData.status
@@ -70,8 +71,8 @@ class ShipmentDTOMapper extends IDTOMapper {
             const productArray = [{
                 shipment_product_lot_no: shipmentData.shipment_product_lot_no, fibre_product_names: shipmentData.fibre_product_names, fibre_product_qty_per_unit: shipmentData.fibre_product_qty_per_unit,
                 birla_fibre_names: shipmentData.birla_fibre_names, birla_fibre_qty_per_unit: shipmentData.birla_fibre_qty_per_unit, product_name: shipmentData.product_name, birla_fibre_name: shipmentData.birla_fibre_name,
-                product_classification: shipmentData.product_classification, count_value: shipmentData.count_value, product_qty: shipmentData.product_qty, product_uom: shipmentData.product_uom, product_description: shipmentData.product_description,
-                blend_percentage: shipmentData.blend_percentage, product_qty_received: shipmentData.product_qty_received, product_received_description: shipmentData.product_received_description
+                product_classification: shipmentData.product_classification, count_value: shipmentData.count_value, product_qty: qtyCheck(shipmentData.product_qty), product_uom: shipmentData.product_uom, product_description: shipmentData.product_description,
+                blend_percentage: shipmentData.blend_percentage, product_qty_received: qtyCheck(shipmentData.product_qty_received), product_received_description: shipmentData.product_received_description
             }]
             shipment.shipmentProducts = productArray.map((product) => new ShipmentProductDTOMapper().map(product))
         } else if (shipmentData.productData != undefined) { // this condition is executed in the case of Incoming Shipment
