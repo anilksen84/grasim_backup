@@ -2,6 +2,7 @@ import StockLotsDTO from "../../controllers/stocks/StockLotsDTO.js";
 import ShipmentProductDTO from "../../controllers/shipment/ShipmentProductDTO.js";
 import IDTOMapper from "./IDTOMapper.js";
 import ShipmentProductDTOMapper from "./ShipmentProductDTOMapper.js";
+import { qtyCheck } from "../../helpers/commonFunctions.js";
 
 class StockLotsDTOMapper extends IDTOMapper {
     constructor() {
@@ -23,9 +24,9 @@ class StockLotsDTOMapper extends IDTOMapper {
         stock.product.productName = data.product_name != undefined ? data.product_name : null
         stock.productUOM = data.product_uom
         stock.blendPercentage = data.blend_percentage
-        stock.productQty = data.product_qty
-        stock.invoiceQty = data.invoice_qty
-        stock.productConsumeQty = data.product_consume_qty
+        stock.productQty = qtyCheck(data.product_qty)
+        stock.invoiceQty = qtyCheck(data.invoice_qty)
+        stock.productConsumeQty = qtyCheck(data.product_consume_qty)
         stock.productTypeName = data.product_type_name
         stock.invoiceNumber = data.invoice_number
       
