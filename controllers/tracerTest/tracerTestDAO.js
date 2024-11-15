@@ -1230,7 +1230,8 @@ const getTracerTRFListForBrand = async (values) => {
     tracer_trf.modified_date,
     tracer_trf.production_date,
     tracer_trf.from_date,
-    bf.birla_fibre_id,
+    -- bf.birla_fibre_id,
+    (SELECT birla_fibre_id from birla_fibre_list WHERE fibre_name= tracer_trf.birla_fibre AND is_deleted = 0 limit 1) as birla_fibre_id,
     (CASE 
 		WHEN (tracer_trf.is_submitted = 1 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0) THEN 'Submitted'
         WHEN (tracer_trf.is_submitted = 0 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0) THEN 'Pending'
@@ -1244,7 +1245,7 @@ const getTracerTRFListForBrand = async (values) => {
   INNER JOIN vw_companies vwc ON vwc.company_key_id = tracer_trf.company_key_id 
   LEFT JOIN company pc ON pc.company_id = vwc.parent_company_id    
 LEFT JOIN product_type pt ON pt.product_type_id= tracer_trf.product_type_id 
-  left join birla_fibre_list bf ON bf.fibre_name = tracer_trf.birla_fibre
+  --left join birla_fibre_list bf ON bf.fibre_name = tracer_trf.birla_fibre
 WHERE  ((tracer_trf.company_key_id in (SELECT distinct(tracer_trf.company_key_id) as brand_company_id FROM tracer_trf
 --INNER JOIN vw_companies  where tracer_trf.brand_name=  vw_companies.company_name
 where tracer_trf.brand_name = (SELECT company_name FROM vw_companies WHERE company_key_id=$companyKeyId)) and tracer_trf.is_deleted=0 and tracer_trf.brand_name = (SELECT company_name FROM vw_companies WHERE company_key_id=$companyKeyId)) 
