@@ -151,3 +151,13 @@ export const getUserRoleFromCompanyTypeId = (companyTypeId) => {
     }
     return role
 }
+
+export const qtyCheck = (n) => {
+    var result = (n - Math.floor(n)) !== 0; 
+   
+    if (result)
+      return n;
+     else
+       return Math.ceil( n );
+    
+}
