@@ -863,9 +863,54 @@ const deleteTracerTest = async (req, res) => {
   });
 };
 
+// const sendDummyMail = async(req, res) => {
+//   let address5, address6, address4, address3, address2, address1, tracer1
 
+//   // EMAIL FOR SUBMITTING THE TRF
+//   let emailData = {
+//     SubmitTrf: true, // ADDING KEY
+//     invoiceNumber: 'TESTING AUTO EMAIL ALERT ON UAT 2.0',
+//     companyName: 'Brand India Ltd',
+//     courierId: 213,
+//     tracerRegion: 'India',
+//     brandName: 'Brand',
+//     subject: EMAIL_SUBJECTS.TRF_SUBMITTED,
+//     id: 1234,
+//     companyId: 223,
+//     email: 'shivani.tyagi@in.gt.com, furkhan.pasha@in.gt.com, gopi.t@adityabirla.com',
+//   };
 
-
+//   if (emailData.tracerRegion === "India") {
+//     tracer1 = "India lab :";
+//     address1 = "Grasim Industries Ltd."
+//     address2 = "Unit : Pulp & Fibre Innovation Center"
+//     address3 = "Attn: PFIC Lab Manager(Mr. Nilesh Waghmare)"
+//     address4 = "Plot No. 1 & 1-A/1, MIDC Taloja, Section NC-1 & NC-2"
+//     address5 = "Taluka Panvel"
+//     address6 = "Dist. Raigad 410208, Maharastra, India"
+//   }
+//   else {
+//     tracer1 = "China lab :";
+//     address1 = "Birla Jingwei Fibres Co., Ltd."
+//     address2 = "Attn: BJFC Lab Manager (Ms. Jiang Fang)"
+//     address3 = "Chenjiahu, Taiping Town, Fancheng District, Xiangyang City"
+//     address4 = "Hubei Province, PRC. Post code: 441133"
+//     address5 = "Phone No: 0710-2105555-8070"
+//     address6 = ""
+//   }
+//   emailData.address1 = address1;
+//   emailData.address2 = address2;
+//   emailData.address3 = address3;
+//   emailData.address4 = address4;
+//   emailData.address5 = address5;
+//   emailData.address6 = address6;
+//   emailController.sendEmail(emailData)
+//   res.status(httpStatus.OK).send({
+//     success: true,
+//     error: 0,
+//     message: "sent successfully",
+//   });
+// }
 
 export default {
   getAllTracerTRF,
@@ -873,5 +918,6 @@ export default {
   createTracerTest,
   editTracerTest,
   setTracerTestStatus,
-  deleteTracerTest
+  deleteTracerTest,
+  // sendDummyMail
 };

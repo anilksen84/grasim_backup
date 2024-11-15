@@ -693,7 +693,7 @@ const receiveShipment = async (results) => {
 
     const shipmentProducts =
       await shipmentDAO.getShipmentProductsWithLotsByShipmentId(results.shipmentId);
-      console.log('shipmentProducts',shipmentProducts)
+    console.log('shipmentProducts', shipmentProducts)
     // console.log("shipmentProducts getShipmentProductsWithLotsByShipmentId shipmentProducts", shipmentProducts)
     let stockLotsId = await getNextIdToInsert("stock_lot_id", "stock_lots");
     let shipmentProductQty = 0;
@@ -786,7 +786,7 @@ const receiveShipment = async (results) => {
         console.log("AT LAST fibreQuantitiesArr", fibreQuantitiesArr, "fibreNamesArr", fibreNamesArr);
         stockLotsId += 1;
         shipmentProductQty += parseInt(prod.product_qty_received);
-        console.log('stockQtyCheck',prod.product_qty_received)
+        console.log('stockQtyCheck', prod.product_qty_received)
         await shipmentDAO.insertStockLotDataFromShipmentProductTableByShipmentId(
           stockLotsId,
           prod.shipment_product_lot_no,
@@ -1088,7 +1088,10 @@ const cancelShipmentServices = async (value) => {
         const isUpdated = await shipmentDAO.updateStockFirst({ shipmentId });
 
         if (isUpdated == 1) {
-          await shipmentDAO.updateOrderStatus({ userId, shipmentOrderId });
+          await shipmentDAO.updateOrderStatus({ userId, shipmentOrderId })
+          // const data = await shipmentDAO.getInvoiceNumberByShipmentId(value);
+          //     console.log(data,"I am fetching invoice number");
+          //     return data[0]['invoice_number'];
         }
       } else {
         const consumeProductQty = await shipmentDAO.getConsumeProductQty({
@@ -1101,7 +1104,10 @@ const cancelShipmentServices = async (value) => {
         });
 
         if (isUpdated == 1) {
-          await shipmentDAO.updateOrderStatus({ userId, shipmentOrderId });
+          await shipmentDAO.updateOrderStatus({ userId, shipmentOrderId })
+          // const data = await shipmentDAO.getInvoiceNumberByShipmentId(value);
+          //     console.log(data,"I am fetching invoice number");
+          //     return data[0]['invoice_number'];
         }
       }
     }
@@ -1149,7 +1155,10 @@ const rejectShipmentServices = async (value) => {
         const isUpdated = await shipmentDAO.updateStockFirst({ shipmentId });
 
         if (isUpdated == 1) {
-          await shipmentDAO.updateOrderStatus({ userId, shipmentOrderId });
+          await shipmentDAO.updateOrderStatus({ userId, shipmentOrderId })
+          // const data = await shipmentDAO.getInvoiceNumberByShipmentId(value);
+          // console.log(data,"I am fetching invoice number");
+          // return data[0]['invoice_number'];
         }
       } else {
         const consumeProductQty = await shipmentDAO.getConsumeProductQty({
@@ -1162,7 +1171,10 @@ const rejectShipmentServices = async (value) => {
         });
 
         if (isUpdated == 1) {
-          await shipmentDAO.updateOrderStatus({ userId, shipmentOrderId });
+          await shipmentDAO.updateOrderStatus({ userId, shipmentOrderId })
+          // const data = await shipmentDAO.getInvoiceNumberByShipmentId(value);
+          // console.log(data,"I am fetching invoice number1");
+          // return data[0]['invoice_number'];
         }
       }
     }
@@ -1171,22 +1183,84 @@ const rejectShipmentServices = async (value) => {
   return 1;
 };
 
+// const placeShipmentServices = async (value) => {
+//   const userId = value.userId
+//   const shipmentId = value.shipmentId
+
+//   let b_result = 0;
+
+//   const checkExist = await shipmentDAO.extVendorShipmentCount({ shipmentId })
+
+//   if (checkExist > 0) {
+
+//     const checkExist2 = await shipmentDAO.extVendorShipmentProductCount({ shipmentId })
+
+//     if (checkExist2 < 1) {
+
+//       b_result = 2;
+//     }
+
+//   }
+
+//   if (b_result == 0) {
+
+//     // update shipment flag ans shipment date against shipment id
+//     await sequelize.transaction(async (t) => {
+
+//       const updateStatus = await shipmentDAO.updateShipmentStatus({ userId, shipmentId }, t);  // UPDATING SHIPMENT STATUS TO SHIPPED
+
+//       if (updateStatus == 1) {
+
+
+//         const checkExist2 = await shipmentDAO.checkStockLotsCount({ shipmentId }, t)
+
+//         if (checkExist2.length > 1) { //EXECUTES IF THERE IS MULTIPLE STOCKS CONSUMED IN THE SHIPMENT
+
+//           const result = await shipmentDAO.updateAddStockPlace({ shipmentId }, t)
+
+//           if (result == 1) {
+//             // return 1;
+//             const data = await shipmentDAO.getInvoiceNumberByShipmentId(value);
+//             return data[0]['invoice_number'];
+//           }
+
+//         } else {
+
+//           const consumeProductQty = await shipmentDAO.getConsumeProductQty({ shipmentId }, t)
+
+//           const result = await shipmentDAO.updateAddStockPlaceSecond({ consumeProductQty, shipmentId }, t)
+
+//           if (result == 1) {
+//            // return 1;
+//            const data = await shipmentDAO.getInvoiceNumberByShipmentId(value);
+//             return data[0]['invoice_number'];
+//           }
+//         }
+
+//       }
+      
+//     })
+
+//   }
+
+//   // const data = await shipmentDAO.getInvoiceNumberByShipmentId(value);
+//   // return data[0]['invoice_number'];
+
+// }
+
 const placeShipmentServices = async (value) => {
   const { userId, companyId, companyTypeId, shipmentId, isLinked } = value;
-  console.log("userId, companyId, shipmentId, isLinked", userId, companyId, shipmentId, isLinked)
+  //console.log("userId, companyId, shipmentId, isLinked", userId, companyId, shipmentId, isLinked)
 
   let b_result = 0,
     result,
     errors = [],
     errorCount = 0;
 
+  // Check if the shipment exists and meets certain conditions
   const checkExist = await shipmentDAO.extVendorShipmentCount({ shipmentId });
-
   if (checkExist > 0) {
-    const checkExist2 = await shipmentDAO.extVendorShipmentProductCount({
-      shipmentId,
-    });
-
+    const checkExist2 = await shipmentDAO.extVendorShipmentProductCount({ shipmentId });
     if (checkExist2 < 1) {
       b_result = 2;
     }
@@ -1376,6 +1450,9 @@ const placeShipmentServices = async (value) => {
         // });
         // MASS BALANCING LOGIC CONSIDERING APPROACH 2 ENDS
       }
+
+      await registerShipmentsForblockChain(value)
+
     });
     // .catch((error) => {
     //   // Handle the error, the transaction has already been rolled back
@@ -1383,9 +1460,19 @@ const placeShipmentServices = async (value) => {
     //   result = error.message;
     // });
     // return errors.length > 0 ? errors : result;
+
     return result;
+   
   }
 };
+
+
+const getInvoiceNumberByShipmentId = async (value) => {
+  console.log(value,"I am fetching");
+  return await shipmentDAO.getInvoiceNumberByShipmentId(value)
+      
+}
+
 
 const placeShipmentCsvServices = async (value) => {
   const userId = value.userId;
@@ -1732,6 +1819,7 @@ const getShipmentIdByInvoiceNumberCsvServices = async (value) => {
   return shipmentId;
 };
 
+// SERVICE TO GET AUDIT TRAIL DATA
 const getShipmentTraceForAssetIdService = async (value) => {
   const assetsId = await shipmentDAO.getAssetsIdForTrace(value);
 
@@ -3339,23 +3427,104 @@ const validateShipmentLotExistenceServices = async (value) => {
 };
 
 const getShipmentIdByAssetsIdServices = async (value) => {
-  try {
-    // CHECK IF THE DATA EXISTS IS BLOCKCHAIN
-    const blockResult = await AuditTrailDAO.getAllAuditTrailDataFromBlockchain(value.assetsId)
-    console.log("BLOCK RESULT ---> ", blockResult)
+  // try {
+  // CHECK IF THE DATA EXISTS IS BLOCKCHAIN
+  // const blockResult = await AuditTrailDAO.getAllAuditTrailDataFromBlockchain(value.assetsId)
+  // console.log("BLOCK RESULT ---> ", blockResult)
 
-    const result = await shipmentDAO.getShipmentIdByAssetsId(value);
+  const result = await shipmentDAO.getShipmentIdByAssetsId(value);
 
-    // CHECK IF THE SHIPMENT IDs ARE SAME IN BOTH CASE 
-    // OPTIONAL
-    if (result.length > 0 && blockResult?.value?.shipment[blockResult.value.shipment.length - 1]?.shipment_id == result[0]?.shipment_id) {
-      const shipmentId = result[0].shipment_id;
+  // CHECK IF THE SHIPMENT IDs ARE SAME IN BOTH CASE 
+  // OPTIONAL
+  // if (result.length > 0 && blockResult?.value?.shipment[blockResult.value.shipment.length - 1]?.shipment_id == result[0]?.shipment_id) {
+  if (result.length > 0) {
+    const shipmentId = result[0].shipment_id;
 
-      const shipmentTraceData = await getShipmentTraceForAssetIdService({ shipmentId: shipmentId });
+    const shipmentTraceData = await getShipmentTraceForAssetIdService({ shipmentId: shipmentId });
 
-      const shipmentMap = new Map();
-      shipmentTraceData.map((shipment) => {
-        const {
+    const shipmentMap = new Map();
+    shipmentTraceData.map((shipment) => {
+      const {
+        shipment_id,
+        asset_id,
+        invoice_number,
+        invoice_date,
+        shipment_transport_mode,
+        seller_company_key_id,
+        seller_company_name,
+        seller_company_type_name,
+        buyer_company_key_id,
+        buyer_company_name,
+        buyer_company_type_name,
+        seller_company_bu_id,
+        seller_company_bu_name,
+        buyer_company_bu_id,
+        buyer_company_bu_name,
+        shipment_date,
+        received_date,
+        order_id,
+        order_number,
+        order_created_date,
+        product_id,
+        product_name,
+        product_description,
+        product_qty,
+        product_qty_received,
+        product_uom,
+        blend_percentage,
+        consume_product_name,
+        consume_product_qty,
+        consume_product_uom,
+        fibre_product_names,
+        fibre_product_qty_per_unit,
+        birla_fibre_names,
+        birla_fibre_qty_per_unit,
+        modified_date,
+        owner,
+        seller_lat,
+        seller_lng,
+        buyer_lat,
+        buyer_lng,
+        certificate,
+        seller_state,
+        seller_city,
+        seller_country,
+        buyer_state,
+        buyer_city,
+        buyer_country,
+      } = shipment;
+      if (shipmentMap.has(shipment_id)) {
+        const existingProductIndex = shipmentMap.get(shipment_id).products.findIndex(p => p.product_id === product_id);
+        if (existingProductIndex !== -1) {
+            // Product exists, insert the consumed product details into the stocks array
+            shipmentMap.get(shipment_id).products[existingProductIndex].stocks.push({
+              consume_product_name,
+              consume_product_qty,
+              consume_product_uom,
+            });
+        } else {
+            // Product does not exist, insert the product with lot details
+            shipmentMap.get(shipment_id).products.push({
+              product_id,
+              product_name,
+              product_description,
+              product_qty,
+              product_qty_received,
+              product_uom,
+              blend_percentage,
+              fibre_product_names,
+              fibre_product_qty_per_unit,
+              birla_fibre_names,
+              birla_fibre_qty_per_unit,
+              stocks:[{
+                consume_product_name,
+                consume_product_qty,
+                consume_product_uom,
+              }]
+            });
+        }
+      } else {
+        shipmentMap.set(shipment_id, {
           shipment_id,
           asset_id,
           invoice_number,
@@ -3375,16 +3544,7 @@ const getShipmentIdByAssetsIdServices = async (value) => {
           received_date,
           order_id,
           order_number,
-          product_id,
-          product_name,
-          product_description,
-          product_qty,
-          product_uom,
-          blend_percentage,
-          fibre_product_names,
-          fibre_product_qty_per_unit,
-          birla_fibre_names,
-          birla_fibre_qty_per_unit,
+          order_created_date,
           modified_date,
           owner,
           seller_lat,
@@ -3398,81 +3558,45 @@ const getShipmentIdByAssetsIdServices = async (value) => {
           buyer_state,
           buyer_city,
           buyer_country,
-        } = shipment;
-        if (shipmentMap.has(shipment_id)) {
-          shipmentMap.get(shipment_id).products.push({
+          products: [{
             product_id,
             product_name,
             product_description,
             product_qty,
+            product_qty_received,
             product_uom,
             blend_percentage,
             fibre_product_names,
             fibre_product_qty_per_unit,
             birla_fibre_names,
-            birla_fibre_qty_per_unit
-          });
-        } else {
-          shipmentMap.set(shipment_id, {
-            shipment_id,
-            asset_id,
-            invoice_number,
-            invoice_date,
-            shipment_transport_mode,
-            seller_company_key_id,
-            seller_company_name,
-            seller_company_type_name,
-            buyer_company_key_id,
-            buyer_company_name,
-            buyer_company_type_name,
-            seller_company_bu_id,
-            seller_company_bu_name,
-            buyer_company_bu_id,
-            buyer_company_bu_name,
-            shipment_date,
-            received_date,
-            order_id,
-            order_number,
-            modified_date,
-            owner,
-            seller_lat,
-            seller_lng,
-            buyer_lat,
-            buyer_lng,
-            certificate,
-            seller_state,
-            seller_city,
-            seller_country,
-            buyer_state,
-            buyer_city,
-            buyer_country,
-            products: [{
-              product_id,
-              product_name,
-              product_description,
-              product_qty,
-              product_uom,
-              blend_percentage,
-              fibre_product_names,
-              fibre_product_qty_per_unit,
-              birla_fibre_names,
-              birla_fibre_qty_per_unit
+            birla_fibre_qty_per_unit,
+            stocks:[{
+              consume_product_name,
+              consume_product_qty,
+              consume_product_uom,
             }]
-          });
-        }
-      })
-      const shipments = Array.from(shipmentMap.values())
-      return ['shipmentTrace', shipments]
-    } else {
-      // throw new APIError(httpStatus.NOT_FOUND, "Shipment Id not Found ");
-      const orders = await orderServices.getOrderTraceService({ orderId: value.orderId });
-      return ['orderTrace', orders]
-    }
-  } catch (err) {
+          }]
+        });
+      }
+    })
+    const shipments = Array.from(shipmentMap.values())
+    return ['shipmentTrace', shipments]
+  }
+  else {
     const orders = await orderServices.getOrderTraceService({ orderId: value.orderId });
     return ['orderTrace', orders]
   }
-};
+}
+// else {
+//   // throw new APIError(httpStatus.NOT_FOUND, "Shipment Id not Found ");
+//   const orders = await orderServices.getOrderTraceService({ orderId: value.orderId });
+//   return ['orderTrace', orders]
+// }
+// } catch (err) {
+//   const orders = await orderServices.getOrderTraceService({ orderId: value.orderId });
+//   return ['orderTrace', orders]
+// }
+
 
 const getShipmentProductsByOrderIdServices = async (value) => {
   const createdDate = await shipmentDAO.getShipmentCreatedDate(value);
@@ -3918,26 +4042,26 @@ const registerShipmentsForblockChain = async (value) => {
   const shipments = Array.from(shipmentMap.values())
   const shipmentIdVal = shipments[0].shipment_id
   const assetIdVal = shipments[0].asset_id
-  console.log('assetIdVal',assetIdVal ) 
-  //if(assetIdVal !== '') {
+ // console.log('assetIdVal23',assetIdVal ) 
+  if(assetIdVal !== '' && assetIdVal != null) {
 
-      const obj = { shipment_id: shipmentIdVal, asset_id: assetIdVal, shipment: shipments };
+    const obj = { shipment_id: shipmentIdVal, asset_id: assetIdVal, shipment: shipments };
 
-      const obj2 = JSON.stringify(obj);
+    const obj2 = JSON.stringify(obj);
 
-      //var blockchainPayload = '{"shipment_id" : '+ shipmentIdVal +', "asset_id": '+ assetIdVal +', "shipment" :'+ shipments+' }'
-      //console.log('blockchainPayload',obj2 ) 
-      const auditResult = await AuditTrailDAO.registerShipmentOnBlockchain(obj2)
-     // console.log('blockchainPayload',auditResult.data.error ) 
-      if (auditResult.status == 400) {
-        throw new APIError(httpStatus.SERVICE_UNAVAILABLE, 'BlockChain Error: ' + auditResult.data.error);
-      }
+    //var blockchainPayload = '{"shipment_id" : '+ shipmentIdVal +', "asset_id": '+ assetIdVal +', "shipment" :'+ shipments+' }'
+    //console.log('blockchainPayload',obj2 ) 
+    const auditResult = await AuditTrailDAO.registerShipmentOnBlockchain(obj2)
+    // console.log('blockchainPayload',auditResult.data.error ) 
+    if (auditResult.status == 400) {
+      throw new APIError(httpStatus.SERVICE_UNAVAILABLE, 'BlockChain Error: ' + auditResult.data.error);
+    }
 
-      if (auditResult.status == 500) {
-          throw new APIError(httpStatus.SERVICE_UNAVAILABLE, 'BlockChain Error: ' + auditResult.data.error);
-      }
+    if (auditResult.status == 500) {
+      throw new APIError(httpStatus.SERVICE_UNAVAILABLE, 'BlockChain Error: ' + auditResult.data.error);
+    }
 
-//  } 
+  } 
 
 
 }
@@ -4158,7 +4282,7 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId) => {
                   product_id: shipmentProduct?.product_id,
                   product_description: product_description,
                   product_qty: product_quantity,
-                  product_qty_received: 0,
+                  product_qty_received: product_quantity,  // TODO: TO MARK RECEIVED QTY AS 0 WHENEVER CREATING A SHIPMENT
                   product_uom: shipmentProduct?.product_uom,
                   mpg: mpg || null,
                   glm: glm || null,
@@ -4721,5 +4845,6 @@ export default {
   generateOrderCsv,
   uploadShipmentQADocument,
   registerShipmentsForblockChain,
-  shipmentBulkUpload
+  shipmentBulkUpload,
+  getInvoiceNumberByShipmentId
 };

@@ -12,12 +12,29 @@ const getShipmentDetailsInvoice = async (value) => {
 		inner join stock_lots sl ON sl.stock_lot_id= spl.consume_stock_lot_id
 		inner join shipment s ON sl.shipment_id= s.shipment_id
 		where s.shipment_id = $shipmentId  and s.is_deleted = 0;`,
-    {
-      type: QueryTypes.SELECT,
-      bind: value,
-    }
-  );
-};
+        {
+            type: QueryTypes.SELECT,
+            bind: value
+        }
+    );
+}
+
+// DAO TO GET INVOICE NUMBER AND OTHER FIELDS(IF REQ) FOR AUTO-EMAIL ALERT
+const getInvoiceNumberByShipmentId = async (value) => {
+    console.log(value,"I am fetching");
+
+    const res = await sequelize.query(`SELECT invoice_number FROM shipment
+    WHERE 	shipment_id = $shipmentId
+    AND is_deleted = 0`,
+        {
+            bind: value,
+            type: QueryTypes.SELECT
+        });
+    return res[0].invoice_number
+        
+}
+
+
 
 const updateShipmentDocument = async (value) => {
   await sequelize.query(
@@ -888,9 +905,11 @@ const getShipmentLots = async (value) => {
                                                 spl.consume_product_qty,
                                                 sl.product_uom,
                                                 spl.consume_stock_lot_id,
-                                                sl.blend_percentage
+                                                sl.blend_percentage,
+												                        s.invoice_number
                                                 FROM shipment_product_lots spl
                                                     INNER JOIN stock_lots sl ON sl.stock_lot_id = spl.consume_stock_lot_id  
+													                          INNER JOIN shipment s ON sl.shipment_id = s.shipment_id 
                                                     INNER JOIN product p ON p.product_id = sl.product_id
                                                     WHERE spl.is_deleted = 0
                                                         AND spl.shipment_product_id = $shipmentProductId;`,
@@ -1045,13 +1064,17 @@ const getTracerResult = async (value) => {
                                         s.received_date,
                                         o.order_id,
                                         o.order_number,
+                                        o.created_date as order_created_date,
                                         st.product_id,
                                         st.product_name,
                                         st.product_description,
                                         CAST (st.product_qty AS DOUBLE PRECISION),
-                                        
+                                        CAST (st.product_qty_received AS DOUBLE PRECISION),
                                         st.product_uom,
                                         trim(TO_CHAR(st.blend_percentage,'9999')) as blend_percentage,
+                                        st.consume_product_name,
+                                        st.consume_product_qty,
+                                        st.consume_product_uom,
                                         st.fibre_product_names,
                                         st.fibre_product_qty_per_unit,
                                         st.birla_fibre_names,
@@ -1088,14 +1111,17 @@ const getTracerResult = async (value) => {
                                         shipment_transport_mode, null, seller_company_name, seller_company_type_name,
                                         buyer_company_key_id, buyer_company_name, buyer_company_type_name,
                                         null, null,null,null, shipment_date, null,
-                                        null, order_number, null,
+                                        null, order_number, null, null,
                                         product_name,
                                         product_description,
                                         CAST (product_qty AS DOUBLE PRECISION),
-                                       
+                                        null,
                                         product_uom,
                                         trim(TO_CHAR(blend_percentage,'9999')) as blend_percentage,
-                                         '',
+                                        '',
+                                        null,
+                                        '',
+                                        '',
                                         '',
                                         '',
                                         '',
@@ -1892,29 +1918,70 @@ const updateStockLot = async (value) => {
   return 1;
 };
 
-const getShipmentEmailUsers = async (value) => {
-  const res = await sequelize.query(
-    `SELECT 
-        (case when notify_users_email is not null then concat(email, ',', notify_users_email) 
-            else email
-        end) as email
-    FROM users WHERE company_key_id IN 
-        (SELECT seller_company_key_id FROM shipment WHERE shipment_id=$shipmentId) and is_deleted =0 and is_active= 1 and email not in ('labchina@marketing.com','william.xiao@adityabirla.com','jiang.fang@adityabirla.com','ravi.k.sharma@adityabirla.com','zhang.qun@adityabirla.com')
-UNION
-SELECT 
-        (case when notify_users_email is not null then concat(email, ',', notify_users_email) 
-            else email
-        end) as email
-    FROM users WHERE company_key_id IN 
-        (SELECT buyer_company_key_id FROM shipment WHERE shipment_id=$shipmentId) and is_deleted =0 and is_active= 1 and email not in ('labchina@marketing.com','william.xiao@adityabirla.com','jiang.fang@adityabirla.com','ravi.k.sharma@adityabirla.com','zhang.qun@adityabirla.com');`,
-    {
-      bind: value,
-      type: QueryTypes.SELECT,
-    }
-  );
+// const getShipmentEmailUsers = async (value) => {
 
-  return res[0];
-};
+//     const res = await sequelize.query(`SELECT 
+//         (case when notify_users_email is not null then concat(email, ',', notify_users_email) 
+//             else email
+//         end) as email
+//     FROM users WHERE company_key_id IN 
+//         (SELECT seller_company_key_id FROM shipment WHERE shipment_id=$shipmentId) and is_deleted =0 and is_active= 1 and email not in ('labchina@marketing.com','william.xiao@adityabirla.com','jiang.fang@adityabirla.com','ravi.k.sharma@adityabirla.com','zhang.qun@adityabirla.com')
+// UNION
+// SELECT 
+//         (case when notify_users_email is not null then concat(email, ',', notify_users_email) 
+//             else email
+//         end) as email
+//     FROM users WHERE company_key_id IN 
+//         (SELECT buyer_company_key_id FROM shipment WHERE shipment_id=$shipmentId) and is_deleted =0 and is_active= 1 and email not in ('labchina@marketing.com','william.xiao@adityabirla.com','jiang.fang@adityabirla.com','ravi.k.sharma@adityabirla.com','zhang.qun@adityabirla.com');`,
+//         {
+//             bind: value,
+//             type: QueryTypes.SELECT
+//         });
+
+//     return res[0];
+// }
+
+const getShipmentEmailUsers = async (value) => {
+    const res = await sequelize.query(`
+        SELECT 
+            (CASE WHEN notify_users_email IS NOT NULL THEN concat(email, ',', notify_users_email) 
+                  ELSE email
+             END) as email
+        FROM users 
+        WHERE company_key_id IN (
+            SELECT seller_company_key_id FROM shipment WHERE shipment_id=$shipmentId
+        ) 
+        AND is_deleted = 0 
+        AND is_active = 1 
+        AND email NOT IN (
+            'labchina@marketing.com', 'william.xiao@adityabirla.com', 'jiang.fang@adityabirla.com', 
+            'ravi.k.sharma@adityabirla.com', 'zhang.qun@adityabirla.com'
+        )
+        
+        UNION
+        
+        SELECT 
+            (CASE WHEN notify_users_email IS NOT NULL THEN concat(email, ',', notify_users_email) 
+                  ELSE email
+             END) as email
+        FROM users 
+        WHERE company_key_id IN (
+            SELECT buyer_company_key_id FROM shipment WHERE shipment_id=$shipmentId
+        ) 
+        AND is_deleted = 0 
+        AND is_active = 1 
+        AND email NOT IN (
+            'labchina@marketing.com', 'william.xiao@adityabirla.com', 'jiang.fang@adityabirla.com', 
+            'ravi.k.sharma@adityabirla.com', 'zhang.qun@adityabirla.com'
+        );
+    `, {
+        bind: value,
+        type: QueryTypes.SELECT
+    });
+
+    return res;  // Return the entire array of results, not just the first item
+}
+
 
 const updateShipmentProductReceQty = async (value) => {
   const res = await sequelize.query(
@@ -2326,8 +2393,10 @@ const getShipmentDetailsReceivedInvoice = async (value) => {
     sp.shipment_description,
     sp.seller_company_key_id,
     vwc.company_name as seller_company_name,
+    vwc.company_type_name as seller_company_type_name,
     sp.buyer_company_key_id,
     vwc1.company_name as buyer_company_name,
+    vwc1.company_type_name as buyer_company_type_name,
     sp.seller_company_bu_id,
     (select company_bu_name from company_bu where company_bu_id=sp.seller_company_bu_id)as seller_company_bu_name,
     sp.buyer_company_bu_id,
@@ -2400,11 +2469,11 @@ const downloadIncomingShipments = async (
                                     shipment.asset_id,
                                     (
                                         CASE
-                                            WHEN is_shipped = 1 AND shipment.is_cancelled = 1 THEN 'Rejected'
+                                            WHEN is_shipped = 1 AND shipment.is_cancelled = 1 THEN 'Cancelled'
                                             WHEN is_shipped = 1 AND is_received = 1 THEN 'Received'					
-                                            WHEN is_shipped = 1 THEN 'Shipped'
+                                            WHEN is_shipped = 1 and shipment.is_cancelled = 0 AND shipment.is_rejected = 0 THEN 'Shipped'
                                             WHEN is_received = 1 THEN 'Received'
-                                            WHEN shipment.is_cancelled = 1 THEN 'Rejected'
+                                            WHEN shipment.is_rejected = 1 THEN 'Rejected'
                                             ELSE 'Open'
                                         END 
                                     ) as status,
@@ -2597,7 +2666,7 @@ const getIncomingShipments = async (
 				WHEN is_shipped = 1 AND shipment.is_cancelled = 1 THEN 'Cancelled'
                 WHEN is_shipped = 1 AND shipment.is_rejected = 1 THEN 'Rejected'                
                 WHEN is_shipped = 1 AND is_received = 1 THEN 'Received'					
-				WHEN is_shipped = 1  THEN 'Shipped'
+				        WHEN is_shipped = 1  THEN 'Shipped'
                 WHEN is_received = 1 THEN 'Received'
                 WHEN shipment.is_cancelled = 1 THEN 'Cancelled'
                 ELSE 'Open'
@@ -4158,12 +4227,14 @@ const getBuyerCompanies = async (value) => {
 										WHERE company_key_id=$companyKeyId)
 						) AND vwc.is_external = 0 AND vwc.company_key_id <> $companyKeyId
                         AND  c.is_active = 1 AND vwc.company_key_id <> 1636
+                        ${value.companyTypeId == 5 ? "AND vwc.company_type_name <> 'Trader'" : ""}
                         UNION
 	SELECT vwc1.company_key_id, vwc1.company_name, vwc1.company_type_shortname , vwc1.company_type_name 
 		FROM vw_companies vwc1
         INNER JOIN company_vendor_mapping cvm ON vwc1.company_key_id = cvm.vendor_company_key_id
         AND vwc1.is_external = 1 AND cvm.company_key_id=$companyKeyId
-        AND vwc1.company_key_id <> $companyKeyId ;`,
+        AND vwc1.company_key_id <> $companyKeyId 
+        ${value.companyTypeId == 5 ? "AND vwc1.company_type_name <> 'Trader'" : ""};`,
     {
       bind: value,
       type: QueryTypes.SELECT,
@@ -5430,6 +5501,7 @@ export default {
   deleteShipmentCsv,
   generateOrderCsv,
   updateShipmentCsvStatus,
+  getInvoiceNumberByShipmentId,
   getShipmentProductsForCsv,
   getShipmentProductsWithLotsByShipmentId,
   getShipmentProductsWithLotsFromShipmentId,

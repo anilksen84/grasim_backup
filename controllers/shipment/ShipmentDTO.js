@@ -22,6 +22,7 @@ class ShipmentDTO {
     cancellationDate
     cancellationReason
     createdDate
+    orderCreatedDate
     isRejected
     rejectedDate
     rejectedReason
@@ -35,6 +36,7 @@ class ShipmentDTO {
     forestCompanyKeyId
     linkForestCompanyName
     supplierCompanyKeyId2
+    shipmentCompanyKeyId
     sellerCompany = new CompanyDTO()
     buyerCompany = new CompanyDTO()
    
