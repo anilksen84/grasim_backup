@@ -145,6 +145,10 @@ const receiveMultipleShipmentValidator = Joi.object().keys({
 const receiveShipmentValidator = Joi.object().keys({
     receive:Joi.string().required(),
     shipmentId: Joi.number().required(),
+    shipmentProducts: Joi.array().items({
+        shipmentProductId: Joi.number().required(),
+        productQtyReceived: Joi.number().required()
+    }).required(),
     userId: Joi.number().required() // TODO : TO REMOVE THIS VALIDATION AND GET IT FROM LOGIN INFO
 }).options({ abortEarly: false });
 
