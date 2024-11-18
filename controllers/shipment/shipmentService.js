@@ -3709,6 +3709,7 @@ const viewExtShipmentProduct = async (value) => {
   return await shipmentDAO.viewExtShipmentProduct(value);
 };
 
+// TODO: TO CHECK THIS API
 const viewTxnCertificate = async (value) => {
   let data;
   let receivedShipmentIds = "";
@@ -4155,7 +4156,7 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId) => {
           // If 'invoice_number' is the same, check that 'invoice_date', 'buyer_name', 'shipment_description', and 'transport_mode' are consistent
           if (buyer_order_number !== buyerOrderNumber || invoice_date !== invoiceDate || buyer_name !== buyerName || shipment_description !== shipmentDescription || transport_mode !== transportMode) {
             const abc = mapInvoiceNumber.get(keyInvoiceNumber);
-            err_message = `Row no # ${rowCount} Inconsistent values for Invoice Number: ${invoice_number}. Invoice Date, Buyer Name, Purchase Order Number, Shipment Description and Transport Mode must match for all entries with same Invoice Number`;
+            err_message = `Row no # ${rowCount} Inconsistent values for Invoice Number: ${invoice_number}. Invoice Date, Buyer Name, Buyer Purchase Order Number, Shipment Description and Transport Mode must match for all entries with same Invoice Number`;
             err_message = { err_message };
             errors.push(err_message);
             // throw new Error(`Inconsistent value for key {Invoice Number: ${invoice_number}}. Shipment details must match for all entries with Invoice Number: ${invoice_number}`);
