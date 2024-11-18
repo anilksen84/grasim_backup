@@ -1,5 +1,6 @@
 import ShipmentProductLotDTO from "../../controllers/shipment/ShipmentProductLotDTO.js";
 import IDTOMapper from "./IDTOMapper.js";
+import { qtyCheck } from "../../helpers/commonFunctions.js";
 
 class ShipmentProductLotDTOMapper extends IDTOMapper {
     constructor() {
@@ -22,7 +23,7 @@ class ShipmentProductLotDTOMapper extends IDTOMapper {
         shipmentProductLot.stock.modifiedBy = data.modified_by
         shipmentProductLot.stock.productUOM = data.product_uom != undefined ? data.product_uom : null
         shipmentProductLot.stock.blendPercentage = data.blend_percentage != undefined ? data.blend_percentage : null
-        shipmentProductLot.stock.productQty = data.consume_product_qty != undefined ? data.consume_product_qty : null
+        shipmentProductLot.stock.productQty = data.consume_product_qty != undefined ? qtyCheck(data.consume_product_qty) : null
         shipmentProductLot.stock.product.productId = data.consume_product_id != undefined ? data.consume_product_id : null
         shipmentProductLot.stock.product.productName = data.product_name != undefined ? data.product_name : null
         

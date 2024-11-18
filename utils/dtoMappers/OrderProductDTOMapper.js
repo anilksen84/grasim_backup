@@ -1,5 +1,6 @@
 import OrderProductDTO from "../../controllers/order/OrderProductDTO.js";
 import IDTOMapper from "./IDTOMapper.js";
+import { qtyCheck } from "../../helpers/commonFunctions.js";
 
 class  OrderProductDTOMapper extends IDTOMapper{
     constructor() {
@@ -13,7 +14,7 @@ class  OrderProductDTOMapper extends IDTOMapper{
         orderProductDto.productName = data.product_name
         orderProductDto.productTypeId = data.product_type_id
         orderProductDto.productDescription = data.product_description
-        orderProductDto.productQty = data.product_qty
+        orderProductDto.productQty = qtyCheck(data.product_qty)
         orderProductDto.productUom = data.product_uom
         orderProductDto.productClassification = data.product_classification
         orderProductDto.birlaFibreName = data.birla_fibre_name
