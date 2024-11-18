@@ -1638,9 +1638,10 @@ const patchShipmentById = async (req, res) => {
       await shipmentValidator.receiveShipmentValidator.validateAsync({
         receive: req.body.receive,
         shipmentId: req.params.shipmentId,
+        shipmentProducts: req.body.shipmentProducts,
         userId,
       });
-    const data = await shipmentServices.receiveShipment(result);
+    const data = await shipmentServices.receiveShipmentById(result);
     res.status(httpStatus.OK).send({
       success: true,
       msg: SHIPMENTS.RECEIVED_SUCCESS_MESSAGE,
