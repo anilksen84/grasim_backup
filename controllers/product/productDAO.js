@@ -145,13 +145,13 @@ const getProductsForOrderCatalogue = async (value) => {
                         SELECT product_type_id FROM product_access_map
                                WHERE company_type_id IN (
                                  SELECT company_role_id FROM company_roles_mapping
-                                          WHERE company_key_id= $buyerCompanyKeyId
+                                          WHERE company_key_id= $buyerCompanyKeyId AND is_deleted = 0
                                                   )
                                       AND map_type='ORP'
                                                )
              
-                                AND pd.is_deleted=0
-                                AND (SELECT company_type_shortname FROM vw_companies WHERE company_key_id= $buyerCompanyKeyId) = 'BH' OR company_key_id is NULL`,
+                                AND pd.is_deleted=0`,
+                                // AND (SELECT company_type_shortname FROM vw_companies WHERE company_key_id= $buyerCompanyKeyId) = 'BH' OR company_key_id is NULL`,
         {
           bind: value,
           type: QueryTypes.SELECT,
