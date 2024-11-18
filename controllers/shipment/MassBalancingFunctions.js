@@ -66,10 +66,10 @@ export const FinishedToGarmentKnitsConversion = (
   data
 ) => {
   // console.log("data FinishedToGarmentKnitsConversion", data)
-  const minQty = (shippedQty * ((data.fabric_gsm * data.fabric_width/39.4)/1000) * data.mpg/((100 - processLossFactor)/100) * (data.blend_percentage/ 100));
+  const minQty = (((shippedQty * ((data.fabric_gsm * data.fabric_width/39.4)/1000) * data.mpg)/((100 - processLossFactor)/100)) * (data.blend_percentage/ 100))/(data.consumed_blend_percentage/100);
   const maxQty = 1.15 * minQty;
   // console.log("minQty in FinishedToGarmentKnitsConversion", minQty)
-  const formulaUsed = `Shipment product qty * ((GSM x Fabric width/39.4)/1000) * MPG/((100-process loss % value)/100)*(Blend % value/ 100) && (${shippedQty} * ((${data.gsm} * ${data.fabric_width}/39.4)/1000) * ${data.mpg}/((100 - ${processLossFactor})/100) * (${data.blend_percentage}/ 100))`;
+  const formulaUsed = `(((shippedQty * ((GSM x Fabric width/39.4)/1000) * MPG)/((100-process loss % value)/100))*(Blend % of shipment product/ 100))/(Blend % of consumed product/100) && (((${shippedQty} * ((${data.gsm} * ${data.fabric_width}/39.4)/1000) * ${data.mpg})/((100 - ${processLossFactor})/100)) * (${data.blend_percentage}/ 100))/(${data.consumed_blend_percentage}/100)`;
   return [minQty, maxQty, formulaUsed];
 };
 
@@ -79,10 +79,10 @@ export const GreigeToFinishedKnitsConversion = (
   processLossFactor,
   data
 ) => {
-  const minQty = (shippedQty)/((100-processLossFactor)/100)*(data.blend_percentage/ 100);
+  const minQty = ((shippedQty/((100-processLossFactor)/100))*(data.blend_percentage/ 100))/(data.consumed_blend_percentage/100);
   const maxQty = 1.15 * minQty;
   // console.log("minQty in GreigeToFinishedKnitsConversion", minQty)
-  const formulaUsed = `(Shipment product qty)/((100-process loss % value)/100)*(Blend % value/ 100) && ${shippedQty}/((100-${processLossFactor})/100)*(${data.blend_percentage}/ 100)`;
+  const formulaUsed = `((shippedQty/((100-process loss % value)/100))*(Blend % of shipment product/ 100))/(Blend % of consumed product/100) && ((${shippedQty}/((100-${processLossFactor})/100))*(${data.blend_percentage}/ 100))/(${data.consumed_blend_percentage}/ 100)`;
   console.log(
     "minQty",
     minQty,
@@ -95,10 +95,10 @@ export const GreigeToFinishedKnitsConversion = (
 
 // FUNCTION INVOKES WHEN USER SHIPS GREIGE PRODUCT
 export const YarnToGreigeKnitsConversion = (shippedQty, processLossFactor, data) => {
-  const minQty = (shippedQty/((100-processLossFactor)/100)*(data.blend_percentage/ 100)) / (data.consumed_blend_percentage/100);
+  const minQty = ((shippedQty/((100-processLossFactor)/100))*(data.blend_percentage/ 100)) / (data.consumed_blend_percentage/100);
   const maxQty = 1.15 * minQty;
-  // console.log("minQty in YarnToGreigeKnitsConversion", minQty)
-  const formulaUsed = `(shippedQty/((100-processLossFactor)/100)*(data.blend_percentage/ 100)) / (data.consumed_blend_percentage/100) && (${shippedQty}/((100-${processLossFactor})/100)*(${data.blend_percentage}/ 100)) / (${data.consumed_blend_percentage}/ 100)`;
+  // console.log(processLossFactor,"minQty in YarnToGreigeKnitsConversion", minQty)
+  const formulaUsed = `((shippedQty/((100-processLossFactor)/100))*(data.blend_percentage/ 100)) / (data.consumed_blend_percentage/100) && ((${shippedQty}/((100-${processLossFactor})/100))*(${data.blend_percentage}/ 100)) / (${data.consumed_blend_percentage}/ 100)`;
   return [minQty, maxQty, formulaUsed];
 };
 
@@ -114,8 +114,8 @@ export const FibreToYarnKnitsConversion = (shippedQty, processLossFactor, data) 
 
 // APPROACH 1 and 3 
 export const validateProductStockLot = (product, processLossDict) => {
-  console.log("product", product);
-  console.log("processLossDict['Designing']", processLossDict["Designing"]);
+  // console.log("product", product);
+  // console.log("processLossDict['Designing']", processLossDict["Designing"]);
   let minQty = parseFloat(product.shipped_qty),
     maxQty = 0,
     formulaUsed = "",
@@ -168,7 +168,7 @@ export const validateProductStockLot = (product, processLossDict) => {
     );
     formulas['formula_spinner'] = formulaUsed;
   }
-  console.log("minQty", minQty, "maxQty", maxQty, "formulaUsed", formulaUsed);
+  // console.log("minQty", minQty, "maxQty", maxQty, "formulaUsed", formulaUsed);
   return [minQty ? parseFloat(minQty).toFixed(2) : 0, maxQty ? parseFloat(maxQty).toFixed(2) : 0, formulas];
 };
 

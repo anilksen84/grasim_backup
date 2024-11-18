@@ -903,6 +903,11 @@ const receiveShipment = async (results) => {
   return result;
 };
 
+const receiveShipmentById = async (results) => {
+  await shipmentDAO.updateShipmentProductReceivedQuantities(results.shipmentProducts)
+  await receiveShipment(results);
+}
+
 // TODO : IMPLEMENT THIS SERVICE IN PRODUCTS MODULE BY PASSING COMPANY ID
 const getShipmentProducts = async (value) => {
   const products = await shipmentDAO.getShipmentProducts(value);
@@ -926,6 +931,7 @@ const addExternalShipmentProduct = async (result) => {
 };
 
 const receiveMultipleShipment = async (results) => {
+  await shipmentDAO.updateReceivedQuantityInMultipleShipment(results.shipmentIds)
   for (var i = 0; i < results.shipmentIds.length; i++) {
     const response = await receiveShipment({
       shipmentId: results.shipmentIds[i],
@@ -1238,7 +1244,7 @@ const rejectShipmentServices = async (value) => {
 //         }
 
 //       }
-      
+
 //     })
 
 //   }
@@ -1269,6 +1275,10 @@ const placeShipmentServices = async (value) => {
   if (b_result == 0) {
     // update shipment flag ans shipment date against shipment id
     await sequelize.transaction(async (t) => {
+      // TODO: IN CASE OF PULP SHIPMENT, CALLING AN API TO AUTO-GENERATE FOREST SHIPMENT AND LINK IT AS A LOT 
+      // if (companyTypeId === 10) {
+      //   await createForestShipment()
+      // }
       const updateStatus = await shipmentDAO.updateShipmentStatus(
         { userId, shipmentId },
         t
@@ -1462,15 +1472,13 @@ const placeShipmentServices = async (value) => {
     // return errors.length > 0 ? errors : result;
 
     return result;
-   
+
   }
 };
 
 
 const getInvoiceNumberByShipmentId = async (value) => {
-  console.log(value,"I am fetching");
-  return await shipmentDAO.getInvoiceNumberByShipmentId(value)
-      
+  return await shipmentDAO.getInvoiceNumberByShipmentId(value);
 }
 
 
@@ -3496,32 +3504,32 @@ const getShipmentIdByAssetsIdServices = async (value) => {
       if (shipmentMap.has(shipment_id)) {
         const existingProductIndex = shipmentMap.get(shipment_id).products.findIndex(p => p.product_id === product_id);
         if (existingProductIndex !== -1) {
-            // Product exists, insert the consumed product details into the stocks array
-            shipmentMap.get(shipment_id).products[existingProductIndex].stocks.push({
+          // Product exists, insert the consumed product details into the stocks array
+          shipmentMap.get(shipment_id).products[existingProductIndex].stocks.push({
+            consume_product_name,
+            consume_product_qty,
+            consume_product_uom,
+          });
+        } else {
+          // Product does not exist, insert the product with lot details
+          shipmentMap.get(shipment_id).products.push({
+            product_id,
+            product_name,
+            product_description,
+            product_qty,
+            product_qty_received,
+            product_uom,
+            blend_percentage,
+            fibre_product_names,
+            fibre_product_qty_per_unit,
+            birla_fibre_names,
+            birla_fibre_qty_per_unit,
+            stocks: [{
               consume_product_name,
               consume_product_qty,
               consume_product_uom,
-            });
-        } else {
-            // Product does not exist, insert the product with lot details
-            shipmentMap.get(shipment_id).products.push({
-              product_id,
-              product_name,
-              product_description,
-              product_qty,
-              product_qty_received,
-              product_uom,
-              blend_percentage,
-              fibre_product_names,
-              fibre_product_qty_per_unit,
-              birla_fibre_names,
-              birla_fibre_qty_per_unit,
-              stocks:[{
-                consume_product_name,
-                consume_product_qty,
-                consume_product_uom,
-              }]
-            });
+            }]
+          });
         }
       } else {
         shipmentMap.set(shipment_id, {
@@ -3570,7 +3578,7 @@ const getShipmentIdByAssetsIdServices = async (value) => {
             fibre_product_qty_per_unit,
             birla_fibre_names,
             birla_fibre_qty_per_unit,
-            stocks:[{
+            stocks: [{
               consume_product_name,
               consume_product_qty,
               consume_product_uom,
@@ -4042,8 +4050,8 @@ const registerShipmentsForblockChain = async (value) => {
   const shipments = Array.from(shipmentMap.values())
   const shipmentIdVal = shipments[0].shipment_id
   const assetIdVal = shipments[0].asset_id
- // console.log('assetIdVal23',assetIdVal ) 
-  if(assetIdVal !== '' && assetIdVal != null) {
+  // console.log('assetIdVal23',assetIdVal ) 
+  if (assetIdVal !== '' && assetIdVal != null) {
 
     const obj = { shipment_id: shipmentIdVal, asset_id: assetIdVal, shipment: shipments };
 
@@ -4061,7 +4069,7 @@ const registerShipmentsForblockChain = async (value) => {
       throw new APIError(httpStatus.SERVICE_UNAVAILABLE, 'BlockChain Error: ' + auditResult.data.error);
     }
 
-  } 
+  }
 
 
 }
@@ -4282,7 +4290,7 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId) => {
                   product_id: shipmentProduct?.product_id,
                   product_description: product_description,
                   product_qty: product_quantity,
-                  product_qty_received: product_quantity,  // TODO: TO MARK RECEIVED QTY AS 0 WHENEVER CREATING A SHIPMENT
+                  product_qty_received: 0,
                   product_uom: shipmentProduct?.product_uom,
                   mpg: mpg || null,
                   glm: glm || null,
@@ -4753,14 +4761,13 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId) => {
 
 };
 
-
-
 export default {
   revertStockCancelShipments,
   viewExtShipmentProduct,
   getNewShipmentCount,
   receiveMultipleShipment,
   receiveShipment,
+  receiveShipmentById,
   getShipmentProducts,
   addExternalShipmentProduct,
   getExternalVendorShipmentFromShipmentId,
