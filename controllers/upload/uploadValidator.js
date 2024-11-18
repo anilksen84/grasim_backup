@@ -259,20 +259,20 @@ const ShipmentValidator = Joi.object().keys({
         return errors;
     }),
 
-    'Purchase Order Number': Joi.string().regex(/[a-zA-Z0-9@,.:;{}\/&%()'"#*<>!$?+-_]$/, { invert: false }).allow("").max(300).trim().required().error(errors => {
+    'Buyer Purchase Order Number': Joi.string().regex(/[a-zA-Z0-9@,.:;{}\/&%()'"#*<>!$?+-_]$/, { invert: false }).allow("").max(300).trim().required().error(errors => {
         errors.forEach(err => {
             
             switch (err.code) {
                 
                 case "string.pattern.invert.base":
-                    err.message = "Purchase Order Number - Only A-Z, a-z, 0-9, _@,.:;{}()\/&%'#*<>!$?- are allowed";
+                    err.message = "Buyer Purchase Order Number - Only A-Z, a-z, 0-9, _@,.:;{}()\/&%'#*<>!$?- are allowed";
                     break;
                 case "string.pattern.base":
-                        err.message = "Purchase Order Number - Only A-Z, a-z, 0-9, _@,.:;{}()\/&%'#*<>!$?- are allowed";
+                        err.message = "Buyer Purchase Order Number - Only A-Z, a-z, 0-9, _@,.:;{}()\/&%'#*<>!$?- are allowed";
                         break;
                 
                     case "string.max":
-                        err.message = "Purchase Order Number must be at most 300 characters";
+                        err.message = "Buyer Purchase Order Number must be at most 300 characters";
                         break;
                 default:
                     break;

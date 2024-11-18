@@ -1266,7 +1266,7 @@ const generateOrder = async (value) => {
 const getSupplierCompanies = async (value) => {
     const supplierCompaniesData = await sequelize.query(`SELECT DISTINCT vwc.company_key_id,vwc.company_name, vwc.company_type_shortname , vwc.company_type_name 
         FROM vw_companies vwc 
-        INNER JOIN company_roles_mapping crm ON crm.company_key_id = vwc.company_key_id
+        INNER JOIN company_roles_mapping crm ON crm.company_key_id = vwc.company_key_id AND crm.is_deleted = 0
         INNER JOIN company c ON c.company_id = vwc.company_key_id
         WHERE crm.company_role_id IN (SELECT access_company_type_id FROM company_type_access_map 
                                 WHERE company_type_id IN (
