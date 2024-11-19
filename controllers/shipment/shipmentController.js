@@ -19,6 +19,7 @@ import { getNextIdToInsert, getStatus } from "../../helpers/commonFunctions.js";
 import ExternalVendorShipmentProductDTOMapper from "../../utils/dtoMapper/ExternalVendorShipmentProductDTOMapper.js";
 import { EMAIL_SUBJECTS } from "../../helpers/commonStrings.js";
 import emailController from "../email/emailController.js";
+import OrderDTOMapper from "../../utils/dtoMappers/orderDTOMapper.js";
 
 var filePath = fileURLToPath(import.meta.url);
 
