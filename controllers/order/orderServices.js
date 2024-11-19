@@ -650,7 +650,7 @@ const uploadOrder = async (value, companyId, userId) => {
     entities[i].supplier_company_name = entities[i].supplier_company_name.trim()
     entities[i].purchase_order = entities[i].purchase_order.trim()
     entities[i].product = entities[i].product.trim()
-    entities[i].product_unit = entities[i].product_unit.trim()
+    entities[i].product_unit = 'kg' // TODO: TO BE FETCHED FROM PRODUCT MASTER
 
     const supplierCompanyId = await orderDAO.getCompanyKeyIdFromCompanyName({ supplierCompanyName: entities[i].supplier_company_name })
 
@@ -689,39 +689,38 @@ const uploadOrder = async (value, companyId, userId) => {
       errors.push(err_message);
 
     }
+    // TODO: NEED TO CONFIRM TO ANIL SIR: COMMENTED AS IT WAS THROWING ERROR AND SEEMS TO BE REDUNDANT.
+    // const data8 = await sequelize.query(`select validate_date('${entities[i].order_date}') as result`);
+    // console.log("data8", data8)
+    // const orderdate = data8[0][0].result;
+    // console.log("ORDERDATE", orderdate)
+    // if (orderdate == 0) {
 
-    const data8 = await sequelize.query(`select validate_date('${entities[i].order_date}') as result`);
+    //   var err_message = 'Row Number # ' + rowcount + ' Incorrect Date Format other than DD-MM-YYYY for purchase order  ' + entities[i].purchase_order;
+    //   err_message = { rowcount: err_message }
+    //   errors.push(err_message);
 
-    const orderdate = data8[0][0].result;
-    console.log("ORDERDATE", orderdate)
-    if (orderdate == 0) {
+    // }
+    // var orderexpecteddate = null
+    // console.log("entities[i].order_expected_date", entities[i].order_expected_date)
+    // if (entities[i].order_expected_date != '' && entities[i].order_expected_date != null) {
 
-      var err_message = 'Row Number # ' + rowcount + ' Incorrect Date Format other than DD-MM-YYYY for purchase order  ' + entities[i].purchase_order;
-      err_message = { rowcount: err_message }
-      errors.push(err_message);
+    //   const data9 = await sequelize.query(`select validate_date('${entities[i].order_expected_date}') as result`);
 
-    }
-    var orderexpecteddate = 0
-    if (entities[i].order_expected_date != '') {
+    //   orderexpecteddate = data9[0][0].result;
+    //   console.log("ORDEREXPECTED", orderexpecteddate)
+    //   if (orderexpecteddate == 0) {
 
-      const data9 = await sequelize.query(`select validate_date('${entities[i].order_expected_date}') as result`);
+    //     var err_message = 'Row Number # ' + rowcount + ' Incorrect order expected Date Format other than DD-MM-YYYY for purchase order  ' + entities[i].purchase_order;
+    //     err_message = { rowcount: err_message }
+    //     errors.push(err_message);
 
-      orderexpecteddate = data9[0][0].result;
-      console.log("ORDEREXPECTED", orderexpecteddate)
-      if (orderexpecteddate == 0) {
+    //   }
+    // } else {
 
-        var err_message = 'Row Number # ' + rowcount + ' Incorrect order expected Date Format other than DD-MM-YYYY for purchase order  ' + entities[i].purchase_order;
-        err_message = { rowcount: err_message }
-        errors.push(err_message);
+    //   entities[i].order_expected_date = null;
 
-      }
-    } else {
-
-      entities[i].order_expected_date = null;
-
-    }
-
-
+    // }
 
     const checkExists12 = await orderDAO.getOrderCountWithOrderNumber({ purchaseOrder: entities[i].purchase_order, companyKeyId: companyId })
 
@@ -812,7 +811,7 @@ const uploadOrder = async (value, companyId, userId) => {
         entities[i].order_description = " ";
       }
 
-      const orderIdInsert = await createOrderCSV(entities[i].purchase_order, companyId, supplierCompanyId, orderdate, 'Open', entities[i].order_description, orderexpecteddate, userId);
+      const orderIdInsert = await createOrderCSV(entities[i].purchase_order, companyId, supplierCompanyId, entities[i].order_date, 'Open', entities[i].order_description, entities[i].order_expected_date, userId);  // TODO: To check if we need to pass above validated date here i.e, orderdate and orderexpecteddate
 
       orderId = orderIdInsert[0].orderid
 
