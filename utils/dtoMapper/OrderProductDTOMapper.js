@@ -14,7 +14,7 @@ class  OrderProductDTOMapper extends IDTOMapper{
         orderProductDto.productName = data.product_name
         orderProductDto.productTypeId = data.product_type_id
         orderProductDto.productDescription = data.product_description
-        orderProductDto.productQty = qtyCheck(parseInt(data.product_qty))
+        orderProductDto.productQty = qtyCheck(data.product_qty)
         orderProductDto.productUom = data.product_uom
         orderProductDto.productClassification = data.product_classification
         orderProductDto.birlaFibreName = data.birla_fibre_name
