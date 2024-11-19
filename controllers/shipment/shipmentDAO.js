@@ -3794,7 +3794,7 @@ const insertIntoShipmentProduct = async (value) => {
   if (res.length > 0) {
     for (let i = 0; i < res.length; i++) {
       if (res[i].product_description === "") {
-        res[i].product_description = null;
+        res[i].product_description = "";
       }
       //console.log("hereeee");
       await sequelize.query(
@@ -4325,7 +4325,7 @@ FROM orders
 INNER JOIN company_type_map ctm ON ctm.company_key_id = orders.order_company_key_id
 INNER JOIN company c ON c.company_id=ctm.company_id
 
-WHERE orders.order_id NOT IN (${temp_restOfWorld})
+${temp_restOfWorld ? `WHERE orders.order_id NOT IN (${temp_restOfWorld})` : ""}
 
 AND supplier_company_key_id = $companyKeyId
 AND orders.order_company_key_id = $buyerCompanyKeyId
@@ -4360,7 +4360,7 @@ const getTotalBuyerOrderCount = async (value) => {
 FROM orders 
 INNER JOIN company_type_map ctm ON ctm.company_key_id = orders.order_company_key_id
 INNER JOIN company c ON c.company_id=ctm.company_id
-WHERE orders.order_id NOT IN (${temp_restOfWorld})
+${temp_restOfWorld ? `WHERE orders.order_id NOT IN (${temp_restOfWorld})` : ""}
 AND supplier_company_key_id = $companyKeyId
 AND orders.order_company_key_id = $buyerCompanyKeyId
 AND orders.is_deleted = 0 
