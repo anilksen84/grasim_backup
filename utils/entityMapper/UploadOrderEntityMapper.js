@@ -1,5 +1,6 @@
 import UploadOrderEntity from "../../controllers/upload/UploadOrderEntity.js";
 import IEntityMapper from "./IEntityMapper.js";
+import { getDateYYYYMMDD }  from '../../helpers/commonFunctions.js'
 
 class UploadOrderEntityMapper extends IEntityMapper {
     constructor() {
@@ -11,8 +12,8 @@ class UploadOrderEntityMapper extends IEntityMapper {
     map(data, userId) {
         const uploadOrderEntity = new UploadOrderEntity()
         uploadOrderEntity.purchase_order = data['purchase_order*']
-        uploadOrderEntity.order_date = data['order_date*']
-        uploadOrderEntity.order_expected_date = data['order_expected_date'] != undefined ? data['order_expected_date'] : null
+        uploadOrderEntity.order_date = getDateYYYYMMDD(data['order_date*'])
+        uploadOrderEntity.order_expected_date = data['order_expected_date'] != undefined ? getDateYYYYMMDD(data['order_expected_date']) : null
         uploadOrderEntity.supplier_company_name = data['supplier_company_name*']
         uploadOrderEntity.order_description = data['order_description'] != undefined ? data['order_description'] : null
         uploadOrderEntity.product = data['product*']
