@@ -12,20 +12,20 @@ const TWO_YEAR = 2 * 365 * 24 * 60 * 60 * 1000
 //4,8,5,2,3,7
 const OrderValidator = Joi.object().keys({
     companyTypeId: Joi.number().required(),
-    'purchase_order*': Joi.string().regex(/[a-zA-Z0-9@,.:;{}\/&%()'"#*<>!$?+-_]$/, { invert: false }).max(300).trim().required().error(errors => {
+    'Purchase Order Number*': Joi.string().regex(/[a-zA-Z0-9@,.:;{}\/&%()'"#*<>!$?+-_]$/, { invert: false }).max(300).trim().required().error(errors => {
         errors.forEach(err => {
             switch (err.code) {
                 case "string.pattern.invert.base":
-                    err.message = "purchase_order CANNOT START WITH + or = or # or @ or - or ?";
+                    err.message = "Purchase Order Number CANNOT START WITH + or = or # or @ or - or ?";
                     break;
                     case "string.pattern.base":
-                        err.message = "Purchase Order - Only A-Z, a-z, 0-9, _@,.:;{}()\/&%'#*<>!$?- are allowed";
+                        err.message = "Purchase Order Number - Only A-Z, a-z, 0-9, _@,.:;{}()\/&%'#*<>!$?- are allowed";
                         break;
                     case "string.empty":
-                        err.message = "Purchase Order is required";
+                        err.message = "Purchase Order Number is required";
                         break;
                     case "string.max":
-                            err.message = "Purchase Order must be at most 300 characters";
+                            err.message = "Purchase Order Number must be at most 300 characters";
                             break;
                 default:
                     break;
@@ -34,7 +34,7 @@ const OrderValidator = Joi.object().keys({
         return errors;
     }),
     //'order_date*': Joi.date().format(['DD-MM-YYYY']).raw().min('01-02-2018').max(Date.now() + ONE_YEAR).required(),
-    'order_date*': Joi.date().format(['DD-MM-YYYY']).raw().min('02-01-2019').max(Date.now() + ONE_YEAR).required('required').error(errors => {
+    'Order Date*': Joi.date().format(['DD-MM-YYYY']).raw().min('02-01-2019').max(Date.now() + ONE_YEAR).required('required').error(errors => {
         errors.forEach(err => {
            
             switch (err.code) {
@@ -54,11 +54,11 @@ const OrderValidator = Joi.object().keys({
     
     
     
-    'order_expected_date': Joi.date().format(['DD-MM-YYYY']).raw()
+    'Order Expected Date': Joi.date().allow("").format(['DD-MM-YYYY']).raw()
         .greater(Joi.ref('order_date*'))
         .less(Joi.ref('order_date*', { adjust: value => new Date(value).getTime() + TWO_YEAR })),
 
-    'supplier_company_name*': Joi.string().regex(/[a-zA-Z0-9@,.:;{}\/&%()'"#*<>!$?+-_]$/, { invert: false }).max(300).trim().required().error(errors => {
+    'Supplier Company Name*': Joi.string().regex(/[a-zA-Z0-9@,.:;{}\/&%()'"#*<>!$?+-_]$/, { invert: false }).max(300).trim().required().error(errors => {
         errors.forEach(err => {
             switch (err.code) {
                 case "string.pattern.invert.base":
@@ -96,8 +96,8 @@ const OrderValidator = Joi.object().keys({
                 })
             }
         ]),
-    'order_description': Joi.string().regex(/[a-zA-Z0-9@,.:;{}\/&%()'"#*<>!$?+-_]$/, { invert: false }).max(300).allow("").trim().required(),
-    'product*': Joi.string().regex(/[a-zA-Z0-9@,.:;{}\/&%()'"#*<>!$?+-_]$/, { invert: false }).max(300).required().error(errors => {
+    'Order Description': Joi.string().regex(/[a-zA-Z0-9@,.:;{}\/&%()'"#*<>!$?+-_]$/, { invert: false }).max(300).allow("").trim().required(),
+    'Product Name*': Joi.string().regex(/[a-zA-Z0-9@,.:;{}\/&%()'"#*<>!$?+-_]$/, { invert: false }).max(300).required().error(errors => {
         errors.forEach(err => {
             switch (err.code) {
                 case "string.pattern.invert.base":
@@ -118,7 +118,7 @@ const OrderValidator = Joi.object().keys({
         });
         return errors;
     }),
-    'product_description': Joi.string().regex(/[a-zA-Z0-9@,.:;{}\/&%()'"#*<>!$?+-_]$/, { invert: false }).max(300).allow("").trim().required().error(errors => {
+    'Product Description': Joi.string().regex(/[a-zA-Z0-9@,.:;{}\/&%()'"#*<>!$?+-_]$/, { invert: false }).max(300).allow("").trim().required().error(errors => {
         errors.forEach(err => {
             switch (err.code) {
                 case "string.pattern.invert.base":
@@ -137,7 +137,7 @@ const OrderValidator = Joi.object().keys({
         });
         return errors;
     }),
-    'quantity*': Joi.alternatives().conditional('companyTypeId',
+    'Product Quantity*': Joi.alternatives().conditional('companyTypeId',
         {
             // is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.GARMENT_MANUFACTURER, COMPANIES.TRADER),
             // then: Joi.number().precision(3).required(),
@@ -170,16 +170,16 @@ const OrderValidator = Joi.object().keys({
         }
         
     ),
-    'product_unit*': Joi.alternatives().conditional('companyTypeId',
-        {
-            is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.GARMENT_MANUFACTURER, COMPANIES.TRADER),
-            then: Joi.string().valid("kg", "Meter").required(),
-            otherwise: Joi.string().valid("Pieces").required()
-        }
-    ),
-    'gpg*': Joi.alternatives().conditional('companyTypeId', [
-        { is: COMPANIES.FLATKNITTER, then: Joi.number().required() }
-    ]),
+    // 'product_unit*': Joi.alternatives().conditional('companyTypeId',
+    //     {
+    //         is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.GARMENT_MANUFACTURER, COMPANIES.TRADER),
+    //         then: Joi.string().valid("kg", "Meter").required(),
+    //         otherwise: Joi.string().valid("Pieces").required()
+    //     }
+    // ),
+    // 'gpg*': Joi.alternatives().conditional('companyTypeId', [
+    //     { is: COMPANIES.FLATKNITTER, then: Joi.number().required() }
+    // ]),
     // 'glm*': Joi.alternatives().conditional('companyTypeId', [
     //     { is: COMPANIES.GARMENT_MANUFACTURER, then: Joi.number().required().min(0.100).max(100.000).precision(3) }
     // ]),
@@ -187,7 +187,7 @@ const OrderValidator = Joi.object().keys({
     //     { is: COMPANIES.GARMENT_MANUFACTURER, then: Joi.number().required().min(0.100).max(9.000).precision(3) }
     // ]),
     //'blend_percentage*': Joi.number().integer().required().min(1).max(100),
-    'blend_percentage*': Joi.number().integer().min(1).max(100).required().error(errors => {
+    'Blend % of Birla Fibre*': Joi.number().integer().min(1).max(100).required().error(errors => {
         errors.forEach(err => {
         
             switch (err.code) {
@@ -211,9 +211,9 @@ const OrderValidator = Joi.object().keys({
         });
         return errors;
     }),
-    'link_purchase_order': Joi.alternatives().conditional('companyTypeId', 
+    'Link Purchase Order': Joi.alternatives().conditional('companyTypeId', 
         {
-            is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.GARMENT_MANUFACTURER, COMPANIES.TRADER),
+            is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.GARMENT_MANUFACTURER, COMPANIES.TRADER, COMPANIES.BIRLA_CELLULOSE),
             then: Joi.string().regex(/[a-zA-Z0-9@,.:;{}\/&%()'"#*<>!$?+-_]$/, { invert: false }).max(300).allow("").trim().required().error(errors => {
                 errors.forEach(err => {
                     switch (err.code) {
