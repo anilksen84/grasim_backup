@@ -1,5 +1,6 @@
 import UploadShipmentEntity from "../../controllers/upload/UploadShipmentEntity.js";
 import IEntityMapper from "./IEntityMapper.js";
+import { getDateYYYYMMDD }  from '../../helpers/commonFunctions.js'
 
 class UploadShipmentEntityMapper extends IEntityMapper {
     constructor() {
@@ -11,7 +12,7 @@ class UploadShipmentEntityMapper extends IEntityMapper {
     map(data, userId) {
         const uploadShipmentEntity = new UploadShipmentEntity()
         uploadShipmentEntity.invoice_number = data['Invoice Number*']
-        uploadShipmentEntity.invoice_date = data['Invoice Date*\n(DD-MM-YYYY)']
+        uploadShipmentEntity.invoice_date = getDateYYYYMMDD(data['Invoice Date*\n(DD-MM-YYYY)'])
         uploadShipmentEntity.supplier_name = data['Supplier Name*'] != undefined ? data['Supplier Name*'] : data['Supplier Name'] != undefined ? data['Supplier Name'] : null
         uploadShipmentEntity.buyer_name = data['Buyer Name*']
         uploadShipmentEntity.shipment_description = data['Shipment Description'] != undefined ? data['Shipment Description'] : null

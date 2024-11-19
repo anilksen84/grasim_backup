@@ -161,3 +161,11 @@ export const qtyCheck = (n) => {
        return Math.ceil( n );
     
 }
+
+export const getDateYYYYMMDD = (dateStr) => {
+  const [day, month, year] = dateStr.split('-');
+  const date = new Date(`${year}-${month}-${day}`);
+  const formattedDate = date.toISOString().split('T')[0];
+  console.log("formattedDate", formattedDate)
+  return formattedDate;
+}
