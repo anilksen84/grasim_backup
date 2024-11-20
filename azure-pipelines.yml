@@ -23,6 +23,7 @@ stages:
         SourceFolder: '$(Agent.TempDirectory)'
         Contents: $(environmentFileName)
         TargetFolder: '$(Build.SourcesDirectory)'
+        OverWrite: true
 
 
     - script: |
