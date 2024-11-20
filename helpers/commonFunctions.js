@@ -2,6 +2,10 @@ import sequelize from "../config/config.js";
 import { QueryTypes } from "sequelize";
 import 'dotenv'
 
+const KEYCLOAK_REALM = process.env.KEYCLOAK_REALM
+const KEYCLOAK_SERVER_URL = process.env.KEYCLOAK_SERVER_URL
+const KEYCLOAK_CLIENT_ID = process.env.KEYCLOAK_CLIENT_ID
+
 // CHECK IF SOMETHING WITH THE NAME EXISTS IN THE SYSTEM
 export const checkIfSomethingExists = async (table_name, column_name, value) => {
     const data = await sequelize.query(`SELECT COUNT(*) FROM ${table_name} 
@@ -79,16 +83,27 @@ export const getId = async (id, columnValue1, tableName, columnName1) => {
         });
 }
 
+export const getIdCsv = async (id, columnValue1, tableName, columnName1, t) => {
+    const value = { id, columnValue1, tableName, columnName1 }
+    return await sequelize.query(`
+    SELECT ${id} FROM ${tableName} WHERE ${columnName1}=$columnValue1 LIMIT 1`,
+        {
+            bind: value,
+            type: QueryTypes.SELECT,
+            Transaction: t
+        });
+}
+
 export const getKeyCloakURL = () => {
-    return `https://greentrack-vm.centralindia.cloudapp.azure.com/realms/greentrack-realm/protocol/openid-connect/userinfo`
+    return `${KEYCLOAK_SERVER_URL}/realms/${KEYCLOAK_REALM}/protocol/openid-connect/userinfo`
 }
 
 export const getKeyCloakAdminURL = (userId) => {
-    return `https://greentrack-vm.centralindia.cloudapp.azure.com/admin/realms/greentrack-realm/users/${userId}`
+    return `${KEYCLOAK_SERVER_URL}/admin/realms/${KEYCLOAK_REALM}/users/${userId}`
 }
 
 export const getKeyCloakUserByEmailURL = (email) => {
-    return `https://greentrack-vm.centralindia.cloudapp.azure.com/admin/realms/greentrack-realm/users?email=${email}`
+    return `${KEYCLOAK_SERVER_URL}/admin/realms/${KEYCLOAK_REALM}/users?email=${email}`
 }
 
 export const getUserRoleFromCompanyTypeId = (companyTypeId) => {
@@ -135,4 +150,21 @@ export const getUserRoleFromCompanyTypeId = (companyTypeId) => {
             break;
     }
     return role
+}
+
+export const qtyCheck = (n) => {
+    var result = (n - Math.floor(n)) !== 0; 
+   
+    if (result)
+      return n;
+     else
+       return Math.ceil( n );
+    
+}
+
+export const getDateYYYYMMDD = (dateStr) => {
+  const [day, month, year] = dateStr.split('-');
+  const date = new Date(`${year}-${month}-${day}`);
+  const formattedDate = date.toISOString().split('T')[0];
+  return formattedDate;
 }

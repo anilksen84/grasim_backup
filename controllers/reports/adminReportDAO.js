@@ -9,7 +9,13 @@ CREATE TEMPORARY TABLE trc_rep
 SELECT 
 distinct
 sp.product_id,
+st.birla_fibre_names,
+st.birla_fibre_qty_per_unit,
+sp.product_qty_received as actual_product_qty_received,
 pr.product_name,
+pr.birla_fibre_name,
+pr.product_classification,
+pr.count_value,
 pt.product_type_name,
 
 CASE
@@ -275,6 +281,12 @@ s.modified_by,
 u1.first_name as modified_by_first_name,
 u1.last_name as modified_by_last_name,
 u1.email as modified_by_email,
+sp.mpg,
+sp.glm,
+sp.fabric_gsm,
+sp.fabric_width,
+sp.epi,
+sp.ppi,
 sp.shipment_product_id,
 sp.shipment_product_lot_no,
 
@@ -339,7 +351,8 @@ where sp.shipment_id = s.shipment_id and sp.is_deleted = 0 limit 1)
 
 
 FROM shipment as s
-LEFT JOIN shipment_product as sp ON  sp.shipment_id = s.shipment_id and sp.is_deleted = 0
+INNER JOIN vw_shipment_product_data st ON st.shipment_id = s.shipment_id and s.is_shipped = 1 and s.is_cancelled=0
+INNER JOIN shipment_product sp on sp.shipment_id = st.shipment_id AND sp.product_id = st.product_id AND sp.is_deleted = 0
 LEFT JOIN product as pr ON sp.product_id = pr.product_id and sp.is_deleted = 0
 LEFT JOIN users as u ON s.created_by = u.user_id
 LEFT JOIN users as u1 ON s.modified_by = u1.user_id 
@@ -527,6 +540,9 @@ const getAllStockProductData = async () => {
     const res = await sequelize.query(`SELECT  
             s.Invoice_number,
             p.product_name,
+            p.birla_fibre_name,
+            p.product_classification,
+            p.count_value,
             vwc.company_name,           
             pt.product_type_name,
             (sl.product_qty - sl.product_consume_qty) as product_qty,
@@ -556,7 +572,7 @@ const getOrderShipmentData = async () => {
             
             vwc.company_name as buyer_company_name,
            -- orders.order_date, 
-           TO_CHAR(orders.order_date, 'DD-MON-YYYY') as order_date, TO_CHAR(orders.order_expected_date, 'DD-MON-YYYY') as order_expected_date,
+           TO_CHAR(orders.order_date, 'DD-MON-YYYY') as order_date, TO_CHAR(orders.order_expected_date::DATE, 'DD-MON-YYYY') as order_expected_date,
            -- orders.order_expected_date, 
             orders.order_description,
             (CASE 
@@ -569,6 +585,9 @@ const getOrderShipmentData = async () => {
             vwc1.company_name as supplier_company_name,
             s.Invoice_number,
             p.product_name,
+            p.birla_fibre_name,
+            p.product_classification,
+            p.count_value,
             sp.product_qty_received,
             sp.product_uom,
             sp.product_description
@@ -592,11 +611,45 @@ const getOrderShipmentData = async () => {
     return res
 }
 
+// DAO to get the order data in the Admin Reports
+const getOrderData = async () => {
+    const res = await sequelize.query(`SELECT orders.order_number,  
+            vwc.company_name as buyer_company_name,
+           TO_CHAR(orders.order_date::DATE, 'DD-MON-YYYY') as order_date, 
+           TO_CHAR(orders.order_expected_date::DATE, 'DD-MON-YYYY') as order_expected_date,
+           orders.order_description,
+           orders.order_status,
+            vwc1.company_name as supplier_company_name,
+            p.product_name,
+            op.product_qty as product_order_qty,
+            op.product_uom,
+            op.product_description,
+            TO_CHAR(orders.created_date, 'DD-MON-YYYY') as created_date,
+		   TO_CHAR(orders.modified_date, 'DD-MON-YYYY') as modified_date
+            
+	FROM orders 
+    
+    INNER JOIN vw_companies vwc ON vwc.company_key_id = orders.order_company_key_id
+    INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = orders.supplier_company_key_id
+    INNER JOIN order_product op ON op.order_id = orders.order_id
+    INNER JOIN product p ON p.product_id = op.product_id
+    
+    
+	WHERE 
+			orders.is_deleted = 0 and orders.is_order_placed = 1 and op.is_deleted=0 
+		Order by orders.created_date DESC`, { 
+        type: QueryTypes.SELECT 
+    })
+
+    return res
+}
+
 
 export default {
     getAdminReport,
     getAdminUserData,
     getAdminProductData,
     getAllStockProductData,
-    getOrderShipmentData
+    getOrderShipmentData,
+    getOrderData
 }

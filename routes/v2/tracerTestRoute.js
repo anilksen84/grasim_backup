@@ -31,5 +31,7 @@ tracerTests.patch("/:id", tracerTestController.setTracerTestStatus);
 // API ENDPOINT TO DELETE TRF
 tracerTests.delete("/:id", tracerTestController.deleteTracerTest);
 
+// tracerTests.post("/send-email", tracerTestController.sendDummyMail)
+
 
 export default tracerTests;

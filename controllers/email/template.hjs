@@ -245,61 +245,60 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                             <table class="twelve columns" style="border-collapse: collapse; border-spacing: 0; margin: 0 auto; padding: 0; text-align: left; vertical-align: top; width: 580px;">
                                                                 <tbody>
                                                                     <tr style="padding: 0; text-align: left; vertical-align: top;">
-                                                                        {{!-- SECTION 1 : FOR ACCEPT/REJECT SHIPMENT --}}
-                                                                        {{#user_action}}
-                                                                        <td
-                                                                            style="
-                                                                                -moz-hyphens: auto;
-                                                                                -webkit-hyphens: auto;
-                                                                                border-collapse: collapse !important;
-                                                                                color: #222;
-                                                                                font-family: Helvetica, Arial, sans-serif;
-                                                                                font-size: 14px;
-                                                                                font-weight: 400;
-                                                                                hyphens: auto;
-                                                                                line-height: 19px;
-                                                                                margin: 0;
-                                                                                padding: 0 0 10px;
-                                                                                text-align: left;
-                                                                                vertical-align: top;
-                                                                                word-break: break-word;
-                                                                            "
-                                                                        >
-                                                                            <h5
+                                                                        {{!-- SECTION 1 : FOR ORDERS AND SHIPMENT MODULE --}}
+                                                                       {{#orderShipment}}
+                                                                            <td
                                                                                 style="
+                                                                                    -moz-hyphens: auto;
+                                                                                    -webkit-hyphens: auto;
+                                                                                    border-collapse: collapse !important;
                                                                                     color: #222;
                                                                                     font-family: Helvetica, Arial, sans-serif;
-                                                                                    font-size: 20px;
+                                                                                    font-size: 14px;
                                                                                     font-weight: 400;
-                                                                                    line-height: 1.3;
+                                                                                    hyphens: auto;
+                                                                                    line-height: 19px;
                                                                                     margin: 0;
-                                                                                    padding: 0;
+                                                                                    padding: 0 0 10px;
                                                                                     text-align: left;
-                                                                                    word-break: normal;
+                                                                                    vertical-align: top;
+                                                                                    word-break: break-word;
                                                                                 "
                                                                             >
-                                                                                {{#companyData.recv_company}}Dear {{user_type}} ,{{/companyData.recv_company}}
-                                                                            </h5>
-                                                                            <p
-                                                                                class="lead"
-                                                                                style="
-                                                                                    color: #222;
-                                                                                    font-family: Helvetica, Arial, sans-serif;
-                                                                                    font-size: 18px;
-                                                                                    font-weight: 400;
-                                                                                    line-height: 21px;
-                                                                                    margin: 0;
-                                                                                    margin-bottom: 10px;
-                                                                                    padding: 0;
-                                                                                    text-align: left;
-                                                                                "
-                                                                            >
-                                                                                {{#companyData.recv_company}}Please be informed that, the {{/companyData.recv_company}}{{#order_number}}order with "purchase order" : <b>{{order_number}}</b>
-                                                                                <b>{{/order_number}}</b> <b>{{#invoice_number}}</b>shipment with "invoice number" : <b>{{invoice_number}}</b> <b>{{/invoice_number}}</b> has been {{action}}, {{#cancel_reason}}because
-                                                                                of :<b>{{cancel_reason}}</b> <b>{{/cancel_reason}}</b> by:
-                                                                            </p>
-                                                                            <p
-                                                                                style="
+                                                                                <h5
+                                                                                    style="
+                                                                                        color: #222;
+                                                                                        font-family: Helvetica, Arial, sans-serif;
+                                                                                        font-size: 20px;
+                                                                                        font-weight: 400;
+                                                                                        line-height: 1.3;
+                                                                                        margin: 0;
+                                                                                        padding: 0;
+                                                                                        text-align: left;
+                                                                                        word-break: normal;
+                                                                                    "
+                                                                                >
+                                                                                    {{#companyData.company_key_id}}Dear {{userType}} ,{{/companyData.company_key_id}}
+                                                                                </h5>
+                                                                                <p class="lead"
+                                                                                    style="
+                                                                                        color: #222;
+                                                                                        font-family: Helvetica, Arial, sans-serif;
+                                                                                        font-size: 18px;
+                                                                                        font-weight: 400;
+                                                                                        line-height: 21px;
+                                                                                        margin: 0;
+                                                                                        margin-bottom: 10px;
+                                                                                        padding: 0;
+                                                                                        text-align: left;
+                                                                                    "
+                                                                                >
+                                                                                    {{#companyData.company_name}}Please be informed that, the {{/companyData.company_name}}{{#orderNumber}}order with "purchase order" : <b>{{orderNumber}}</b>
+                                                                                    <b>{{/orderNumber}}</b> <b>{{#invoiceNumber}}</b>shipment with "invoice number" : <b>{{invoiceNumber}}</b> <b>{{/invoiceNumber}}</b> has been {{action}}, {{#cancelReason}}because
+                                                                                    of :<b>{{cancelReason}}</b> <b>{{/cancelReason}}</b> {{#rejectedReason}}because
+                                                                                    of :<b>{{rejectedReason}}</b> <b>{{/rejectedReason}}</b> by:
+                                                                                </p>
+                                                                                <p style="
                                                                                     color: #222;
                                                                                     font-family: Helvetica, Arial, sans-serif;
                                                                                     font-size: 14px;
@@ -309,13 +308,8 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                     margin-bottom: 10px;
                                                                                     padding: 0;
                                                                                     text-align: left;
-                                                                                "
-                                                                            ></p>
-                                                                            <!-- <p style="color:#222;font-family:Helvetica,Arial,sans-serif;font-size:14px;font-weight:400;line-height:19px;margin:0;margin-bottom:10px;padding:0;text-align:left">{{#phone.length}}
-    {{#phone}}<li>{{.}}</li>{{/phone}}
-{{/phone.length}}</p> -->
-                                                                            <p
-                                                                                style="
+                                                                                "></p>
+                                                                                <p style="
                                                                                     color: #222;
                                                                                     font-family: Helvetica, Arial, sans-serif;
                                                                                     font-size: 14px;
@@ -325,12 +319,10 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                     margin-bottom: 10px;
                                                                                     padding: 0;
                                                                                     text-align: left;
-                                                                                "
-                                                                            >
-                                                                                <b>Name :</b> {{companyData.company_name}}
-                                                                            </p>
-                                                                            <p
-                                                                                style="
+                                                                                ">
+                                                                                    <b>Name :</b> {{companyData.company_name}}
+                                                                                </p>
+                                                                                <p style="
                                                                                     color: #222;
                                                                                     font-family: Helvetica, Arial, sans-serif;
                                                                                     font-size: 14px;
@@ -340,13 +332,11 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                     margin-bottom: 10px;
                                                                                     padding: 0;
                                                                                     text-align: left;
-                                                                                "
-                                                                            >
-                                                                                <b>Address :</b>
-                                                                                {{#companyData.company_address}}{{companyData.company_address}}{{/companyData.company_address}}{{^companyData.company_address}}N/A{{/companyData.company_address}}
-                                                                            </p>
-                                                                            <p
-                                                                                style="
+                                                                                ">
+                                                                                    <b>Address :</b>
+                                                                                    {{#companyData.company_address}}{{companyData.company_address}}{{/companyData.company_address}}{{^companyData.company_address}}N/A{{/companyData.company_address}}
+                                                                                </p>
+                                                                                <p style="
                                                                                     color: #222;
                                                                                     font-family: Helvetica, Arial, sans-serif;
                                                                                     font-size: 14px;
@@ -356,12 +346,10 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                     margin-bottom: 10px;
                                                                                     padding: 0;
                                                                                     text-align: left;
-                                                                                "
-                                                                            >
-                                                                                <b>City :</b>{{#companyData.city}} {{companyData.city}}{{/companyData.city}}{{^companyData.city}}N/A{{/companyData.city}}
-                                                                            </p>
-                                                                            <p
-                                                                                style="
+                                                                                ">
+                                                                                    <b>City :</b>{{#companyData.city}} {{companyData.city}}{{/companyData.city}}{{^companyData.city}}N/A{{/companyData.city}}
+                                                                                </p>
+                                                                                <p style="
                                                                                     color: #222;
                                                                                     font-family: Helvetica, Arial, sans-serif;
                                                                                     font-size: 14px;
@@ -371,12 +359,10 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                     margin-bottom: 10px;
                                                                                     padding: 0;
                                                                                     text-align: left;
-                                                                                "
-                                                                            >
-                                                                                <b>Zip :</b> {{#companyData.zip}}{{companyData.zip}}{{/companyData.zip}}{{^companyData.zip}}N/A{{/companyData.zip}}
-                                                                            </p>
-                                                                            <p
-                                                                                style="
+                                                                                ">
+                                                                                    <b>Zip :</b> {{#companyData.zip}}{{companyData.zip}}{{/companyData.zip}}{{^companyData.zip}}N/A{{/companyData.zip}}
+                                                                                </p>
+                                                                                <p style="
                                                                                     color: #222;
                                                                                     font-family: Helvetica, Arial, sans-serif;
                                                                                     font-size: 14px;
@@ -386,12 +372,10 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                     margin-bottom: 10px;
                                                                                     padding: 0;
                                                                                     text-align: left;
-                                                                                "
-                                                                            >
-                                                                                <b>State :</b> {{#companyData.state}}{{companyData.state}}{{/companyData.state}}{{^companyData.state}}N/A{{/companyData.state}}
-                                                                            </p>
-                                                                            <p
-                                                                                style="
+                                                                                ">
+                                                                                    <b>State :</b> {{#companyData.state}}{{companyData.state}}{{/companyData.state}}{{^companyData.state}}N/A{{/companyData.state}}
+                                                                                </p>
+                                                                                <p style="
                                                                                     color: #222;
                                                                                     font-family: Helvetica, Arial, sans-serif;
                                                                                     font-size: 14px;
@@ -401,12 +385,12 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                     margin-bottom: 10px;
                                                                                     padding: 0;
                                                                                     text-align: left;
-                                                                                "
-                                                                            >
-                                                                                <b>Country :</b>{{#companyData.country}} {{companyData.country}}{{/companyData.country}}{{^companyData.country}}N/A{{/companyData.country}}
-                                                                            </p>
-                                                                            <p
-                                                                                style="
+                                                                                ">
+                                                                                    <b>Country :</b>{{#companyData.country}} {{companyData.country}}{{/companyData.country}}{{^companyData.country}}N/A{{/companyData.country}}
+                                                                                </p>
+
+                                                                                {{#orderId}} <!-- Check for order -->
+                                                                                <p style="
                                                                                     color: #222;
                                                                                     font-family: Helvetica, Arial, sans-serif;
                                                                                     font-size: 14px;
@@ -416,17 +400,51 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                     margin-bottom: 10px;
                                                                                     padding: 0;
                                                                                     text-align: left;
-                                                                                "
-                                                                            >
-                                                                                {{!--Prashant  --}}
-                                                                                Best Regards,<br />
-                                                                                Grasim Industries-Birla Cellulose | Aditya Birla Group <br />
-                                                                                <a href="https://traceability.livaconnect.com/">GreenTrack (livaconnect.com)</a>
-                                                                                <br />
-                                                                                <img src="cid:logo1" height = "42px" width ="179px">
-                                                                            </p>
-                                                                        </td>
-                                                                        {{/user_action}}
+                                                                                ">
+                                                                                    Please login to your account and go to Purchase Orders > Received Orders section to view this order request.
+                                                                                </p>
+                                                                                {{/orderId}} <!-- End of order check -->
+
+                                                                                {{#shipmentId}} <!-- Check for shipment -->
+                                                                                <p style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                ">
+                                                                                    Please login to your account and go to Shipments > Received Shipments section to view this Shipment and accept/decline it. 
+                                                                                    Please make sure to review the shipment-invoice details thoroughly before accepting the shipment. Shipment once accepted cannot be cancelled/reversed.
+                                                                                    Please note Transaction certificate will get auto-generated once you accept this shipment.
+                                                                                </p>
+                                                                                {{/shipmentId}} <!-- End of shipment check -->
+
+                                                                                <p style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                ">
+                                                                                    Best Regards,<br />
+                                                                                    Grasim Industries-Birla Cellulose | Aditya Birla Group <br />
+                                                                                    <a href="https://traceability.livaconnect.com/">GreenTrack (livaconnect.com)</a>
+                                                                                    <br />
+                                                                                    {{!-- <img src="cid:logo1" height="42px" width="179px"> --}}
+                                                                                    <img src={{imageSrc}} height = "42px" width ="179px">
+                                                                                </p>
+                                                                            </td>
+                                                                        {{/orderShipment}}
+
+
                                                                         
                                                                         
                                                                         {{!-- SECTION 2 : FOR CHANGE PASSWORD --}}
@@ -516,7 +534,8 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 Best Regards,<br />
                                                                                 Green Track™ team
                                                                                 <br />
-                                                                                <img src="cid:logo1" height = "42px" width ="179px">
+                                                                                {{!-- <img src="cid:logo1" height = "42px" width ="179px"> --}}
+                                                                                <img src={{imageSrc}} height = "42px" width ="179px">
                                                                                 
                                                                             </p>
                                                                         </td>
@@ -605,7 +624,8 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 Best Regards,<br />
                                                                                 Green Track™ team
                                                                                 <br />
-                                                                                <img src="cid:logo1" height = "42px" width ="179px">
+                                                                                {{!-- <img src="cid:logo1" height = "42px" width ="179px"> --}}
+                                                                                <img src={{imageSrc}} height = "42px" width ="179px">
                                                                                 
                                                                             </p>
                                                                         </td>
@@ -666,7 +686,8 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 Best Regards,<br />
                                                                                 Green Track™ team
                                                                                 <br />
-                                                                                <img src="cid:logo1" height = "42px" width ="179px">
+                                                                                {{!-- <img src="cid:logo1" height = "42px" width ="179px"> --}}
+                                                                                <img src={{imageSrc}} height = "42px" width ="179px">
                                                                             </p>
                                                                         </td>
                                                                         {{/ship_with_alert}}
@@ -720,10 +741,12 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                     text-align: left;
                                                                                 "
                                                                             >
-                                                                                The Sample TRF with item number <b>{{invoiceNumber}}</b> is
+                                                                                Your Tracer Test application with Item / Article / Style no.: <b>{{invoiceNumber}}</b> is
 																				submitted by <b>{{companyName}}</b> against reference number <b>{{courierId}}</b>.
 																				<br />Brand Name:<b>{{brandName}}</b>
                                                                                 <p><u>Please read the below instructions carefully:</u></p>
+                                                                                <p>Please note that testing takes ~4-5 working days once the courier has been received at the lab.
+                                                                                   You will receive an email alert on your registered/ notification email id once the testing has been completed by lab team. The Test certificate will be issued online and will be available for downloading.</p>
                                                                             </p> 
                                                                             <p>a.  Request to send samples to following address:</p>
                                                                             <p>{{tracerRegion}}<br/></p>
@@ -755,8 +778,8 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 Best Regards,<br />
                                                                                 Green Track™ team
                                                                                 <br />
-                                                                                <img src="cid:logo1" height = "42px" width ="179px">
-                                                                                
+                                                                                {{!-- <img src="cid:logo1" height = "42px" width ="179px"> --}}
+                                                                                <img src={{imageSrc}} height = "42px" width ="179px">
                                                                             </p>
                                                                         </td>
                                                                         {{/SubmitTrf}}
@@ -809,7 +832,7 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                     text-align: left;
                                                                                 "
                                                                             >
-                                                                                 The <b>{{brandName}}</b> Sample TRF with item number <b>{{invoiceNumber}}</b> 
+                                                                                 The <b>{{brandName}}</b> Sample Tracer Test Request with Item / Article / Style no.: <b>{{invoiceNumber}}</b> 
 																				submitted by <b>{{companyName}}</b> against reference number <b>{{courierId}}</b>
 																				is shortlisted.
 																				<br />Brand Name:{{brandName}}
@@ -830,7 +853,8 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 Best Regards,<br />
                                                                                 Green Track™ team
                                                                                 <br />
-                                                                                <img src="cid:logo1" height = "42px" width ="179px">
+                                                                                {{!-- <img src="cid:logo1" height = "42px" width ="179px"> --}}
+                                                                                <img src={{imageSrc}} height = "42px" width ="179px">
                                                                                 
                                                                             </p>
                                                                         </td>
@@ -885,7 +909,7 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                     text-align: left;
                                                                                 "
                                                                             >
-                                                                                The <b>{{brandName}}</b> Sample TRF with item number <b>{{invoiceNumber}}</b> 
+                                                                                The <b>{{brandName}}</b> Sample Tracer Test Request with Item / Article / Style no.: <b>{{invoiceNumber}}</b> 
 																				submitted by <b>{{companyName}}</b> against reference number <b>{{courierId}}</b>
 																				has been tested and verified.
                                                                                 Certificate is available online to download.
@@ -907,7 +931,7 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 Best Regards,<br />
                                                                                 Green Track™ team
                                                                                 <br />
-                                                                                <img src="cid:logo1" height = "42px" width ="179px">
+                                                                                <img src={{imageSrc}} height = "42px" width ="179px">
                                                                                 
                                                                             </p>
                                                                         </td>
@@ -961,7 +985,7 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                     text-align: left;
                                                                                 "
                                                                             >
-                                                                                The <b>{{brandName}}</b> Sample TRF with item number <b>{{invoiceNumber}}</b> 
+                                                                                The <b>{{brandName}}</b> Sample Tracer Test Request with Item / Article / Style no.: <b>{{invoiceNumber}}</b> 
 																				submitted by <b>{{companyName}}</b> against reference number <b>{{courierId}}</b>
 																				has been tested and not verified.
 																				Certificate is available online to download.
@@ -983,7 +1007,8 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 Best Regards,<br />
                                                                                 Green Track™ team
                                                                                 <br />
-                                                                                <img src="cid:logo1" height = "42px" width ="179px">
+                                                                                {{!-- <img src="cid:logo1" height = "42px" width ="179px"> --}}
+                                                                                <img src={{imageSrc}} height = "42px" width ="179px">
                                                                                 
                                                                             </p>
 																			
@@ -1038,7 +1063,7 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                     text-align: left;
                                                                                 "
                                                                             >
-                                                                                 The Sample test request with item number <b>{{invoice_number}}</b> submitted by <b>{{company_name}}</b> against 
+                                                                                 The Sample Tracer Test Request with Item / Article / Style no.: <b>{{invoice_number}}</b> submitted by <b>{{company_name}}</b> against 
                                                                                   reference number: <b>{{courier_id}}</b>, Brand Name: <b>{{brand_name}}</b> has been REJECTED due to the following reason:
                                                                                 {{reject_reason_text}}<br/> <br/> 
                                                                                 <b>Action required: </b> <br/>
@@ -1064,7 +1089,8 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 Best Regards,<br />
                                                                                 Green Track™ team
                                                                                 <br />
-                                                                                <img src="cid:logo1" height = "42px" width ="179px">
+                                                                                {{!-- <img src="cid:logo1" height = "42px" width ="179px"> --}}
+                                                                                <img src={{imageSrc}} height = "42px" width ="179px">
                                                                                 
                                                                             </p>
 																			
@@ -1126,7 +1152,8 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 Best Regards,<br />
                                                                                 Green Track™ team
                                                                                 <br />
-                                                                                <img src="cid:logo1" height = "42px" width ="179px">
+                                                                                {{!-- <img src="cid:logo1" height = "42px" width ="179px"> --}}
+                                                                                <img src={{imageSrc}} height = "42px" width ="179px">
                                                                             </p>
                                                                         </td>
                                                                         {{/AcceptExportReb}}
@@ -1185,7 +1212,8 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 Best Regards,<br />
                                                                                 Green Track™ team
                                                                                 <br />
-                                                                                <img src="cid:logo1" height = "42px" width ="179px">
+                                                                                {{!-- <img src="cid:logo1" height = "42px" width ="179px"> --}}
+                                                                                <img src={{imageSrc}} height = "42px" width ="179px">
                                                                             </p>
                                                                         </td>
                                                                         {{/RejectExportReb}}
@@ -1244,7 +1272,8 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 Best Regards,<br />
                                                                                 Green Track™ team
                                                                                 <br />
-                                                                                <img src="cid:logo1" height = "42px" width ="179px">
+                                                                                {{!-- <img src="cid:logo1" height = "42px" width ="179px"> --}}
+                                                                                <img src={{imageSrc}} height = "42px" width ="179px">
                                                                             </p>
                                                                         </td>
                                                                         {{/QueryAlert}}
@@ -1327,7 +1356,8 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 Grasim Industries-Birla Cellulose | Aditya Birla Group <br />
                                                                                 <a href="https://traceability.livaconnect.com/">GreenTrack (livaconnect.com)</a>
                                                                                 <br />
-                                                                                <img src="cid:logo1" height = "42px" width ="179px">
+                                                                                {{!-- <img src="cid:logo1" height = "42px" width ="179px"> --}}
+                                                                                <img src={{imageSrc}} height = "42px" width ="179px">
                                                                             </p>
                                                                         </td>
                                                                         {{/TagRequest}}
@@ -1407,8 +1437,8 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 Grasim Industries-Birla Cellulose | Aditya Birla Group <br />
                                                                                 <a href="https://traceability.livaconnect.com/">GreenTrack (livaconnect.com)</a>
                                                                                 <br />
-                                                                                <img src="cid:logo1" height = "42px" width ="179px">
-
+                                                                                {{!-- <img src="cid:logo1" height = "42px" width ="179px"> --}}
+                                                                                <img src={{imageSrc}} height = "42px" width ="179px">
                                                                                 
                                                                             </p>
                                                                         </td>
@@ -1483,7 +1513,7 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 <br />
                                                                                 We will be in touch with you shortly.<br />
                                                                                 <br />
-                                                                                Or you can reach out to us at greentrack@adityabirla.com for further assistance.<br />
+                                                                                Or you can reach out to us at gt.support@adityabirla.com for further assistance.<br />
                                                                                
                                                                                 
                                                                             </p>
@@ -1503,7 +1533,8 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 Best Regards,<br />
                                                                                 Green Track™ team
                                                                                 <br />
-                                                                                <img src="cid:logo1" height = "42px" width ="179px">
+                                                                                {{!-- <img src="cid:logo1" height = "42px" width ="179px"> --}}
+                                                                                <img src={{imageSrc}} height = "42px" width ="179px">
                                                                                 
                                                                             </p>
                                                                         </td>
@@ -1647,7 +1678,8 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 Best Regards,<br />
                                                                                 Green Track™ team
                                                                                 <br />
-                                                                                <img src="cid:logo1" height = "42px" width ="179px">
+                                                                                {{!-- <img src="cid:logo1" height = "42px" width ="179px"> --}}
+                                                                                <img src={{imageSrc}} height = "42px" width ="179px">
                                                                                 
                                                                             </p>
                                                                         </td>

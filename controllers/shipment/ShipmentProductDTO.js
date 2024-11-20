@@ -9,6 +9,10 @@ class ShipmentProductDTO {
     productTypeId
     productClassification
     birlaFibreName
+    fibreProductNames
+    birlaFibreNames
+    birlaFibreQtyPerUnit
+    fibreProductQtyPerUnit
     mpg
     glm
     fabricGsm
@@ -28,6 +32,7 @@ class ShipmentProductDTO {
     modifiedDate
     modifiedBy
     orderId
+    stocks = []
 }
 
 export default ShipmentProductDTO

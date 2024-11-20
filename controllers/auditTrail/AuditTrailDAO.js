@@ -1,36 +1,40 @@
 import sequelize from "../../config/config.js";
 import { QueryTypes } from 'sequelize';
+import axios from "axios";
+import https from 'https'
+const BLOCKCHAIN_URL = process.env.BLOCKCHAIN_URL;
+console.log("BLOCKCHAIN_URL is ", BLOCKCHAIN_URL)
 
-const getCompanyId = async(results)=>{
-    
-    const res =await sequelize.query(`SELECT company_id FROM vw_companies WHERE company_key_id=$companyKeyid;`,{
+const getCompanyId = async (results) => {
+
+    const res = await sequelize.query(`SELECT company_id FROM vw_companies WHERE company_key_id=$companyKeyid;`, {
         bind: results,
-        type:QueryTypes.SELECT
+        type: QueryTypes.SELECT
     });
- console.log(res);
-    if (res.length>0){
+    console.log(res);
+    if (res.length > 0) {
         return res[0].company_id;
     }
-    else{
-        return 0 ;
+    else {
+        return 0;
     }
 
 }
 
-const getAuditDisplay = async(results)=>{
-    
-    const res = await sequelize.query(`SELECT * FROM audit_display_preference 
-    WHERE company_key_id = $companyKeyid AND is_deleted=0`,{
-    type: QueryTypes.SELECT,
-    bind: results
-});
+const getAuditDisplay = async (results) => {
 
-return res;
+    const res = await sequelize.query(`SELECT * FROM audit_display_preference 
+    WHERE company_key_id = $companyKeyid AND is_deleted=0`, {
+        type: QueryTypes.SELECT,
+        bind: results
+    });
+
+    return res;
 
 }
 
-const getTotalrecordCount = async(results)=>{
-    
+const getTotalrecordCount = async (results) => {
+
     const res = await sequelize.query(`SELECT COUNT(*)
                                     FROM orders
                                     INNER JOIN vw_companies vwc ON vwc.company_key_id = orders.supplier_company_key_id
@@ -44,7 +48,7 @@ const getTotalrecordCount = async(results)=>{
 
                                             AND (
                                                 $searchText::varchar IS NULL 
-                                                OR orders.order_number LIKE CONCAT('%', $searchText::varchar, '%')
+                                                OR orders.order_number ILIKE CONCAT('%', $searchText::varchar, '%')
                                                 
                                             )
                                             AND (
@@ -54,16 +58,16 @@ const getTotalrecordCount = async(results)=>{
                                                     AND orders.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY')
                                                 )
                                             )
-                                            `,{
+                                            `, {
 
-    type: QueryTypes.SELECT,
+        type: QueryTypes.SELECT,
         bind: results
-});
-return res[0].count;
+    });
+    return res[0].count;
 }
 
-const getAuditListing = async(results)=>{
-    
+const getAuditListing = async (results) => {
+
     const res = await sequelize.query(`SELECT orders.order_id, orders.order_number, orders.supplier_company_key_id as receiver_company_key_id,
                                         orders.order_company_key_id as sender_company_key_id,
                                         vwc.company_name as receiver_company_name,
@@ -102,7 +106,7 @@ const getAuditListing = async(results)=>{
 
                                             AND (
                                                 $searchText::varchar IS NULL 
-                                                OR orders.order_number LIKE CONCAT('%', $searchText::varchar, '%')
+                                                OR orders.order_number ILIKE CONCAT('%', $searchText::varchar, '%')
                                                 
                                             )
                                             AND (
@@ -114,23 +118,23 @@ const getAuditListing = async(results)=>{
                                             )
                                             
                                             Order by orders.order_id DESC 
-                                        LIMIT $pageSize OFFSET $recordStartCount ;`,{
+                                        LIMIT $pageSize OFFSET $recordStartCount ;`, {
 
         type: QueryTypes.SELECT,
-            bind: results
+        bind: results
     });
     return res;
 }
 
-const getAuditDisplayCount = async(results)=>{
-    
-    const res = await sequelize.query(`SELECT COUNT(*) FROM audit_display_preference 
-    WHERE company_key_id = $companyId AND is_deleted=0`,{
-    type: QueryTypes.SELECT,
-    bind: results
-});
+const getAuditDisplayCount = async (results) => {
 
-return res[0].count;
+    const res = await sequelize.query(`SELECT COUNT(*) FROM audit_display_preference 
+    WHERE company_key_id = $companyId AND is_deleted=0`, {
+        type: QueryTypes.SELECT,
+        bind: results
+    });
+
+    return res[0].count;
 
 }
 
@@ -139,28 +143,28 @@ const insertAuditTrail = async (value) => {
         sd_invoice_number_col ,  sd_MoT_col , sd_country_col ,
         sd_state_col , sd_city_col , sd_buyer_country_col ,
         sd_buyer_state_col , sd_buyer_city_col , sd_shipment_date_col , 
-        sd_received_date_col ,  pd_product_col ,  pd_quantity_col , 
+        sd_received_date_col ,  pd_product_col ,  pd_quantity_col , pd_unit_col ,
          pd_description_col ,  tier_brand , tier_garmentor , tier_ffm , tier_gfm , tier_pulp , tier_forest , tier_birla , tier_spinner , tier_trader , tier_integrated_player , tier_buying_house , tier_yarn_dyer ,
         tier_invoice_number_col ,  tier_MoT_col , tier_seller_country_col ,
         tier_seller_state_col , tier_seller_city_col , tier_buyer_country_col ,
         tier_buyer_state_col , tier_buyer_city_col , tier_shipment_date_col , 
-        tier_received_date_col ,  tier_product_col ,  tier_quantity_col , 
+        tier_received_date_col ,  tier_product_col ,  tier_quantity_col , tier_unit_col ,
           tier_description_col , 
         modified_by ,  modified_date )
 VALUES ((Select MAX(audit_display_preference_id) from audit_display_preference)+1, $companyId, $sdSellerCol, $sdBuyerCol, 
        $sdInvoiceNumberCol, $sdMotCol,$sdCountryCol,
        $sdStateCol,$sdCityCol,$sdBuyerCountryCol,
        $sdBuyerStateCol,$sdBuyerCityCol,$sdShipmentDateCol, 
-       $sdReceivedDateCol, $pdProductCol, $pdQuantityCol, 
+       $sdReceivedDateCol, $pdProductCol, $pdQuantityCol, $pdUnitCol,
         $pdDescriptionCol, $tierBrand,$tierGarmentor,$tierFfm,$tierGfm,$tierPulp,$tierForest,$tierBirla,$tierSpinner,$tierTrader,$tierIntegratedPlayer,$tierBuyingHouse,$tierYarnDyer,
        $tierInvoiceNumberCol, $tierMotCol,$tierSellerCountryCol,
        $tierSellerStateCol,$tierSellerCityCol,$tierBuyerCountryCol,
        $tierBuyerStateCol,$tierBuyerCityCol,$tierShipmentDateCol, 
-       $tierReceivedDateCol, $tierProductCol, $tierQuantityCol, 
+       $tierReceivedDateCol, $tierProductCol, $tierQuantityCol, $tierUnitCol, 
         $tierDescriptionCol,
        $userId, now()
        );`,
-       
+
         {
             bind: value,
             type: QueryTypes.INSERT
@@ -184,6 +188,7 @@ const updateAuditTrail = async (value) => {
         sd_received_date_col = $sdReceivedDateCol,
         pd_product_col = $pdProductCol,
         pd_quantity_col = $pdQuantityCol,
+        pd_unit_col = $pdUnitCol,
         pd_description_col = $pdDescriptionCol,
         tier_brand = $tierBrand,
         tier_garmentor = $tierGarmentor,
@@ -208,6 +213,7 @@ const updateAuditTrail = async (value) => {
         tier_shipment_date_col = $tierShipmentDateCol,
         tier_received_date_col = $tierReceivedDateCol,
         tier_product_col = $tierProductCol,
+        tier_unit_col = $tierUnitCol,
         tier_quantity_col = $tierQuantityCol,
         tier_description_col = $tierDescriptionCol,
         
@@ -223,28 +229,107 @@ WHERE company_key_id = $companyId AND is_deleted=0;`,
     return 1;
 }
 
-const getCompanyIdByAssetsId = async(results)=>{
-    
+const getCompanyIdByAssetsId = async (results) => {
+
     const res = await sequelize.query(`SELECT o.order_company_key_id as companyId    
     FROM orders o
 		INNER JOIN vw_companies vwc ON vwc.company_key_id = o.order_company_key_id
 		WHERE o.asset_id = $assetId 
 			AND vwc.company_type_shortname = 'BR'
-			AND o.is_deleted=0 AND vwc.is_deleted=0 ;`,{
-    type: QueryTypes.SELECT,
-    bind: results
-});
+			AND o.is_deleted=0 AND vwc.is_deleted=0 ;`, {
+        type: QueryTypes.SELECT,
+        bind: results
+    });
 
 
-if(res.length > 0){
-    
-    return res[0].companyid;
-}else{
-    return 0;
+    if (res.length > 0) {
+
+        return res[0].companyid;
+    } else {
+        return 0;
+    }
+
+
+
 }
 
+// Function to get all shipment data from the blockchain
+const getAllShipmentDataFromBlockchain = async () => {
+    const httpsAgent = new https.Agent({
+        rejectUnauthorized: false
+    });
+    const response = await axios.get(`${BLOCKCHAIN_URL}/getquery`, {
+        headers: {
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36'
+        },
+        httpsAgent: httpsAgent
+    })
+    return response;
+}
+
+// Function to get all audit trail data from the blockchain
+const getAllAuditTrailDataFromBlockchain = async (assetId) => {
+    console.log("ASSET ID IS ", assetId)
+    const httpsAgent = new https.Agent({
+        rejectUnauthorized: false
+    });
+    const response = await axios.post(`${BLOCKCHAIN_URL}/audittrail`,
+        { asset_id: assetId }, {
+        headers: {
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36'
+        },
+        httpsAgent: httpsAgent
+    })
+    console.log('Response from block is', response.data)
+    return response.data;
+}
+
+// Function to register the shipment data on the Blockchain
+const registerShipmentOnBlockchain = async (value) => {
+    const httpsAgent = new https.Agent({
+        rejectUnauthorized: false
+    });
+
+    try {
+        const response = await axios.post(`${BLOCKCHAIN_URL}/registerShipment`,
+
+            value,
+            {
+
+                headers: {
+                    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36',
+                    'Content-Type': 'application/json'
+                },
+                httpsAgent: httpsAgent
 
 
+            });
+        return response;
+    } catch (error) {
+        console.log(error.response); // this is the main part. Use the response property from the error object
+
+        return error.response;
+    }
+
+}
+
+// Function to delete/remove shipment from the Blockchain
+const deleteShipmentFromBlockchain = async () => {
+    const httpsAgent = new https.Agent({
+        rejectUnauthorized: false
+    });
+    const response = await axios.delete(`${BLOCKCHAIN_URL}/deletequery`, {
+        headers: {
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36'
+        },
+        httpsAgent: httpsAgent
+    })
+    return response || 'Shipment Deleted Successfully!';
+}
+
+const getAuditDataFromBlockchain = async (results) => {
+    // Call the necessary functions here and return the required response
+    return `Response will be returned from here`
 }
 
 export default {
@@ -255,5 +340,10 @@ export default {
     getAuditDisplayCount,
     updateAuditTrail,
     insertAuditTrail,
-    getCompanyIdByAssetsId
+    getCompanyIdByAssetsId,
+    getAuditDataFromBlockchain,
+    getAllAuditTrailDataFromBlockchain,
+    deleteShipmentFromBlockchain,
+    registerShipmentOnBlockchain,
+    getAllShipmentDataFromBlockchain
 }

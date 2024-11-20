@@ -3,6 +3,7 @@ import "express-async-errors";
 // import helmet from 'helmet';
 import cookieParser from "cookie-parser";
 import cors from "cors";
+import https from 'https'
 import morgan from "morgan";
 import { fileURLToPath } from "url";
 import {
@@ -12,6 +13,7 @@ import {
 } from "./middlewares/index.js";
 import { logger } from "./config/logger.js";
 import v2Routes from "./routes/v2/index.js";
+import axios from "axios";
 
 const app = express();
 
@@ -36,7 +38,7 @@ app.use(express.static("uploadFolder"));
 if (process.env.CORS_ENABLED == "Y") {
   app.use(
     cors({
-      origin: [process.env.CORS_DOMAIN, 'https://localhost:8081'], // Allow only specific origin
+      origin: [process.env.CORS_DOMAIN, 'https://greentrack-gt.gtbharat.in/auth'], // Allow only specific origin
       methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"], // Allowed methods
       allowedHeaders: [
         "Content-Type",
@@ -96,6 +98,25 @@ app.use(
 app.use(badJsonHandler);
 
 // version 2 api routes
+app.get("/testing", (req, res) => {
+  const httpsAgent = new https.Agent({
+    rejectUnauthorized: false
+  });
+
+  const BLOCKCHAIN_URL = process.env.BLOCKCHAIN_URL;
+  console.log("BLOCKCHAIN_URL is ", BLOCKCHAIN_URL)
+  axios.get(`${BLOCKCHAIN_URL}/getquery`, {
+    headers: {
+      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36'
+    },
+    httpsAgent: httpsAgent
+  })
+    .then((response) => {
+      res.send(response.data)
+    }).catch((err) => {
+      logger.error(err)
+    })
+})
 app.use("/v2", v2Routes);
 
 // handle 404 not found error

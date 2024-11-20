@@ -120,7 +120,7 @@ const isCompanyBuNameDuplicateService = async (value) => {
 }
 
 const isCompanyNameDuplicateService = async (value) => {
-    var isExternalCompany = await registerDAO.checkCompanyBuExists(value)
+    var isExternalCompany = await registerDAO.checkCompanyExists(value)
 
     if (isExternalCompany[0].count > 0) {
         var data = []

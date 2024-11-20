@@ -77,7 +77,7 @@ VALUES ((select MAX(company_bu_id) from company_bu) + 1, $companyId, $companyNam
 };
 
 const checkCompanyExists = async (value) => {
-  return await sequelize.query(`SELECT COUNT(*) FROM vw_companies 
+  return await sequelize.query(`SELECT COUNT(*) FROM company 
                                             WHERE company_name = $companyName and is_deleted=0 ;`, {
     type: QueryTypes.SELECT,
     bind: value

@@ -20,8 +20,8 @@ const getOrders = Joi.object().keys({
   companyKeyId: Joi.number().required(),
   fromDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default(""),
   toDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default(""),
- searchText: Joi.string().allow(""),
- dbParamText: Joi.string().allow(""),
+ searchText: Joi.string().allow("").trim(),
+ dbParamText: Joi.string().allow("").trim() ,
  pageSize: Joi.number().required(),
  pageNumber: Joi.number().required(),
 });
@@ -31,7 +31,7 @@ const downloadOrders = Joi.object().keys({
   companyKeyId: Joi.number().required(),
   fromDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default(""),
   toDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default(""),
-  searchText: Joi.string().allow(""),
+  searchText: Joi.string().allow("").trim(),
   dbParamText: Joi.string().allow(""),
 });
 
@@ -58,8 +58,8 @@ const updateOrderProduct = Joi.object().keys({
   orderId: Joi.number().required(),
   orderProductId: Joi.number().required(),
   //companyKeyId: Joi.number().required(),
-  productName: Joi.string().required(), 
-  productDescription: Joi.string().max(300).allow(""), 
+  productName: Joi.string().required().trim(), 
+  productDescription: Joi.string().max(300).allow("").trim(), 
   productId: Joi.number().required(),  
   productQty: Joi.number().max(99999999).required(),
   productUom: Joi.string().required(), 
@@ -73,12 +73,13 @@ const updateOrderProduct = Joi.object().keys({
 // validator for updateOrder controller
 const updateOrder = Joi.object().keys({
   orderId: Joi.number().required(),
-  orderNumber: Joi.string().required(),
+  orderNumber: Joi.string().required().trim(),
   orderCompanyKeyId: Joi.number().required(),
   supplierCompanyKeyId: Joi.number().required(),
   orderDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default("").required(),
-  orderExpectedDate: Joi.date().format('YYYY-MM-DD').raw().allow("",null).default("").required(),
-  orderDescription: Joi.string().max(300).allow(""),
+  // orderExpectedDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default("").required(),
+  orderExpectedDate: Joi.string().default('').allow('',null),   
+  orderDescription: Joi.string().max(300).allow("").trim(),
   userId: Joi.number().required()
 });
 
@@ -112,7 +113,7 @@ const createOrder = Joi.object().keys({
  // orderCompanyKeyId: Joi.number().required(),
   supplierCompanyKeyId: Joi.number().required(),
   orderDate: Joi.string().required(),
-  orderNumber: Joi.string().max(100).required(),
+  orderNumber: Joi.string().max(100).required().trim(),
   orderStatus: Joi.string().required(),
   orderDescription: Joi.string().default('').allow('').max(300),
   orderExpectedDate: Joi.string().default('').allow('',null),   
@@ -134,8 +135,8 @@ const addOrderProduct = Joi.object().keys({
   orderId: Joi.number().required(),
   productId: Joi.number().required(),
   companyKeyId: Joi.number().required(),
-  productName: Joi.string().required(),
-  productDescription: Joi.string().default('').allow('').max(300),
+  productName: Joi.string().required().trim(),
+  productDescription: Joi.string().default('').allow('').max(300).trim(),
   productQty: Joi.number().required(),
   productUom: Joi.string().required(),
   glm: Joi.number().default('').allow(''),
@@ -162,7 +163,7 @@ const getOrderProduct = Joi.object().keys({
 
   const cancelOrder = Joi.object().keys({
     orderId: Joi.number().required(),
-    cancelReason: Joi.string().default('').max(300),
+    cancelReason: Joi.string().default('').max(300).trim(),
     userId: Joi.number().required()
   });
 
@@ -176,7 +177,7 @@ const getOrderProduct = Joi.object().keys({
    // companyKeyId: Joi.number().required(),
     fromDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default(""),
     toDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default(""),
-    searchText: Joi.string().allow(""),
+    searchText: Joi.string().allow("").trim(),
     pageSize: Joi.number().required(),
     pageNumber: Joi.number().required(),
   });
@@ -196,7 +197,7 @@ const validateUom = Joi.object().keys({
 
 // To check for the duplicate purchase order while creating or editing order
 const checkDuplicatePurchaseOrder = Joi.object().keys({
-  orderNumber: Joi.string().required(),
+  orderNumber: Joi.string().required().trim(),
   companyId: Joi.number().required()
 });
 

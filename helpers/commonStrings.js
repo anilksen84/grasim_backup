@@ -58,6 +58,7 @@ const USERS = {
 const PRODUCTS = {
     PRODUCT_TYPE_ID: "productTypeId",
     COMPANY: "company",
+    ORDERCATAELOGUE : "orderCatalogue",
     COMPANY_ROLE: "companyRole",
     FETCHED_SUCCESS_MESSAGE: "FETCHED SUCCESSFULLY!!",
     CREATED_SUCCESS_MESSAGE: "ADDED SUCCESSFULLY!!",
@@ -65,7 +66,8 @@ const PRODUCTS = {
     DELETED_SUCCESS_MSG: "DELETED SUCCESSFULLY!!",
     CREATED_SUCCESS_CODE: 1,
     DELETED_SUCCESS_CODE: 1,
-    UPDATED_SUCCESS_CODE: 1
+    UPDATED_SUCCESS_CODE: 1,
+    SHIPMENT_CATALOGUE: "shipmentCatalogue"
 }
 
 const PROCESS_LOSS = {
@@ -195,9 +197,9 @@ const SHIPMENTS = {
     DOWNLOAD_CERTIFICATE: "downloadCertificate",
     SHIPMENT_CERTIFICATE_DETAILS: "Shipment certificate details successfully",
     SHIPMENT_PRODUCTS_AND_LOTS_DELETED: "Shipment products and lots deleted successfully",
-    SENT_SUCCESS_MESSAGE: "Shipment sent successfully",
+    SENT_SUCCESS_MESSAGE: "Shipment sent successfully!",
     DOCUMENT_UPLOAD_SUCCESS_MESSAGE: "Document Uploaded successfully",
-    PLACED_SUCCESS_MESSAGE: "Shipment Placed Successfully!!"
+    PLACED_SUCCESS_MESSAGE: "Shipment Placed Successfully!"
     // SHIPMENT_CREATED: "Shipment created successfully",
     // SHIPMENT_DELETED: "Shipment deleted successfully",
     // EXTERNAL_SHIPMENT_CREATED: "External vendor shipment successfully",
@@ -235,7 +237,13 @@ const EMAIL_SUBJECTS = {
     TRF_SHORTLISTED: 'TRF shortlisted',
     TRF_VERIFIED: "TRF Tested & Verified",
     TRF_NOT_VERIFIED: 'TRF Tested & Not Verified',
-    TRF_REJECTED: 'TRF application REJECTED'
+    TRF_REJECTED: 'TRF application REJECTED',
+    ORDER_PLACED: 'Order placed : order number-',
+    ORDER_CANCELLED: 'Order cancelled : order number-',
+    SHIPMENT_PLACED: 'Shipment placed : invoice number-',
+    SHIPMENT_CANCELLED: 'Shipment cancelled : invoice number-',
+    SHIPMENT_REJECTED: 'Shipment rejected : invoice number-',
+
 }
 
 export { ORDERS, USERS, PROCESS_LOSS, PRODUCTS, BANNERS, SHIPMENTS, COMPANIES, BUSINESS_UNIT, AUDIT, TRCER_TESTS, TAGS, EMAIL_SUBJECTS }

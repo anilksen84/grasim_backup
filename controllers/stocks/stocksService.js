@@ -83,6 +83,7 @@ const getStockLotsByShipmentProductId = async(results)=>{
   results.minBlend = shipmentProduct?.blend_percentage === 100 ? 100 : shipmentProduct?.blend_percentage - 2;
   results.maxBlend = shipmentProduct?.blend_percentage === 100 ? 100 : shipmentProduct?.blend_percentage + 2;
   results.countValue = shipmentProduct?.count_value;
+  results.productClassification = shipmentProduct?.product_classification;
   results.consumedBlendPercentage = consumedBlendPercentage ? consumedBlendPercentage : null;
   console.log("results results results results", results)
  
@@ -95,10 +96,9 @@ const getStockLotsByShipmentProductId = async(results)=>{
   } else if(shipmentProduct?.selected_process.endsWith('SPG')){
     results.productTypeId = 1
   } else {
-    results.productTypeId = 0
+    results.productTypeId = shipmentProduct.product_type_id === 2 || shipmentProduct.product_type_id === 3 || shipmentProduct.product_type_id === 4 || shipmentProduct.product_type_id === 5 ? shipmentProduct.product_type_id - 1 : 0 ;
   }
-  const result = await stocksDAO.getStockLotsByShipmentProductId(results); 
-  return result;
+  return await stocksDAO.getStockLotsByShipmentProductId(results); 
 }
 
 const getStockLotsByShipmentProductIdCount = async(results)=>{

@@ -8,6 +8,9 @@ import commonFunctions from '../../utils/commonFunctions.js';
 //Service to check if the TRF exixts
 const getAdminReport = async () => {
   const res = await adminReportDAO.getAdminReport();
+  res.map((item)=>{
+    item['birla_fibre_quantities'] = item['birla_fibre_qty_per_unit'] ? (item['birla_fibre_qty_per_unit'].split(',').map((value, index) => Math.round((parseFloat(item['actual_product_qty_received']) * parseFloat(value)) * 100) / 100)).join(', ') : ''
+  })
   return res;
 };
 
@@ -31,11 +34,18 @@ const getOrderShipmentData = async () => {
   return res;
 };
 
+// Service to get the order data in the Admin Reports
+const getOrderData = async () => {
+  const res = await adminReportDAO.getOrderData();
+  return res;
+};
+
 
 export default {
     getAdminReport,
     getAdminUserData,
     getAdminProductData,
     getAllStockProductData,
-    getOrderShipmentData
+    getOrderShipmentData,
+    getOrderData
 }

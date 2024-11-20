@@ -1,5 +1,6 @@
 import ShipmentProductDTO from "../../controllers/shipment/ShipmentProductDTO.js";
 import IDTOMapper from "./IDTOMapper.js";
+import { qtyCheck } from "../../helpers/commonFunctions.js";
 
 class ShipmentProductDTOMapper extends IDTOMapper {
     constructor() {
@@ -18,6 +19,11 @@ class ShipmentProductDTOMapper extends IDTOMapper {
         shipmentProduct.productTypeId = data.product_type_id
         shipmentProduct.productClassification = data.product_classification
         shipmentProduct.birlaFibreName = data.birla_fibre_name
+        shipmentProduct.countValue = data.count_value
+        shipmentProduct.fibreProductNames = data.fibre_product_names
+        shipmentProduct.fibreProductQtyPerUnit = data.fibre_product_qty_per_unit
+        shipmentProduct.birlaFibreNames = data.birla_fibre_names
+        shipmentProduct.birlaFibreQtyPerUnit = data.birla_fibre_qty_per_unit
         shipmentProduct.mpg = data.mpg
         shipmentProduct.glm = data.glm
         shipmentProduct.fabricGsm = data.fabric_gsm
@@ -26,16 +32,17 @@ class ShipmentProductDTOMapper extends IDTOMapper {
         shipmentProduct.ppi = data.ppi
         shipmentProduct.selectedProcess = data.selected_process
         shipmentProduct.productDescription = data.product_description
-        shipmentProduct.productQty = data.product_qty
+        shipmentProduct.productQty = qtyCheck(data.product_qty)
         shipmentProduct.productUom = data.product_uom
         shipmentProduct.blendPercentage = data.blend_percentage
-        shipmentProduct.productQtReceived = data.product_qty_received
+        shipmentProduct.productQtReceived = qtyCheck(data.product_qty_received)
         shipmentProduct.productReceivedDescription = data.product_received_description
         shipmentProduct.isDeleted = data.is_deleted
         shipmentProduct.createdDate = data.created_date
         shipmentProduct.createdBy = data.userId
         shipmentProduct.modifiedDate = data.modified_date
         shipmentProduct.modifiedBy = data.modified_by
+        shipmentProduct.stocks = data.stocks
         return shipmentProduct
     }
 }

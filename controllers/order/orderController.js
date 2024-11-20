@@ -8,6 +8,8 @@ import { OrderProductEntityMapper } from "../../utils/entitiesMappers/OrderProdu
 import orderServices from "../../controllers/order/orderServices.js"
 import orderValidator from "../../controllers/order/orderValidator.js"
 import shipmentService from "../shipment/shipmentService.js";
+import { EMAIL_SUBJECTS } from "../../helpers/commonStrings.js";
+import emailController from "../email/emailController.js";
 // import create 
 
 /**
@@ -25,6 +27,7 @@ const viewOrder = async (req, res) => {
   const orderId = req.params.orderId;
   const validationData = await orderValidator.viewOrder.validateAsync({ orderId });
   const result = await orderServices.viewOrder(validationData);
+  //await orderServices.getOrderTraceService(validationData);
   res.status(httpStatus.OK).send({
     error: 0,
     msg: orderErrorMessage.success.orderDetails,
@@ -145,20 +148,71 @@ const patchOrder = async (req, res) => {
     case ORDERS.CANCEL: {
       const { cancelReason } = req.body;
       const validationData = await orderValidator.cancelOrder.validateAsync({ orderId, cancelReason, userId });
-      const result = await orderServices.cancelOrder(validationData)
+      const orderNumber = await orderServices.cancelOrder(validationData);
+      const emails = await orderServices.getOrderEmailUsers({orderId});
+      const emailLists = emails.map((email) => email.email);
+      let emailData = {
+        orderShipment: true, // ADDING KEY
+        usrData: req.user,
+        companyKeyId: orderCompanyKeyId,
+        action: "cancelled",
+        subject: EMAIL_SUBJECTS.ORDER_CANCELLED,
+        orderId: orderId,
+        orderNumber: orderNumber,
+        cancelReason : cancelReason,
+        userType: "Suppliers",
+        email: emailLists
+      };
+                        
+      console.log("emailData",emailData)
+      emailController.sendEmail(emailData)
+      console.log("emails",emails)
+      //res
+        //.status(httpStatus.OK)
+        //.send({ error: 0, msg: orderErrorMessage.success.orderCancelled, data: orderNumber });
+      //const result = await orderServices.cancelOrder(validationData)
       res.status(httpStatus.OK)
-        .send({ error: 0, msg: orderErrorMessage.success.orderCancelled, data: result });
+        .send({ error: 0, msg: orderErrorMessage.success.orderCancelled, data: orderNumber });
     }
       break;
+
     case ORDERS.PLACE: {
       //  const {userId } = req.body;
+      console.log("REQ.BODY", req.body);
       const validationData = await orderValidator.placeOrder.validateAsync({ orderId, orderCompanyKeyId, userId });
-      const result = await orderServices.placeOrder(validationData);
+      const orderNumber = await orderServices.placeOrder(validationData);
+      const emails = await orderServices.getOrderEmailUsers({orderId});
+      const emailLists = emails.map((email) => email.email);
+                        // data.usrData=req.session.usrData;
+                        // data.company_key_id=req.session.usrData.company_key_id;
+                        // data.recv_company_key_id=(req.body.recv_company_key_id===undefined)?1:req.body.recv_company_key_id;
+                        // data.action="placed";
+                        // data.subject="Order placed : order number-"+req.body.order_number;
+                        // data.procedure=".usp_get_order_emailusers"
+                        // data.id=req.body.order_id;
+                        // data.order_number=req.body.order_number;
+                        // data.user_type="Suppliers";
+      let emailData = {
+        orderShipment: true, // ADDING KEY
+        usrData: req.user,
+        companyKeyId: orderCompanyKeyId,
+        action: "placed",
+        subject: EMAIL_SUBJECTS.ORDER_PLACED,
+        orderId: orderId,
+        orderNumber: orderNumber,
+        userType: "Suppliers",
+        email: emailLists
+      };
+      console.log("emailData",emailData)
+      emailController.sendEmail(emailData)
+      console.log("emails",emails)
       res
         .status(httpStatus.OK)
-        .send({ error: 0, msg: orderErrorMessage.success.orderPlaced, data: result });
+        .send({ error: 0, msg: orderErrorMessage.success.orderPlaced, data: orderNumber });
     }
+
       break;
+
     case ORDERS.READ:
       await orderValidator.updateOrderRead.validateAsync({ orderId });
       await orderServices.updateOrderRead({ orderId });
@@ -454,10 +508,42 @@ const checkDuplicatePurchaseOrder = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.exited} checkDuplicatePurchaseOrder`, { filepath: filePath })
 };
 
+const orderTrace = async (req, res) => {
+  logger.info(`${LoggerMessages.infoMessages.entered} orderTrace`, { filepath: filePath })
+  const orderId = req.params.orderId;
+  const validationData = await orderValidator.viewOrder.validateAsync({ orderId });
+  const result = await orderServices.getOrderTraceService(validationData);
+  
+  res.status(httpStatus.OK).send({
+    error: 0,
+    msg: orderErrorMessage.success.orderDetails,
+    data: result,
+  });
+
+  logger.info(`${LoggerMessages.infoMessages.exited} orderTrace`, { filepath: filePath })
+};
+
+const deleteProductOrder = async (req, res) => {
+  logger.info(`${LoggerMessages.infoMessages.entered} deleteProductOrder`, { filepath: filePath })
+  const { userId: userId } = req.user
+  // const userId = 62; // to be fetched from userDetails later
+  const { orderId: orderId } = req.params;
+  const result = await orderValidator.deleteOrder.validateAsync({ orderId, userId })
+  const data = await orderServices.deleteProductOrder(result);
+  res.send(
+    {
+      error: 0,
+      msg: `Order Product deleted Successfully `,
+      data: data
+    }
+  )
+  logger.info(`${LoggerMessages.infoMessages.exited} deleteProductOrder`, { filepath: filePath })
+};
+
 
 export default {
   viewOrder, getOrders,
   getUom, addOrderProduct, createOrder, patchOrder, checkOrderNoDuplicate, uploadOrder, // getOrderEmailUsers, getOrderIdByOrderNumber, 
   updateOrder, updateOrderProduct, deleteOrder, deleteOrderProduct, isOrderShipmentStarted, getOrderProduct, getLinkingOrders,
-  getSupplierCompanies, getSupplierType, getSupplierCompaniesByCompanyId, checkDuplicatePurchaseOrder
+  getSupplierCompanies, getSupplierType,getSupplierCompaniesByCompanyId, checkDuplicatePurchaseOrder,orderTrace,deleteProductOrder
 };

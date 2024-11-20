@@ -971,6 +971,9 @@ const uploadCertificate = async (values) => {
     if (values.dateOfExpiry === "") {
       values.dateOfExpiry = null;
     }
+    if(values.certificateDoesNotExpireYn == "1") {
+      values.dateOfExpiry = null;
+    }
     await companyDAO.addCertificate(values);
   }
 };
@@ -982,6 +985,9 @@ const updateCertificate = async (values) => {
   } else {
     //company History
     if (values.dateOfExpiry == "") {
+      values.dateOfExpiry = null;
+    }
+    if(values.certificateDoesNotExpireYn == "1") {
       values.dateOfExpiry = null;
     }
     await companyDAO.updateCertificate(values);

@@ -1,6 +1,7 @@
 import OrderDTO from "../../controllers/order/orderDTO.js";
 import OrderProductDTOMapper from "./OrderProductDTOMapper.js"
 import IDTOMapper from "./IDTOMapper.js";
+import { qtyCheck } from "../../helpers/commonFunctions.js";
 
 class  OrderDTOMapper extends IDTOMapper{
     constructor() {
@@ -19,6 +20,7 @@ class  OrderDTOMapper extends IDTOMapper{
         orderDto.buyerCompany.companyName = orderData.sender_company_name || orderData.order_company_name;
         orderDto.buyerCompany.companyKeyId = orderData.order_company_key_id || orderData.sender_company_key_id;
         orderDto.buyerCompany.companyTypeName = orderData.sender_company_type;
+        orderDto.supplierCompany.companyTypeName = orderData.seller_company_type_name;
         orderDto.supplierCompany.parentCompanyId = orderData.receiver_parent_company_id;
         orderDto.supplierCompany.companyKeyId = orderData.receiver_company_key_id || orderData.supplier_company_key_id;
         orderDto.supplierCompany.parentCompanyName = orderData.receiver_parent_company_name 
@@ -35,6 +37,7 @@ class  OrderDTOMapper extends IDTOMapper{
         orderDto.createdBy = orderData.created_by;
         orderDto.modifiedDate = orderData.modified_date;
         orderDto.modifiedBy = orderData.modified_by;
+        orderDto.shipmentStatus = orderData.shipment_status;
         orderDto.isRead = orderData.is_read;
         orderDto.orderExpectedDate = orderData.order_expected_date;
         orderDto.cancellationReason = orderData.cancellation_reason;
@@ -43,10 +46,12 @@ class  OrderDTOMapper extends IDTOMapper{
         orderDto.linkedBuyerProductName = orderData.linked_buyer_product_name;
         orderDto.linkedBuyerProductQty = orderData.linked_buyer_product_qty;
         orderDto.linkedBuyerProductUom = orderData.linked_buyer_product_uom;
+        orderDto.shipmentStatus = orderData.shipment_status;
         if(productData != undefined){
             orderDto.orderProducts = productData.map((product) => new OrderProductDTOMapper().map(product))
         } else if(orderData.product_name != undefined){
-                const productArray = [ {product_name:orderData.product_name, product_description:orderData.product_description, product_qty:orderData.product_qty, product_uom:orderData.product_uom, glm:orderData.glm, mpg:orderData.mpg,gpg:orderData.gpg}]
+                const productArray = [ {product_name:orderData.product_name, product_description:orderData.product_description, product_qty:qtyCheck(orderData.product_qty), product_uom:orderData.product_uom, glm:orderData.glm, mpg:orderData.mpg,gpg:orderData.gpg, count_value:orderData.count_value, birla_fibre_name:orderData.birla_fibre_name, 
+                    product_classification:orderData.product_classification}]
                 orderDto.orderProducts = productArray.map((product) => new OrderProductDTOMapper().map(product))
             } else {
                 orderDto.orderProducts = []

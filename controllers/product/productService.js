@@ -47,6 +47,12 @@ const getProductsByCompanyID = async (result) => {
     return products.map((product) => new ProductDTOMapper().map(product))
 }
 
+// SERVICE TO GET PRODUCTS BY COMPANY FKP
+const getProductsForOrderCatalogue = async (result) => {
+    console.log("resultresultresult111",result)
+    const products = await productDAO.getProductsForOrderCatalogue(result) // PASSING A COMPANY ID
+    return products.map((product) => new ProductDTOMapper().map(product))
+}
 // SERVICE TO GET PRODUCT BY ROLE ID
 const getProductsByCompanyRoleId = async (result) => {
     const products = await productDAO.getProductsByCompanyRoleId(result.companyId, result.companyRoleId) // PASSING A COMPANY ROLE ID
@@ -143,6 +149,12 @@ const getBirlaFibreType = async (values) => {
     return result.map((data) => new BirlaFibreDTOMapper().map(data))
 }
 
+// SERVICE TO GET PRODUCTS FOR PRODUCT CATALOGUE
+const getShipmentCatalogueProducts = async (result) => {
+    const products = await productDAO.getShipmentCatalogueProducts(result) // PASSING A COMPANY ID
+    return products.map((product) => new ProductDTOMapper().map(product))
+}
+
 export default {
     getAllProducts,
     getProductByID,
@@ -156,5 +168,7 @@ export default {
     getProductUom,
     checkOrderProductExists,
     checkDuplicateProduct,
-    getBirlaFibreType
+    getBirlaFibreType,
+    getShipmentCatalogueProducts,
+    getProductsForOrderCatalogue
 }
