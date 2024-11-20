@@ -1,8 +1,3 @@
-pr:
-  branches:
-    include:
-      - release/deploy_1.0_gt_dev
-      
 trigger:
   branches:
     include:
