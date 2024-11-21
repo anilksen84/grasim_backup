@@ -1548,6 +1548,7 @@ const getAllBrandCompanies = async () => {
 
 //DAO to get certificates details by company key id
 const getCertificateDataByCompanyKeyId = async (values) => {
+    console.log('1113', values.certificateId)
     if (typeof values.certificateId !== 'undefined') {
         console.log('here', values)
         const certificateData = await sequelize.query(
@@ -1606,7 +1607,7 @@ const getCertificateDataByCompanyKeyId = async (values) => {
     OR c.other_cert_name ILIKE concat($searchText :: varchar, '%')
     OR c.credentials_url ILIKE concat($searchText :: varchar, '%')   
     OR c.credentials_id ILIKE concat($searchText :: varchar, '%') )
-  ORDER BY cl.certificate_name `,
+  ORDER BY c.certificate_id DESC `,
             {
                 type: QueryTypes.SELECT,
                 bind: values,
@@ -2039,12 +2040,23 @@ WHERE certificate_id = $certificateId;`, {
 const certificateExists = async (value) => {
     const res = await sequelize.query(`SELECT COUNT(*) FROM certificates
     WHERE company_key_id = $companyId AND certificate_list_id = $certificateListId 
-            AND is_deleted=0`, {
+            AND is_deleted=0 AND certificate_list_id != 13`, {
         type: QueryTypes.SELECT,
         bind: value
     })
 
     return res[0].count
+}
+
+const getCertificateListId = async (value) => {
+    const res = await sequelize.query(`SELECT certificate_list_id FROM certificates
+    WHERE company_key_id = $companyId AND certificate_id = $certificateId 
+            AND is_deleted=0`, {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+
+    return res[0].certificate_list_id
 }
 
 const addCertificate = async (value) => {
@@ -2355,5 +2367,6 @@ export default {
     createBuCompany,
     getUserIdDetails,
     checkBuCompanyExists,
-    createBuCompanyForCompany
+    createBuCompanyForCompany,
+    getCertificateListId
 }
