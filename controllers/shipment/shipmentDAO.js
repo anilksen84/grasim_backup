@@ -3391,7 +3391,7 @@ const getStockLotIdFromShipmentId = async (shipmentId) => {
 
 const getShipmentOrderIDShip = async (value) => {
   const orderIdShip = await sequelize.query(
-    `SELECT order_id FROM order_shipments WHERE shipment_id = $shipmentId;`,
+    `SELECT order_id FROM order_shipments WHERE shipment_id = $shipmentId and is_deleted = 0;`,
     {
       type: QueryTypes.SELECT,
       bind: value,
