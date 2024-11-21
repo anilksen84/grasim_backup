@@ -15,7 +15,7 @@ const getActualProcessLoss = async (result) => {
     }
     const processLoss = await processLossDAO.getActualProcessLoss(result.searchText, result.fromDate, result.toDate, result.pageSize, recordStartCount)
     const totalRecords = await processLossDAO.getTotalCountActualProcessLoss(result.searchText, result.fromDate, result.toDate)
-    return [processLoss, totalRecords.length]
+    return [processLoss, totalRecords[0].count]
 }else{
     if (result.fromDate == '') {
         // ASSIGNING DATE AS NULL IF EMPTY
