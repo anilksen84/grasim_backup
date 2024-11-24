@@ -2519,9 +2519,9 @@ const downloadIncomingShipments = async (
                                     AND shipment.is_deleted = 0  AND os.is_deleted=0
                                     AND (is_shipped = 1 )
                                     AND (	$2::varchar is null 
-                                            OR vwc.company_name like concat('%', $2::varchar, '%')
-                                            OR invoice_number like concat('%', $2::varchar, '%')
-                                            OR o.order_number like concat('%', $2::varchar, '%')                
+                                            OR vwc.company_name ilike concat('%', $2::varchar, '%')
+                                            OR invoice_number ilike concat('%', $2::varchar, '%')
+                                            OR o.order_number ilike concat('%', $2::varchar, '%')                
                                         )
 
                                         AND ( 
@@ -2616,9 +2616,9 @@ const downloadOutgoingShipments = async (
                                         AND shipment.is_deleted = 0 
                                     
                                         AND (	$2::varchar is null 
-                                                OR vwc.company_name like concat('%', $2::varchar, '%')
-                                                OR shipment.invoice_number like concat('%', $2::varchar, '%')
-                                                OR o.order_number like concat('%', $2::varchar, '%')                
+                                                OR vwc.company_name ilike concat('%', $2::varchar, '%')
+                                                OR shipment.invoice_number ilike concat('%', $2::varchar, '%')
+                                                OR o.order_number ilike concat('%', $2::varchar, '%')                
                                             )	
                                             AND ( 
                                                 $3::varchar is null
@@ -2698,9 +2698,9 @@ const getIncomingShipments = async (
 		AND shipment.is_deleted = 0 
 		AND (is_shipped = 1 )
 		AND (	$2::varchar is null 
-				OR vwc.company_name ILIKE concat($2::varchar, '%')
-                OR invoice_number ILIKE concat($2::varchar, '%')
-                OR o.order_number ILIKE concat( $2::varchar, '%')                
+				OR vwc.company_name ILIKE concat('%', $2::varchar, '%')
+                OR invoice_number ILIKE concat('%', $2::varchar, '%')
+                OR o.order_number ILIKE concat('%', $2::varchar, '%')                
 			)
             AND (
 				$3::DATE is null
@@ -2796,9 +2796,9 @@ const getOutgoingShipments = async (
 		AND shipment.is_deleted = 0 
     
 		AND (	$2::varchar is null 
-				OR vwc.company_name ILIKE concat( $2::varchar, '%')
-                OR invoice_number ILIKE concat( $2::varchar, '%')
-                OR o.order_number ILIKE concat( $2::varchar, '%')                
+				OR vwc.company_name ILIKE concat('%', $2::varchar, '%')
+                OR invoice_number ILIKE concat('%', $2::varchar, '%')
+                OR o.order_number ILIKE concat('%', $2::varchar, '%')                
 			)
 		AND ( 
 			$3::varchar is null
@@ -2854,9 +2854,9 @@ const getTotalOutgoingShipmentsCount = async (
 		AND shipment.is_deleted = 0 
     
 		AND (	$2::varchar is null 
-				OR vwc.company_name ILIKE concat( $2::varchar, '%')
-                OR invoice_number ILIKE concat( $2::varchar, '%')
-                OR o.order_number ILIKE concat( $2::varchar, '%')                
+				OR vwc.company_name ILIKE concat('%', $2::varchar, '%')
+                OR invoice_number ILIKE concat('%', $2::varchar, '%')
+                OR o.order_number ILIKE concat('%', $2::varchar, '%')                
 			)
 		AND (
 			$3::varchar is null
@@ -2903,9 +2903,9 @@ const getTotalIncomingShipmentsCount = async (
 		AND shipment.is_deleted = 0 
         AND (is_shipped = 1 )
 		AND (	$2::varchar is null 
-				OR vwc.company_name ILIKE concat( $2::varchar, '%')
-                OR invoice_number ILIKE concat( $2::varchar, '%')
-                OR o.order_number ILIKE concat( $2::varchar, '%')                
+				OR vwc.company_name ILIKE concat('%', $2::varchar, '%')
+                OR invoice_number ILIKE concat('%', $2::varchar, '%')
+                OR o.order_number ILIKE concat('%', $2::varchar, '%')                
 			)
             AND (
 				$3::DATE is null
@@ -3391,7 +3391,7 @@ const getStockLotIdFromShipmentId = async (shipmentId) => {
 
 const getShipmentOrderIDShip = async (value) => {
   const orderIdShip = await sequelize.query(
-    `SELECT order_id FROM order_shipments WHERE shipment_id = $shipmentId;`,
+    `SELECT order_id FROM order_shipments WHERE shipment_id = $shipmentId and is_deleted = 0;`,
     {
       type: QueryTypes.SELECT,
       bind: value,
@@ -4332,9 +4332,9 @@ AND orders.order_company_key_id = $buyerCompanyKeyId
 AND orders.is_deleted = 0 
 AND (orders.order_status = 'Placed' OR orders.order_status = 'Partially Fulfilled') AND orders.is_fulfilled = 0
 AND (	$searchText::varchar is null 
-        OR c.company_name like concat('%',$searchText::varchar, '%')
-        OR orders.order_number like concat('%',$searchText::varchar, '%')
-        OR orders.order_description like concat('%',$searchText::varchar, '%')                
+        OR c.company_name ilike concat('%',$searchText::varchar, '%')
+        OR orders.order_number ilike concat('%',$searchText::varchar, '%')
+        OR orders.order_description ilike concat('%',$searchText::varchar, '%')                
     )
     AND (
         $fromDate::varchar is null
@@ -4366,9 +4366,9 @@ AND orders.order_company_key_id = $buyerCompanyKeyId
 AND orders.is_deleted = 0 
 AND (orders.order_status = 'Placed' OR orders.order_status = 'Partially Fulfilled') AND orders.is_fulfilled = 0
 AND (	$searchText::varchar is null 
-        OR c.company_name like concat('%',$searchText::varchar, '%')
-        OR orders.order_number like concat('%',$searchText::varchar, '%')
-        OR orders.order_description like concat('%',$searchText::varchar, '%')                
+        OR c.company_name ilike concat('%',$searchText::varchar, '%')
+        OR orders.order_number ilike concat('%',$searchText::varchar, '%')
+        OR orders.order_description ilike concat('%',$searchText::varchar, '%')                
     )
     AND (
         $fromDate::varchar is null
