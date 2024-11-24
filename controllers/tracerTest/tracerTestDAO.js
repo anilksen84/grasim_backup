@@ -170,10 +170,10 @@ const getAllTracerTRF = async (values) => {
   left join birla_fibre_list bf ON bf.fibre_name = tracer_trf.birla_fibre
   WHERE  (tracer_trf.company_key_id IN (SELECT company_key_id FROM vw_companies WHERE is_deleted=0) AND tracer_trf.is_deleted=0 AND courier_id is not null
             AND (   $searchText :: varchar is null OR $searchText :: varchar = ''
-            OR vwc.company_name ILIKE concat( $searchText :: varchar, '%')
-            OR tracer_trf.reference_courier_id ILIKE concat($searchText :: varchar, '%')
-            OR tracer_trf.courier_id ILIKE concat( $searchText :: varchar, '%')    
-            OR tracer_trf.invoice_number ILIKE concat($searchText :: varchar, '%')   
+            OR vwc.company_name ILIKE concat('%', $searchText :: varchar, '%')
+            OR tracer_trf.reference_courier_id ILIKE concat('%', $searchText :: varchar, '%')
+            OR tracer_trf.courier_id ILIKE concat('%', $searchText :: varchar, '%')    
+            OR tracer_trf.invoice_number ILIKE concat('%', $searchText :: varchar, '%')   
             )
             AND (    $trfStatus:: varchar is null OR $trfStatus:: varchar = ''          
                     OR $trfStatus:: varchar = 'Shortlisted' AND tracer_trf.is_shortlisted = 1  AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
@@ -210,10 +210,10 @@ const getRecordCountAllTracerTRF = async (values) => {
   INNER JOIN vw_companies vwc ON vwc.company_key_id = tracer_trf.company_key_id 
   WHERE  (tracer_trf.company_key_id IN (SELECT company_key_id FROM vw_companies WHERE is_deleted=0) AND tracer_trf.is_deleted=0 AND courier_id is not null
             AND (   $searchText :: varchar is null OR $searchText :: varchar = ''
-            OR vwc.company_name ILIKE concat( $searchText :: varchar, '%')
-            OR tracer_trf.reference_courier_id ILIKE concat( $searchText :: varchar, '%')
-            OR tracer_trf.courier_id ILIKE concat($searchText :: varchar, '%')    
-            OR tracer_trf.invoice_number ILIKE concat( $searchText :: varchar, '%')   
+            OR vwc.company_name ILIKE concat('%', $searchText :: varchar, '%')
+            OR tracer_trf.reference_courier_id ILIKE concat('%', $searchText :: varchar, '%')
+            OR tracer_trf.courier_id ILIKE concat('%', $searchText :: varchar, '%')    
+            OR tracer_trf.invoice_number ILIKE concat('%', $searchText :: varchar, '%')   
             )
             AND (    $trfStatus:: varchar is null OR $trfStatus:: varchar = ''          
                     OR $trfStatus:: varchar = 'Shortlisted' AND tracer_trf.is_shortlisted = 1  AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
@@ -329,10 +329,10 @@ const getTracerTRFListForNonBrand = async (values) => {
     WHERE  (tracer_trf.company_key_id = $companyKeyId and tracer_trf.is_deleted=0
     OR tracer_trf.company_key_id in (SELECT company_id FROM vw_companies WHERE parent_company_id = $companyKeyId)) -- Added this line to fetch tracer test of child company in parent company
         AND (   $searchText :: varchar is null OR $searchText :: varchar = ''
-                OR vwc.company_name ILIKE concat( $searchText :: varchar, '%')
-                OR tracer_trf.reference_courier_id ILIKE concat( $searchText :: varchar, '%')
-                OR tracer_trf.courier_id ILIKE concat($searchText :: varchar, '%')    
-                OR tracer_trf.invoice_number ILIKE concat( $searchText :: varchar, '%')   
+                OR vwc.company_name ILIKE concat('%', $searchText :: varchar, '%')
+                OR tracer_trf.reference_courier_id ILIKE concat('%', $searchText :: varchar, '%')
+                OR tracer_trf.courier_id ILIKE concat('%', $searchText :: varchar, '%')    
+                OR tracer_trf.invoice_number ILIKE concat('%', $searchText :: varchar, '%')   
                 )
                 AND (    $trfStatus:: varchar is null OR  $trfStatus:: varchar = ''          
                 OR $trfStatus:: varchar = 'Submitted' AND tracer_trf.is_submitted = 1  AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
@@ -370,10 +370,10 @@ const getTracerTRFCountForNonBrand = async (values) => {
     WHERE  (tracer_trf.company_key_id = $companyKeyId and tracer_trf.is_deleted=0
     OR tracer_trf.company_key_id in (SELECT company_id FROM vw_companies WHERE parent_company_id = $companyKeyId)) -- Added this line to fetch tracer test of child company in parent company
         AND (   $searchText :: varchar is null OR $searchText :: varchar = ''
-                OR vwc.company_name ILIKE concat( $searchText :: varchar, '%')
-                OR tracer_trf.reference_courier_id ILIKE concat( $searchText :: varchar, '%')
-                OR tracer_trf.courier_id ILIKE concat( $searchText :: varchar, '%')    
-                OR tracer_trf.invoice_number ILIKE concat( $searchText :: varchar, '%')   
+                OR vwc.company_name ILIKE concat('%', $searchText :: varchar, '%')
+                OR tracer_trf.reference_courier_id ILIKE concat('%', $searchText :: varchar, '%')
+                OR tracer_trf.courier_id ILIKE concat('%', $searchText :: varchar, '%')    
+                OR tracer_trf.invoice_number ILIKE concat('%', $searchText :: varchar, '%')   
                 )
                 AND (    $trfStatus:: varchar is null OR  $trfStatus:: varchar = ''          
                   OR $trfStatus:: varchar = 'Submitted' AND tracer_trf.is_submitted = 1  AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
@@ -550,9 +550,9 @@ const fetchTotalRecordCount = async (values) => {
             )
             AND (
                 $searchText::varchar IS NULL 
-                OR vwc.company_name ILIKE CONCAT( $searchText::varchar, '%')
-                OR tracer_trf.courier_id ILIKE CONCAT( $searchText::varchar, '%')    
-                OR tracer_trf.invoice_number ILIKE CONCAT( $searchText::varchar, '%')   
+                OR vwc.company_name ILIKE CONCAT('%', $searchText::varchar, '%')
+                OR tracer_trf.courier_id ILIKE CONCAT('%', $searchText::varchar, '%')    
+                OR tracer_trf.invoice_number ILIKE CONCAT('%', $searchText::varchar, '%')   
             )
             AND (
                 $fromDate::date IS NULL
@@ -798,9 +798,12 @@ const getTrfDetailsInTaggingTeam = async (values) => {
     WHERE ttf.company_key_id IN (SELECT company_key_id FROM vw_companies WHERE is_deleted = 0)
         AND (
             $searchText::varchar IS NULL 
-            OR vwc.company_name LIKE CONCAT('%', $searchText::varchar, '%')
-            OR ttf.courier_id LIKE CONCAT('%', $searchText::varchar, '%')
-            OR ttf.reference_courier_id LIKE CONCAT('%', $searchText::varchar, '%')
+            OR vwc.company_name ILIKE CONCAT('%', $searchText::varchar, '%')
+            OR ttf.courier_id ILIKE CONCAT('%', $searchText::varchar, '%')
+            OR ttf.reference_courier_id I
+            
+            
+            ILIKE CONCAT('%', $searchText::varchar, '%')
         )
         AND (
             $fromDate::date IS NULL
@@ -842,8 +845,8 @@ const getTrfCourier = async (values) => {
 INNER JOIN vw_companies vwc ON vwc.company_key_id = tracer_trf.company_key_id    
   WHERE   tracer_trf.company_key_id IN (SELECT company_key_id FROM vw_companies WHERE is_deleted=0) 
   AND (  $searchText::varchar is null 
-              OR vwc.company_name like concat('%', $searchText::varchar, '%')
-              OR courier_id like concat('%', $searchText::varchar, '%')  
+              OR vwc.company_name ilike concat('%', $searchText::varchar, '%')
+              OR courier_id ilike concat('%', $searchText::varchar, '%')  
             
           )
       AND ( 
@@ -877,8 +880,8 @@ const fetchRecordCountOfCourierIds = async (values) => {
 INNER JOIN vw_companies vwc ON vwc.company_key_id = tracer_trf.company_key_id    
   WHERE   tracer_trf.company_key_id IN (SELECT company_key_id FROM vw_companies WHERE is_deleted=0) 
   AND (  $searchText::varchar is null 
-              OR vwc.company_name like concat('%', $searchText::varchar, '%')
-              OR courier_id like concat('%', $searchText::varchar, '%')  
+              OR vwc.company_name ilike concat('%', $searchText::varchar, '%')
+              OR courier_id ilike concat('%', $searchText::varchar, '%')  
             
           )
       AND ( 
@@ -975,9 +978,9 @@ LEFT JOIN company cc ON cc.company_id = ttf.company_key_id
 WHERE ttf.company_key_id IN (SELECT company_key_id FROM vw_companies WHERE is_deleted = 0)
   AND (
     $searchText::varchar IS NULL
-    OR vwc.company_name LIKE CONCAT('%', $searchText::varchar, '%')
-    OR ttf.courier_id LIKE CONCAT('%', $searchText::varchar, '%')
-    OR ttf.reference_courier_id LIKE CONCAT('%', $searchText::varchar, '%')
+    OR vwc.company_name ILIKE CONCAT('%', $searchText::varchar, '%')
+    OR ttf.courier_id ILIKE CONCAT('%', $searchText::varchar, '%')
+    OR ttf.reference_courier_id ILIKE CONCAT('%', $searchText::varchar, '%')
   )
   AND (
     $fromDate::date IS NULL
@@ -1084,13 +1087,13 @@ const uspGetDownloadTrfVcp = async (values) => {
     OR tracer_trf.company_key_id in (SELECT company_id FROM vw_companies WHERE parent_company_id = $companyKeyId))
             AND (   $searchText :: varchar is null OR $searchText :: varchar = ''
 
-                OR vwc.company_name ILIKE concat( $searchText :: varchar, '%')
+                OR vwc.company_name ILIKE concat('%', $searchText :: varchar, '%')
 
-                OR tracer_trf.reference_courier_id ILIKE concat( $searchText :: varchar, '%')
+                OR tracer_trf.reference_courier_id ILIKE concat('%', $searchText :: varchar, '%')
 
-                OR tracer_trf.courier_id ILIKE concat($searchText :: varchar, '%')    
+                OR tracer_trf.courier_id ILIKE concat('%', $searchText :: varchar, '%')    
 
-                OR tracer_trf.invoice_number ILIKE concat( $searchText :: varchar, '%')   
+                OR tracer_trf.invoice_number ILIKE concat('%', $searchText :: varchar, '%')   
 
                 )
 
@@ -1146,9 +1149,9 @@ const uspGetDownloadTrfVcpCount = async (values) => {
             )
             AND (
                 $searchText::varchar IS NULL 
-                OR vwc.company_name LIKE CONCAT('%', $searchText::varchar, '%')
-                OR tracer_trf.courier_id LIKE CONCAT('%', $searchText::varchar, '%')    
-                OR tracer_trf.invoice_number LIKE CONCAT('%', $searchText::varchar, '%')   
+                OR vwc.company_name ILIKE CONCAT('%', $searchText::varchar, '%')
+                OR tracer_trf.courier_id ILIKE CONCAT('%', $searchText::varchar, '%')    
+                OR tracer_trf.invoice_number ILIKE CONCAT('%', $searchText::varchar, '%')   
             )
             AND (
                 $fromDate::date IS NULL
@@ -1252,9 +1255,9 @@ where tracer_trf.brand_name = (SELECT company_name FROM vw_companies WHERE compa
   OR tracer_trf.brand_name in (SELECT company_name FROM vw_companies WHERE parent_company_id = $companyKeyId))-- Added this line to fetch tracer test of child brand company in parent brand company
   AND (
     $searchText::varchar IS NULL 
-    OR vwc.company_name ILIKE CONCAT($searchText::varchar, '%')
-    OR tracer_trf.courier_id ILIKE CONCAT($searchText::varchar, '%')    
-    OR tracer_trf.invoice_number ILIKE CONCAT($searchText::varchar, '%')   
+    OR vwc.company_name ILIKE CONCAT('%', $searchText::varchar, '%')
+    OR tracer_trf.courier_id ILIKE CONCAT('%', $searchText::varchar, '%')    
+    OR tracer_trf.invoice_number ILIKE CONCAT('%', $searchText::varchar, '%')   
 )
 AND (    $trfStatus:: varchar is null OR  $trfStatus:: varchar = ''          
 OR $trfStatus:: varchar = 'Submitted' AND tracer_trf.is_submitted = 1  AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
@@ -1369,9 +1372,9 @@ where tracer_trf.brand_name = (SELECT company_name FROM vw_companies WHERE compa
   OR tracer_trf.brand_name in (SELECT company_name FROM vw_companies WHERE parent_company_id = $companyKeyId))-- Added this line to fetch tracer test of child brand company in parent brand company
   AND (
     $searchText::varchar IS NULL 
-    OR vwc.company_name ILIKE CONCAT($searchText::varchar, '%')
-    OR tracer_trf.courier_id ILIKE CONCAT($searchText::varchar, '%')    
-    OR tracer_trf.invoice_number ILIKE CONCAT($searchText::varchar, '%')   
+    OR vwc.company_name ILIKE CONCAT('%', $searchText::varchar, '%')
+    OR tracer_trf.courier_id ILIKE CONCAT('%', $searchText::varchar, '%')    
+    OR tracer_trf.invoice_number ILIKE CONCAT('%', $searchText::varchar, '%')   
 )
 AND (    $trfStatus:: varchar is null OR  $trfStatus:: varchar = ''          
 OR $trfStatus:: varchar = 'Submitted' AND tracer_trf.is_submitted = 1  AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
@@ -1407,9 +1410,9 @@ where tracer_trf.brand_name = (SELECT company_name FROM vw_companies WHERE compa
   OR tracer_trf.brand_name in (SELECT company_name FROM vw_companies WHERE parent_company_id = $companyKeyId))-- Added this line to fetch tracer test of child brand company in parent brand company
   AND (
     $searchText::varchar IS NULL 
-    OR vwc.company_name LIKE CONCAT('%', $searchText::varchar, '%')
-    OR tracer_trf.courier_id LIKE CONCAT('%', $searchText::varchar, '%')    
-    OR tracer_trf.invoice_number LIKE CONCAT('%', $searchText::varchar, '%')   
+    OR vwc.company_name ILIKE CONCAT('%', $searchText::varchar, '%')
+    OR tracer_trf.courier_id ILIKE CONCAT('%', $searchText::varchar, '%')    
+    OR tracer_trf.invoice_number ILIKE CONCAT('%', $searchText::varchar, '%')   
 )
 AND (    $trfStatus:: varchar is null OR  $trfStatus:: varchar = ''          
 OR $trfStatus:: varchar = 'Submitted' AND tracer_trf.is_submitted = 1  AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
@@ -1506,10 +1509,10 @@ LEFT JOIN company cc ON cc.company_id = ttf.company_key_id
 WHERE
   ttf.company_key_id IN (SELECT company_key_id FROM vw_companies WHERE is_deleted = 0) AND ttf.is_deleted=0 AND courier_id is not null
  AND (   $searchText :: varchar is null OR $searchText :: varchar = ''
-            OR vwc.company_name ILIKE concat( $searchText :: varchar, '%')
-            OR ttf.reference_courier_id ILIKE concat($searchText :: varchar, '%')
-            OR ttf.courier_id ILIKE concat( $searchText :: varchar, '%')    
-            OR ttf.invoice_number ILIKE concat($searchText :: varchar, '%')  
+            OR vwc.company_name ILIKE concat('%', $searchText :: varchar, '%')
+            OR ttf.reference_courier_id ILIKE concat('%', $searchText :: varchar, '%')
+            OR ttf.courier_id ILIKE concat('%', $searchText :: varchar, '%')    
+            OR ttf.invoice_number ILIKE concat('%', $searchText :: varchar, '%')  
             )
     AND (    $status:: varchar is null OR $status:: varchar = ''          
                     OR $status:: varchar = 'Shortlisted' AND ttf.is_shortlisted = 1  AND ttf.is_verified = 0 AND ttf.is_rejected = 0 AND ttf.is_reject_reason = 0
@@ -1548,7 +1551,7 @@ const fetchRecordCountOfDownloadTrf = async (values) => {
   LEFT JOIN company cc ON cc.company_id = ttf.company_key_id
   WHERE
     ttf.company_key_id IN (SELECT company_key_id FROM vw_companies WHERE is_deleted = 0) AND ttf.is_deleted=0 AND courier_id is not null
-    AND ($searchText::varchar IS NULL OR vwc.company_name LIKE CONCAT('%', $searchText::varchar, '%'))
+    AND ($searchText::varchar IS NULL OR vwc.company_name ILIKE CONCAT('%', $searchText::varchar, '%'))
     AND (
       $fromDate :: varchar is null OR $toDate :: varchar is null OR $fromDate :: varchar = '' OR $toDate :: varchar = ''
       OR ttf.created_date >= CAST($fromDate::varchar AS DATE)  
@@ -1585,9 +1588,9 @@ const fetchTotalRecordCountOfTrfInTagging = async (values) => {
         WHERE ttf.company_key_id IN (SELECT company_key_id FROM vw_companies WHERE is_deleted = 0)
             AND (
                 $searchText::varchar IS NULL 
-                OR vwc.company_name LIKE CONCAT('%', $searchText::varchar, '%')
-                OR ttf.courier_id LIKE CONCAT('%', $searchText::varchar, '%')
-                OR ttf.reference_courier_id LIKE CONCAT('%', $searchText::varchar, '%')
+                OR vwc.company_name ILIKE CONCAT('%', $searchText::varchar, '%')
+                OR ttf.courier_id ILIKE CONCAT('%', $searchText::varchar, '%')
+                OR ttf.reference_courier_id ILIKE CONCAT('%', $searchText::varchar, '%')
             )
             AND (
                 $fromDate::date IS NULL

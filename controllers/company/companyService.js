@@ -979,8 +979,14 @@ const uploadCertificate = async (values) => {
 };
 
 const updateCertificate = async (values) => {
-  const checkExist = await companyDAO.certificateExists(values);
-  if (checkExist > 1) {
+  let checkExist = 0;
+  const certificateIdFetching = await companyDAO.getCertificateListId(values);
+  console.log('112', certificateIdFetching)
+  if(certificateIdFetching != values.certificateListId) {
+    checkExist = await companyDAO.certificateExists(values);
+  }
+  console.log('11', checkExist)
+  if (checkExist > 0) {
     throw new APIError(httpStatus.NOT_FOUND, COMPANIES.CERTIFICATES_ERROR);
   } else {
     //company History
