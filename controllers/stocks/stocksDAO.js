@@ -97,11 +97,11 @@ const getTotalrecordCount = async(results)=>{
         AND (sl.product_qty - sl.product_consume_qty) > 0
         AND (
             $searchText::varchar IS NULL 
-            OR sl.lot_number ILIKE CONCAT( $searchText::varchar, '%')
-            OR p.product_name ILIKE CONCAT( $searchText::varchar, '%')
-            OR pt.product_type_name ILIKE CONCAT( $searchText::varchar, '%') 
-            OR s.invoice_number ILIKE CONCAT( $searchText::varchar, '%')
-            OR vwc.company_name ILIKE CONCAT($searchText::varchar, '%')
+            OR sl.lot_number ILIKE CONCAT('%', $searchText::varchar, '%')
+            OR p.product_name ILIKE CONCAT('%', $searchText::varchar, '%')
+            OR pt.product_type_name ILIKE CONCAT('%', $searchText::varchar, '%') 
+            OR s.invoice_number ILIKE CONCAT('%', $searchText::varchar, '%')
+            OR vwc.company_name ILIKE CONCAT('%', $searchText::varchar, '%')
         )
        
         AND sl.is_deleted = 0;`,{
@@ -146,11 +146,11 @@ const getStocklots = async(results)=>{
         AND (sl.product_qty - sl.product_consume_qty) > 0
         AND (
             $searchText::varchar IS NULL 
-            OR sl.lot_number ILIKE CONCAT( $searchText::varchar, '%')
-            OR p.product_name ILIKE CONCAT($searchText::varchar, '%')
-            OR pt.product_type_name ILIKE CONCAT( $searchText::varchar, '%') 
-            OR s.invoice_number ILIKE CONCAT( $searchText::varchar, '%')
-            OR vwc.company_name ILIKE CONCAT($searchText::varchar, '%')
+            OR sl.lot_number ILIKE CONCAT('%', $searchText::varchar, '%')
+            OR p.product_name ILIKE CONCAT('%',$searchText::varchar, '%')
+            OR pt.product_type_name ILIKE CONCAT('%', $searchText::varchar, '%') 
+            OR s.invoice_number ILIKE CONCAT('%', $searchText::varchar, '%')
+            OR vwc.company_name ILIKE CONCAT('%',$searchText::varchar, '%')
         )
        
         AND sl.is_deleted = 0
@@ -196,11 +196,11 @@ const getStocklotsDownload = async(results)=>{
         AND (sl.product_qty - sl.product_consume_qty) > 0
         AND (
             $searchText::varchar IS NULL 
-            OR sl.lot_number ILIKE CONCAT( $searchText::varchar, '%')
-            OR p.product_name ILIKE CONCAT($searchText::varchar, '%')
-            OR pt.product_type_name ILIKE CONCAT($searchText::varchar, '%') 
-            OR s.invoice_number ILIKE CONCAT( $searchText::varchar, '%')
-            OR vwc.company_name ILIKE CONCAT( $searchText::varchar, '%')
+            OR sl.lot_number ILIKE CONCAT('%', $searchText::varchar, '%')
+            OR p.product_name ILIKE CONCAT('%', $searchText::varchar, '%')
+            OR pt.product_type_name ILIKE CONCAT('%', $searchText::varchar, '%') 
+            OR s.invoice_number ILIKE CONCAT('%', $searchText::varchar, '%')
+            OR vwc.company_name ILIKE CONCAT('%', $searchText::varchar, '%')
         )
        
         AND sl.is_deleted = 0
@@ -256,11 +256,11 @@ const getStockLotsByShipmentProductId = async(results)=>{
             AND (sl.product_qty - sl.product_consume_qty) > 0
             AND (
                 $searchText::varchar IS NULL
-                OR sl.lot_number ILIKE CONCAT( $searchText::varchar, '%')
-                OR p.product_name ILIKE CONCAT($searchText::varchar, '%')
-                OR pt.product_type_name ILIKE CONCAT( $searchText::varchar, '%')
-                OR s.invoice_number ILIKE CONCAT( $searchText::varchar, '%')
-                OR vwc.company_name ILIKE CONCAT($searchText::varchar, '%')
+                OR sl.lot_number ILIKE CONCAT('%', $searchText::varchar, '%')
+                OR p.product_name ILIKE CONCAT('%', $searchText::varchar, '%')
+                OR pt.product_type_name ILIKE CONCAT('%', $searchText::varchar, '%')
+                OR s.invoice_number ILIKE CONCAT('%', $searchText::varchar, '%')
+                OR vwc.company_name ILIKE CONCAT('%', $searchText::varchar, '%')
             )
            
             AND sl.is_deleted = 0
@@ -296,11 +296,11 @@ const getStockLotsByShipmentProductId = async(results)=>{
             AND (sl.product_qty - sl.product_consume_qty) > 0
             AND (
                 $searchText::varchar IS NULL
-                OR sl.lot_number ILIKE CONCAT( $searchText::varchar, '%')
-                OR p.product_name ILIKE CONCAT($searchText::varchar, '%')
-                OR pt.product_type_name ILIKE CONCAT( $searchText::varchar, '%')
-                OR s.invoice_number ILIKE CONCAT( $searchText::varchar, '%')
-                OR vwc.company_name ILIKE CONCAT($searchText::varchar, '%')
+                OR sl.lot_number ILIKE CONCAT('%', $searchText::varchar, '%')
+                OR p.product_name ILIKE CONCAT('%', $searchText::varchar, '%')
+                OR pt.product_type_name ILIKE CONCAT('%', $searchText::varchar, '%')
+                OR s.invoice_number ILIKE CONCAT('%', $searchText::varchar, '%')
+                OR vwc.company_name ILIKE CONCAT('%', $searchText::varchar, '%')
             )
            
             AND sl.is_deleted = 0;`,{
@@ -381,11 +381,11 @@ const getStockLotsByShipmentProductIdAndBlendPercentage = async(results)=>{
             AND (sl.product_qty - sl.product_consume_qty) > 0
             AND (
                 $searchText::varchar IS NULL
-                OR sl.lot_number ILIKE CONCAT( $searchText::varchar, '%')
-                OR p.product_name ILIKE CONCAT($searchText::varchar, '%')
-                OR pt.product_type_name ILIKE CONCAT( $searchText::varchar, '%')
-                OR s.invoice_number ILIKE CONCAT( $searchText::varchar, '%')
-                OR vwc.company_name ILIKE CONCAT($searchText::varchar, '%')
+                OR sl.lot_number ILIKE CONCAT('%', $searchText::varchar, '%')
+                OR p.product_name ILIKE CONCAT('%', $searchText::varchar, '%')
+                OR pt.product_type_name ILIKE CONCAT('%', $searchText::varchar, '%')
+                OR s.invoice_number ILIKE CONCAT('%', $searchText::varchar, '%')
+                OR vwc.company_name ILIKE CONCAT('%', $searchText::varchar, '%')
             )
            
             AND sl.is_deleted = 0
@@ -417,11 +417,11 @@ const getStockLotsByShipmentProductIdAndBlendPercentage = async(results)=>{
             AND (sl.product_qty - sl.product_consume_qty) > 0
             AND (
                 $searchText::varchar IS NULL
-                OR sl.lot_number ILIKE CONCAT( $searchText::varchar, '%')
-                OR p.product_name ILIKE CONCAT($searchText::varchar, '%')
-                OR pt.product_type_name ILIKE CONCAT( $searchText::varchar, '%')
-                OR s.invoice_number ILIKE CONCAT( $searchText::varchar, '%')
-                OR vwc.company_name ILIKE CONCAT($searchText::varchar, '%')
+                OR sl.lot_number ILIKE CONCAT('%', $searchText::varchar, '%')
+                OR p.product_name ILIKE CONCAT('%', $searchText::varchar, '%')
+                OR pt.product_type_name ILIKE CONCAT('%', $searchText::varchar, '%')
+                OR s.invoice_number ILIKE CONCAT('%', $searchText::varchar, '%')
+                OR vwc.company_name ILIKE CONCAT('%', $searchText::varchar, '%')
             )
            
             AND sl.is_deleted = 0;`,{
