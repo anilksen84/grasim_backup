@@ -55,8 +55,8 @@ const OrderValidator = Joi.object().keys({
     
     
     'Order Expected Date': Joi.date().allow("").format(['DD-MM-YYYY']).raw()
-        .greater(Joi.ref('order_date*'))
-        .less(Joi.ref('order_date*', { adjust: value => new Date(value).getTime() + TWO_YEAR })),
+        .greater(Joi.ref('Order Date*'))
+        .less(Joi.ref('Order Date*', { adjust: value => new Date(value).getTime() + TWO_YEAR })),
 
     'Supplier Company Name*': Joi.string().regex(/[a-zA-Z0-9@,.:;{}\/&%()'"#*<>!$?+-_]$/, { invert: false }).max(300).trim().required().error(errors => {
         errors.forEach(err => {
@@ -213,7 +213,7 @@ const OrderValidator = Joi.object().keys({
     }),
     'Link Purchase Order': Joi.alternatives().conditional('companyTypeId', 
         {
-            is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.GARMENT_MANUFACTURER, COMPANIES.TRADER, COMPANIES.BIRLA_CELLULOSE),
+            is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.GARMENT_MANUFACTURER, COMPANIES.TRADER, COMPANIES.BIRLA_CELLULOSE, COMPANIES.BRAND),
             then: Joi.string().regex(/[a-zA-Z0-9@,.:;{}\/&%()'"#*<>!$?+-_]$/, { invert: false }).max(300).allow("").trim().required().error(errors => {
                 errors.forEach(err => {
                     switch (err.code) {
