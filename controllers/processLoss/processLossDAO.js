@@ -71,7 +71,7 @@ const getActualProcessLoss = async (search_text, from_date, to_date, page_size, 
                                     pl.process_loss as standard_loss
                                     FROM vw_shipment_product_data st
                                     
-                                    INNER JOIN shipment s ON s.shipment_id = st.shipment_id
+                                    RIGHT JOIN shipment s ON s.shipment_id = st.shipment_id
                                     LEFT JOIN shipment_formula sf ON sf.shipment_id = s.shipment_id
                                     INNER JOIN users u ON u.user_id = s.created_by
                                     INNER JOIN vw_companies vwc ON vwc.company_key_id = s.seller_company_key_id
@@ -122,7 +122,7 @@ const getActualProcessLossAll = async (search_text, from_date, to_date) => {
     st.product_uom,
     CONCAT(st.consume_product_name , ',') as consume_product_name,
     SUM(
-                                        CASE 
+                                    CASE 
                                             WHEN st.consume_product_uom = 'Metric Ton' THEN ((st.consume_product_Qty * (st.consume_product_blend_percentage/100)) * 1000)
                                             ELSE (st.consume_product_Qty * (st.consume_product_blend_percentage/100))
                                             END
