@@ -4066,7 +4066,7 @@ const registerShipmentsForblockChain = async (value) => {
       throw new APIError(httpStatus.SERVICE_UNAVAILABLE, 'BlockChain Error: ' + auditResult.data.error);
     }
 
-    if (auditResult.status == 500) {
+    if (auditResult.status == 500 || auditResult.status == 503) {
       throw new APIError(httpStatus.SERVICE_UNAVAILABLE, 'BlockChain Error: ' + auditResult.data.error);
     }
 
