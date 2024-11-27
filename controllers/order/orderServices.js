@@ -13,6 +13,7 @@ import OrderProductDTOMapper from "../../utils/dtoMappers/OrderProductDTOMapper.
 import { orderErrorMessage } from "../../utils/Messages.js";
 import httpStatus from "http-status";
 import { APIError } from "../../utils/api-error.js"
+
 //import  uploadController  from "../upload/uploadController.js";
 // import { CompanyViewsDTO } from "../../utils/DTO/companyViewsDTO.js";
 
@@ -321,7 +322,7 @@ const getUom = async (companyKeyId, unitMapType) => {
 }
 
 const addOrderProductForCsv = async (value, company_key_id, productName) => {
-  console.log("FDSJDK", value, company_key_id, productName)
+  //console.log("FDSJDK", value, company_key_id, productName)
 
   value.GLM = 0;
 
@@ -331,7 +332,7 @@ const addOrderProductForCsv = async (value, company_key_id, productName) => {
     value.GPG = 0;
   }
   value.company_key_id = company_key_id
-  console.log("KHANS,", company_key_id)
+ // console.log("KHANS,", company_key_id)
   //const orderProductEntity = new OrderProductEntityMapper().map({productQty, productId, productDescription, productUom, GLM, MPG, GPG, blendPercentage, userId, orderId});
 
   const data1 = await orderDAO.checkCompanyTypeMapping({ company_key_id });
@@ -650,7 +651,24 @@ const uploadOrder = async (value, companyId, userId) => {
     entities[i].supplier_company_name = entities[i].supplier_company_name.trim()
     entities[i].purchase_order = entities[i].purchase_order.trim()
     entities[i].product = entities[i].product.trim()
+
+    const getProductUom = await orderDAO.getProductUnit({productName:entities[i].product})
+
+    if(getProductUom.length < 1){
+
+      var err_message = 'Row Number # ' + rowcount + ' ' + entities[i].product + ' does not exists ';
+      err_message = { rowcount: err_message }
+      errors.push(err_message);
+    }
+
+   
     entities[i].product_unit = 'kg' // TODO: TO BE FETCHED FROM PRODUCT MASTER
+
+    if(getProductUom.length > 0){
+      entities[i].product_unit = getProductUom[0].product_uom // TODO: TO BE FETCHED FROM PRODUCT MASTER
+    }
+
+    console.log('product unit',entities[i].product_unit)
 
     const supplierCompanyId = await orderDAO.getCompanyKeyIdFromCompanyName({ supplierCompanyName: entities[i].supplier_company_name })
 

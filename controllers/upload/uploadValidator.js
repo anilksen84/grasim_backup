@@ -55,8 +55,8 @@ const OrderValidator = Joi.object().keys({
     
     
     'Order Expected Date': Joi.date().allow("").format(['DD-MM-YYYY']).raw()
-        .greater(Joi.ref('order_date*'))
-        .less(Joi.ref('order_date*', { adjust: value => new Date(value).getTime() + TWO_YEAR })),
+        .greater(Joi.ref('Order Date*'))
+        .less(Joi.ref('Order Date*', { adjust: value => new Date(value).getTime() + TWO_YEAR })),
 
     'Supplier Company Name*': Joi.string().regex(/[a-zA-Z0-9@,.:;{}\/&%()'"#*<>!$?+-_]$/, { invert: false }).max(300).trim().required().error(errors => {
         errors.forEach(err => {
