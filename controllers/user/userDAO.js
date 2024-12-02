@@ -112,7 +112,7 @@ const getUserById = async (userId) => {
                                             INNER JOIN company_roles cr ON cr.company_role_id = crm.company_role_id
                                             INNER JOIN users u ON u.company_key_id = ctm.company_key_id
                                             LEFT JOIN user_prefix up ON up.prefix_id:: char =  u.prefix
-                                            WHERE u.user_id=$1
+                                            WHERE u.user_id=$1 AND crm.is_deleted = 0
                                             GROUP BY u.prefix,up.prefix_name,u.first_name, u.last_name, u.email, u.isd_code,u.phone_number, u.is_super_user, -- Shivani
                                             u.company_key_id, c.company_name,
                                             u.is_marketing_tracer,u.is_active,

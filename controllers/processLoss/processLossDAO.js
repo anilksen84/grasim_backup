@@ -3,9 +3,7 @@ import { QueryTypes } from "sequelize"
 
 
 const getActualProcessLoss = async (search_text, from_date, to_date, page_size, recordStartCount) => {
-
-    
-    return await sequelize.query(`SELECT  s.shipment_id AS shipment_id,
+    return await sequelize.query(`SELECT  distinct on (s.shipment_id) s.shipment_id AS shipment_id,
                                     s.Invoice_number,
                                     s.shipment_date,
                                     vwc.company_name as seller_company_name,
@@ -31,34 +29,50 @@ const getActualProcessLoss = async (search_text, from_date, to_date, page_size, 
                                     ) ,'  ')as consume_product_uom,			
                                     u.email as owner,
                                     (CASE 	
-                                            WHEN vwc.company_type_shortname = 'GM' THEN 0
+                                            WHEN vwc.company_type_shortname = 'GM' and s.shipment_id < 52165 THEN 0
                                             
                                             WHEN vwc.company_type_shortname = 'FK' THEN 0
                                             
                                             
-                                            WHEN product_uom = 'Meter' AND consume_product_uom = 'kg' AND opf.avg_GLM != 0 THEN
+                                            WHEN product_uom = 'Meter' AND consume_product_uom = 'kg' AND opf.avg_GLM > 0 and s.shipment_id < 52165 THEN
                                                 ((
                                                         (	
                                                             ((consume_product_Qty * 1000)/ opf.avg_GLM) - product_qty)
                                                                 /
                                                             ((consume_product_Qty * 1000)/ opf.avg_GLM)
                                                     )*100)
-                                            WHEN product_uom = 'Meter' AND consume_product_uom = 'Metric Ton' AND opf.avg_GLM != 0 THEN
+                                            WHEN product_uom = 'Meter' AND consume_product_uom = 'Metric Ton' AND opf.avg_GLM > 0 and s.shipment_id < 52165 THEN
                                                 ((
                                                         (	
                                                             ((consume_product_Qty * 1000 * 1000)/ opf.avg_GLM) - product_qty)
                                                                 /
                                                             ((consume_product_Qty * 1000 * 1000)/ opf.avg_GLM)
                                                     )*100)
-                                            WHEN (consume_product_Qty > 0) THEN 
+    WHEN (consume_product_Qty > 0 and s.shipment_id < 52165) THEN 
                                             (((consume_product_Qty - product_qty)/consume_product_Qty)*100)
+
+    WHEN product_uom = 'Meter' AND consume_product_uom = 'kg'  and s.shipment_id > 52164 and consume_product_Qty > 0 THEN
+                                             ROUND((( (consume_product_Qty - 
+                                             (((sf.fabric_width/39.4) * sf.fabric_gsm * product_qty) / 1000)
+    ) / consume_product_Qty) * 100 ),2)
+
+     WHEN product_uom = 'Pieces' AND consume_product_uom = 'Meter'  and s.shipment_id > 52164 and consume_product_Qty > 0 THEN
+                                             ROUND((100-((product_qty * sf.mpg)/consume_product_Qty)*100),2)
+
+     WHEN product_uom = 'Pieces' AND consume_product_uom = 'kg'  and s.shipment_id > 52164 and consume_product_Qty > 0 THEN
+                                          ROUND( ( 100-(((product_qty * ((sf.fabric_gsm * sf.fabric_width/39.4)/1000) * sf.mpg) * (sf.blend_percentage/ sf.consumed_blend_percentage))/consume_product_Qty)*100 ),2)
+
+
+
+
                                             ELSE --(((consume_product_Qty - product_qty)/consume_product_Qty)*100)
-                                                    '0.000' 
+                                                    '0.00' 
                                     END) as process_loss,
                                     pl.process_loss as standard_loss
                                     FROM vw_shipment_product_data st
                                     
-                                    INNER JOIN shipment s ON s.shipment_id = st.shipment_id
+                                    RIGHT JOIN shipment s ON s.shipment_id = st.shipment_id
+                                    LEFT JOIN shipment_formula sf ON sf.shipment_id = s.shipment_id
                                     INNER JOIN users u ON u.user_id = s.created_by
                                     INNER JOIN vw_companies vwc ON vwc.company_key_id = s.seller_company_key_id
                                     INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = s.buyer_company_key_id    
@@ -66,6 +80,7 @@ const getActualProcessLoss = async (search_text, from_date, to_date, page_size, 
                                     LEFT OUTER JOIN orders o on o.order_id = os.order_id
                                     LEFT JOIN process_loss pl ON pl.process_shortname = vwc.company_type_shortname
                                     LEFT JOIN order_process_flow opf ON opf.order_id = o.order_id
+                                    
                                     WHERE (
                                         vwc.company_name ILIKE concat( $1::varchar, '%')
                                         OR st.product_name ILIKE concat($1::varchar, '%')  
@@ -77,10 +92,11 @@ const getActualProcessLoss = async (search_text, from_date, to_date, page_size, 
                                             AND s.shipment_date < DATE_ADD(CAST($3 AS DATE), INTERVAL '1 DAY')
                                         )                       
                                     )   
+                                    and  s.is_shipped = 1 and s.is_cancelled = 0 and is_rejected = 0
                                             GROUP BY s.shipment_id, s.Invoice_number,s.shipment_date,
                                                     vwc.company_name, vwc.company_type_name,vwc.company_type_shortname, vwc1.company_type_shortname,st.consume_product_name,st.consume_product_uom , vwc1.company_name, vwc1.company_type_name,
                                                     st.product_name,st.product_qty,st.product_uom, st.blend_percentage,
-                                                    u.email,o.order_id,st.consume_product_Qty, opf.avg_glm, pl.process_loss
+                                                    u.email,o.order_id,st.consume_product_Qty, opf.avg_glm, pl.process_loss,sf.fabric_width,sf.fabric_gsm,sf.mpg,sf.blend_percentage,sf.consumed_blend_percentage
                                             ORDER BY shipment_id DESC
                                       LIMIT $4 OFFSET $5`, {
         type: QueryTypes.SELECT,
@@ -100,17 +116,17 @@ const getActualProcessLossAll = async (search_text, from_date, to_date) => {
     vwc.company_type_shortname as seller_company_type_name,
     vwc1.company_name as buyer_company_name,
     vwc1.company_type_shortname as buyer_company_type_name,			
-    o.order_id,
+    o.order_id, 
     st.product_name,
     (st.product_qty * (st.blend_percentage/100)) as product_qty,
     st.product_uom,
     CONCAT(st.consume_product_name , ',') as consume_product_name,
     SUM(
-        CASE 
-            WHEN st.consume_product_uom = 'Metric Ton' THEN ((st.consume_product_Qty * (st.consume_product_blend_percentage/100)) * 1000)
-            ELSE (st.consume_product_Qty * (st.consume_product_blend_percentage/100))
-            END
-    ) as consume_product_Qty,
+                                    CASE 
+                                            WHEN st.consume_product_uom = 'Metric Ton' THEN ((st.consume_product_Qty * (st.consume_product_blend_percentage/100)) * 1000)
+                                            ELSE (st.consume_product_Qty * (st.consume_product_blend_percentage/100))
+                                            END
+                                    ) as consume_product_Qty,
     CONCAT((
         CASE 
             WHEN st.consume_product_uom = 'Metric Ton' THEN 'kg'
@@ -118,31 +134,46 @@ const getActualProcessLossAll = async (search_text, from_date, to_date) => {
             END
     ) ,'  ')as consume_product_uom,			
     u.email as owner,
-    (CASE 	
-            WHEN vwc.company_type_shortname = 'GM' THEN 0
-            
-            WHEN vwc.company_type_shortname = 'FK' THEN 0
-            
-            
-            WHEN product_uom = 'Meter' AND consume_product_uom = 'kg' AND opf.avg_GLM != 0 THEN
-                ((
-                        (	
-                            ((consume_product_Qty * 1000)/ opf.avg_GLM) - product_qty)
-                                /
-                            ((consume_product_Qty * 1000)/ opf.avg_GLM)
-                    )*100)
-            WHEN product_uom = 'Meter' AND consume_product_uom = 'Metric Ton' AND opf.avg_GLM != 0 THEN
-                ((
-                        (	
-                            ((consume_product_Qty * 1000 * 1000)/ opf.avg_GLM) - product_qty)
-                                /
-                            ((consume_product_Qty * 1000 * 1000)/ opf.avg_GLM)
-                    )*100)
-            WHEN (consume_product_Qty > 0) THEN 
-            (((consume_product_Qty - product_qty)/consume_product_Qty)*100)
-            ELSE --(((consume_product_Qty - product_qty)/consume_product_Qty)*100)
-                    '0.000' 
-    END) as process_loss,
+   (CASE 	
+                                            WHEN vwc.company_type_shortname = 'GM' and s.shipment_id < 52165 THEN 0
+                                            
+                                            WHEN vwc.company_type_shortname = 'FK' THEN 0
+                                            
+                                            
+                                            WHEN product_uom = 'Meter' AND consume_product_uom = 'kg' AND opf.avg_GLM > 0 and s.shipment_id < 52165 THEN
+                                                ((
+                                                        (	
+                                                            ((consume_product_Qty * 1000)/ opf.avg_GLM) - product_qty)
+                                                                /
+                                                            ((consume_product_Qty * 1000)/ opf.avg_GLM)
+                                                    )*100)
+                                            WHEN product_uom = 'Meter' AND consume_product_uom = 'Metric Ton' AND opf.avg_GLM > 0 and s.shipment_id < 52165 THEN
+                                                ((
+                                                        (	
+                                                            ((consume_product_Qty * 1000 * 1000)/ opf.avg_GLM) - product_qty)
+                                                                /
+                                                            ((consume_product_Qty * 1000 * 1000)/ opf.avg_GLM)
+                                                    )*100)
+    WHEN (consume_product_Qty > 0 and s.shipment_id < 52165) THEN 
+                                            (((consume_product_Qty - product_qty)/consume_product_Qty)*100)
+
+    WHEN product_uom = 'Meter' AND consume_product_uom = 'kg'  and s.shipment_id > 52164 and consume_product_Qty > 0 THEN
+                                             ROUND((( (consume_product_Qty - 
+                                             (((sf.fabric_width/39.4) * sf.fabric_gsm * product_qty) / 1000)
+    ) / consume_product_Qty) * 100 ),2)
+
+     WHEN product_uom = 'Pieces' AND consume_product_uom = 'Meter'  and s.shipment_id > 52164 and consume_product_Qty > 0 THEN
+                                             ROUND((100-((product_qty * sf.mpg)/consume_product_Qty)*100),2)
+
+     WHEN product_uom = 'Pieces' AND consume_product_uom = 'kg'  and s.shipment_id > 52164 and consume_product_Qty > 0 THEN
+                                          ROUND( ( 100-(((product_qty * ((sf.fabric_gsm * sf.fabric_width/39.4)/1000) * sf.mpg) * (sf.blend_percentage/ sf.consumed_blend_percentage))/consume_product_Qty)*100 ),2)
+
+
+
+
+                                            ELSE --(((consume_product_Qty - product_qty)/consume_product_Qty)*100)
+                                                    '0.00' 
+                                    END) as process_loss,
     pl.process_loss as standard_loss
     FROM vw_shipment_product_data st
     
@@ -154,7 +185,7 @@ const getActualProcessLossAll = async (search_text, from_date, to_date) => {
     LEFT OUTER JOIN orders o on o.order_id = os.order_id
     LEFT JOIN process_loss pl ON pl.process_shortname = vwc.company_type_shortname
     LEFT JOIN order_process_flow opf ON opf.order_id = o.order_id
-    WHERE (
+    WHERE ( $1 :: varchar is NULL OR
         vwc.company_name ILIKE concat($1::varchar, '%')
         OR st.product_name ILIKE concat($1::varchar, '%')  
     ) 
@@ -168,8 +199,8 @@ const getActualProcessLossAll = async (search_text, from_date, to_date) => {
             GROUP BY s.shipment_id, s.Invoice_number,s.shipment_date,
                     vwc.company_name, vwc.company_type_name,vwc.company_type_shortname, vwc1.company_type_shortname,st.consume_product_name,st.consume_product_uom , vwc1.company_name, vwc1.company_type_name,
                     st.product_name,st.product_qty,st.product_uom, st.blend_percentage,
-                    u.email,o.order_id,st.consume_product_Qty, opf.avg_glm, pl.process_loss
-            ORDER BY shipment_id DESC LIMIT 100000000000000000000`, {
+                    u.email,o.order_id,st.consume_product_Qty, opf.avg_glm, pl.process_loss,sf.fabric_width,sf.fabric_gsm,sf.mpg,sf.blend_percentage,sf.consumed_blend_percentage
+            ORDER BY shipment_id DESC`, {
 type: QueryTypes.SELECT,
 bind: [search_text, from_date, to_date]
 });
@@ -180,60 +211,11 @@ bind: [search_text, from_date, to_date]
 }
 
 const getTotalCountActualProcessLoss = async (search_text, from_date, to_date) => {
-    return await sequelize.query(`SELECT  s.shipment_id AS shipment_id,
-    s.Invoice_number,
-    s.shipment_date,
-    vwc.company_name as seller_company_name,
-    vwc.company_type_shortname as seller_company_type_name,
-    vwc1.company_name as buyer_company_name,
-    vwc1.company_type_shortname as buyer_company_type_name,			
-    o.order_id,
-    st.product_name,
-    (st.product_qty * (st.blend_percentage/100)) as product_qty,
-    st.product_uom,
-    CONCAT(st.consume_product_name , ',') as consume_product_name,
-    SUM(
-        CASE 
-            WHEN st.consume_product_uom = 'Metric Ton' THEN ((st.consume_product_Qty * (st.consume_product_blend_percentage/100)) * 1000)
-            ELSE (st.consume_product_Qty * (st.consume_product_blend_percentage/100))
-            END
-    ) as consume_product_Qty,
-    CONCAT((
-        CASE 
-            WHEN st.consume_product_uom = 'Metric Ton' THEN 'kg'
-            ELSE st.consume_product_uom
-            END
-    ) ,',')as consume_product_uom,			
-    u.email as owner,
-    (CASE 	
-            WHEN vwc.company_type_shortname = 'GM' THEN 0
-            
-            WHEN vwc.company_type_shortname = 'FK' THEN 0
-            
-            
-            WHEN product_uom = 'Meter' AND consume_product_uom = 'kg' AND opf.avg_GLM != 0 THEN
-                ((
-                        (	
-                            ((consume_product_Qty * 1000)/ opf.avg_GLM) - product_qty)
-                                /
-                            ((consume_product_Qty * 1000)/ opf.avg_GLM)
-                    )*100)
-            WHEN product_uom = 'Meter' AND consume_product_uom = 'Metric Ton' AND opf.avg_GLM != 0 THEN
-                ((
-                        (	
-                            ((consume_product_Qty * 1000 * 1000)/ opf.avg_GLM) - product_qty)
-                                /
-                            ((consume_product_Qty * 1000 * 1000)/ opf.avg_GLM)
-                    )*100)
-            WHEN (consume_product_Qty > 0) THEN 
-            (((consume_product_Qty - product_qty)/consume_product_Qty)*100)
-            ELSE --(((consume_product_Qty - product_qty)/consume_product_Qty)*100)
-                    '0.000' 
-    END) as process_loss,
-    pl.process_loss as standard_loss
+    return await sequelize.query(`SELECT  count(*)
     FROM vw_shipment_product_data st
     
     INNER JOIN shipment s ON s.shipment_id = st.shipment_id
+    LEFT JOIN shipment_formula sf ON sf.shipment_id = s.shipment_id
     INNER JOIN users u ON u.user_id = s.created_by
     INNER JOIN vw_companies vwc ON vwc.company_key_id = s.seller_company_key_id
     INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = s.buyer_company_key_id    
@@ -241,22 +223,19 @@ const getTotalCountActualProcessLoss = async (search_text, from_date, to_date) =
     LEFT OUTER JOIN orders o on o.order_id = os.order_id
     LEFT JOIN process_loss pl ON pl.process_shortname = vwc.company_type_shortname
     LEFT JOIN order_process_flow opf ON opf.order_id = o.order_id
+    
     WHERE (
         vwc.company_name ILIKE concat($1::varchar, '%')
-        OR st.product_name ILIKE concat( $1::varchar, '%')  
+        OR st.product_name ILIKE concat($1::varchar, '%')  
     ) 
     AND (
         $2::DATE is null
         OR (
             s.shipment_date >= CAST($2 AS DATE)  
             AND s.shipment_date < DATE_ADD(CAST($3 AS DATE), INTERVAL '1 DAY')
-        )                       
-    )   
-            GROUP BY s.shipment_id, s.Invoice_number,s.shipment_date,
-                    vwc.company_name, vwc.company_type_name,vwc.company_type_shortname, vwc1.company_type_shortname,st.consume_product_name,st.consume_product_uom , vwc1.company_name, vwc1.company_type_name,
-                    st.product_name,st.product_qty,st.product_uom, st.blend_percentage,
-                    u.email,o.order_id,st.consume_product_Qty, opf.avg_glm, pl.process_loss
-            ORDER BY shipment_id DESC`, {
+        )  and  s.is_shipped = 1 and s.is_cancelled = 0 and is_rejected = 0  
+          -- group by s.shipment_id,sf.fabric_width,sf.fabric_gsm                
+    ) `, {
         type: QueryTypes.SELECT,
         bind: [search_text, from_date, to_date]
     })

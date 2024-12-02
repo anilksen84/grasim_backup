@@ -18,10 +18,10 @@ const getAllProducts = async (searchText, pageSize, recordStartCount) => {
                                             INNER JOIN company_type ct ON ct.company_type_id = pam.company_type_id            
                                             WHERE  pam.map_type = 'SHP' AND ct.company_type_name <> 'Trader' AND p.is_deleted = 0
                                              AND (
-                                                p.product_name ILIKE concat($1::varchar, '%')
-                                                OR p.product_description ILIKE concat($1::varchar, '%')
-                                                OR pt.product_type_name ILIKE concat($1::varchar, '%')
-                                                OR ct.company_type_name ILIKE concat($1::varchar, '%')
+                                                p.product_name ILIKE concat('%', $1::varchar, '%')
+                                               -- OR p.product_description ILIKE concat('%', $1::varchar, '%')
+                                                OR pt.product_type_name ILIKE concat('%', $1::varchar, '%')
+                                                OR ct.company_type_name ILIKE concat('%', $1::varchar, '%')
                                             )
                                             GROUP BY p.product_id, p.product_name, p.product_description,pt.product_type_name,pt.product_type_id
                                             ORDER BY p.product_id desc 
@@ -45,10 +45,10 @@ const getAllProducts1 = async (searchText) => {
                                             INNER JOIN company_type ct ON ct.company_type_id = pam.company_type_id            
                                             WHERE 	p.is_deleted=0 AND pam.map_type = 'SHP' AND ct.company_type_name <> 'Trader'
                                              AND (
-                                                p.product_name ILIKE concat($1::varchar, '%')
-                                                OR p.product_description ILIKE concat( $1::varchar, '%')
-                                                OR pt.product_type_name ILIKE concat($1::varchar, '%')
-                                                OR ct.company_type_name ILIKE concat( $1::varchar, '%')
+                                                p.product_name ILIKE concat('%', $1::varchar, '%')
+                                                --OR p.product_description ILIKE concat('%', $1::varchar, '%')
+                                                OR pt.product_type_name ILIKE concat('%', $1::varchar, '%')
+                                                OR ct.company_type_name ILIKE concat('%', $1::varchar, '%')
                                             )
                                             GROUP BY p.product_id, p.product_name, p.product_description,pt.product_type_name
                                             ORDER BY p.product_id desc 
@@ -67,10 +67,10 @@ const getTotalProductCount = async (searchText) => {
                                                 INNER JOIN company_type ct ON ct.company_type_id = pam.company_type_id
                                                 WHERE 	p.is_deleted=0 AND pam.map_type = 'SHP' AND ct.company_type_name <> 'Trader'
                                                     AND (
-                                                    p.product_name ILIKE concat($1::varchar, '%')
-                                                    OR p.product_description ILIKE concat($1::varchar, '%')
-                                                    OR pt.product_type_name ILIKE concat($1::varchar, '%')
-                                                    OR ct.company_type_name ILIKE concat($1::varchar, '%')
+                                                    p.product_name ILIKE concat('%', $1::varchar, '%')
+                                                   -- OR p.product_description ILIKE concat('%', $1::varchar, '%')
+                                                    OR pt.product_type_name ILIKE concat('%', $1::varchar, '%')
+                                                    OR ct.company_type_name ILIKE concat('%', $1::varchar, '%')
                                                     )
                                                 GROUP BY p.product_id, p.product_name, p.product_description,pt.product_type_name; `, {
         type: QueryTypes.SELECT,
