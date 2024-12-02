@@ -3344,29 +3344,89 @@ const getAssetIdFromShipmentId = async (shipmentId) => {
 const addShipmentProductFromForestProductMapping = async (
   shipmentId,
   userId,
-  generatedShipmentId
+  generatedShipmentId,
+  forestProductQty,
+  stockLotId,
+  buyerCompanykeyId,
+  sellerCompanyKeyId,
+  shipmentProductId,
+  generatedShipmentProductId,
+  shipmentProductLotId,
+  t
 ) => {
-  return await sequelize.query(
+
+    // Inserting the forest product in shipment_product table.
+    await sequelize.query(
     `INSERT INTO shipment_product (
-            shipment_id, 
-            product_id, product_qty, 
-            product_uom, blend_percentage,product_qty_received,
-            is_deleted, created_date, created_by)
-        SELECT 
-            $3,   
-            fpm.product_id as product_id,
-            forest_product_qty as product_qty ,
-            'odmt', sp.blend_percentage,sp.product_qty,
-            sp.product_qty, now(), $2            
-            FROM forest_product_mapping fpm 
-            INNER JOIN shipment_product sp 
-            ON (sp.shipment_id= $1)
-            AND fpm.forest_company_key_id = (SELECT linked_forest_key_id from shipment where shipment_id = $1)
-                                    WHERE sp.is_deleted = 0 and fpm.is_deleted=0;`,
+    shipment_product_id, shipment_id, product_id, product_qty, 
+    product_qty_received, product_uom, blend_percentage,
+    is_deleted, created_date, created_by)
+SELECT 
+    $6, $3, fpm.product_id, $4,
+    $4,'odmt', sp.blend_percentage, 0, now(), $2
+FROM 
+    forest_product_mapping fpm 
+    INNER JOIN shipment_product sp 
+    ON sp.shipment_product_id = $5
+WHERE 
+    fpm.forest_company_key_id = (SELECT linked_forest_key_id FROM shipment WHERE shipment_id = $1)
+    AND sp.is_deleted = 0 
+    AND fpm.is_deleted = 0;
+`,
     {
-      bind: [shipmentId, userId, generatedShipmentId],
+      bind: [shipmentId, userId, generatedShipmentId, forestProductQty, shipmentProductId, generatedShipmentProductId],
+      transaction: t,
     }
   );
+// Inserting the above forest product in stock table.
+  await sequelize.query(
+    `INSERT INTO stock_lots (stock_lot_id, shipment_id, product_id, product_qty, product_consume_qty, 
+     product_uom, blend_percentage, company_key_id, supplier_company_key_id, created_date, created_by) 
+     SELECT 
+            $5, 
+            $3,  
+            fpm.product_id,
+            $4,
+            $4,
+            'odmt', sp.blend_percentage,
+            $6, $7, now(), $2            
+    FROM 
+    forest_product_mapping fpm 
+    INNER JOIN shipment_product sp 
+    ON sp.shipment_product_id = $8
+WHERE 
+    fpm.forest_company_key_id = (SELECT linked_forest_key_id FROM shipment WHERE shipment_id = $1)
+    AND sp.is_deleted = 0 
+    AND fpm.is_deleted = 0;
+    `,
+    {
+        bind: [shipmentId, userId, generatedShipmentId, forestProductQty, stockLotId, buyerCompanykeyId, sellerCompanyKeyId, shipmentProductId],
+        transaction: t,
+    });
+// attaching the above generated forest shipment product as lot in pulp product.
+    await sequelize.query(
+      `INSERT INTO shipment_product_lots (shipment_product_lot_id, shipment_product_id, consume_stock_lot_id, consume_product_id, consume_product_qty, created_by)
+      SELECT 
+            $1,
+            $2,  
+            $3,
+            fpm.product_id,
+            $4,
+            $6           
+    FROM 
+    forest_product_mapping fpm 
+    INNER JOIN shipment_product sp 
+    ON sp.shipment_product_id = $2
+WHERE 
+    fpm.forest_company_key_id = (SELECT linked_forest_key_id FROM shipment WHERE shipment_id = $5)
+    AND sp.is_deleted = 0 
+    AND fpm.is_deleted = 0;`,
+      {
+        bind: [shipmentProductLotId, shipmentProductId, stockLotId, forestProductQty, shipmentId, userId],
+        type: QueryTypes.INSERT,
+        transaction: t
+      }
+    );
 };
 
 const getShipmentProductIdFromShipmentId = async (shipmentId) => {
@@ -5300,6 +5360,50 @@ const updateReceivedQuantityInMultipleShipment = async(shipmentIds) => {
   });
 }
 
+const getProductsWithNoLotByShipmentId = async (shipmentId, t) => {
+  return await sequelize.query(
+    ` SELECT* FROM shipment_product sp
+LEFT JOIN shipment_product_lots spl
+ON sp.shipment_product_id = spl.shipment_product_id AND spl.is_deleted = 0
+WHERE shipment_id = $shipmentId AND sp.is_deleted = 0 AND spl.shipment_product_id IS NULL;`,
+    {
+      bind: shipmentId,
+      type: QueryTypes.SELECT,
+      transaction: t,
+    }
+  );
+}
+
+const getForestCompanyId = async (shipmentId, t) => {
+  console.log("shipmentId",shipmentId)
+  const res = await sequelize.query(
+    ` SELECT linked_forest_key_id FROM shipment
+WHERE shipment_id = $shipmentId AND is_deleted = 0;`,
+    {
+      bind: shipmentId,
+      type: QueryTypes.SELECT,
+      transaction: t,
+    }
+  );
+  console.log("resresresres", res);
+  return res[0].linked_forest_key_id;
+}
+
+const createForestShipment = async (value, t) => {
+  return await sequelize.query(
+    ` INSERT INTO shipment (shipment_id, invoice_number, invoice_date, shipment_transport_mode, shipment_description,
+        seller_company_key_id, buyer_company_key_id, asset_id, is_shipped, shipment_date, is_received, received_date,
+        created_by, created_date, modified_date)
+VALUES ($shipment_id, $invoice_number, NOW(), $shipment_transport_mode, $shipment_description,
+        $seller_company_key_id, $buyer_company_key_id, $asset_id, 1, NOW(), 1, NOW(), $created_by, $created_date, $created_date);`,
+    {
+      bind: value,
+      type: QueryTypes.INSERT,
+      transaction: t
+    }
+  );
+}
+
 export default {
   viewExtShipmentProduct,
   updateShipmentDocument,
@@ -5552,5 +5656,8 @@ export default {
   linkManualPO,
   registerShipmentWithNoassetId,
   updateShipmentProductReceivedQuantities,
-  updateReceivedQuantityInMultipleShipment
+  updateReceivedQuantityInMultipleShipment,
+  getProductsWithNoLotByShipmentId,
+  createForestShipment,
+  getForestCompanyId
 };

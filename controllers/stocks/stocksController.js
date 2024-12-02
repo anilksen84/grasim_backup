@@ -89,8 +89,8 @@ const getStockLotsByShipmentProductId = async (req, res) => {
         data = await stocksService.getStockLotsForTradersAndBuyingHouse(results);
         totalCount = await stocksService.getStockLotsForTradersAndBuyingHouseCount(results);
     } else {
-        data = await stocksService.getStockLotsByShipmentProductId(results);
-        totalCount = await stocksService.getStockLotsByShipmentProductIdCount(results);
+        [data, totalCount] = await stocksService.getStockLotsByShipmentProductId(results);
+        // totalCount = await stocksService.getStockLotsByShipmentProductIdCount(results);
     }
 
     const stocks = data.map((stock) => new stockLotsDTOMapper().map(stock))
