@@ -86,7 +86,6 @@ const getStockLotsByShipmentProductId = async(results)=>{
   results.productClassification = shipmentProduct?.product_classification;
   results.consumedBlendPercentage = consumedBlendPercentage ? consumedBlendPercentage : null;
   results.shipmentProductTypeId = shipmentProduct?.product_type_id;
-  console.log("results results results results", results)
  
   if(shipmentProduct?.selected_process.endsWith('GM')){
     results.productTypeId = 4
