@@ -243,7 +243,7 @@ const getStockLotsByShipmentProductId = async(results)=>{
         INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = sl.company_key_id
         LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id
         WHERE  
-         ($countValue::varchar IS NULL OR string_to_array(p.count_value, ', ') <@ string_to_array($countValue::varchar, ', ') OR p.product_type_id NOT IN (2,3) OR $productTypeId = 5) 
+         ($countValue::varchar IS NULL OR string_to_array(p.count_value, ', ') <@ string_to_array($countValue::varchar, ', ') OR p.product_type_id NOT IN (2,3) OR $shipmentProductTypeId = 5) 
          AND ($productTypeId = 0 OR p.product_type_id = $productTypeId)
          AND ((p.product_type_id IN (3,4) AND p.product_classification = $productClassification)
          OR (p.product_type_id NOT IN (3,4)))
@@ -283,12 +283,13 @@ const getStockLotsByShipmentProductId = async(results)=>{
         INNER JOIN vw_companies vwc ON vwc.company_key_id = sl.supplier_company_key_id
         INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = sl.company_key_id
         LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id
-        WHERE  ($countValue::varchar IS NULL OR string_to_array(p.count_value, ', ') <@ string_to_array($countValue::varchar, ', ') OR p.product_type_id NOT IN (2,3)) 
-        AND (($consumedBlendPercentage::varchar IS NULL AND ((sl.blend_percentage between $minBlend and $maxBlend OR (sl.blend_percentage = 100 AND p.product_type_id in (1, 2)))) OR ($consumedBlendPercentage::varchar LIKE '100' AND sl.blend_percentage = 100) OR ($consumedBlendPercentage::varchar NOT LIKE '100' AND sl.blend_percentage between $minBlend and $maxBlend)))       
-        AND ($productTypeId = 0 OR p.product_type_id = $productTypeId)
-        AND ((p.product_type_id IN (3,4) AND p.product_classification = $productClassification)
+        WHERE  
+         ($countValue::varchar IS NULL OR string_to_array(p.count_value, ', ') <@ string_to_array($countValue::varchar, ', ') OR p.product_type_id NOT IN (2,3) OR $shipmentProductTypeId = 5) 
+         AND ($productTypeId = 0 OR p.product_type_id = $productTypeId)
+         AND ((p.product_type_id IN (3,4) AND p.product_classification = $productClassification)
          OR (p.product_type_id NOT IN (3,4)))
-          AND sl.company_key_id IN (
+        AND (($consumedBlendPercentage::varchar IS NULL AND ((sl.blend_percentage between $minBlend and $maxBlend OR (sl.blend_percentage = 100 AND p.product_type_id in (1, 2)))) OR ($consumedBlendPercentage::varchar LIKE '100' AND sl.blend_percentage = 100) OR ($consumedBlendPercentage::varchar NOT LIKE '100' AND sl.blend_percentage between $minBlend and $maxBlend)))  
+         AND sl.company_key_id IN (
                 SELECT company_key_id FROM vw_companies WHERE company_key_id = $companyKeyid
                 UNION
                 SELECT company_key_id FROM vw_companies WHERE parent_company_id = $companyId

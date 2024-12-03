@@ -1254,6 +1254,63 @@ const rejectShipmentServices = async (value) => {
 
 // }
 
+// TO AUTO-GENERATE A SHIPMENT FROM FOREST TO PULP AND ATTACH THIS AS A LOT IN THE CURRENT PULP SHIPMENT.
+const generateAutoForestShipment = async (shipmentId, buyerCompanyKeyId, userId, t) => {
+  let created_date;
+  let conversionFactor;
+  let asset_id;
+  const invoice_number = "INV" + Math.floor(Math.random() * 90000 + 10000); //1, invoice_number
+  //2 : now invoice_date
+  const shipment_transport_mode = "Rail Transport"; //3 shipment_transport_mode
+  const shipment_description = "AUTO-GENERATED Shipment by system"; //4 shipment_description
+
+  const products = await shipmentDAO.getProductsWithNoLotByShipmentId({shipmentId}, t);
+
+  if (products.length > 0) {
+    const seller_company_key_id = await shipmentDAO.getForestCompanyId({shipmentId}, t);
+    const _prevDate = await shipmentDAO.getPreviousModifiedDateFromShipmentId(shipmentId);
+    if (_prevDate.length > 0) {
+      created_date = _prevDate[0].modified_date;
+    } else {
+      created_date = new Date().toISOString().slice(0, 19).replace("T", " ");
+    }
+    const _conversionFactor = await shipmentDAO.getPulpConversionFactorFromCompanyId(buyerCompanyKeyId);
+    if (_conversionFactor.length == 0) {
+      throw new APIError(
+        httpStatus.NOT_FOUND,
+        "CONVERSION FACTOR NOT FOUND FOR THE GIVEN COMPANY ID"
+      );
+    }
+    conversionFactor = _conversionFactor[0].conversion_factor;
+    const _assetId = await shipmentDAO.getAssetIdFromShipmentId(shipmentId);
+    if (_assetId.length == 0) {
+      asset_id = null;
+    } else {
+      asset_id = _assetId[0].asset_id;
+    }
+  
+    const generatedShipmentId = await getNextIdToInsert(
+      "shipment_id",
+      "shipment"
+    );
+
+  await shipmentDAO.createForestShipment({shipment_id: generatedShipmentId, invoice_number, shipment_transport_mode, shipment_description, seller_company_key_id, buyer_company_key_id:buyerCompanyKeyId, asset_id, created_by:userId, created_date}, t)
+  let shipment_product_id = await getNextIdToInsert("shipment_product_id", "shipment_product")
+  let shipment_product_lot_id = await getNextIdToInsert("shipment_product_lot_id", "shipment_product_lots");
+  let stock_lot_id = await getNextIdToInsert("stock_lot_id", "stock_lots");
+
+  products.map(async(product, index) => {
+    shipment_product_id = shipment_product_id + index;
+    shipment_product_lot_id = shipment_product_lot_id + index;
+    stock_lot_id = stock_lot_id + index;
+    const forestProductQty = product.product_qty * conversionFactor;
+    await shipmentDAO.addShipmentProductFromForestProductMapping(shipmentId, userId, generatedShipmentId, forestProductQty, stock_lot_id, buyerCompanyKeyId, seller_company_key_id, product.shipment_product_id, shipment_product_id, shipment_product_lot_id, t);
+  })
+}
+
+  return;
+};
+
 const placeShipmentServices = async (value) => {
   const { userId, companyId, companyTypeId, shipmentId, isLinked } = value;
   //console.log("userId, companyId, shipmentId, isLinked", userId, companyId, shipmentId, isLinked)
@@ -1275,10 +1332,7 @@ const placeShipmentServices = async (value) => {
   if (b_result == 0) {
     // update shipment flag ans shipment date against shipment id
     await sequelize.transaction(async (t) => {
-      // TODO: IN CASE OF PULP SHIPMENT, CALLING AN API TO AUTO-GENERATE FOREST SHIPMENT AND LINK IT AS A LOT 
-      // if (companyTypeId === 10) {
-      //   await createForestShipment()
-      // }
+      
       const updateStatus = await shipmentDAO.updateShipmentStatus(
         { userId, shipmentId },
         t
@@ -1392,6 +1446,7 @@ const placeShipmentServices = async (value) => {
           }
           )
         }
+        // MASS BALANCING LOGIC CONSIDERING APPROACH 1 ENDS
 
         if (isQtyAvailableForAllStock[0].condition_satisfied) {
           // DEDUCTING THE CONSUMED QUANTITY FROM RESPECTIVE STOCKS IF AND ONLY IF THE STOCK IS AVAILABLE
@@ -1405,7 +1460,10 @@ const placeShipmentServices = async (value) => {
           await generateShipmentAutoOrder({ shipmentId, userId, orderNumber }, t)
         }
 
-        // MASS BALANCING LOGIC CONSIDERING APPROACH 1 ENDS
+        // TODO: IN CASE OF PULP SHIPMENT, CALLING AN API TO AUTO-GENERATE FOREST SHIPMENT AND LINK IT AS A LOT 
+      if (companyTypeId === 10) {
+        await generateAutoForestShipment(shipmentId, companyId, userId, t)
+      }
 
         // MASS BALANCING LOGIC CONSIDERING APPROACH 2 STARTS
         // const data =
@@ -1460,7 +1518,6 @@ const placeShipmentServices = async (value) => {
         // });
         // MASS BALANCING LOGIC CONSIDERING APPROACH 2 ENDS
       }
-
       await registerShipmentsForblockChain(value)
 
     });
@@ -4050,7 +4107,7 @@ const registerShipmentsForblockChain = async (value) => {
 
   const shipments = Array.from(shipmentMap.values())
   const shipmentIdVal = shipments[0].shipment_id
-  const assetIdVal = shipments[0].asset_id
+  const assetIdVal = '';//shipments[0].asset_id
   // console.log('assetIdVal23',assetIdVal ) 
   if (assetIdVal !== '' && assetIdVal != null) {
 
@@ -4061,14 +4118,12 @@ const registerShipmentsForblockChain = async (value) => {
     //var blockchainPayload = '{"shipment_id" : '+ shipmentIdVal +', "asset_id": '+ assetIdVal +', "shipment" :'+ shipments+' }'
     //console.log('blockchainPayload',obj2 ) 
     const auditResult = await AuditTrailDAO.registerShipmentOnBlockchain(obj2)
-    // console.log('blockchainPayload',auditResult.data.error ) 
-    if (auditResult.status == 400) {
-      throw new APIError(httpStatus.SERVICE_UNAVAILABLE, 'BlockChain Error: ' + auditResult.data.error);
+    // console.log('blockchainPayload',auditResult ) 
+    if (auditResult.status != 200) {
+      throw new APIError(httpStatus.SERVICE_UNAVAILABLE, 'BlockChain Error: ' + auditResult.data.data);
     }
 
-    if (auditResult.status == 500 || auditResult.status == 503) {
-      throw new APIError(httpStatus.SERVICE_UNAVAILABLE, 'BlockChain Error: ' + auditResult.data.error);
-    }
+    
 
   }
 
