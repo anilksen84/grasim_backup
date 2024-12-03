@@ -85,7 +85,7 @@ const getStockLotsByShipmentProductId = async(results)=>{
   results.countValue = shipmentProduct?.count_value;
   results.productClassification = shipmentProduct?.product_classification;
   results.consumedBlendPercentage = consumedBlendPercentage ? consumedBlendPercentage : null;
-  console.log("results results results results", results)
+  results.shipmentProductTypeId = shipmentProduct?.product_type_id;
  
   if(shipmentProduct?.selected_process.endsWith('GM')){
     results.productTypeId = 4
@@ -98,7 +98,9 @@ const getStockLotsByShipmentProductId = async(results)=>{
   } else {
     results.productTypeId = shipmentProduct.product_type_id === 2 || shipmentProduct.product_type_id === 3 || shipmentProduct.product_type_id === 4 || shipmentProduct.product_type_id === 5 ? shipmentProduct.product_type_id - 1 : 0 ;
   }
-  return await stocksDAO.getStockLotsByShipmentProductId(results); 
+  const data = await stocksDAO.getStockLotsByShipmentProductId(results); 
+  const totalCount = await getStockLotsByShipmentProductIdCount(results);
+  return [data, totalCount]
 }
 
 const getStockLotsByShipmentProductIdCount = async(results)=>{
