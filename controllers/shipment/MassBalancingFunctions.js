@@ -21,16 +21,16 @@ export const GreigeToFinishedConversion = (
 ) => {
   const minQty =
     shippedQty /
-    ((100 - ((processLossFactor * data.blend_percentage) / 100)) / 100);
+    ((100 - ((processLossFactor * data.shipped_blend_percentage) / 100)) / 100);
   const maxQty = 1.15 * minQty;
-  const formulaUsed = `shippedQty/((100 - ((processLossFactor * blend_percentage of product) / 100)) / 100) && ${shippedQty}/((100 - ((${processLossFactor} * ${data.blend_percentage})/100))/100)`;
-  console.log(
-    "minQty",
-    minQty,
-    "processLossFactor * data.blend_percentage",
-    processLossFactor,
-    data.blend_percentage
-  );
+  const formulaUsed = `shippedQty/((100 - ((processLossFactor * blend_percentage of product) / 100)) / 100) && ${shippedQty}/((100 - ((${processLossFactor} * ${data.shipped_blend_percentage})/100))/100)`;
+  // console.log(
+  //   "minQty",
+  //   minQty,
+  //   "processLossFactor * data.shipped_blend_percentage",
+  //   processLossFactor,
+  //   data.shipped_blend_percentage
+  // );
   return [minQty, maxQty, formulaUsed];
 };
 
@@ -40,9 +40,9 @@ export const YarnToGreigeConversion = (shippedQty, processLossFactor, data) => {
     ((data.fabric_width / 39.4) * data.fabric_gsm * shippedQty) / 1000;
   const minQty =
     ((shippedQtyInKg / ((100 - processLossFactor) / 100)) *
-    (data.blend_percentage / 100))/ (data.consumed_blend_percentage/100);
+    (data.shipped_blend_percentage / 100))/ (data.consumed_blend_percentage/100);
   const maxQty = 1.15 * minQty;
-  const formulaUsed = `((shippedQtyInKg / ((100 - processLossFactor) / 100)) * (blend_percentage of product / 100))/ (blend_percentage of consumed lot/100) && ((${shippedQtyInKg}/((100 - ${processLossFactor})/100)) * (${data.blend_percentage}/100))/ (data.consumed_blend_percentage/100)`;
+  const formulaUsed = `((shippedQtyInKg / ((100 - processLossFactor) / 100)) * (blend_percentage of product / 100))/ (blend_percentage of consumed lot/100) && ((${shippedQtyInKg}/((100 - ${processLossFactor})/100)) * (${data.shipped_blend_percentage}/100))/ (data.consumed_blend_percentage/100)`;
   return [minQty, maxQty, formulaUsed];
 };
 
@@ -50,9 +50,9 @@ export const YarnToGreigeConversion = (shippedQty, processLossFactor, data) => {
 export const FibreToYarnConversion = (shippedQty, processLossFactor, data) => {
   const minQty =
     (shippedQty / ((100 - processLossFactor) / 100)) *
-    (data.blend_percentage / 100);
+    (data.shipped_blend_percentage / 100);
   const maxQty = 1.15 * minQty;
-  const formulaUsed = `(shippedQty / ((100 - processLossFactor) / 100)) * (blend_percentage of product / 100) && (${shippedQty}/((100 - ${processLossFactor})/100)) * (${data.blend_percentage}/100)`;
+  const formulaUsed = `(shippedQty / ((100 - processLossFactor) / 100)) * (blend_percentage of product / 100) && (${shippedQty}/((100 - ${processLossFactor})/100)) * (${data.shipped_blend_percentage}/100)`;
   return [minQty, maxQty, formulaUsed];
 };
 // FUNCTIONS FOR WOVEN PRODUCT ENDS
@@ -66,10 +66,10 @@ export const FinishedToGarmentKnitsConversion = (
   data
 ) => {
   // console.log("data FinishedToGarmentKnitsConversion", data)
-  const minQty = (((shippedQty * ((data.fabric_gsm * data.fabric_width/39.4)/1000) * data.mpg)/((100 - processLossFactor)/100)) * (data.blend_percentage/ 100))/(data.consumed_blend_percentage/100);
+  const minQty = (shippedQty * ((data.fabric_gsm * data.fabric_width/39.4)/1000) * data.mpg)/((100 - processLossFactor)/100);
   const maxQty = 1.15 * minQty;
   // console.log("minQty in FinishedToGarmentKnitsConversion", minQty)
-  const formulaUsed = `(((shippedQty * ((GSM x Fabric width/39.4)/1000) * MPG)/((100-process loss % value)/100))*(Blend % of shipment product/ 100))/(Blend % of consumed product/100) && (((${shippedQty} * ((${data.gsm} * ${data.fabric_width}/39.4)/1000) * ${data.mpg})/((100 - ${processLossFactor})/100)) * (${data.blend_percentage}/ 100))/(${data.consumed_blend_percentage}/100)`;
+  const formulaUsed = `(shippedQty * ((GSM x Fabric width/39.4)/1000) * MPG)/((100-process loss % value)/100) && (${shippedQty} * ((${data.gsm} * ${data.fabric_width}/39.4)/1000) * ${data.mpg})/((100 - ${processLossFactor})/100)`;
   return [minQty, maxQty, formulaUsed];
 };
 
@@ -79,35 +79,35 @@ export const GreigeToFinishedKnitsConversion = (
   processLossFactor,
   data
 ) => {
-  const minQty = ((shippedQty/((100-processLossFactor)/100))*(data.blend_percentage/ 100))/(data.consumed_blend_percentage/100);
+  const minQty = (shippedQty/((100-processLossFactor)/100));
   const maxQty = 1.15 * minQty;
   // console.log("minQty in GreigeToFinishedKnitsConversion", minQty)
-  const formulaUsed = `((shippedQty/((100-process loss % value)/100))*(Blend % of shipment product/ 100))/(Blend % of consumed product/100) && ((${shippedQty}/((100-${processLossFactor})/100))*(${data.blend_percentage}/ 100))/(${data.consumed_blend_percentage}/ 100)`;
-  console.log(
-    "minQty",
-    minQty,
-    "processLossFactor * data.blend_percentage",
-    processLossFactor,
-    data.blend_percentage
-  );
+  const formulaUsed = `(shippedQty/((100-process loss % value)/100)) && (${shippedQty}/((100-${processLossFactor})/100))`;
+  // console.log(
+  //   "minQty",
+  //   minQty,
+  //   "processLossFactor * data.shipped_blend_percentage",
+  //   processLossFactor,
+  //   data.shipped_blend_percentage
+  // );
   return [minQty, maxQty, formulaUsed];
 };
 
 // FUNCTION INVOKES WHEN USER SHIPS GREIGE PRODUCT
 export const YarnToGreigeKnitsConversion = (shippedQty, processLossFactor, data) => {
-  const minQty = ((shippedQty/((100-processLossFactor)/100))*(data.blend_percentage/ 100)) / (data.consumed_blend_percentage/100);
+  const minQty = ((shippedQty/((100-processLossFactor)/100))*(data.shipped_blend_percentage/ 100)) / (data.consumed_blend_percentage/100);
   const maxQty = 1.15 * minQty;
   // console.log(processLossFactor,"minQty in YarnToGreigeKnitsConversion", minQty)
-  const formulaUsed = `((shippedQty/((100-processLossFactor)/100))*(data.blend_percentage/ 100)) / (data.consumed_blend_percentage/100) && ((${shippedQty}/((100-${processLossFactor})/100))*(${data.blend_percentage}/ 100)) / (${data.consumed_blend_percentage}/ 100)`;
+  const formulaUsed = `((shippedQty/((100-processLossFactor)/100))*(data.shipped_blend_percentage/ 100)) / (data.consumed_blend_percentage/100) && ((${shippedQty}/((100-${processLossFactor})/100))*(${data.shipped_blend_percentage}/ 100)) / (${data.consumed_blend_percentage}/ 100)`;
   return [minQty, maxQty, formulaUsed];
 };
 
 // FUNCTION INVOKES WHEN USER SHIPS YARN PRODUCT
 export const FibreToYarnKnitsConversion = (shippedQty, processLossFactor, data) => {
-  const minQty = shippedQty/((100-processLossFactor)/100)*(data.blend_percentage/ 100);
+  const minQty = shippedQty/((100-processLossFactor)/100)*(data.shipped_blend_percentage/ 100);
   const maxQty = 1.15 * minQty;
   // console.log("minQty in FibreToYarnKnitsConversion", minQty)
-  const formulaUsed = `shippedQty/((100-processLossFactor)/100)*(data.blend_percentage/ 100) && ${shippedQty}/((100-${processLossFactor})/100)*(${data.blend_percentage}/ 100)`;
+  const formulaUsed = `shippedQty/((100-processLossFactor)/100)*(data.shipped_blend_percentage/ 100) && ${shippedQty}/((100-${processLossFactor})/100)*(${data.shipped_blend_percentage}/ 100)`;
   return [minQty, maxQty, formulaUsed];
 };
 // FUNCTIONS FOR KNITS ENDS
@@ -116,8 +116,10 @@ export const FibreToYarnKnitsConversion = (shippedQty, processLossFactor, data) 
 export const validateProductStockLot = (product, processLossDict) => {
   // console.log("product", product);
   // console.log("processLossDict['Designing']", processLossDict["Designing"]);
+  product.shipped_blend_percentage = product.blend_percentage;
   let minQty = parseFloat(product.shipped_qty),
     maxQty = 0,
+    count = 0,
     formulaUsed = "",
     formulas = {};
   if (
@@ -130,6 +132,7 @@ export const validateProductStockLot = (product, processLossDict) => {
       product
     );
     formulas['formula_garmenter'] = formulaUsed;
+    count++;
   }
   if (
     product.shipped_product_type_id >= 4 &&
@@ -143,6 +146,7 @@ export const validateProductStockLot = (product, processLossDict) => {
       product
     );
     formulas['formula_ffm'] = formulaUsed;
+    count++;
     // }
   }
   if (
@@ -156,17 +160,20 @@ export const validateProductStockLot = (product, processLossDict) => {
       product
     );
     formulas['formula_gfm'] = formulaUsed;
+    count++;
   }
   if (
     product.shipped_product_type_id >= 2 &&
     product.consumed_product_type_id === 1
   ) {
+    product.shipped_blend_percentage = count !== 0 ? 100 : product.blend_percentage;
     [minQty, maxQty, formulaUsed] = FibreToYarnConversion(
       minQty,
       processLossDict["Spinning"],
       product
     );
     formulas['formula_spinner'] = formulaUsed;
+    count++;
   }
   // console.log("minQty", minQty, "maxQty", maxQty, "formulaUsed", formulaUsed);
   return [minQty ? parseFloat(minQty).toFixed(2) : 0, maxQty ? parseFloat(maxQty).toFixed(2) : 0, formulas];
@@ -174,10 +181,12 @@ export const validateProductStockLot = (product, processLossDict) => {
 
 // APPROACH 1 - CONSUMED STOCK VALIDATION FOR KNITS
 export const validateProductStockLotForKnits = (product, processLossDict) => {
-  console.log("product knitt", product);
-  console.log("processLossDict['Designing'] knitt", processLossDict["Designing"]);
+  // console.log("product knitt", product);
+  // console.log("processLossDict['Designing'] knitt", processLossDict["Designing"]);
+  product.shipped_blend_percentage = product.blend_percentage;
   let minQty = parseFloat(product.shipped_qty),
     maxQty = 0,
+    count = 0,
     formulaUsed = "",
     formulas = {};
   if (
@@ -190,6 +199,7 @@ export const validateProductStockLotForKnits = (product, processLossDict) => {
       product
     );
     formulas['formula_garmenter'] = formulaUsed;
+    count++;
   }
   if (
     product.shipped_product_type_id >= 4 &&
@@ -203,6 +213,7 @@ export const validateProductStockLotForKnits = (product, processLossDict) => {
       product
     );
     formulas['formula_ffm'] = formulaUsed;
+    count++;
     // }
   }
   if (
@@ -216,41 +227,44 @@ export const validateProductStockLotForKnits = (product, processLossDict) => {
       product
     );
     formulas['formula_gfm'] = formulaUsed;
+    count++;
   }
   if (
     product.shipped_product_type_id >= 2 &&
     product.consumed_product_type_id === 1
   ) {
+    product.shipped_blend_percentage = count !== 0 ? 100 : product.blend_percentage;
     [minQty, maxQty, formulaUsed] = FibreToYarnKnitsConversion(
       minQty,
       processLossDict["Spinning"],
       product
     );
     formulas['formula_spinner'] = formulaUsed;
+    count++;
   }
-  console.log("minQty", minQty, "maxQty", maxQty, "formulaUsed", formulaUsed);
+  // console.log("minQty", minQty, "maxQty", maxQty, "formulaUsed", formulaUsed);
   return [minQty ? parseFloat(minQty).toFixed(2) : 0, maxQty ? parseFloat(maxQty).toFixed(2) : 0, formulas];
 };
 
 // APPROACH 2 - IN ONE PRODUCT USER IS ALLOWED TO ADD MULTIPLE TYPES OF STOCK IN CASE OF IP's
-export const validateProductStockLots = (shippedQty, product) => {
-  let minQty = 0,
-    maxQty = 0;
-  if (product.consumed_product_type_id === 4) {
-    [minQty, maxQty] = FinishedToGarmentConversion(
-      shippedQty,
-      5,
-      product
-    );
-  } else if (product.consumed_product_type_id === 3) {
-    if (product.is_finishing) {
-      [minQty, maxQty] = GreigeToFinishedConversion(shippedQty, 15, product);
-    }
-  } else if (product.consumed_product_type_id === 2) {
-    [minQty, maxQty] = YarnToGreigeConversion(shippedQty, 4, product);
-  } else if (product.consumed_product_type_id === 1) {
-    [minQty, maxQty] = FibreToYarnConversion(shippedQty, 6, product);
-  }
-  console.log("minQty", minQty.toFixed(3), "maxQty", maxQty);
-  return [parseFloat(minQty).toFixed(3), parseFloat(maxQty).toFixed(3)];
-};
+// export const validateProductStockLots = (shippedQty, product) => {
+//   let minQty = 0,
+//     maxQty = 0;
+//   if (product.consumed_product_type_id === 4) {
+//     [minQty, maxQty] = FinishedToGarmentConversion(
+//       shippedQty,
+//       5,
+//       product
+//     );
+//   } else if (product.consumed_product_type_id === 3) {
+//     if (product.is_finishing) {
+//       [minQty, maxQty] = GreigeToFinishedConversion(shippedQty, 15, product);
+//     }
+//   } else if (product.consumed_product_type_id === 2) {
+//     [minQty, maxQty] = YarnToGreigeConversion(shippedQty, 4, product);
+//   } else if (product.consumed_product_type_id === 1) {
+//     [minQty, maxQty] = FibreToYarnConversion(shippedQty, 6, product);
+//   }
+//   console.log("minQty", minQty.toFixed(3), "maxQty", maxQty);
+//   return [parseFloat(minQty).toFixed(3), parseFloat(maxQty).toFixed(3)];
+// };

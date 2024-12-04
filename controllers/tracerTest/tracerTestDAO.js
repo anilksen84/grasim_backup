@@ -696,6 +696,8 @@ const getTrfByTracerId = async (values) => {
   tracer_trf.remarks,
   tracer_trf.is_deleted,
   tracer_trf.is_submitted,
+  tracer_trf.is_rejected,
+  tracer_trf.is_reject_reason,
   tracer_trf.company_key_id,
   tracer_trf.created_date,
   tracer_trf.created_by,
