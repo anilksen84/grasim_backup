@@ -1418,7 +1418,6 @@ const placeShipmentServices = async (value) => {
               product['company_type_short_name'] = companyTypeId;
               // product['created_date'] = Date.now();
               product['created_by'] = userId;
-              product['min_consumed_qty'] = minQty;
               return product;
             }
           });
