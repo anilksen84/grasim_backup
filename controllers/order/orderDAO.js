@@ -598,10 +598,10 @@ orders.supplier_company_key_id = ANY($orderCompanyKeyIds::int[])
     AND orders.is_deleted = 0 
     AND (orders.order_status != 'Open') 
     AND (	$searchText :: varchar is NULL 
-        OR vwc.company_name ILIKE  concat( $searchText::varchar, '%')
-         OR vwc1.company_name ILIKE  concat( $searchText::varchar, '%')
-        OR orders.order_number ILIKE  concat( $searchText::varchar, '%')
-        OR orders.order_description ILIKE  concat( $searchText::varchar, '%')
+        OR vwc.company_name ILIKE  concat('%', $searchText::varchar, '%')
+         OR vwc1.company_name ILIKE  concat('%', $searchText::varchar, '%')
+        OR orders.order_number ILIKE  concat('%', $searchText::varchar, '%')
+        OR orders.order_description ILIKE  concat('%', $searchText::varchar, '%')
         OR (orders.order_status ILIKE  concat('%', $searchText::varchar, '%')  and $searchText != 'Cancelled' and $searchText != 'cancelled') 
         OR $searchText = 'Declined' and orders.order_description = 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by = orders.modified_by 
         OR $searchText = 'declined' and orders.order_description = 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by = orders.modified_by 
@@ -718,10 +718,10 @@ orders.supplier_company_key_id = ANY($orderCompanyKeyIds::int[])
     AND orders.is_deleted = 0 
     AND (orders.order_status != 'Open')
     AND (	$searchText :: varchar is NULL 
-       OR vwc.company_name ILIKE  concat( $searchText::varchar, '%')
-        OR vwc1.company_name ILIKE  concat( $searchText::varchar, '%')
-        OR orders.order_number ILIKE  concat( $searchText::varchar, '%')
-        OR orders.order_description ILIKE  concat( $searchText::varchar, '%')
+       OR vwc.company_name ILIKE  concat('%', $searchText::varchar, '%')
+        OR vwc1.company_name ILIKE  concat('%', $searchText::varchar, '%')
+        OR orders.order_number ILIKE  concat('%', $searchText::varchar, '%')
+        OR orders.order_description ILIKE  concat('%', $searchText::varchar, '%')
         OR (orders.order_status ILIKE  concat('%', $searchText::varchar, '%')  and $searchText != 'Cancelled' and $searchText != 'cancelled') 
         OR $searchText = 'Declined' and orders.order_description = 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by = orders.modified_by 
         OR $searchText = 'declined' and orders.order_description = 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by = orders.modified_by 
@@ -808,11 +808,11 @@ const getOutgoingOrders = async (value) => {
                 AND orders.is_deleted = 0
                 AND (
                     $searchText::varchar = ''
-        OR vwc.company_name ILIKE  concat( $searchText::varchar, '%')
-        OR vwc1.company_name ILIKE  concat( $searchText::varchar, '%')
-        OR orders.order_number ILIKE  concat( $searchText::varchar, '%')
-        OR orders.order_description ILIKE  concat( $searchText::varchar, '%')  
-        OR (orders.order_status ILIKE  concat( $searchText::varchar, '%') and $searchText != 'Cancelled' and $searchText != 'cancelled')
+        OR vwc.company_name ILIKE  concat('%', $searchText::varchar, '%')
+        OR vwc1.company_name ILIKE  concat('%', $searchText::varchar, '%')
+        OR orders.order_number ILIKE  concat('%', $searchText::varchar, '%')
+        OR orders.order_description ILIKE  concat('%', $searchText::varchar, '%')  
+        OR (orders.order_status ILIKE  concat('%', $searchText::varchar, '%') and $searchText != 'Cancelled' and $searchText != 'cancelled')
         OR $searchText = 'Declined' and orders.order_description = 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by = orders.modified_by
         OR $searchText = 'declined' and orders.order_description = 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by = orders.modified_by
         OR $searchText = 'Cancelled' and orders.order_description = 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by != orders.modified_by
@@ -891,11 +891,11 @@ const getOutgoingOrdersCount = async (value) => {
                 AND orders.is_deleted = 0
                 AND (
                     $searchText::varchar = ''
-        OR vwc.company_name ILIKE  concat( $searchText::varchar, '%')
-        OR vwc1.company_name ILIKE  concat( $searchText::varchar, '%')
-        OR orders.order_number ILIKE  concat( $searchText::varchar, '%')
-        OR orders.order_description ILIKE  concat( $searchText::varchar, '%')  
-        OR (orders.order_status ILIKE  concat( $searchText::varchar, '%') and $searchText != 'Cancelled' and $searchText != 'cancelled')
+        OR vwc.company_name ILIKE  concat('%', $searchText::varchar, '%')
+        OR vwc1.company_name ILIKE  concat('%', $searchText::varchar, '%')
+        OR orders.order_number ILIKE  concat('%', $searchText::varchar, '%')
+        OR orders.order_description ILIKE  concat('%', $searchText::varchar, '%')  
+        OR (orders.order_status ILIKE  concat('%', $searchText::varchar, '%') and $searchText != 'Cancelled' and $searchText != 'cancelled')
         OR $searchText = 'Declined' and orders.order_description = 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by = orders.modified_by
         OR $searchText = 'declined' and orders.order_description = 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by = orders.modified_by
         OR $searchText = 'Cancelled' and orders.order_description = 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by != orders.modified_by
@@ -992,11 +992,11 @@ WHERE
     AND orders.is_deleted = 0 
      AND (
                     $searchText::varchar = ''
-        OR vwc.company_name ILIKE  concat( $searchText::varchar, '%')
-        OR vwc1.company_name ILIKE  concat( $searchText::varchar, '%')
-        OR orders.order_number ILIKE  concat( $searchText::varchar, '%')
-        OR orders.order_description ILIKE  concat( $searchText::varchar, '%')  
-        OR (orders.order_status ILIKE  concat( $searchText::varchar, '%') and $searchText != 'Cancelled' and $searchText != 'cancelled')
+        OR vwc.company_name ILIKE  concat('%', $searchText::varchar, '%')
+        OR vwc1.company_name ILIKE  concat('%', $searchText::varchar, '%')
+        OR orders.order_number ILIKE  concat('%', $searchText::varchar, '%')
+        OR orders.order_description ILIKE  concat('%', $searchText::varchar, '%')  
+        OR (orders.order_status ILIKE  concat('%', $searchText::varchar, '%') and $searchText != 'Cancelled' and $searchText != 'cancelled')
         OR $searchText = 'Declined' and orders.order_description = 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by = orders.modified_by
         OR $searchText = 'declined' and orders.order_description = 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by = orders.modified_by
         OR $searchText = 'Cancelled' and orders.order_description = 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by != orders.modified_by
@@ -1337,7 +1337,8 @@ const getSupplierCompanies = async (value) => {
                                         WHERE company_key_id=$companyKeyId)) 
                 AND vwc.company_name is not null 
                 AND  c.is_active = 1
-            ORDER BY company_name;    `,
+                ${value.companyTypeId === 6 ? `AND vwc.company_type_name NOT IN ('Flatknitter', 'Yarn Dyeing') AND crm.company_role_id IN (SELECT company_role_id FROM company_roles_mapping WHERE company_role_id <> 12 AND company_role_id <> 13)` : ''}
+            ORDER BY company_name ASC;    `,
         {
             bind: value,
             type: QueryTypes.SELECT,

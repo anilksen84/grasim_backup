@@ -36,7 +36,7 @@ const getProductTypes = async () => {
 
 const fetchBirlaFibre = async () => {
   const resp = await sequelize.query(`SELECT birla_fibre_id,  fibre_name,  is_deleted FROM birla_fibre_list
-  WHERE is_deleted=0;`,
+  WHERE is_deleted=0 ORDER BY fibre_name;`,
     {
       bind: {},
       type: QueryTypes.SELECT
@@ -71,7 +71,7 @@ const trfProductTypesList = async () => {
 const getAllTracerMarketingRegion = async () => {
   const tracerMarketingRegion = await sequelize.query(
     `SELECT tracer_marketing_regions.tracer_marketing_id,tracer_marketing_regions.region
-    FROM tracer_marketing_regions WHERE is_deleted=0;`,
+    FROM tracer_marketing_regions WHERE is_deleted=0 ORDER BY tracer_marketing_regions.region;`,
     {
       type: QueryTypes.SELECT
     }
@@ -80,14 +80,14 @@ const getAllTracerMarketingRegion = async () => {
 }
 
 const getAllCompanyTypes = async () => {
-  return await sequelize.query(`SELECT company_type_id,  company_type_name FROM company_type ;`,
+  return await sequelize.query(`SELECT company_type_id,  company_type_name FROM company_type ORDER BY company_type_name ASC;`,
     {
       type: QueryTypes.SELECT,
     })
 }
 
 const getAllCompanyTypesRegister = async () => {
-  return await sequelize.query(`SELECT company_type_id,  company_type_name FROM company_type where company_type_id not in ('1','10','11','12','13') ;`,
+  return await sequelize.query(`SELECT company_type_id,  company_type_name FROM company_type where company_type_id not in ('1','10','11','12','13') ORDER BY company_type_name ;`,
     {
       type: QueryTypes.SELECT,
     })
