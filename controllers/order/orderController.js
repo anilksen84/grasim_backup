@@ -466,7 +466,7 @@ const getLinkingOrders = async (req, res) => {
 const getSupplierCompanies = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} getSupplierCompanies`, { filepath: filePath })
   // const validationData = await orderValidator.getSupplierCompanies.validateAsync({companyId});
-  const result = await orderServices.getSupplierCompanies({ companyKeyId: req.user.companyId });
+  const result = await orderServices.getSupplierCompanies({ companyKeyId: req.user.companyId, companyTypeId: req.user.companyTypeId });
   res
     .status(httpStatus.OK)
     .send({ error: 0, msg: "Supplier companies extracted successfully", data: result, totalRecords: result.length });

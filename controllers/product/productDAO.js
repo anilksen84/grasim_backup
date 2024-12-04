@@ -128,7 +128,8 @@ const getProductsByCompanyID = async (value) => {
                                                                         ) 
                                                                         AND map_type='ORP' AND is_deleted = 0
                                                                 )
-                                                AND is_deleted=0`,
+                                                AND is_deleted=0
+                                                ORDER BY product_name`,
         {
           bind: value,
           type: QueryTypes.SELECT,
@@ -234,7 +235,7 @@ const deleteProduct = (result) => {
 
 const getProductType = async () => {
     const data = await sequelize.query(
-        `SELECT product_type_id, product_type_name FROM product_type where product_type_id<=5 and is_deleted=0;`,
+        `SELECT product_type_id, product_type_name FROM product_type where product_type_id<=5 and is_deleted=0 ORDER BY product_type_name;`,
         {
             type: QueryTypes.SELECT
         }
@@ -261,7 +262,7 @@ const getProductUom = async (result) => {
               WHERE uam.product_type_id IN (
                                           SELECT product_type_id FROM uom_access_map where product_type_id = $productTypeId
                                       )
-                      AND u.is_deleted=0;;`,
+                      AND u.is_deleted=0 ORDER BY uom ASC;`,
         {
             bind: result,
             type: QueryTypes.SELECT
@@ -272,7 +273,7 @@ const getProductUom = async (result) => {
 const getProductAllUom = async () => {
 
     const data = await sequelize.query(
-        `SELECT distinct u.uom_id as id, u.uom FROM uomadmin u`,
+        `SELECT distinct u.uom_id as id, u.uom FROM uomadmin u ORDER BY uom ASC`,
         {
 
             type: QueryTypes.SELECT
@@ -300,7 +301,7 @@ const checkProductExists = async (value) => {
 
 // DAO TO GET BIRLA FIBRE TYPE
 const getBirlaFibreType = async (value) => {
-    return await sequelize.query(`SELECT * FROM birla_fibre_names WHERE is_deleted = 0;`, {
+    return await sequelize.query(`SELECT * FROM birla_fibre_names WHERE is_deleted = 0 ORDER BY birla_fibre_names.birla_fibre_name ASC;`, {
         type: QueryTypes.SELECT
     })
 }
