@@ -707,7 +707,7 @@ const companyRoleWithInditexDummy = async (values) => {
         SELECT '0', 'Others'
         UNION
         SELECT '0', 'Others - Unknown'
-    `, {
+    ORDER BY company_name`, {
         bind: values,
         type: sequelize.QueryTypes.SELECT
     });
@@ -748,7 +748,7 @@ const companyRoleWithoutInditexDummy = async (values) => {
         SELECT '0', 'Others'
         UNION
         SELECT '0', 'Others - Unknown'
-    `, {
+    ORDER BY company_name`, {
         bind: values,
         type: sequelize.QueryTypes.SELECT
     });
@@ -937,7 +937,7 @@ const partnerRoleType = async (values) => {
             FROM company_roles_mapping
             WHERE company_key_id = $inCompanyKeyId
             AND is_deleted = 0
-        );
+        ) ORDER BY company_type_name;
     `, {
         bind: values,
         type: sequelize.QueryTypes.SELECT,
@@ -1997,7 +1997,7 @@ const approveCompany = async (value) => {
 
 const getCertList = async (value) => {
     const res = await sequelize.query(`SELECT certificate_id,  certificate_name
-    FROM certificate_list where is_deleted = 0;`, {
+    FROM certificate_list where is_deleted = 0 ORDER BY certificate_name ASC;`, {
         type: QueryTypes.SELECT,
         bind: value
     })
@@ -2011,7 +2011,7 @@ const getCertList = async (value) => {
 
 const getCertBodyList = async (value) => {
     const res = await sequelize.query(`SELECT certificate_issuing_body_id,  certificate_issuing_body_name 
-    FROM certificate_issuing_body where is_deleted = 0 ;`, {
+    FROM certificate_issuing_body where is_deleted = 0 ORDER BY certificate_issuing_body_name;`, {
         type: QueryTypes.SELECT,
         bind: value
     })
