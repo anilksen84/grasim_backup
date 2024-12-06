@@ -2527,8 +2527,10 @@ const downloadIncomingShipments = async (
                                         AND ( 
                                             $3::varchar is null
                                              OR (
-                                                shipment.shipment_date >= CAST($3::varchar AS DATE)  
-                                                        AND shipment.shipment_date < DATE_ADD(CAST($4::varchar AS DATE), INTERVAL '1 DAY')
+                                                --shipment.shipment_date >= CAST($3::varchar AS DATE)  
+                                                        --AND shipment.shipment_date < DATE_ADD(CAST($4::varchar AS DATE), INTERVAL '1 DAY')
+                                                shipment.invoice_date >= CAST($3::varchar AS DATE)  
+                                                        AND shipment.invoice_date < DATE_ADD(CAST($4::varchar AS DATE), INTERVAL '1 DAY')
                                                 ) 
                                              )
                                 
@@ -2623,8 +2625,10 @@ const downloadOutgoingShipments = async (
                                             AND ( 
                                                 $3::varchar is null
                                                  OR (
-                                                    shipment.shipment_date >= CAST($3::varchar AS DATE)  
-                                                            AND shipment.shipment_date < DATE_ADD(CAST($4::varchar AS DATE), INTERVAL '1 DAY')
+                                                    --shipment.shipment_date >= CAST($3::varchar AS DATE)  
+                                                            --AND shipment.shipment_date < DATE_ADD(CAST($4::varchar AS DATE), INTERVAL '1 DAY')
+                                                            shipment.invoice_date >= CAST($3::varchar AS DATE)  
+                                                            AND shipment.invoice_date < DATE_ADD(CAST($4::varchar AS DATE), INTERVAL '1 DAY')
                                                     ) 
                                                  )
                                     ORDER BY shipment.created_date DESC ;`,
@@ -2705,8 +2709,10 @@ const getIncomingShipments = async (
             AND (
 				$3::DATE is null
                 OR (
-						shipment_date >= CAST($3::DATE AS DATE)  
-						AND shipment_date < DATE_ADD(CAST($4::DATE AS DATE), INTERVAL '1 DAY')
+						--shipment_date >= CAST($3::DATE AS DATE)  
+						--AND shipment_date < DATE_ADD(CAST($4::DATE AS DATE), INTERVAL '1 DAY')
+            invoice_date >= CAST($3::DATE AS DATE)  
+						AND invoice_date < DATE_ADD(CAST($4::DATE AS DATE), INTERVAL '1 DAY')
 					)				
 			)
              AND (	$7::varchar is null 			
@@ -2803,8 +2809,10 @@ const getOutgoingShipments = async (
 		AND ( 
 			$3::varchar is null
 			 OR (
-					shipment_date >= CAST($3::varchar AS DATE)  
-						AND shipment_date < DATE_ADD(CAST($4::varchar AS DATE), INTERVAL '1 DAY')
+					--shipment_date >= CAST($3::varchar AS DATE)  
+						--AND shipment_date < DATE_ADD(CAST($4::varchar AS DATE), INTERVAL '1 DAY')
+            invoice_date >= CAST($3::varchar AS DATE)  
+						AND invoice_date < DATE_ADD(CAST($4::varchar AS DATE), INTERVAL '1 DAY')
 				) 
 			 )
               AND (	$7::varchar is null 			
@@ -2861,8 +2869,10 @@ const getTotalOutgoingShipmentsCount = async (
 		AND (
 			$3::varchar is null
 			 OR (
-					shipment_date >= CAST($3::varchar AS DATE)  
-						AND shipment_date < DATE_ADD(CAST($4::varchar AS DATE), INTERVAL '1 DAY')
+					--shipment_date >= CAST($3::varchar AS DATE)  
+						--AND shipment_date < DATE_ADD(CAST($4::varchar AS DATE), INTERVAL '1 DAY')
+            invoice_date >= CAST($3::varchar AS DATE)  
+						AND invoice_date < DATE_ADD(CAST($4::varchar AS DATE), INTERVAL '1 DAY')
 				) 
 			 )
               AND (	$5::varchar is null 			
@@ -2910,8 +2920,10 @@ const getTotalIncomingShipmentsCount = async (
             AND (
 				$3::DATE is null
                 OR (
-						shipment_date >= CAST($3::DATE AS DATE)  
-						AND shipment_date < DATE_ADD(CAST($4::DATE AS DATE), INTERVAL '1 DAY')
+						--shipment_date >= CAST($3::DATE AS DATE)  
+						--AND shipment_date < DATE_ADD(CAST($4::DATE AS DATE), INTERVAL '1 DAY')
+            invoice_date >= CAST($3::DATE AS DATE)  
+						AND invoice_date < DATE_ADD(CAST($4::DATE AS DATE), INTERVAL '1 DAY')
 					)				
 			)
              AND (	$5::varchar is null 			
@@ -3215,7 +3227,7 @@ const getShipmentProducts = async (value) => {
                                                                     ) 
                                                                     AND map_type='ORP' AND is_deleted = 0
                                                             )
-                                            AND is_deleted=0`,
+                                            AND is_deleted=0 ORDER BY product_name`,
     {
       bind: value,
       type: QueryTypes.SELECT,
@@ -4294,7 +4306,7 @@ const getBuyerCompanies = async (value) => {
         INNER JOIN company_vendor_mapping cvm ON vwc1.company_key_id = cvm.vendor_company_key_id
         AND vwc1.is_external = 1 AND cvm.company_key_id=$companyKeyId
         AND vwc1.company_key_id <> $companyKeyId 
-        ${value.companyTypeId == 5 ? "AND vwc1.company_type_name <> 'Trader'" : ""};`,
+        ${value.companyTypeId == 5 ? "AND vwc1.company_type_name <> 'Trader'" : ""} ORDER BY company_name;`,
     {
       bind: value,
       type: QueryTypes.SELECT,
@@ -4642,11 +4654,11 @@ const checkLinkedProduct = async (value) => {
 };
 
 const insertIntoShipmentFormula =async(products, t) => {
-  const placeholders = products.map(() => '(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?)').join(', ');
+  const placeholders = products.map(() => '(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?)').join(', ');
    // Flatten the array of products binding
-    const replacements = products.flatMap(product => [product.shipment_formula_id || 'NULL', product.shipment_id || 'NULL', product.shipment_product_id || 'NULL', product.company_id || 'NULL', product.company_type_short_name || 'NULL', product.shipped_qty || 'NULL',product.min_consumed_qty || 'NULL', product.max_consumed_qty || 'NULL', product.total_consumed_qty || 'NULL', product.blend_percentage || 'NULL', product.mpg || 0,product.fabric_gsm || 0, product.fabric_width || 0, product.selected_process || 'NULL', product.formula_spinner || 'NULL', product.formula_gfm || 'NULL',product.formula_ffm || 'NULL', product.formula_garmenter || 'NULL', product.created_by || 'NULL'
+    const replacements = products.flatMap(product => [product.shipment_formula_id || null, product.shipment_id || null, product.shipment_product_id || null, product.company_id || null, product.company_type_short_name || null, product.shipped_qty || null,product.min_consumed_qty || null, product.max_consumed_qty || null, product.total_consumed_qty || null, product.blend_percentage || null, product.consumed_blend_percentage || null, product.mpg || null, product.fabric_gsm || null, product.fabric_width || null, product.selected_process || null, product.formula_spinner || null, product.formula_gfm || null,product.formula_ffm || null, product.formula_garmenter || null, product.created_by || null
     ]);
-    await sequelize.query(`INSERT INTO shipment_formula (shipment_formula_id, shipment_id, shipment_product_id, company_id, company_type_short_name, shipped_qty, min_consumed_qty, max_consumed_qty, actual_consumed_qty, blend_percentage, mpg, fabric_gsm, fabric_width, selected_process, formula_spinner, formula_gfm, formula_ffm, formula_garmenter, created_date, created_by) VALUES ${placeholders}`, {
+    await sequelize.query(`INSERT INTO shipment_formula (shipment_formula_id, shipment_id, shipment_product_id, company_id, company_type_short_name, shipped_qty, min_consumed_qty, max_consumed_qty, actual_consumed_qty, blend_percentage, consumed_blend_percentage, mpg, fabric_gsm, fabric_width, selected_process, formula_spinner, formula_gfm, formula_ffm, formula_garmenter, created_date, created_by) VALUES ${placeholders}`, {
       replacements,
       type: QueryTypes.INSERT,
       transaction: t
