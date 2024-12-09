@@ -82,6 +82,7 @@ const trfByCourierId = async (values) => {
 const trfByTracerId = async (values) => {
   console.log(values)
   const resp = await tracerTestDAO.getTrfByTracerId(values);
+  // resp[0].warp_weft_blend = `Birla Fibre is: ${resp[0].claimed_composition}${resp[0]['claimed_composition_text1'] && `, ${resp[0].other_claimed_composition_text1} : ${resp[0].claimed_composition1}`}${resp[0]['claimed_composition_text2'] && `, ${resp[0].other_claimed_composition_text2} : ${resp[0].claimed_composition2}`}${resp[0]['claimed_composition_text3'] && `, ${resp[0].other_claimed_composition_text3} : ${resp[0].claimed_composition3}`}${resp[0]['claimed_composition_text4'] && `, ${resp[0].other_claimed_composition_text4} : ${resp[0].claimed_composition4}`}`;
   const documentData = await tracerTestDAO.getdocumentByTracerId(values);
   return { data: resp, documentData: documentData };
   //return resp;
