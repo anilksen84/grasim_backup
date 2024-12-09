@@ -338,7 +338,7 @@ const getAllTracerTRFById = async (req, res) => {
       totalRecords: data.length,
     });
   }
-  logger.info(`${LoggerMessages.infoMessages.exited}getAllTracerTRF`, {
+  logger.info(`${LoggerMessages.infoMessages.exited}getAllTracerTRFById`, {
     errorContext: errorContext,
   });
 };

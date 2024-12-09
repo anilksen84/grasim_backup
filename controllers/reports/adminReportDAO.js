@@ -415,7 +415,7 @@ case
 	sl.blend_percentage as consumed_product_blend,
     p.birla_fibre_name as consumed_birla_fibre_name,
     p.product_classification as consumed_product_classification,
-    p.count_value as consumed_count_value,
+    p.count_value as consumed_count_value
     
     
 		FROM shipment s 
@@ -580,7 +580,10 @@ const getOrderShipmentData = async () => {
             orders.order_description,
             (CASE 
 				WHEN order_status = 'Fulfilled' THEN 'Completed'
-                WHEN order_status = 'Cancelled' THEN 'Cancelled'
+                When orders.order_description = 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by = orders.modified_by THEN 'Declined'
+                    When orders.order_description = 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by != orders.modified_by THEN 'Cancelled'
+                    WHEN orders.order_description != 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by = orders.modified_by THEN 'Cancelled'
+                    WHEN orders.order_description != 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by != orders.modified_by THEN 'Declined'
 			
 				when s.asset_id = orders.asset_id AND s.is_shipped=1 AND s.is_deleted=0 AND s.is_cancelled=0 AND s.is_rejected=0  THEN 'In Progress'
 				ELSE 'Not Linked'
