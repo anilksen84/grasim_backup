@@ -662,9 +662,7 @@ const receiveShipment = async (results) => {
       t
     );
 
-    // TODO CALL THE BELOW SP/API
-    // CALL usp_get_shipment_certificate SP TO FETCH THE CERTIFICATE DETAILS
-    // 1)shipmentDAO.getShipmentCertificate(result.id, certificateNumber)
+    await getShipmentCertificateServices(results);
 
     await shipmentDAO.updateOrderStatusToPartiallyFulfilledFromShipmentId(
       results.shipmentId,
@@ -4498,7 +4496,7 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId) => {
                               errors.push({ err_message });
                               stockError++;
                             }
-                            if (shipmentProductMap?.product_type_id >= 3 && consumedProduct?.product_type_id >= 1 && consumedProduct?.product_type_id < 4 && fabric_gsm === '') {
+                            else if (shipmentProductMap?.product_type_id >= 3 && consumedProduct?.product_type_id >= 1 && consumedProduct?.product_type_id < 4 && fabric_gsm === '') {
                               err_message = `Row no # ${rowCount} Grams Per Square Meter (GSM) is required.`;
                               errors.push({ err_message });
                               stockError++;
