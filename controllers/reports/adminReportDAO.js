@@ -391,7 +391,7 @@ s.is_shipped =1 AND s.is_cancelled =0 AND s.is_rejected =0 ;
  
 -- DROP TEMPORARY TABLE IF EXISTS stocktemp2;
 TRUNCATE TABLE stocktemp2;
- Insert into stocktemp2(shipment_id,Supplier_invoice_number,Supplier_company_name,consume_product_qty,stock_product_uom, consumed_product_name,consumed_product_blend)
+ Insert into stocktemp2(shipment_id,Supplier_invoice_number,Supplier_company_name,consume_product_qty,stock_product_uom,consumed_product_name,consumed_product_blend,consumed_birla_fibre_name,consumed_product_classification,consumed_count_value)
 -- Insert into prod_26_may.stocktemp2(shipment_id,consume_product_qty,stock_product_uom)
 SELECT 	s.shipment_id,
 	(select invoice_number from shipment where shipment_id = sl.shipment_id limit 1) as Supplier_invoice_number,
@@ -412,7 +412,10 @@ case
     when sl.product_uom = 'pcs' then 'Pieces'
 	else sl.product_uom END as stock_product_uom,
     p.product_name as consumed_product_name,
-	sl.blend_percentage as consumed_product_blend
+	sl.blend_percentage as consumed_product_blend,
+    p.birla_fibre_name as consumed_birla_fibre_name,
+    p.product_classification as consumed_product_classification,
+    p.count_value as consumed_count_value,
     
     
 		FROM shipment s 
@@ -421,7 +424,7 @@ case
        
         LEFT JOIN stock_lots sl ON  spl.consume_stock_lot_id = sl.stock_lot_id  AND spl.is_deleted = 0
 		LEFT JOIN product p ON p.product_id = sl.product_id group by sp.shipment_id,s.shipment_id,sl.shipment_id,sl.supplier_company_key_id,sl.product_uom
-		,sp.shipment_product_id,spl.consume_product_qty,p.product_name,sl.blend_percentage;
+		,sp.shipment_product_id,spl.consume_product_qty,p.product_name,p.birla_fibre_name,p.product_classification, p.count_value,sl.blend_percentage;
     
    select trc_rep.*,  
    
@@ -436,7 +439,7 @@ case
         
 	 ELSE st1.consume_product_qty
     END AS consume_product_qty,
-    st1.stock_product_uom,st1.consumed_product_name,st1.consumed_product_blend
+    st1.stock_product_uom,st1.consumed_product_name,st1.consumed_product_blend,st1.consumed_birla_fibre_name,st1.consumed_product_classification,st1.consumed_count_value
     from trc_rep  JOIN stocktemp2 as st1 ON st1.shipment_id = trc_rep.shipment_id where trc_rep.is_deleted = 0;
 `,
         {
