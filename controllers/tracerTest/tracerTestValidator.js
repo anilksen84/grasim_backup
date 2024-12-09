@@ -110,6 +110,8 @@ const validateForEditTRF = Joi.object().keys({
   companyKeyId: Joi.number().allow(""),
   tracerRegion: Joi.string().allow(""),
   productionDate: Joi.date().format("YYYY-MM-DD").raw().required(),
+  isRejected: Joi.string().allow("0", null, 0),
+  isRejectReason: Joi.string().allow("0", null, 0),
   notifyUsersEmail: Joi.string().allow(""),
   claimedComposition1: Joi.number().default(0).allow("").default(""),
   claimedComposition2: Joi.number().default(0).allow("").default(""),
