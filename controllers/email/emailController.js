@@ -65,8 +65,7 @@ const sendEmail = async (data) => {
                 mailOptions = {
                     // to: data.email,
                     to:"'Ishika.Kansal@IN.GT.COM', 'Ajith.Nair@IN.GT.COM', 'Shivani.Tyagi@IN.GT.COM', 'Furkhan.Pasha@IN.GT.COM'",
-                    // from: '"Green Track" <greentrack@adityabirla.com>',
-                    from: "Ishika.Kansal@IN.GT.COM",
+                    from: '"Green Track" <greentrack@adityabirla.com>',
                     // cc: "'birlatest.in@adityabirla.com','greentrack@adityabirla.com','gt.support@adityabirla.com'",
                     cc:"'Ishika.Kansal@IN.GT.COM', 'Ajith.Nair@IN.GT.COM', 'Shivani.Tyagi@IN.GT.COM', 'Furkhan.Pasha@IN.GT.COM'",
                     subject: data.subject,
@@ -84,8 +83,7 @@ const sendEmail = async (data) => {
                 mailOptions = {
                     // to: data.email,
                     to:"'Ishika.Kansal@IN.GT.COM', 'Ajith.Nair@IN.GT.COM', 'Shivani.Tyagi@IN.GT.COM', 'Furkhan.Pasha@IN.GT.COM'",
-                    // from: '"Green Track" <greentrack@adityabirla.com>',
-                    from: "Ishika.Kansal@IN.GT.COM",
+                    from: '"Green Track" <greentrack@adityabirla.com>',
 
                     cc:"'Ishika.Kansal@IN.GT.COM', 'Ajith.Nair@IN.GT.COM', 'Shivani.Tyagi@IN.GT.COM', 'Furkhan.Pasha@IN.GT.COM'",
                     // cc: "'birlatest.in@adityabirla.com','greentrack@adityabirla.com','gt.support@adityabirla.com'",
@@ -105,8 +103,7 @@ const sendEmail = async (data) => {
                 mailOptions = {
                     // to: data.email,
                     to:"'Ishika.Kansal@IN.GT.COM', 'Ajith.Nair@IN.GT.COM', 'Shivani.Tyagi@IN.GT.COM', 'Furkhan.Pasha@IN.GT.COM'",
-                    // from: '"Green Track" <greentrack@adityabirla.com>',
-                    from: "Ishika.Kansal@IN.GT.COM",
+                    from: '"Green Track" <greentrack@adityabirla.com>',
 
                     cc:"'Ishika.Kansal@IN.GT.COM', 'Ajith.Nair@IN.GT.COM', 'Shivani.Tyagi@IN.GT.COM', 'Furkhan.Pasha@IN.GT.COM'",
                     // cc: "'birlatest.in@adityabirla.com','greentrack@adityabirla.com','gt.support@adityabirla.com'",
@@ -124,8 +121,7 @@ const sendEmail = async (data) => {
                 mailOptions = {
                     // to: data.email,
                     to:"'Ishika.Kansal@IN.GT.COM', 'Ajith.Nair@IN.GT.COM', 'Shivani.Tyagi@IN.GT.COM', 'Furkhan.Pasha@IN.GT.COM'",
-                    // from: '"Green Track" <greentrack@adityabirla.com>',
-                    from: "Ishika.Kansal@IN.GT.COM",
+                    from: '"Green Track" <greentrack@adityabirla.com>',
 
                     cc:"'Ishika.Kansal@IN.GT.COM', 'Ajith.Nair@IN.GT.COM', 'Shivani.Tyagi@IN.GT.COM', 'Furkhan.Pasha@IN.GT.COM'",
                     // cc: "'birlatest.in@adityabirla.com','greentrack@adityabirla.com','gt.support@adityabirla.com'",
@@ -145,8 +141,7 @@ const sendEmail = async (data) => {
                 mailOptions = {
                     // to: data.email,
                     to:"'Ishika.Kansal@IN.GT.COM', 'Ajith.Nair@IN.GT.COM', 'Shivani.Tyagi@IN.GT.COM', 'Furkhan.Pasha@IN.GT.COM'",
-                    // from: '"Green Track" <greentrack@adityabirla.com>',
-                    from: "Ishika.Kansal@IN.GT.COM",
+                    from: '"Green Track" <greentrack@adityabirla.com>',
 
                     cc:"'Ishika.Kansal@IN.GT.COM', 'Ajith.Nair@IN.GT.COM', 'Shivani.Tyagi@IN.GT.COM', 'Furkhan.Pasha@IN.GT.COM'",
                     // cc: "'birlatest.in@adityabirla.com','greentrack@adityabirla.com','gt.support@adityabirla.com'",
@@ -163,8 +158,7 @@ const sendEmail = async (data) => {
                 mailOptions = {
                     // to: data.email,
                     to:"'Ishika.Kansal@IN.GT.COM', 'Ajith.Nair@IN.GT.COM', 'Shivani.Tyagi@IN.GT.COM', 'Furkhan.Pasha@IN.GT.COM'",
-                    // from: '"Green Track" <greentrack@adityabirla.com>',
-                    from: "Ishika.Kansal@IN.GT.COM",
+                    from: '"Green Track" <greentrack@adityabirla.com>',
 
                     cc:"'Ishika.Kansal@IN.GT.COM', 'Ajith.Nair@IN.GT.COM', 'Shivani.Tyagi@IN.GT.COM', 'Furkhan.Pasha@IN.GT.COM'",
                     // cc: "'birlatest.in@adityabirla.com','greentrack@adityabirla.com','gt.support@adityabirla.com'",
@@ -184,8 +178,7 @@ const sendEmail = async (data) => {
                 mailOptions = {
                     // to: data.email,
                     to:"'Ishika.Kansal@IN.GT.COM', 'Ajith.Nair@IN.GT.COM', 'Shivani.Tyagi@IN.GT.COM', 'Furkhan.Pasha@IN.GT.COM'",
-                    // from: '"Green Track" <greentrack@adityabirla.com>',
-                    from: "Ishika.Kansal@IN.GT.COM",
+                    from: '"Green Track" <greentrack@adityabirla.com>',
 
                     cc:"'Ishika.Kansal@IN.GT.COM', 'Ajith.Nair@IN.GT.COM', 'Shivani.Tyagi@IN.GT.COM', 'Furkhan.Pasha@IN.GT.COM'",
                     // cc: "'birlatest.in@adityabirla.com','greentrack@adityabirla.com','gt.support@adityabirla.com'",
@@ -203,8 +196,7 @@ const sendEmail = async (data) => {
                 mailOptions = {
                     // to: data.email,
                     to:"'Ishika.Kansal@IN.GT.COM', 'Ajith.Nair@IN.GT.COM', 'Shivani.Tyagi@IN.GT.COM', 'Furkhan.Pasha@IN.GT.COM'",
-                    // from: '"Green Track" <greentrack@adityabirla.com>',
-                    from: "Ishika.Kansal@IN.GT.COM",
+                    from: '"Green Track" <greentrack@adityabirla.com>',
 
                     cc:"'Ishika.Kansal@IN.GT.COM', 'Ajith.Nair@IN.GT.COM', 'Shivani.Tyagi@IN.GT.COM', 'Furkhan.Pasha@IN.GT.COM'",
                     // cc: "'birlatest.in@adityabirla.com','greentrack@adityabirla.com','gt.support@adityabirla.com'",
@@ -223,8 +215,7 @@ const sendEmail = async (data) => {
             var mailOptions = {
                 // to: data.email,
                 to:"'Ishika.Kansal@IN.GT.COM', 'Ajith.Nair@IN.GT.COM', 'Shivani.Tyagi@IN.GT.COM', 'Furkhan.Pasha@IN.GT.COM'",
-                // from: '"Green Track" <greentrack@adityabirla.com>',
-                from: "Ishika.Kansal@IN.GT.COM",
+                from: '"Green Track" <greentrack@adityabirla.com>',
 
                 cc:"'Ishika.Kansal@IN.GT.COM', 'Ajith.Nair@IN.GT.COM', 'Shivani.Tyagi@IN.GT.COM', 'Furkhan.Pasha@IN.GT.COM'",
                 // cc: 'greentrack@adityabirla.com',
@@ -242,8 +233,7 @@ const sendEmail = async (data) => {
             var mailOptions = {
                 // to: data.email,
                 to:"'Ishika.Kansal@IN.GT.COM', 'Ajith.Nair@IN.GT.COM', 'Shivani.Tyagi@IN.GT.COM', 'Furkhan.Pasha@IN.GT.COM'",
-                // from: '"Green Track" <greentrack@adityabirla.com>',
-                from: "Ishika.Kansal@IN.GT.COM",
+                from: '"Green Track" <greentrack@adityabirla.com>',
 
                 cc:"'Ishika.Kansal@IN.GT.COM', 'Ajith.Nair@IN.GT.COM', 'Shivani.Tyagi@IN.GT.COM', 'Furkhan.Pasha@IN.GT.COM'",
                 // cc: 'greentrack@adityabirla.com',
@@ -261,8 +251,7 @@ const sendEmail = async (data) => {
             mailOptions = {
                 // to: data.email,
                 to:"'Ishika.Kansal@IN.GT.COM', 'Ajith.Nair@IN.GT.COM', 'Shivani.Tyagi@IN.GT.COM', 'Furkhan.Pasha@IN.GT.COM'",
-                // from: '"Green Track" <greentrack@adityabirla.com>',
-                from: "Ishika.Kansal@IN.GT.COM",
+                from: '"Green Track" <greentrack@adityabirla.com>',
 
                 cc:"'Ishika.Kansal@IN.GT.COM', 'Ajith.Nair@IN.GT.COM', 'Shivani.Tyagi@IN.GT.COM', 'Furkhan.Pasha@IN.GT.COM'",
                 // cc: 'greentrack@adityabirla.com',
@@ -280,8 +269,7 @@ const sendEmail = async (data) => {
             mailOptions = {
                 // to: data.email,
                 to:"'Ishika.Kansal@IN.GT.COM', 'Ajith.Nair@IN.GT.COM', 'Shivani.Tyagi@IN.GT.COM', 'Furkhan.Pasha@IN.GT.COM'",
-                // from: '"Green Track" <greentrack@adityabirla.com>',
-                from: "Ishika.Kansal@IN.GT.COM",
+                from: '"Green Track" <greentrack@adityabirla.com>',
 
                 cc:"'Ishika.Kansal@IN.GT.COM', 'Ajith.Nair@IN.GT.COM', 'Shivani.Tyagi@IN.GT.COM', 'Furkhan.Pasha@IN.GT.COM'",
                 // cc: 'greentrack@adityabirla.com',
@@ -298,8 +286,7 @@ const sendEmail = async (data) => {
                 mailOptions = {
                     // to: data.email,
                     to:"'Ishika.Kansal@IN.GT.COM', 'Ajith.Nair@IN.GT.COM', 'Shivani.Tyagi@IN.GT.COM', 'Furkhan.Pasha@IN.GT.COM'",
-                    // from: '"Green Track" <greentrack@adityabirla.com>',
-                    from: "Ishika.Kansal@IN.GT.COM",
+                    from: '"Green Track" <greentrack@adityabirla.com>',
 
                     cc:"'Ishika.Kansal@IN.GT.COM', 'Ajith.Nair@IN.GT.COM', 'Shivani.Tyagi@IN.GT.COM', 'Furkhan.Pasha@IN.GT.COM'",
                     // cc: 'greentrack@adityabirla.com',
@@ -317,8 +304,7 @@ const sendEmail = async (data) => {
                 mailOptions = {
                     // to: data.email,
                     to:"'Ishika.Kansal@IN.GT.COM', 'Ajith.Nair@IN.GT.COM', 'Shivani.Tyagi@IN.GT.COM', 'Furkhan.Pasha@IN.GT.COM'",
-                    // from: '"Green Track" <greentrack@adityabirla.com>',
-                    from: "Ishika.Kansal@IN.GT.COM",
+                    from: '"Green Track" <greentrack@adityabirla.com>',
 
                     cc:"'Ishika.Kansal@IN.GT.COM', 'Ajith.Nair@IN.GT.COM', 'Shivani.Tyagi@IN.GT.COM', 'Furkhan.Pasha@IN.GT.COM'",
                     // cc: 'greentrack@adityabirla.com',
@@ -336,8 +322,7 @@ const sendEmail = async (data) => {
                 mailOptions = {
                     // to: data.email,
                     to:"'Ishika.Kansal@IN.GT.COM', 'Ajith.Nair@IN.GT.COM', 'Shivani.Tyagi@IN.GT.COM', 'Furkhan.Pasha@IN.GT.COM'",
-                    // from: '"Green Track" <greentrack@adityabirla.com>',
-                    from: "Ishika.Kansal@IN.GT.COM",
+                    from: '"Green Track" <greentrack@adityabirla.com>',
 
                     // cc: 'greentrack@adityabirla.com',
                     cc:"'Ishika.Kansal@IN.GT.COM', 'Ajith.Nair@IN.GT.COM', 'Shivani.Tyagi@IN.GT.COM', 'Furkhan.Pasha@IN.GT.COM'",
@@ -356,8 +341,7 @@ const sendEmail = async (data) => {
                 mailOptions = {
                     // to: data.email,
                     to:"'Ishika.Kansal@IN.GT.COM', 'Ajith.Nair@IN.GT.COM', 'Shivani.Tyagi@IN.GT.COM', 'Furkhan.Pasha@IN.GT.COM'",
-                    // from: '"Green Track" <greentrack@adityabirla.com>',
-                    from: "Ishika.Kansal@IN.GT.COM",
+                    from: '"Green Track" <greentrack@adityabirla.com>',
 
                     // cc: 'greentrack@adityabirla.com',
                     cc:"'Ishika.Kansal@IN.GT.COM', 'Ajith.Nair@IN.GT.COM', 'Shivani.Tyagi@IN.GT.COM', 'Furkhan.Pasha@IN.GT.COM'",
@@ -376,8 +360,8 @@ const sendEmail = async (data) => {
                 mailOptions = {
                     // to: data.email,
                     to:"'Ishika.Kansal@IN.GT.COM', 'Ajith.Nair@IN.GT.COM', 'Shivani.Tyagi@IN.GT.COM', 'Furkhan.Pasha@IN.GT.COM'",
-                    // from: '"Green Track" <greentrack@adityabirla.com>',
-                    from: "Ishika.Kansal@IN.GT.COM",
+                    from: '"Green Track" <greentrack@adityabirla.com>',
+                
 
                     // cc: 'greentrack@adityabirla.com',
                     cc:"'Ishika.Kansal@IN.GT.COM', 'Ajith.Nair@IN.GT.COM', 'Shivani.Tyagi@IN.GT.COM', 'Furkhan.Pasha@IN.GT.COM'",
@@ -391,8 +375,7 @@ const sendEmail = async (data) => {
             mailOptions = {
                 // to: data.email,
                 to:"'Ishika.Kansal@IN.GT.COM', 'Ajith.Nair@IN.GT.COM', 'Shivani.Tyagi@IN.GT.COM', 'Furkhan.Pasha@IN.GT.COM'",
-                // from: '"Green Track" <greentrack@adityabirla.com>',
-                from: "Ishika.Kansal@IN.GT.COM",
+                from: '"Green Track" <greentrack@adityabirla.com>',
 
                 //cc: '"Green Track" <greentrack@adityabirla.com>',
                 //subject: data.subject+data.orderNumber,
@@ -412,7 +395,7 @@ const sendEmail = async (data) => {
 
     // TODO : FUNCTION TO SEND EMAIL 
     // TODO : CHANGE THE FUNCTION CALL ACCORDING TO ENVIRONMENT WHEN PROPER CREDS ARE RECEIVED
-     return await transport.sendMail(mailOptions)
+    //  return await transport.sendMail(mailOptions)
     // return
 }
 
