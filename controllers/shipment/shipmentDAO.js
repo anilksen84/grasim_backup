@@ -1270,7 +1270,7 @@ const getViewShipmentsIds = async (value) => {
   const res = await sequelize.query(
     `SELECT  distinct s.shipment_id FROM vw_shipment_product_data vpd
                                         INNER JOIN shipment s ON s.shipment_id = vpd.shipment_id
-                                        WHERE s.asset_id = $assetsId AND s.is_cancelled = 0;`,
+                                        WHERE s.asset_id = $assetsId AND s.is_cancelled = 0 AND s.is_rejected = 0;`,
     {
       bind: value,
       type: QueryTypes.SELECT,
@@ -5059,7 +5059,7 @@ const getShippedShipments = async () => {
                                 WHERE 
                                    
 								                shipment.is_deleted = 0 and shipment.is_rejected=0 
-                                and shipment.is_cancelled =0 and shipment.is_shipped =1 and shipment.is_received = 0 
+                                and shipment.is_cancelled =0 and shipment.is_deleted =0 and shipment.is_shipped =1 and shipment.is_received = 0 
                                 and shipment.created_date < '2024-05-01'
                                 ORDER BY shipment.created_date DESC limit 4;`,
     {
