@@ -99,7 +99,7 @@ const addUser = async (req, res) => {
     });
     let emailData = {
         firstName: results.firstName,
-        password: results.lastName,
+        password: results.password,
         email: results.email,
         user_create: true,
         subject: EMAIL_SUBJECTS.USER_REGISTERED,

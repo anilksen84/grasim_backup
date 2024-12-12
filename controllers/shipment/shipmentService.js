@@ -1883,6 +1883,7 @@ const getShipmentIdByInvoiceNumberCsvServices = async (value) => {
 
 // SERVICE TO GET AUDIT TRAIL DATA
 const getShipmentTraceForAssetIdService = async (value) => {
+  console.log('here1')
   const assetsId = await shipmentDAO.getAssetsIdForTrace(value);
 
   if (assetsId != "") {
@@ -1895,9 +1896,12 @@ const getShipmentTraceForAssetIdService = async (value) => {
 
     if (resultShip.length > 0) {
       for (var k = 0; k < resultShip.length; k++) {
-        var shpIds = resultShip[k].shipment_id;
+        //var shpIds = resultShip[k].shipment_id;
+        shpIds.push(resultShip[k].shipment_id); 
       }
     }
+
+     console.log('shpIds',shpIds)
 
     // shpIds.push(value.shipmentId)
 
@@ -1914,10 +1918,12 @@ const getShipmentTraceForAssetIdService = async (value) => {
 
 
 
-      // console.log('data1', data1)
+      console.log('data1', data1)
 
       if (data1.length > 0) {
         var oldVal = oldVal.concat(shpIds);
+
+         console.log('oldVal',oldVal)
 
         var shpIds = new Array();
 
@@ -1955,6 +1961,7 @@ const getShipmentTraceForAssetIdService = async (value) => {
 };
 
 const getShipmentTraceService = async (value) => {
+  console.log('here2')
   const assetsId = await shipmentDAO.getAssetsIdForTrace(value);
 
   if (assetsId != "") {
@@ -1967,7 +1974,8 @@ const getShipmentTraceService = async (value) => {
 
     if (resultShip.length > 0) {
       for (var k = 0; k < resultShip.length; k++) {
-        var shpIds = resultShip[k].shipment_id;
+        //var shpIds = resultShip[k].shipment_id;
+        shpIds.push(resultShip[k].shipment_id); 
       }
     }
 
@@ -1983,7 +1991,9 @@ const getShipmentTraceService = async (value) => {
       console.log("data1", data1);
 
       if (data1.length > 0) {
+        console.log('Anil1',shpIds)
         var oldVal = oldVal.concat(shpIds);
+        console.log('Anil2',shpIds)
 
         var shpIds = new Array();
 
@@ -2060,7 +2070,8 @@ const getShipmentGeoTraceService = async (value) => {
 
     if (resultShip.length > 0) {
       for (var k = 0; k < resultShip.length; k++) {
-        var shpIds = resultShip[k].shipment_id;
+       // var shpIds = resultShip[k].shipment_id;
+       shpIds.push(resultShip[k].shipment_id); 
       }
     }
 
