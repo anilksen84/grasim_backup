@@ -618,7 +618,7 @@ const setTracerTestStatus = async (req, res) => {
               data = await tracerTestService.submitTracerTRF(requestData); //If TRF exists then the submit TRF Service is called
 
               // ADDING THE ADDRESSES
-              var address5, address6, address4, address3, address2, address1, tracer1
+              var address7 ,address5, address6, address4, address3, address2, address1, tracer1
 
               // EMAIL FOR SUBMITTING THE TRF
               let emailData = {
@@ -637,19 +637,23 @@ const setTracerTestStatus = async (req, res) => {
                 tracer1 = "India lab :";
                 address1 = "Grasim Industries Ltd."
                 address2 = "Unit : Pulp & Fibre Innovation Center"
-                address3 = "Attn: PFIC Lab Manager(Mr. Nilesh Waghmare)"
-                address4 = "Plot No. 1 & 1-A/1, MIDC Taloja, Section NC-1 & NC-2"
-                address5 = "Taluka Panvel"
-                address6 = "Dist. Raigad 410208, Maharastra, India"
+                address3 = "Mr. Nilesh Waghmare"
+                address4 = "Plot No. 1 & 1-A/1, MIDC Taloja,"
+                address5 = "Section NC-1 & NC-2,"
+                address6 = "Taluka Panvel,"
+                address7 = "Dist. Raigad 410208, Maharastra, India"
+   
               }
               else {
                 tracer1 = "China lab :";
                 address1 = "Birla Jingwei Fibres Co., Ltd."
-                address2 = "Attn: BJFC Lab Manager (Ms. Jiang Fang)"
+                address2 = "Mr. Ravi Sharma"
                 address3 = "Chenjiahu, Taiping Town, Fancheng District, Xiangyang City"
                 address4 = "Hubei Province, PRC. Post code: 441133"
                 address5 = "Phone No: 0710-2105555-8070"
                 address6 = ""
+                address7 = ""
+
               }
               emailData.address1 = address1;
               emailData.address2 = address2;
@@ -657,6 +661,8 @@ const setTracerTestStatus = async (req, res) => {
               emailData.address4 = address4;
               emailData.address5 = address5;
               emailData.address6 = address6;
+              emailData.address7 = address7;
+
 
               const emails = await tracerTestDAO.subscriberEmails({ id: emailData.id })
               const emailLists = emails.map((email) => email.email)
