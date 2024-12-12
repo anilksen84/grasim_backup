@@ -14,8 +14,6 @@ user.get("/:userId", userController.getUserById)
 
 user.get("/", userController.getUsers)
 
-
-
 user.post("/", authHandler.checkAdmin, userController.addUser)
 
 user.delete("/:userId", authHandler.checkAdmin, userController.deleteUser)
@@ -27,5 +25,7 @@ user.put("/", userController.updateUserDetails)
 user.patch("/user-managment", userController.updateUserManagementDetails)
 
 user.patch("/change-password", userController.changePassword)
+
+user.get("/user-list",userController.getUserList)
 
 export default user; 

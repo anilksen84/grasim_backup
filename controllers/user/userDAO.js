@@ -249,6 +249,14 @@ const checkUser = async (value) => {
     })
 }
 
+const getUserList = async (value) => {
+    return await sequelize.query(`SELECT email FROM userRole
+                                            WHERE is_deleted=0 ;`, {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
 export default {
     getAllUsers,
     getTotalUsersCount,
@@ -263,5 +271,6 @@ export default {
     changePassword,
     getPassword,
     getUserByEmail,
-    checkUser
+    checkUser,
+    getUserList
 }
