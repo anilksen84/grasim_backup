@@ -10,11 +10,11 @@ user.get("/details", userController.getUserDetails)
 
 user.get("/listing", userController.getUsersListing)
 
+user.get("/user-list", userController.getUserList)
+
 user.get("/:userId", userController.getUserById)
 
 user.get("/", userController.getUsers)
-
-
 
 user.post("/", authHandler.checkAdmin, userController.addUser)
 
