@@ -96,7 +96,7 @@ const getAllCompanyTypesRegister = async () => {
 const getCompanyAccess = async () => {
   return await sequelize.query(`SELECT company_role_id,company_rolename,company_role_shortname FROM company_roles    
   WHERE company_role_shortname IN ('SPG', 'FFM', 'GFM','GM')
-      AND is_deleted = 0 ;`,
+      AND is_deleted = 0 ORDER BY CASE company_role_shortname WHEN 'GM' THEN 4 WHEN 'FFM' THEN 3 WHEN 'GFM' THEN 2 WHEN 'SPG' THEN 1 END ;`,
     {
       type: QueryTypes.SELECT,
     })

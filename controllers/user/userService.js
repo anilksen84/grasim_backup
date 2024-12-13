@@ -95,6 +95,10 @@ const deleteUser = async (results) => {
 
 
 
+const getUserList = async (results) => {
+    return await userDAO.getUserList(results)
+}
+
 
 const changePassword = async (data) => {
 
@@ -144,4 +148,4 @@ const checkUser = async (values) => {
 
 
 
-export default { listUsers, getUserById, addUser, deleteUser, updateUser, getUserByEmail, updateUserDetails, listUsersforCompany, updateUserManagementDetails, changePassword, checkUser }
+export default { listUsers, getUserById, addUser, deleteUser, updateUser, getUserByEmail, updateUserDetails, listUsersforCompany, updateUserManagementDetails, changePassword, checkUser , getUserList }

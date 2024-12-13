@@ -99,7 +99,7 @@ const addUser = async (req, res) => {
     });
     let emailData = {
         firstName: results.firstName,
-        password: results.lastName,
+        password: results.password,
         email: results.email,
         user_create: true,
         subject: EMAIL_SUBJECTS.USER_REGISTERED,
@@ -225,6 +225,16 @@ const checkUser = async (req, res) => {
 }
 
 
+const getUserList = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} getUserList`, { filepath: filePath })
+    const result = await userService.getUserList();
+    res.send({
+        error: 0,
+        data: result,
+    });
+    logger.info(`${LoggerMessages.infoMessages.exited} getUserList`, { filepath: filePath })
+  };
+
 
 export default {
     getUsers,
@@ -237,5 +247,6 @@ export default {
     getUsersListing,
     updateUserManagementDetails,
     changePassword,
-    checkUser
+    checkUser,
+    getUserList
 }

@@ -401,7 +401,7 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                     padding: 0;
                                                                                     text-align: left;
                                                                                 ">
-                                                                                    Please login to your account and go to Purchase Orders > Received Orders section to view this order request.
+                                                                                    Please login to your account and go to Transactions > Purchase Orders > Received Orders section to view this order request.
                                                                                 </p>
                                                                                 {{/orderId}} <!-- End of order check -->
 
@@ -417,7 +417,7 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                     padding: 0;
                                                                                     text-align: left;
                                                                                 ">
-                                                                                    Please login to your account and go to Shipments > Received Shipments section to view this Shipment and accept/decline it. 
+                                                                                    Please login to your account and go to Transactions > Shipments > Received Shipments section to view this Shipment and accept/decline it. 
                                                                                     Please make sure to review the shipment-invoice details thoroughly before accepting the shipment. Shipment once accepted cannot be cancelled/reversed.
                                                                                     Please note Transaction certificate will get auto-generated once you accept this shipment.
                                                                                 </p>
@@ -750,7 +750,7 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                             </p> 
                                                                             <p>a.  Request to send samples to following address:</p>
                                                                             <p>{{tracerRegion}}<br/></p>
-																			<p>{{address1}}<br/>{{address2}}<br/>{{address3}}<br/>{{address4}}<br/>{{address5}}<br/>{{address6}}
+																			<p>{{address1}}<br/>{{address2}}<br/>{{address3}}<br/>{{address4}}<br/>{{address5}}<br/>{{address6}}<br/>{{address7}}
                                                                             </p>
                                                                             <p>
                                                                             b. Request to put a <u>fair value of consignment rather than 'Nil or Zero',</u> as Custom authorities take an exception to this.
