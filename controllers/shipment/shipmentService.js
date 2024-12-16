@@ -3500,17 +3500,17 @@ const validateShipmentLotExistenceServices = async (value) => {
 };
 
 const getShipmentIdByAssetsIdServices = async (value) => {
-  // try {
+  try {
   // CHECK IF THE DATA EXISTS IS BLOCKCHAIN
-  // const blockResult = await AuditTrailDAO.getAllAuditTrailDataFromBlockchain(value.assetsId)
-  // console.log("BLOCK RESULT ---> ", blockResult)
+  const blockResult = await AuditTrailDAO.getAllAuditTrailDataFromBlockchain(value.assetsId)
+  console.log("BLOCK RESULT ---> ", blockResult)
 
   const result = await shipmentDAO.getShipmentIdByAssetsId(value);
 
   // CHECK IF THE SHIPMENT IDs ARE SAME IN BOTH CASE 
   // OPTIONAL
-  // if (result.length > 0 && blockResult?.value?.shipment[blockResult.value.shipment.length - 1]?.shipment_id == result[0]?.shipment_id) {
-  if (result.length > 0) {
+  if (result.length > 0 && blockResult?.value?.shipment[blockResult.value.shipment.length - 1]?.shipment_id == result[0]?.shipment_id) {
+  // if (result.length > 0) {
     const shipmentId = result[0].shipment_id;
 
     const shipmentTraceData = await getShipmentTraceForAssetIdService({ shipmentId: shipmentId });
@@ -3665,10 +3665,11 @@ const getShipmentIdByAssetsIdServices = async (value) => {
 //   const orders = await orderServices.getOrderTraceService({ orderId: value.orderId });
 //   return ['orderTrace', orders]
 // }
-// } catch (err) {
-//   const orders = await orderServices.getOrderTraceService({ orderId: value.orderId });
-//   return ['orderTrace', orders]
-// }
+ catch (err) {
+  const orders = await orderServices.getOrderTraceService({ orderId: value.orderId });
+  return ['orderTrace', orders]
+}
+}
 
 
 const getShipmentProductsByOrderIdServices = async (value) => {
