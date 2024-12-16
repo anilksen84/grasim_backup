@@ -4116,7 +4116,7 @@ const registerShipmentsForblockChain = async (value) => {
 
   const shipments = Array.from(shipmentMap.values())
   const shipmentIdVal = shipments[0].shipment_id
-  const assetIdVal = '';//shipments[0].asset_id
+  const assetIdVal = shipments[0].asset_id
   // console.log('assetIdVal23',assetIdVal ) 
   if (assetIdVal !== '' && assetIdVal != null) {
 
@@ -4124,10 +4124,12 @@ const registerShipmentsForblockChain = async (value) => {
 
     const obj2 = JSON.stringify(obj);
 
+    console.log('blockchaian object', obj2)
+
     //var blockchainPayload = '{"shipment_id" : '+ shipmentIdVal +', "asset_id": '+ assetIdVal +', "shipment" :'+ shipments+' }'
     //console.log('blockchainPayload',obj2 ) 
     const auditResult = await AuditTrailDAO.registerShipmentOnBlockchain(obj2)
-    // console.log('blockchainPayload',auditResult ) 
+     console.log('blockchainPayload',auditResult ) 
     if (auditResult.status != 200) {
       throw new APIError(httpStatus.SERVICE_UNAVAILABLE, 'BlockChain Error: ' + auditResult.data.data);
     }
