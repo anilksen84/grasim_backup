@@ -73,7 +73,19 @@ class tracerTestDTOMapper extends IDTOMapper {
     tracerTest.otherClaimedCompositionText3 = data.other_claimed_composition_text3;
     tracerTest.otherClaimedCompositionText4 = data.other_claimed_composition_text4;
     // tracerTest.warpWeftBlend = data.warp_weft_blend;
-    tracerTest.warpWeftBlend =   data.warp_weft_blend = `Birla Fibre is: ${data.claimed_composition}${data['claimed_composition_text1'] && `, ${data?.other_claimed_composition_text1 || data.claimed_composition_text1} : ${data.claimed_composition1}`}${data['claimed_composition_text2'] && `, ${data?.other_claimed_composition_text2 || data.claimed_composition_text2} : ${data.claimed_composition2}`}${data['claimed_composition_text3'] && `, ${data?.other_claimed_composition_text3 || data.claimed_composition_text3} : ${data.claimed_composition3}`}${data['claimed_composition_text4'] && `, ${data?.other_claimed_composition_text4 || data.claimed_composition_text4} : ${data.claimed_composition4}`}`;    ;
+    if(data.claimed_composition_text1 === null ){
+      data.claimed_composition_text1= ''
+    }
+    if(data.claimed_composition_text2 === null ){
+      data.claimed_composition_text2= ''
+    }
+    if(data.claimed_composition_text3 === null ){
+      data.claimed_composition_text3= ''
+    }
+    if(data.claimed_composition_text4 === null ){
+      data.claimed_composition_text4= ''
+    }
+    tracerTest.warpWeftBlend = `Birla Fibre is: ${data.claimed_composition}${data['claimed_composition_text1'] && `, ${data?.other_claimed_composition_text1 || data.claimed_composition_text1} : ${data.claimed_composition1}`}${data['claimed_composition_text2'] && `, ${data?.other_claimed_composition_text2 || data.claimed_composition_text2} : ${data.claimed_composition2}`}${data['claimed_composition_text3'] && `, ${data?.other_claimed_composition_text3 || data.claimed_composition_text3} : ${data.claimed_composition3}`}${data['claimed_composition_text4'] && `, ${data?.other_claimed_composition_text4 || data.claimed_composition_text4} : ${data.claimed_composition4}`}`;
     tracerTest.warpWeftWidth = data.warp_weft_width;
     tracerTest.warpWeftConstruction = data.warp_weft_c;
     tracerTest.yarnType = data.yarn_type;
