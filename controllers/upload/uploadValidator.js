@@ -1125,26 +1125,26 @@ const ProductValidator = Joi.object().keys({
         });
         return errors;
     }),
-    'product_description': Joi.string().regex(/^[A-Za-z0-9_@,.:;{}\/&%()'"#*<>!$?\s+\n-]+$/, { invert: false }).allow("").max(300).required().error(errors => {
-        errors.forEach(err => {
-            switch (err.code) {
-                case "string.pattern.invert.base":
-                    err.message = "Not allowed special Characters";
-                    break;
-                default:
-                    break;
-            }
-        });
-        return errors;
-    }),
+    // 'product_description': Joi.string().regex(/^[A-Za-z0-9_@,.:;{}\/&%()'"#*<>!$?\s+\n-]+$/, { invert: false }).allow("").max(300).required().error(errors => {
+    //     errors.forEach(err => {
+    //         switch (err.code) {
+    //             case "string.pattern.invert.base":
+    //                 err.message = "Not allowed special Characters";
+    //                 break;
+    //             default:
+    //                 break;
+    //         }
+    //     });
+    //     return errors;
+    // }),
     
    // 'product_unit*': Joi.string().valid("kg", "Meter", "Pieces").required(),
 
-    'product_unit*': Joi.string().max(50).required(),
+    'product_unit*': Joi.string().valid("Pieces", "Meter", "kg", "admt", "odmt").max(50).required(),
 
-    'product_type*': Joi.string().valid("Greige Fabric", "Finished Fabric", "Garment", "Pulp Product", "Forest Product", "Flatknitter Product", "Yarn Dyeing Product").required(),
+    'product_type*': Joi.string().valid("Greige Fabric", "Finished Fabric", "Garment", "Pulp Product", "Forest Product", "Flatknitter Product", "Yarn Dyeing Product", "Yarn", "Fiber Product").required(),
     
-    'Count Value*': Joi.string().regex(/^[A-Za-z0-9_@,.:;{}\/&%()'"#*<>!$?\s+\n-]+$/, { invert: false }).allow("").max(50).required().error(errors => {
+    'count_value*': Joi.string().regex(/^[A-Za-z0-9_@,.:;{}\/&%()'"#*<>!$?\s+\n-]+$/, { invert: false }).allow("").max(50).required().error(errors => {
         errors.forEach(err => {
             switch (err.code) {
                 case "string.pattern.invert.base":
@@ -1157,9 +1157,9 @@ const ProductValidator = Joi.object().keys({
         return errors;
     }),
 
-    'Product Classification (Woven or Knit)*': Joi.string().valid("Woven", "Knit").required(),
+    'product_classification*': Joi.string().valid("Woven", "Knit", "NA").required(),
 
-    'Birla Fibre Name*': Joi.string().regex(/^[A-Za-z0-9_@,.:;{}\/&%()'"#*<>!$?\s+\n-]+$/, { invert: false }).allow("").max(100).required().error(errors => {
+    'birla_fibre_name*': Joi.string().regex(/^[A-Za-z0-9_@,.:;{}\/&%()'"#*<>!$?\s+\n-]+$/, { invert: false }).allow("").max(100).required().error(errors => {
         errors.forEach(err => {
             switch (err.code) {
                 case "string.pattern.invert.base":
