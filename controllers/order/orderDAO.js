@@ -522,6 +522,18 @@ const getIncomingOrders = async (value) => {
                      )>0 THEN 'In Progress'	
             ELSE 'Not Linked'
         END) AS order_stage,
+        (CASE 
+           
+            WHEN orders.order_status = 'Fulfilled' THEN 'Completed'
+            WHEN  orders.order_status = 'Cancelled' THEN 'Cancelled'
+             WHEN (
+                SELECT COUNT(s.shipment_id) FROM shipment s 
+                                inner join order_shipments os on os.shipment_id=s.shipment_id
+                            WHERE os.order_id = orders.order_id                           
+                                AND s.is_shipped=1 AND s.is_deleted=0 AND s.is_cancelled=0 AND is_rejected=0
+                     )>0 THEN 'In Progress'	
+            ELSE 'Not Linked'
+        END) AS shipment_status,
         (CASE
             When orders.order_description = 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by = orders.modified_by THEN 'Declined'
             When orders.order_description = 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by != orders.modified_by THEN 'Cancelled'
@@ -784,7 +796,7 @@ const getOutgoingOrders = async (value) => {
                        SELECT COUNT(s.shipment_id) FROM shipment s 
                                 inner join order_shipments os on os.shipment_id=s.shipment_id
                             WHERE os.order_id = orders.order_id                           
-                                AND s.is_shipped=1 AND s.is_deleted=0 AND s.is_cancelled=0
+                                AND s.is_shipped=1 AND s.is_deleted=0 AND s.is_cancelled=0 AND is_rejected=0
                     ) > 0 THEN 'In Progress'
                     ELSE 'Not Linked'
                 END) AS shipment_status,
@@ -867,7 +879,7 @@ const getOutgoingOrdersCount = async (value) => {
                        SELECT COUNT(s.shipment_id) FROM shipment s 
                                 inner join order_shipments os on os.shipment_id=s.shipment_id
                             WHERE os.order_id = orders.order_id                           
-                                AND s.is_shipped=1 AND s.is_deleted=0 AND s.is_cancelled=0
+                                AND s.is_shipped=1 AND s.is_deleted=0 AND s.is_cancelled=0 AND is_rejected=0
                     ) > 0 THEN 'In Progress'
                     ELSE 'Not Linked'
                 END) AS shipment_status,
@@ -950,7 +962,7 @@ const downloadOutgoingOrders = async (value) => {
                    SELECT COUNT(s.shipment_id) FROM shipment s 
                                 inner join order_shipments os on os.shipment_id=s.shipment_id
                             WHERE os.order_id = orders.order_id                           
-                                AND s.is_shipped=1 AND s.is_deleted=0 AND s.is_cancelled=0
+                                AND s.is_shipped=1 AND s.is_deleted=0 AND s.is_cancelled=0 AND is_rejected=0
                     )>0 THEN 'In Progress'	
             ELSE 'Not Linked'
          END) AS shipment_status,

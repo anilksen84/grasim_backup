@@ -41,9 +41,14 @@ const getAuditDisplay = async (req, res) => {
 
 const getAuditListing = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} getAuditListing`, { filepath: filePath });
-    const companyId = req.user.companyId
+    let companyId
     const action = req.query;
-
+    if (action?.companyId) {
+        companyId = action.companyId
+    }
+    else {
+        companyId = req.user.companyId
+    }
     const results = await auditTrailValidator.auditListing.validateAsync({ companyKeyid: companyId, searchText: action.searchText, fromDate: action.fromDate, toDate: action.toDate, pageSize: action.pageSize, pageNumber: action.pageNumber })
 
     const [data, totalRecords] = await AuditTrailService.getAuditListing(results);
