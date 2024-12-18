@@ -342,8 +342,8 @@ const sendEmail = async (data) => {
 
     // TODO : FUNCTION TO SEND EMAIL 
     // TODO : CHANGE THE FUNCTION CALL ACCORDING TO ENVIRONMENT WHEN PROPER CREDS ARE RECEIVED
-    // return await transport.sendMail(mailOptions)
-    return
+    return await transport.sendMail(mailOptions)
+    // return
 }
 
 
