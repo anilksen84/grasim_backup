@@ -1063,11 +1063,11 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                     text-align: left;
                                                                                 "
                                                                             >
-                                                                                 The Sample Tracer Test Request with Item / Article / Style no.: <b>{{invoice_number}}</b> submitted by <b>{{company_name}}</b> against 
-                                                                                  reference number: <b>{{courier_id}}</b>, Brand Name: <b>{{brand_name}}</b> has been REJECTED due to the following reason:
-                                                                                {{reject_reason_text}}<br/> <br/> 
+                                                                                 The Sample Tracer Test Request with Item / Article / Style no.: <b>{{invoiceNumber}}</b> submitted by <b>{{companyName}}</b> against 
+                                                                                  reference number: <b>{{courierId}}</b>, Brand Name: <b>{{brandName}}</b> has been REJECTED due to the following reason:
+                                                                                {{rejectReasonText}}<br/> <br/> 
                                                                                 <b>Action required: </b> <br/>
-                                                                                <li>{{reject_remark}}</li><br/>
+                                                                                <li>{{rejectRemark}}</li><br/>
                                                                                 <br/>
                                                                                 Please raise a new TRF application online and share the new TRF reference number by email to<br/>
                                                                                 greentrack@adityabirla.com; tiana.quinny@adityabirla.com; <b>{{respective_lab_email}}</b> <br/>

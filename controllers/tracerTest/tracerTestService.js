@@ -352,7 +352,7 @@ const getAllTracerTRF = async (values) => {
 
   allTracerTRFData.forEach(async object => {
     var documentData1 = await tracerTestDAO.getdocumentByTracerId({ id: object.trf_id })
-    console.log("documentData1", documentData1, "object", object)
+    // console.log("documentData1", documentData1, "object", object)
     object.documentData = documentData1[0];
     docData.push(object)
 
@@ -372,7 +372,7 @@ const getTracerTRFListForNonBrand = async (values) => {
 
   trfListForNonBrand.forEach(async object => {
     var documentData1 = await tracerTestDAO.getdocumentByTracerId({ id: object.trf_id })
-    console.log("documentData1", documentData1, "object", object)
+    // console.log("documentData1", documentData1, "object", object)
     object.documentData = documentData1[0];
     docData.push(object)
 
@@ -390,7 +390,7 @@ const getTracerTRFListForBrand = async (values) => {
 
   trfListForNonBrand.forEach(async object => {
     var documentData1 = await tracerTestDAO.getdocumentByTracerId({ id: object.trf_id })
-    console.log("documentData1", documentData1, "object", object)
+    // console.log("documentData1", documentData1, "object", object)
     object.documentData = documentData1[0];
     docData.push(object)
 
