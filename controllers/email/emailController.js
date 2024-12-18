@@ -47,6 +47,10 @@ const transport = nodemailer.createTransport({
 
 // FUNCTION TO SEND EMAIL
 const sendEmail = async (data) => {
+
+    // console.log("EMAIL SUBJECT ---> ", data
+        
+    // )
     // ADDING CC MAIL LIST 
     var indiaCcMaillist = 'birlatest.in@adityabirla.com,greentrack@adityabirla.com,gt.support@adityabirla.com';
 
@@ -62,11 +66,9 @@ const sendEmail = async (data) => {
         case EMAIL_SUBJECTS.TRF_VERIFIED:
             if (data.tracer_region === "India") {
                 mailOptions = {
-                    // to: data.email,
-                    to:"Ishika.Kansal@IN.GT.COM, Ajith.Nair@IN.GT.COM, Shivani.Tyagi@IN.GT.COM, Furkhan.Pasha@IN.GT.COM",
+                    to: data.email,
                     from: '"Green Track" <greentrack@adityabirla.com>',
-                    // cc: "'birlatest.in@adityabirla.com','greentrack@adityabirla.com','gt.support@adityabirla.com'",
-                    cc:"Ishika.Kansal@IN.GT.COM, Ajith.Nair@IN.GT.COM, Shivani.Tyagi@IN.GT.COM, Furkhan.Pasha@IN.GT.COM",
+                    cc: "'birlatest.in@adityabirla.com','greentrack@adityabirla.com','gt.support@adityabirla.com'",
                     subject: data.subject,
                     html: mustache.render(template, {...data, imageSrc}),
                     // attachments: [{
@@ -80,12 +82,9 @@ const sendEmail = async (data) => {
             } else {
                 //  for china tracer region
                 mailOptions = {
-                    // to: data.email,
-                    to:"Ishika.Kansal@IN.GT.COM, Ajith.Nair@IN.GT.COM, Shivani.Tyagi@IN.GT.COM, Furkhan.Pasha@IN.GT.COM",
+                    to: data.email,
                     from: '"Green Track" <greentrack@adityabirla.com>',
-
-                    cc:"Ishika.Kansal@IN.GT.COM, Ajith.Nair@IN.GT.COM, Shivani.Tyagi@IN.GT.COM, Furkhan.Pasha@IN.GT.COM",
-                    // cc: "'birlatest.in@adityabirla.com','greentrack@adityabirla.com','gt.support@adityabirla.com'",
+                    cc: "'birlatest.in@adityabirla.com','greentrack@adityabirla.com','gt.support@adityabirla.com'",
                     subject: data.subject,
                     // html: mustache.render(template, data),
                     html: mustache.render(template, {...data, imageSrc}),
@@ -100,12 +99,9 @@ const sendEmail = async (data) => {
         case EMAIL_SUBJECTS.TRF_NOT_VERIFIED:
             if (data.tracer_region === "India") {
                 mailOptions = {
-                    // to: data.email,
-                    to:"Ishika.Kansal@IN.GT.COM, Ajith.Nair@IN.GT.COM, Shivani.Tyagi@IN.GT.COM, Furkhan.Pasha@IN.GT.COM",
+                    to: data.email,
                     from: '"Green Track" <greentrack@adityabirla.com>',
-
-                    cc:"Ishika.Kansal@IN.GT.COM, Ajith.Nair@IN.GT.COM, Shivani.Tyagi@IN.GT.COM, Furkhan.Pasha@IN.GT.COM",
-                    // cc: "'birlatest.in@adityabirla.com','greentrack@adityabirla.com','gt.support@adityabirla.com'",
+                    cc: "'birlatest.in@adityabirla.com','greentrack@adityabirla.com','gt.support@adityabirla.com'",
                     subject: data.subject,
                     // html: mustache.render(template, data),
                     html: mustache.render(template, {...data, imageSrc}),
@@ -118,12 +114,9 @@ const sendEmail = async (data) => {
             } else {
                 //  for china tracer region
                 mailOptions = {
-                    // to: data.email,
-                    to:"Ishika.Kansal@IN.GT.COM, Ajith.Nair@IN.GT.COM, Shivani.Tyagi@IN.GT.COM, Furkhan.Pasha@IN.GT.COM",
+                    to: data.email,
                     from: '"Green Track" <greentrack@adityabirla.com>',
-
-                    cc:"Ishika.Kansal@IN.GT.COM, Ajith.Nair@IN.GT.COM, Shivani.Tyagi@IN.GT.COM, Furkhan.Pasha@IN.GT.COM",
-                    // cc: "'birlatest.in@adityabirla.com','greentrack@adityabirla.com','gt.support@adityabirla.com'",
+                    cc: "'birlatest.in@adityabirla.com','greentrack@adityabirla.com','gt.support@adityabirla.com'",
                     subject: data.subject,
                     // html: mustache.render(template, data),
                     html: mustache.render(template, {...data, imageSrc}),
@@ -138,12 +131,9 @@ const sendEmail = async (data) => {
         case EMAIL_SUBJECTS.TRF_SUBMITTED:
             if (data.tracer_region === "India") {
                 mailOptions = {
-                    // to: data.email,
-                    to:"Ishika.Kansal@IN.GT.COM, Ajith.Nair@IN.GT.COM, Shivani.Tyagi@IN.GT.COM, Furkhan.Pasha@IN.GT.COM",
+                    to: data.email,
                     from: '"Green Track" <greentrack@adityabirla.com>',
-
-                    cc:"Ishika.Kansal@IN.GT.COM, Ajith.Nair@IN.GT.COM, Shivani.Tyagi@IN.GT.COM, Furkhan.Pasha@IN.GT.COM",
-                    // cc: "'birlatest.in@adityabirla.com','greentrack@adityabirla.com','gt.support@adityabirla.com'",
+                    cc: "'birlatest.in@adityabirla.com','greentrack@adityabirla.com','gt.support@adityabirla.com'",
                     subject: data.subject,
                     // html: mustache.render(template, data),
                     html: mustache.render(template, {...data, imageSrc}),
@@ -155,12 +145,9 @@ const sendEmail = async (data) => {
                 };
             } else {
                 mailOptions = {
-                    // to: data.email,
-                    to:"Ishika.Kansal@IN.GT.COM, Ajith.Nair@IN.GT.COM, Shivani.Tyagi@IN.GT.COM, Furkhan.Pasha@IN.GT.COM",
+                    to: data.email,
                     from: '"Green Track" <greentrack@adityabirla.com>',
-
-                    cc:"Ishika.Kansal@IN.GT.COM, Ajith.Nair@IN.GT.COM, Shivani.Tyagi@IN.GT.COM, Furkhan.Pasha@IN.GT.COM",
-                    // cc: "'birlatest.in@adityabirla.com','greentrack@adityabirla.com','gt.support@adityabirla.com'",
+                    cc: "'birlatest.in@adityabirla.com','greentrack@adityabirla.com','gt.support@adityabirla.com'",
                     subject: data.subject,
                     // html: mustache.render(template, data),
                     html: mustache.render(template, {...data, imageSrc}),
@@ -175,12 +162,9 @@ const sendEmail = async (data) => {
         case EMAIL_SUBJECTS.TRF_REJECTED:
             if (data.tracer_region === "India") {
                 mailOptions = {
-                    // to: data.email,
-                    to:"Ishika.Kansal@IN.GT.COM, Ajith.Nair@IN.GT.COM, Shivani.Tyagi@IN.GT.COM, Furkhan.Pasha@IN.GT.COM",
+                    to: data.email,
                     from: '"Green Track" <greentrack@adityabirla.com>',
-
-                    cc:"Ishika.Kansal@IN.GT.COM, Ajith.Nair@IN.GT.COM, Shivani.Tyagi@IN.GT.COM, Furkhan.Pasha@IN.GT.COM",
-                    // cc: "'birlatest.in@adityabirla.com','greentrack@adityabirla.com','gt.support@adityabirla.com'",
+                    cc: "'birlatest.in@adityabirla.com','greentrack@adityabirla.com','gt.support@adityabirla.com'",
                     subject: data.subject,
                     // html: mustache.render(template, data),
                     html: mustache.render(template, {...data, imageSrc}),
@@ -193,12 +177,9 @@ const sendEmail = async (data) => {
             } else {
                 // for china
                 mailOptions = {
-                    // to: data.email,
-                    to:"Ishika.Kansal@IN.GT.COM, Ajith.Nair@IN.GT.COM, Shivani.Tyagi@IN.GT.COM, Furkhan.Pasha@IN.GT.COM",
+                    to: data.email,
                     from: '"Green Track" <greentrack@adityabirla.com>',
-
-                    cc:"Ishika.Kansal@IN.GT.COM, Ajith.Nair@IN.GT.COM, Shivani.Tyagi@IN.GT.COM, Furkhan.Pasha@IN.GT.COM",
-                    // cc: "'birlatest.in@adityabirla.com','greentrack@adityabirla.com','gt.support@adityabirla.com'",
+                    cc: "'birlatest.in@adityabirla.com','greentrack@adityabirla.com','gt.support@adityabirla.com'",
                     subject: data.subject,
                     // html: mustache.render(template, data),
                     html: mustache.render(template, {...data, imageSrc}),
@@ -212,12 +193,9 @@ const sendEmail = async (data) => {
             break
         case EMAIL_SUBJECTS.USER_REJECTED:
             var mailOptions = {
-                // to: data.email,
-                to:"Ishika.Kansal@IN.GT.COM, Ajith.Nair@IN.GT.COM, Shivani.Tyagi@IN.GT.COM, Furkhan.Pasha@IN.GT.COM",
+                to: data.email,
                 from: '"Green Track" <greentrack@adityabirla.com>',
-
-                cc:"Ishika.Kansal@IN.GT.COM, Ajith.Nair@IN.GT.COM, Shivani.Tyagi@IN.GT.COM, Furkhan.Pasha@IN.GT.COM",
-                // cc: 'greentrack@adityabirla.com',
+                cc: 'greentrack@adityabirla.com',
                 subject: data.subject,
                 // html: mustache.render(template, data),
                 html: mustache.render(template, {...data, imageSrc}),
@@ -230,12 +208,9 @@ const sendEmail = async (data) => {
             break;
         case EMAIL_SUBJECTS.TRF_SHORTLISTED:
             var mailOptions = {
-                // to: data.email,
-                to:"Ishika.Kansal@IN.GT.COM, Ajith.Nair@IN.GT.COM, Shivani.Tyagi@IN.GT.COM, Furkhan.Pasha@IN.GT.COM",
+                to: data.email,
                 from: '"Green Track" <greentrack@adityabirla.com>',
-
-                cc:"Ishika.Kansal@IN.GT.COM, Ajith.Nair@IN.GT.COM, Shivani.Tyagi@IN.GT.COM, Furkhan.Pasha@IN.GT.COM",
-                // cc: 'greentrack@adityabirla.com',
+                cc: 'greentrack@adityabirla.com',
                 subject: data.subject,
                 // html: mustache.render(template, data),
                 html: mustache.render(template, {...data, imageSrc}),
@@ -248,12 +223,9 @@ const sendEmail = async (data) => {
             break;
         case EMAIL_SUBJECTS.USER_APPROVED:
             mailOptions = {
-                // to: data.email,
-                to:"Ishika.Kansal@IN.GT.COM, Ajith.Nair@IN.GT.COM, Shivani.Tyagi@IN.GT.COM, Furkhan.Pasha@IN.GT.COM",
+                to: data.email,
                 from: '"Green Track" <greentrack@adityabirla.com>',
-
-                cc:"Ishika.Kansal@IN.GT.COM, Ajith.Nair@IN.GT.COM, Shivani.Tyagi@IN.GT.COM, Furkhan.Pasha@IN.GT.COM",
-                // cc: 'greentrack@adityabirla.com',
+                cc: 'greentrack@adityabirla.com',
                 subject: data.subject,
                 // html: mustache.render(template, data),
                 html: mustache.render(template, {...data, imageSrc}),
@@ -266,12 +238,9 @@ const sendEmail = async (data) => {
             break
         case EMAIL_SUBJECTS.USER_REGISTERED:
             mailOptions = {
-                // to: data.email,
-                to:"Ishika.Kansal@IN.GT.COM, Ajith.Nair@IN.GT.COM, Shivani.Tyagi@IN.GT.COM, Furkhan.Pasha@IN.GT.COM",
+                to: data.email,
                 from: '"Green Track" <greentrack@adityabirla.com>',
-
-                cc:"Ishika.Kansal@IN.GT.COM, Ajith.Nair@IN.GT.COM, Shivani.Tyagi@IN.GT.COM, Furkhan.Pasha@IN.GT.COM",
-                // cc: 'greentrack@adityabirla.com',
+                cc: 'greentrack@adityabirla.com',
                 subject: data.subject,
                 // html: mustache.render(template, data),
                 html: mustache.render(template, {...data, imageSrc}),
@@ -283,12 +252,9 @@ const sendEmail = async (data) => {
                 console.log("data data data",data)
                 console.log("companyData companyData v",companyData);
                 mailOptions = {
-                    // to: data.email,
-                    to:"Ishika.Kansal@IN.GT.COM, Ajith.Nair@IN.GT.COM, Shivani.Tyagi@IN.GT.COM, Furkhan.Pasha@IN.GT.COM",
+                    to: data.email,
                     from: '"Green Track" <greentrack@adityabirla.com>',
-
-                    cc:"Ishika.Kansal@IN.GT.COM, Ajith.Nair@IN.GT.COM, Shivani.Tyagi@IN.GT.COM, Furkhan.Pasha@IN.GT.COM",
-                    // cc: 'greentrack@adityabirla.com',
+                    cc: 'greentrack@adityabirla.com',
                     subject: data.subject+data.orderNumber,
                     // html: mustache.render(template, data),
                     html: mustache.render(template, {...data, imageSrc}),
@@ -301,12 +267,9 @@ const sendEmail = async (data) => {
                 console.log("data data data",data)
                 console.log("companyData1 companyData v",companyData1);
                 mailOptions = {
-                    // to: data.email,
-                    to:"Ishika.Kansal@IN.GT.COM, Ajith.Nair@IN.GT.COM, Shivani.Tyagi@IN.GT.COM, Furkhan.Pasha@IN.GT.COM",
+                    to: data.email,
                     from: '"Green Track" <greentrack@adityabirla.com>',
-
-                    cc:"Ishika.Kansal@IN.GT.COM, Ajith.Nair@IN.GT.COM, Shivani.Tyagi@IN.GT.COM, Furkhan.Pasha@IN.GT.COM",
-                    // cc: 'greentrack@adityabirla.com',
+                    cc: 'greentrack@adityabirla.com',
                     subject: data.subject+data.orderNumber,
                     // html: mustache.render(template, data),
                     html: mustache.render(template, {...data, imageSrc}),
@@ -319,13 +282,9 @@ const sendEmail = async (data) => {
                 console.log("data data data",data)
                 console.log("companyData2 companyData v",companyData2);
                 mailOptions = {
-                    // to: data.email,
-                    to:"Ishika.Kansal@IN.GT.COM, Ajith.Nair@IN.GT.COM, Shivani.Tyagi@IN.GT.COM, Furkhan.Pasha@IN.GT.COM",
+                    to: data.email,
                     from: '"Green Track" <greentrack@adityabirla.com>',
-
-                    // cc: 'greentrack@adityabirla.com',
-                    cc:"Ishika.Kansal@IN.GT.COM, Ajith.Nair@IN.GT.COM, Shivani.Tyagi@IN.GT.COM, Furkhan.Pasha@IN.GT.COM",
-
+                    cc: 'greentrack@adityabirla.com',
                     subject: data.subject+data.invoiceNumber,
                     // html: mustache.render(template, data),
                     html: mustache.render(template, {...data, imageSrc}),
@@ -338,13 +297,9 @@ const sendEmail = async (data) => {
                 console.log("data data data",data)
                 console.log("companyData4 companyData v",companyData4);
                 mailOptions = {
-                    // to: data.email,
-                    to:"Ishika.Kansal@IN.GT.COM, Ajith.Nair@IN.GT.COM, Shivani.Tyagi@IN.GT.COM, Furkhan.Pasha@IN.GT.COM",
+                    to: data.email,
                     from: '"Green Track" <greentrack@adityabirla.com>',
-
-                    // cc: 'greentrack@adityabirla.com',
-                    cc:"Ishika.Kansal@IN.GT.COM, Ajith.Nair@IN.GT.COM, Shivani.Tyagi@IN.GT.COM, Furkhan.Pasha@IN.GT.COM",
-
+                    cc: 'greentrack@adityabirla.com',
                     subject: data.subject+data.invoiceNumber,
                     // html: mustache.render(template, data),
                     html: mustache.render(template, {...data, imageSrc}),
@@ -357,14 +312,9 @@ const sendEmail = async (data) => {
                 console.log("data data data",data)
                 console.log("companyData5 companyData v",companyData5);
                 mailOptions = {
-                    // to: data.email,
-                    to:"Ishika.Kansal@IN.GT.COM, Ajith.Nair@IN.GT.COM, Shivani.Tyagi@IN.GT.COM, Furkhan.Pasha@IN.GT.COM",
+                    to: data.email,
                     from: '"Green Track" <greentrack@adityabirla.com>',
-                
-
-                    // cc: 'greentrack@adityabirla.com',
-                    cc:"Ishika.Kansal@IN.GT.COM, Ajith.Nair@IN.GT.COM, Shivani.Tyagi@IN.GT.COM, Furkhan.Pasha@IN.GT.COM",
-
+                    cc: 'greentrack@adityabirla.com',
                     subject: data.subject+data.invoiceNumber,
                     // html: mustache.render(template, data),
                     html: mustache.render(template, {...data, imageSrc}),
@@ -372,11 +322,9 @@ const sendEmail = async (data) => {
             break;
         default:
             mailOptions = {
-                // to: data.email,
-                to:"Ishika.Kansal@IN.GT.COM, Ajith.Nair@IN.GT.COM, Shivani.Tyagi@IN.GT.COM, Furkhan.Pasha@IN.GT.COM",
+                to: data.email,
                 from: '"Green Track" <greentrack@adityabirla.com>',
-
-                //cc: '"Green Track" <greentrack@adityabirla.com>',
+                cc: '"Green Track" <greentrack@adityabirla.com>',
                 //subject: data.subject+data.orderNumber,
                 subject: data.subject,
                 // html: mustache.render(template, data),
@@ -394,8 +342,8 @@ const sendEmail = async (data) => {
 
     // TODO : FUNCTION TO SEND EMAIL 
     // TODO : CHANGE THE FUNCTION CALL ACCORDING TO ENVIRONMENT WHEN PROPER CREDS ARE RECEIVED
-    // return await transport.sendMail(mailOptions)
-    return
+    return await transport.sendMail(mailOptions)
+    // return
 }
 
 
