@@ -14,9 +14,9 @@ class UploadProductEntityMapper extends IEntityMapper {
         uploadProductEntity.product_type = data['product_type*']
         uploadProductEntity.product_unit = data['product_unit*']
         uploadProductEntity.product_description = data['product_description'] != undefined ? data['product_description'] : null
-        uploadProductEntity.product_count_value = data['Count Value*']
-        uploadProductEntity.product_classification = data['Product Classification (Woven or Knit)*']
-        uploadProductEntity.product_birla_fibre_name = data['Birla Fibre Name*']     
+        uploadProductEntity.product_count_value = data['count_value*']
+        uploadProductEntity.product_classification = data['product_classification*']
+        uploadProductEntity.product_birla_fibre_name = data['birla_fibre_name*']     
         uploadProductEntity.created_by = userId
         
         return uploadProductEntity

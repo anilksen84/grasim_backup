@@ -4615,7 +4615,7 @@ const insertProduct = async (value) => {
   console.log(value);
   const res = await sequelize.query(
     `INSERT INTO product (product_id,product_name, product_description,  product_type_id,product_uom,product_classification,count_value,birla_fibre_name,created_by)
-    VALUES ((select MAX(product_id) from product) + 1, $productName, $product_description, $product_categorytype_id, $product_uom,$product_classification,$count_value,$count_value,$birla_fibre_name,$userId);`,
+    VALUES ((select MAX(product_id) from product) + 1, $productName, $product_description, $product_categorytype_id, $product_uom,$product_classification,$count_value,$birla_fibre_name,$userId);`,
     {
       bind: value,
       type: QueryTypes.INSERT,
