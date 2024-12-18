@@ -504,7 +504,7 @@ const setTracerTestStatus = async (req, res) => {
         const emails = await tracerTestDAO.getLabUsersEmailForRejectCase(requestData)
         const emailLists = emails.map((email) => email.email)
         let emailData = {
-          rejectTrf: true, // ADDING KEY
+          rejectreason: true, // ADDING KEY
           invoiceNumber: data[0].invoice_number === null ? '0' : data[0].invoice_number,
           companyName: data[0].company_name,
           courierId: data[0].courier_id,
@@ -512,6 +512,8 @@ const setTracerTestStatus = async (req, res) => {
           brandName: data[0].brand_name ? data[0].brand_name : null,
           subject: EMAIL_SUBJECTS.TRF_REJECTED,
           companyId: req.user.companyId,
+          rejectReasonText  : validatorResult.rejectReasonText,
+          rejectRemark : validatorResult.rejectRemark,
           email: emailLists
         };
         emailController.sendEmail(emailData)
@@ -755,7 +757,7 @@ const setTracerTestStatus = async (req, res) => {
         const emails = await tracerTestDAO.labEmails({ id: validatorResult.trfId })
         const emailLists = emails.map((email) => email.email)
         const emailData = {
-          verifyTrf: true,
+          rejectTrf: true,
           subject: EMAIL_SUBJECTS.TRF_NOT_VERIFIED,
           brandName: data[0].brandName,
           invoiceNumber: data[0].invoiceNumber,
