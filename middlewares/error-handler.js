@@ -43,6 +43,17 @@ export default async (err, req, res, next) => {
     error = err.validationErrors;
     loggerMsg = LoggerMessages.errorMessages.validationError;
   }
+  else if (err.response.status == 404) {
+    errorObject = {
+      'userId': `${req?.user?.userId}`,
+      'companyId': `${req?.user?.companyId}`,
+      'errorName': `${err?.name}`,
+    }
+    status = httpStatus.NOT_FOUND;
+    msg = 'Keycloak user not found!';
+    error = err;
+    loggerMsg = LoggerMessages.errorMessages.otherError;
+  }
   else {
     // Defining errorObject for cases other than above, such as Sequelize Database errors,etc.
     // For this case, the errorParamters are stored in the err.parent
