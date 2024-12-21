@@ -225,12 +225,12 @@ const patchCompany = async (req, res) => {
                 });
                 emailController.sendEmail(emailData)
             } else {
-
+                // console.log("REQUEST BODY ", req.body.rejectReason)
                 const emailData = {};
                 emailData.email = result2.email;
-                emailData.first_name = result2.first_name;
-                emailData.company_name = result2.company_name;
-                emailData.reject_reason = req.body.rejectReason;
+                emailData.firstName = result2.first_name;
+                emailData.companyName = result2.company_name;
+                emailData.rejectReason = req.body.rejectReason;
                 emailData.subject = EMAIL_SUBJECTS.USER_REJECTED;
 
                 // ADDING THE KEY FOR TEMPLATE RENDERING
