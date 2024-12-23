@@ -69,7 +69,7 @@ const sendEmail = async (data) => {
                 mailOptions = {
                     to: data.email,
                     from: '"Green Track" <greentrack@adityabirla.com>',
-                    cc: "'birlatest.in@adityabirla.com','greentrack@adityabirla.com','gt.support@adityabirla.com'",
+                    cc: "birlatest.in@adityabirla.com,greentrack@adityabirla.com,gt.support@adityabirla.com",
                     subject: data.subject,
                     html: mustache.render(template, {...data, imageSrc}),
                     // attachments: [{
@@ -85,7 +85,7 @@ const sendEmail = async (data) => {
                 mailOptions = {
                     to: data.email,
                     from: '"Green Track" <greentrack@adityabirla.com>',
-                    cc: "'birlatest.in@adityabirla.com','greentrack@adityabirla.com','gt.support@adityabirla.com'",
+                    cc: "birlatest.in@adityabirla.com,greentrack@adityabirla.com,gt.support@adityabirla.com",
                     subject: data.subject,
                     // html: mustache.render(template, data),
                     html: mustache.render(template, {...data, imageSrc}),
@@ -102,7 +102,7 @@ const sendEmail = async (data) => {
                 mailOptions = {
                     to: data.email,
                     from: '"Green Track" <greentrack@adityabirla.com>',
-                    cc: "'birlatest.in@adityabirla.com','greentrack@adityabirla.com','gt.support@adityabirla.com'",
+                    cc: "birlatest.in@adityabirla.com,greentrack@adityabirla.com,gt.support@adityabirla.com",
                     subject: data.subject,
                     // html: mustache.render(template, data),
                     html: mustache.render(template, {...data, imageSrc}),
@@ -117,7 +117,7 @@ const sendEmail = async (data) => {
                 mailOptions = {
                     to: data.email,
                     from: '"Green Track" <greentrack@adityabirla.com>',
-                    cc: "'birlatest.in@adityabirla.com','greentrack@adityabirla.com','gt.support@adityabirla.com'",
+                    cc: "birlatest.in@adityabirla.com,greentrack@adityabirla.com,gt.support@adityabirla.com",
                     subject: data.subject,
                     // html: mustache.render(template, data),
                     html: mustache.render(template, {...data, imageSrc}),
@@ -134,7 +134,7 @@ const sendEmail = async (data) => {
                 mailOptions = {
                     to: data.email,
                     from: '"Green Track" <greentrack@adityabirla.com>',
-                    cc: "'birlatest.in@adityabirla.com','greentrack@adityabirla.com','gt.support@adityabirla.com'",
+                    cc: "birlatest.in@adityabirla.com,greentrack@adityabirla.com,gt.support@adityabirla.com",
                     subject: data.subject,
                     // html: mustache.render(template, data),
                     html: mustache.render(template, {...data, imageSrc}),
@@ -148,7 +148,7 @@ const sendEmail = async (data) => {
                 mailOptions = {
                     to: data.email,
                     from: '"Green Track" <greentrack@adityabirla.com>',
-                    cc: "'birlatest.in@adityabirla.com','greentrack@adityabirla.com','gt.support@adityabirla.com'",
+                    cc: "birlatest.in@adityabirla.com,greentrack@adityabirla.com,gt.support@adityabirla.com",
                     subject: data.subject,
                     // html: mustache.render(template, data),
                     html: mustache.render(template, {...data, imageSrc}),
@@ -165,7 +165,7 @@ const sendEmail = async (data) => {
                 mailOptions = {
                     to: data.email,
                     from: '"Green Track" <greentrack@adityabirla.com>',
-                    cc: "'birlatest.in@adityabirla.com','greentrack@adityabirla.com','gt.support@adityabirla.com'",
+                    cc: "birlatest.in@adityabirla.com,greentrack@adityabirla.com,gt.support@adityabirla.com",
                     subject: data.subject,
                     // html: mustache.render(template, data),
                     html: mustache.render(template, {...data, imageSrc}),
@@ -180,7 +180,7 @@ const sendEmail = async (data) => {
                 mailOptions = {
                     to: data.email,
                     from: '"Green Track" <greentrack@adityabirla.com>',
-                    cc: "'birlatest.in@adityabirla.com','greentrack@adityabirla.com','gt.support@adityabirla.com'",
+                    cc: "birlatest.in@adityabirla.com,greentrack@adityabirla.com,gt.support@adityabirla.com",
                     subject: data.subject,
                     // html: mustache.render(template, data),
                     html: mustache.render(template, {...data, imageSrc}),
@@ -196,7 +196,7 @@ const sendEmail = async (data) => {
             var mailOptions = {
                 to: data.email,
                 from: '"Green Track" <greentrack@adityabirla.com>',
-                cc: "'greentrack@adityabirla.com','gt.support@adityabirla.com'",
+                cc: "greentrack@adityabirla.com,gt.support@adityabirla.com",
                 subject: data.subject,
                 // html: mustache.render(template, data),
                 html: mustache.render(template, {...data, imageSrc}),
@@ -211,7 +211,7 @@ const sendEmail = async (data) => {
             var mailOptions = {
                 to: data.email,
                 from: '"Green Track" <greentrack@adityabirla.com>',
-                cc: "'greentrack@adityabirla.com','gt.support@adityabirla.com'",
+                cc: "greentrack@adityabirla.com,gt.support@adityabirla.com",
                 subject: data.subject,
                 // html: mustache.render(template, data),
                 html: mustache.render(template, {...data, imageSrc}),
@@ -226,7 +226,7 @@ const sendEmail = async (data) => {
             mailOptions = {
                 to: data.email,
                 from: '"Green Track" <greentrack@adityabirla.com>',
-                cc: "'greentrack@adityabirla.com','gt.support@adityabirla.com'",
+                cc: "greentrack@adityabirla.com,gt.support@adityabirla.com",
                 subject: data.subject,
                 // html: mustache.render(template, data),
                 html: mustache.render(template, {...data, imageSrc}),
@@ -241,7 +241,7 @@ const sendEmail = async (data) => {
             mailOptions = {
                 to: data.email,
                 from: '"Green Track" <greentrack@adityabirla.com>',
-                cc: "'greentrack@adityabirla.com','gt.support@adityabirla.com'",
+                cc: "greentrack@adityabirla.com,gt.support@adityabirla.com",
                 subject: data.subject,
                 // html: mustache.render(template, data),
                 html: mustache.render(template, {...data, imageSrc}),
