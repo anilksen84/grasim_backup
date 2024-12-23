@@ -89,5 +89,8 @@ shipment.get('/assetId/:assetsId', shipmentController.getShipmentIdByAssetsId)
 
 shipment.get('/extShipmentProduct/:productId', shipmentController.viewExtShipmentProduct)
 
+shipment.patch("/api/cancel-shipments", shipmentController.cancelShippedShipments)
+
+
 // shipment.get('/view-txn-certificate/:id',shipmentController.viewTxnCertificate)
 export default shipment;

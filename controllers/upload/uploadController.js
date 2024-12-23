@@ -350,7 +350,31 @@ const uploadFile = async (req, res) => {
                 success: false,
                 errors: result.errors
             })
-        } 
+        } else{
+            const shipmentIds = await shipmentService.getShipmentIds();
+            if(shipmentIds.length > 0){
+                const errors = [];
+                for(let i=0; i<shipmentIds.length; i++){
+                    const response = await shipmentService.registerBulkUploadShipmentsForblockChain({shipmentId: shipmentIds[i].shipment_id})
+                    if(response == true){
+                        await shipmentService.updateIsCsvFlag({shipmentId: shipmentIds[i].shipment_id});
+                    } else {
+                        await shipmentService.updateBulkUploadFlagRevert({shipmentId: shipmentIds[i].shipment_id});
+                        // throw new APIError('BlockChain Error: ');
+                        var err_message = `Invoice No #${shipmentIds[i].invoice_number} - Shipment is not shipped due to a technical error, and is in Open state. You can manually place the shipment using Place Shipment button/icon present on Dispatched Shipments page. If the problem persists, please contact GreenTrack support at "gt.support@adityabirla.com".`;
+                        err_message = { err_message };
+                        errors.push(err_message);
+                       
+                    }
+                }
+                if(errors.length>0) {
+                    res.status(412).send({
+                        success: false,
+                        errors: errors
+                    })
+                }
+            }
+        }
     }
 
     if (type == 'Product') {
