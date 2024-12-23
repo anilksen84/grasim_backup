@@ -5447,6 +5447,35 @@ VALUES ($shipment_id, $invoice_number, NOW(), $shipment_transport_mode, $shipmen
   );
 }
 
+const getShipmentIds = async() => {
+  return await sequelize.query(`SELECT shipment_id, invoice_number from shipment WHERE is_csv=1;`, {
+    type: QueryTypes.SELECT
+  }
+);
+}
+
+const updateIsCsvFlag = async(value) => {
+  return await sequelize.query(`UPDATE shipment SET is_csv=2 where shipment_id = $shipmentId`, {
+    type: QueryTypes.UPDATE,
+    bind: value
+  }
+)
+}
+
+// DAO to update the flags in the DB, when the Blockchain is not working due to any reason
+const updateBulkUploadFlagRevert = async(value) => {
+  // is_csv flag details
+  // 0 - Shipment placed from UI
+  // 1 - Shipment placed from Bulk Upload and to be uploaded to blockchain
+  // 2 - Shipment placed from Bulk Upload and successfully uploaded to Blockchain
+  // 3 - Shipment placed from Bulk Upload and not uploaded to Blockchain due to any reason
+  return await sequelize.query(`UPDATE shipment SET is_shipped=0, is_csv=3 where shipment_id = $shipmentId`, {
+    type: QueryTypes.UPDATE,
+    bind: value
+  }
+)
+}
+
 export default {
   viewExtShipmentProduct,
   updateShipmentDocument,
@@ -5703,5 +5732,8 @@ export default {
   updateReceivedQuantityInMultipleShipment,
   getProductsWithNoLotByShipmentId,
   createForestShipment,
-  getForestCompanyId
+  getForestCompanyId,
+  getShipmentIds,
+  updateIsCsvFlag,
+  updateBulkUploadFlagRevert
 };

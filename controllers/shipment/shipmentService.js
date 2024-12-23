@@ -1276,7 +1276,8 @@ const placeShipmentServices = async (value) => {
 
         if (!isQtyAvailableForAllStock[0].condition_satisfied) {
           console.log("Insufficient stock available.");
-          throw new Error("Insufficient stock available."); // Throw an error to rollback the transaction         
+          // throw new Error("Insufficient stock available."); // Throw an error to rollback the transaction         
+          throw new APIError(httpStatus.CONFLICT, 'Insufficient stock available.');
         }
 
         console.log(
@@ -4113,13 +4114,151 @@ const registerShipmentsForblockChain = async (value) => {
     const auditResult = await AuditTrailDAO.registerShipmentOnBlockchain(obj2)
     console.log('blockchainPayload', auditResult)
     if (auditResult.status != 200) {
-      throw new APIError(httpStatus.SERVICE_UNAVAILABLE, 'BlockChain Error: ' + auditResult.data.data);
+      throw new APIError(httpStatus.SERVICE_UNAVAILABLE, `Blockchain Error: Please contact GreenTrack support at "gt.support@adityabirla.com"`);
     }
 
 
 
   }
 
+
+}
+
+// Service to Bulk Upload Shipment module
+const registerBulkUploadShipmentsForblockChain = async (value) => {
+  var shipmentTraceData = await getShipmentTraceForAssetIdService({ shipmentId: value.shipmentId });
+
+  if (shipmentTraceData.length < 1) {
+    var shipmentTraceData = await shipmentDAO.registerShipmentWithNoassetId({ shipmentId: value.shipmentId });
+  }
+
+  const shipmentMap = new Map();
+  shipmentTraceData.map((shipment) => {
+    const {
+      shipment_id,
+      asset_id,
+      invoice_number,
+      invoice_date,
+      shipment_transport_mode,
+      seller_company_key_id,
+      seller_company_name,
+      seller_company_type_name,
+      buyer_company_key_id,
+      buyer_company_name,
+      buyer_company_type_name,
+      seller_company_bu_id,
+      seller_company_bu_name,
+      buyer_company_bu_id,
+      buyer_company_bu_name,
+      shipment_date,
+      received_date,
+      order_id,
+      order_number,
+      product_id,
+      product_name,
+      product_description,
+      product_qty,
+      product_uom,
+      blend_percentage,
+      fibre_product_names,
+      fibre_product_qty_per_unit,
+      birla_fibre_names,
+      birla_fibre_qty_per_unit,
+      modified_date,
+      owner,
+      seller_lat,
+      seller_lng,
+      buyer_lat,
+      buyer_lng,
+      certificate,
+      seller_state,
+      seller_city,
+      seller_country,
+      buyer_state,
+      buyer_city,
+      buyer_country,
+    } = shipment;
+    if (shipmentMap.has(shipment_id)) {
+      shipmentMap.get(shipment_id).product.push({
+        product_id,
+        product_name,
+        product_description,
+        product_qty,
+        product_uom,
+        blend_percentage,
+        fibre_product_names,
+        fibre_product_qty_per_unit,
+        birla_fibre_names,
+        birla_fibre_qty_per_unit
+      });
+    } else {
+      shipmentMap.set(shipment_id, {
+        shipment_id,
+        asset_id,
+        invoice_number,
+        invoice_date,
+        shipment_transport_mode,
+        seller_company_key_id,
+        seller_company_name,
+        seller_company_type_name,
+        buyer_company_key_id,
+        buyer_company_name,
+        buyer_company_type_name,
+        seller_company_bu_id,
+        seller_company_bu_name,
+        buyer_company_bu_id,
+        buyer_company_bu_name,
+        shipment_date,
+        received_date,
+        order_id,
+        order_number,
+        modified_date,
+        owner,
+        seller_lat,
+        seller_lng,
+        buyer_lat,
+        buyer_lng,
+        certificate,
+        seller_state,
+        seller_city,
+        seller_country,
+        buyer_state,
+        buyer_city,
+        buyer_country,
+        product: [{
+          product_id,
+          product_name,
+          product_description,
+          product_qty,
+          product_uom,
+          blend_percentage,
+          fibre_product_names,
+          fibre_product_qty_per_unit,
+          birla_fibre_names,
+          birla_fibre_qty_per_unit
+        }]
+      });
+    }
+  })
+
+
+  const shipments = Array.from(shipmentMap.values())
+  const shipmentIdVal = shipments[0].shipment_id
+  const assetIdVal = shipments[0].asset_id
+  if (assetIdVal !== '' && assetIdVal != null) {
+
+    const obj = { shipment_id: shipmentIdVal, asset_id: assetIdVal, shipment: shipments };
+
+    const obj2 = JSON.stringify(obj);
+
+    const auditResult = await AuditTrailDAO.registerShipmentOnBlockchain(obj2)
+    if (auditResult.status != 200) {
+      return false;
+    } else {
+      return true;
+    }
+
+  }
 
 }
 
@@ -4837,6 +4976,21 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId) => {
 
 };
 
+const getShipmentIds = async() => {
+  const response = await shipmentDAO.getShipmentIds();
+  return response;
+}
+
+const updateIsCsvFlag = async(value) => {
+  const response = await shipmentDAO.updateIsCsvFlag(value);
+  return response;
+}
+
+const updateBulkUploadFlagRevert = async(value) => {
+  const response = await shipmentDAO.updateBulkUploadFlagRevert(value);
+  return response;
+}
+
 export default {
   revertStockCancelShipments,
   viewExtShipmentProduct,
@@ -4929,5 +5083,9 @@ export default {
   uploadShipmentQADocument,
   registerShipmentsForblockChain,
   shipmentBulkUpload,
-  getInvoiceNumberByShipmentId
+  getInvoiceNumberByShipmentId,
+  getShipmentIds,
+  updateIsCsvFlag,
+  updateBulkUploadFlagRevert,
+  registerBulkUploadShipmentsForblockChain
 };
