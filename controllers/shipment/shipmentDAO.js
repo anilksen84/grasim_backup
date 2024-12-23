@@ -135,7 +135,7 @@ const updateShipment = async (value) => {
   );
 };
 
-const cancelShipment = async (value) => {
+const cancelShipment = async (value, t) => {
   await sequelize.query(
     `UPDATE shipment
                                     SET is_cancelled = 1,
@@ -147,13 +147,14 @@ const cancelShipment = async (value) => {
     {
       bind: value,
       type: QueryTypes.UPDATE,
+      transaction: t,
     }
   );
 
   return 1;
 };
 
-const rejectShipment = async (value) => {
+const rejectShipment = async (value, t) => {
   await sequelize.query(
     `UPDATE shipment
                                         SET is_rejected = 1,
@@ -165,18 +166,20 @@ const rejectShipment = async (value) => {
     {
       bind: value,
       type: QueryTypes.UPDATE,
+      transaction: t,
     }
   );
 
   return 1;
 };
 
-const getShipmentPlacedVal = async (value) => {
+const getShipmentPlacedVal = async (value, t) => {
   const res = await sequelize.query(
     `SELECT is_shipped FROM shipment WHERE shipment_id=$shipmentId`,
     {
       bind: value,
       type: QueryTypes.SELECT,
+      transaction: t,
     }
   );
 
@@ -396,6 +399,34 @@ const updateConsumedProductQuantities = async (shipmentId, t) => {
     )
     UPDATE stock_lots
     SET product_consume_qty = product_consume_qty + total_consumed.total_consumed_qty
+    FROM total_consumed
+    WHERE stock_lots.stock_lot_id = total_consumed.stock_id AND stock_lots.is_deleted = 0;
+    `,
+    {
+      bind: { shipmentId },
+      type: QueryTypes.UPDATE,
+      transaction: t,
+    }
+  );
+};
+
+const revertConsumedProductQuantities = async (shipmentId, t) => {
+  await sequelize.query(
+    `
+    WITH total_consumed AS (
+      SELECT 
+        spl.consume_stock_lot_id AS stock_id, 
+        SUM(spl.consume_product_qty) AS total_consumed_qty
+      FROM shipment_product_lots AS spl
+      WHERE spl.shipment_product_id IN (
+        SELECT shipment_product_id
+        FROM shipment_product
+        WHERE shipment_id = $shipmentId AND is_deleted = 0
+      ) AND spl.is_deleted = 0
+      GROUP BY spl.consume_stock_lot_id
+    )
+    UPDATE stock_lots
+    SET product_consume_qty = product_consume_qty - total_consumed.total_consumed_qty
     FROM total_consumed
     WHERE stock_lots.stock_lot_id = total_consumed.stock_id AND stock_lots.is_deleted = 0;
     `,
@@ -5053,15 +5084,15 @@ const uploadShipmentQADocument = async (value) => {
 
 const getShippedShipments = async () => {
   const res = await sequelize.query(
-    `SELECT 	shipment.shipment_id                      
+    `SELECT 	shipment_id                      
                                 FROM shipment     
                                
                                 WHERE 
                                    
-								                shipment.is_deleted = 0 and shipment.is_rejected=0 
-                                and shipment.is_cancelled =0 and shipment.is_deleted =0 and shipment.is_shipped =1 and shipment.is_received = 0 
-                                and shipment.created_date < '2024-05-01'
-                                ORDER BY shipment.created_date DESC limit 4;`,
+								                is_deleted = 0 and is_rejected=0 and is_received = 0
+                                and is_cancelled =0 and is_shipped = 1  
+                                and created_date < '2024-06-22'
+                                ORDER BY created_date DESC;`,
     {
       
       type: QueryTypes.SELECT,
@@ -5416,6 +5447,35 @@ VALUES ($shipment_id, $invoice_number, NOW(), $shipment_transport_mode, $shipmen
   );
 }
 
+const getShipmentIds = async() => {
+  return await sequelize.query(`SELECT shipment_id, invoice_number from shipment WHERE is_csv=1;`, {
+    type: QueryTypes.SELECT
+  }
+);
+}
+
+const updateIsCsvFlag = async(value) => {
+  return await sequelize.query(`UPDATE shipment SET is_csv=2 where shipment_id = $shipmentId`, {
+    type: QueryTypes.UPDATE,
+    bind: value
+  }
+)
+}
+
+// DAO to update the flags in the DB, when the Blockchain is not working due to any reason
+const updateBulkUploadFlagRevert = async(value) => {
+  // is_csv flag details
+  // 0 - Shipment placed from UI
+  // 1 - Shipment placed from Bulk Upload and to be uploaded to blockchain
+  // 2 - Shipment placed from Bulk Upload and successfully uploaded to Blockchain
+  // 3 - Shipment placed from Bulk Upload and not uploaded to Blockchain due to any reason
+  return await sequelize.query(`UPDATE shipment SET is_shipped=0, is_csv=3 where shipment_id = $shipmentId`, {
+    type: QueryTypes.UPDATE,
+    bind: value
+  }
+)
+}
+
 export default {
   viewExtShipmentProduct,
   updateShipmentDocument,
@@ -5631,6 +5691,7 @@ export default {
   checkLinkedProduct, //getNewShipmentCount,
   checkSufficientStockAvailable,
   updateConsumedProductQuantities,
+  revertConsumedProductQuantities,
   getProductAndLotsDataGroupByConsumedLotProductId,
   insertIntoShipmentFormula,
   checkInvoiceExists,
@@ -5671,5 +5732,8 @@ export default {
   updateReceivedQuantityInMultipleShipment,
   getProductsWithNoLotByShipmentId,
   createForestShipment,
-  getForestCompanyId
+  getForestCompanyId,
+  getShipmentIds,
+  updateIsCsvFlag,
+  updateBulkUploadFlagRevert
 };

@@ -1993,13 +1993,28 @@ const uploadShipmentQADocument = async (req, res) => {
   });
 };
 
+const cancelShippedShipments = async (req, res) => {
+  logger.info(`${LoggerMessages.infoMessages.entered} cancelShippedShipments`, { filepath: filePath })
+
+    await shipmentServices.revertStockCancelShipments();
+
+    res.status(httpStatus.OK).send({
+      error: 0,
+      msg: SHIPMENTS.UPDATED_SUCCESS_MESSAGE,
+      data: 1,
+    });
+  logger.info(`${LoggerMessages.infoMessages.exited} cancelShippedShipments`, {
+    filepath: filePath,
+  });
+};
+
 export default {
   getShipments, viewShipment, patchShipment, deleteShipment, addShipmentProduct, deleteShipmentProduct, createExtShipment,
   viewExtShipment, createShipment, patchShipmentById, getExternalVendorShipment, addExternalShipmentProduct, deleteShipmentProductLots, createShipment, getShipmentProducts
   , shipmentTraceByOrderId, getShipmentIdByInvoiceNumber, checkProductLotsDuplicate, uploadShipmentCsv,
   updateReturnShipmentStock, patchShipmentProductLot, extVendorProductUpdate, extVendorUpdate, getExportDocumentShipmentId,
   updateReversalReceRejShipment, updateShipmentProductReceQty, validateShipmentLotExistence, getShipmentIdByAssetsId,
-  getShipmentProductsByOrderId, getShipmentById, patchShipment, patchShipmentProduct, updateShipment, addShipmentProductLots
+  getShipmentProductsByOrderId, getShipmentById, cancelShippedShipments, patchShipmentProduct, updateShipment, addShipmentProductLots
   , deleteExtVendorShipment, deleteExtVendorShipmentProduct, getShipmentProductId, shipmentLots, getUom, patchShipmentDocument, getBuyerCompanies, getCompanyBu//getNewShipmentCount shipmentLots
   , getBuyerOrders, viewExtShipmentProduct, deleteStockLotsByShipmentProductId, deleteShipmentAllProductsAndLots, checkDuplicateInvoiceNumber, uploadShipmentQADocument
 };
