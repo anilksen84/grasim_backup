@@ -3576,6 +3576,9 @@ const getShipmentIdByAssetsIdServices = async (value) => {
       })
       const shipments = Array.from(shipmentMap.values())
       return ['shipmentTrace', shipments]
+    } else {
+      const orders = await orderServices.getOrderTraceService({ orderId: value.orderId });
+      return ['orderTrace', orders]
     }
   } else {
     try {
