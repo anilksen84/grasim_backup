@@ -13,15 +13,14 @@ const template = fs.readFileSync(path.join('controllers/email/template.hjs'), 'u
 
 // ADDED TO SHOW THE LOGO AT THE END OF THE MAIL
 // const logoPath = path.resolve(process.cwd(), '../grasim-revamp-ui/src/assets/images/ABG logo_pdf.png')
-// Older
 // const logoPath = path.resolve(process.cwd(), 'controllers/email/Images/ABG logo_pdf.png')
 const logoPath = path.resolve(process.cwd(), 'controllers/email/Images/GreenTrack_logo_2.png')
 
 const imageAsBase64 = fs.readFileSync(logoPath, 'base64');
 const imageSrc = `data:image/png;base64,${imageAsBase64}`;
-console.log(logoPath, "chchchch")
+// console.log(logoPath, "chchchch")
 
-// For local
+// // For local
 // const emailHost = process.env.EMAIL_HOST || 'localhost'
 // const emailPort = process.env.EMAIL_PORT || 1025
 
@@ -196,7 +195,7 @@ const sendEmail = async (data) => {
             var mailOptions = {
                 to: data.email,
                 from: '"Green Track" <greentrack@adityabirla.com>',
-                cc: "greentrack@adityabirla.com,gt.support@adityabirla.com",
+                cc: 'greentrack@adityabirla.com, gt.support@adityabirla.com',
                 subject: data.subject,
                 // html: mustache.render(template, data),
                 html: mustache.render(template, {...data, imageSrc}),
@@ -211,7 +210,7 @@ const sendEmail = async (data) => {
             var mailOptions = {
                 to: data.email,
                 from: '"Green Track" <greentrack@adityabirla.com>',
-                cc: "greentrack@adityabirla.com,gt.support@adityabirla.com",
+                cc: 'greentrack@adityabirla.com, gt.support@adityabirla.com',
                 subject: data.subject,
                 // html: mustache.render(template, data),
                 html: mustache.render(template, {...data, imageSrc}),
@@ -226,7 +225,7 @@ const sendEmail = async (data) => {
             mailOptions = {
                 to: data.email,
                 from: '"Green Track" <greentrack@adityabirla.com>',
-                cc: "greentrack@adityabirla.com,gt.support@adityabirla.com",
+                cc: 'greentrack@adityabirla.com, gt.support@adityabirla.com',
                 subject: data.subject,
                 // html: mustache.render(template, data),
                 html: mustache.render(template, {...data, imageSrc}),
@@ -241,7 +240,7 @@ const sendEmail = async (data) => {
             mailOptions = {
                 to: data.email,
                 from: '"Green Track" <greentrack@adityabirla.com>',
-                cc: "greentrack@adityabirla.com,gt.support@adityabirla.com",
+                cc: 'greentrack@adityabirla.com, gt.support@adityabirla.com',
                 subject: data.subject,
                 // html: mustache.render(template, data),
                 html: mustache.render(template, {...data, imageSrc}),

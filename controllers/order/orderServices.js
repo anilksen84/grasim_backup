@@ -606,7 +606,7 @@ const checkOrderNoDuplicate = async (value) => {
 // this query for check duplicate order no
 const uploadOrder = async (value, companyId, userId) => {
   //const companyId = req.user.companyId
-  console.log('comapcny', userId)
+  console.log('value', value)
   //await orderDAO.deleteCsvData(value);
   var err_message
 

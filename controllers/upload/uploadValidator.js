@@ -211,7 +211,7 @@ const OrderValidator = Joi.object().keys({
         });
         return errors;
     }),
-    'Link Purchase Order': Joi.alternatives().conditional('companyTypeId', 
+    'Buyer Purchase Order Number': Joi.alternatives().conditional('companyTypeId', 
         {
             is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.GARMENT_MANUFACTURER, COMPANIES.TRADER, COMPANIES.BIRLA_CELLULOSE),
             then: Joi.string().regex(/[a-zA-Z0-9@,.:;{}\/&%()'"#*<>!$?+-_]$/, { invert: false }).max(300).allow("").trim().required().error(errors => {
