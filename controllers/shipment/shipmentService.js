@@ -2253,7 +2253,7 @@ const uploadProductServices = async (value, companyId, userId) => {
           const err_message =
             "Row no # " +
             rowcount +
-            " Dublicate Product #" + data1[i].product_name + " in csv";
+            " Duplicate Product #" + data1[i].product_name + " in Sheet";
           // console.log('buyer1 ', err_message)
 
           errors.push({ err_message });

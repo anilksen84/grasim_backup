@@ -163,40 +163,40 @@ const getActualProcessLoss = async (search_text, from_date, to_date, page_size, 
   
   
 (CASE 	
-        WHEN sub.seller_company_type_name = 'GM' and sub.shipment_id < 52165 THEN 0
+        WHEN sub.seller_company_type_name = 'GM' and sub.shipment_id < 54930 THEN 0.00
                                             
-        WHEN sub.seller_company_type_name = 'FK' THEN 0
+        WHEN sub.seller_company_type_name = 'FK' THEN 0.00
                                             
-        WHEN sub.product_uom = 'Meter' AND sub.actual_consume_product_uom ILIKE 'kg' AND sub.blended_consume_product_qty > 0 AND opf.avg_GLM > 0 and sub.shipment_id < 52165 THEN
-             ((
+        WHEN sub.product_uom = 'Meter' AND sub.actual_consume_product_uom ILIKE 'kg' AND sub.blended_consume_product_qty > 0 AND opf.avg_GLM > 0 and sub.shipment_id < 54930 THEN
+            ROUND( ((
                 (	
                 ((sub.blended_consume_product_qty * 1000)/ opf.avg_GLM) - sub.blended_product_qty)
                      /
-                    ((sub.blended_consume_product_qty * 1000)/ opf.avg_GLM))*100)
+                    ((sub.blended_consume_product_qty * 1000)/ opf.avg_GLM))*100),2)
 
-        WHEN sub.product_uom = 'Meter' AND sub.actual_consume_product_uom = 'Metric Ton' AND sub.blended_consume_product_qty > 0 AND opf.avg_GLM > 0 and sub.shipment_id < 52165 THEN
-                            ((
+        WHEN sub.product_uom = 'Meter' AND sub.actual_consume_product_uom = 'Metric Ton' AND sub.blended_consume_product_qty > 0 AND opf.avg_GLM > 0 and sub.shipment_id < 54930 THEN
+                           ROUND( ((
                                 (	
                                     ((sub.blended_consume_product_qty * 1000 * 1000)/ opf.avg_GLM) - sub.blended_product_qty)
                                                                 /
                                                             ((sub.blended_consume_product_qty * 1000 * 1000)/ opf.avg_GLM)
-                                                    )*100)
-    WHEN (sub.blended_consume_product_qty > 0 and sub.shipment_id < 52165) THEN 
-                                            (((sub.blended_consume_product_qty - sub.blended_product_qty)/sub.blended_consume_product_qty)*100)
+                                                    )*100),2)
+    WHEN (sub.blended_consume_product_qty > 0 and sub.shipment_id < 54930) THEN 
+                                           ROUND( (((sub.blended_consume_product_qty - sub.blended_product_qty)/sub.blended_consume_product_qty)*100),2)
 
-    WHEN sub.product_uom = 'Meter' AND sub.master_consume_product_uom = 'kg'  and sub.shipment_id > 52164 and sub.blended_consume_product_qty > 0 THEN
+    WHEN sub.product_uom = 'Meter' AND sub.master_consume_product_uom = 'kg'  and sub.shipment_id > 54929 and sub.blended_consume_product_qty > 0 THEN
     ROUND((( (sub.blended_consume_product_qty - (((sf.fabric_width/39.4) * sf.fabric_gsm * sub.blended_product_qty) / 1000)
     ) / sub.blended_consume_product_qty) * 100 ),2)
 
-     WHEN sub.product_uom = 'Pieces' AND sub.master_consume_product_uom = 'Meter'  and sub.shipment_id > 52164 and sub.blended_consume_product_qty > 0 THEN
+     WHEN sub.product_uom = 'Pieces' AND sub.master_consume_product_uom = 'Meter'  and sub.shipment_id > 54929 and sub.blended_consume_product_qty > 0 THEN
          ROUND((((sub.blended_consume_product_qty-(sub.blended_product_qty * sf.mpg))/sub.blended_consume_product_qty)*100),2)
 
-     WHEN sub.product_uom = 'Pieces' AND sub.master_consume_product_uom = 'kg'  and sub.shipment_id > 52164 and sub.blended_consume_product_qty > 0 THEN
+     WHEN sub.product_uom = 'Pieces' AND sub.master_consume_product_uom = 'kg'  and sub.shipment_id > 54929 and sub.blended_consume_product_qty > 0 THEN
          ROUND((((sub.blended_consume_product_qty)-(((sf.fabric_width/39.4) * sf.fabric_gsm * sub.blended_product_qty * sf.mpg)/1000))/sub.blended_consume_product_qty)*100, 2)
-     WHEN (sub.product_uom = sub.master_consume_product_uom and sub.blended_consume_product_qty > 0 and sub.shipment_id > 52164) THEN  
+     WHEN (sub.product_uom = sub.master_consume_product_uom and sub.blended_consume_product_qty > 0 and sub.shipment_id > 54928) THEN  
           ROUND((((sub.blended_consume_product_qty - sub.blended_product_qty)/sub.blended_consume_product_qty)*100),2)
       ELSE
-              '0'
+              '0.00'
                                     END) as process_loss
   
     		
@@ -250,6 +250,7 @@ INNER JOIN users u ON u.user_id = s.created_by
 WHERE  s.is_shipped = 1 
     AND s.is_cancelled = 0 
     AND s.is_rejected = 0
+    AND s.is_deleted = 0
     AND st.consume_product_name != ''
 
 GROUP BY 
@@ -322,7 +323,7 @@ const getActualProcessLossAll = async (search_text, from_date, to_date) => {
     ) ,'  ')as consume_product_uom,			
     u.email as owner,
    (CASE 	
-                                            WHEN vwc.company_type_shortname = 'GM' and s.shipment_id < 52165 THEN 0
+                                            WHEN vwc.company_type_shortname = 'GM' and s.shipment_id < 54930 THEN 0
                                             
                                             WHEN vwc.company_type_shortname = 'FK' THEN 0
                                             
@@ -334,25 +335,25 @@ const getActualProcessLossAll = async (search_text, from_date, to_date) => {
                                                                 /
                                                             ((consume_product_Qty * 1000)/ opf.avg_GLM)
                                                     )*100)
-                                            WHEN product_uom = 'Meter' AND consume_product_uom = 'Metric Ton' AND opf.avg_GLM > 0 and s.shipment_id < 52165 THEN
+                                            WHEN product_uom = 'Meter' AND consume_product_uom = 'Metric Ton' AND opf.avg_GLM > 0 and s.shipment_id < 54930 THEN
                                                 ((
                                                         (	
                                                             ((consume_product_Qty * 1000 * 1000)/ opf.avg_GLM) - product_qty)
                                                                 /
                                                             ((consume_product_Qty * 1000 * 1000)/ opf.avg_GLM)
                                                     )*100)
-    WHEN (consume_product_Qty > 0 and s.shipment_id < 52165) THEN 
+    WHEN (consume_product_Qty > 0 and s.shipment_id < 54930) THEN 
                                             (((consume_product_Qty - product_qty)/consume_product_Qty)*100)
 
-    WHEN product_uom = 'Meter' AND consume_product_uom = 'kg'  and s.shipment_id > 52164 and consume_product_Qty > 0 THEN
+    WHEN product_uom = 'Meter' AND consume_product_uom = 'kg'  and s.shipment_id > 54929 and consume_product_Qty > 0 THEN
                                              ROUND((( (consume_product_Qty - 
                                              (((sf.fabric_width/39.4) * sf.fabric_gsm * product_qty) / 1000)
     ) / consume_product_Qty) * 100 ),2)
 
-     WHEN product_uom = 'Pieces' AND consume_product_uom = 'Meter'  and s.shipment_id > 52164 and consume_product_Qty > 0 THEN
+     WHEN product_uom = 'Pieces' AND consume_product_uom = 'Meter'  and s.shipment_id > 54929 and consume_product_Qty > 0 THEN
                                              ROUND((100-((product_qty * sf.mpg)/consume_product_Qty)*100),2)
 
-     WHEN product_uom = 'Pieces' AND consume_product_uom = 'kg'  and s.shipment_id > 52164 and consume_product_Qty > 0 THEN
+     WHEN product_uom = 'Pieces' AND consume_product_uom = 'kg'  and s.shipment_id > 54929 and consume_product_Qty > 0 THEN
                                           ROUND( ( 100-(((product_qty * ((sf.fabric_gsm * sf.fabric_width/39.4)/1000) * sf.mpg) * (sf.blend_percentage/ sf.consumed_blend_percentage))/consume_product_Qty)*100 ),2)
 
 

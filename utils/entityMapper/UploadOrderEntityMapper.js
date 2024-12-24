@@ -20,7 +20,7 @@ class UploadOrderEntityMapper extends IEntityMapper {
         uploadOrderEntity.quantity = data['Product Quantity*']
         // uploadOrderEntity.product_unit = data['product_unit*']
         uploadOrderEntity.blend_percentage = data['Blend % of Birla Fibre*'] != undefined ? data['Blend % of Birla Fibre*'] : null
-        uploadOrderEntity.link_purchase_order = data['Link Purchase Order'] != undefined ? data['Link Purchase Order'] : null
+        uploadOrderEntity.link_purchase_order = data['Buyer Purchase Order Number'] != undefined ? data['Buyer Purchase Order Number'] : null
         uploadOrderEntity.created_by = userId
        // uploadOrderEntity.mpg = data['mpg*'] != undefined ? data['mpg*'] : null
         // uploadOrderEntity.gpg = data['gpg*'] != undefined ? data['gpg*'] : null
