@@ -14,6 +14,7 @@ class  VideosDTOMapper extends IDTOMapper{
         videoDto.videoMeta = videosData.video_meta;
         videoDto.createdDate = videosData.created_date;
         videoDto.videoSection = videosData.video_section;
+        videoDto.videoModule = videosData.video_module;
        
        if(videosData.video_localized_id != undefined){
                 const videoArray = [ {video_localized_id:videosData.video_localized_id, video_name:videosData.video_name, video_url:videosData.video_url, video_language:videosData.video_language, video_desc:videosData.video_desc}]
