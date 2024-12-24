@@ -21,6 +21,7 @@ import UploadShipmentEntityMapper from '../../utils/entityMapper/UploadShipmentE
 import UploadProductEntityMapper from '../../utils/entityMapper/UploadProductEntityMapper.js';
 import orderServices from '../order/orderServices.js';
 import shipmentService from '../shipment/shipmentService.js';
+import shipmentDAO from '../shipment/shipmentDAO.js';
 import productService from '../product/productService.js';
 import { LoggerMessages, orderErrorMessage } from '../../utils/Messages.js'
 import { logger } from "../../config/logger.js";
@@ -360,6 +361,7 @@ const uploadFile = async (req, res) => {
                         await shipmentService.updateIsCsvFlag({shipmentId: shipmentIds[i].shipment_id});
                     } else {
                         await shipmentService.updateBulkUploadFlagRevert({shipmentId: shipmentIds[i].shipment_id});
+                        await shipmentDAO.revertConsumedProductQuantitiesBulkUpload(shipmentIds[i].shipment_id)
                         // throw new APIError('BlockChain Error: ');
                         var err_message = `Invoice No #${shipmentIds[i].invoice_number} - Shipment is not shipped due to a technical error, and is in Open state. You can manually place the shipment using Place Shipment button/icon present on Dispatched Shipments page. If the problem persists, please contact GreenTrack support at "gt.support@adityabirla.com".`;
                         err_message = { err_message };
