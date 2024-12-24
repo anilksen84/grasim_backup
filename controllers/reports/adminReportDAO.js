@@ -423,12 +423,15 @@ case
         LEFT JOIN shipment_product_lots spl ON  sp.shipment_product_id = spl.shipment_product_id  AND spl.is_deleted = 0
        
         LEFT JOIN stock_lots sl ON  spl.consume_stock_lot_id = sl.stock_lot_id  AND spl.is_deleted = 0
-		LEFT JOIN product p ON p.product_id = sl.product_id group by sp.shipment_id,s.shipment_id,sl.shipment_id,sl.supplier_company_key_id,sl.product_uom
+		LEFT JOIN product p ON p.product_id = sl.product_id 
+       where sp.is_deleted = 0 AND spl.is_deleted = 0 AND s.is_deleted = 0
+        group by s.shipment_id,sl.shipment_id,sp.shipment_id
+        ,sl.supplier_company_key_id,sl.product_uom
 		,sp.shipment_product_id,spl.consume_product_qty,p.product_name,p.birla_fibre_name,p.product_classification, p.count_value,sl.blend_percentage;
     
-   select trc_rep.*,  
+   select distinct st1.shipment_id, trc_rep.*,  
    
-   st1.shipment_id,st1.Supplier_invoice_number,st1.Supplier_company_name,
+   st1.Supplier_invoice_number,st1.Supplier_company_name,
    CASE
    WHEN st1.consume_product_qty is NULL THEN '0.00'
        
