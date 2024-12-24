@@ -38,7 +38,7 @@ const getVideosByCompany = async (results) => {
 
     if(results.companyTypeId == 9) {
 
-            const res = await sequelize.query(`SELECT DISTINCT(vl.video_localized_id) , v.video_id ,vl.video_name, v.video_meta, vca.sort_num, vl.video_url, vl.video_language, vl.video_desc from video_localized vl, video_company_access vca , video v
+            const res = await sequelize.query(`SELECT DISTINCT(vl.video_localized_id) , v.video_id ,vl.video_name, v.video_meta, v.video_module, vca.sort_num, vl.video_url, vl.video_language, vl.video_desc from video_localized vl, video_company_access vca , video v
                        WHERE v.video_id = vl.video_id and vl.video_id = vca.video_id and vca.company_type_id = $companyTypeId and vl.video_language = $videoLang and v.video_section = $videoSection
                         and v.is_deleted = 0 and vl.is_deleted = 0 and vca.is_deleted = 0
                         order by vca.sort_num asc
@@ -52,7 +52,7 @@ const getVideosByCompany = async (results) => {
     }else{
 
 
-            const res = await sequelize.query(`SELECT  DISTINCT(vl.video_localized_id) ,v.video_id ,vl.video_name, v.video_meta, vca.sort_num, vl.video_url, vl.video_language, vl.video_desc from video_localized vl, video_company_access vca , video v
+            const res = await sequelize.query(`SELECT  DISTINCT(vl.video_localized_id) ,v.video_id ,vl.video_name, v.video_meta, v.video_module, vca.sort_num, vl.video_url, vl.video_language, vl.video_desc from video_localized vl, video_company_access vca , video v
                         WHERE v.video_id = vl.video_id and vl.video_id = vca.video_id and vca.company_type_id = $companyTypeId and vl.video_language = $videoLang and v.video_section = $videoSection
                         and v.is_deleted = 0 and vl.is_deleted = 0 and vca.is_deleted = 0
                         and vca.company_type_id in (select crm.company_role_id from company_roles_mapping crm where crm.company_key_id = $companyKeyid)

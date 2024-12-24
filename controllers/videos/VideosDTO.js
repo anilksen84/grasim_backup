@@ -5,6 +5,7 @@ class VideosDTO {
     videoMeta
     createdDate
     videoSection
+    videoModule
     videoLocalized = []
 
 }
