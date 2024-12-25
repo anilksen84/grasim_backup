@@ -4113,6 +4113,7 @@ const registerShipmentsForblockChain = async (value) => {
     //console.log('blockchainPayload',obj2 ) 
     const auditResult = await AuditTrailDAO.registerShipmentOnBlockchain(obj2)
     console.log('blockchainPayload', auditResult)
+   // throw new APIError(httpStatus.SERVICE_UNAVAILABLE, `Blockchain Error: Please contact GreenTrack support at "gt.support@adityabirla.com"`);
     if (auditResult.status != 200) {
       throw new APIError(httpStatus.SERVICE_UNAVAILABLE, `Blockchain Error: Please contact GreenTrack support at "gt.support@adityabirla.com"`);
     }
