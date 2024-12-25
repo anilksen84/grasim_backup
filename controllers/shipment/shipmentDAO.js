@@ -438,6 +438,34 @@ const revertConsumedProductQuantities = async (shipmentId, t) => {
   );
 };
 
+const revertConsumedProductQuantitiesBulkUpload = async (shipmentId) => {
+  await sequelize.query(
+    `
+    WITH total_consumed AS (
+      SELECT 
+        spl.consume_stock_lot_id AS stock_id, 
+        SUM(spl.consume_product_qty) AS total_consumed_qty
+      FROM shipment_product_lots AS spl
+      WHERE spl.shipment_product_id IN (
+        SELECT shipment_product_id
+        FROM shipment_product
+        WHERE shipment_id = $shipmentId AND is_deleted = 0
+      ) AND spl.is_deleted = 0
+      GROUP BY spl.consume_stock_lot_id
+    )
+    UPDATE stock_lots
+    SET product_consume_qty = product_consume_qty - total_consumed.total_consumed_qty
+    FROM total_consumed
+    WHERE stock_lots.stock_lot_id = total_consumed.stock_id AND stock_lots.is_deleted = 0;
+    `,
+    {
+      bind: { shipmentId },
+      type: QueryTypes.UPDATE,
+    
+    }
+  );
+};
+
 const updateStockSecond = async (value) => {
   await sequelize.query(
     `UPDATE stock_lots as sl5
@@ -5735,5 +5763,6 @@ export default {
   getForestCompanyId,
   getShipmentIds,
   updateIsCsvFlag,
-  updateBulkUploadFlagRevert
+  updateBulkUploadFlagRevert,
+  revertConsumedProductQuantitiesBulkUpload
 };
