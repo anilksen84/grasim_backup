@@ -13,7 +13,7 @@ const getVideosByCompany = async(results)=>{
       const getTotalrecordCount = await VideosDAO.getTotalrecordCount(results);
       
       const result = await VideosDAO.getVideosByCompany(results); 
-      console.log(result, 'getTotalrecordCount', getTotalrecordCount)
+      console.log('res', getTotalrecordCount)
       return [result,getTotalrecordCount];
     
 }
