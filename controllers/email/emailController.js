@@ -13,7 +13,6 @@ const template = fs.readFileSync(path.join('controllers/email/template.hjs'), 'u
 
 // ADDED TO SHOW THE LOGO AT THE END OF THE MAIL
 // const logoPath = path.resolve(process.cwd(), '../grasim-revamp-ui/src/assets/images/ABG logo_pdf.png')
-
 // const logoPath = path.resolve(process.cwd(), 'controllers/email/Images/ABG logo_pdf.png')
 const logoPath = path.resolve(process.cwd(), 'controllers/email/Images/GreenTrack_logo_2.png')
 
@@ -51,9 +50,7 @@ const transport = nodemailer.createTransport({
 // FUNCTION TO SEND EMAIL
 const sendEmail = async (data) => {
 
-    // console.log("EMAIL SUBJECT ---> ", data
-        
-    // )
+    console.log("EMAIL SUBJECT ---> ", data)
     // ADDING CC MAIL LIST 
     var indiaCcMaillist = 'birlatest.in@adityabirla.com,greentrack@adityabirla.com,gt.support@adityabirla.com';
 
@@ -327,7 +324,7 @@ const sendEmail = async (data) => {
             mailOptions = {
                 to: data.email,
                 from: '"Green Track" <greentrack@adityabirla.com>',
-                cc: '"Green Track" <greentrack@adityabirla.com>',
+                cc: 'greentrack@adityabirla.com',
                 //subject: data.subject+data.orderNumber,
                 subject: data.subject,
                 // html: mustache.render(template, data),
