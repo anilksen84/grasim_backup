@@ -215,6 +215,7 @@ const downloadTrf = async (values) => {
       brand_name: resp[i].brand_name != "Others" ? resp[i].brand_name : ((resp[i].other_brandname != "null") ? resp[i].brand_name + " - " + resp[i].other_brandname : resp[i].brand_name + ""),
       garmenter: resp[i].garmenter != "Others" ? resp[i].garmenter : ((resp[i].other_garmentname != "null") ? resp[i].garmenter + " - " + resp[i].other_garmentname : resp[i].garmenter + ""),
       // brand_name: resp[i].brand_name != "Others" ? resp[i].brand_name : ((resp[i].other_brandname != "null") ? resp[i].brand_name + " - " + resp[i].other_brandname : resp[i].brand_name + ""),
+      shortlist_date: resp[i].shortlist_date != null ? resp[i].shortlist_date : "",
       fabric_order_number: resp[i].fabric_order_number,
       finished_fabric_manufacturer: resp[i].finished_fabric_manufacturer != "Others" ? resp[i].finished_fabric_manufacturer : ((resp[i].other_ffmname != "null") ? resp[i].finished_fabric_manufacturer + " - " + resp[i].other_ffmname : resp[i].finished_fabric_manufacturer + ""),
       greige_fabric_manufacturer: resp[i].greige_fabric_manufacturer != "Others" ? resp[i].greige_fabric_manufacturer : ((resp[i].other_gfmname != "null") ? resp[i].greige_fabric_manufacturer + " - " + resp[i].other_gfmname : resp[i].greige_fabric_manufacturer + ""),

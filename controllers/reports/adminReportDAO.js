@@ -447,7 +447,7 @@ ORDER BY shipment_id DESC;
 	 ELSE st1.consume_product_qty
     END AS consume_product_qty,
     st1.stock_product_uom,st1.consumed_product_name,st1.consumed_product_blend,st1.consumed_birla_fibre_name,st1.consumed_product_classification,st1.consumed_count_value
-    from trc_rep  JOIN stocktemp2 as st1 ON st1.shipment_id = trc_rep.shipment_id where trc_rep.is_deleted = 0;
+    from trc_rep  JOIN stocktemp2 as st1 ON st1.shipment_id = trc_rep.shipment_id where trc_rep.is_deleted = 0 order by trc_rep.shipment_id ASC;
 `,
         {
             
@@ -482,7 +482,7 @@ concat(u.first_name ,' ',u.last_name) as name, u.email,u.is_dummy, u.phone_numbe
 u.user_type as user_role 
 
 FROM vw_companies vc , company c , users u
-where vc.company_id= c.company_id and vc.company_key_id = u.company_key_id and u.is_deleted = 0 and c.is_deleted=0;`, {
+where vc.company_id= c.company_id and vc.company_key_id = u.company_key_id and u.is_deleted = 0 and c.is_deleted=0 order by c.company_id ASC;`, {
         type: QueryTypes.SELECT
     })
 
@@ -497,12 +497,18 @@ const getAdminProductData = async () => {
     product_description,
     product_type_name,
     product_qty,
-    product_uom
+    product_uom,
+	birla_fibre_name,
+	count_value,
+	product_classification
 FROM (
     SELECT 
         p.product_name,
         p.product_description,
         pt.product_type_name,
+	p.birla_fibre_name,
+	p.count_value,
+	p.product_classification,
         SUM(
             CASE 
                 WHEN sp.product_uom = 'kg' THEN (sp.product_qty / 1000)
@@ -534,9 +540,13 @@ FROM (
         356,381,387,388,389,390,391,393,399,421,422,423,424,425,426,427,433,435,436,437,452,456,462,567,571,581,
         582,729,730,736,741
     )
-    GROUP BY p.product_name, sp.product_uom, pt.product_type_name,p.product_description
+    GROUP BY p.product_name, sp.product_uom, pt.product_type_name,p.product_description,p.birla_fibre_name,
+	p.count_value,
+	p.product_classification
 ) AS shippedproduct_temp
-GROUP BY product_name, product_uom, product_type_name,product_description,product_qty
+GROUP BY product_name, product_uom, product_type_name,product_description,product_qty,birla_fibre_name,
+	count_value,
+	product_classification
 HAVING product_name <> ''
 ORDER BY s_no,product_qty DESC`, {
         type: QueryTypes.SELECT
