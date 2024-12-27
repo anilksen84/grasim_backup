@@ -225,7 +225,7 @@ const patchCompany = async (req, res) => {
                 });
                 emailController.sendEmail(emailData)
             } else {
-
+                // console.log("REQUEST BODY ", req.body.rejectReason)
                 const emailData = {};
                 emailData.email = result2.email;
                 emailData.firstName = result2.first_name;
