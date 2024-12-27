@@ -447,7 +447,7 @@ ORDER BY shipment_id DESC;
 	 ELSE st1.consume_product_qty
     END AS consume_product_qty,
     st1.stock_product_uom,st1.consumed_product_name,st1.consumed_product_blend,st1.consumed_birla_fibre_name,st1.consumed_product_classification,st1.consumed_count_value
-    from trc_rep  JOIN stocktemp2 as st1 ON st1.shipment_id = trc_rep.shipment_id where trc_rep.is_deleted = 0;
+    from trc_rep  JOIN stocktemp2 as st1 ON st1.shipment_id = trc_rep.shipment_id where trc_rep.is_deleted = 0 order by trc_rep.shipment_id ASC;
 `,
         {
             
@@ -482,7 +482,7 @@ concat(u.first_name ,' ',u.last_name) as name, u.email,u.is_dummy, u.phone_numbe
 u.user_type as user_role 
 
 FROM vw_companies vc , company c , users u
-where vc.company_id= c.company_id and vc.company_key_id = u.company_key_id and u.is_deleted = 0 and c.is_deleted=0;`, {
+where vc.company_id= c.company_id and vc.company_key_id = u.company_key_id and u.is_deleted = 0 and c.is_deleted=0 order by c.company_id ASC;`, {
         type: QueryTypes.SELECT
     })
 
