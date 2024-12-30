@@ -391,45 +391,49 @@ s.is_shipped =1 AND s.is_cancelled =0 AND s.is_rejected =0 ;
  
 -- DROP TEMPORARY TABLE IF EXISTS stocktemp2;
 TRUNCATE TABLE stocktemp2;
- Insert into stocktemp2(shipment_id,Supplier_invoice_number,Supplier_company_name,consume_product_qty,stock_product_uom,consumed_product_name,consumed_product_blend,consumed_birla_fibre_name,consumed_product_classification,consumed_count_value)
--- Insert into prod_26_may.stocktemp2(shipment_id,consume_product_qty,stock_product_uom)
-SELECT 	s.shipment_id,
-	(select invoice_number from shipment where shipment_id = sl.shipment_id limit 1) as Supplier_invoice_number,
-    (select company_name from company where company_id = sl.supplier_company_key_id limit 1) as Supplier_company_name,       
-	CASE 
-     when (sl.product_uom = 'kg' and (select count(*) from shipment_product where shipment_id = sp.shipment_id and is_deleted = 0) > 1)  THEN
-        (select (SUM(spl.consume_product_qty)::numeric / 1000.00) as consume_product_qty  from shipment_product_lots where shipment_product_lots.shipment_product_id = sp.shipment_product_id limit 1)
-      when (sl.product_uom = 'Kg' and (select count(*) from shipment_product where shipment_id = sp.shipment_id and is_deleted = 0) > 1)  THEN
-        (select (SUM(spl.consume_product_qty::numeric)   / 1000) as consume_product_qty  from shipment_product_lots where shipment_product_lots.shipment_product_id = sp.shipment_product_id limit 1)  
-        WHEN spl.consume_product_qty is NULL THEN '0'
-        when sl.product_uom = 'kg' then (SUM(spl.consume_product_qty::numeric)  / 1000)
-         when sl.product_uom = 'Kg' then (SUM(spl.consume_product_qty::numeric)  / 1000)
-        ELSE SUM(spl.consume_product_qty)
-    END AS consume_product_qty,
-case 
-	when sl.product_uom = 'kg' then 'Metric Ton'
-    when sl.product_uom = 'Pc' then 'Pieces'
-    when sl.product_uom = 'pcs' then 'Pieces'
-	else sl.product_uom END as stock_product_uom,
-    p.product_name as consumed_product_name,
-	sl.blend_percentage as consumed_product_blend,
-    p.birla_fibre_name as consumed_birla_fibre_name,
-    p.product_classification as consumed_product_classification,
-    p.count_value as consumed_count_value
-    
-    
-		FROM shipment s 
-        LEFT JOIN shipment_product sp ON sp.shipment_id = s.shipment_id and sp.is_deleted = 0
-        LEFT JOIN shipment_product_lots spl ON  sp.shipment_product_id = spl.shipment_product_id  AND spl.is_deleted = 0
-       
-        LEFT JOIN stock_lots sl ON  spl.consume_stock_lot_id = sl.stock_lot_id  AND spl.is_deleted = 0
-		LEFT JOIN product p ON p.product_id = sl.product_id 
-       where sp.is_deleted = 0 AND spl.is_deleted = 0 AND s.is_deleted = 0
-        group by s.shipment_id,sl.shipment_id,sp.shipment_id
-        ,sl.supplier_company_key_id,sl.product_uom
-		,sp.shipment_product_id,spl.consume_product_qty,p.product_name,p.birla_fibre_name,p.product_classification, p.count_value,sl.blend_percentage;
-    
-   select distinct st1.shipment_id, trc_rep.*,  
+
+WITH RankedShipments AS (
+    SELECT 
+        s.shipment_id,
+        (SELECT invoice_number FROM shipment WHERE shipment_id = sl.shipment_id LIMIT 1) AS Supplier_invoice_number,
+        (SELECT company_name FROM company WHERE company_id = sl.supplier_company_key_id LIMIT 1) AS Supplier_company_name,
+        CASE 
+            WHEN sl.product_uom = 'kg' AND (SELECT COUNT(*) FROM shipment_product WHERE shipment_id = sp.shipment_id AND is_deleted = 0) > 1 THEN
+                (SELECT SUM(spl.consume_product_qty)::numeric / 1000.00 FROM shipment_product_lots WHERE shipment_product_lots.shipment_product_id = sp.shipment_product_id LIMIT 1)
+            WHEN sl.product_uom = 'Kg' AND (SELECT COUNT(*) FROM shipment_product WHERE shipment_id = sp.shipment_id AND is_deleted = 0) > 1 THEN
+                (SELECT SUM(spl.consume_product_qty::numeric) / 1000 FROM shipment_product_lots WHERE shipment_product_lots.shipment_product_id = sp.shipment_product_id LIMIT 1)
+            WHEN spl.consume_product_qty IS NULL THEN '0'
+            WHEN sl.product_uom IN ('kg', 'Kg') THEN SUM(spl.consume_product_qty::numeric) / 1000
+            ELSE SUM(spl.consume_product_qty)
+        END AS consume_product_qty,
+        CASE 
+            WHEN sl.product_uom = 'kg' THEN 'Metric Ton'
+            WHEN sl.product_uom IN ('Pc', 'pcs') THEN 'Pieces'
+            ELSE sl.product_uom 
+        END AS stock_product_uom,
+        p.product_name AS consumed_product_name,
+        sl.blend_percentage AS consumed_product_blend,
+        p.birla_fibre_name AS consumed_birla_fibre_name,
+        p.product_classification AS consumed_product_classification,
+        p.count_value AS consumed_count_value,
+        ROW_NUMBER() OVER (PARTITION BY s.shipment_id ORDER BY s.shipment_id DESC) AS rn
+    FROM shipment s
+    LEFT JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
+    LEFT JOIN shipment_product_lots spl ON sp.shipment_product_id = spl.shipment_product_id AND spl.is_deleted = 0
+    LEFT JOIN stock_lots sl ON spl.consume_stock_lot_id = sl.stock_lot_id AND spl.is_deleted = 0
+    LEFT JOIN product p ON p.product_id = sl.product_id
+  --  WHERE sp.is_deleted = 0 AND spl.is_deleted = 0 AND s.is_deleted = 0
+    GROUP BY s.shipment_id, sl.shipment_id, sp.shipment_id, sl.supplier_company_key_id, sl.product_uom, sp.shipment_product_id, spl.consume_product_qty, p.product_name, p.birla_fibre_name, p.product_classification, p.count_value, sl.blend_percentage
+)
+INSERT INTO stocktemp2 (
+    shipment_id, Supplier_invoice_number, Supplier_company_name, consume_product_qty, stock_product_uom, consumed_product_name, consumed_product_blend, consumed_birla_fibre_name, consumed_product_classification, consumed_count_value
+)
+SELECT 
+    shipment_id, Supplier_invoice_number, Supplier_company_name, consume_product_qty, stock_product_uom, consumed_product_name, consumed_product_blend, consumed_birla_fibre_name, consumed_product_classification, consumed_count_value
+FROM RankedShipments
+WHERE rn = 1
+ORDER BY shipment_id DESC;
+   select distinct trc_rep.*,  
    
    st1.Supplier_invoice_number,st1.Supplier_company_name,
    CASE
@@ -443,7 +447,7 @@ case
 	 ELSE st1.consume_product_qty
     END AS consume_product_qty,
     st1.stock_product_uom,st1.consumed_product_name,st1.consumed_product_blend,st1.consumed_birla_fibre_name,st1.consumed_product_classification,st1.consumed_count_value
-    from trc_rep  JOIN stocktemp2 as st1 ON st1.shipment_id = trc_rep.shipment_id where trc_rep.is_deleted = 0;
+    from trc_rep  JOIN stocktemp2 as st1 ON st1.shipment_id = trc_rep.shipment_id where trc_rep.is_deleted = 0 order by trc_rep.shipment_id ASC;
 `,
         {
             
@@ -455,7 +459,7 @@ case
 }
 
 const getAdminUserData = async () => {
-    const res = await sequelize.query(`SELECT ROW_NUMBER() OVER (ORDER BY u.user_id ASC) AS  s_no , vc.company_name, 
+    const res = await sequelize.query(`SELECT ROW_NUMBER() OVER (ORDER BY c.company_id ASC) AS  s_no , vc.company_name, 
 (CASE 
                     WHEN (vc.company_type_id = 9 ) THEN 
 						concat(vc.company_type_name,' - ',(SELECT STRING_AGG(cr.company_rolename , ', 'ORDER BY cr.company_role_id ASC )
@@ -478,7 +482,7 @@ concat(u.first_name ,' ',u.last_name) as name, u.email,u.is_dummy, u.phone_numbe
 u.user_type as user_role 
 
 FROM vw_companies vc , company c , users u
-where vc.company_id= c.company_id and vc.company_key_id = u.company_key_id and u.is_deleted = 0 and c.is_deleted=0;`, {
+where vc.company_id= c.company_id and vc.company_key_id = u.company_key_id and u.is_deleted = 0 and c.is_deleted=0 order by c.company_id ASC;`, {
         type: QueryTypes.SELECT
     })
 
@@ -493,12 +497,18 @@ const getAdminProductData = async () => {
     product_description,
     product_type_name,
     product_qty,
-    product_uom
+    product_uom,
+	birla_fibre_name,
+	count_value,
+	product_classification
 FROM (
     SELECT 
         p.product_name,
         p.product_description,
         pt.product_type_name,
+	p.birla_fibre_name,
+	p.count_value,
+	p.product_classification,
         SUM(
             CASE 
                 WHEN sp.product_uom = 'kg' THEN (sp.product_qty / 1000)
@@ -530,9 +540,13 @@ FROM (
         356,381,387,388,389,390,391,393,399,421,422,423,424,425,426,427,433,435,436,437,452,456,462,567,571,581,
         582,729,730,736,741
     )
-    GROUP BY p.product_name, sp.product_uom, pt.product_type_name,p.product_description
+    GROUP BY p.product_name, sp.product_uom, pt.product_type_name,p.product_description,p.birla_fibre_name,
+	p.count_value,
+	p.product_classification
 ) AS shippedproduct_temp
-GROUP BY product_name, product_uom, product_type_name,product_description,product_qty
+GROUP BY product_name, product_uom, product_type_name,product_description,product_qty,birla_fibre_name,
+	count_value,
+	product_classification
 HAVING product_name <> ''
 ORDER BY s_no,product_qty DESC`, {
         type: QueryTypes.SELECT
@@ -611,7 +625,7 @@ const getOrderShipmentData = async () => {
     INNER JOIN product p ON p.product_id = sp.product_id
     
 	WHERE 
-		orders.is_deleted = 0 and s.is_rejected=0 and s.is_deleted=0 and s.is_cancelled=0 
+		orders.is_deleted = 0 and s.is_rejected=0 and s.is_deleted=0 
 			
 		Order by orders.created_date DESC`, { 
         type: QueryTypes.SELECT 

@@ -89,9 +89,9 @@ const patchShipment = async (value) => {
 const deleteShipment = async (value) => {
   await sequelize.transaction(async (t) => {
     await shipmentDAO.deleteShipment(value, t);
-    await shipmentDAO.deleteShipmentProducts(value);
+    await shipmentDAO.deleteShipmentProducts(value, t);
     // throw(new APIError(404, "err"))
-    await shipmentDAO.deleteShipmentLots(value);
+    await shipmentDAO.deleteShipmentLots(value, t);
   });
 };
 const unlinkShipment = async (value) => {
@@ -4113,6 +4113,7 @@ const registerShipmentsForblockChain = async (value) => {
     //console.log('blockchainPayload',obj2 ) 
     const auditResult = await AuditTrailDAO.registerShipmentOnBlockchain(obj2)
     console.log('blockchainPayload', auditResult)
+   // throw new APIError(httpStatus.SERVICE_UNAVAILABLE, `Blockchain Error: Please contact GreenTrack support at "gt.support@adityabirla.com"`);
     if (auditResult.status != 200) {
       throw new APIError(httpStatus.SERVICE_UNAVAILABLE, `Blockchain Error: Please contact GreenTrack support at "gt.support@adityabirla.com"`);
     }
