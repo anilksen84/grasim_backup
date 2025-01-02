@@ -10,8 +10,7 @@ const getAllBanners = async (searchText, pageSize, recordStartCount) => {
                                             end_time,
                                             is_visible_to_all,
                                             CASE 
-                                                WHEN (DATE_PART('day', start_time - current_date) <= 1)
-                                                and (DATE_PART('day', end_time - current_date) >= 0)
+                                                WHEN DATE(now()+ interval '5 hours 30 minutes') between start_time AND end_time
                                                 then 'LIVE'
                                                 ELSE 'CLOSED'
                                             END AS banner_status
@@ -86,10 +85,10 @@ const deleteBanner = async (bannerId, userId) => {
 }
 
 const getBannersForIntegratedPlayer = async (companyId) => {
-    return await sequelize.query(`SELECT * from banner where ( DATE_PART('day', start_time - current_date) <= 1) and       
-                                    (end_time is null or (DATE_PART('day', end_time - current_date) >= 0)) and is_deleted = 0 and is_visible_to_all = 1
+    return await sequelize.query(`SELECT * from banner where DATE(now()+ interval '5 hours 30 minutes') between start_time AND end_time
+                                                 and is_deleted = 0 and is_visible_to_all = 1
                                 UNION
-SELECT b.* from banner b, banner_company_type_map bctm WHERE b.banner_id = bctm.banner_id and (DATE_PART('day', start_time - current_date) <= 1) and (end_time is null or (DATE_PART('day', end_time - current_date) >= 0))
+SELECT b.* from banner b, banner_company_type_map bctm WHERE b.banner_id = bctm.banner_id and DATE(now()+ interval '5 hours 30 minutes') between start_time AND end_time
                                       and bctm.is_deleted = 0 and b.is_deleted = 0 and bctm.company_type_id in (select crm.company_role_id from company_roles_mapping crm where crm.company_key_id = $1) order by banner_id DESC;`,
         {
             bind: [companyId],
@@ -98,10 +97,9 @@ SELECT b.* from banner b, banner_company_type_map bctm WHERE b.banner_id = bctm.
 }
 
 const getBannersByCompanyId = async (companyId) => {
-    return await sequelize.query(`SELECT * from banner where ( DATE_PART('day', start_time - current_date) <= 1) and       
-                                    (end_time is null or (DATE_PART('day', end_time - current_date) >= 0)) and is_deleted = 0 and is_visible_to_all = 1
+    return await sequelize.query(`SELECT * from banner where DATE(now()+ interval '5 hours 30 minutes') between start_time AND end_time and is_deleted = 0 and is_visible_to_all = 1
                                 UNION
-SELECT b.* from banner b, banner_company_type_map bctm WHERE b.banner_id = bctm.banner_id and (DATE_PART('day', start_time - current_date) <= 1) and (end_time is null or (DATE_PART('day', end_time - current_date) >= 0))
+SELECT b.* from banner b, banner_company_type_map bctm WHERE b.banner_id = bctm.banner_id and DATE(now()+ interval '5 hours 30 minutes') between start_time AND end_time
                                       and bctm.is_deleted = 0 and b.is_deleted = 0 and bctm.company_type_id = $1 order by banner_id DESC;`,
         {
             bind: [companyId],
