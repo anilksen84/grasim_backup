@@ -148,7 +148,7 @@ const getProductsForOrderCatalogue = async (value) => {
                                  SELECT company_role_id FROM company_roles_mapping
                                           WHERE company_key_id= $buyerCompanyKeyId AND is_deleted = 0
                                                   )
-                                      AND map_type='ORP'
+                                      AND map_type='ORP'  AND is_deleted = 0
                                                )
              
                                 AND pd.is_deleted=0`,
@@ -307,7 +307,6 @@ const getBirlaFibreType = async (value) => {
 }
 
 const getShipmentCatalogueProducts = async (companyId) => {
-    console.log("companyIdv",companyId)
     return await sequelize.query(
       `SELECT DISTINCT p.product_name, pt.product_type_name 
 FROM product p , product_type pt
@@ -315,9 +314,9 @@ FROM product p , product_type pt
 										SELECT DISTINCT product_type_id FROM product_access_map 
 											WHERE company_type_id IN (
 													SELECT company_role_id FROM company_roles_mapping 
-														WHERE company_key_id=$1
+														WHERE company_key_id=$1 and is_deleted =0
 											) 
-                                            AND map_type= 'SHP'
+                                            AND map_type= 'SHP'  and is_deleted = 0
 									)
                                     
 					AND p.is_deleted=0 
