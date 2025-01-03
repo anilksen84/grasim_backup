@@ -4347,7 +4347,7 @@ const getBuyerCompanies = async (value) => {
   const res = await sequelize.query(
     `	SELECT DISTINCT vwc.company_key_id,vwc.company_name,vwc.company_type_shortname , vwc.company_type_name 
 		FROM vw_companies vwc 
-		INNER JOIN company_roles_mapping crm ON crm.company_key_id = vwc.company_key_id
+		INNER JOIN company_roles_mapping crm ON crm.company_key_id = vwc.company_key_id and crm.is_deleted = 0
         INNER JOIN company c ON c.company_id = vwc.company_key_id
 		WHERE crm.company_role_id IN (
 							
@@ -4355,7 +4355,7 @@ const getBuyerCompanies = async (value) => {
 								WHERE access_company_type_id IN (
 									
 									SELECT company_role_id FROM company_roles_mapping 
-										WHERE company_key_id=$companyKeyId)
+										WHERE company_key_id=$companyKeyId and is_deleted = 0)
 						) AND vwc.is_external = 0 AND vwc.company_key_id <> $companyKeyId
                         AND  c.is_active = 1 AND vwc.company_key_id <> 1636
                         ${value.companyTypeId == 5 ? "AND vwc.company_type_name <> 'Trader'" : ""}
@@ -4363,7 +4363,7 @@ const getBuyerCompanies = async (value) => {
 	SELECT vwc1.company_key_id, vwc1.company_name, vwc1.company_type_shortname , vwc1.company_type_name 
 		FROM vw_companies vwc1
         INNER JOIN company_vendor_mapping cvm ON vwc1.company_key_id = cvm.vendor_company_key_id
-        AND vwc1.is_external = 1 AND cvm.company_key_id=$companyKeyId
+        AND vwc1.is_external = 1 AND cvm.company_key_id=$companyKeyId AND cvm.is_deleted = 0
         AND vwc1.company_key_id <> $companyKeyId 
         ${value.companyTypeId == 5 ? "AND vwc1.company_type_name <> 'Trader'" : ""} ORDER BY company_name;`,
     {
