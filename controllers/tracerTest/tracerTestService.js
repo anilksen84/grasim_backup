@@ -436,7 +436,7 @@ const createTRF = async (values) => {
     updatedSanitizedBrandName = await tracerTestDAO.getSanitizedOtherBrandName({
       other_brandname: values.other_brandname,
     });
-  else if (values.brand_name == "Others" && values.other_brand_name != "")
+  else if (values.brand_name == "Others" && values.other_brandname != "")
     updatedSanitizedBrandName = values.other_brandname;
   else if (values.brand_name == "Nitro Clothing, Delhi")
     updatedSanitizedBrandName = "Nitro Clothing";
@@ -483,6 +483,7 @@ const createTRFDocument = async (values) => {
 
 //Service to UPDATE a TRF details
 const editTRF = async (values) => {
+  //console.log('errorCheck',values)
   var checkBrandNameExists = 0;
   var checkOtherBrandNameExists = 0;
   var updatedSanitizedBrandName = "";
@@ -494,7 +495,7 @@ const editTRF = async (values) => {
   //check if the Other brand Name Exists
   else
     checkOtherBrandNameExists = await tracerTestDAO.checkExistsOtherBrandName({
-      other_brand_name: values.other_brand_name,
+      other_brandname: values.other_brandname,
     });
   if (checkBrandNameExists > 0)// IF the brand Name Exists get it's Sanitized Brand Name
     updatedSanitizedBrandName = await tracerTestDAO.getSanitizedBrandName({
@@ -502,10 +503,10 @@ const editTRF = async (values) => {
     });
   else if (checkOtherBrandNameExists > 0)
     updatedSanitizedBrandName = await tracerTestDAO.getSanitizedOtherBrandName({
-      other_brand_name: values.other_brand_name,
+      other_brandname: values.other_brandname,
     });
-  else if (values.brand_name == "Others" && values.other_brand_name != "")
-    updatedSanitizedBrandName = values.other_brand_name;
+  else if (values.brand_name == "Others" && values.other_brandname != "")
+    updatedSanitizedBrandName = values.other_brandname;
   else if (values.brand_name == "Nitro Clothing, Delhi")
     updatedSanitizedBrandName = "Nitro Clothing";
   else if (values.brand_name == "John Lewis Partnership")
