@@ -606,7 +606,7 @@ const checkOrderNoDuplicate = async (value) => {
 // this query for check duplicate order no
 const uploadOrder = async (value, companyId, userId) => {
   //const companyId = req.user.companyId
-  console.log('value', value)
+  //console.log('value', value)
   //await orderDAO.deleteCsvData(value);
   var err_message
 
@@ -626,7 +626,7 @@ const uploadOrder = async (value, companyId, userId) => {
   const length = value.entities.length
   const entities = value.entities
 
-  console.log('length', entities)
+  //console.log('length', entities)
 
   if (length < 1) {
 
@@ -668,7 +668,7 @@ const uploadOrder = async (value, companyId, userId) => {
       entities[i].product_unit = getProductUom[0].product_uom // TODO: TO BE FETCHED FROM PRODUCT MASTER
     }
 
-    console.log('product unit',entities[i].product_unit)
+    //console.log('product unit',entities[i].product_unit)
 
     const supplierCompanyId = await orderDAO.getCompanyKeyIdFromCompanyName({ supplierCompanyName: entities[i].supplier_company_name })
 
@@ -763,14 +763,14 @@ const uploadOrder = async (value, companyId, userId) => {
       let checkPurchaseAndSupplierCount = value.getByPurchaseOrderAndSupplierCompanyName(entities[i].purchase_order, entities[i].supplier_company_name)
 
       if (checkPurchaseAndSupplierCount.length < 2) {
-        var err_message = 'Row Number # ' + rowcount + ' Invoice No #' + entities[i].purchase_order + ' already exists # ' + entities[i].supplier_company_name;
+        var err_message = 'Row Number # ' + rowcount + ' PO No. #' + entities[i].purchase_order + ' already exists # ' + entities[i].supplier_company_name;
         err_message = { rowcount: err_message }
         errors.push(err_message);
       }
     }
     else if (checkExists12 > 0) {
 
-      var err_message = 'Row Number # ' + rowcount + ' Invoice number already exits #  ' + entities[i].purchase_order;
+      var err_message = 'Row Number # ' + rowcount + ' PO No. already exits #  ' + entities[i].purchase_order;
       err_message = { rowcount: err_message }
       errors.push(err_message);
 
