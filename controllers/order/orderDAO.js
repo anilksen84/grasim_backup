@@ -1550,9 +1550,9 @@ const getProductUomCount = async (value) => {
 }
 
 const getOrderCountWithOrderNumber = async (value) => {
-    console.log('weHere', value)
+    //console.log('weHere', value)
     const res = await sequelize.query(`SELECT COUNT(*) FROM orders
-    WHERE order_number = $purchaseOrder and order_company_key_id  =  $companyKeyId and is_deleted=0`,
+    WHERE order_number = $purchaseOrder and order_company_key_id  =  $companyKeyId and is_deleted=0 and is_cancelled = 0`,
         {
             bind: value,
             type: QueryTypes.SELECT
