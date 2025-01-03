@@ -4355,7 +4355,7 @@ const getBuyerCompanies = async (value) => {
 								WHERE access_company_type_id IN (
 									
 									SELECT company_role_id FROM company_roles_mapping 
-										WHERE company_key_id=$companyKeyId)
+										WHERE company_key_id=$companyKeyId and is_deleted = 0)
 						) AND vwc.is_external = 0 AND vwc.company_key_id <> $companyKeyId
                         AND  c.is_active = 1 AND vwc.company_key_id <> 1636
                         ${value.companyTypeId == 5 ? "AND vwc.company_type_name <> 'Trader'" : ""}

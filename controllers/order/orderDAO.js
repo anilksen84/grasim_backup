@@ -1349,7 +1349,7 @@ const getSupplierCompanies = async (value) => {
         WHERE crm.company_role_id IN (SELECT access_company_type_id FROM company_type_access_map 
                                 WHERE company_type_id IN (
                                     SELECT company_role_id FROM company_roles_mapping 
-                                        WHERE company_key_id=$companyKeyId)) 
+                                        WHERE company_key_id=$companyKeyId and is_deleted = 0)) 
                 AND vwc.company_name is not null 
                 AND  c.is_active = 1
                 ${value.companyTypeId === 6 ? `AND vwc.company_type_name NOT IN ('Flatknitter', 'Yarn Dyeing') AND crm.company_role_id IN (SELECT company_role_id FROM company_roles_mapping WHERE company_role_id <> 12 AND company_role_id <> 13)` : ''}
