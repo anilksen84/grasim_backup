@@ -886,9 +886,9 @@ const uploadOrder = async (value, companyId, userId) => {
 
               const linkedOrderId = await orderDAO.getOrderIdByOrderNumberCSV({ linkPurchaseOrder: entities[i].link_purchase_order, companyKeyId: companyId })
 
-              const linkedCompanyKeyId = await orderDAO.getOrderCompanyIdBylinkedNumber({ linkedOrderId: linkedOrderId })
-              console.log("KHANSSS", linkedCompanyKeyId)
+              // console.log("KHANSSS", linkedCompanyKeyId)
               if (linkedOrderId > 0) {
+                const linkedCompanyKeyId = await orderDAO.getOrderCompanyIdBylinkedNumber({ linkedOrderId: linkedOrderId })
                 console.log("KHANSLINKING", linkedCompanyKeyId, linkedOrderId)
                 await linkOrder(orderId, companyId, linkedOrderId, linkedCompanyKeyId, userId)
 
