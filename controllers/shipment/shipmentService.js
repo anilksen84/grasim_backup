@@ -4260,6 +4260,7 @@ const registerBulkUploadShipmentsForblockChain = async (value) => {
     }
 
   }
+  return true;
 
 }
 
@@ -4836,8 +4837,10 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId) => {
       // console.log(errors?.length === 0, errors?.length, "errors in upload", errors);
       // HERE WE HAVE TO VALIDATE FOR MIN AND MAX
       if (errors?.length === 0) {
-        let shipment_formula_id = await getNextIdToInsert('shipment_formula_id', 'shipment_formula');
+        
+          let shipment_formula_id = await getNextIdToInsert('shipment_formula_id', 'shipment_formula');
         let shipment_formula_data = [];
+        if(companyTypeId!==1){
         for (const shipmentProductWithLot of mapInvoiceNumberAndProductName.values()) {
           const lotWithMaxBlendPercentage = shipmentProductLots
             .filter((product) => product.shipment_product_id === shipmentProductWithLot?.shipment_product_id)
@@ -4915,7 +4918,7 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId) => {
             }
           }
         }
-
+      }
         if (errors?.length === 0) {
           const values = shipmentProductLots.map(() => '(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').join(', ');
           // Flatten the array of products binding

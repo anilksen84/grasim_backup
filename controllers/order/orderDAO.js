@@ -1655,7 +1655,7 @@ const getCountOrderByOrderNumber = async (value) => {
     console.log("KHANS0000", value)
     const res = await sequelize.query(`SELECT COUNT(*) from orders 
                                         WHERE order_number = $linkPurchaseOrder
-                                        AND supplier_company_key_id=$companyKeyId and is_deleted =0`,
+                                        AND supplier_company_key_id=$companyKeyId and is_deleted =0 and is_fulfilled = 0`,
         {
             bind: value,
             type: QueryTypes.SELECT

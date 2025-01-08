@@ -183,7 +183,7 @@ const uploadFile = async (req, res) => {
         if (workbook.SheetNames.length > 1) {
             res.status(412).send({
                 success: false,
-                errors: "Multiple sheets are not allowed. ONLY 1 sheet with the default format is allowed. "
+                errors: [{error: "Multiple sheets are not allowed. ONLY 1 sheet with the default format is allowed. "}]
             })
             return
         }
@@ -199,7 +199,7 @@ const uploadFile = async (req, res) => {
             if (typeof header === 'undefined') {
                 res.status(412).send({
                     success: false,
-                    errors: "Please do not change the file header. Only default column headings are allowed. To proceed, consider re-downloading the file and Uploading again."
+                    errors: [{error: "Please do not change the file header. Only default column headings are allowed. To proceed, consider re-downloading the file and Uploading again."}]
                 })
                 await uploadService.deleteFile(uploadPath)
                 return false
@@ -228,7 +228,7 @@ const uploadFile = async (req, res) => {
     if (headers.length === 0) {
         res.status(412).send({
             success: false,
-            errors: "Blank file is not allowed. Please use default format to proceed. "
+            errors: [{error: "Blank file is not allowed. Please use default format to proceed. "}]
         })
         await uploadService.deleteFile(uploadPath)
         return
@@ -237,7 +237,7 @@ const uploadFile = async (req, res) => {
     if (rows.length > 100) {
         res.status(412).send({
             success: false,
-            errors: "Only up to 100 rows are allowed in a file. To add more, please upload in a separate file. "
+            errors: [{error: "Only up to 100 rows are allowed in a file. To add more, please upload in a separate file. "}]
         })
         await uploadService.deleteFile(uploadPath)
         return
