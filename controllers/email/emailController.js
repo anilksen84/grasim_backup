@@ -59,7 +59,7 @@ const sendEmail = async (data) => {
     var registerCcMaillist = 'greentrack@adityabirla.com,gt.support@adityabirla.com';
 
     var mailOptions = {}
-
+    // console.log("data check -----> " , data)
 
     // SENDING DIFFERENT EMAILS ON THE BASIS OF THE SUBJECT
     switch (data.subject) {
@@ -84,7 +84,7 @@ const sendEmail = async (data) => {
                 mailOptions = {
                     to: data.email,
                     from: '"Green Track" <greentrack@adityabirla.com>',
-                    cc: "birlatest.in@adityabirla.com,greentrack@adityabirla.com,gt.support@adityabirla.com",
+                    cc: "birlatest.cn@adityabirla.com,greentrack@adityabirla.com,gt.support@adityabirla.com",
                     subject: data.subject,
                     // html: mustache.render(template, data),
                     html: mustache.render(template, {...data, imageSrc}),
@@ -116,7 +116,7 @@ const sendEmail = async (data) => {
                 mailOptions = {
                     to: data.email,
                     from: '"Green Track" <greentrack@adityabirla.com>',
-                    cc: "birlatest.in@adityabirla.com,greentrack@adityabirla.com,gt.support@adityabirla.com",
+                    cc: "birlatest.cn@adityabirla.com,greentrack@adityabirla.com,gt.support@adityabirla.com",
                     subject: data.subject,
                     // html: mustache.render(template, data),
                     html: mustache.render(template, {...data, imageSrc}),
@@ -147,7 +147,7 @@ const sendEmail = async (data) => {
                 mailOptions = {
                     to: data.email,
                     from: '"Green Track" <greentrack@adityabirla.com>',
-                    cc: "birlatest.in@adityabirla.com,greentrack@adityabirla.com,gt.support@adityabirla.com",
+                    cc: "birlatest.cn@adityabirla.com,greentrack@adityabirla.com,gt.support@adityabirla.com",
                     subject: data.subject,
                     // html: mustache.render(template, data),
                     html: mustache.render(template, {...data, imageSrc}),
@@ -160,7 +160,7 @@ const sendEmail = async (data) => {
             }
             break
         case EMAIL_SUBJECTS.TRF_REJECTED:
-            if (data.tracer_region === "India") {
+            if (data.tracerRegion === "India") {
                 mailOptions = {
                     to: data.email,
                     from: '"Green Track" <greentrack@adityabirla.com>',
@@ -179,7 +179,7 @@ const sendEmail = async (data) => {
                 mailOptions = {
                     to: data.email,
                     from: '"Green Track" <greentrack@adityabirla.com>',
-                    cc: "birlatest.in@adityabirla.com,greentrack@adityabirla.com,gt.support@adityabirla.com",
+                    cc: "birlatest.cn@adityabirla.com,greentrack@adityabirla.com,gt.support@adityabirla.com",
                     subject: data.subject,
                     // html: mustache.render(template, data),
                     html: mustache.render(template, {...data, imageSrc}),
