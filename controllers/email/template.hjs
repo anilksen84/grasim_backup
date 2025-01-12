@@ -1641,7 +1641,10 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 "
                                                                             >   
                                                                                 
-                                                                                <b>IMPORTANT:</b> Please ensure that you change your password immediately on first login using “Change Password” section<br/> 
+                                                                                <b>IMPORTANT:</b> Post login with the temporary password (mentioned above) you will be redirected to the update password screen. Please ensure that you change your password immediately to activate your account. The new password must follow the below mentioned criteria: <br/>  
+                                                                                                1.	Password must be between 8 to 16 characters.<br/> 
+                                                                                                2.	Must contain at least 1 uppercase letter, 1 lowercase letter, 1 number and 1 special character (! @ # $ % ^ & * ( ) - _ = + \ | [ ] { } ; : / ? . > ~).<br/> 
+                                                                                    <br/> 
                                                                             </p>
                                                                             <p
                                                                                 style="
