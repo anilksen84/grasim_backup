@@ -26,8 +26,6 @@ export const checkIfSomethingExists = async (table_name, column_name, value) => 
 }
 
 export const checkIfSomethingExists2 = async (table_name, column_name, value) => {
-
-export const checkIfSomethingExists = async (table_name, column_name, value) => {
     const data = await sequelize.query(`SELECT COUNT(*) AS count FROM ${table_name} 
                                         WHERE LOWER(${column_name}) = LOWER($value) 
                                         AND is_deleted = 0;`, {
