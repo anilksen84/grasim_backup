@@ -1496,7 +1496,7 @@ const getLinkForestId = async (value) => {
 const getShipmentCountIsAdded = async (value, t) => {
   const res = await sequelize.query(
     `SELECT  COUNT(*) FROM shipment 
-    WHERE invoice_number = $invoiceNumber and is_deleted = 0 and is_cancelled = 0 and created_by = $userId and created_date <= NOW() - INTERVAL '1 MINUTE'`,
+    WHERE LOWER(invoice_number) = LOWER($invoiceNumber) and is_deleted = 0 and is_cancelled = 0 and created_by = $userId and created_date <= NOW() - INTERVAL '1 MINUTE'`,
     {
       bind: value,
       type: QueryTypes.SELECT,
@@ -4185,7 +4185,7 @@ WHERE ext_vendor_shipment_id = $shipmentProductId AND evsp.is_deleted=0;
 const checkDuplicateInvoiceShipment = async (value) => {
   return await sequelize.query(
     `SELECT COUNT(*) FROM shipment 
-    WHERE 	invoice_number = $invoice_number and is_deleted=0 and is_cancelled=0
+    WHERE 	LOWER(invoice_number) = LOWER($invoice_number) and is_deleted=0 and is_cancelled=0
             AND seller_company_key_id = $seller_company_key_id and created_date <= NOW() - INTERVAL '2 MINUTE';`,
     {
       bind: value,
@@ -4660,7 +4660,7 @@ const getProductCategoryTypeId = async (value) => {
 const checkProductExists = async (value) => {
   const res = await sequelize.query(
     `SELECT COUNT(*) FROM product
-    WHERE TRIM(product_name) = $productName and is_deleted =0`,
+    WHERE LOWER(TRIM(product_name)) = LOWER($productName) and is_deleted =0`,
     {
       bind: value,
       type: QueryTypes.SELECT,

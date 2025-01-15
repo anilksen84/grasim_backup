@@ -15,6 +15,7 @@ class UserEntityMapper extends IEntityMapper {
         userEntity.first_name = data.firstName;
         userEntity.last_name = data.lastName
         userEntity.email = data.email
+        userEntity.emailAddress = data.emailAddress
         userEntity.password = data.hash
         userEntity.company_key_id = data.companyKeyId
         userEntity.company_id = data.companyId

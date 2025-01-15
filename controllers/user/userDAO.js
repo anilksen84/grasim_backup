@@ -17,10 +17,10 @@ const getAllUsers = async (search_text, page_size, recordStartCount) => {
                                             INNER JOIN vw_companies vwc ON vwc.company_key_id = u.company_key_id
                                             WHERE 	u.is_deleted=0 
                                             and vwc.is_active = 1 
-                                             AND (vwc.company_name ILIKE concat( $3::varchar, '%')
-                                                OR u.first_name ILIKE concat( $3::varchar, '%')
-                                                OR u.last_name ILIKE concat( $3::varchar, '%')
-                                                OR u.email ILIKE concat( $3::varchar, '%')
+                                             AND (vwc.company_name ILIKE concat('%', $3::varchar, '%')
+                                                OR u.first_name ILIKE concat('%', $3::varchar, '%')
+                                                OR u.last_name ILIKE concat('%', $3::varchar, '%')
+                                                OR u.email ILIKE concat('%', $3::varchar, '%')
                                                 )
                                             ORDER BY u.user_id desc
                                              LIMIT $1 OFFSET $2`, {
@@ -49,10 +49,10 @@ const getAllUsersListing = async (search_text, page_size, recordStartCount, comp
                                             INNER JOIN vw_companies vwc ON vwc.company_key_id = u.company_key_id
                                             WHERE 	u.is_deleted=0 
                                             and vwc.is_active = 1 and u.company_key_id= $4
-                                             AND (vwc.company_name ILIKE concat( $3::varchar, '%')
-                                                OR u.first_name ILIKE concat($3::varchar, '%')
-                                                OR u.last_name ILIKE concat($3::varchar, '%')
-                                                OR u.email ILIKE concat($3::varchar, '%')
+                                             AND (vwc.company_name ILIKE concat('%', $3::varchar, '%')
+                                                OR u.first_name ILIKE concat('%', $3::varchar, '%')
+                                                OR u.last_name ILIKE concat('%', $3::varchar, '%')
+                                                OR u.email ILIKE concat('%', $3::varchar, '%')
                                                 )
                                             ORDER BY u.first_name
                                              LIMIT $1 OFFSET $2`, {
@@ -69,10 +69,10 @@ const getAllUsersListingCount = async (search_text, companyId) => {
                                             INNER JOIN vw_companies vwc ON vwc.company_key_id = u.company_key_id
                                             WHERE 	u.is_deleted=0 
                                             and vwc.is_active = 1 and u.company_key_id= $2
-                                             AND (vwc.company_name ILIKE concat( $1::varchar, '%')
-                                                OR u.first_name ILIKE concat( $1::varchar, '%')
-                                                OR u.last_name ILIKE concat( $1::varchar, '%')
-                                                OR u.email ILIKE concat( $1::varchar, '%')
+                                             AND (vwc.company_name ILIKE concat('%', $1::varchar, '%')
+                                                OR u.first_name ILIKE concat('%', $1::varchar, '%')
+                                                OR u.last_name ILIKE concat('%', $1::varchar, '%')
+                                                OR u.email ILIKE concat('%', $1::varchar, '%')
                                                 )`, {
         bind: [search_text, companyId],
         type: QueryTypes.SELECT
@@ -87,10 +87,10 @@ const getTotalUsersCount = async (search_text) => {
                                             INNER JOIN vw_companies vwc ON vwc.company_key_id = u.company_key_id
                                             WHERE 	u.is_deleted=0 
                                             and vwc.is_active = 1 
-                                             AND (vwc.company_name ILIKE concat($1::varchar, '%')
-                                                OR u.first_name ILIKE concat($1::varchar, '%')
-                                                OR u.last_name ILIKE concat($1::varchar, '%')
-                                                OR u.email ILIKE concat($1::varchar, '%')
+                                             AND (vwc.company_name ILIKE concat('%',$1::varchar, '%')
+                                                OR u.first_name ILIKE concat('%',$1::varchar, '%')
+                                                OR u.last_name ILIKE concat('%',$1::varchar, '%')
+                                                OR u.email ILIKE concat('%',$1::varchar, '%')
                                                 );`, {
         bind: [search_text],
         type: QueryTypes.SELECT
@@ -164,10 +164,15 @@ const addUser = async (userEntity) => {
 }
 
 const updateUser = async (userEntity) => {
-    // console.log(userEntity)
+    // console.log('user entity is', userEntity)
     return await sequelize.query(`UPDATE users SET prefix = $prefix,
                                                    first_name = $first_name,
-                                                   last_name = $last_name
+                                                   last_name = $last_name,
+                                                   email = $emailAddress,
+                                                   phone_number = $phone_number,
+                                                   additional_phone = $additional_phone,
+                                                   isd_code = $isd_code,
+                                                   additional_isd_code = $additional_isd_code 
                                                     where user_id = $user_id`,
         {
             bind: userEntity,
@@ -243,7 +248,7 @@ const getPassword = async (userEntity) => {
 
 const checkUser = async (value) => {
     return await sequelize.query(`SELECT COUNT(*) FROM users 
-                                            WHERE email = $email and is_deleted=0 ;`, {
+                                            WHERE LOWER(email) = LOWER($email) and is_deleted=0 ;`, {
         type: QueryTypes.SELECT,
         bind: value
     })

@@ -1552,7 +1552,7 @@ const getProductUomCount = async (value) => {
 const getOrderCountWithOrderNumber = async (value) => {
     //console.log('weHere', value)
     const res = await sequelize.query(`SELECT COUNT(*) FROM orders
-    WHERE order_number = $purchaseOrder and order_company_key_id  =  $companyKeyId and is_deleted=0 and is_cancelled = 0`,
+    WHERE LOWER(order_number) = LOWER($purchaseOrder) and order_company_key_id  =  $companyKeyId and is_deleted=0 and is_cancelled = 0`,
         {
             bind: value,
             type: QueryTypes.SELECT
@@ -1719,7 +1719,7 @@ const checkSameProduct = async (value) => {
 // DAO to check for the duplicate Purchase Order for create and update Order
 const checkPOExists = async (value) => {
     return await sequelize.query(`SELECT COUNT(*) FROM orders 
-                                            WHERE order_number = $orderNumber and is_deleted=0 and order_company_key_id= $companyId;`, {
+                                            WHERE LOWER(order_number) = LOWER($orderNumber) and is_deleted=0 and order_company_key_id= $companyId;`, {
         type: QueryTypes.SELECT,
         bind: value
     })
