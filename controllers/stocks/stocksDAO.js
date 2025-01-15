@@ -243,7 +243,14 @@ const getStockLotsByShipmentProductId = async(results)=>{
         INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = sl.company_key_id
         LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id
         WHERE  
-         ($countValue::varchar IS NULL OR string_to_array(p.count_value, ', ') <@ string_to_array($countValue::varchar, ', ') OR p.product_type_id NOT IN (2,3) OR $shipmentProductTypeId = 5) 
+         ($countValue::varchar IS NULL OR 
+    array(
+        SELECT trim(both ' ' from unnest(string_to_array(p.count_value, ',')))
+    ) <@ 
+    array(
+        SELECT trim(both ' ' from unnest(string_to_array($countValue::varchar, ',')))
+    )
+ OR p.product_type_id NOT IN (2,3) OR $shipmentProductTypeId = 5) 
          AND ($productTypeId = 0 OR p.product_type_id = $productTypeId)
          AND ((p.product_type_id IN (3,4) AND p.product_classification = $productClassification)
          OR (p.product_type_id NOT IN (3,4)))
@@ -284,7 +291,14 @@ const getStockLotsByShipmentProductId = async(results)=>{
         INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = sl.company_key_id
         LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id
         WHERE  
-         ($countValue::varchar IS NULL OR string_to_array(p.count_value, ', ') <@ string_to_array($countValue::varchar, ', ') OR p.product_type_id NOT IN (2,3) OR $shipmentProductTypeId = 5) 
+         ($countValue::varchar IS NULL OR 
+    array(
+        SELECT trim(both ' ' from unnest(string_to_array(p.count_value, ',')))
+    ) <@ 
+    array(
+        SELECT trim(both ' ' from unnest(string_to_array($countValue::varchar, ',')))
+    )
+ OR p.product_type_id NOT IN (2,3) OR $shipmentProductTypeId = 5) 
          AND ($productTypeId = 0 OR p.product_type_id = $productTypeId)
          AND ((p.product_type_id IN (3,4) AND p.product_classification = $productClassification)
          OR (p.product_type_id NOT IN (3,4)))

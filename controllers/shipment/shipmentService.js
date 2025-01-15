@@ -4293,10 +4293,10 @@ const generateAutoOrderCsv = async (shipment, orderId, orderNumber, userId, t) =
 }
 
 const checkSubset = (consumedParam, shippedParam) => {
-  const shippedParamSet = new Set(shippedParam.split(', ').map(item => item.trim()));
-  const consumedParamArr = consumedParam.split(', ').map(item => item.trim());
-  console.log("shippedParamSet", shippedParamSet, "consumedParamArr", consumedParamArr)
-  console.log("shippedParamArr.every(item => consumedParamSet.has(item))", consumedParamArr.every(item => shippedParamSet.has(item)))
+  const shippedParamSet = new Set(shippedParam.split(',').map(item => item.trim()));
+  const consumedParamArr = consumedParam.split(',').map(item => item.trim());
+  // console.log("shippedParamSet", shippedParamSet, "consumedParamArr", consumedParamArr)
+  // console.log("shippedParamArr.every(item => consumedParamSet.has(item))", consumedParamArr.every(item => shippedParamSet.has(item)))
   return consumedParamArr.every(item => shippedParamSet.has(item));
 }
 
