@@ -78,7 +78,7 @@ VALUES ((select MAX(company_bu_id) from company_bu) + 1, $companyId, $companyNam
 
 const checkCompanyExists = async (value) => {
   return await sequelize.query(`SELECT COUNT(*) FROM company 
-                                            WHERE company_name = $companyName and is_deleted=0 ;`, {
+                                            WHERE LOWER(company_name) = LOWER($companyName) and is_deleted=0 ;`, {
     type: QueryTypes.SELECT,
     bind: value
   })
@@ -86,7 +86,7 @@ const checkCompanyExists = async (value) => {
 
 const checkCompanyBuExists = async (value) => {
   console.log(value)
-  return await sequelize.query(`SELECT COUNT(*) FROM company_bu WHERE company_bu_name = $companyName and is_deleted=0;`,
+  return await sequelize.query(`SELECT COUNT(*) FROM company_bu WHERE LOWER(company_bu_name) = LOWER($companyName) and is_deleted=0;`,
     {
       type: QueryTypes.SELECT,
       bind: value
@@ -94,7 +94,7 @@ const checkCompanyBuExists = async (value) => {
 }
 
 const checkUser = async (value) => {
-  return await sequelize.query(`SELECT COUNT(*) from users where email = $email and is_deleted=0`, {
+  return await sequelize.query(`SELECT COUNT(*) from users where LOWER(email) = LOWER($email) and is_deleted=0`, {
     type: QueryTypes.SELECT,
     bind: value
   })

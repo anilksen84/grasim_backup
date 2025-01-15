@@ -7,13 +7,34 @@ const KEYCLOAK_SERVER_URL = process.env.KEYCLOAK_SERVER_URL
 const KEYCLOAK_CLIENT_ID = process.env.KEYCLOAK_CLIENT_ID
 
 // CHECK IF SOMETHING WITH THE NAME EXISTS IN THE SYSTEM
+// export const checkIfSomethingExists = async (table_name, column_name, value) => {
+//     const data = await sequelize.query(`SELECT COUNT(*) FROM ${table_name} 
+//                                         WHERE ${column_name} = '${value}' and is_deleted = 0;`);
+//     // console.log(data[0])
+//     return data[0][0].count != '0';
+// }
+
 export const checkIfSomethingExists = async (table_name, column_name, value) => {
-    const data = await sequelize.query(`SELECT COUNT(*) FROM ${table_name} 
-                                        WHERE ${column_name} = '${value}' and is_deleted = 0;`);
+    const data = await sequelize.query(`SELECT COUNT(*) AS count FROM ${table_name} 
+                                        WHERE ${column_name} = $value
+                                        AND is_deleted = 0;`, {
+        type: sequelize.QueryTypes.SELECT,
+        bind: { value }
+    });
     // console.log(data[0])
-    return data[0][0].count != '0';
+    return data[0].count != '0';
 }
 
+export const checkIfSomethingExists2 = async (table_name, column_name, value) => {
+    const data = await sequelize.query(`SELECT COUNT(*) AS count FROM ${table_name} 
+                                        WHERE LOWER(${column_name}) = LOWER($value) 
+                                        AND is_deleted = 0;`, {
+        type: sequelize.QueryTypes.SELECT,
+        bind: { value }
+    });
+    // console.log(data[0])
+    return data[0].count != '0';
+}
 
 // INTERNAL FUNCTION TO GET NEXT PRODUCT ID FOR INSERTION BY PASSING IN ID AND TABLENAME
 export const getNextIdToInsert = async (_id, table_name) => {

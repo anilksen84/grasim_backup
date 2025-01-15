@@ -895,14 +895,14 @@ const uploadOrder = async (value, companyId, userId) => {
               } else {
                 console.log('err')
                 console.log("KHANSLINKING1")
-                var err_message = 'Row Number # ' + rowcount + ' Link Purchase Order # ' + entities[i].link_purchase_order + ' does not exists for purchase order # ' + entities[i].purchase_order;
+                var err_message = 'Row Number # ' + rowcount + `PO No. # ` + entities[i].purchase_order + ` can't be linked since the mentioned PO # ` + entities[i].link_purchase_order+ ` has already been used. Please update the PO No.`;
                 err_message = { rowcount: err_message }
                 errors.push(err_message);
 
               }
             }
             else {
-              var err_message = 'Row Number # ' + rowcount + ' Link Purchase Order # ' + entities[i].link_purchase_order + ' does not exists for purchase order # ' + entities[i].purchase_order;
+              var err_message = 'Row Number # ' + rowcount + `PO No. # ` + entities[i].purchase_order + ` can't be linked since the mentioned PO # ` + entities[i].link_purchase_order+ ` has already been used. Please update the PO No.`;
               err_message = { rowcount: err_message }
               errors.push(err_message);
             }
