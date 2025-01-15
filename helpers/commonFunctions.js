@@ -16,6 +16,19 @@ const KEYCLOAK_CLIENT_ID = process.env.KEYCLOAK_CLIENT_ID
 
 export const checkIfSomethingExists = async (table_name, column_name, value) => {
     const data = await sequelize.query(`SELECT COUNT(*) AS count FROM ${table_name} 
+                                        WHERE ${column_name} = $value
+                                        AND is_deleted = 0;`, {
+        type: sequelize.QueryTypes.SELECT,
+        bind: { value }
+    });
+    // console.log(data[0])
+    return data[0].count != '0';
+}
+
+export const checkIfSomethingExists2 = async (table_name, column_name, value) => {
+
+export const checkIfSomethingExists = async (table_name, column_name, value) => {
+    const data = await sequelize.query(`SELECT COUNT(*) AS count FROM ${table_name} 
                                         WHERE LOWER(${column_name}) = LOWER($value) 
                                         AND is_deleted = 0;`, {
         type: sequelize.QueryTypes.SELECT,

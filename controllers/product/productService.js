@@ -1,4 +1,4 @@
-import { checkIfSomethingExists, getNextIdToInsert } from '../../helpers/commonFunctions.js';
+import { checkIfSomethingExists, checkIfSomethingExists2, getNextIdToInsert } from '../../helpers/commonFunctions.js';
 import { APIError } from "../../utils/api-error.js"
 import BirlaFibreDTOMapper from '../../utils/dtoMapper/BirlaFibreDTOMapper.js';
 import ProductDTOMapper from '../../utils/dtoMapper/ProductDTOMapper.js';
@@ -80,7 +80,8 @@ const updateProduct = async (_product) => {
 
 const addProduct = async (result) => {
     // CHECKING IF PRODUCT WITH THE SAME NAME EXISTS OR NOT
-    const productExists = await checkIfSomethingExists("product", "product_name", result.productName) // TO CHECK IF PRODUCT EXISTS 
+    // const productExists = await checkIfSomethingExists("product", "product_name", result.productName) // TO CHECK IF PRODUCT EXISTS 
+    const productExists = await checkIfSomethingExists2("product", "product_name", result.productName) // TO CHECK IF PRODUCT EXISTS 
 
     if (productExists) { throw new APIError(httpStatus.CONFLICT, "Product already exists") } // THROW AN ERROR IF PRODUCT NAME IS ALREADY PRESENT
 
