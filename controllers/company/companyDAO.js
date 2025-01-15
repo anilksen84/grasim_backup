@@ -1767,7 +1767,7 @@ const deleteCompanyRoles = async (value) => {
 
 const checkCompanyExists = async (value) => {
     return await sequelize.query(`SELECT COUNT(*) FROM vw_companies 
-                                            WHERE company_name = $companyName and is_deleted=0 ;`, {
+                                            WHERE LOWER(company_name) = LOWER($companyName) and is_deleted=0 ;`, {
         type: QueryTypes.SELECT,
         bind: value
     })
@@ -1775,7 +1775,7 @@ const checkCompanyExists = async (value) => {
 
 const checkBuCompanyExists = async (value) => {
     return await sequelize.query(`SELECT COUNT(*) FROM company_bu 
-                                            WHERE company_bu_name = $companyName and is_deleted=0 ;`, {
+                                            WHERE LOWER(company_bu_name) = LOWER($companyName) and is_deleted=0 ;`, {
         type: QueryTypes.SELECT,
         bind: value
     })

@@ -129,7 +129,7 @@ const sendEmail = async (data) => {
             }
             break
         case EMAIL_SUBJECTS.TRF_SUBMITTED:
-            if (data.tracer_region === "India") {
+            if (data.tracerRegion === "India") {
                 mailOptions = {
                     to: data.email,
                     from: '"Green Track" <greentrack@adityabirla.com>',

@@ -117,6 +117,7 @@ const updateUser = async (req, res) => {
     const results = await userValidator.updateUserValidator.validateAsync(
         req.body
     );
+    console.log('Results is', results)
     const data = await userService.updateUser(results);
     res.send({
         success: USERS.SUCCESS,
@@ -129,7 +130,7 @@ const updateUser = async (req, res) => {
 };
 
 const updateUserDetails = async (req, res) => {
-    logger.info(`${LoggerMessages.infoMessages.entered} updateUser`, {
+    logger.info(`${LoggerMessages.infoMessages.entered} updateUserDetails`, {
         filepath: filePath,
     });
     const results = await userValidator.updateUserDetailsValidator.validateAsync(
@@ -147,7 +148,7 @@ const updateUserDetails = async (req, res) => {
         msg: USERS.UPDATED,
         data: true,
     });
-    logger.info(`${LoggerMessages.infoMessages.exited} updateUser`, {
+    logger.info(`${LoggerMessages.infoMessages.exited} updateUserDetails`, {
         filepath: filePath,
     });
 };

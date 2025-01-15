@@ -1,6 +1,7 @@
 class ShipmentProductDTO {
     shipmentProductId
     shipmentId
+    receivedInvoiceNumber
     invoiceNumber
     shipmentProductLotNo
     productId

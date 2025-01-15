@@ -1,4 +1,4 @@
-import { checkIfSomethingExists, getNextIdToInsert } from "../../helpers/commonFunctions.js";
+import { checkIfSomethingExists, checkIfSomethingExists2, getNextIdToInsert } from "../../helpers/commonFunctions.js";
 import UserDTOMapper from "../../utils/dtoMapper/UserDTOMapper.js";
 import UserEntityMapper from "../../utils/entityMapper/UserEntityMapper.js";
 import userDAO from "./userDAO.js";
@@ -50,7 +50,8 @@ const getUserByEmail = async (results) => {
 
 // SERVICE TO CREATE A USER
 const addUser = async (data) => {
-    const isUser = await checkIfSomethingExists('users', 'email', data.email); // CHECK IF USER WITH SAME EMAIL IS PRESENT
+    // const isUser = await checkIfSomethingExists('users', 'email', data.email); // CHECK IF USER WITH SAME EMAIL IS PRESENT
+    const isUser = await checkIfSomethingExists2('users', 'email', data.email); // CHECK IF USER WITH SAME EMAIL IS PRESENT
     if (isUser) { throw new APIError(httpStatus.CONFLICT, "User already exists") } // THROW ERROR
 
     const id = await getNextIdToInsert('user_id', 'users'); // GET NEXT USER ID TO INSERT

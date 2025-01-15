@@ -1496,7 +1496,7 @@ const getLinkForestId = async (value) => {
 const getShipmentCountIsAdded = async (value, t) => {
   const res = await sequelize.query(
     `SELECT  COUNT(*) FROM shipment 
-    WHERE invoice_number = $invoiceNumber and is_deleted = 0 and is_cancelled = 0 and created_by = $userId and created_date <= NOW() - INTERVAL '1 MINUTE'`,
+    WHERE LOWER(invoice_number) = LOWER($invoiceNumber) and is_deleted = 0 and is_cancelled = 0 and created_by = $userId and created_date <= NOW() - INTERVAL '1 MINUTE'`,
     {
       bind: value,
       type: QueryTypes.SELECT,
@@ -2244,7 +2244,8 @@ const getShipmentOrderProduct = async (value) => {
                 sp.product_qty  as product_qty,
 				od.order_id,
                 s.shipment_date,
-                s.invoice_number
+                s.invoice_number,
+                STRING_AGG(sr.invoice_number::TEXT, ', ') as received_invoice_number
                 
               
 				--  (od.product_qty) as product_qty_requested
@@ -2265,12 +2266,15 @@ const getShipmentOrderProduct = async (value) => {
 				on od.order_id = os.order_id AND od.is_deleted=0
                 
 		LEFT JOIN stock_lots sl on sl.shipment_id = sp.shipment_id and sl.product_id = sp.product_id
+		LEFT JOIN shipment_product_lots spl on spl.shipment_product_id = sp.shipment_product_id and spl.is_deleted = 0
+		LEFT JOIN stock_lots sl1 on sl1.stock_lot_id = spl.consume_stock_lot_id and sl1.is_deleted = 0
+		LEFT JOIN shipment sr on sr.shipment_id = sl1.shipment_id and sr.is_deleted = 0
 		RIGHT JOIN shipment s on s.shipment_id = sp.shipment_id and s.is_deleted = 0 and s.is_received = 1
 					  
 				
 				WHERE sp.is_deleted = 0 and s.created_date <= $createdDate
          and sp.shipment_id in (select  CAST(STRING_AGG(shipment_id::TEXT, ', ') AS INTEGER) from order_shipments where order_id = $orderId group by shipment_id)
-
+         GROUP BY sp.shipment_product_id, p.product_name, sl.birla_fibre_names, sl.fibre_product_qty_per_unit, sl.fibre_product_names, od.product_qty, od.order_id, s.shipment_date, s.invoice_number
 		 ORDER BY sp.shipment_product_id DESC;`,
     {
       bind: value,
@@ -4185,7 +4189,7 @@ WHERE ext_vendor_shipment_id = $shipmentProductId AND evsp.is_deleted=0;
 const checkDuplicateInvoiceShipment = async (value) => {
   return await sequelize.query(
     `SELECT COUNT(*) FROM shipment 
-    WHERE 	invoice_number = $invoice_number and is_deleted=0 and is_cancelled=0
+    WHERE 	LOWER(invoice_number) = LOWER($invoice_number) and is_deleted=0 and is_cancelled=0
             AND seller_company_key_id = $seller_company_key_id and created_date <= NOW() - INTERVAL '2 MINUTE';`,
     {
       bind: value,
@@ -4660,7 +4664,7 @@ const getProductCategoryTypeId = async (value) => {
 const checkProductExists = async (value) => {
   const res = await sequelize.query(
     `SELECT COUNT(*) FROM product
-    WHERE TRIM(product_name) = $productName and is_deleted =0`,
+    WHERE LOWER(TRIM(product_name)) = LOWER($productName) and is_deleted =0`,
     {
       bind: value,
       type: QueryTypes.SELECT,
