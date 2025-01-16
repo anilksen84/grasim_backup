@@ -178,13 +178,24 @@ const getProductsByCompanyRoleId = async (companyId, companyRoleId) => {
 }
 
 // TO CHECK IF PRODUCT NAME IS DUPLICATE
+// const isProductNameDuplicate = async (productName, productId) => {
+//     const data = await sequelize.query(`SELECT COUNT(*) FROM product
+//     WHERE LOWER(TRIM(product_name)) = LOWER($1) and is_deleted =0
+//     and product_id != $2`, {
+//         bind: [productName, productId],
+//         type: QueryTypes.SELECT
+//     })
+//     return data[0].count != '0';
+// }
 const isProductNameDuplicate = async (productName, productId) => {
-    const data = await sequelize.query(`SELECT COUNT(*) FROM product
-    WHERE TRIM(product_name) = $1 and is_deleted =0
-    and product_id != $2`, {
-        bind: [productName, productId],
+    const data = await sequelize.query(`SELECT COUNT(*) AS count FROM product 
+                                        WHERE LOWER(TRIM(product_name)) = LOWER($1) 
+                                        AND is_deleted = 0 
+                                        AND product_id != $2`, {
+        bind: [productName.toLowerCase(), productId],
         type: QueryTypes.SELECT
-    })
+    });
+
     return data[0].count != '0';
 }
 
