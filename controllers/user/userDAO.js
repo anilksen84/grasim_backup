@@ -21,6 +21,7 @@ const getAllUsers = async (search_text, page_size, recordStartCount) => {
                                                 OR u.first_name ILIKE concat('%', $3::varchar, '%')
                                                 OR u.last_name ILIKE concat('%', $3::varchar, '%')
                                                 OR u.email ILIKE concat('%', $3::varchar, '%')
+                                                OR (concat(COALESCE(u.first_name, ''), ' ', COALESCE(u.last_name, '')) ILIKE concat('%', $3::varchar, '%'))
                                                 )
                                             ORDER BY u.user_id desc
                                              LIMIT $1 OFFSET $2`, {
@@ -53,6 +54,7 @@ const getAllUsersListing = async (search_text, page_size, recordStartCount, comp
                                                 OR u.first_name ILIKE concat('%', $3::varchar, '%')
                                                 OR u.last_name ILIKE concat('%', $3::varchar, '%')
                                                 OR u.email ILIKE concat('%', $3::varchar, '%')
+                                                OR (concat(COALESCE(u.first_name, ''), ' ', COALESCE(u.last_name, '')) ILIKE concat('%', $3::varchar, '%'))
                                                 )
                                             ORDER BY u.first_name
                                              LIMIT $1 OFFSET $2`, {
@@ -73,6 +75,7 @@ const getAllUsersListingCount = async (search_text, companyId) => {
                                                 OR u.first_name ILIKE concat('%', $1::varchar, '%')
                                                 OR u.last_name ILIKE concat('%', $1::varchar, '%')
                                                 OR u.email ILIKE concat('%', $1::varchar, '%')
+                                                OR (concat(COALESCE(u.first_name, ''), ' ', COALESCE(u.last_name, '')) ILIKE concat('%', $1::varchar, '%'))
                                                 )`, {
         bind: [search_text, companyId],
         type: QueryTypes.SELECT
@@ -91,6 +94,7 @@ const getTotalUsersCount = async (search_text) => {
                                                 OR u.first_name ILIKE concat('%',$1::varchar, '%')
                                                 OR u.last_name ILIKE concat('%',$1::varchar, '%')
                                                 OR u.email ILIKE concat('%',$1::varchar, '%')
+                                                OR (concat(COALESCE(u.first_name, ''), ' ', COALESCE(u.last_name, '')) ILIKE concat('%', $1::varchar, '%'))
                                                 );`, {
         bind: [search_text],
         type: QueryTypes.SELECT
