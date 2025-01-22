@@ -848,7 +848,7 @@ const receiveShipment = async (results) => {
         parseInt(_shipmentProductQuantity[i]?.product_qty_received)
       ) {
         orderFulfillStatus = 1;
-        // console.log("INSIDE IF", orderFulfillStatus)
+         console.log("INSIDE IF", orderFulfillStatus)
         // console.log("PRODUCT ID IF", _orderProductQuantity[i].product_id)
       } else {
         orderFulfillStatus = 0;
@@ -881,8 +881,12 @@ const receiveShipment = async (results) => {
             parseInt(_orderProductQuantity[i].product_qty) <=
             parseInt(totalReceive[i]?.product_qty_received)
           ) {
+            console.log('qty1',parseInt(_orderProductQuantity[i].product_qty))
+            console.log('qty2',parseInt(totalReceive[i]?.product_qty_received))
             orderFulfillStatus = 1;
           } else {
+            console.log('qty3',parseInt(_orderProductQuantity[i].product_qty))
+            console.log('qty4',parseInt(totalReceive[i]?.product_qty_received))
             orderFulfillStatus = 0;
             break;
           }

@@ -2658,7 +2658,7 @@ const downloadOutgoingShipments = async (
                                             s.invoice_number as r_invoice_number,
                                             sl.product_uom as consume_product_uom,
                                             spl.consume_product_qty,
-                                            p.product_name as temp_wrap_weft_consume,
+                                            p2.product_name as temp_wrap_weft_consume,
                                             c.company_name as supplier_company_key_id
                                             
                                     FROM shipment
@@ -2670,6 +2670,7 @@ const downloadOutgoingShipments = async (
                                     INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = shipment.seller_company_key_id
                                     LEFT join shipment_product_lots spl ON sp.shipment_product_id = spl.shipment_product_id AND spl.is_deleted=0
                                     LEFT join stock_lots sl ON sl.stock_lot_id= spl.consume_stock_lot_id
+                                    inner join product p2 ON sl.product_id= p2.product_id
                                     LEFT join shipment s ON sl.shipment_id= s.shipment_id
                                     LEFT join company c on c.company_id = sl.supplier_company_key_id
                                     LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id   
