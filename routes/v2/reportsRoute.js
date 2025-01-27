@@ -12,6 +12,6 @@ reportsRoute.get("/getAllStockProductData", adminReportController.getAllStockPro
 reportsRoute.get("/getOrderShipmentData", adminReportController.getOrderShipmentData)
 // Route to get the order data in the Admin Reports
 reportsRoute.get("/getOrderData", adminReportController.getOrderData)
-
+reportsRoute.get("/getProductMasterData", adminReportController.getProductMasterData)
 
 export default reportsRoute
