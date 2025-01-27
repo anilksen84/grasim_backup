@@ -143,7 +143,7 @@ const OrderValidator = Joi.object().keys({
             // then: Joi.number().precision(3).required(),
             // otherwise: Joi.number().precision(0).required()
             is: Joi.valid(COMPANIES.BRAND),
-            then: Joi.number().integer().positive().max(100000).precision(2).required().error(errors => {
+            then: Joi.number().integer().positive().max(9999999999999).precision(2).required().error(errors => {
                 errors.forEach(err => {               
            console.log('errorCode',err.code)
      
@@ -429,7 +429,7 @@ const ShipmentValidator = Joi.object().keys({
     'Product Quantity*': Joi.alternatives().conditional('companyTypeId',
         {
             is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.TRADER, COMPANIES.BIRLA_CELLULOSE, COMPANIES.INTEGRATED_PLAYER, COMPANIES.PULP),
-            then: Joi.number().positive().max(100000).precision(2).required().error(errors => {
+            then: Joi.number().positive().max(99999999999999).precision(2).required().error(errors => {
                 errors.forEach(err => {               
            
      
