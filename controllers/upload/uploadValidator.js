@@ -149,7 +149,7 @@ const OrderValidator = Joi.object().keys({
      
             switch (err.code) {                
                 case "number.max":
-                    err.message = "Product Quantity max upto 100000";
+                    err.message = "Product Quantity max upto 9999999999999";
                     break;
                 case "number.positive":
                         err.message = "Product Quantity must be a positive number";
@@ -435,7 +435,7 @@ const ShipmentValidator = Joi.object().keys({
      
             switch (err.code) {                
                 case "number.max":
-                    err.message = "Product Quantity max upto 100000";
+                    err.message = "Product Quantity max upto 9999999999999";
                     break;
                 case "number.positive":
                         err.message = "Product Quantity must be a positive number";
