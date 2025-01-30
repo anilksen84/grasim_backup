@@ -1439,6 +1439,7 @@ where tracer_trf.brand_name = (SELECT company_name FROM vw_companies WHERE compa
   AND (
     $searchText::varchar IS NULL 
     OR vwc.company_name ILIKE CONCAT('%', $searchText::varchar, '%')
+    OR tracer_trf.reference_courier_id ILIKE concat('%', $searchText :: varchar, '%')
     OR tracer_trf.courier_id ILIKE CONCAT('%', $searchText::varchar, '%')    
     OR tracer_trf.invoice_number ILIKE CONCAT('%', $searchText::varchar, '%')   
 )

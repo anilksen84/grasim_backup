@@ -143,13 +143,13 @@ const OrderValidator = Joi.object().keys({
             // then: Joi.number().precision(3).required(),
             // otherwise: Joi.number().precision(0).required()
             is: Joi.valid(COMPANIES.BRAND),
-            then: Joi.number().integer().positive().max(100000).precision(2).required().error(errors => {
+            then: Joi.number().integer().positive().max(9999999999999).precision(2).required().error(errors => {
                 errors.forEach(err => {               
            console.log('errorCode',err.code)
      
             switch (err.code) {                
                 case "number.max":
-                    err.message = "Product Quantity max upto 100000";
+                    err.message = "Product Quantity max upto 9999999999999";
                     break;
                 case "number.positive":
                         err.message = "Product Quantity must be a positive number";
@@ -166,7 +166,7 @@ const OrderValidator = Joi.object().keys({
                 });
             return errors;
         }),
-            otherwise: Joi.number().min(1).max(100000).required()
+            otherwise: Joi.number().min(1).max(9999999999999).required()
         }
         
     ),
@@ -213,7 +213,7 @@ const OrderValidator = Joi.object().keys({
     }),
     'Buyer Purchase Order Number': Joi.alternatives().conditional('companyTypeId', 
         {
-            is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.GARMENT_MANUFACTURER, COMPANIES.TRADER, COMPANIES.BIRLA_CELLULOSE),
+            is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.GARMENT_MANUFACTURER, COMPANIES.TRADER, COMPANIES.BIRLA_CELLULOSE,COMPANIES.INTEGRATED_PLAYER),
             then: Joi.string().regex(/[a-zA-Z0-9@,.:;{}\/&%()'"#*<>!$?+-_]$/, { invert: false }).max(300).allow("").trim().required().error(errors => {
                 errors.forEach(err => {
                     switch (err.code) {
@@ -429,13 +429,13 @@ const ShipmentValidator = Joi.object().keys({
     'Product Quantity*': Joi.alternatives().conditional('companyTypeId',
         {
             is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.TRADER, COMPANIES.BIRLA_CELLULOSE, COMPANIES.INTEGRATED_PLAYER, COMPANIES.PULP),
-            then: Joi.number().positive().max(100000).precision(2).required().error(errors => {
+            then: Joi.number().positive().max(99999999999999).precision(2).required().error(errors => {
                 errors.forEach(err => {               
            
      
             switch (err.code) {                
                 case "number.max":
-                    err.message = "Product Quantity max upto 100000";
+                    err.message = "Product Quantity max upto 9999999999999";
                     break;
                 case "number.positive":
                         err.message = "Product Quantity must be a positive number";
@@ -451,7 +451,7 @@ const ShipmentValidator = Joi.object().keys({
                 });
             return errors;
         }),
-            otherwise: Joi.number().integer().min(1).max(100000).required()
+            otherwise: Joi.number().integer().min(1).max(9999999999999).required()
         }
     ), 
 
