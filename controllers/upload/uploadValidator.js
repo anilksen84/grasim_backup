@@ -166,7 +166,7 @@ const OrderValidator = Joi.object().keys({
                 });
             return errors;
         }),
-            otherwise: Joi.number().min(1).max(100000).required()
+            otherwise: Joi.number().min(1).max(9999999999999).required()
         }
         
     ),
@@ -451,7 +451,7 @@ const ShipmentValidator = Joi.object().keys({
                 });
             return errors;
         }),
-            otherwise: Joi.number().integer().min(1).max(100000).required()
+            otherwise: Joi.number().integer().min(1).max(9999999999999).required()
         }
     ), 
 
