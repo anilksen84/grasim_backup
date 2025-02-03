@@ -40,6 +40,12 @@ const getOrderData = async () => {
   return res;
 };
 
+// Service to get the product master data in the Admin Reports
+const getProductMasterData = async () => {
+  const res = await adminReportDAO.getProductMasterData();
+  return res;
+};
+
 
 export default {
     getAdminReport,
@@ -47,5 +53,6 @@ export default {
     getAdminProductData,
     getAllStockProductData,
     getOrderShipmentData,
-    getOrderData
+    getOrderData,
+    getProductMasterData
 }

@@ -431,7 +431,6 @@ INSERT INTO stocktemp2 (
 SELECT 
     shipment_id, Supplier_invoice_number, Supplier_company_name, consume_product_qty, stock_product_uom, consumed_product_name, consumed_product_blend, consumed_birla_fibre_name, consumed_product_classification, consumed_count_value
 FROM RankedShipments
-WHERE rn = 1
 ORDER BY shipment_id DESC;
    select distinct trc_rep.*,  
    
@@ -666,7 +665,32 @@ const getOrderData = async () => {
 
     return res
 }
-
+const getProductMasterData = async () => {
+    return await sequelize.query(`SELECT ROW_NUMBER() OVER (ORDER BY product_id) AS  s_no,
+        p.product_id, p.product_name, p.product_description,pt.product_type_id,
+                                            pt.product_type_name, 
+                                            string_agg(ct.company_type_name ,', ') as company_type_name,
+                                            p.product_uom,
+                                            p.product_classification,
+                                            p.count_value,
+                                            p.birla_fibre_name,
+                                            p.is_deleted,
+											(CASE
+                                            when p.is_deleted=0 then 'Active'
+                                            when p.is_deleted =1 then 'Inactive'
+											 END)
+                                            as status
+                                            FROM product p
+                                            INNER JOIN product_type pt ON pt.product_type_id = p.product_type_id
+                                            INNER JOIN product_access_map pam ON pam.product_type_id = pt.product_type_id
+                                            INNER JOIN company_type ct ON ct.company_type_id = pam.company_type_id            
+                                            WHERE  pam.map_type = 'SHP' AND ct.company_type_name <> 'Trader'
+                                            
+                                            GROUP BY p.product_id, p.product_name, p.product_description,pt.product_type_name,pt.product_type_id
+                                            ORDER BY p.product_id asc;`, {
+        type: QueryTypes.SELECT,
+    })
+}
 
 export default {
     getAdminReport,
@@ -674,5 +698,6 @@ export default {
     getAdminProductData,
     getAllStockProductData,
     getOrderShipmentData,
-    getOrderData
+    getOrderData,
+    getProductMasterData
 }

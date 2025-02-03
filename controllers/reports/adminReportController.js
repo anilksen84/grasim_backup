@@ -99,7 +99,19 @@ const getOrderData = async(req,res)=>{
     logger.info(`${LoggerMessages.infoMessages.exited} getOrderData`, { filepath: filePath });
 }
 
-
+// Controller to get the Product master data in the Admin Reports
+const getProductMasterData = async(req,res)=>{
+    logger.info(`${LoggerMessages.infoMessages.entered} getProductMasterData`, { filepath: filePath }); 
+  
+    const data = await adminReportService.getProductMasterData();   
+    console.log('Data from orders is', data)
+     res.send({
+        error: 0,
+        msg: 'Reports Fetched',
+        data: data
+    })
+    logger.info(`${LoggerMessages.infoMessages.exited} getProductMasterData`, { filepath: filePath });
+}
 
 
 export default {
@@ -108,6 +120,7 @@ export default {
     getAdminProductData,
     getAllStockProductData,
     getOrderShipmentData,
-    getOrderData
+    getOrderData,
+    getProductMasterData
     
 }

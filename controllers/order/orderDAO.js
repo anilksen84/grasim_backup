@@ -1194,14 +1194,30 @@ const saveProductTypeIds = async (value) => {
 }
 const getCountProductByProductName = async (value) => {
     console.log('pppp', value)
-    return await sequelize.query(`SELECT COUNT(*) as total FROM product 
-    WHERE product_name = $product_name
-       -- AND company_key_id = $company_key_id
-        AND product_type_id IN (SELECT pam.product_type_id FROM company_type_map ctm
-            INNER JOIN product_access_map pam 
-                ON pam.company_type_id = ctm.company_type_id AND pam.map_type='ORP'
-            WHERE ctm.company_key_id=$company_key_id)
-        AND is_deleted = 0`,
+    return await sequelize.query(`SELECT DISTINCT * from product
+                                        WHERE product_type_id IN (
+                                                                    SELECT product_type_id FROM product_access_map
+                                                                        WHERE company_type_id IN (
+                                                                                SELECT company_role_id FROM company_roles_mapping
+                                                                                    WHERE company_key_id=$supplierCompanyId
+                                                                        )
+                                                                        AND map_type='SHP' AND is_deleted = 0
+                                                                )
+                                                AND is_deleted=0 AND product_name = $product_name
+          INTERSECT
+          SELECT DISTINCT * from product
+                                        WHERE product_type_id IN (
+                                                                    SELECT product_type_id FROM product_access_map
+                                                                        WHERE company_type_id IN (
+                                                                                SELECT company_role_id FROM company_roles_mapping
+                                                                                    WHERE company_key_id=$company_key_id
+                                                                        )
+                                                                        AND map_type='ORP' AND is_deleted = 0
+                                                                )
+                                                AND is_deleted=0 AND product_name = $product_name
+                                                ORDER BY product_name`,
+
+
 
         {
             bind: value,
@@ -1210,6 +1226,32 @@ const getCountProductByProductName = async (value) => {
     );
 
 }
+
+// const getCountProductByProductName = async (value) => {
+//     console.log('pppp', value)
+//     return await sequelize.query(`SELECT COUNT(*) as total FROM product 
+//     WHERE product_name = $product_name
+//        -- AND company_key_id = $company_key_id
+//         AND product_type_id IN (SELECT product_type_id FROM product_access_map as pam
+//         WHERE company_type_id IN (
+//           SELECT company_role_id FROM company_roles_mapping
+//                    WHERE company_key_id= $company_key_id AND is_deleted = 0
+//     )
+//                AND pam.map_type='ORP')  AND is_deleted = 0`,
+
+
+
+//         {
+//             bind: value,
+//             type: QueryTypes.SELECT
+//         }
+//     );
+
+// }
+
+
+
+
 
 
 
@@ -1230,14 +1272,7 @@ const getProductIdByProductName = async (value) => {
     } else {
 
         return await sequelize.query(`SELECT product_id FROM product 
-    WHERE product_name = $product_name
-  -- AND company_key_id = $company_key_id
-    AND product_type_id IN (SELECT pam.product_type_id FROM company_type_map ctm
-        INNER JOIN product_access_map pam 
-            ON pam.company_type_id = ctm.company_type_id AND pam.map_type='ORP'
-        WHERE ctm.company_key_id=$company_key_id)    
-    AND is_deleted = 0
-    limit 1`,
+        WHERE product_name = $product_name  AND is_deleted = 0`,
 
             {
                 bind: value,

@@ -67,7 +67,8 @@ const PRODUCTS = {
     CREATED_SUCCESS_CODE: 1,
     DELETED_SUCCESS_CODE: 1,
     UPDATED_SUCCESS_CODE: 1,
-    SHIPMENT_CATALOGUE: "shipmentCatalogue"
+    SHIPMENT_CATALOGUE: "shipmentCatalogue",
+    PRODUCT_MASTER:"productMaster"
 }
 
 const PROCESS_LOSS = {
