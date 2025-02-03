@@ -472,6 +472,17 @@ const createTRF = async (values) => {
 
   values.sanitized_brandame = updatedSanitizedBrandName;
 
+  if ((values.brand_name === 'Walmart Global Sourcing India Pvt Ltd' || values.brand_name.toUpperCase().includes('WALMART') || values.other_brandname.toUpperCase().includes('WALMART')) && values.company_key_id === 318) {
+    if (!values.notify_users_email) {
+      values.notify_users_email = 'ajay.kushwah@adityabirla.com';
+    } else {
+     // values.notify_users_email = values.notify_users_email + ', ajay.kushwah@adityabirla.com';
+     if(!values.notify_users_email.includes("ajay.kushwah@adityabirla.com")){
+      values.notify_users_email = values.notify_users_email + ', ajay.kushwah@adityabirla.com';
+    }
+    }
+  }
+
   //call DAO to create TRF
   await tracerTestDAO.createTRF(values);
   // await tracerTestDAO.createTRFDocument({trf_id:values.trf_id,document_name:values.document_name,document_file_name:values.document_file_name,user_id:values.user_id});
@@ -542,6 +553,17 @@ const editTRF = async (values) => {
   values.sanitized_brandame = updatedSanitizedBrandName;
 
   values.sanitizedBrandName = updatedSanitizedBrandName;
+
+  if ((values.brand_name === 'Walmart Global Sourcing India Pvt Ltd' || values.brand_name.toUpperCase().includes('WALMART') || values.other_brandname.toUpperCase().includes('WALMART')) && values.company_key_id === 318) {
+    if (!values.notify_users_email) {
+      values.notify_users_email = 'ajay.kushwah@adityabirla.com';
+    } else {
+      if(!values.notify_users_email.includes("ajay.kushwah@adityabirla.com")){
+        values.notify_users_email = values.notify_users_email + ', ajay.kushwah@adityabirla.com';
+      }
+    }
+    
+  }
 
   //call DAO to edit TRF
   await tracerTestDAO.editTRF(values);

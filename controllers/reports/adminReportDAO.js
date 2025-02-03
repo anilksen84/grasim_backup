@@ -431,7 +431,6 @@ INSERT INTO stocktemp2 (
 SELECT 
     shipment_id, Supplier_invoice_number, Supplier_company_name, consume_product_qty, stock_product_uom, consumed_product_name, consumed_product_blend, consumed_birla_fibre_name, consumed_product_classification, consumed_count_value
 FROM RankedShipments
-WHERE rn = 1
 ORDER BY shipment_id DESC;
    select distinct trc_rep.*,  
    
@@ -667,7 +666,7 @@ const getOrderData = async () => {
     return res
 }
 const getProductMasterData = async () => {
-    return await sequelize.query(`SELECT
+    return await sequelize.query(`SELECT ROW_NUMBER() OVER (ORDER BY product_id) AS  s_no,
         p.product_id, p.product_name, p.product_description,pt.product_type_id,
                                             pt.product_type_name, 
                                             string_agg(ct.company_type_name ,', ') as company_type_name,
@@ -688,7 +687,7 @@ const getProductMasterData = async () => {
                                             WHERE  pam.map_type = 'SHP' AND ct.company_type_name <> 'Trader'
                                             
                                             GROUP BY p.product_id, p.product_name, p.product_description,pt.product_type_name,pt.product_type_id
-                                            ORDER BY p.product_id desc;`, {
+                                            ORDER BY p.product_id asc;`, {
         type: QueryTypes.SELECT,
     })
 }
