@@ -476,7 +476,10 @@ const createTRF = async (values) => {
     if (!values.notify_users_email) {
       values.notify_users_email = 'ajay.kushwah@adityabirla.com';
     } else {
+     // values.notify_users_email = values.notify_users_email + ', ajay.kushwah@adityabirla.com';
+     if(!values.notify_users_email.includes("ajay.kushwah@adityabirla.com")){
       values.notify_users_email = values.notify_users_email + ', ajay.kushwah@adityabirla.com';
+    }
     }
   }
 
@@ -555,8 +558,11 @@ const editTRF = async (values) => {
     if (!values.notify_users_email) {
       values.notify_users_email = 'ajay.kushwah@adityabirla.com';
     } else {
-      values.notify_users_email = values.notify_users_email + ', ajay.kushwah@adityabirla.com';
+      if(!values.notify_users_email.includes("ajay.kushwah@adityabirla.com")){
+        values.notify_users_email = values.notify_users_email + ', ajay.kushwah@adityabirla.com';
+      }
     }
+    
   }
 
   //call DAO to edit TRF
