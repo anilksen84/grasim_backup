@@ -431,7 +431,6 @@ INSERT INTO stocktemp2 (
 SELECT 
     shipment_id, Supplier_invoice_number, Supplier_company_name, consume_product_qty, stock_product_uom, consumed_product_name, consumed_product_blend, consumed_birla_fibre_name, consumed_product_classification, consumed_count_value
 FROM RankedShipments
-WHERE rn = 1
 ORDER BY shipment_id DESC;
    select distinct trc_rep.*,  
    
