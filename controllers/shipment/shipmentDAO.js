@@ -2567,7 +2567,7 @@ const downloadIncomingShipments = async (
                                     shipment.linked_forest_key_id,
                                     (select company_name from vw_companies where company_key_id=shipment.linked_forest_key_id) as linked_forest_name                 
                                 FROM shipment     
-                                INNER JOIN shipment_product sp ON sp.shipment_id = shipment.shipment_id AND sp.is_deleted=0
+                                LEFT JOIN shipment_product sp ON sp.shipment_id = shipment.shipment_id AND sp.is_deleted=0
                                 INNER JOIN product p ON p.product_id = sp.product_id
                                 LEFT JOIN shipment_certificate sc on sc.shipment_id = shipment.shipment_id AND sp.is_deleted=0
                                 INNER JOIN vw_companies vwc ON vwc.company_key_id = shipment.seller_company_key_id
@@ -2763,7 +2763,7 @@ const getIncomingShipments = async (
 	
     WHERE 
 		buyer_company_key_id = ANY($1::int[])
-		AND shipment.is_deleted = 0 
+		AND shipment.is_deleted = 0 AND os.is_deleted=0
 		AND (is_shipped = 1 )
 		AND (	$2::varchar is null 
 				OR vwc.company_name ILIKE concat('%', $2::varchar, '%')
@@ -2969,12 +2969,12 @@ const getTotalIncomingShipmentsCount = async (
 	INNER JOIN vw_companies vwc ON vwc.company_key_id = shipment.seller_company_key_id
     INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = shipment.buyer_company_key_id
     LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id   
-    LEFT JOIN order_shipments os ON os.shipment_id = shipment.shipment_id AND os.is_deleted=0
+    LEFT JOIN order_shipments os ON os.shipment_id = shipment.shipment_id 
     LEFT JOIN orders o ON o.order_id = os.order_id
 	
     WHERE 
         buyer_company_key_id = ANY($1::int[])
-		AND shipment.is_deleted = 0 
+		AND shipment.is_deleted = 0 AND os.is_deleted=0
         AND (is_shipped = 1 )
 		AND (	$2::varchar is null 
 				OR vwc.company_name ILIKE concat('%', $2::varchar, '%')
