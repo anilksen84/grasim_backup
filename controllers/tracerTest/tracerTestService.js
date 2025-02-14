@@ -628,6 +628,11 @@ const deleteTRF = async (values) => {
   await tracerTestDAO.deleteTRF({ modified_by: values.modified_by, trf_id: values.trf_id });
 };
 
+//Service to delete Save as Draft TRF based on trf_id
+const deleteSaveAsDraftTRF = async (values) => {
+  await tracerTestDAO.deleteSaveAsDraftTRF({ modified_by: values.modified_by, trf_id: values.trf_id });
+};
+
 /*----------------------------PATCH SERVICES---------------------------*/
 
 // Service to verify TRF
@@ -678,6 +683,7 @@ export default {
   upadteReferenceCourierId,
   notVerifyTracerTRF,
   deleteTRF,
+  deleteSaveAsDraftTRF,
   tracerSubscribersEmails,
   tracerMarketingEmails,
   rejectedLabUsersEmails,
