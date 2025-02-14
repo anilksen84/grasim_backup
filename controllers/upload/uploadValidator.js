@@ -682,13 +682,13 @@ const ShipmentValidator = Joi.object().keys({
     'Fabric Width (in inches)': Joi.alternatives().conditional('companyTypeId',
         {
             is: Joi.valid(COMPANIES.GARMENT_MANUFACTURER, COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.INTEGRATED_PLAYER, COMPANIES.TRADER),
-            then: Joi.number().integer().min(1).max(100).allow("").required().error(errors => {
+            then: Joi.number().integer().min(1).max(500).allow("").required().error(errors => {
                 errors.forEach(err => {               
            
      
             switch (err.code) {                
                 case "number.max":
-                    err.message = "Fabric Width (in inches) max upto 100";
+                    err.message = "Fabric Width (in inches) max upto 500";
                     break;
                 case "number.positive":
                         err.message = "Fabric Width (in inches) must be positive";
