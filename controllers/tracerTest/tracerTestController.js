@@ -871,6 +871,47 @@ const deleteTracerTest = async (req, res) => {
   });
 };
 
+const deleteSaveAsDraftTRF = async (req, res) => {
+  logger.info(`${LoggerMessages.infoMessages.entered}deleteSaveAsDraftTRF`, {
+    errorContext: errorContext,
+  });
+  // Variable Declaration
+  var data = "";
+  const reqValues = {};
+  reqValues.trfId = req.params.id;
+  reqValues.userId = req.user.userId;
+
+  //Validate Data
+  const validatorResult =
+    await tracerTestValidator.validateForUpdateDeleteTRF.validateAsync(
+      reqValues
+    );
+  //calling Entity mapper for Tracer Test Entity (to convert the keys from camel case to snake case)
+  const requestData = new tracerTestEntityMapper().map(validatorResult);
+  //Service Call
+  const trfIdExistCount = await tracerTestService.checkExistTrf(requestData); //check is TRF doc already exists
+  if (trfIdExistCount[0].count != 0) {
+    data = await tracerTestService.deleteSaveAsDraftTRF(requestData); //If TRF exists then the delete service is called
+  } else {
+    throw new apiError.APIError(
+      httpStatus.CONFLICT,
+      tracerTestMessage.error.trfNotExists
+    ); // If TRF does not exist
+  }
+  //Setting Success Message
+  const successMessage = tracerTestMessage.success.deleteSaveAsDraft;
+  // Send Responce
+  res.status(httpStatus.OK).send({
+    success: true,
+    error: 0,
+    message: successMessage,
+  });
+  // Log exit
+  logger.info(`${LoggerMessages.infoMessages.exited}deleteSaveAsDraftTRF`, {
+    errorContext: errorContext,
+  });
+};
+
 // const sendDummyMail = async(req, res) => {
 //   let address5, address6, address4, address3, address2, address1, tracer1
 
@@ -927,5 +968,6 @@ export default {
   editTracerTest,
   setTracerTestStatus,
   deleteTracerTest,
+  deleteSaveAsDraftTRF
   // sendDummyMail
 };

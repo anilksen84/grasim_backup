@@ -129,6 +129,7 @@ const tracerTestMessage = {
         submittedTRFRecord: "Submitted the TRF Successfully!",
         updateReferenceCourier: "Updated Reference Courier Successfully",
         deletedTRF: "Deleted the TRF Successfully!",
+        deleteSaveAsDraft: "Draft TRF Deleted Successfully!",
         notVerifiedTRFRecord: "Marked TRF as Not Verified!",
         verifiedTRF: "TRF Verified Successfully"
     },

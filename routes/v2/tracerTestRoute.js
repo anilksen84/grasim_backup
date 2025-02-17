@@ -34,4 +34,8 @@ tracerTests.delete("/:id", tracerTestController.deleteTracerTest);
 // tracerTests.post("/send-email", tracerTestController.sendDummyMail)
 
 
+// API ENDPOINT TO DELETE THE SAVE AS DRAFT TRF
+tracerTests.delete("/deleteDraft/:id", tracerTestController.deleteSaveAsDraftTRF);
+
+
 export default tracerTests;
