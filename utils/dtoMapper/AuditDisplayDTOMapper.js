@@ -17,6 +17,7 @@ class AuditDisplayDTOMapper extends IDTOMapper {
         audit.sdCountryCol = data.sd_country_col
         audit.sdStateCol = data.sd_state_col
         audit.sdCityCol = data.sd_city_col
+        audit.sdBuyerPOCol = data.sd_buyer_po_col
         audit.sdBuyerCountryCol = data.sd_buyer_country_col
         audit.sdBuyerStateCol = data.sd_buyer_state_col
         audit.sdBuyerCityCol = data.sd_buyer_city_col
@@ -42,6 +43,8 @@ class AuditDisplayDTOMapper extends IDTOMapper {
         audit.tierBuyerCountryCol = data.tier_buyer_country_col
         audit.tierBuyerStateCol = data.tier_buyer_state_col
         audit.tierBuyerCityCol = data.tier_buyer_city_col
+        audit.tierBuyerPOCol = data.tier_buyer_po_col
+        audit.tierBuyerCol = data.tier_buyer_col
         audit.tierShipmentDateCol = data.tier_shipment_date_col
         audit.tierReceivedDateCol = data.tier_received_date_col
         audit.tierProductCol = data.tier_product_col

@@ -10,6 +10,7 @@ class AuditDisplayDTO {
     sdStateCol
     sdCityCol
     sdBuyerCol
+    sdBuyerPOCol
     sdBuyerCountryCol
     sdBuyerStateCol
     sdBuyerStateCol
@@ -33,6 +34,8 @@ class AuditDisplayDTO {
     tierSellerCountryCol
     tierSellerStateCol
     tierSellerCityCol
+    tierBuyerCol
+    tierBuyerPOCol
     tierBuyerCountryCol
     tierBuyerStateCol
     tierBuyerCityCol
