@@ -1585,7 +1585,7 @@ WHERE
         ELSE ttf.tracer_region IS NOT NULL
     END
 )
-    AND tracer_trf.is_save_as_draft_delete = 0
+    AND ttf.is_save_as_draft_delete = 0
 ORDER BY ttf.trf_id DESC ;`, {
     bind: values,
     type: QueryTypes.SELECT
@@ -1622,7 +1622,7 @@ AND (
       ELSE ttf.tracer_region IS NOT NULL
   END
 )
-  AND tracer_trf.is_save_as_draft_delete = 0`, {
+  AND ttf.is_save_as_draft_delete = 0`, {
     bind: values,
     type: QueryTypes.SELECT
   })
@@ -1658,7 +1658,7 @@ const fetchTotalRecordCountOfTrfInTagging = async (values) => {
                     ELSE ttf.tracer_region IS NOT NULL
                 END
             )
-                AND tracer_trf.is_save_as_draft_delete = 0
+                AND ttf.is_save_as_draft_delete = 0
     `, {
     bind: values,
     type: QueryTypes.SELECT
