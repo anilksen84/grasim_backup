@@ -1258,6 +1258,7 @@ const getTracerTRFListForBrand = async (values) => {
     tracer_trf.modified_date,
     tracer_trf.production_date,
     tracer_trf.from_date,
+    tracer_trf.save_as_draft,
     -- bf.birla_fibre_id,
     (SELECT birla_fibre_id from birla_fibre_list WHERE fibre_name= tracer_trf.birla_fibre AND is_deleted = 0 limit 1) as birla_fibre_id,
     (CASE 
@@ -1300,6 +1301,7 @@ OR $trfStatus:: varchar = 'Rejected' AND tracer_trf.is_submitted = 1 AND tracer_
         AND tracer_trf.created_date < DATE_ADD(CAST($toDate::date AS DATE), INTERVAL '1 DAY')
     )                
 )
+  AND tracer_trf.is_save_as_draft_delete = 0
 ORDER BY tracer_trf.trf_id DESC LIMIT $pageSize OFFSET $recordStartCount`, {
     bind: values,
     type: QueryTypes.SELECT
@@ -1419,6 +1421,7 @@ OR $trfStatus:: varchar = 'Rejected' AND tracer_trf.is_submitted = 1 AND tracer_
         AND tracer_trf.created_date < DATE_ADD(CAST($toDate::date AS DATE), INTERVAL '1 DAY')
     )                
 )
+    AND tracer_trf.is_save_as_draft_delete = 0
 ORDER BY tracer_trf.trf_id DESC`, {
     bind: values,
     type: QueryTypes.SELECT
@@ -1457,7 +1460,8 @@ OR $trfStatus:: varchar = 'Rejected' AND tracer_trf.is_submitted = 1 AND tracer_
         tracer_trf.created_date >= CAST($fromDate::date AS DATE)  
         AND tracer_trf.created_date < DATE_ADD(CAST($toDate::date AS DATE), INTERVAL '1 DAY')
     )                
-)`, {
+)
+    AND tracer_trf.is_save_as_draft_delete = 0`, {
     bind: values,
     type: QueryTypes.SELECT
   })
@@ -1581,6 +1585,7 @@ WHERE
         ELSE ttf.tracer_region IS NOT NULL
     END
 )
+    AND tracer_trf.is_save_as_draft_delete = 0
 ORDER BY ttf.trf_id DESC ;`, {
     bind: values,
     type: QueryTypes.SELECT
@@ -1616,7 +1621,8 @@ AND (
           ttf.tracer_region = (SELECT country FROM company WHERE company_id = $companyKeyId)
       ELSE ttf.tracer_region IS NOT NULL
   END
-)`, {
+)
+  AND tracer_trf.is_save_as_draft_delete = 0`, {
     bind: values,
     type: QueryTypes.SELECT
   })
@@ -1652,6 +1658,7 @@ const fetchTotalRecordCountOfTrfInTagging = async (values) => {
                     ELSE ttf.tracer_region IS NOT NULL
                 END
             )
+                AND tracer_trf.is_save_as_draft_delete = 0
     `, {
     bind: values,
     type: QueryTypes.SELECT
@@ -1884,6 +1891,18 @@ const deleteTRF = async (values) => {
 };
 
 
+//DAO to DELETE a TRF
+const deleteSaveAsDraftTRF = async (values) => {
+  await sequelize.query(
+    `UPDATE tracer_trf SET is_save_as_draft_delete = 1, is_deleted = 1, modified_date = now(), save_as_draft_delete_date = now(), modified_by = $modified_by WHERE trf_id = $trf_id;`,
+    {
+      type: QueryTypes.DELETE,
+      bind: values,
+    }
+  );
+};
+
+
 /*---------------------------DAO'S FOR PATCH-----------------------------*/
 
 
@@ -2040,5 +2059,6 @@ export default {
   getLabUsersEmailForRejectCase,
   downloadBrandTrfCount,
   uspGetDownloadTrfVcpCount,
-  getTracerTRFListForBrand
+  getTracerTRFListForBrand,
+  deleteSaveAsDraftTRF
 };
