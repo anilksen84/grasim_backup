@@ -1448,6 +1448,7 @@ const placeShipmentServices = async (value) => {
         // });
         // MASS BALANCING LOGIC CONSIDERING APPROACH 2 ENDS
       }
+      console.log('FirstCheck3')
       await registerShipmentsForblockChain(value)
 
     });
@@ -1834,7 +1835,7 @@ const getShipmentTraceForAssetIdService = async (value) => {
       }
     }
 
-    console.log('shpIds', shpIds)
+   // console.log('shpIds', shpIds)
 
     // shpIds.push(value.shipmentId)
 
@@ -1851,12 +1852,12 @@ const getShipmentTraceForAssetIdService = async (value) => {
 
 
 
-      console.log('data1', data1)
+     // console.log('data1', data1)
 
       if (data1.length > 0) {
         var oldVal = oldVal.concat(shpIds);
 
-        console.log('oldVal', oldVal)
+      //  console.log('oldVal', oldVal)
 
         var shpIds = new Array();
 
@@ -1886,6 +1887,8 @@ const getShipmentTraceForAssetIdService = async (value) => {
     const result = await shipmentDAO.getTracerResult({
       shipmentIdVals: shipmentIdVals,
     });
+
+    //console.log('oldVal', result)
 
     return result;
   } else {
@@ -3983,13 +3986,16 @@ const revertStockCancelShipments = async () => {
 
 
 const registerShipmentsForblockChain = async (value) => {
+  console.log('FirstCheck1')
   var shipmentTraceData = await getShipmentTraceForAssetIdService({ shipmentId: value.shipmentId });
+
+  console.log('FirstCheck2')
 
   if (shipmentTraceData.length < 1) {
     var shipmentTraceData = await shipmentDAO.registerShipmentWithNoassetId({ shipmentId: value.shipmentId });
   }
 
-  //console.log('shipmentTraceData', shipmentTraceData)
+  console.log('shipmentTraceData', shipmentTraceData)
 
   const shipmentMap = new Map();
   shipmentTraceData.map((shipment) => {
@@ -4102,9 +4108,10 @@ const registerShipmentsForblockChain = async (value) => {
 
 
   const shipments = Array.from(shipmentMap.values())
+  console.log('shipmentIdVal',shipments ) 
   const shipmentIdVal = shipments[0].shipment_id
   const assetIdVal = shipments[0].asset_id
-  // console.log('assetIdVal23',assetIdVal ) 
+   console.log('assetIdVal23',assetIdVal ) 
   if (assetIdVal !== '' && assetIdVal != null) {
 
     const obj = { shipment_id: shipmentIdVal, asset_id: assetIdVal, shipment: shipments };
