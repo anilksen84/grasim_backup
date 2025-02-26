@@ -212,7 +212,16 @@ const uploadFile = async (req, res) => {
         var temp = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { defval: "" , header: 0,blankrows:true,
         raw: false})
 
-      
+      // Filter out empty columns
+        temp = temp.map(row => {
+            let filteredRow = {};
+            for (let key in row) {
+                if (!key.includes('__EMPTY')) {
+                filteredRow[key] = row[key];
+                }
+            }
+            return filteredRow;
+        });
 
        
         //3
