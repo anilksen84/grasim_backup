@@ -51,9 +51,18 @@ const updateAuditListing = async(results)=>{
     
 }
 
-const getCompanyIdByAssetsId = async(results)=>{     
+const getCompanyIdByAssetsId = async(results)=>{
+  
+  console.log('we here',results)
 
-  const companyId = await AuditTrailDAO.getCompanyIdByAssetsId(results);
+  var companyId = await AuditTrailDAO.getCompanyIdByAssetsId(results);
+if(results.companyKeyid == 562 ) {
+  var companyId = 562
+}
+if(results.companyKeyid == 1) {
+  var companyId = 1
+}
+
 console.log('companyId',companyId)
   if(companyId > 0){
     return companyId

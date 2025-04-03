@@ -738,7 +738,7 @@ const updateCompanyAdmin = async (value) => {
       value.companyKeyId = value.companyId;
 
       value.companyId = companyId;
-
+     
       await sequelize.transaction(async (t) => {
         await companyDAO.updateCompanyAdmin(value, t);
 
@@ -780,6 +780,8 @@ const updateCompanyAdmin = async (value) => {
             }
           }
         }
+
+        // await createCompanyHistory(value.companyId);
       });
     } else {
       throw new APIError(httpStatus.CONFLICT, "Company Id not Exists");
