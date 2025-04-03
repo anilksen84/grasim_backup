@@ -11,7 +11,7 @@ class  OrderDTOMapper extends IDTOMapper{
     map(orderData, productData){
         const orderDto = new OrderDTO()
         orderDto.orderId = orderData.order_id;
-        orderDto.assetId = orderData.asset_id;
+        orderDto.assetId = orderData.asset_id != '' ? orderData.asset_id : null
         orderDto.orderNumber = orderData.order_number;
         orderDto.linkedOrderId = orderData.linked_order_id;
         orderDto.linkedOrderNumber = orderData.linked_order_number;
