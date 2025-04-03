@@ -70,6 +70,8 @@ const checkTokenValidation = (req, res, next) => {
                 userType: data[0].userType,
               };
 
+              console.log('userdata',user)
+
               // const user = {
               //   userId: data[0].user_id,
               //   email: response.data.email,
@@ -90,7 +92,8 @@ const checkTokenValidation = (req, res, next) => {
         }
       })
       .catch((err) => {
-        console.log("ERROR", err)
+        console.log("ERROR111", err)
+        console.log("CheckDataa", err.response.data)
         if (err.response?.status == 401) {
           res.status(httpStatus.UNAUTHORIZED).json({
             error: 1,

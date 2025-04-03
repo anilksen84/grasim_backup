@@ -18,12 +18,13 @@ const getAuditDisplay = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} getAuditDisplay`, { filepath: filePath });
     //const companyId = 0
     if (req.query.assetId) {
-        var companyId = await AuditTrailService.getCompanyIdByAssetsId({ assetId: req.query.assetId });
+       
+        var companyId = await AuditTrailService.getCompanyIdByAssetsId({ assetId: req.query.assetId,companyKeyid: req.user.companyId });
 
     } else {
-
+        
         var companyId = req.user.companyId
-
+       
     }
     const results = await auditTrailValidator.auditDisplay.validateAsync({ companyKeyid: companyId });
 

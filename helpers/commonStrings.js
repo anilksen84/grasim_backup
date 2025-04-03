@@ -176,6 +176,7 @@ const SHIPMENTS = {
     DOCUMENT: "document",
     EMAIL: "email",
     SHIPMENT_TRACE: "shipmentTrace",
+    SHIPMENTID_TRACE: "shipmentIdTrace",
     CERTIFICATE_TRACE: "certificateTrace",
     GEO_TRACE: "geoTrace",
     CHECK_SHIPMENT_LOTS: "checkShipmentLots",

@@ -873,24 +873,37 @@ const receiveShipment = async (results) => {
       const totalReceive = await shipmentDAO.checkTotalReceiveQty({
         orderId: orderId,
       });
-      // console.log("totalReceive ",totalReceive )
+       console.log("totalReceive ",totalReceive )
+       let newStatus = 0
       if (totalReceive.length > 0) {
         for (let i = 0; i < _orderProductQuantity.length; i++) {
           // console.log(parseInt(_orderProductQuantity[i].product_qty) <=parseInt(totalReceive[i]?.product_qty_received), "totalReceive2 ",_orderProductQuantity[i].product_qty , totalReceive[i].product_qty_received )
+          
+          console.log('inside loop', _orderProductQuantity.length, i)
           if (
             parseInt(_orderProductQuantity[i].product_qty) <=
             parseInt(totalReceive[i]?.product_qty_received)
           ) {
             console.log('qty1',parseInt(_orderProductQuantity[i].product_qty))
             console.log('qty2',parseInt(totalReceive[i]?.product_qty_received))
+            await shipmentDAO.updateFulfilledOrderProduct(orderId,_orderProductQuantity[i].product_id, t);
             orderFulfillStatus = 1;
           } else {
-            console.log('qty3',parseInt(_orderProductQuantity[i].product_qty))
-            console.log('qty4',parseInt(totalReceive[i]?.product_qty_received))
+           // console.log('qty3',parseInt(_shipmentProductQuantity[i].product_qty))
+          //  console.log('qty4',parseInt(_shipmentProductQuantity[i]?.product_qty_received))
+           // console.log('qty5',parseInt(_shipmentProductQuantity[i]?.product_id))
+
+            const PartiallyQtyLeft = parseInt(_shipmentProductQuantity[i].product_qty) - parseInt(_shipmentProductQuantity[i].product_qty_received)
+            console.log('PartiallyQtyLeft',PartiallyQtyLeft)
+            if(parseInt(_shipmentProductQuantity[i].product_qty_received) < parseInt(_shipmentProductQuantity[i].product_qty)) {
+            await shipmentDAO.revertConsumedProductQuantitiesForPartillayCase(results.shipmentId,PartiallyQtyLeft,parseInt(_shipmentProductQuantity[i].product_qty),_shipmentProductQuantity[i]?.shipment_product_id, t);
+            }
             orderFulfillStatus = 0;
-            break;
+            newStatus = 1
+           // break;
           }
         }
+        if(newStatus == 1) { orderFulfillStatus = 0 }
         if (orderFulfillStatus == 1) {
           // console.log("INSIDE UPDATE 604", orderFulfillStatus)
           await shipmentDAO.updateOrderStatusToFulfilledFromOrderId(orderId, t);
@@ -1826,29 +1839,33 @@ const getShipmentTraceForAssetIdService = async (value) => {
 
     var shpIds = new Array();
     var oldVal = new Array();
+    let bRunLoop = 1;
 
     if (resultShip.length > 0) {
       for (var k = 0; k < resultShip.length; k++) {
         //var shpIds = resultShip[k].shipment_id;
         shpIds.push(resultShip[k].shipment_id);
+
+       
       }
     }
 
+    
+
     console.log('shpIds', shpIds)
 
-    // shpIds.push(value.shipmentId)
-
-    let bRunLoop = 1;
+    // shpIds.push(value.shipmentId)   
 
     while (bRunLoop === 1) {
+      console.log('checkShip',shpIds)
       var inVal = shpIds.toString();
+      console.log('inVsal',inVal)
       let data1 = []
       if (inVal.length > 0) {
         data1 = await shipmentDAO.getCountConsusmeShipmentIds({
           inVal: inVal,
         });
       }
-
 
 
       console.log('data1', data1)
@@ -1866,6 +1883,14 @@ const getShipmentTraceForAssetIdService = async (value) => {
             // shpIds = data1[i].consume_shipment_id
 
             shpIds.push(data1[i].consume_shipment_id);
+
+            let shipIdsCount = oldVal.filter(item => item === data1[i].consume_shipment_id).length;
+            console.log('shipIdsCount',shipIdsCount)
+    
+              if(shipIdsCount > 20 ){
+                bRunLoop = 0;
+              }
+           
           }
         }
 
@@ -2053,6 +2078,157 @@ const getShipmentGeoTraceService = async (value) => {
   }
 };
 
+
+
+const getShipmentIdTraceService = async (value) => {
+  console.log('here2')
+  //const assetsId = await shipmentDAO.getAssetsIdForTrace(value);
+
+  if (value.shipmentId != "") {
+    var resultShip = await shipmentDAO.getViewShipmentsIdsForNotCompleted({
+      shipmentId: value.shipmentId,
+    });
+
+    console.log('resultShip',resultShip)
+
+    var shpIds = new Array();
+    var oldVal = new Array();
+
+    if (resultShip.length > 0) {
+      for (var k = 0; k < resultShip.length; k++) {
+        //var shpIds = resultShip[k].shipment_id;
+       
+        shpIds.push(resultShip[k].shipment_id);
+   
+
+      let bRunLoop = 1;
+
+      while (bRunLoop === 1) {
+
+      console.log(' shpIds[0]', shpIds[0])
+
+        for(var j=0;j<shpIds.length;j++) {
+        const data1 = await shipmentDAO.getCompanyTypeWithShipmentId({
+          shipmentId: shpIds[j],
+        });
+
+      console.log("data1", data1);
+
+         
+      if (data1 === "Birla Cellulose") {
+
+            var fibreProductName = await shipmentDAO.getFibreProductName({
+              shipmentId: shpIds[j],
+            });
+
+            var productName = await shipmentDAO.getProductName({
+              productId: resultShip[k].product_id,
+            });
+
+
+
+            console.log('we here Birla Cellulose')
+            
+
+
+
+          for (var i = 0; i < fibreProductName.length; i++) {
+
+            var obj = {};
+                obj["shipmentId"] = value.shipmentId;
+                obj["shipmentProductId"] = resultShip[k].shipment_product_id;
+                obj["productName"] = productName;
+                obj["fibre_shipment_id"] = shpIds[j];
+                obj['FibreProductNames'] = fibreProductName[i].product_name;
+                obj['invoiceNumberOfFibreProduct'] = fibreProductName[i].invoice_number;
+                oldVal.push(obj)
+
+          }
+
+      
+        if(j == shpIds.length - 1){
+            bRunLoop = 0;
+            shpIds.length = 0
+        }
+
+      }else{
+        
+        var resultShip1 = await shipmentDAO.getViewShipmentsIdsForNotCompleted({
+          shipmentId: shpIds[j],
+        });
+
+        console.log('resultShip1',resultShip1)
+
+        shpIds.length = 0
+
+        if (resultShip1.length > 0) {
+          console.log('Anil1', shpIds)      
+  
+            for (var i = 0; i < resultShip1.length; i++) {
+             // console.log(data1[0].consume_shipment_id)
+              if (resultShip1[i].shipment_id != null) {
+                // shpIds = data1[i].consume_shipment_id
+    
+                shpIds.push(resultShip1[i].shipment_id);
+              }
+            }
+
+        }else{
+          bRunLoop = 0;
+
+         }
+
+      }
+    }
+
+    }
+
+  }
+
+}  
+
+  }
+
+  let groupedData = {};
+
+
+oldVal.forEach(item => {
+    const key = item.shipmentProductId; 
+    console.log('key',key)
+      if (!groupedData[key]) {
+        groupedData[key] = {
+            shipmentId: item.shipmentId,
+            shipmentProductId: item.shipmentProductId,
+            productName: item.productName,
+            fibre_shipment_id: item.fibre_shipment_id,
+            FibreProductNames: [],
+            invoiceNumberOfFibreProduct: []//item.invoiceNumberOfFibreProduct
+        };
+     }
+   
+          groupedData[key].FibreProductNames.push(item.FibreProductNames);
+          groupedData[key].invoiceNumberOfFibreProduct.push(item.invoiceNumberOfFibreProduct);
+    });
+
+    console.log('groupedData',groupedData)
+
+
+    let finalResult = Object.values(groupedData).map(obj => {
+        return {
+            ...obj,
+            FibreProductNames: obj.FibreProductNames.join(', ') ,
+            invoiceNumberOfFibreProduct: obj.invoiceNumberOfFibreProduct.join(', ') 
+        };
+    });
+
+//console.log(finalResult);
+
+  //console.log('oldVal',oldVal)
+
+  return finalResult
+
+
+};
 const checkProductLotsDuplicateServices = async (value) => {
   const data = await shipmentDAO.checkProductLotsDuplicate(value);
 
@@ -3584,8 +3760,8 @@ const getShipmentIdByAssetsIdServices = async (value) => {
   // } else {
     try {
       // CHECK IF THE DATA EXISTS IS BLOCKCHAIN
-      const blockResult = await AuditTrailDAO.getAllAuditTrailDataFromBlockchain(value.assetsId)
-      console.log("BLOCK RESULT ---> ", blockResult)
+    //  const blockResult = await AuditTrailDAO.getAllAuditTrailDataFromBlockchain(value.assetsId)
+    //  console.log("BLOCK RESULT ---> ", blockResult)
 
       const result = await shipmentDAO.getShipmentIdByAssetsId(value);
 
@@ -4119,7 +4295,7 @@ const registerShipmentsForblockChain = async (value) => {
     console.log('blockchainPayload', auditResult)
    // throw new APIError(httpStatus.SERVICE_UNAVAILABLE, `Blockchain Error: Please contact GreenTrack support at "gt.support@adityabirla.com"`);
     if (auditResult.status != 200) {
-      throw new APIError(httpStatus.SERVICE_UNAVAILABLE, `Blockchain Error: Please contact GreenTrack support at "gt.support@adityabirla.com"`);
+      //throw new APIError(httpStatus.SERVICE_UNAVAILABLE, `Blockchain Error: Please contact GreenTrack support at "gt.support@adityabirla.com"`);
     }
 
 
@@ -5095,5 +5271,6 @@ export default {
   getShipmentIds,
   updateIsCsvFlag,
   updateBulkUploadFlagRevert,
-  registerBulkUploadShipmentsForblockChain
+  registerBulkUploadShipmentsForblockChain,
+  getShipmentIdTraceService
 };
