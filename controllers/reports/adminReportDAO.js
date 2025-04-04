@@ -510,13 +510,15 @@ FROM (
 	p.product_classification,
         SUM(
             CASE 
-                WHEN sp.product_uom = 'kg' THEN (sp.product_qty / 1000)
+                WHEN trim(LOWER(sp.product_uom)) = 'kg' THEN (sp.product_qty / 1000)
+			
                 ELSE sp.product_qty
             END 
         ) AS product_qty,
         (CASE 
-            WHEN sp.product_uom = 'kg' THEN 'Metric Ton'
-            ELSE sp.product_uom 
+            WHEN trim(LOWER(sp.product_uom)) = 'kg' THEN 'metric ton'
+           
+            ELSE LOWER(sp.product_uom) 
         END) AS product_uom
     FROM product p     
     INNER JOIN product_type pt ON p.product_type_id = pt.product_type_id
@@ -524,7 +526,7 @@ FROM (
     LEFT JOIN shipment s ON s.shipment_id = sp.shipment_id
     LEFT JOIN users u1 ON u1.company_key_id = s.seller_company_key_id
     LEFT JOIN users u2 ON u2.company_key_id = s.buyer_company_key_id
-    WHERE p.is_deleted = 0
+    WHERE p.is_deleted = 0 and sp.is_deleted = 0 and s.is_deleted = 0
     AND u1.user_id NOT IN (
         2,3,4,5,6,7,8,9,10,24,43,59,61,62,63,64,65,66,67,86,92,99,100,123,164,165,168,169,176,177,178,179,180,
         181,182,183,184,185,186,187,188,211,212,225,227,228,229,230,231,234,235,236,237,239,246,247,249,250,258,
@@ -539,11 +541,15 @@ FROM (
         356,381,387,388,389,390,391,393,399,421,422,423,424,425,426,427,433,435,436,437,452,456,462,567,571,581,
         582,729,730,736,741
     )
-    GROUP BY p.product_name, sp.product_uom, pt.product_type_name,p.product_description,p.birla_fibre_name,
+    GROUP BY (CASE 
+            WHEN trim(LOWER(sp.product_uom)) = 'kg' THEN 'metric ton'
+           
+            ELSE LOWER(sp.product_uom) 
+        END) , p.product_name,  pt.product_type_name,p.product_description,p.birla_fibre_name,
 	p.count_value,
 	p.product_classification
 ) AS shippedproduct_temp
-GROUP BY product_name, product_uom, product_type_name,product_description,product_qty,birla_fibre_name,
+GROUP BY product_uom,product_name,  product_type_name,product_description,product_qty,birla_fibre_name,
 	count_value,
 	product_classification
 HAVING product_name <> ''

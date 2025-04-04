@@ -517,6 +517,25 @@ const getShipmentById = async (req, res) => {
     });
   }
 
+  if (req.query.type == SHIPMENTS.SHIPMENTID_TRACE) {
+    logger.info(
+      `${LoggerMessages.infoMessages.entered} shipmentTraceByShipmentId`,
+      {
+        filepath: filePath,
+      }
+    );
+    const result = await shipmentServices.getShipmentIdTraceService(req.params);
+    // const responseData = result.map((result) =>
+    //   new ShipmentDTOMapper().map(result)
+    // );
+
+    res.status(httpStatus.OK).send({
+      error: 0,
+      msg: SHIPMENTS.FETCHED_SUCCESS_MESSAGE,
+      data: result,
+    });
+  }
+
   if (req.query.type == SHIPMENTS.CERTIFICATE_TRACE) {
     logger.info(
       `${LoggerMessages.infoMessages.entered} shipmentTraceByShipmentId`,
