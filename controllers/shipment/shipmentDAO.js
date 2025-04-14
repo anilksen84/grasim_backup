@@ -3328,7 +3328,7 @@ const insertStockLotDataFromShipmentProductTableByShipmentId = async (
 // TODO MOVE TO ORDER
 const getSumOfProductQuantityFromOrderProductByOrderId = async (orderId) => {
   return await sequelize.query(
-    `SELECT SUM(product_qty) as product_qty  , product_id FROM order_product WHERE order_id = $1 group by product_id order by product_id asc;`,
+    `SELECT SUM(product_qty) as product_qty  , product_id FROM order_product WHERE order_id = $1  and is_deleted = 0  group by product_id order by product_id asc;`,
     {
       bind: [orderId],
       type: QueryTypes.SELECT,
@@ -3340,7 +3340,7 @@ const getSumOfProductQuantityFromOrderProductByShipmentId = async (
   shipmentId
 ) => {
   return await sequelize.query(
-    `SELECT product_id ,shipment_product_id, product_qty, SUM(product_qty_received) as product_qty_received  FROM shipment_product WHERE shipment_id = $1 group by product_id,product_qty,shipment_product_id order by product_id asc;`,
+    `SELECT product_id ,shipment_product_id, product_qty, SUM(product_qty_received) as product_qty_received  FROM shipment_product WHERE shipment_id = $1 and is_deleted = 0 group by product_id,product_qty,shipment_product_id order by product_id asc;`,
     {
       bind: [shipmentId],
       type: QueryTypes.SELECT,
