@@ -2128,7 +2128,64 @@ const getCompaniesListingBasedOnVcp = async (values) => {
         INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
         INNER JOIN company_roles_mapping crm ON crm.company_key_id = c.company_id
         LEFT JOIN company pc ON pc.company_id = c.parent_company_id
-        WHERE c.is_deleted=0 and c.is_active = 1  and crm.company_role_id in (SELECT partner_company_type_id FROM vcp_partner_role_type_mapping where company_role_id in (SELECT company_role_id from company_roles_mapping where company_key_id = $companyId  AND is_deleted = 0) limit 1) 
+        WHERE c.is_deleted=0 and c.is_active = 1  and crm.company_role_id in (SELECT partner_company_type_id FROM vcp_partner_role_type_mapping where company_role_id in (SELECT company_role_id from company_roles_mapping where company_key_id = $companyId  AND is_deleted = 0)AND is_deleted =0) 
+        AND ($searchText :: varchar is null 
+            OR c.company_name ilike concat('%', $searchText :: varchar, '%')
+            OR pc.company_name ilike concat('%', $searchText :: varchar, '%')
+            OR c.state ilike concat('%', $searchText :: varchar, '%')
+            OR c.city ilike concat('%', $searchText :: varchar, '%')   
+            OR c.email_address ilike concat('%', $searchText :: varchar, '%') 
+            OR c.country ilike concat('%', $searchText :: varchar, '%') 
+            OR ct.company_type_name ilike concat('%', $searchText :: varchar, '%'))
+        AND ( $companyTypeName :: varchar is null or $companyTypeName :: varchar = '' or company_type_name = ANY (String_to_array($companyTypeName :: varchar,',')))
+        AND ($country :: varchar is null or $country :: varchar ='' or c.country = ANY (String_to_array($country :: varchar,',')))
+        
+        ORDER BY c.company_id DESC LIMIT $pageSize OFFSET $recordStartCount`,
+        {
+            type: QueryTypes.SELECT,
+            bind: values,
+        }
+    );
+    return pendingcompaniesdata;
+};
+
+const getCompaniesListingBasedOnBc = async (values) => {
+    console.log("getting inside")
+    // Added limit 1 to avoid multiple listing of the same records for IP
+    const pendingcompaniesdata = await sequelize.query(
+        `SELECT distinct
+        c.company_id,
+        ctm.company_key_id,
+        
+		c.company_name,
+        c.company_logo,
+        c.is_active,
+        c.rejected_reason,
+		ct.company_type_id,
+		ct.company_type_name,    
+		c.parent_company_id,
+        pc.company_name as parent_company_name,
+        c.company_address,            
+		c.country,
+		c.state,
+		c.city,
+		c.zip,
+		c.email_address,
+		c.phone_number,
+		c.latitude,
+		c.longitude,
+		c.created_date,
+		c.modified_date,
+        c.is_active,
+        c.awards,
+        c.additional_email
+        FROM company c
+		INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
+        INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
+        INNER JOIN company_roles_mapping crm ON crm.company_key_id = c.company_id
+        LEFT JOIN company pc ON pc.company_id = c.parent_company_id
+        LEFT JOIN users u on u.company_key_id = c.company_id
+        WHERE c.is_deleted=0 and c.is_active = 1 and u.is_dummy = 'No'
         AND ($searchText :: varchar is null 
             OR c.company_name ilike concat('%', $searchText :: varchar, '%')
             OR pc.company_name ilike concat('%', $searchText :: varchar, '%')
@@ -2155,12 +2212,15 @@ const getCompaniesListingBasedOnVcpCount = async (values) => {
         `SELECT
         COUNT(c.company_id)
 		
+
+
+        
         FROM company c
 		INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
         INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
         INNER JOIN company_roles_mapping crm ON crm.company_key_id = c.company_id
         LEFT JOIN company pc ON pc.company_id = c.parent_company_id
-        WHERE c.is_deleted=0 and c.is_active = 1  and crm.company_role_id in (SELECT partner_company_type_id FROM vcp_partner_role_type_mapping where company_role_id in (SELECT company_role_id from company_roles_mapping where company_key_id = $companyId  AND is_deleted = 0) limit 1) 
+        WHERE c.is_deleted=0 and c.is_active = 1  and crm.company_role_id in (SELECT partner_company_type_id FROM vcp_partner_role_type_mapping where company_role_id in (SELECT company_role_id from company_roles_mapping where company_key_id = $companyId  AND is_deleted = 0))
         AND ($searchText :: varchar is null 
             OR c.company_name ilike concat('%', $searchText :: varchar, '%')
             OR pc.company_name ilike concat('%', $searchText :: varchar, '%')
@@ -2177,6 +2237,38 @@ const getCompaniesListingBasedOnVcpCount = async (values) => {
         }
     );
     return pendingcompaniesdata[0].count;
+};
+
+const getCompaniesListingBasedOnBcCount = async (values) => {
+    // Added limit 1 to avoid multiple listing of the same records for IP
+    const pendingcompaniesdata = await sequelize.query(
+        `SELECT
+        c.company_id
+		
+        FROM company c
+		INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
+        INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
+        INNER JOIN company_roles_mapping crm ON crm.company_key_id = c.company_id
+        LEFT JOIN company pc ON pc.company_id = c.parent_company_id
+        LEFT JOIN users u on u.company_key_id = c.company_id
+        WHERE c.is_deleted=0 and c.is_active = 1 and u.is_dummy= 'No'
+        AND ($searchText :: varchar is null 
+            OR c.company_name ilike concat('%', $searchText :: varchar, '%')
+            OR pc.company_name ilike concat('%', $searchText :: varchar, '%')
+            OR c.state ilike concat('%', $searchText :: varchar, '%')
+            OR c.city ilike concat('%', $searchText :: varchar, '%')   
+            OR c.email_address ilike concat('%', $searchText :: varchar, '%') 
+            OR c.country ilike concat('%', $searchText :: varchar, '%') 
+            OR ct.company_type_name ilike concat('%', $searchText :: varchar, '%'))
+        AND ( $companyTypeName :: varchar is null or $companyTypeName :: varchar = '' or company_type_name = ANY (String_to_array($companyTypeName :: varchar,',')))
+        AND ($country :: varchar is null or $country :: varchar ='' or c.country = ANY (String_to_array($country :: varchar,',')))
+        group by c.company_id`,
+        {
+            type: QueryTypes.SELECT,
+            bind: values,
+        }
+    );
+    return pendingcompaniesdata.length;
 };
 
 const getCompanyTypeForExtCompany = async (value) => {
@@ -2370,5 +2462,7 @@ export default {
     getUserIdDetails,
     checkBuCompanyExists,
     createBuCompanyForCompany,
-    getCertificateListId
+    getCertificateListId,
+    getCompaniesListingBasedOnBc,
+    getCompaniesListingBasedOnBcCount
 }

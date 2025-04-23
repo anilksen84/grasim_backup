@@ -1023,9 +1023,21 @@ const getCompaniesListingBasedOnVcp = async (values) => {
       values.country = temp_restOfWorld;
     }
   }
-  const pendingCompaniesData = await companyDAO.getCompaniesListingBasedOnVcp(
-    values
-  );
+//   if (values.companyTypeId === 1 || [728, 3635, 734, 733, 732, 1625, 1631, 1626, 1632, 1616].includes(values.userId)) {
+//     // Your logic here
+// }
+
+  if(values.companyTypeId === 1 || [728, 3635, 734, 733, 732, 1625, 1631, 1626, 1632, 1616].includes(values.userId)){
+    var pendingCompaniesData = await companyDAO.getCompaniesListingBasedOnBc(
+      values
+    );
+  }else{
+    var pendingCompaniesData = await companyDAO.getCompaniesListingBasedOnVcp(
+      values
+    );
+  }
+  
+  
   return pendingCompaniesData;
 };
 
@@ -1050,8 +1062,18 @@ const getCompaniesListingBasedOnVcpCount = async (values) => {
       values.country = temp_restOfWorld;
     }
   }
-  const pendingCompaniesData =
+  // console.log("Type of values.userId:", typeof values.userId);
+  // console.log("Type of values.companyTypeId:", typeof values.companyTypeId);
+  // [728, 3635, 734, 733, 732, 1625, 1631, 1626, 1632, 1616].includes(values.userId)
+
+  if(values.companyTypeId === 1 || [728, 3635, 734, 733, 732, 1625, 1631, 1626, 1632, 1616].includes(values.userId)){
+    var pendingCompaniesData =
+    await companyDAO.getCompaniesListingBasedOnBcCount(values);
+  }else{
+    var pendingCompaniesData =
     await companyDAO.getCompaniesListingBasedOnVcpCount(values);
+  }
+ 
   return pendingCompaniesData;
 };
 
