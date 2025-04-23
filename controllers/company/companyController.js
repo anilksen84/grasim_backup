@@ -527,6 +527,8 @@ const getCompany = async (req, res) => {
                         companyTypeName: req.query.companyTypeName,
                         country: req.query.country,
                         companyId: req.user.companyId,
+                        companyTypeId: req.user.companyTypeId,
+                        userId: req.user.userId
                     }
                 );
             data = await companyService.getCompaniesListingBasedOnVcp(validatedData);
