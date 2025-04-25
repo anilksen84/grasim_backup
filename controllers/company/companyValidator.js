@@ -113,6 +113,8 @@ const getCompaniesListingBasedOnVcp = Joi.object().keys({
     companyTypeName: Joi.string().default("").allow(""),
     country: Joi.string().default("").allow(""),
     companyId: Joi.number().required(),
+    companyTypeId: Joi.number().required(),
+    userId:Joi.number().required(),
 });
 
 // Validator for getting company listing for brand

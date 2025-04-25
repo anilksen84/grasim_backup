@@ -2743,7 +2743,7 @@ const downloadOutgoingShipments = async (
                                             
                                     FROM shipment
 
-                                    LEFT JOIN shipment_product sp ON sp.shipment_id = shipment.shipment_id 
+                                    LEFT JOIN shipment_product sp ON sp.shipment_id = shipment.shipment_id and sp.is_deleted = 0
                                     LEFT JOIN product p ON p.product_id = sp.product_id
                                     LEFT JOIN shipment_certificate sc on sc.shipment_id = shipment.shipment_id 
                                     INNER JOIN vw_companies vwc ON vwc.company_key_id = shipment.buyer_company_key_id
