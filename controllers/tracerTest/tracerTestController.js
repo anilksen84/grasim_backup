@@ -644,7 +644,11 @@ const setTracerTestStatus = async (req, res) => {
                 address5 = "Section NC-1 & NC-2,"
                 address6 = "Taluka Panvel,"
                 address7 = "Dist. Raigad 410208, Maharastra, India"
-   
+                // Birla Jingwei Fibres Co., Ltd.
+                // Mr. Ravi Sharma
+                // Chenjiahu, Taiping Town, Fancheng District, Xiangyang City
+                // Hubei Province, PRC. Post code: 441133
+                // Phone No: 0710-2105555-8259/8004
               }
               else {
                 tracer1 = "China lab :";
@@ -652,7 +656,7 @@ const setTracerTestStatus = async (req, res) => {
                 address2 = "Mr. Ravi Sharma"
                 address3 = "Chenjiahu, Taiping Town, Fancheng District, Xiangyang City"
                 address4 = "Hubei Province, PRC. Post code: 441133"
-                address5 = "Phone No: 0710-2105555-8070"
+                address5 = "Phone No: 0710-2105555-8259/8004"
                 address6 = ""
                 address7 = ""
 
