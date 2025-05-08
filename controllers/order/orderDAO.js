@@ -1377,7 +1377,12 @@ const generateOrder = async (value) => {
     })
 };
 const getSupplierCompanies = async (value) => {
-    const supplierCompaniesData = await sequelize.query(`SELECT DISTINCT vwc.company_key_id,vwc.company_name, vwc.company_type_shortname , vwc.company_type_name 
+    //console.log('heeeee',value)
+    const supplierCompaniesData = await sequelize.query(`SELECT DISTINCT vwc.company_key_id,vwc.company_name, vwc.company_type_shortname , vwc.company_type_name ,
+    CASE 
+                WHEN vwc.company_type_shortname = 'IP' THEN 'Integrated Player (' || (select string_agg(company_rolename::text,', ' order by company_role_id asc) FROM company_roles where company_role_id IN (SELECT company_role_id AS company_role_id  FROM company_roles_mapping where company_key_id = vwc.company_key_id)) || ')'
+                ELSE vwc.company_type_name 
+            END AS company_role_name
         FROM vw_companies vwc 
         INNER JOIN company_roles_mapping crm ON crm.company_key_id = vwc.company_key_id AND crm.is_deleted = 0
         INNER JOIN company c ON c.company_id = vwc.company_key_id

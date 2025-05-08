@@ -2759,7 +2759,7 @@ const downloadOutgoingShipments = async (
                                     
                                     WHERE 
                                     shipment.seller_company_key_id = ANY($1::int[])
-                                        AND shipment.is_deleted = 0 
+                                        AND shipment.is_deleted = 0 AND sp.is_deleted = 0
                                     
                                         AND (	$2::varchar is null 
                                                 OR vwc.company_name ilike concat('%', $2::varchar, '%')
@@ -4433,7 +4433,13 @@ const getUomWithType = async (value) => {
 };
 const getBuyerCompanies = async (value) => {
   const res = await sequelize.query(
-    `	SELECT DISTINCT vwc.company_key_id,vwc.company_name,vwc.company_type_shortname , vwc.company_type_name 
+    `	SELECT DISTINCT vwc.company_key_id,vwc.company_name,vwc.company_type_shortname , vwc.company_type_name,
+    CASE 
+                WHEN vwc.company_type_shortname = 'IP' THEN 'Integrated Player (' || (select string_agg(company_rolename::text,', ' order by company_role_id asc) FROM company_roles where company_role_id IN (SELECT company_role_id AS company_role_id  FROM company_roles_mapping where company_key_id = vwc.company_key_id)) || ')'
+                ELSE vwc.company_type_name 
+            END AS company_role_name
+    
+    
 		FROM vw_companies vwc 
 		INNER JOIN company_roles_mapping crm ON crm.company_key_id = vwc.company_key_id and crm.is_deleted = 0
         INNER JOIN company c ON c.company_id = vwc.company_key_id
@@ -4448,7 +4454,11 @@ const getBuyerCompanies = async (value) => {
                         AND  c.is_active = 1 AND vwc.company_key_id <> 1636
                         ${value.companyTypeId == 5 ? "AND vwc.company_type_name <> 'Trader'" : ""}
                         UNION
-	SELECT vwc1.company_key_id, vwc1.company_name, vwc1.company_type_shortname , vwc1.company_type_name 
+	SELECT vwc1.company_key_id, vwc1.company_name, vwc1.company_type_shortname , vwc1.company_type_name,
+  CASE 
+                WHEN vwc1.company_type_shortname = 'IP' THEN 'Integrated Player (' || (select string_agg(company_rolename::text,', ' order by company_role_id asc) FROM company_roles where company_role_id IN (SELECT company_role_id AS company_role_id  FROM company_roles_mapping where company_key_id = vwc1.company_key_id)) || ')'
+                ELSE vwc1.company_type_name 
+            END AS company_role_name
 		FROM vw_companies vwc1
         INNER JOIN company_vendor_mapping cvm ON vwc1.company_key_id = cvm.vendor_company_key_id
         AND vwc1.is_external = 1 AND cvm.company_key_id=$companyKeyId AND cvm.is_deleted = 0
