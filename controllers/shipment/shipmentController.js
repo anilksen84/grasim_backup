@@ -1889,10 +1889,11 @@ const getUom = async (req, res) => {
 const getBuyerCompanies = async (req, res) => {
   const companyKeyId = req.user.companyId;
   const companyTypeId = req.user.companyTypeId;
+  const isDummy = req.user.isDummy; // Adding isDummy key for excluding dummy users for real users login only - Changes made on: 02.05.25
   logger.info(`${LoggerMessages.infoMessages.entered} getBuyerCompanies`, {
     filepath: filePath,
   });
-  const result = await shipmentServices.getBuyerCompanies({ companyKeyId, companyTypeId });
+  const result = await shipmentServices.getBuyerCompanies({ companyKeyId, companyTypeId, isDummy }); // Adding isDummy key for excluding dummy users for real users login only - Changes made on: 02.05.25
   res
     .status(httpStatus.OK)
     .send({ error: 0, msg: SHIPMENTS.GET_BUYER, data: result });

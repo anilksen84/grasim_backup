@@ -1376,6 +1376,8 @@ const generateOrder = async (value) => {
 
     })
 };
+
+// Excluding dummy users for real users login only - Changes made on: 02.05.25
 const getSupplierCompanies = async (value) => {
     //console.log('heeeee',value)
     const supplierCompaniesData = await sequelize.query(`SELECT DISTINCT vwc.company_key_id,vwc.company_name, vwc.company_type_shortname , vwc.company_type_name ,
@@ -1393,6 +1395,7 @@ const getSupplierCompanies = async (value) => {
                 AND vwc.company_name is not null 
                 AND  c.is_active = 1
                 ${value.companyTypeId === 6 ? `AND vwc.company_type_name NOT IN ('Flatknitter', 'Yarn Dyeing') AND crm.company_role_id IN (SELECT company_role_id FROM company_roles_mapping WHERE company_role_id <> 12 AND company_role_id <> 13)` : ''}
+                ${value.isDummy == 'No' ? "AND vwc.company_key_id NOT IN (SELECT company_key_id FROM users WHERE is_dummy = 'Yes')" : ""}
             ORDER BY company_name ASC;    `,
         {
             bind: value,

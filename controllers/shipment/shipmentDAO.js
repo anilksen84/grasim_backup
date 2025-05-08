@@ -4431,6 +4431,8 @@ const getUomWithType = async (value) => {
 
   return res;
 };
+
+// Excluding dummy users for real users login only - Changes made on: 02.05.25
 const getBuyerCompanies = async (value) => {
   const res = await sequelize.query(
     `	SELECT DISTINCT vwc.company_key_id,vwc.company_name,vwc.company_type_shortname , vwc.company_type_name,
@@ -4453,6 +4455,7 @@ const getBuyerCompanies = async (value) => {
 						) AND vwc.is_external = 0 AND vwc.company_key_id <> $companyKeyId
                         AND  c.is_active = 1 AND vwc.company_key_id <> 1636
                         ${value.companyTypeId == 5 ? "AND vwc.company_type_name <> 'Trader'" : ""}
+                        ${value.isDummy == 'No' ? "AND vwc.company_key_id NOT IN (SELECT company_key_id FROM users WHERE is_dummy = 'Yes')" : ""}
                         UNION
 	SELECT vwc1.company_key_id, vwc1.company_name, vwc1.company_type_shortname , vwc1.company_type_name,
   CASE 

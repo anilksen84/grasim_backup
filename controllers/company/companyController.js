@@ -344,7 +344,8 @@ const getCompanyByRole = async (req, res) => {
 
 const getCompanyByRoleDummy = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} getCompanyByRoleDummy`, { filepath: filePath })
-    const result = await companyValidator.getCompanyByRoleValidator.validateAsync(req.params);
+    // Adding isDummy key to the validator for excluding dummy users for real users login only - Changes made on: 02.05.25
+    const result = await companyValidator.getCompanyByRoleValidator.validateAsync({isDummy: req.user.isDummy, ...req.params});
     const data = await companyService.getCompanyByRoleDummyService(result);
     const responseData = data.map((company) => new CompanyDTOMapper().map(company))
 
@@ -533,7 +534,8 @@ const getCompany = async (req, res) => {
                         country: req.query.country,
                         companyId: req.user.companyId,
                         companyTypeId: req.user.companyTypeId,
-                        userId: req.user.userId
+                        userId: req.user.userId,
+                        isDummy: req.user.isDummy // Passing isDummy key for excluding dummy users for real users login only - Changes made on: 02.05.25
                     }
                 );
             data = await companyService.getCompaniesListingBasedOnVcp(validatedData);
