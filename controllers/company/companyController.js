@@ -186,7 +186,7 @@ const patchCompany = async (req, res) => {
             var hash = bcrypt.hashSync(pass, salt);
             validationData.hash = hash
             const result2 = await companyService.approveCompany(validationData);
-
+            console.log('request.body.status', req.body.status)
             if (req.body.status == 1) {
                 // SENDING EMAIL AFTER USER APPROVED
                 const emailData = {}
@@ -196,7 +196,10 @@ const patchCompany = async (req, res) => {
                 emailData.email = result2.email
                 emailData.firstName = result2.first_name
                 emailData.password = pass
-                console.log("emailData ", emailData)
+                emailData.companyName = result2?.company_name || '-'
+                emailData.companyTypeName = result2?.company_type_name || '-'
+                emailData.fullName = `${result2?.first_name || ''} ${result2?.last_name || ''}`.trim();
+                // console.log("emailData ", emailData)
                 // ADDING THE KEY FOR TEMPLATE RENDERING
                 emailData.user_approve = true
                 // {
@@ -232,10 +235,12 @@ const patchCompany = async (req, res) => {
                 emailData.companyName = result2.company_name;
                 emailData.rejectReason = req.body.rejectReason;
                 emailData.subject = EMAIL_SUBJECTS.USER_REJECTED;
+                emailData.companyTypeName = result2?.company_type_name || '-'
+                emailData.fullName = `${result2?.first_name || ''} ${result2?.last_name || ''}`.trim();
 
                 // ADDING THE KEY FOR TEMPLATE RENDERING
                 emailData.RejectReason = true;
-
+                // console.log("emailData for reject ", emailData)
                 res.status(httpStatus.OK).send({
                     error: 0,
                     msg: COMPANIES.REJECT_SUCCESS_MESSAGE,

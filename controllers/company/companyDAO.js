@@ -1944,10 +1944,16 @@ const getpulpConversionFactorId = async (value) => {
     }
 }
 
+// Updated the below query to select company type name also from the company type table - Changes made on - 24.04.2025
 const getUserCompanyDetails = async (value) => {
-    const res = await sequelize.query(`SELECT u.user_id, u.email, u.first_name, u.last_name ,u.notify_users_email, c.company_name, u.password
-	FROM users u, company c 
-	WHERE u.company_key_id = $companyId and c.company_id = u.company_key_id LIMIT 1`, {
+    const res = await sequelize.query(`SELECT u.user_id, u.email, u.first_name, u.last_name, u.notify_users_email, 
+               c.company_name, u.password, ct.company_type_name
+        FROM users u
+        INNER JOIN company c ON u.company_key_id = c.company_id
+        LEFT JOIN company_type_map ctm ON ctm.company_id = c.company_id
+        LEFT JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
+        WHERE u.company_key_id = $companyId
+        LIMIT 1`, {
         type: QueryTypes.SELECT,
         bind: value
     })

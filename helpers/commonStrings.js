@@ -232,19 +232,19 @@ const TAGS = {
 }
 
 const EMAIL_SUBJECTS = {
-    USER_APPROVED: "Welcome to Green Track™ | Account approved",
-    USER_REJECTED: "GreenTrack™ - Registration request pending approval",
-    USER_REGISTERED: "Welcome to Green Track™ | Account created",
-    TRF_SUBMITTED: "TRF created and submitted",
-    TRF_SHORTLISTED: 'TRF shortlisted',
-    TRF_VERIFIED: "TRF Tested & Verified",
-    TRF_NOT_VERIFIED: 'TRF Tested & Not Verified',
-    TRF_REJECTED: 'TRF application REJECTED',
-    ORDER_PLACED: 'Order placed : order number-',
-    ORDER_CANCELLED: 'Order cancelled : order number-',
-    SHIPMENT_PLACED: 'Shipment placed : invoice number-',
-    SHIPMENT_CANCELLED: 'Shipment cancelled : invoice number-',
-    SHIPMENT_REJECTED: 'Shipment rejected : invoice number-',
+    USER_APPROVED: "Welcome to Green Track™ | Account approved for ",
+    USER_REJECTED: "GreenTrack™ - Registration request pending approval : Company name - ",
+    USER_REGISTERED: "Welcome to Green Track™ | User account created for ",
+    TRF_SUBMITTED: "TRF created and submitted : TRF number - ",
+    TRF_SHORTLISTED: 'TRF shortlisted : TRF number - ',
+    TRF_VERIFIED: "TRF Tested & Verified : TRF number - ",
+    TRF_NOT_VERIFIED: 'TRF Tested & Not Verified : TRF number - ',
+    TRF_REJECTED: 'TRF application REJECTED : TRF number - ',
+    ORDER_PLACED: 'Order placed : Purchase order no. - ',
+    ORDER_CANCELLED: 'Order cancelled : Purchase order no. - ',
+    SHIPMENT_PLACED: 'Shipment placed : Invoice number - ',
+    SHIPMENT_CANCELLED: 'Shipment cancelled : Invoice number - ',
+    SHIPMENT_REJECTED: 'Shipment rejected : Invoice number - ',
 
 }
 

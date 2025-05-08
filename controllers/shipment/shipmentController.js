@@ -1376,6 +1376,7 @@ const patchShipment = async (req, res) => {
     let emailData = {
 
       orderShipment: true, // ADDING KEY
+      shipmentType : "Received",
       usrData: req.user,
       companyKeyId: req.user.companyId,
       action: "cancelled",
@@ -1415,6 +1416,7 @@ const patchShipment = async (req, res) => {
     let emailData = {
 
       orderShipment: true, // ADDING KEY
+      shipmentType : "Dispatched",
       usrData: req.user,
       companyKeyId: req.user.companyId,
       action: "rejected",
@@ -1422,7 +1424,7 @@ const patchShipment = async (req, res) => {
       //subject: `Shipment placed: invoice number - ${invoiceNumber || "N/A"}`,
       shipmentId: shipmentId,
       invoiceNumber: invoiceNumber,
-      userType: "Buyers",
+      userType: "suppliers",
       rejectedReason : reason,
       email: emailLists
     };

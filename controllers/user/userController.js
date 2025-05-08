@@ -102,7 +102,7 @@ const addUser = async (req, res) => {
         password: results.password,
         email: results.email,
         user_create: true,
-        subject: EMAIL_SUBJECTS.USER_REGISTERED,
+        subject: `${EMAIL_SUBJECTS.USER_REGISTERED} ${results.firstName} ${results.lastName}`,
     };
     emailController.sendEmail(emailData);
     logger.info(`${LoggerMessages.infoMessages.exited} addUser`, {
