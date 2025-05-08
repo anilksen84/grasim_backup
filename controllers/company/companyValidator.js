@@ -115,6 +115,7 @@ const getCompaniesListingBasedOnVcp = Joi.object().keys({
     companyId: Joi.number().required(),
     companyTypeId: Joi.number().required(),
     userId:Joi.number().required(),
+    isDummy: Joi.string().required()
 });
 
 // Validator for getting company listing for brand
@@ -126,7 +127,8 @@ const getCompanyListingForBrandValidator = Joi.object().keys({
 
 // Validator for getting company by role
 const getCompanyByRoleValidator = Joi.object().keys({
-    companyTypeId: Joi.number().required() // Validation for company type ID as a required number
+    companyTypeId: Joi.number().required(), // Validation for company type ID as a required number
+    isDummy: Joi.string().required() // Adding isDummy key to the validator for excluding dummy users for real users login only - Changes made on: 02.05.25
 })
 
 // VALIDATOR FOR getCompaniesByID CONTROLLER FOR getCertificateDataByCompanyKeyId SERVICE

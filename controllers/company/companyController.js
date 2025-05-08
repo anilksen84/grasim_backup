@@ -186,7 +186,7 @@ const patchCompany = async (req, res) => {
             var hash = bcrypt.hashSync(pass, salt);
             validationData.hash = hash
             const result2 = await companyService.approveCompany(validationData);
-
+            console.log('request.body.status', req.body.status)
             if (req.body.status == 1) {
                 // SENDING EMAIL AFTER USER APPROVED
                 const emailData = {}
@@ -196,7 +196,10 @@ const patchCompany = async (req, res) => {
                 emailData.email = result2.email
                 emailData.firstName = result2.first_name
                 emailData.password = pass
-                console.log("emailData ", emailData)
+                emailData.companyName = result2?.company_name || '-'
+                emailData.companyTypeName = result2?.company_type_name || '-'
+                emailData.fullName = `${result2?.first_name || ''} ${result2?.last_name || ''}`.trim();
+                // console.log("emailData ", emailData)
                 // ADDING THE KEY FOR TEMPLATE RENDERING
                 emailData.user_approve = true
                 // {
@@ -232,10 +235,12 @@ const patchCompany = async (req, res) => {
                 emailData.companyName = result2.company_name;
                 emailData.rejectReason = req.body.rejectReason;
                 emailData.subject = EMAIL_SUBJECTS.USER_REJECTED;
+                emailData.companyTypeName = result2?.company_type_name || '-'
+                emailData.fullName = `${result2?.first_name || ''} ${result2?.last_name || ''}`.trim();
 
                 // ADDING THE KEY FOR TEMPLATE RENDERING
                 emailData.RejectReason = true;
-
+                // console.log("emailData for reject ", emailData)
                 res.status(httpStatus.OK).send({
                     error: 0,
                     msg: COMPANIES.REJECT_SUCCESS_MESSAGE,
@@ -339,7 +344,8 @@ const getCompanyByRole = async (req, res) => {
 
 const getCompanyByRoleDummy = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} getCompanyByRoleDummy`, { filepath: filePath })
-    const result = await companyValidator.getCompanyByRoleValidator.validateAsync(req.params);
+    // Adding isDummy key to the validator for excluding dummy users for real users login only - Changes made on: 02.05.25
+    const result = await companyValidator.getCompanyByRoleValidator.validateAsync({isDummy: req.user.isDummy, ...req.params});
     const data = await companyService.getCompanyByRoleDummyService(result);
     const responseData = data.map((company) => new CompanyDTOMapper().map(company))
 
@@ -528,7 +534,8 @@ const getCompany = async (req, res) => {
                         country: req.query.country,
                         companyId: req.user.companyId,
                         companyTypeId: req.user.companyTypeId,
-                        userId: req.user.userId
+                        userId: req.user.userId,
+                        isDummy: req.user.isDummy // Passing isDummy key for excluding dummy users for real users login only - Changes made on: 02.05.25
                     }
                 );
             data = await companyService.getCompaniesListingBasedOnVcp(validatedData);
