@@ -1376,6 +1376,7 @@ const patchShipment = async (req, res) => {
     let emailData = {
 
       orderShipment: true, // ADDING KEY
+      shipmentType : "Received",
       usrData: req.user,
       companyKeyId: req.user.companyId,
       action: "cancelled",
@@ -1415,6 +1416,7 @@ const patchShipment = async (req, res) => {
     let emailData = {
 
       orderShipment: true, // ADDING KEY
+      shipmentType : "Dispatched",
       usrData: req.user,
       companyKeyId: req.user.companyId,
       action: "rejected",
@@ -1422,7 +1424,7 @@ const patchShipment = async (req, res) => {
       //subject: `Shipment placed: invoice number - ${invoiceNumber || "N/A"}`,
       shipmentId: shipmentId,
       invoiceNumber: invoiceNumber,
-      userType: "Buyers",
+      userType: "suppliers",
       rejectedReason : reason,
       email: emailLists
     };
@@ -1887,10 +1889,11 @@ const getUom = async (req, res) => {
 const getBuyerCompanies = async (req, res) => {
   const companyKeyId = req.user.companyId;
   const companyTypeId = req.user.companyTypeId;
+  const isDummy = req.user.isDummy; // Adding isDummy key for excluding dummy users for real users login only - Changes made on: 02.05.25
   logger.info(`${LoggerMessages.infoMessages.entered} getBuyerCompanies`, {
     filepath: filePath,
   });
-  const result = await shipmentServices.getBuyerCompanies({ companyKeyId, companyTypeId });
+  const result = await shipmentServices.getBuyerCompanies({ companyKeyId, companyTypeId, isDummy }); // Adding isDummy key for excluding dummy users for real users login only - Changes made on: 02.05.25
   res
     .status(httpStatus.OK)
     .send({ error: 0, msg: SHIPMENTS.GET_BUYER, data: result });

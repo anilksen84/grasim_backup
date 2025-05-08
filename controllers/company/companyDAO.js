@@ -690,6 +690,7 @@ const companyRoleWithInditex = async (values) => {
     });
 };
 
+// Excluding dummy users for real users login only - Changes made on: 02.05.25
 const companyRoleWithInditexDummy = async (values) => {
     return await sequelize.query(`
         SELECT crm.company_key_id, c.company_name
@@ -700,7 +701,8 @@ const companyRoleWithInditexDummy = async (values) => {
             AND c.is_deleted = 0 
             AND c.is_active = 1 
             AND crm.company_key_id <> 1636 
-           
+            ${values.isDummy == 'No' ? "AND crm.company_key_id NOT IN (SELECT company_key_id FROM users WHERE is_dummy = 'Yes')" : ""}
+
         UNION
         SELECT inditex_id, inditex_name FROM inditex_brands WHERE is_deleted = 0 
         UNION 
@@ -734,6 +736,7 @@ const companyRoleWithoutInditex = async (values) => {
     });
 };
 
+// Excluding dummy users for real users login only - Changes made on: 02.05.25
 const companyRoleWithoutInditexDummy = async (values) => {
     return await sequelize.query(`
         SELECT crm.company_key_id, c.company_name
@@ -743,7 +746,8 @@ const companyRoleWithoutInditexDummy = async (values) => {
             AND c.company_name IS NOT NULL 
             AND c.is_deleted = 0 
             AND c.is_active = 1 
-            
+            ${values.isDummy == 'No' ? "AND c.company_id NOT IN (SELECT company_key_id FROM users WHERE is_dummy = 'Yes')" : ""}
+
         UNION 
         SELECT '0', 'Others'
         UNION
@@ -1944,10 +1948,16 @@ const getpulpConversionFactorId = async (value) => {
     }
 }
 
+// Updated the below query to select company type name also from the company type table - Changes made on - 24.04.2025
 const getUserCompanyDetails = async (value) => {
-    const res = await sequelize.query(`SELECT u.user_id, u.email, u.first_name, u.last_name ,u.notify_users_email, c.company_name, u.password
-	FROM users u, company c 
-	WHERE u.company_key_id = $companyId and c.company_id = u.company_key_id LIMIT 1`, {
+    const res = await sequelize.query(`SELECT u.user_id, u.email, u.first_name, u.last_name, u.notify_users_email, 
+               c.company_name, u.password, ct.company_type_name
+        FROM users u
+        INNER JOIN company c ON u.company_key_id = c.company_id
+        LEFT JOIN company_type_map ctm ON ctm.company_id = c.company_id
+        LEFT JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
+        WHERE u.company_key_id = $companyId
+        LIMIT 1`, {
         type: QueryTypes.SELECT,
         bind: value
     })
@@ -2095,6 +2105,7 @@ const updateCertificate = async (value) => {
     return true
 }
 
+// Excluding dummy users for real users login only - Changes made on: 02.05.25
 const getCompaniesListingBasedOnVcp = async (values) => {
     // Added limit 1 to avoid multiple listing of the same records for IP
     const pendingcompaniesdata = await sequelize.query(
@@ -2139,7 +2150,7 @@ const getCompaniesListingBasedOnVcp = async (values) => {
             OR ct.company_type_name ilike concat('%', $searchText :: varchar, '%'))
         AND ( $companyTypeName :: varchar is null or $companyTypeName :: varchar = '' or company_type_name = ANY (String_to_array($companyTypeName :: varchar,',')))
         AND ($country :: varchar is null or $country :: varchar ='' or c.country = ANY (String_to_array($country :: varchar,',')))
-        
+        ${values.isDummy == 'No' ? "AND c.company_id NOT IN (SELECT company_key_id FROM users WHERE is_dummy = 'Yes')" : ""}
         ORDER BY c.company_id DESC LIMIT $pageSize OFFSET $recordStartCount`,
         {
             type: QueryTypes.SELECT,
@@ -2149,6 +2160,7 @@ const getCompaniesListingBasedOnVcp = async (values) => {
     return pendingcompaniesdata;
 };
 
+// Excluding dummy users for real users login only - Changes made on: 02.05.25
 const getCompaniesListingBasedOnBc = async (values) => {
     console.log("getting inside")
     // Added limit 1 to avoid multiple listing of the same records for IP
@@ -2196,7 +2208,7 @@ const getCompaniesListingBasedOnBc = async (values) => {
             OR ct.company_type_name ilike concat('%', $searchText :: varchar, '%'))
         AND ( $companyTypeName :: varchar is null or $companyTypeName :: varchar = '' or company_type_name = ANY (String_to_array($companyTypeName :: varchar,',')))
         AND ($country :: varchar is null or $country :: varchar ='' or c.country = ANY (String_to_array($country :: varchar,',')))
-        
+        ${values.isDummy == 'No' ? "AND c.company_id NOT IN (SELECT company_key_id FROM users WHERE is_dummy = 'Yes')" : ""}
         ORDER BY c.company_id DESC LIMIT $pageSize OFFSET $recordStartCount`,
         {
             type: QueryTypes.SELECT,
@@ -2206,6 +2218,7 @@ const getCompaniesListingBasedOnBc = async (values) => {
     return pendingcompaniesdata;
 };
 
+// Excluding dummy users for real users login only - Changes made on: 02.05.25
 const getCompaniesListingBasedOnVcpCount = async (values) => {
     // Added limit 1 to avoid multiple listing of the same records for IP
     const pendingcompaniesdata = await sequelize.query(
@@ -2230,6 +2243,7 @@ const getCompaniesListingBasedOnVcpCount = async (values) => {
             OR c.country ilike concat('%', $searchText :: varchar, '%') 
             OR ct.company_type_name ilike concat('%', $searchText :: varchar, '%'))
         AND ( $companyTypeName :: varchar is null or $companyTypeName :: varchar = '' or company_type_name = ANY (String_to_array($companyTypeName :: varchar,',')))
+        ${values.isDummy == 'No' ? "AND c.company_id NOT IN (SELECT company_key_id FROM users WHERE is_dummy = 'Yes')" : ""}
         AND ($country :: varchar is null or $country :: varchar ='' or c.country = ANY (String_to_array($country :: varchar,',')))`,
         {
             type: QueryTypes.SELECT,
@@ -2239,6 +2253,7 @@ const getCompaniesListingBasedOnVcpCount = async (values) => {
     return pendingcompaniesdata[0].count;
 };
 
+// Excluding dummy users for real users login only - Changes made on: 02.05.25
 const getCompaniesListingBasedOnBcCount = async (values) => {
     // Added limit 1 to avoid multiple listing of the same records for IP
     const pendingcompaniesdata = await sequelize.query(
@@ -2262,6 +2277,7 @@ const getCompaniesListingBasedOnBcCount = async (values) => {
             OR ct.company_type_name ilike concat('%', $searchText :: varchar, '%'))
         AND ( $companyTypeName :: varchar is null or $companyTypeName :: varchar = '' or company_type_name = ANY (String_to_array($companyTypeName :: varchar,',')))
         AND ($country :: varchar is null or $country :: varchar ='' or c.country = ANY (String_to_array($country :: varchar,',')))
+        ${values.isDummy == 'No' ? "AND c.company_id NOT IN (SELECT company_key_id FROM users WHERE is_dummy = 'Yes')" : ""}
         group by c.company_id`,
         {
             type: QueryTypes.SELECT,
