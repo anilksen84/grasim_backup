@@ -295,8 +295,8 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 >
                                                                                     {{#companyData.company_name}}Please be informed that, the {{/companyData.company_name}}{{#orderNumber}}order with "purchase order" : <b>{{orderNumber}}</b>
                                                                                     <b>{{/orderNumber}}</b> <b>{{#invoiceNumber}}</b>shipment with "invoice number" : <b>{{invoiceNumber}}</b> <b>{{/invoiceNumber}}</b> has been {{action}}, {{#cancelReason}}because
-                                                                                    of :<b>{{cancelReason}}</b> <b>{{/cancelReason}}</b> {{#rejectedReason}}because
-                                                                                    of :<b>{{rejectedReason}}</b> <b>{{/rejectedReason}}</b> by:
+                                                                                    of : <b>{{cancelReason}}</b> <b>{{/cancelReason}}</b> {{#rejectedReason}}because
+                                                                                    of : <b>{{rejectedReason}}</b> <b>{{/rejectedReason}}</b> by:
                                                                                 </p>
                                                                                 <p style="
                                                                                     color: #222;
@@ -401,7 +401,7 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                     padding: 0;
                                                                                     text-align: left;
                                                                                 ">
-                                                                                    Please login to your account and go to Transactions > Purchase Orders > Received Orders section to view this order request.
+                                                                                    Please login to your account (<a href="https://traceability.livaconnect.com/">GreenTrack (livaconnect.com)</a>) and go to Transactions > Purchase Orders > Received Orders section to view this order request.
                                                                                 </p>
                                                                                 {{/orderId}} <!-- End of order check -->
 
@@ -417,9 +417,11 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                     padding: 0;
                                                                                     text-align: left;
                                                                                 ">
-                                                                                    Please login to your account and go to Transactions > Shipments > Received Shipments section to view this Shipment and accept/decline it. 
-                                                                                    Please make sure to review the shipment-invoice details thoroughly before accepting the shipment. Shipment once accepted cannot be cancelled/reversed.
+                                                                                    Please login to your account (<a href="https://traceability.livaconnect.com/">GreenTrack (livaconnect.com)</a>) and go to Transactions > Shipments >{{#companyData.company_key_id}} {{shipmentType}} {{/companyData.company_key_id}} Shipments section to view.
+                                                                                    Please make sure to review the shipment-invoice details thoroughly before accepting the shipment. Shipment once accepted cannot be cancelled/reversed. 
                                                                                     Please note Transaction certificate will get auto-generated once you accept this shipment.
+
+                                                                
                                                                                 </p>
                                                                                 {{/shipmentId}} <!-- End of shipment check -->
 
@@ -435,9 +437,11 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                     text-align: left;
                                                                                 ">
                                                                                     Best Regards,<br />
-                                                                                    Grasim Industries-Birla Cellulose | Aditya Birla Group <br />
-                                                                                    <a href="https://traceability.livaconnect.com/">GreenTrack (livaconnect.com)</a>
-                                                                                    <br />
+                                                                                    GreenTrack™ team <br />
+                                                                                    Birla Cellulose | Aditya Birla Group <br />
+                                                                                    {{!-- Grasim Industries-Birla Cellulose | Aditya Birla Group <br /> --}}
+                                                                                    {{!-- <a href="https://traceability.livaconnect.com/">GreenTrack (livaconnect.com)</a> --}}
+                                                                                    {{!-- <br /> --}}
                                                                                     {{!-- <img src="cid:logo1" height="42px" width="179px"> --}}
                                                                                     <img src={{imageSrc}} height = "42px" width ="179px">
                                                                                 </p>
@@ -532,8 +536,8 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 "
                                                                             >   
                                                                                 Best Regards,<br />
-                                                                                Green Track™ team
-                                                                                <br />
+                                                                                GreenTrack™ team <br />
+                                                                                Birla Cellulose | Aditya Birla Group <br />
                                                                                 {{!-- <img src="cid:logo1" height = "42px" width ="179px"> --}}
                                                                                 <img src={{imageSrc}} height = "42px" width ="179px">
                                                                                 
@@ -606,7 +610,24 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                             >   
                                                                                 <b>URL:</b> <a href="https://traceability.livaconnect.com/">GreenTrack (livaconnect.com)</a><br />
                                                                                 <b>Email:</b> {{email}}<br />
-                                                                                <b>Password:</b>{{password}}
+                                                                                <b>Password:</b> {{password}}
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 13px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >   <span style="color:red">IMPORTANT:</span> Post login with the temporary password (mentioned above) you will be redirected to the update password screen. Please ensure that you change your password immediately to activate your account. The new password must follow the below mentioned criteria:<br />
+1. Password must be between 8 to 16 characters.<br />
+2. Must contain at least 1 uppercase letter, 1 lowercase letter, 1 number and 1 special character (! @ # $ % ^ & * ( ) - _ = + \ | [ ] { } ; : / ? . > ~).
+                                                                            
                                                                             </p>
                                                                             <p
                                                                                 style="
@@ -622,8 +643,8 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 "
                                                                             >   
                                                                                 Best Regards,<br />
-                                                                                Green Track™ team
-                                                                                <br />
+                                                                                GreenTrack™ team <br />
+                                                                                Birla Cellulose | Aditya Birla Group <br />
                                                                                 {{!-- <img src="cid:logo1" height = "42px" width ="179px"> --}}
                                                                                 <img src={{imageSrc}} height = "42px" width ="179px">
                                                                                 
@@ -684,8 +705,8 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
 																				You can download Transaction Certificate ( TC ) post Login.<br />
                                                                                  
                                                                                 Best Regards,<br />
-                                                                                Green Track™ team
-                                                                                <br />
+                                                                                GreenTrack™ team <br />
+                                                                                Birla Cellulose | Aditya Birla Group <br />
                                                                                 {{!-- <img src="cid:logo1" height = "42px" width ="179px"> --}}
                                                                                 <img src={{imageSrc}} height = "42px" width ="179px">
                                                                             </p>
@@ -743,7 +764,7 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                             >
                                                                                 Your Tracer Test application with Item / Article / Style no.: <b>{{invoiceNumber}}</b> is
 																				submitted by <b>{{companyName}}</b> against reference number <b>{{courierId}}</b>.
-																				<br />Brand Name:<b>{{brandName}}</b>
+																				<br />Brand Name: <b>{{brandName}}</b>
                                                                                 <p><u>Please read the below instructions carefully:</u></p>
                                                                                 <p>Please note that testing takes ~4-5 working days once the courier has been received at the lab.
                                                                                    You will receive an email alert on your registered/ notification email id once the testing has been completed by lab team. The Test certificate will be issued online and will be available for downloading.</p>
@@ -776,8 +797,8 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 "
                                                                             >   
                                                                                 Best Regards,<br />
-                                                                                Green Track™ team
-                                                                                <br />
+                                                                                GreenTrack™ team <br />
+                                                                                Birla Cellulose | Aditya Birla Group <br />
                                                                                 {{!-- <img src="cid:logo1" height = "42px" width ="179px"> --}}
                                                                                 <img src={{imageSrc}} height = "42px" width ="179px">
                                                                             </p>
@@ -835,7 +856,7 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                  The <b>{{brandName}}</b> Sample Tracer Test Request with Item / Article / Style no.: <b>{{invoiceNumber}}</b> 
 																				submitted by <b>{{companyName}}</b> against reference number <b>{{courierId}}</b>
 																				is shortlisted.
-																				<br />Brand Name:{{brandName}}
+																				<br />Brand Name: {{brandName}}
                                                                             </p>
                                                                             <p
                                                                                 style="
@@ -851,8 +872,8 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 "
                                                                             >   
                                                                                 Best Regards,<br />
-                                                                                Green Track™ team
-                                                                                <br />
+                                                                                GreenTrack™ team <br />
+                                                                                Birla Cellulose | Aditya Birla Group <br />
                                                                                 {{!-- <img src="cid:logo1" height = "42px" width ="179px"> --}}
                                                                                 <img src={{imageSrc}} height = "42px" width ="179px">
                                                                                 
@@ -912,7 +933,7 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 The <b>{{brandName}}</b> Sample Tracer Test Request with Item / Article / Style no.: <b>{{invoiceNumber}}</b> 
 																				submitted by <b>{{companyName}}</b> against reference number <b>{{courierId}}</b>
 																				has been tested and verified.
-                                                                                Certificate is available online to download.
+                                                                                Certificate is available <a href="https://traceability.livaconnect.com/" style="text-decoration: none;">online</a> to download.
 																				<br />Brand Name: {{brandName}}
                                                                             </p>
                                                                             <p
@@ -929,8 +950,8 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 "
                                                                             >   
                                                                                 Best Regards,<br />
-                                                                                Green Track™ team
-                                                                                <br />
+                                                                                GreenTrack™ team <br />
+                                                                                Birla Cellulose | Aditya Birla Group <br />
                                                                                 <img src={{imageSrc}} height = "42px" width ="179px">
                                                                                 
                                                                             </p>
@@ -988,7 +1009,7 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 The <b>{{brandName}}</b> Sample Tracer Test Request with Item / Article / Style no.: <b>{{invoiceNumber}}</b> 
 																				submitted by <b>{{companyName}}</b> against reference number <b>{{courierId}}</b>
 																				has been tested and not verified.
-																				Certificate is available online to download.
+																				Certificate is available <a href="https://traceability.livaconnect.com/" style="text-decoration: none;">online</a> to download.
 																				<br />Brand Name: {{brandName}}
                                                                             </p>
                                                                             <p
@@ -1005,8 +1026,8 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 "
                                                                             >   
                                                                                 Best Regards,<br />
-                                                                                Green Track™ team
-                                                                                <br />
+                                                                                GreenTrack™ team <br />
+                                                                                Birla Cellulose | Aditya Birla Group <br />
                                                                                 {{!-- <img src="cid:logo1" height = "42px" width ="179px"> --}}
                                                                                 <img src={{imageSrc}} height = "42px" width ="179px">
                                                                                 
@@ -1070,7 +1091,7 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 <li>{{rejectRemark}}</li><br/>
                                                                                 <br/>
                                                                                 Please raise a new TRF application online and share the new TRF reference number by email to<br/>
-                                                                                greentrack@adityabirla.com; tiana.quinny@adityabirla.com; <b>{{respective_lab_email}}</b> <br/>
+                                                                                greentrack@adityabirla.com; tiana.quinny@adityabirla.com; gt.support@adityabirla.com; <b>{{respective_lab_email}}</b> <br/>
                                                                                    
                                                                             </p>
                                                                             <p
@@ -1087,8 +1108,8 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 "
                                                                             >   
                                                                                 Best Regards,<br />
-                                                                                Green Track™ team
-                                                                                <br />
+                                                                                GreenTrack™ team <br />
+                                                                                Birla Cellulose | Aditya Birla Group <br />
                                                                                 {{!-- <img src="cid:logo1" height = "42px" width ="179px"> --}}
                                                                                 <img src={{imageSrc}} height = "42px" width ="179px">
                                                                                 
@@ -1150,8 +1171,8 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
 																				has been accepted.<br/>
                                                                                    
                                                                                 Best Regards,<br />
-                                                                                Green Track™ team
-                                                                                <br />
+                                                                                GreenTrack™ team <br />
+                                                                                Birla Cellulose | Aditya Birla Group <br />
                                                                                 {{!-- <img src="cid:logo1" height = "42px" width ="179px"> --}}
                                                                                 <img src={{imageSrc}} height = "42px" width ="179px">
                                                                             </p>
@@ -1210,8 +1231,8 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
 																				has not been accepted.<br/>
                                                                                    
                                                                                 Best Regards,<br />
-                                                                                Green Track™ team
-                                                                                <br />
+                                                                                GreenTrack™ team <br />
+                                                                                Birla Cellulose | Aditya Birla Group <br />
                                                                                 {{!-- <img src="cid:logo1" height = "42px" width ="179px"> --}}
                                                                                 <img src={{imageSrc}} height = "42px" width ="179px">
                                                                             </p>
@@ -1270,8 +1291,8 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 Query Testing<br/>
                                                                                    
                                                                                 Best Regards,<br />
-                                                                                Green Track™ team
-                                                                                <br />
+                                                                                GreenTrack™ team <br />
+                                                                                Birla Cellulose | Aditya Birla Group <br />
                                                                                 {{!-- <img src="cid:logo1" height = "42px" width ="179px"> --}}
                                                                                 <img src={{imageSrc}} height = "42px" width ="179px">
                                                                             </p>
@@ -1353,9 +1374,8 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 "
                                                                             >
                                                                                 Best Regards,<br />
-                                                                                Grasim Industries-Birla Cellulose | Aditya Birla Group <br />
-                                                                                <a href="https://traceability.livaconnect.com/">GreenTrack (livaconnect.com)</a>
-                                                                                <br />
+                                                                                GreenTrack™ team <br />
+                                                                                Birla Cellulose | Aditya Birla Group <br />
                                                                                 {{!-- <img src="cid:logo1" height = "42px" width ="179px"> --}}
                                                                                 <img src={{imageSrc}} height = "42px" width ="179px">
                                                                             </p>
@@ -1434,9 +1454,8 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 "
                                                                             >
                                                                                 Best Regards,<br />
-                                                                                Grasim Industries-Birla Cellulose | Aditya Birla Group <br />
-                                                                                <a href="https://traceability.livaconnect.com/">GreenTrack (livaconnect.com)</a>
-                                                                                <br />
+                                                                                GreenTrack™ team <br />
+                                                                                Birla Cellulose | Aditya Birla Group <br />
                                                                                 {{!-- <img src="cid:logo1" height = "42px" width ="179px"> --}}
                                                                                 <img src={{imageSrc}} height = "42px" width ="179px">
                                                                                 
@@ -1492,7 +1511,12 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                     text-align: left;
                                                                                 "
                                                                             >
-                                                                                Your GreenTrack™ registration request for Company <b>{{companyName}}</b>. with userid: <b>{{email}}</b> has not been approved for the following reason:
+                                                                                Your GreenTrack™ registration request for: <br />
+                                                                                <b>Company Name: </b>{{companyName}} <br /> 
+                                                                                <b>Company Type: </b>{{companyTypeName}} <br />
+                                                                                <b>Full Name: </b>{{fullName}} <br />
+                                                                                <b>Email: </b>{{email}} <br /> <br /> 
+                                                                                has not been approved for the following reason:
                                                                                 
                                                                             </p>
                                                                             <p
@@ -1513,7 +1537,7 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 <br />
                                                                                 We will be in touch with you shortly.<br />
                                                                                 <br />
-                                                                                Or you can reach out to us at gt.support@adityabirla.com for further assistance.<br />
+                                                                                Or you can reach out to us at <a href="mailto:gt.support@adityabirla.com">gt.support@adityabirla.com</a> for further assistance.<br />
                                                                                
                                                                                 
                                                                             </p>
@@ -1531,8 +1555,8 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 "
                                                                             >   
                                                                                 Best Regards,<br />
-                                                                                Green Track™ team
-                                                                                <br />
+                                                                                GreenTrack™ team <br />
+                                                                                Birla Cellulose | Aditya Birla Group <br />
                                                                                 {{!-- <img src="cid:logo1" height = "42px" width ="179px"> --}}
                                                                                 <img src={{imageSrc}} height = "42px" width ="179px">
                                                                                 
@@ -1591,7 +1615,11 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                             >
                                                                                 Thank you for registering on GreenTrack™ <br />
                                                                                 <br />
-                                                                                Your account registration has been approved. Please use the following details to login: 
+                                                                                Your account registration has been approved. <br />
+                                                                                <b>Company Name: </b>{{companyName}} <br /> 
+                                                                                <b>Company Type: </b>{{companyTypeName}}  <br />
+                                                                                <b>Full Name: </b>{{fullName}} <br /> <br />
+                                                                                Please use the following details to login: 
                                                                             </p>
                                                                             <p
                                                                                 style="
@@ -1624,7 +1652,7 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                             >   
                                                                                 
                                                                                 <b>Email:</b> {{email}}<br />
-                                                                                <b>Password:</b>{{password}}<br />
+                                                                                <b>Password:</b> {{password}}<br />
                                                                                 
                                                                             </p>
                                                                             <p
@@ -1679,8 +1707,8 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 "
                                                                             >   
                                                                                 Best Regards,<br />
-                                                                                Green Track™ team
-                                                                                <br />
+                                                                                GreenTrack™ team <br />
+                                                                                Birla Cellulose | Aditya Birla Group <br />
                                                                                 {{!-- <img src="cid:logo1" height = "42px" width ="179px"> --}}
                                                                                 <img src={{imageSrc}} height = "42px" width ="179px">
                                                                                 

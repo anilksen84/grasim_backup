@@ -466,7 +466,8 @@ const getLinkingOrders = async (req, res) => {
 const getSupplierCompanies = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} getSupplierCompanies`, { filepath: filePath })
   // const validationData = await orderValidator.getSupplierCompanies.validateAsync({companyId});
-  const result = await orderServices.getSupplierCompanies({ companyKeyId: req.user.companyId, companyTypeId: req.user.companyTypeId });
+  // Adding isDummy key to the validator for excluding dummy users for real users login only - Changes made on: 02.05.25
+  const result = await orderServices.getSupplierCompanies({ companyKeyId: req.user.companyId, companyTypeId: req.user.companyTypeId, isDummy: req.user.isDummy });
   res
     .status(httpStatus.OK)
     .send({ error: 0, msg: "Supplier companies extracted successfully", data: result, totalRecords: result.length });

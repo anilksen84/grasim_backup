@@ -691,7 +691,7 @@ const receiveShipment = async (results) => {
 
     const shipmentProducts =
       await shipmentDAO.getShipmentProductsWithLotsByShipmentId(results.shipmentId);
-    console.log('shipmentProducts', shipmentProducts)
+    // console.log('shipmentProducts', shipmentProducts)
     // console.log("shipmentProducts getShipmentProductsWithLotsByShipmentId shipmentProducts", shipmentProducts)
     let stockLotsId = await getNextIdToInsert("stock_lot_id", "stock_lots");
     let shipmentProductQty = 0;
@@ -702,10 +702,20 @@ const receiveShipment = async (results) => {
       // console.log("prod issssss", prod)
       if (prod.product_type_id === 1) {
         // IF BLOCK WILL EXECUTE WHEN SPINNER ENTITY WILL RECEIVE THE SHIPMENT - IN THIS CASE SHIPPED PRODUCT IS THE FIBRE NAME .
-        fibreNamesArr.push(prod.product_name);
-        fibreQuantitiesArr.push(prod.product_qty);
-        birlaFibreNamesArr.push(prod.birla_fibre_name);
-        birlaFibreQuantitiesArr.push(prod.product_qty);
+        const fibreProductIndex = fibreNamesArr.indexOf(prod.product_name);
+          if (fibreProductIndex < 0) {
+            // IF BLOCK WILL RUN IF THE CURRENT FIBRE PRODUCT NAME IS NOT ALREADY PRESENT IN fibreNamesArr, OTHERWISE ELSE WILL RUN
+            // INSERTING FIBRE NAME AND ITS CORRESPONDING TOTAL CONSUMED QUANTITY.
+            fibreNamesArr.push(prod.product_name);
+            fibreQuantitiesArr.push(Number(prod.product_qty));
+          }
+        const fibreIndex = birlaFibreNamesArr.indexOf(prod.birla_fibre_name);
+        if (fibreIndex < 0) {
+          // IF BLOCK WILL RUN IF THE CURRENT FIBRE PRODUCT NAME IS NOT ALREADY PRESENT IN birlaFibreNamesArr, OTHERWISE ELSE WILL RUN
+          // INSERTING FIBRE NAME AND ITS CORRESPONDING TOTAL CONSUMED QUANTITY.
+          birlaFibreNamesArr.push(prod.birla_fibre_name);
+          birlaFibreQuantitiesArr.push(Number(prod.product_qty));
+        }
       } else {
         //  ELSE BLOCK WILL RUN WHEN ANY ENTITY OTHER THAN SPINNER RECEIVES THE SHIPMENT.
         const fibreProducts = prod.fibre_product_names ? prod.fibre_product_names.split(',') : []; // CONTAINS ARRAY OF FIBRE PRODUCT NAME PRESENT IN ATTACHED STOCK TO THIS PRODUCT
@@ -762,12 +772,12 @@ const receiveShipment = async (results) => {
         // console.log(birlaFibreNamesArr , "elseeeeeeeeeee birlaFibreNamesArr")
 
         for (let i = 0; i < fibreQuantitiesArr.length; i++) {
-          fibreQuantitiesArr[i] = fibreQuantitiesArr[i] / prod.product_qty;
+          fibreQuantitiesArr[i] = fibreQuantitiesArr[i] / Number(prod.product_qty);
           fibreQuantitiesArr[i] = fibreQuantitiesArr[i]
         }
         // FOR LOOP TO REPLACE TOTAL QUANTITY OF ALL BIRLA FIBRES IN A SHIPPED PRODUCT BY QUANTITY PER UNIT.
         for (let i = 0; i < birlaFibreQuantitiesArr.length; i++) {
-          birlaFibreQuantitiesArr[i] = birlaFibreQuantitiesArr[i] / prod.product_qty;
+          birlaFibreQuantitiesArr[i] = birlaFibreQuantitiesArr[i] / Number(prod.product_qty);
           birlaFibreQuantitiesArr[i] = birlaFibreQuantitiesArr[i]
         }
 
@@ -2197,7 +2207,6 @@ const getShipmentIdTraceService = async (value) => {
 
 oldVal.forEach(item => {
     const key = item.shipmentProductId; 
-    console.log('key',key)
       if (!groupedData[key]) {
         groupedData[key] = {
             shipmentId: item.shipmentId,
@@ -2213,20 +2222,13 @@ oldVal.forEach(item => {
           groupedData[key].invoiceNumberOfFibreProduct.push(item.invoiceNumberOfFibreProduct);
     });
 
-    console.log('groupedData',groupedData)
-
-
     let finalResult = Object.values(groupedData).map(obj => {
-        return {
-            ...obj,
-            FibreProductNames: obj.FibreProductNames.join(', ') ,
-            invoiceNumberOfFibreProduct: obj.invoiceNumberOfFibreProduct.join(', ') 
-        };
-    });
-
-//console.log(finalResult);
-
-  //console.log('oldVal',oldVal)
+      return {
+          ...obj,
+          FibreProductNames: [...new Set(obj.FibreProductNames)].join(', '),
+          invoiceNumberOfFibreProduct: [...new Set(obj.invoiceNumberOfFibreProduct)].join(', ')
+      };
+  });
 
   return finalResult
 

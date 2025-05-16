@@ -141,7 +141,7 @@ const getProductsByCompanyID = async (value) => {
 // GET PRODUCTS BY PASSING A COMPANY ID
 const getProductsForOrderCatalogue = async (value) => {
     return await sequelize.query(
-        `SELECT pd.product_id, pd.product_name, pt.product_type_name from product as pd   
+        `SELECT pd.product_id, pd.product_name,pd.product_uom, pd.birla_fibre_name, pt.product_type_name from product as pd   
         INNER JOIN product_type pt ON pt.product_type_id = pd.product_type_id 
         WHERE pd.product_type_id IN (
                         SELECT product_type_id FROM product_access_map
@@ -320,7 +320,7 @@ const getBirlaFibreType = async (value) => {
 
 const getShipmentCatalogueProducts = async (companyId) => {
     return await sequelize.query(
-      `SELECT DISTINCT p.product_name, pt.product_type_name 
+      `SELECT DISTINCT p.product_name, p.product_uom, p.birla_fibre_name, pt.product_type_name 
 FROM product p , product_type pt
  WHERE p.product_type_id IN (
 										SELECT DISTINCT product_type_id FROM product_access_map 

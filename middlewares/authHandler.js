@@ -68,9 +68,10 @@ const checkTokenValidation = (req, res, next) => {
                 companyTypeId: data[0].company.companyTypeId,
                 companyId: data[0].company.companyId,
                 userType: data[0].userType,
+                isDummy: data[0].isDummy // Adding isDummy key to the logged-in user's object, to check for the user is dummy or real - Changes made on: 02.05.25
               };
 
-              console.log('userdata',user)
+              // console.log('userdata',user)
 
               // const user = {
               //   userId: data[0].user_id,
