@@ -3,10 +3,19 @@ import axios from "axios";
 import userService from "../controllers/user/userService.js";
 import https from 'https'
 import { getKeyCloakURL } from "../helpers/commonFunctions.js";
-import authDAO from '../controllers/public/authentication/authenticationDAO.js'
 import { APIError } from "../utils/api-error.js";
+import { createCache } from 'cache-manager'
+import Keyv from "keyv";
 
-const checkTokenValidation = (req, res, next) => {
+// INITIALIZING A CACHE STORE TO STORE THE USER DATA SO THAT THE USERINFO ENDPOINT IS NOT CALLED 
+// FOR ALL THE REQUEST
+// MAKING THE CACHED TIME AS ONLY 5 MINUTES
+const memoryCache = createCache({
+  stores: [new Keyv({
+    ttl: 1000 * 60 * 5,
+  })]
+})
+const checkTokenValidation = async (req, res, next) => {
   let token = req.headers["authorization"];
   if (!token) {
     res.status(httpStatus.UNAUTHORIZED).send({
@@ -20,7 +29,15 @@ const checkTokenValidation = (req, res, next) => {
     token = token.slice(7, token.length);
   }
   if (token) {
+    // GETTING THE USER FROM THE IN MEMORY CACHE ON THE BASIS OF TOKEN AS KEY
+    const user = await memoryCache.get(token)
 
+    // ADDING THE USER TO THE REQUEST OBJECT AND PROCEEDING FURTHER IF USER IS FOUND
+    if (user) {
+      req.user = user;
+      next();
+      return;
+    }
     //  REMOVED STRICT SSL VALIDATION
     const httpsAgent = new https.Agent({
       rejectUnauthorized: false
@@ -33,12 +50,14 @@ const checkTokenValidation = (req, res, next) => {
           headers: {
             // add the token you received to the userinfo request, sent to keycloak
             Authorization: req.headers.authorization,
+            // 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.1787.97 Safari/537.36'
             'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36'
           },
           httpsAgent: httpsAgent
         }
       )
       .then((response, err) => {
+        console.log("AXIOS REQUEST")
         if (err) {
           res.status(httpStatus.UNAUTHORIZED).json({
             error: 1,
@@ -57,44 +76,40 @@ const checkTokenValidation = (req, res, next) => {
 
         // the token is valid pass request onto your next function
         else {
-          console.log("RESP DATA ", response.data)
           userService.getUserById({ userId: response.data.sub })
             .then((data) => {
               if (data.length < 0) {
                 throw new APIError(httpStatus.NOT_FOUND, "USER NOT FOUND")
               }
               const user = {
-                userId: data[0].userId,
+                userId: parseInt(data[0].userId),
                 companyTypeId: data[0].company.companyTypeId,
                 companyId: data[0].company.companyId,
                 userType: data[0].userType,
                 isDummy: data[0].isDummy // Adding isDummy key to the logged-in user's object, to check for the user is dummy or real - Changes made on: 02.05.25
               };
 
-              // console.log('userdata',user)
-
-              // const user = {
-              //   userId: data[0].user_id,
-              //   email: response.data.email,
-              //   companyTypeId: data[0].company.companyTypeId,
-              //   companyId: data[0].company.companyId,
-              //   userType: data[0].userType,
-              // };
               req.user = user;
               let isAdmin = false
+
               // CHECKING IF THE USER IS ADMIN AND ADDING A FLAG OF ADMIN IF THE USER IS ADMIN
               if (response.data.resource_access?.['realm-management']) {
                 isAdmin = response.data.resource_access['realm-management'].roles.includes('realm-admin')
               }
               req.user.isAdmin = isAdmin
-              console.log("req.user", req.user)
+
+              // SETTING THE USER FROM CACHE 
+              memoryCache.set(token, req.user).then((user) => {
+                console.log("Cache set successfully ", user)
+              }).catch((err) => {
+                console.log("Cache error")
+              })
+
               next();
             });
         }
       })
       .catch((err) => {
-        console.log("ERROR111", err)
-        console.log("CheckDataa", err.response.data)
         if (err.response?.status == 401) {
           res.status(httpStatus.UNAUTHORIZED).json({
             error: 1,
