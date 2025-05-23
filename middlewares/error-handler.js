@@ -39,11 +39,11 @@ export default async (err, req, res, next) => {
       'message': `${err?.details[0]?.message}`
     }
     status = httpStatus.PRECONDITION_FAILED;
-    msg = err.message;
-    error = err.validationErrors;
+    msg = err?.message;
+    error = err?.validationErrors;
     loggerMsg = LoggerMessages.errorMessages.validationError;
   }
-  else if (err.response.status == 404) {
+  else if (err?.response?.status == 404) {
     errorObject = {
       'userId': `${req?.user?.userId}`,
       'companyId': `${req?.user?.companyId}`,
