@@ -4490,7 +4490,7 @@ const checkSubset = (consumedParam, shippedParam) => {
 }
 
 // SERVICE TO UPLOAD SHIPMENTS VIA EXCEL
-const shipmentBulkUpload = async (data, companyId, companyTypeId, userId) => {
+const shipmentBulkUpload = async (data, companyId, companyTypeId, userId, isDummy) => {
   // console.log("shipmentBulkUpload starts here...................")
 
   let err_message = {}, shipmentProduct = {}, shipmentProductMap = {}, linkedOrder = [], result = false; // shipmentProduct contains the data fetched from product master
@@ -4539,9 +4539,16 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId) => {
             // throw new Error(`Inconsistent value for key {Invoice Number: ${invoice_number}}. Shipment details must match for all entries with Invoice Number: ${invoice_number}`);
           }
         } else {
-          buyerCompanyId = await shipmentDAO.getBuyerCompanyId({
-            buyerName: buyer_name
+          // buyerCompanyId = await shipmentDAO.getBuyerCompanyId({
+          //   buyerName: buyer_name
+          // });
+
+          // Restricitng real accounts to place the shipments to the dummy accounts
+          buyerCompanyId = await shipmentDAO.getBuyerCompanyIdEliminateDummyAccounts({
+            buyerName: buyer_name,
+            isDummy: isDummy
           });
+
           // IF COMPANY MENTIONED IN BUYER NAME IS NOT PRESENT IN THE DATABASE
           if (buyerCompanyId < 1) {
             err_message = `Row no # ${rowCount} Company does not exists for invoice number # ${invoice_number}`;

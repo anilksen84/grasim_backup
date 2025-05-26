@@ -605,7 +605,7 @@ const checkOrderNoDuplicate = async (value) => {
 }
 
 // this query for check duplicate order no
-const uploadOrder = async (value, companyId, userId) => {
+const uploadOrder = async (value, companyId, userId, isDummy) => {
   //const companyId = req.user.companyId
   //console.log('value', value)
   //await orderDAO.deleteCsvData(value);
@@ -671,8 +671,10 @@ const uploadOrder = async (value, companyId, userId) => {
 
     //console.log('product unit',entities[i].product_unit)
 
-    const supplierCompanyId = await orderDAO.getCompanyKeyIdFromCompanyName({ supplierCompanyName: entities[i].supplier_company_name })
+    // const supplierCompanyId = await orderDAO.getCompanyKeyIdFromCompanyName({ supplierCompanyName: entities[i].supplier_company_name })
 
+    // Restricitng real accounts to place the orders to the dummy accounts
+    const supplierCompanyId = await orderDAO.getCompanyKeyIdFromCompanyNameEliminateDummyAccounts({ isDummy: isDummy, supplierCompanyName: entities[i].supplier_company_name })
 
     if (supplierCompanyId < 1) {
       var err_message = 'Row Number # ' + rowcount + ' Company does not exists for purchase order # ' + entities[i].purchase_order;

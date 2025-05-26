@@ -29,6 +29,7 @@ class StockLotsDTOMapper extends IDTOMapper {
         stock.productConsumeQty = qtyCheck(data.product_consume_qty)
         stock.productTypeName = data.product_type_name
         stock.invoiceNumber = data.invoice_number
+        stock.invoiceDate = data.invoice_date
       
         return stock
     }

@@ -1500,6 +1500,25 @@ const getBuyerCompanyId = async (value) => {
   }
 };
 
+// DAO to fetch the company_key_id on behalf of buery name, by also checking over the real and dummy accounts.
+const getBuyerCompanyIdEliminateDummyAccounts = async (value) => {
+  // WILL BE IN COMPANY MODULE
+  const res = await sequelize.query(
+    `SELECT company_key_id FROM vw_companies WHERE company_name=$buyerName AND is_deleted=0
+        ${value.isDummy == 'No' ? "AND vw_companies.company_key_id NOT IN (SELECT company_key_id FROM users WHERE is_dummy = 'Yes')" : ""}`,
+    {
+      bind: value,
+      type: QueryTypes.SELECT,
+    }
+  );
+
+  if (res.length > 0) {
+    return res[0].company_key_id;
+  } else {
+    return 0;
+  }
+};
+
 const getBuyerCompanyBuId = async (value) => {
   // WILL BE IN BUSINESS UNIT MODULE
   console.log("bu", value);
@@ -5927,5 +5946,6 @@ export default {
   getViewShipmentsIdsForNotCompleted,
   getCompanyTypeWithShipmentId,
   getFibreProductName,
-  getProductName
+  getProductName,
+  getBuyerCompanyIdEliminateDummyAccounts
 };
