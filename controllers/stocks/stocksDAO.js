@@ -80,7 +80,6 @@ WHERE sl.stock_lot_id = $stockLotId
 }
 
 const getTotalrecordCount = async(results)=>{
-
     const res = await sequelize.query(`SELECT COUNT(sl.stock_lot_id)
     FROM stock_lots sl
     INNER JOIN product p ON p.product_id = sl.product_id
@@ -103,7 +102,14 @@ const getTotalrecordCount = async(results)=>{
             OR s.invoice_number ILIKE CONCAT('%', $searchText::varchar, '%')
             OR vwc.company_name ILIKE CONCAT('%', $searchText::varchar, '%')
         )
-       
+           
+       AND (
+                $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = ''
+                OR (
+                    s.invoice_date >= CAST($fromDate::date AS DATE)  
+                    AND s.invoice_date < DATE_ADD(CAST($toDate::date AS DATE), INTERVAL '1 DAY')
+                ) 
+            )
         AND sl.is_deleted = 0;`,{
 
     type: QueryTypes.SELECT,
@@ -128,6 +134,7 @@ const getStocklots = async(results)=>{
         sl.created_date,
         vwc.company_name as supplier_company_name,
         s.invoice_number,
+        TO_CHAR(s.invoice_date, 'DD-MM-YYYY') as invoice_date,
         vwc1.company_name as company_name,
         vwc1.parent_company_id as parent_company_id,
         pc.company_name as parent_company_name
@@ -152,7 +159,13 @@ const getStocklots = async(results)=>{
             OR s.invoice_number ILIKE CONCAT('%', $searchText::varchar, '%')
             OR vwc.company_name ILIKE CONCAT('%',$searchText::varchar, '%')
         )
-       
+       AND (
+                $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = ''
+                OR (
+                    s.invoice_date >= CAST($fromDate::date AS DATE)  
+                    AND s.invoice_date < DATE_ADD(CAST($toDate::date AS DATE), INTERVAL '1 DAY')
+                ) 
+            )
         AND sl.is_deleted = 0
     ORDER BY sl.created_date DESC
     LIMIT $pageSize OFFSET $recordStartCount ;`,{ 
@@ -178,6 +191,7 @@ const getStocklotsDownload = async(results)=>{
         sl.created_date,
         vwc.company_name as supplier_company_name,
         s.invoice_number,
+        TO_CHAR(s.invoice_date, 'DD-MM-YYYY') as invoice_date,
         vwc1.company_name as company_name,
         vwc1.parent_company_id as parent_company_id,
         pc.company_name as parent_company_name
@@ -202,7 +216,13 @@ const getStocklotsDownload = async(results)=>{
             OR s.invoice_number ILIKE CONCAT('%', $searchText::varchar, '%')
             OR vwc.company_name ILIKE CONCAT('%', $searchText::varchar, '%')
         )
-       
+        AND (
+                $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = ''
+                OR (
+                    s.invoice_date >= CAST($fromDate::date AS DATE)  
+                    AND s.invoice_date < DATE_ADD(CAST($toDate::date AS DATE), INTERVAL '1 DAY')
+                ) 
+            )
         AND sl.is_deleted = 0
     ORDER BY sl.created_date DESC;`,{ 
 
