@@ -466,7 +466,7 @@ const getAdminUserData = async () => {
 														   (Select crm.company_role_id from company_roles_mapping crm, vw_companies vc where crm.company_key_id = c.company_id group by c.company_id,crm.company_role_id)))
                     WHEN (vc.company_type_id <> 9 ) THEN vc.company_type_name
                 END) AS company_type_name, -- If the company is an Intergrated Palyer mention what combination of Integrated player it is Hashmitha S(26-04-2023)
-concat(u.first_name ,' ',u.last_name) as name, u.email,u.is_dummy, u.phone_number,c.company_address,c.country , c.state, c.city,c.zip,
+concat(u.first_name ,' ',u.last_name) as name, u.email,u.is_dummy, u.phone_number, TO_CHAR(u.created_date, 'DD-MON-YYYY') as user_created_date, c.company_address,c.country , c.state, c.city,c.zip, TO_CHAR(c.created_date, 'DD-MON-YYYY') as company_created_date,
 (CASE 
 
                     WHEN (c.is_active = 0 ) THEN 'Rejected'
