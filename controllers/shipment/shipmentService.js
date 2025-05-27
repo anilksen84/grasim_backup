@@ -903,10 +903,10 @@ const receiveShipment = async (results) => {
           //  console.log('qty4',parseInt(_shipmentProductQuantity[i]?.product_qty_received))
            // console.log('qty5',parseInt(_shipmentProductQuantity[i]?.product_id))
 
-            const PartiallyQtyLeft = parseInt(_shipmentProductQuantity[i].product_qty) - parseInt(_shipmentProductQuantity[i].product_qty_received)
+            const PartiallyQtyLeft = parseInt(_shipmentProductQuantity[i]?.product_qty) - parseInt(_shipmentProductQuantity[i]?.product_qty_received)
             console.log('PartiallyQtyLeft',PartiallyQtyLeft)
-            if(parseInt(_shipmentProductQuantity[i].product_qty_received) < parseInt(_shipmentProductQuantity[i].product_qty)) {
-            await shipmentDAO.revertConsumedProductQuantitiesForPartillayCase(results.shipmentId,PartiallyQtyLeft,parseInt(_shipmentProductQuantity[i].product_qty),_shipmentProductQuantity[i]?.shipment_product_id, t);
+            if(parseInt(_shipmentProductQuantity[i]?.product_qty_received) < parseInt(_shipmentProductQuantity[i]?.product_qty)) {
+            await shipmentDAO.revertConsumedProductQuantitiesForPartillayCase(results.shipmentId,PartiallyQtyLeft,parseInt(_shipmentProductQuantity[i]?.product_qty),_shipmentProductQuantity[i]?.shipment_product_id, t);
             }
             orderFulfillStatus = 0;
             newStatus = 1

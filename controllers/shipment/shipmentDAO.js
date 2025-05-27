@@ -3246,7 +3246,8 @@ const updateShipmentLinkedStatus = async (id, status, assetId, t) => {
 // TODO MOVE THIS DAO FUNCTION TO THE ORDER MODULE
 const updateOrderStatusToPartiallyFulfilledFromShipmentId = async (
   id,
-  userId
+  userId,
+  t
 ) => {
   return await sequelize.query(
     `UPDATE orders
@@ -3263,6 +3264,7 @@ const updateOrderStatusToPartiallyFulfilledFromShipmentId = async (
     {
       bind: [id, userId],
       type: QueryTypes.UPDATE,
+      transaction: t
     }
   );
 };
