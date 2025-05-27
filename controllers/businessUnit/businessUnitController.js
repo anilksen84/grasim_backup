@@ -135,6 +135,7 @@ const getAllBusniessUnits = async (req, res, next) => {
       );
     data = await businessUnitService.getBusniessUnitDetailsbyID(validatorResult);
     successMessgae = businessUnitMessage.success.fetchedBusinessUnitDetails;
+    
   
     if (data.length > 0) {
       res.send({
