@@ -903,10 +903,10 @@ const receiveShipment = async (results) => {
           //  console.log('qty4',parseInt(_shipmentProductQuantity[i]?.product_qty_received))
            // console.log('qty5',parseInt(_shipmentProductQuantity[i]?.product_id))
 
-            const PartiallyQtyLeft = parseInt(_shipmentProductQuantity[i].product_qty) - parseInt(_shipmentProductQuantity[i].product_qty_received)
+            const PartiallyQtyLeft = parseInt(_shipmentProductQuantity[i]?.product_qty) - parseInt(_shipmentProductQuantity[i]?.product_qty_received)
             console.log('PartiallyQtyLeft',PartiallyQtyLeft)
-            if(parseInt(_shipmentProductQuantity[i].product_qty_received) < parseInt(_shipmentProductQuantity[i].product_qty)) {
-            await shipmentDAO.revertConsumedProductQuantitiesForPartillayCase(results.shipmentId,PartiallyQtyLeft,parseInt(_shipmentProductQuantity[i].product_qty),_shipmentProductQuantity[i]?.shipment_product_id, t);
+            if(parseInt(_shipmentProductQuantity[i]?.product_qty_received) < parseInt(_shipmentProductQuantity[i]?.product_qty)) {
+            await shipmentDAO.revertConsumedProductQuantitiesForPartillayCase(results.shipmentId,PartiallyQtyLeft,parseInt(_shipmentProductQuantity[i]?.product_qty),_shipmentProductQuantity[i]?.shipment_product_id, t);
             }
             orderFulfillStatus = 0;
             newStatus = 1
@@ -4490,7 +4490,7 @@ const checkSubset = (consumedParam, shippedParam) => {
 }
 
 // SERVICE TO UPLOAD SHIPMENTS VIA EXCEL
-const shipmentBulkUpload = async (data, companyId, companyTypeId, userId) => {
+const shipmentBulkUpload = async (data, companyId, companyTypeId, userId, isDummy) => {
   // console.log("shipmentBulkUpload starts here...................")
 
   let err_message = {}, shipmentProduct = {}, shipmentProductMap = {}, linkedOrder = [], result = false; // shipmentProduct contains the data fetched from product master
@@ -4539,9 +4539,16 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId) => {
             // throw new Error(`Inconsistent value for key {Invoice Number: ${invoice_number}}. Shipment details must match for all entries with Invoice Number: ${invoice_number}`);
           }
         } else {
-          buyerCompanyId = await shipmentDAO.getBuyerCompanyId({
-            buyerName: buyer_name
+          // buyerCompanyId = await shipmentDAO.getBuyerCompanyId({
+          //   buyerName: buyer_name
+          // });
+
+          // Restricitng real accounts to place the shipments to the dummy accounts
+          buyerCompanyId = await shipmentDAO.getBuyerCompanyIdEliminateDummyAccounts({
+            buyerName: buyer_name,
+            isDummy: isDummy
           });
+
           // IF COMPANY MENTIONED IN BUYER NAME IS NOT PRESENT IN THE DATABASE
           if (buyerCompanyId < 1) {
             err_message = `Row no # ${rowCount} Company does not exists for invoice number # ${invoice_number}`;

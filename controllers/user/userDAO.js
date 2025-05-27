@@ -103,7 +103,7 @@ const getTotalUsersCount = async (search_text) => {
 
 const getUserById = async (userId) => {
     return await sequelize.query(`SELECT u.prefix,up.prefix_name,u.first_name, u.last_name, u.email, u.isd_code,u.phone_number, u.is_super_user, 
-                                            u.company_key_id, c.company_name,
+                                            u.company_key_id, c.company_name,u.created_date,
                                             u.is_marketing_tracer,u.is_active,
                                             u.user_type,u.view_access,u.edit_access,u.delete_access,
                                             u.is_marketing_lab,u.is_accounts,u.is_tagging_team,c.is_export,
@@ -122,7 +122,7 @@ const getUserById = async (userId) => {
                                             u.is_marketing_tracer,u.is_active,
                                             u.user_type,u.view_access,u.edit_access,u.delete_access,
                                             u.is_marketing_lab,u.is_accounts,u.is_tagging_team,c.is_export,
-                                            ct.company_type_id, ct.company_type_name, u.notify_users_email,u.is_dummy;`, {
+                                            ct.company_type_id, ct.company_type_name, u.notify_users_email,u.is_dummy,u.created_date;`, {
         type: QueryTypes.SELECT,
         bind: [userId]
     })

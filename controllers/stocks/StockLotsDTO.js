@@ -14,6 +14,7 @@ class StockLotsDTO {
     isDeleted
     createdBy
     createdDate
+    invoiceDate
     sellerCompany = new CompanyDTO()
     buyerCompany = new CompanyDTO()
     

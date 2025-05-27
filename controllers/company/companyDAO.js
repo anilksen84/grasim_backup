@@ -2233,7 +2233,7 @@ const getCompaniesListingBasedOnVcpCount = async (values) => {
         INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
         INNER JOIN company_roles_mapping crm ON crm.company_key_id = c.company_id
         LEFT JOIN company pc ON pc.company_id = c.parent_company_id
-        WHERE c.is_deleted=0 and c.is_active = 1  and crm.company_role_id in (SELECT partner_company_type_id FROM vcp_partner_role_type_mapping where company_role_id in (SELECT company_role_id from company_roles_mapping where company_key_id = $companyId  AND is_deleted = 0))
+        WHERE c.is_deleted=0 and c.is_active = 1  and crm.company_role_id in (SELECT partner_company_type_id FROM vcp_partner_role_type_mapping where company_role_id in (SELECT company_role_id from company_roles_mapping where company_key_id = $companyId  AND is_deleted = 0) AND is_deleted =0)
         AND ($searchText :: varchar is null 
             OR c.company_name ilike concat('%', $searchText :: varchar, '%')
             OR pc.company_name ilike concat('%', $searchText :: varchar, '%')

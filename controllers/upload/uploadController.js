@@ -133,7 +133,7 @@ class ProductEntity {
 }
 //TODO: errors should be logs
 const uploadFile = async (req, res) => {
-        const { companyId, userId, companyTypeId } = req.user
+    const { companyId, userId, companyTypeId, isDummy } = req.user
     // const companyId = 888
     // const userId = 61
     // const companyTypeId = 3
@@ -341,7 +341,7 @@ const uploadFile = async (req, res) => {
     //6
     // await uploadDAO.insertBulk(entities, type, userId)
     if (type == 'Order') {
-        result = await orderServices.uploadOrder(entities, companyId, userId)
+        result = await orderServices.uploadOrder(entities, companyId, userId, isDummy)
 
         if (result.status == false) {
             res.status(412).send({
@@ -353,7 +353,7 @@ const uploadFile = async (req, res) => {
 
     }
     if (type == 'Shipment') {
-        result = await shipmentService.shipmentBulkUpload(shipmentEntities, companyId, companyTypeId, userId)
+        result = await shipmentService.shipmentBulkUpload(shipmentEntities, companyId, companyTypeId, userId, isDummy)
         if (result?.status == false) {
             console.log("inside shipment status set", result)
             res.status(412).send({

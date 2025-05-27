@@ -1744,7 +1744,21 @@ const getCompanyKeyIdFromCompanyName = async (value) => {
         return 0;
     }
 }
+// DAO to fetch the company_key_id on behalf of supplier company name, by also checking over the real and dummy accounts.
+const getCompanyKeyIdFromCompanyNameEliminateDummyAccounts = async (value) => {
+    const res = await sequelize.query(`SELECT company_key_id FROM vw_companies WHERE company_name=$supplierCompanyName AND is_deleted=0
+        ${value.isDummy == 'No' ? "AND vw_companies.company_key_id NOT IN (SELECT company_key_id FROM users WHERE is_dummy = 'Yes')" : ""}`,
+        {
+            bind: value,
+            type: QueryTypes.SELECT
+        });
 
+    if (res.length > 0) {
+        return res[0].company_key_id;
+    } else {
+        return 0;
+    }
+}
 
 const checkSameProduct = async (value) => {
 
@@ -1891,5 +1905,5 @@ getCompanyTypeShortNameFromCompanyKeyID, getOrderStdQtyMeter, getOrderStdQtyKg, 
       getCountOrderByOrderNumber, updateCsv, deleteIdsByMinId, updateQtyByMinId, getMinId, getQtyOrderUpload, getOrderUploadCountWithProduct,
        getOrderUploadCountWithOrderNumber, getOrderCountWithOrderNumber, getProductUomCount, getCompanyKeyIdFromCompanyName, updateIsCsv, checkOrderPlacedCsv,
         checkSameProduct, insertOrderCSV, checkPOExists, getViewOrderIds, getCountLinkedOrderIds,
-    getTracerResult,deleteProductOrder,checkOrderNumberDuplicateForEdit, getOrderNumberByOrderId,getProductUnit
+    getTracerResult,deleteProductOrder,checkOrderNumberDuplicateForEdit, getOrderNumberByOrderId,getProductUnit, getCompanyKeyIdFromCompanyNameEliminateDummyAccounts
 };
