@@ -16,13 +16,44 @@ const getSentOrdersRecords = async (results) => {
     const birlaWiseCount = await dashboardDAO.birlaFibreWiseCountSentOrders(results)
     const birlawiseKnitsCount = await dashboardDAO.birlaFibreWiseKnitsCountSentOrders(results)
     const birlaWiseWovenCount = await dashboardDAO.birlaFibreWiseWovenCountSentOrders(results)
+
+    const obj1 = totalOrdersStatus.reduce((acc, curr) => {
+        acc[curr.order_status] = curr;
+        return acc;
+    }, {});
+
+    const obj2 = totalKnitsStatus.reduce((acc, curr) => {
+        acc[curr.order_status] = curr;
+        return acc;
+    }, {});
+
+    const obj3 = totalWovenStatus.reduce((acc, curr) => {
+        acc[curr.order_status] = curr;
+        return acc;
+    }, {});
+
+    const obj4 = birlaWiseCount.reduce((acc, curr) => {
+        acc[curr.birla_fibre_name] = curr;
+        return acc;
+    }, {});
+
+    const obj5 = birlawiseKnitsCount.reduce((acc, curr) => {
+        acc[curr.birla_fibre_name] = curr;
+        return acc;
+    }, {});
+
+    const obj6 = birlaWiseWovenCount.reduce((acc, curr) => {
+        acc[curr.birla_fibre_name] = curr;
+        return acc;
+    }, {});
+    
     return {
-        ordersStatus: totalOrdersStatus,
-        knitsStatus: totalKnitsStatus,
-        wovenStatus: totalWovenStatus,
-        birlaWiseCount:birlaWiseCount,
-        birlawiseKnitsCount:birlawiseKnitsCount,
-        birlaWiseWovenCount:birlaWiseWovenCount
+        ordersStatus:obj1,
+        knitsStatus: obj2,
+        wovenStatus: obj3,
+        birlaWiseCount:obj4,
+        birlawiseKnitsCount:obj5,
+        birlaWiseWovenCount:obj6
        // suppliersStatus: totalSuppliersCount
       };
 }
@@ -36,7 +67,7 @@ const getReceivedOrdersRecords = async (results) => {
     const birlaWiseWovenCount = await dashboardDAO.birlaFibreWiseWovenCountReceivedOrders(results)
     //const totalSuppliersCount = await dashboardDAO.uniqueSuppliersCount(results)
     return {
-        ordersStatus: totalOrdersStatus,
+        ordersStatus: totalOrdersStatus[0],
         knitsStatus: totalKnitsStatus,
         wovenStatus: totalWovenStatus,
         birlaWiseCount:birlaWiseCount,

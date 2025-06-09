@@ -13,6 +13,7 @@ const getSentOrdersRecords = async (req, res) => {
     const companyId = req.user.companyId
    // const result = await productValidator.productIdValidator.validateAsync(req.params)
     const product = await productService.getSentOrdersRecords({companyId: companyId});
+    console.log('res',product)
     res.status(httpStatus.OK).
         send(
             {
