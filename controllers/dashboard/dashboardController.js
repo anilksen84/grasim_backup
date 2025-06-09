@@ -1,0 +1,48 @@
+import productValidator from "./dashboardValidator.js";
+import productService from './dashboardService.js';
+import httpStatus from 'http-status'
+import { logger } from "../../config/logger.js";
+import { LoggerMessages } from "../../utils/Messages.js";
+import { fileURLToPath } from "url"; import { PRODUCTS } from "../../helpers/commonStrings.js";
+;
+const filePath = fileURLToPath(import.meta.url);
+
+
+const getSentOrdersRecords = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} getSentOrdersRecords`, { filepath: filePath })
+    const companyId = req.user.companyId
+   // const result = await productValidator.productIdValidator.validateAsync(req.params)
+    const product = await productService.getSentOrdersRecords({companyId: companyId});
+    res.status(httpStatus.OK).
+        send(
+            {
+                success: true,
+                msg: PRODUCTS.FETCHED_SUCCESS_MESSAGE,
+                data: product,
+            }
+        );
+    logger.info(`${LoggerMessages.infoMessages.exited} getSentOrdersRecords`, { filepath: filePath })
+}
+
+const getReceivedOrdersRecords = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} getReceivedOrdersRecords`, { filepath: filePath })
+    const companyId = req.user.companyId
+   // const result = await productValidator.productIdValidator.validateAsync(req.params)
+    const product = await productService.getReceivedOrdersRecords({companyId: companyId});
+    res.status(httpStatus.OK).
+        send(
+            {
+                success: true,
+                msg: PRODUCTS.FETCHED_SUCCESS_MESSAGE,
+                data: product,
+            }
+        );
+    logger.info(`${LoggerMessages.infoMessages.exited} getReceivedOrdersRecords`, { filepath: filePath })
+}
+
+
+
+export default {
+    getSentOrdersRecords,
+    getReceivedOrdersRecords
+}

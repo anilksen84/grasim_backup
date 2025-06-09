@@ -1,0 +1,215 @@
+import sequelize from "../../config/config.js";
+import { QueryTypes } from 'sequelize'
+
+
+
+const getSentOrderStatus = async (value) => {
+    return await sequelize.query(`select order_status,count(order_status) as total from orders
+    where order_company_key_id = $companyId and is_deleted = 0
+    group by order_status
+    `,  {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
+const getSentOrderknitsStatus = async (value) => {
+    return await sequelize.query(`SELECT 
+    o.order_status,
+    COUNT(*) FILTER (WHERE p.product_classification LIKE 'Knit') AS total,
+    'Knit' AS product_classification
+FROM orders o
+LEFT JOIN order_product op 
+    ON op.order_id = o.order_id AND op.is_deleted = 0
+LEFT JOIN product p 
+    ON p.product_id = op.product_id AND p.is_deleted = 0
+WHERE o.order_company_key_id = $companyId
+GROUP BY o.order_status;
+
+
+    `,  {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
+const getSentOrderWovenStatus = async (value) => {
+    return await sequelize.query(`SELECT 
+    o.order_status,
+    COUNT(*) FILTER (WHERE p.product_classification LIKE 'Woven') AS total,
+    'Woven' AS product_classification
+FROM orders o
+LEFT JOIN order_product op 
+    ON op.order_id = o.order_id AND op.is_deleted = 0
+LEFT JOIN product p 
+    ON p.product_id = op.product_id AND p.is_deleted = 0
+WHERE o.order_company_key_id = $companyId
+GROUP BY o.order_status;
+
+
+
+    `,  {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
+const uniqueSuppliersCount = async (value) => {
+    return await sequelize.query(`SELECT 
+    order_status,
+    COUNT(order_status) AS total_orders,
+    COUNT(DISTINCT supplier_company_key_id) AS unique_supplier_count
+FROM orders
+WHERE order_company_key_id = $companyId AND is_deleted = 0
+GROUP BY order_status;;
+
+
+
+    `,  {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
+const birlaFibreWiseCountSentOrders = async (value) => {
+    return await sequelize.query(`SELECT 
+    count(birla_fibre_name),birla_fibre_name
+FROM product p
+LEFT JOIN order_product op 
+    ON p.product_id = op.product_id AND op.is_deleted = 0
+Inner JOIN orders o
+    ON o.order_id = op.order_id AND o.is_deleted = 0
+    WHERE o.order_company_key_id = $companyId
+GROUP BY p.birla_fibre_name;
+
+    `,  {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
+const birlaFibreWiseKnitsCountSentOrders = async (value) => {
+    return await sequelize.query(`SELECT 
+    count(birla_fibre_name),birla_fibre_name
+FROM product p
+LEFT JOIN order_product op 
+    ON p.product_id = op.product_id AND op.is_deleted = 0
+Inner JOIN orders o
+    ON o.order_id = op.order_id AND o.is_deleted = 0
+    WHERE o.order_company_key_id = $companyId AND p.product_classification = 'Knits'
+GROUP BY p.birla_fibre_name;
+
+    `,  {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
+const birlaFibreWiseWovenCountSentOrders = async (value) => {
+    return await sequelize.query(`SELECT 
+    count(birla_fibre_name),birla_fibre_name
+FROM product p
+LEFT JOIN order_product op 
+    ON p.product_id = op.product_id AND op.is_deleted = 0
+Inner JOIN orders o
+    ON o.order_id = op.order_id AND o.is_deleted = 0
+    WHERE o.order_company_key_id = $companyId AND p.product_classification = 'Woven'
+GROUP BY p.birla_fibre_name;
+
+    `,  {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
+
+
+
+
+// Received Orders details
+
+const getReceivedOrderStatus = async (value) => {
+    return await sequelize.query(`select order_status,count(order_status) as total from orders
+    where supplier_company_key_id = $companyId and is_deleted = 0
+    group by order_status
+    `,  {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
+const getReceivedOrderknitsStatus = async (value) => {
+    return await sequelize.query(`SELECT 
+    o.order_status,
+    COUNT(*) FILTER (WHERE p.product_classification LIKE 'Knit') AS total,
+    'Knit' AS product_classification
+FROM orders o
+LEFT JOIN order_product op 
+    ON op.order_id = o.order_id AND op.is_deleted = 0
+LEFT JOIN product p 
+    ON p.product_id = op.product_id AND p.is_deleted = 0
+WHERE o.supplier_company_key_id = $companyId
+GROUP BY o.order_status;
+
+
+    `,  {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
+const getReceivedOrderWovenStatus = async (value) => {
+    return await sequelize.query(`SELECT 
+    o.order_status,
+    COUNT(*) FILTER (WHERE p.product_classification LIKE 'Woven') AS total,
+    'Woven' AS product_classification
+FROM orders o
+LEFT JOIN order_product op 
+    ON op.order_id = o.order_id AND op.is_deleted = 0
+LEFT JOIN product p 
+    ON p.product_id = op.product_id AND p.is_deleted = 0
+WHERE o.supplier_company_key_id = $companyId
+GROUP BY o.order_status;
+
+
+
+    `,  {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
+const uniqueSuppliersCountReceviedOrders = async (value) => {
+    return await sequelize.query(`SELECT 
+    order_status,
+    COUNT(order_status) AS total_orders,
+    COUNT(DISTINCT supplier_company_key_id) AS unique_supplier_count
+FROM orders
+WHERE supplier_company_key_id = $companyId AND is_deleted = 0
+GROUP BY order_status;;
+
+
+
+    `,  {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
+
+
+export default {
+  
+    getSentOrderStatus,
+    getSentOrderknitsStatus,
+    getSentOrderWovenStatus,
+    uniqueSuppliersCount,
+    getReceivedOrderStatus,
+    uniqueSuppliersCountReceviedOrders,
+    getReceivedOrderWovenStatus,
+    getReceivedOrderknitsStatus,
+    birlaFibreWiseWovenCountSentOrders,
+    birlaFibreWiseKnitsCountSentOrders,
+    birlaFibreWiseCountSentOrders
+   
+}
