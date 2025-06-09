@@ -31,9 +31,9 @@ const getReceivedOrdersRecords = async (results) => {
     const totalOrdersStatus = await dashboardDAO.uniqueSuppliersCount(results)
     const totalKnitsStatus = await dashboardDAO.getSentOrderknitsStatus(results)
     const totalWovenStatus = await dashboardDAO.getSentOrderWovenStatus(results)
-    const birlaWiseCount = await dashboardDAO.birlaFibreWiseCountSentOrders(results)
-    const birlawiseKnitsCount = await dashboardDAO.birlaFibreWiseKnitsCountSentOrders(results)
-    const birlaWiseWovenCount = await dashboardDAO.birlaFibreWiseWovenCountSentOrders(results)
+    const birlaWiseCount = await dashboardDAO.birlaFibreWiseCountReceivedOrders(results)
+    const birlawiseKnitsCount = await dashboardDAO.birlaFibreWiseKnitsCountReceivedOrders(results)
+    const birlaWiseWovenCount = await dashboardDAO.birlaFibreWiseWovenCountReceivedOrders(results)
     //const totalSuppliersCount = await dashboardDAO.uniqueSuppliersCount(results)
     return {
         ordersStatus: totalOrdersStatus,

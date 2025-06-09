@@ -1,7 +1,7 @@
 import sequelize from "../../config/config.js";
 import { QueryTypes } from 'sequelize'
 
-
+// Sent Orders Details
 
 const getSentOrderStatus = async (value) => {
     return await sequelize.query(`select order_status,count(order_status) as total from orders
@@ -96,7 +96,7 @@ LEFT JOIN order_product op
     ON p.product_id = op.product_id AND op.is_deleted = 0
 Inner JOIN orders o
     ON o.order_id = op.order_id AND o.is_deleted = 0
-    WHERE o.order_company_key_id = $companyId AND p.product_classification = 'Knits'
+    WHERE o.order_company_key_id = $companyId AND p.product_classification = 'Knit'
 GROUP BY p.birla_fibre_name;
 
     `,  {
@@ -196,6 +196,56 @@ GROUP BY order_status;;
     })
 }
 
+const birlaFibreWiseCountReceivedOrders = async (value) => {
+    return await sequelize.query(`SELECT 
+    count(birla_fibre_name),birla_fibre_name
+FROM product p
+LEFT JOIN order_product op 
+    ON p.product_id = op.product_id AND op.is_deleted = 0
+Inner JOIN orders o
+    ON o.order_id = op.order_id AND o.is_deleted = 0
+    WHERE o.supplier_company_key_id = $companyId
+GROUP BY p.birla_fibre_name;
+
+    `,  {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
+const birlaFibreWiseKnitsCountReceivedOrders = async (value) => {
+    return await sequelize.query(`SELECT 
+    count(birla_fibre_name),birla_fibre_name
+FROM product p
+LEFT JOIN order_product op 
+    ON p.product_id = op.product_id AND op.is_deleted = 0
+Inner JOIN orders o
+    ON o.order_id = op.order_id AND o.is_deleted = 0
+    WHERE o.supplier_company_key_id = $companyId AND p.product_classification = 'Knit'
+GROUP BY p.birla_fibre_name;
+
+    `,  {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
+const birlaFibreWiseWovenCountReceivedOrders = async (value) => {
+    return await sequelize.query(`SELECT 
+    count(birla_fibre_name),birla_fibre_name
+FROM product p
+LEFT JOIN order_product op 
+    ON p.product_id = op.product_id AND op.is_deleted = 0
+Inner JOIN orders o
+    ON o.order_id = op.order_id AND o.is_deleted = 0
+    WHERE o.supplier_company_key_id = $companyId AND p.product_classification = 'Woven'
+GROUP BY p.birla_fibre_name;
+
+    `,  {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
 
 
 export default {
@@ -210,6 +260,9 @@ export default {
     getReceivedOrderknitsStatus,
     birlaFibreWiseWovenCountSentOrders,
     birlaFibreWiseKnitsCountSentOrders,
-    birlaFibreWiseCountSentOrders
+    birlaFibreWiseCountSentOrders,
+    birlaFibreWiseWovenCountReceivedOrders,
+    birlaFibreWiseKnitsCountReceivedOrders,
+    birlaFibreWiseCountReceivedOrders
    
 }
