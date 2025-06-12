@@ -58,6 +58,8 @@ const downloadTrfInTaggingTeam = async (values) => {
   if (values.toDate == '') {
     values.toDate = null;
   }
+  if (values.birlaList == '')
+    values.birlaList = null;
 
   const data = await tracerTestDAO.getTrfDetailsInTaggingTeam(values);
   const totalRecords = await tracerTestDAO.fetchTotalRecordCountOfTrfInTagging(values);
@@ -103,6 +105,8 @@ const downloadTrfVcp = async (values) => {
     values.fromDate = null;
   if (values.toDate == '')
     values.toDate = null;
+  if (values.birlaList == '')
+    values.birlaList = null;
 
   const resp = await tracerTestDAO.uspGetDownloadTrfVcp(values);
 
@@ -196,6 +200,13 @@ const downloadTrf = async (values) => {
     values.toDate = null;
   if (values.status == '')
     values.status = null;
+  if (values.birlaList == '')
+    values.birlaList = null;
+  if (values.blendPercent == 0)
+    values.blendPercent = '';
+  if (values.labLocation == '')
+    values.labLocation = null;
+
   // Getting Download Data for TRF
   var resp = await tracerTestDAO.downloadTrf(values);
   const resultArray = []
@@ -281,6 +292,9 @@ const downloadBrandTrf = async (values) => {
     values.toDate = null;
   if (values.trfStatus == '')
     values.trfStatus = null;
+  if (values.birlaList == '')
+    values.birlaList = null;
+  
   // var resp = await tracerTestDAO.downloadTrf(values);
   const resultArray = []
   for (let i = 0; i < resp.length; i++) {
@@ -356,6 +370,9 @@ const getAllTracerTRF = async (values) => {
   const record_end_count = values.pageNumber * values.pageSize - 1; //to set record end index
   const record_start_count = record_end_count - values.pageSize + 1; //to set record start index
   values.recordStartCount = record_start_count;
+  if(values.blendPercent == 0){
+    values.blendPercent = ''
+  }
   let docData = []
   const allTracerTRFData = await tracerTestDAO.getAllTracerTRF(values);
 

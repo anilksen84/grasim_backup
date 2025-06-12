@@ -19,6 +19,9 @@ const getAuditListing = async(results)=>{
       if (results.toDate == '') {
           results.toDate = null
     }
+    if (results.auditStatus == '') {
+      results.auditStatus = null
+}
      
       const recordEndCount = results.pageNumber * results.pageSize;
       const recordStartCount = recordEndCount - results.pageSize;
@@ -31,7 +34,7 @@ const getAuditListing = async(results)=>{
       const getTotalrecordCount = await AuditTrailDAO.getTotalrecordCount(results);
       
       const result = await AuditTrailDAO.getAuditListing(results); 
-      return [result,getTotalrecordCount];
+      return [result,getTotalrecordCount.length];
     
 }
 

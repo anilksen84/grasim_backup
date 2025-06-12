@@ -49,6 +49,9 @@ WHERE
         SELECT company_key_id FROM vw_companies WHERE parent_company_id=$companyId)
     AND (sl.product_qty - sl.product_consume_qty) >0 
     AND sl.is_deleted =0
+
+
+ 
 ORDER BY sl.created_date DESC;`,{
     type: QueryTypes.SELECT,
     bind: results
@@ -80,7 +83,8 @@ WHERE sl.stock_lot_id = $stockLotId
 }
 
 const getTotalrecordCount = async(results)=>{
-    const res = await sequelize.query(`SELECT COUNT(sl.stock_lot_id)
+
+    const res = await sequelize.query(`SELECT distinct COUNT(sl.stock_lot_id)
     FROM stock_lots sl
     INNER JOIN product p ON p.product_id = sl.product_id
     INNER JOIN product_type pt ON pt.product_type_id = p.product_type_id
@@ -101,16 +105,19 @@ const getTotalrecordCount = async(results)=>{
             OR pt.product_type_name ILIKE CONCAT('%', $searchText::varchar, '%') 
             OR s.invoice_number ILIKE CONCAT('%', $searchText::varchar, '%')
             OR vwc.company_name ILIKE CONCAT('%', $searchText::varchar, '%')
+            OR vwc1.company_name ILIKE CONCAT('%',$searchText::varchar, '%')
         )
-           
-       AND (
-                $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = ''
-                OR (
-                    s.invoice_date >= CAST($fromDate::date AS DATE)  
-                    AND s.invoice_date < DATE_ADD(CAST($toDate::date AS DATE), INTERVAL '1 DAY')
-                ) 
-            )
-        AND sl.is_deleted = 0;`,{
+         AND ( $birlaProduct :: VARCHAR = '' OR  $birlaProduct :: VARCHAR IS NULL
+            OR p.birla_fibre_name ILIKE  concat('%', $birlaProduct::varchar, '%'))
+
+        AND ( $productType :: VARCHAR = '' OR  $productType :: VARCHAR IS NULL
+            OR pt.product_type_name ILIKE  concat('%', $productType::varchar, '%'))
+
+        AND (CAST($blendPercent AS INTEGER) = 0 OR sl.blend_percentage = CAST($blendPercent AS INTEGER))
+
+       
+        AND sl.is_deleted = 0;
+        `,{
 
     type: QueryTypes.SELECT,
         bind: results
@@ -120,7 +127,7 @@ return res[0].count;
 
 const getStocklots = async(results)=>{
     console.log("results results",results);
-    const res = await sequelize.query(`SELECT ROW_NUMBER() OVER (ORDER BY 0) - 1 AS id,
+    const res = await sequelize.query(`SELECT distinct ROW_NUMBER() OVER (ORDER BY 0) - 1 AS id,
     sl.stock_lot_id,
         sl.lot_number,
         p.product_name,
@@ -145,6 +152,9 @@ const getStocklots = async(results)=>{
     INNER JOIN vw_companies vwc ON vwc.company_key_id = sl.supplier_company_key_id
     INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = sl.company_key_id
     LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id
+
+    
+
     WHERE sl.company_key_id IN (
             SELECT company_key_id FROM vw_companies WHERE company_key_id = $companyKeyid
             UNION
@@ -158,6 +168,8 @@ const getStocklots = async(results)=>{
             OR pt.product_type_name ILIKE CONCAT('%', $searchText::varchar, '%') 
             OR s.invoice_number ILIKE CONCAT('%', $searchText::varchar, '%')
             OR vwc.company_name ILIKE CONCAT('%',$searchText::varchar, '%')
+            OR vwc1.company_name ILIKE CONCAT('%',$searchText::varchar, '%')
+            
         )
        AND (
                 $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = ''
@@ -167,6 +179,17 @@ const getStocklots = async(results)=>{
                 ) 
             )
         AND sl.is_deleted = 0
+        AND ( $birlaProduct :: VARCHAR = '' OR  $birlaProduct :: VARCHAR IS NULL
+            OR p.birla_fibre_name ILIKE  concat('%', $birlaProduct::varchar, '%'))
+
+        AND ( $productType:: VARCHAR = '' OR  $productType :: VARCHAR IS NULL
+            OR pt.product_type_name ILIKE  concat('%', $productType::varchar, '%'))
+
+
+        AND (CAST($blendPercent AS INTEGER) = 0 OR sl.blend_percentage = CAST($blendPercent AS INTEGER))
+
+
+            
     ORDER BY sl.created_date DESC
     LIMIT $pageSize OFFSET $recordStartCount ;`,{ 
 
@@ -215,6 +238,7 @@ const getStocklotsDownload = async(results)=>{
             OR pt.product_type_name ILIKE CONCAT('%', $searchText::varchar, '%') 
             OR s.invoice_number ILIKE CONCAT('%', $searchText::varchar, '%')
             OR vwc.company_name ILIKE CONCAT('%', $searchText::varchar, '%')
+            OR vwc1.company_name ILIKE CONCAT('%',$searchText::varchar, '%')
         )
         AND (
                 $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = ''
@@ -224,6 +248,15 @@ const getStocklotsDownload = async(results)=>{
                 ) 
             )
         AND sl.is_deleted = 0
+
+         AND ( $birlaProduct :: VARCHAR = '' OR  $birlaProduct :: VARCHAR IS NULL
+            OR p.birla_fibre_name ILIKE  concat('%', $birlaProduct::varchar, '%'))
+
+        AND ( $productType:: VARCHAR = '' OR  $productType :: VARCHAR IS NULL
+            OR pt.product_type_name ILIKE  concat('%', $productType::varchar, '%'))
+
+
+        AND (CAST($blendPercent AS INTEGER) = 0 OR sl.blend_percentage = CAST($blendPercent AS INTEGER))
     ORDER BY sl.created_date DESC;`,{ 
 
         type: QueryTypes.SELECT,
@@ -288,9 +321,11 @@ const getStockLotsByShipmentProductId = async(results)=>{
                 OR pt.product_type_name ILIKE CONCAT('%', $searchText::varchar, '%')
                 OR s.invoice_number ILIKE CONCAT('%', $searchText::varchar, '%')
                 OR vwc.company_name ILIKE CONCAT('%', $searchText::varchar, '%')
+                OR vwc1.company_name ILIKE CONCAT('%',$searchText::varchar, '%')
             )
            
             AND sl.is_deleted = 0
+             
         ORDER BY sl.created_date DESC
         LIMIT $pageSize OFFSET $recordStartCount ;`,{
    
@@ -336,6 +371,7 @@ const getStockLotsByShipmentProductId = async(results)=>{
                 OR pt.product_type_name ILIKE CONCAT('%', $searchText::varchar, '%')
                 OR s.invoice_number ILIKE CONCAT('%', $searchText::varchar, '%')
                 OR vwc.company_name ILIKE CONCAT('%', $searchText::varchar, '%')
+                OR vwc1.company_name ILIKE CONCAT('%',$searchText::varchar, '%')
             )
            
             AND sl.is_deleted = 0;`,{
@@ -421,9 +457,11 @@ const getStockLotsByShipmentProductIdAndBlendPercentage = async(results)=>{
                 OR pt.product_type_name ILIKE CONCAT('%', $searchText::varchar, '%')
                 OR s.invoice_number ILIKE CONCAT('%', $searchText::varchar, '%')
                 OR vwc.company_name ILIKE CONCAT('%', $searchText::varchar, '%')
+                OR vwc1.company_name ILIKE CONCAT('%',$searchText::varchar, '%')
             )
            
             AND sl.is_deleted = 0
+             
         ORDER BY sl.created_date DESC
         LIMIT $pageSize OFFSET $recordStartCount ;`,{
    
@@ -457,6 +495,7 @@ const getStockLotsByShipmentProductIdAndBlendPercentage = async(results)=>{
                 OR pt.product_type_name ILIKE CONCAT('%', $searchText::varchar, '%')
                 OR s.invoice_number ILIKE CONCAT('%', $searchText::varchar, '%')
                 OR vwc.company_name ILIKE CONCAT('%', $searchText::varchar, '%')
+                OR vwc1.company_name ILIKE CONCAT('%',$searchText::varchar, '%')
             )
            
             AND sl.is_deleted = 0;`,{

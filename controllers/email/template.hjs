@@ -1715,6 +1715,133 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                             </p>
                                                                         </td>
                                                                         {{/user_approve}}
+                                                                        {{!-- SECTION 13 : AFTER SELF REGISTRATION (REGISTER NEW USER)--}}
+                                                                        {{#company_registered}}
+                                                                        <td
+                                                                            style="
+                                                                                -moz-hyphens: auto;
+                                                                                -webkit-hyphens: auto;
+                                                                                border-collapse: collapse !important;
+                                                                                color: #222;
+                                                                                font-family: Helvetica, Arial, sans-serif;
+                                                                                font-size: 14px;
+                                                                                font-weight: 400;
+                                                                                hyphens: auto;
+                                                                                line-height: 19px;
+                                                                                margin: 0;
+                                                                                padding: 0 0 10px;
+                                                                                text-align: left;
+                                                                                vertical-align: top;
+                                                                                word-break: break-word;
+                                                                            "
+                                                                        >
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >
+                                                                                Dear {{firstName}},
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >
+                                                                                Thank you for registering on GreenTrack™ <br />
+                                                                                <br />
+                                                                                You have registered with the following details:
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #000000;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >   
+                                                                                <b>Company Name:</b> {{companyName}}<br />
+                                                                                <b>Company Type:</b> {{companyTypeName}}<br />
+                                                                                <b>Full Name:</b> {{firstName}} {{lastName}}<br />
+                                                                                <b>Email:</b> {{email}}<br />
+                                                                                
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #000000;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >   
+                                                                                
+                                                                                <b><i>Your request will be reviewed after which you will receive a confirmation with your login credentials within 24-48 working hours.</i></b>
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #000000;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >   
+                                                                                
+                                                                                
+                                                                                For any further assistance you can email us at <a href="mailto:gt.support@adityabirla.com">gt.support@adityabirla.com</a><br />
+                                                                                
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >   
+                                                                                Best Regards,<br />
+                                                                                GreenTrack™ team <br />
+                                                                                Birla Cellulose | Aditya Birla Group <br />
+                                                                                {{!-- <img src="cid:logo1" height = "42px" width ="179px"> --}}
+                                                                                <img src={{imageSrc}} height = "42px" width ="179px">
+                                                                                
+                                                                            </p>
+                                                                        </td>
+                                                                        {{/company_registered}}
                                                                         <td
                                                                             class="expander"
                                                                             style="

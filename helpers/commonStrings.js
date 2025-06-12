@@ -245,6 +245,7 @@ const EMAIL_SUBJECTS = {
     SHIPMENT_PLACED: 'Shipment placed : Invoice number - ',
     SHIPMENT_CANCELLED: 'Shipment cancelled : Invoice number - ',
     SHIPMENT_REJECTED: 'Shipment rejected : Invoice number - ',
+    COMPANY_REGISTERED: "Registration request submitted - Green Track™"
 
 }
 

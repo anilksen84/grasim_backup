@@ -28,7 +28,8 @@ const deleteBannerValidator = Joi.object().keys({
 const getBannersValidator = Joi.object().keys({
     pageSize: Joi.number().required(),
     pageNumber: Joi.number().required(),
-    searchText: Joi.string().default("").allow('').trim()
+    searchText: Joi.string().default("").allow('').trim(),
+    bannerStatus: Joi.string().allow(''),
 }).options({ abortEarly: false })
 
 const updateBannerByBannerIdValidator = Joi.object().keys({

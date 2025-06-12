@@ -13,8 +13,8 @@ const getBannerById = async (results) => {
 const getAllBanners = async (results) => {
     const recordEndCount = results.pageNumber * results.pageSize; // SETTING END COUNT
     const recordStartCount = recordEndCount - results.pageSize; // GETTING START COUNT FROM START COUNT
-    const banners = await bannerDAO.getAllBanners(results.searchText, results.pageSize, recordStartCount)
-    const totalRecords = await bannerDAO.getTotalBannersCount(results.searchText)
+    const banners = await bannerDAO.getAllBanners(results.searchText, results.pageSize, recordStartCount,results.bannerStatus)
+    const totalRecords = await bannerDAO.getTotalBannersCount(results.searchText,results.bannerStatus)
     return [banners, totalRecords[0].count]
 }
 

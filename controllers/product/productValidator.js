@@ -28,7 +28,9 @@ const updateProductValidator = Joi.object().keys({
 const getAllProductsValidator = Joi.object().keys({
     pageSize: Joi.number().required(),
     pageNumber: Joi.number().required(),
-    searchText: Joi.string().default("").allow('').trim()
+    searchText: Joi.string().default("").allow('').trim(),
+    birlaList: Joi.string().allow(""),
+    productClass: Joi.string().allow(""),
 })
 
 const getProductsByCompanyRoleIdValidator = Joi.object().keys({

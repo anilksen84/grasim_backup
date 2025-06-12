@@ -1,3 +1,4 @@
+
 import sequelize from "../../config/config.js";
 import { QueryTypes } from "sequelize";
 
@@ -2614,8 +2615,10 @@ const downloadIncomingShipments = async (
   buyerCompanyId,
   searchText,
   fromDate,
-  toDate
-) => {
+  toDate,
+  birlaProduct,
+  blendPercent
+) => { console.log("mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm00000000000000",buyerCompanyId,birlaProduct,blendPercent)
   return await sequelize.query(
     `SELECT 	shipment.shipment_id,
                                     shipment.invoice_number,
@@ -2656,6 +2659,7 @@ const downloadIncomingShipments = async (
                                     sp.product_description,
                                     sp.product_qty,
                                     sp.product_uom,
+                                   
                                     sp.blend_percentage,
                                     sp.product_qty_received,
                                     sp.product_received_description,
@@ -2682,9 +2686,16 @@ const downloadIncomingShipments = async (
                                     AND (is_shipped = 1 )
                                     AND (	$2::varchar is null 
                                             OR vwc.company_name ilike concat('%', $2::varchar, '%')
+                                            OR vwc1.company_name ilike concat('%', $2::varchar, '%')
                                             OR invoice_number ilike concat('%', $2::varchar, '%')
-                                            OR o.order_number ilike concat('%', $2::varchar, '%')                
+                                            OR o.order_number ilike concat('%', $2::varchar, '%')  
+                                            OR p.product_name ilike concat('%', $2::varchar, '%')               
                                         )
+
+                                        AND ( $5 :: VARCHAR = '' OR  $5 :: VARCHAR IS NULL
+                                         OR p.birla_fibre_name ILIKE  concat('%', $5::varchar, '%'))
+
+                                        AND (CAST($6 AS INTEGER) = 0 OR sp.blend_percentage = CAST($6 AS INTEGER))
 
                                         AND ( 
                                             $3::varchar is null
@@ -2695,10 +2706,12 @@ const downloadIncomingShipments = async (
                                                         AND shipment.invoice_date < DATE_ADD(CAST($4::varchar AS DATE), INTERVAL '1 DAY')
                                                 ) 
                                              )
+
+                                             
                                 
                                 ORDER BY shipment.created_date DESC ;`,
     {
-      bind: [buyerCompanyId, searchText, fromDate, toDate],
+      bind: [buyerCompanyId, searchText, fromDate, toDate,birlaProduct,blendPercent],
       type: QueryTypes.SELECT,
     }
   );
@@ -2708,7 +2721,9 @@ const downloadOutgoingShipments = async (
   sellerCompanyId,
   searchText,
   fromDate,
-  toDate
+  toDate,
+  birlaProduct,
+  blendPercent
 ) => {   console.log('outgoingDownload',sellerCompanyId)
   return await sequelize.query(
     `SELECT 	shipment.shipment_id,
@@ -2774,7 +2789,7 @@ const downloadOutgoingShipments = async (
                                     LEFT join company c on c.company_id = sl.supplier_company_key_id
                                     LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id   
                                     LEFT JOIN order_shipments os ON os.shipment_id = shipment.shipment_id AND os.is_deleted=0
-                                    LEFT JOIN orders o ON o.order_id = os.order_id
+                                    LEFT JOIN orders o ON o.order_id = os.order_id 
                                     
                                     WHERE 
                                     shipment.seller_company_key_id = ANY($1::int[])
@@ -2782,8 +2797,11 @@ const downloadOutgoingShipments = async (
                                     
                                         AND (	$2::varchar is null 
                                                 OR vwc.company_name ilike concat('%', $2::varchar, '%')
+                                                OR vwc1.company_name ilike concat('%', $2::varchar, '%')
                                                 OR shipment.invoice_number ilike concat('%', $2::varchar, '%')
-                                                OR o.order_number ilike concat('%', $2::varchar, '%')                
+                                                OR o.order_number ilike concat('%', $2::varchar, '%')  
+                                                OR p.product_name ilike concat('%', $2::varchar, '%') 
+
                                             )	
                                             AND ( 
                                                 $3::varchar is null
@@ -2794,9 +2812,13 @@ const downloadOutgoingShipments = async (
                                                             AND shipment.invoice_date < DATE_ADD(CAST($4::varchar AS DATE), INTERVAL '1 DAY')
                                                     ) 
                                                  )
+                                                  AND ( $5 :: VARCHAR = '' OR  $5 :: VARCHAR IS NULL
+            OR p.birla_fibre_name ILIKE  concat('%', $5::varchar, '%'))
+
+             AND (CAST($6 AS INTEGER) = 0 OR sp.blend_percentage = CAST($6 AS INTEGER))
                                     ORDER BY shipment.created_date DESC ;`,
     {
-      bind: [sellerCompanyId, searchText, fromDate, toDate],
+      bind: [sellerCompanyId, searchText, fromDate, toDate,birlaProduct,blendPercent],
       type: QueryTypes.SELECT,
     }
   );
@@ -2809,10 +2831,12 @@ const getIncomingShipments = async (
   toDate,
   pageSize,
   recordStartCount,
-  status
+  status,
+  birlaProduct,
+  blendPercent
 ) => {
   return await sequelize.query(
-    `SELECT 	shipment.shipment_id,
+    `SELECT Distinct shipment.shipment_id,
 		shipment.invoice_number,
 		shipment.invoice_date,
 		shipment.shipment_transport_mode,
@@ -2859,6 +2883,9 @@ const getIncomingShipments = async (
     LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id     
     LEFT JOIN order_shipments os ON os.shipment_id = shipment.shipment_id and os.is_deleted = 0
     LEFT JOIN orders o ON o.order_id = os.order_id and o.is_deleted = 0 and o.is_cancelled = 0
+
+    LEFT JOIN shipment_product sp on sp.shipment_id = shipment.shipment_id and sp.is_deleted = 0
+    LEFT JOIN product p on p.product_id = sp.product_id
 	
     WHERE 
 		buyer_company_key_id = ANY($1::int[])
@@ -2866,8 +2893,10 @@ const getIncomingShipments = async (
 		AND (is_shipped = 1 )
 		AND (	$2::varchar is null 
 				OR vwc.company_name ILIKE concat('%', $2::varchar, '%')
+        OR vwc1.company_name ILIKE concat('%', $2::varchar, '%')
                 OR invoice_number ILIKE concat('%', $2::varchar, '%')
-                OR o.order_number ILIKE concat('%', $2::varchar, '%')                
+                OR o.order_number ILIKE concat('%', $2::varchar, '%')
+                 OR p.product_name ILIKE CONCAT('%',$2::varchar, '%')                
 			)
             AND (
 				$3::DATE is null
@@ -2883,8 +2912,14 @@ const getIncomingShipments = async (
                 OR $7::varchar = 'Cancelled' AND shipment.is_cancelled = 1  
                 OR $7::varchar = 'Rejected' AND shipment.is_rejected = 1 
                 OR $7::varchar = 'Received' AND shipment.is_received = 1 
-                OR $7::varchar = 'Shipped' AND shipment.is_shipped = 1 AND shipment.is_received = 0 AND shipment.is_cancelled = 0 AND shipment.is_rejected = 0 -- Shivani                           
+                OR $7::varchar = 'Shipped' AND shipment.is_shipped = 1 AND shipment.is_received = 0 AND shipment.is_cancelled = 0 AND shipment.is_rejected = 0
+                OR $7::varchar = 'Open' AND shipment.is_shipped = 0 AND shipment.is_received = 0 AND shipment.is_cancelled = 0 AND shipment.is_rejected = 0 -- Shivani                           
 			)
+
+      AND ( $8 :: VARCHAR = '' OR  $8 :: VARCHAR IS NULL
+            OR p.birla_fibre_name ILIKE  concat('%', $8::varchar, '%'))
+
+             AND (CAST($9 AS INTEGER) = 0 OR sp.blend_percentage = CAST($9 AS INTEGER))
 	ORDER BY shipment.shipment_id DESC
     LIMIT $5 OFFSET $6 `,
     {
@@ -2896,6 +2931,8 @@ const getIncomingShipments = async (
         pageSize,
         recordStartCount,
         status,
+        birlaProduct,
+        blendPercent
       ],
       type: QueryTypes.SELECT,
     }
@@ -2909,12 +2946,14 @@ const getOutgoingShipments = async (
   toDate,
   pageSize,
   recordStartCount,
-  status
+  status,
+  birlaProduct,
+  blendPercent
 ) => {
-  console.log('outgoing',buyerCompanyIds)
+  console.log('outgoing',buyerCompanyIds,birlaProduct,blendPercent)
   return await sequelize.query(
     `SELECT 
-    	shipment.shipment_id,
+    	Distinct shipment.shipment_id,
 			shipment.invoice_number,
 			shipment.invoice_date,
 			shipment.shipment_transport_mode,			
@@ -2960,6 +2999,10 @@ const getOutgoingShipments = async (
     LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id   
     LEFT JOIN order_shipments os ON os.shipment_id = shipment.shipment_id AND os.is_deleted=0
     LEFT JOIN orders o ON o.order_id = os.order_id
+
+     LEFT JOIN shipment_product sp on sp.shipment_id = shipment.shipment_id
+    LEFT JOIN product p on p.product_id = sp.product_id
+    
 	
     WHERE 
         seller_company_key_id = ANY($1::int[])
@@ -2967,8 +3010,10 @@ const getOutgoingShipments = async (
     
 		AND (	$2::varchar is null 
 				OR vwc.company_name ILIKE concat('%', $2::varchar, '%')
+        OR vwc1.company_name ILIKE concat('%', $2::varchar, '%')
                 OR invoice_number ILIKE concat('%', $2::varchar, '%')
-                OR o.order_number ILIKE concat('%', $2::varchar, '%')                
+                OR o.order_number ILIKE concat('%', $2::varchar, '%')
+                OR p.product_name ILIKE CONCAT('%',$2::varchar, '%')                
 			)
 		AND ( 
 			$3::varchar is null
@@ -2984,8 +3029,15 @@ const getOutgoingShipments = async (
                 OR $7::varchar = 'Cancelled' AND shipment.is_cancelled = 1  
                 OR $7::varchar = 'Rejected' AND shipment.is_rejected = 1 
                 OR $7::varchar = 'Received' AND shipment.is_received = 1 
-                OR $7::varchar = 'Shipped' AND shipment.is_shipped = 1 AND shipment.is_received = 0 AND shipment.is_cancelled = 0 AND shipment.is_rejected = 0 -- Shivani                           
+                OR $7::varchar = 'Shipped' AND shipment.is_shipped = 1 AND shipment.is_received = 0 AND shipment.is_cancelled = 0 AND shipment.is_rejected = 0 
+                OR $7::varchar = 'Open' AND shipment.is_shipped = 0 AND shipment.is_received = 0 AND shipment.is_cancelled = 0 AND shipment.is_rejected = 0                      
 			)
+
+        AND ( $8 :: VARCHAR = '' OR  $8 :: VARCHAR IS NULL
+            OR p.birla_fibre_name ILIKE  concat('%', $8::varchar, '%'))
+
+             AND (CAST($9 AS INTEGER) = 0 OR sp.blend_percentage = CAST($9 AS INTEGER))
+
             ORDER BY shipment.shipment_id DESC
 	 LIMIT $5 OFFSET $6 `,
     {
@@ -2997,6 +3049,8 @@ const getOutgoingShipments = async (
         pageSize,
         recordStartCount,
         status,
+        birlaProduct,
+        blendPercent,
       ],
       type: QueryTypes.SELECT,
     }
@@ -3008,11 +3062,13 @@ const getTotalOutgoingShipmentsCount = async (
   searchText,
   fromDate,
   toDate,
-  status
+  status,
+  birlaProduct,
+  blendPercent
 ) => {
   const count = await sequelize.query(
     `SELECT 
-			COUNT(*)
+			COUNT (distinct shipment.shipment_id)
 	FROM shipment
 
 	INNER JOIN vw_companies vwc ON vwc.company_key_id = shipment.buyer_company_key_id
@@ -3020,6 +3076,10 @@ const getTotalOutgoingShipmentsCount = async (
     LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id   
     LEFT JOIN order_shipments os ON os.shipment_id = shipment.shipment_id AND os.is_deleted=0
     LEFT JOIN orders o ON o.order_id = os.order_id
+
+    LEFT JOIN shipment_product sp on sp.shipment_id = shipment.shipment_id
+    LEFT JOIN product p on p.product_id = sp.product_id
+
 	
     WHERE 
         seller_company_key_id = ANY($1::int[])
@@ -3027,8 +3087,10 @@ const getTotalOutgoingShipmentsCount = async (
     
 		AND (	$2::varchar is null 
 				OR vwc.company_name ILIKE concat('%', $2::varchar, '%')
+        OR vwc1.company_name ILIKE concat('%', $2::varchar, '%')
                 OR invoice_number ILIKE concat('%', $2::varchar, '%')
-                OR o.order_number ILIKE concat('%', $2::varchar, '%')                
+                OR o.order_number ILIKE concat('%', $2::varchar, '%')
+                 OR p.product_name ILIKE CONCAT('%',$2::varchar, '%')                
 			)
 		AND (
 			$3::varchar is null
@@ -3045,9 +3107,15 @@ const getTotalOutgoingShipmentsCount = async (
                 OR $5::varchar = 'Rejected' AND shipment.is_rejected = 1 
                 OR $5::varchar = 'Received' AND shipment.is_received = 1 
                 OR $5::varchar = 'Shipped' AND shipment.is_shipped = 1 AND shipment.is_received = 0 AND shipment.is_cancelled = 0 AND shipment.is_rejected = 0 -- Shivani                           
-			)`,
+                OR $5::varchar = 'Open' AND shipment.is_shipped = 0 AND shipment.is_received = 0 AND shipment.is_cancelled = 0 AND shipment.is_rejected = 0 -- Shivani                           
+			)
+      AND ( $6 :: VARCHAR = '' OR  $6 :: VARCHAR IS NULL
+            OR p.birla_fibre_name ILIKE  concat('%', $6::varchar, '%'))    
+            
+         AND (CAST($7 AS INTEGER) = 0 OR sp.blend_percentage = CAST($7 AS INTEGER))
+      `,
     {
-      bind: [buyerCompanyIds, searchText, fromDate, toDate, status],
+      bind: [buyerCompanyIds, searchText, fromDate, toDate, status,birlaProduct,blendPercent],
       type: QueryTypes.SELECT,
     }
   );
@@ -3060,17 +3128,22 @@ const getTotalIncomingShipmentsCount = async (
   searchText,
   fromDate,
   toDate,
-  status
+  status,
+  birlaProduct,
+  blendPercent
 ) => {
   const count = await sequelize.query(
     `SELECT 
-			COUNT(*)
+				COUNT (distinct shipment.shipment_id)
 	FROM shipment
 	INNER JOIN vw_companies vwc ON vwc.company_key_id = shipment.seller_company_key_id
     INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = shipment.buyer_company_key_id
     LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id   
     LEFT JOIN order_shipments os ON os.shipment_id = shipment.shipment_id 
     LEFT JOIN orders o ON o.order_id = os.order_id
+
+    LEFT JOIN shipment_product sp on sp.shipment_id = shipment.shipment_id and sp.is_deleted = 0
+    LEFT JOIN product p on p.product_id = sp.product_id
 	
     WHERE 
         buyer_company_key_id = ANY($1::int[])
@@ -3078,8 +3151,10 @@ const getTotalIncomingShipmentsCount = async (
         AND (is_shipped = 1 )
 		AND (	$2::varchar is null 
 				OR vwc.company_name ILIKE concat('%', $2::varchar, '%')
+        OR vwc1.company_name ILIKE concat('%', $2::varchar, '%')
                 OR invoice_number ILIKE concat('%', $2::varchar, '%')
-                OR o.order_number ILIKE concat('%', $2::varchar, '%')                
+                OR o.order_number ILIKE concat('%', $2::varchar, '%') 
+                 OR p.product_name ILIKE CONCAT('%',$2::varchar, '%')               
 			)
             AND (
 				$3::DATE is null
@@ -3096,9 +3171,15 @@ const getTotalIncomingShipmentsCount = async (
                 OR $5::varchar = 'Rejected' AND shipment.is_rejected = 1 
                 OR $5::varchar = 'Received' AND shipment.is_received = 1 
                 OR $5::varchar = 'Shipped' AND shipment.is_shipped = 1 AND shipment.is_received = 0 AND shipment.is_cancelled = 0 AND shipment.is_rejected = 0                          
-			)`,
+                OR $5::varchar = 'Open' AND shipment.is_shipped = 0 AND shipment.is_received = 0 AND shipment.is_cancelled = 0 AND shipment.is_rejected = 0                          
+			)
+      AND ( $6 :: VARCHAR = '' OR  $6 :: VARCHAR IS NULL
+            OR p.birla_fibre_name ILIKE  concat('%', $6::varchar, '%'))    
+            
+         AND (CAST($7 AS INTEGER) = 0 OR sp.blend_percentage = CAST($7 AS INTEGER))
+      `,
     {
-      bind: [buyerCompanyId, searchText, fromDate, toDate, status],
+      bind: [buyerCompanyId, searchText, fromDate, toDate, status, birlaProduct,blendPercent],
       type: QueryTypes.SELECT,
     }
   );
