@@ -92,6 +92,8 @@ const downloadShipmentsValidator = Joi.object().keys({
     companyId: Joi.number().required(), // TODO : TO REMOVE THIS VALIDATION AND GET COMPANY ID FROM LOGIN INFO 
     searchText: Joi.string().allow("").required().trim(),
     shipmentStatus: Joi.string().allow(""),
+    birlaProduct: Joi.string().allow(""),
+    blendPercent: Joi.number().allow(""),
     fromDate: Joi.date().format('YYYY-MM-DD').raw().allow(""),
     toDate: Joi.date().format('YYYY-MM-DD').raw().allow(""),
 }).options({ abortEarly: false });
@@ -104,7 +106,9 @@ const getShipmentsValidator = Joi.object().keys({
     searchText: Joi.string().required().allow("").default("").trim(),
     fromDate: Joi.date().format('YYYY-MM-DD').raw().allow(""),
     toDate: Joi.date().format('YYYY-MM-DD').raw().allow(""),
-    shipmentStatus: Joi.string().allow("")
+    shipmentStatus: Joi.string().allow(""),
+    birlaProduct: Joi.string().allow(""),
+    blendPercent: Joi.number().allow(""),
 }).options({ abortEarly: false });
 
 const addExternalShipmentProductValidator = Joi.object().keys({

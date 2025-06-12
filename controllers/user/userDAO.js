@@ -1,7 +1,8 @@
 import sequelize from "../../config/config.js"
 import { QueryTypes } from 'sequelize'
 
-const getAllUsers = async (search_text, page_size, recordStartCount) => {
+const getAllUsers = async (search_text, page_size, recordStartCount,userStatus) => {
+    console.log("hhhhhhhhhhhhhhh",userStatus)
     const users = await sequelize.query(`SELECT
                                             u.user_id,
                                             u.first_name,
@@ -23,9 +24,13 @@ const getAllUsers = async (search_text, page_size, recordStartCount) => {
                                                 OR u.email ILIKE concat('%', $3::varchar, '%')
                                                 OR (concat(COALESCE(u.first_name, ''), ' ', COALESCE(u.last_name, '')) ILIKE concat('%', $3::varchar, '%'))
                                                 )
+
+                                           
+                                           AND (NULLIF($4, '') IS NULL OR u.is_active = CAST($4 AS INTEGER))
+
                                             ORDER BY u.user_id desc
                                              LIMIT $1 OFFSET $2`, {
-        bind: [page_size, recordStartCount, search_text],
+        bind: [page_size, recordStartCount, search_text,userStatus],
         type: QueryTypes.SELECT
     })
     return users
@@ -83,7 +88,7 @@ const getAllUsersListingCount = async (search_text, companyId) => {
     return users
 }
 
-const getTotalUsersCount = async (search_text) => {
+const getTotalUsersCount = async (search_text,userStatus) => {
     return await sequelize.query(`SELECT
                                             COUNT(*)         
                                             FROM users u
@@ -95,8 +100,10 @@ const getTotalUsersCount = async (search_text) => {
                                                 OR u.last_name ILIKE concat('%',$1::varchar, '%')
                                                 OR u.email ILIKE concat('%',$1::varchar, '%')
                                                 OR (concat(COALESCE(u.first_name, ''), ' ', COALESCE(u.last_name, '')) ILIKE concat('%', $1::varchar, '%'))
-                                                );`, {
-        bind: [search_text],
+                                                )
+                                                 AND (NULLIF($2, '') IS NULL OR u.is_active = CAST($2 AS INTEGER))
+                                                ;`, {
+        bind: [search_text,userStatus],
         type: QueryTypes.SELECT
     })
 }

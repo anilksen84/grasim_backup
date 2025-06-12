@@ -265,6 +265,12 @@ const downloadIncomingShipments = async (result) => {
   if (result.toDate == "") {
     result.toDate = null;
   }
+  if (result.birlaProduct == "") {
+    result.birlaProduct = null;
+  }
+  if (result.blendPercent == "") {
+    result.blendPercent = 0;
+  }
   const parentCompanyId =
     await shipmentDAO.getChildCompanyIdFromParentCompanyId(result.companyId);
   const _ids = [];
@@ -279,11 +285,15 @@ const downloadIncomingShipments = async (result) => {
     _ids,
     result.searchText,
     result.fromDate,
-    result.toDate
+    result.toDate,
+    result.birlaProduct,
+    result.blendPercent
   );
+  console.log("pppppppppppppppppppppppppp",temp)
   res.push(...temp);
   return res
     .filter((shipment) => getStatus(shipment.status, result.shipmentStatus))
+  
     .map((shipment) => new ShipmentDTOMapper().map(shipment));
 };
 
@@ -299,6 +309,12 @@ const getIncomingShipments = async (result) => {
   }
   if (result.shipmentStatus == "") {
     result.shipmentStatus = null;
+  }
+  if (result.birlaProduct == "") {
+    result.birlaProduct = null;
+  }
+  if (result.blendPercent == "") {
+    result.blendPercent = 0;
   }
   const recordEndCount = result.pageNumber * result.pageSize;
   const recordStartCount = recordEndCount - result.pageSize;
@@ -319,7 +335,9 @@ const getIncomingShipments = async (result) => {
     result.toDate,
     result.pageSize,
     recordStartCount,
-    result.shipmentStatus
+    result.shipmentStatus,
+    result.birlaProduct,
+    result.blendPercent,
   );
   res = res.map((shipment) => new ShipmentDTOMapper().map(shipment));
   const totalRecords = await shipmentDAO.getTotalIncomingShipmentsCount(
@@ -327,12 +345,15 @@ const getIncomingShipments = async (result) => {
     result.searchText,
     result.fromDate,
     result.toDate,
-    result.shipmentStatus
+    result.shipmentStatus,
+    result.birlaProduct,
+    result.blendPercent
   );
   return [res, totalRecords];
 };
 
 const getOutgoingShipments = async (result) => {
+  console.log("rrrrrrrrrrrrrrrrrr",result)
   if (result.searchText == "") {
     result.searchText = null;
   }
@@ -344,6 +365,12 @@ const getOutgoingShipments = async (result) => {
   }
   if (result.shipmentStatus == "") {
     result.shipmentStatus = null;
+  }
+  if (result.birlaProduct == "") {
+    result.birlaProduct = null;
+  }
+  if (result.blendPercent == "") {
+    result.blendPercent = 0;
   }
   const recordEndCount = result.pageNumber * result.pageSize;
   const recordStartCount = recordEndCount - result.pageSize;
@@ -363,7 +390,9 @@ const getOutgoingShipments = async (result) => {
     result.toDate,
     result.pageSize,
     recordStartCount,
-    result.shipmentStatus
+    result.shipmentStatus,
+    result.birlaProduct,
+    result.blendPercent
   );
   res = res.map((shipment) => new ShipmentDTOMapper().map(shipment));
   const totalRecords = await shipmentDAO.getTotalOutgoingShipmentsCount(
@@ -371,7 +400,9 @@ const getOutgoingShipments = async (result) => {
     result.searchText,
     result.fromDate,
     result.toDate,
-    result.shipmentStatus
+    result.shipmentStatus,
+    result.birlaProduct,
+    result.blendPercent
   );
   return [res, totalRecords];
 };
@@ -388,6 +419,12 @@ const downloadOutgoingShipments = async (result) => {
   if (result.toDate == "") {
     result.toDate = null;
   }
+  if (result.birlaProduct == "") {
+    result.birlaProduct = null;
+  }
+  if (result.blendPercent == "") {
+    result.blendPercent = 0;
+  }
   const parentCompanyId =
     await shipmentDAO.getChildCompanyIdFromParentCompanyId(result.companyId);
   const _ids = [];
@@ -402,7 +439,9 @@ const downloadOutgoingShipments = async (result) => {
     _ids,
     result.searchText,
     result.fromDate,
-    result.toDate
+    result.toDate,
+    result.birlaProduct,
+    result.blendPercent
   );
   res.push(...temp);
   return res
