@@ -6,7 +6,7 @@ import { QueryTypes } from 'sequelize'
 const getSentOrderStatus = async (value) => {
     return await sequelize.query(`select order_status,count(order_status) as total from orders
     where order_company_key_id = $companyId and is_deleted = 0
-    group by order_status
+    group by order_status;
     `,  {
         type: QueryTypes.SELECT,
         bind: value
@@ -16,8 +16,9 @@ const getSentOrderStatus = async (value) => {
 const getSentOrderknitsStatus = async (value) => {
     return await sequelize.query(`SELECT 
     o.order_status,
-    COUNT(*) FILTER (WHERE p.product_classification LIKE 'Knit') AS total,
-    'Knit' AS product_classification
+    COUNT(*) FILTER (WHERE p.product_classification LIKE 'Knit') AS total_knits,
+    'Knit' AS product_classification,
+    SUM(CASE WHEN p.product_classification LIKE 'Knit' THEN op.product_qty ELSE 0 END) AS knits_volume
 FROM orders o
 LEFT JOIN order_product op 
     ON op.order_id = o.order_id AND op.is_deleted = 0
@@ -36,8 +37,9 @@ GROUP BY o.order_status;
 const getSentOrderWovenStatus = async (value) => {
     return await sequelize.query(`SELECT 
     o.order_status,
-    COUNT(*) FILTER (WHERE p.product_classification LIKE 'Woven') AS total,
-    'Woven' AS product_classification
+    COUNT(*) FILTER (WHERE p.product_classification LIKE 'Woven') AS total_woven,
+    'Woven' AS product_classification,
+SUM(CASE WHEN p.product_classification LIKE 'Woven' THEN op.product_qty ELSE 0 END) AS woven_volume
 FROM orders o
 LEFT JOIN order_product op 
     ON op.order_id = o.order_id AND op.is_deleted = 0
@@ -45,9 +47,6 @@ LEFT JOIN product p
     ON p.product_id = op.product_id AND p.is_deleted = 0
 WHERE o.order_company_key_id = $companyId
 GROUP BY o.order_status;
-
-
-
     `,  {
         type: QueryTypes.SELECT,
         bind: value
@@ -61,7 +60,7 @@ const uniqueSuppliersCount = async (value) => {
     COUNT(DISTINCT supplier_company_key_id) AS unique_supplier_count
 FROM orders
 WHERE order_company_key_id = $companyId AND is_deleted = 0
-GROUP BY order_status;;
+GROUP BY order_status;
 
 
 
@@ -73,7 +72,7 @@ GROUP BY order_status;;
 
 const birlaFibreWiseCountSentOrders = async (value) => {
     return await sequelize.query(`SELECT 
-    count(birla_fibre_name),birla_fibre_name
+    count(birla_fibre_name) as total_fibre_count,birla_fibre_name
 FROM product p
 LEFT JOIN order_product op 
     ON p.product_id = op.product_id AND op.is_deleted = 0
@@ -90,7 +89,7 @@ GROUP BY p.birla_fibre_name;
 
 const birlaFibreWiseKnitsCountSentOrders = async (value) => {
     return await sequelize.query(`SELECT 
-    count(birla_fibre_name),birla_fibre_name
+    count(birla_fibre_name) as knit_fibre_count,birla_fibre_name
 FROM product p
 LEFT JOIN order_product op 
     ON p.product_id = op.product_id AND op.is_deleted = 0
@@ -107,7 +106,8 @@ GROUP BY p.birla_fibre_name;
 
 const birlaFibreWiseWovenCountSentOrders = async (value) => {
     return await sequelize.query(`SELECT 
-    count(birla_fibre_name),birla_fibre_name
+    count(birla_fibre_name) as woven_fibre_count,
+    birla_fibre_name
 FROM product p
 LEFT JOIN order_product op 
     ON p.product_id = op.product_id AND op.is_deleted = 0
@@ -131,7 +131,7 @@ GROUP BY p.birla_fibre_name;
 const getReceivedOrderStatus = async (value) => {
     return await sequelize.query(`select order_status,count(order_status) as total from orders
     where supplier_company_key_id = $companyId and is_deleted = 0
-    group by order_status
+    group by order_status;
     `,  {
         type: QueryTypes.SELECT,
         bind: value

@@ -47,10 +47,26 @@ const getSentOrdersRecords = async (results) => {
         return acc;
     }, {});
     
+    Object.keys(obj2).forEach(key => {
+        if (obj1[key]) {
+            obj1[key] = { ...obj1[key], ...obj2[key] };
+        } else {
+            obj1[key] = obj2[key];
+        }
+    });
+
+    Object.keys(obj3).forEach(key => {
+        if (obj1[key]) {
+            obj1[key] = { ...obj1[key], ...obj3[key] };
+        } else {
+            obj1[key] = obj3[key];
+        }
+    });
+
     return {
         ordersStatus:obj1,
-        knitsStatus: obj2,
-        wovenStatus: obj3,
+        // knitsStatus: obj2,
+        // wovenStatus: obj3,
         birlaWiseCount:obj4,
         birlawiseKnitsCount:obj5,
         birlaWiseWovenCount:obj6
