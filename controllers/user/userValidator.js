@@ -4,7 +4,8 @@ import Joi from 'joi'
 const listUsersValidator = Joi.object().keys({
     pageSize: Joi.number().required(),
     pageNumber: Joi.number().required(),
-    searchText: Joi.string().default("").allow('').trim()  // ALLOWING TO PASS '' FOR search_text
+    searchText: Joi.string().default("").allow('').trim() ,
+    userStatus: Joi.number().allow(''), // ALLOWING TO PASS '' FOR search_text
 }).options({ abortEarly: false })
 
 const listUsersCompanyValidator = Joi.object().keys({

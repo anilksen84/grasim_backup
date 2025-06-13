@@ -320,6 +320,15 @@ const sendEmail = async (data) => {
                     html: mustache.render(template, {...data, imageSrc}),
                 }
             break;
+            case EMAIL_SUBJECTS.COMPANY_REGISTERED:
+            mailOptions = {
+                to: data.email,
+                from: '"Green Track" <greentrack@adityabirla.com>',
+                cc: 'greentrack@adityabirla.com, gt.support@adityabirla.com',
+                subject: data.subject,
+                html: mustache.render(template, {...data, imageSrc}),
+            };
+            break;
         default:
             mailOptions = {
                 to: data.email,

@@ -389,7 +389,7 @@ const getOrders = async (req, res) => {
   console.log("REQ", req.user)
   logger.info(`${LoggerMessages.infoMessages.entered} getOrders`, { filepath: filePath })
   const { companyId: companyKeyId } = req.user
-  const { type, action, searchText, fromDate, toDate, dbParamText, pageSize, pageNumber } = req.query;
+  const { type, action, searchText, fromDate, toDate, dbParamText, pageSize, pageNumber,orderStatus,birlaProduct } = req.query;
   //  const { companyKeyId } = req.body;  //need to be fetched from userDetails, not to be passed in body
   let validationData, result;
   switch (type) {
@@ -401,14 +401,14 @@ const getOrders = async (req, res) => {
           .status(httpStatus.OK)
           .send({ error: 0, msg: orderErrorMessage.success.count, data: result });
       } else if (action === ORDERS.DOWNLOAD) {
-        validationData = await orderValidator.downloadOrders.validateAsync({ companyKeyId, fromDate, toDate, searchText, dbParamText });
-        result = await orderServices.getIncomingOrders(companyKeyId, fromDate, toDate, searchText, dbParamText, action);
+        validationData = await orderValidator.downloadOrders.validateAsync({ companyKeyId, fromDate, toDate, searchText, dbParamText, orderStatus, birlaProduct });
+        result = await orderServices.getIncomingOrders(companyKeyId, fromDate, toDate, searchText, dbParamText, action,pageSize, pageNumber,orderStatus,birlaProduct);
         res
           .status(httpStatus.OK)
           .send({ error: 0, msg: orderErrorMessage.success.getOrders, data: result, totalRecords: result.length });
       } else {
-        validationData = await orderValidator.getOrders.validateAsync({ companyKeyId, fromDate, toDate, searchText, dbParamText, pageSize, pageNumber });
-        result = await orderServices.getIncomingOrders(companyKeyId, fromDate, toDate, searchText, dbParamText, action, pageSize, pageNumber);
+        validationData = await orderValidator.getOrders.validateAsync({ companyKeyId, fromDate, toDate, searchText, dbParamText, pageSize, pageNumber,orderStatus,birlaProduct });
+        result = await orderServices.getIncomingOrders(companyKeyId, fromDate, toDate, searchText, dbParamText, action, pageSize, pageNumber,orderStatus,birlaProduct);
         res
           .status(httpStatus.OK)
           .send({ error: 0, msg: orderErrorMessage.success.getOrders, data: result[0], totalRecords: result[1] });
@@ -417,14 +417,14 @@ const getOrders = async (req, res) => {
     case ORDERS.OUTGOING:
       if (action === ORDERS.DOWNLOAD) {
 
-        validationData = await orderValidator.downloadOrders.validateAsync({ companyKeyId, fromDate, toDate, searchText, dbParamText });
-        result = await orderServices.getOutgoingOrders(companyKeyId, fromDate, toDate, searchText, dbParamText, action);
+        validationData = await orderValidator.downloadOrders.validateAsync({ companyKeyId, fromDate, toDate, searchText, dbParamText ,orderStatus,birlaProduct});
+        result = await orderServices.getOutgoingOrders(companyKeyId, fromDate, toDate, searchText, dbParamText, action,pageSize,pageNumber,orderStatus,birlaProduct);
         res
           .status(httpStatus.OK)
           .send({ error: 0, msg: orderErrorMessage.success.getOrders, data: result, totalRecords: result.length });
       } else {
-        validationData = await orderValidator.getOrders.validateAsync({ companyKeyId, fromDate, toDate, searchText, dbParamText, pageSize, pageNumber });
-        result = await orderServices.getOutgoingOrders(companyKeyId, fromDate, toDate, searchText, dbParamText, action, pageSize, pageNumber);
+        validationData = await orderValidator.getOrders.validateAsync({ companyKeyId, fromDate, toDate, searchText, dbParamText, pageSize, pageNumber,orderStatus,birlaProduct });
+        result = await orderServices.getOutgoingOrders(companyKeyId, fromDate, toDate, searchText, dbParamText, action, pageSize, pageNumber,orderStatus,birlaProduct);
         res
           .status(httpStatus.OK)
           .send({ error: 0, msg: orderErrorMessage.success.getOrders, data: result[0], totalRecords: result[1] });

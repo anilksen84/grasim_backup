@@ -2,7 +2,7 @@ import sequelize from "../../config/config.js";
 import { QueryTypes } from 'sequelize'
 
 // GET PRODUCTS BY PASSING IN SEARCH_TEXT , PAGE_SIZE AND RECORD_START_COUNT
-const getAllProducts = async (searchText, pageSize, recordStartCount) => {
+const getAllProducts = async (searchText, pageSize, recordStartCount,birlaList,productClass) => {
     return await sequelize.query(`SELECT
         p.product_id, p.product_name, p.product_description,pt.product_type_id,
                                             pt.product_type_name, 
@@ -23,15 +23,22 @@ const getAllProducts = async (searchText, pageSize, recordStartCount) => {
                                                 OR pt.product_type_name ILIKE concat('%', $1::varchar, '%')
                                                 OR ct.company_type_name ILIKE concat('%', $1::varchar, '%')
                                             )
+
+                                              AND ( $4 :: VARCHAR = '' OR  $4 :: VARCHAR IS NULL
+                                            OR p.birla_fibre_name ILIKE  concat('%', $4::varchar, '%'))
+
+                                              AND ( $5 :: VARCHAR = '' OR  $5 :: VARCHAR IS NULL
+                                            OR p.product_classification ILIKE  concat('%', $5::varchar, '%'))
+
                                             GROUP BY p.product_id, p.product_name, p.product_description,pt.product_type_name,pt.product_type_id
                                             ORDER BY p.product_id desc 
                                             LIMIT $2 OFFSET $3;`, {
         type: QueryTypes.SELECT,
-        bind: [searchText, pageSize, recordStartCount]
+        bind: [searchText, pageSize, recordStartCount,birlaList,productClass]
     })
 }
 // GET PRODUCTS BY PASSING IN SEARCH_TEXT , PAGE_SIZE AND RECORD_START_COUNT
-const getAllProducts1 = async (searchText) => {
+const getAllProducts1 = async (searchText,birlaList,productClass) => {
     console.log('test');
     return await sequelize.query(`SELECT ROW_NUMBER() OVER (ORDER BY 0) AS sno,	p.product_id, p.product_name, p.product_description,
                                             pt.product_type_name, 
@@ -51,16 +58,22 @@ const getAllProducts1 = async (searchText) => {
                                                 OR pt.product_type_name ILIKE concat('%', $1::varchar, '%')
                                                 OR ct.company_type_name ILIKE concat('%', $1::varchar, '%')
                                             )
+                                                AND ( $2 :: VARCHAR = '' OR  $2 :: VARCHAR IS NULL
+                                            OR p.birla_fibre_name ILIKE  concat('%', $2::varchar, '%'))
+
+                                              AND ( $3 :: VARCHAR = '' OR  $3 :: VARCHAR IS NULL
+                                            OR p.product_classification ILIKE  concat('%', $3::varchar, '%'))
+                                            
                                             GROUP BY p.product_id, p.product_name, p.product_description,pt.product_type_name
                                             ORDER BY p.product_id desc 
                                            ;`, {
         type: QueryTypes.SELECT,
-        bind: [searchText]
+        bind: [searchText,birlaList,productClass]
     })
 }
 
 // GET TOTAL PRODUCT COUNT
-const getTotalProductCount = async (searchText) => {
+const getTotalProductCount = async (searchText,birlaList,productClass) => {
     return await sequelize.query(`SELECT COUNT(*)
                                                 FROM product p
                                                 INNER JOIN product_type pt ON pt.product_type_id = p.product_type_id
@@ -73,9 +86,15 @@ const getTotalProductCount = async (searchText) => {
                                                     OR pt.product_type_name ILIKE concat('%', $1::varchar, '%')
                                                     OR ct.company_type_name ILIKE concat('%', $1::varchar, '%')
                                                     )
+                                                    
+                                                    AND ( $2 :: VARCHAR = '' OR  $2 :: VARCHAR IS NULL
+                                                    OR p.birla_fibre_name ILIKE  concat('%', $2::varchar, '%'))
+
+                                                    AND ( $3 :: VARCHAR = '' OR  $3 :: VARCHAR IS NULL
+                                                    OR p.product_classification ILIKE  concat('%', $3::varchar, '%'))
                                                 GROUP BY p.product_id, p.product_name, p.product_description,pt.product_type_name; `, {
         type: QueryTypes.SELECT,
-        bind: [searchText]
+        bind: [searchText,birlaList,productClass]
     })
 }
 

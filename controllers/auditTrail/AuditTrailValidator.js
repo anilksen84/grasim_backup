@@ -18,6 +18,7 @@ const auditListing = Joi.object().keys({
     searchText: Joi.string().required().allow("").default("").trim(),
     pageSize : Joi.number().required(),
     pageNumber: Joi.number().required(),
+    auditStatus: Joi.string().allow(''),
 }).options({abortEarly: false});
 
 const updateAuditListing = Joi.object().keys({

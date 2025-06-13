@@ -24,6 +24,8 @@ const getOrders = Joi.object().keys({
  dbParamText: Joi.string().allow("").trim() ,
  pageSize: Joi.number().required(),
  pageNumber: Joi.number().required(),
+ orderStatus: Joi.string().allow("").trim(),
+ birlaProduct: Joi.string().allow("").trim(),
 });
 
 //to validate incoming and outgoing orders download buyer_companykey_id
@@ -33,6 +35,8 @@ const downloadOrders = Joi.object().keys({
   toDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default(""),
   searchText: Joi.string().allow("").trim(),
   dbParamText: Joi.string().allow(""),
+  orderStatus:Joi.string().allow(""),
+  birlaProduct: Joi.string().allow("").trim(),
 });
 
 // to validate view order
@@ -180,6 +184,8 @@ const getOrderProduct = Joi.object().keys({
     searchText: Joi.string().allow("").trim(),
     pageSize: Joi.number().required(),
     pageNumber: Joi.number().required(),
+    orderStatus:Joi.string().allow(""),
+    birlaProduct:Joi.string().allow("")
   });
 
   const linkOrder = Joi.object().keys({

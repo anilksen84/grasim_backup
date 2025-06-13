@@ -29,7 +29,7 @@ const viewOrder = async (value) => {
 };
 
 //  for getting incoming orders
-const getIncomingOrders = async (companyKeyId, fromDate = '', toDate = '', searchText = '', dbParamText = '', action = '', pageSize = 12, pageNumber = 1) => {
+const getIncomingOrders = async (companyKeyId, fromDate = '', toDate = '', searchText = '', dbParamText = '', action = '', pageSize = 12, pageNumber = 1, orderStatus ='',birlaProduct = '') => {
   //  const companyId = await getId('company_id',companyKeyId,'vw_companies','company_key_id');// present in SP but not in API(may be not req)
   let totalLength = 0
   let orderDTO = []
@@ -38,7 +38,7 @@ const getIncomingOrders = async (companyKeyId, fromDate = '', toDate = '', searc
   const orderCompanyKeyIds = orderCompanyKeyIdArray.map(company => company.company_key_id);
   console.log("orderCompanyKeyIds", orderCompanyKeyIds)
   if (orderCompanyKeyIds != undefined && action === ORDERS.DOWNLOAD) {
-    const orders = await orderDAO.downloadIncomingOrders({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText });
+    const orders = await orderDAO.downloadIncomingOrders({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText,orderStatus,birlaProduct });
     console.log(orders,"checking data")
     orderDTO = orders.map((order) => new OrderDTOMapper().map(order))
     return orderDTO
@@ -46,33 +46,33 @@ const getIncomingOrders = async (companyKeyId, fromDate = '', toDate = '', searc
   else {
     const recordEndCount = pageNumber * pageSize; // SETTING END COUNT
     const recordStartCount = recordEndCount - pageSize; // GETTING START COUNT FROM END COUNT
-    const orders = await orderDAO.getIncomingOrders({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText, pageSize, recordStartCount });
+    const orders = await orderDAO.getIncomingOrders({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText, pageSize, recordStartCount,orderStatus,birlaProduct });
     orderDTO = orders.map((order) => new OrderDTOMapper().map(order))
-    totalLength = await orderDAO.getIncomingOrdersCount({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText })
+    totalLength = await orderDAO.getIncomingOrdersCount({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText ,orderStatus,birlaProduct})
 
-    return [orderDTO, totalLength[0].count]
+    return [orderDTO, totalLength.length]
   }
 
 
 }
 
-const getOutgoingOrders = async (companyKeyId, fromDate = '', toDate = '', searchText = '', dbParamText = '', action = '', pageSize = 12, pageNumber = 1) => {
+const getOutgoingOrders = async (companyKeyId, fromDate = '', toDate = '', searchText = '', dbParamText = '', action = '', pageSize = 12, pageNumber = 1,orderStatus = '',birlaProduct = '') => {
   //  const companyId = await getId('company_id',companyKeyId,'vw_companies','company_key_id');// present in SP but not in API(may be not req)
   let orderDTO = []
   let totalLength = 0
   const orderCompanyKeyIdArray = await orderDAO.getOrderCompanyKeyId({ companyKeyId });
   const orderCompanyKeyIds = orderCompanyKeyIdArray.map(company => company.company_key_id);
   if (orderCompanyKeyIds != undefined && action === ORDERS.DOWNLOAD) {
-    const orders = await orderDAO.downloadOutgoingOrders({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText });
+    const orders = await orderDAO.downloadOutgoingOrders({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText,orderStatus,birlaProduct });
     orderDTO = orders.map((orders) => new OrderDTOMapper().map(orders))
   }
   else if (orderCompanyKeyIds) {
     const recordEndCount = pageNumber * pageSize; // SETTING END COUNT
     const recordStartCount = recordEndCount - pageSize; // GETTING START COUNT FROM END COUNT
-    const orders = await orderDAO.getOutgoingOrders({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText, pageSize, recordStartCount });
+    const orders = await orderDAO.getOutgoingOrders({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText, pageSize, recordStartCount,orderStatus,birlaProduct });
     //console.log(orders)
     orderDTO = orders.map((order) => new OrderDTOMapper().map(order))
-    totalLength = await orderDAO.getOutgoingOrdersCount({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText })
+    totalLength = await orderDAO.getOutgoingOrdersCount({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText ,orderStatus,birlaProduct})
   }
   return [orderDTO, totalLength.length]
 }

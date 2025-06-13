@@ -95,6 +95,7 @@ const register = async (value) => {
         }
 
         await sequelize.query(`COMMIT`);
+        return true;
 
     } catch (error) {
 

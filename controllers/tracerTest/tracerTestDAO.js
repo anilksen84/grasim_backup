@@ -103,6 +103,7 @@ const getSanitizedOtherBrandName = async (values) => {
 
 //DAO to get all Tracer TRF (Marketing and Lab Team)
 const getAllTracerTRF = async (values) => {
+  console.log("hhhhhhhhhhhhhhhhhhhhhhhhhhhhhh", values)
   const allTracerTRFData = await sequelize.query(
     `
   SELECT
@@ -181,13 +182,15 @@ const getAllTracerTRF = async (values) => {
   FROM tracer_trf 
   INNER JOIN vw_companies vwc ON vwc.company_key_id = tracer_trf.company_key_id 
   LEFT JOIN product_type pt ON pt.product_type_id= tracer_trf.product_type_id
-  --left join birla_fibre_list bf ON bf.fibre_name = tracer_trf.birla_fibre
+  left join birla_fibre_list bf ON bf.fibre_name = tracer_trf.birla_fibre
   WHERE  (tracer_trf.company_key_id IN (SELECT company_key_id FROM vw_companies WHERE is_deleted=0) AND tracer_trf.is_deleted=0 AND courier_id is not null
             AND (   $searchText :: varchar is null OR $searchText :: varchar = ''
             OR vwc.company_name ILIKE concat('%', $searchText :: varchar, '%')
             OR tracer_trf.reference_courier_id ILIKE concat('%', $searchText :: varchar, '%')
             OR tracer_trf.courier_id ILIKE concat('%', $searchText :: varchar, '%')    
             OR tracer_trf.invoice_number ILIKE concat('%', $searchText :: varchar, '%')   
+            OR tracer_trf.brand_name ILIKE concat('%', $searchText :: varchar, '%')
+            OR tracer_trf.company_name ILIKE concat('%', $searchText :: varchar, '%')
             )
             AND (    $trfStatus:: varchar is null OR $trfStatus:: varchar = ''          
                     OR $trfStatus:: varchar = 'Shortlisted' AND tracer_trf.is_shortlisted = 1  AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
@@ -207,7 +210,20 @@ const getAllTracerTRF = async (values) => {
                   WHEN $userId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1) THEN
                   tracer_trf.tracer_region = (SELECT country FROM company WHERE company_id=$companyKeyId)
                   ELSE tracer_trf.tracer_region is not null            
-              END))ORDER BY tracer_trf.trf_id DESC LIMIT $pageSize OFFSET $recordStartCount;`,
+              END))
+               AND ( $birlaList :: VARCHAR = '' OR  $birlaList :: VARCHAR IS NULL
+            OR bf.fibre_name ILIKE  concat('%', $birlaList::varchar, '%'))
+
+
+            AND ($blendPercent :: VARCHAR = '' OR $blendPercent :: VARCHAR IS NULL
+          OR tracer_trf.claimed_composition = $blendPercent::varchar)
+
+
+             AND ( $labLocation :: VARCHAR = '' OR  $labLocation :: VARCHAR IS NULL
+            OR tracer_trf.tracer_region ILIKE  concat('%', $labLocation::varchar, '%'))
+              ORDER BY tracer_trf.trf_id DESC LIMIT $pageSize OFFSET $recordStartCount
+              
+              ;`,
     {
       type: QueryTypes.SELECT,
       bind: values,
@@ -221,13 +237,16 @@ const getRecordCountAllTracerTRF = async (values) => {
   const allTracerTRFCount = await sequelize.query(
     `SELECT count(*)     
   FROM tracer_trf 
-  INNER JOIN vw_companies vwc ON vwc.company_key_id = tracer_trf.company_key_id 
+  INNER JOIN vw_companies vwc ON vwc.company_key_id = tracer_trf.company_key_id
+  left join birla_fibre_list bf ON bf.fibre_name = tracer_trf.birla_fibre
   WHERE  (tracer_trf.company_key_id IN (SELECT company_key_id FROM vw_companies WHERE is_deleted=0) AND tracer_trf.is_deleted=0 AND courier_id is not null
             AND (   $searchText :: varchar is null OR $searchText :: varchar = ''
             OR vwc.company_name ILIKE concat('%', $searchText :: varchar, '%')
             OR tracer_trf.reference_courier_id ILIKE concat('%', $searchText :: varchar, '%')
             OR tracer_trf.courier_id ILIKE concat('%', $searchText :: varchar, '%')    
-            OR tracer_trf.invoice_number ILIKE concat('%', $searchText :: varchar, '%')   
+            OR tracer_trf.invoice_number ILIKE concat('%', $searchText :: varchar, '%')  
+            OR tracer_trf.brand_name ILIKE concat('%', $searchText :: varchar, '%')  
+            OR tracer_trf.company_name ILIKE concat('%', $searchText :: varchar, '%')
             )
             AND (    $trfStatus:: varchar is null OR $trfStatus:: varchar = ''          
                     OR $trfStatus:: varchar = 'Shortlisted' AND tracer_trf.is_shortlisted = 1  AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
@@ -247,7 +266,18 @@ const getRecordCountAllTracerTRF = async (values) => {
                   WHEN $userId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1) THEN
                   tracer_trf.tracer_region = (SELECT country FROM company WHERE company_id=$companyKeyId)
                   ELSE tracer_trf.tracer_region is not null            
-              END));`,
+              END))
+               AND ( $birlaList :: VARCHAR = '' OR  $birlaList :: VARCHAR IS NULL
+            OR bf.fibre_name ILIKE  concat('%', $birlaList::varchar, '%'))
+
+             AND ($blendPercent :: VARCHAR = '' OR $blendPercent :: VARCHAR IS NULL
+          OR tracer_trf.claimed_composition = $blendPercent::varchar)
+
+            AND ( $labLocation :: VARCHAR = '' OR  $labLocation :: VARCHAR IS NULL
+            OR tracer_trf.tracer_region ILIKE  concat('%', $labLocation::varchar, '%'))
+
+          
+              ;`,
     {
       type: QueryTypes.SELECT,
       bind: values,
@@ -340,7 +370,7 @@ const getTracerTRFListForNonBrand = async (values) => {
     INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = tracer_trf.company_key_id
     LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id    
     LEFT JOIN product_type pt ON pt.product_type_id= tracer_trf.product_type_id 
-    --left join birla_fibre_list bf ON bf.fibre_name = tracer_trf.birla_fibre
+    left join birla_fibre_list bf ON bf.fibre_name = tracer_trf.birla_fibre
     WHERE  (tracer_trf.company_key_id = $companyKeyId and tracer_trf.is_deleted=0
     OR tracer_trf.company_key_id in (SELECT company_id FROM vw_companies WHERE parent_company_id = $companyKeyId)) -- Added this line to fetch tracer test of child company in parent company
         AND (   $searchText :: varchar is null OR $searchText :: varchar = ''
@@ -348,6 +378,7 @@ const getTracerTRFListForNonBrand = async (values) => {
                 OR tracer_trf.reference_courier_id ILIKE concat('%', $searchText :: varchar, '%')
                 OR tracer_trf.courier_id ILIKE concat('%', $searchText :: varchar, '%')    
                 OR tracer_trf.invoice_number ILIKE concat('%', $searchText :: varchar, '%')   
+                OR tracer_trf.brand_name ILIKE concat('%', $searchText :: varchar, '%') 
                 )
                 AND (    $trfStatus:: varchar is null OR  $trfStatus:: varchar = ''          
                 OR $trfStatus:: varchar = 'Submitted' AND tracer_trf.is_submitted = 1  AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
@@ -363,6 +394,10 @@ const getTracerTRFListForNonBrand = async (values) => {
               OR (tracer_trf.created_date >= CAST($fromDate :: varchar AS DATE)  
                   AND tracer_trf.created_date < DATE_ADD(CAST($toDate :: varchar AS DATE), INTERVAL '1 DAY')
                   ))
+
+              AND ( $birlaList :: VARCHAR = '' OR  $birlaList :: VARCHAR IS NULL
+            OR bf.fibre_name ILIKE  concat('%', $birlaList::varchar, '%'))
+
     ORDER BY tracer_trf.trf_id DESC LIMIT $pageSize OFFSET $recordStartCount ;`,
     {
       type: QueryTypes.SELECT,
@@ -382,13 +417,15 @@ const getTracerTRFCountForNonBrand = async (values) => {
     INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = tracer_trf.company_key_id
     LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id    
     LEFT JOIN product_type pt ON pt.product_type_id= tracer_trf.product_type_id 
+    left join birla_fibre_list bf ON bf.fibre_name = tracer_trf.birla_fibre
     WHERE  (tracer_trf.company_key_id = $companyKeyId and tracer_trf.is_deleted=0
     OR tracer_trf.company_key_id in (SELECT company_id FROM vw_companies WHERE parent_company_id = $companyKeyId)) -- Added this line to fetch tracer test of child company in parent company
         AND (   $searchText :: varchar is null OR $searchText :: varchar = ''
                 OR vwc.company_name ILIKE concat('%', $searchText :: varchar, '%')
                 OR tracer_trf.reference_courier_id ILIKE concat('%', $searchText :: varchar, '%')
                 OR tracer_trf.courier_id ILIKE concat('%', $searchText :: varchar, '%')    
-                OR tracer_trf.invoice_number ILIKE concat('%', $searchText :: varchar, '%')   
+                OR tracer_trf.invoice_number ILIKE concat('%', $searchText :: varchar, '%') 
+                OR tracer_trf.brand_name ILIKE concat('%', $searchText :: varchar, '%')   
                 )
                 AND (    $trfStatus:: varchar is null OR  $trfStatus:: varchar = ''          
                   OR $trfStatus:: varchar = 'Submitted' AND tracer_trf.is_submitted = 1  AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
@@ -403,7 +440,10 @@ const getTracerTRFCountForNonBrand = async (values) => {
                 $fromDate :: varchar is null OR $toDate :: varchar is null OR $fromDate :: varchar = '' OR $toDate :: varchar = ''
               OR (tracer_trf.created_date >= CAST($fromDate :: varchar AS DATE)  
                   AND tracer_trf.created_date < DATE_ADD(CAST($toDate :: varchar AS DATE), INTERVAL '1 DAY')
-                  )); `,
+                  ))
+                  AND ( $birlaList :: VARCHAR = '' OR  $birlaList :: VARCHAR IS NULL
+            OR bf.fibre_name ILIKE  concat('%', $birlaList::varchar, '%'))
+                  ; `,
     {
       type: QueryTypes.SELECT,
       bind: values,
@@ -568,6 +608,7 @@ const fetchTotalRecordCount = async (values) => {
                 OR vwc.company_name ILIKE CONCAT('%', $searchText::varchar, '%')
                 OR tracer_trf.courier_id ILIKE CONCAT('%', $searchText::varchar, '%')    
                 OR tracer_trf.invoice_number ILIKE CONCAT('%', $searchText::varchar, '%')   
+                OR tracer_trf.brand_name ILIKE concat('%', $searchText :: varchar, '%') 
             )
             AND (
                 $fromDate::date IS NULL
@@ -817,6 +858,7 @@ const getTrfDetailsInTaggingTeam = async (values) => {
             $searchText::varchar IS NULL 
             OR vwc.company_name ILIKE CONCAT('%', $searchText::varchar, '%')
             OR ttf.courier_id ILIKE CONCAT('%', $searchText::varchar, '%')
+            OR ttf.brand_name ILIKE CONCAT('%', $searchText::varchar, '%')
             OR ttf.reference_courier_id I
             
             
@@ -829,6 +871,8 @@ const getTrfDetailsInTaggingTeam = async (values) => {
                 AND ttf.created_date < DATE_ADD(CAST($toDate::date AS DATE), INTERVAL '1 DAY')
             ) 
         )
+            AND ( $birlaList :: VARCHAR = '' OR  $birlaList :: VARCHAR IS NULL
+            OR bf.fibre_name ILIKE  concat('%', $birlaList::varchar, '%'))
         AND (
             CASE 
                 WHEN $userId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1) THEN
@@ -998,6 +1042,7 @@ WHERE ttf.company_key_id IN (SELECT company_key_id FROM vw_companies WHERE is_de
     OR vwc.company_name ILIKE CONCAT('%', $searchText::varchar, '%')
     OR ttf.courier_id ILIKE CONCAT('%', $searchText::varchar, '%')
     OR ttf.reference_courier_id ILIKE CONCAT('%', $searchText::varchar, '%')
+    OR ttf.brand_name ILIKE CONCAT('%', $searchText::varchar, '%')
   )
   AND (
     $fromDate::date IS NULL
@@ -1023,7 +1068,7 @@ ORDER BY ttf.trf_id DESC;`, {
 
 // DAO to Download TRF for VCP
 const uspGetDownloadTrfVcp = async (values) => {
- 
+
   const resp = await sequelize.query(`SELECT 
     ROW_NUMBER() OVER (ORDER BY tracer_trf.trf_id DESC) AS sno,
         tracer_trf.trf_id,
@@ -1107,6 +1152,7 @@ const uspGetDownloadTrfVcp = async (values) => {
     INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = tracer_trf.company_key_id
     LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id    
     LEFT JOIN product_type pt ON pt.product_type_id = tracer_trf.product_type_id 
+    left join birla_fibre_list bf ON bf.fibre_name = tracer_trf.birla_fibre
    WHERE  (tracer_trf.company_key_id = $companyKeyId and tracer_trf.is_deleted=0
 
     OR tracer_trf.company_key_id in (SELECT company_id FROM vw_companies WHERE parent_company_id = $companyKeyId))
@@ -1119,6 +1165,7 @@ const uspGetDownloadTrfVcp = async (values) => {
                 OR tracer_trf.courier_id ILIKE concat('%', $searchText :: varchar, '%')    
 
                 OR tracer_trf.invoice_number ILIKE concat('%', $searchText :: varchar, '%')   
+                OR tracer_trf.brand_name ILIKE concat('%', $searchText :: varchar, '%')
 
                 )
 
@@ -1149,6 +1196,9 @@ const uspGetDownloadTrfVcp = async (values) => {
                   AND tracer_trf.created_date < DATE_ADD(CAST($toDate :: varchar AS DATE), INTERVAL '1 DAY')
 
                   ))
+
+          AND ( $birlaList :: VARCHAR = '' OR  $birlaList :: VARCHAR IS NULL
+            OR bf.fibre_name ILIKE  concat('%', $birlaList::varchar, '%'))
     ORDER BY tracer_trf.trf_id DESC`, {
     bind: values,
     type: QueryTypes.SELECT
@@ -1163,6 +1213,7 @@ const uspGetDownloadTrfVcpCount = async (values) => {
     LEFT JOIN vw_companies vwc1 ON vwc1.company_key_id = tracer_trf.company_key_id
     LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id    
     LEFT JOIN product_type pt ON pt.product_type_id = tracer_trf.product_type_id 
+    left join birla_fibre_list bf ON bf.fibre_name = tracer_trf.birla_fibre
     WHERE  (
                 tracer_trf.company_key_id = $companyKeyId
                 AND tracer_trf.is_deleted = 0
@@ -1176,7 +1227,8 @@ const uspGetDownloadTrfVcpCount = async (values) => {
                 $searchText::varchar IS NULL 
                 OR vwc.company_name ILIKE CONCAT('%', $searchText::varchar, '%')
                 OR tracer_trf.courier_id ILIKE CONCAT('%', $searchText::varchar, '%')    
-                OR tracer_trf.invoice_number ILIKE CONCAT('%', $searchText::varchar, '%')   
+                OR tracer_trf.invoice_number ILIKE CONCAT('%', $searchText::varchar, '%')  
+                OR tracer_trf.brand_name ILIKE concat('%', $searchText :: varchar, '%') 
             )
             AND (
                 $fromDate::date IS NULL
@@ -1185,6 +1237,8 @@ const uspGetDownloadTrfVcpCount = async (values) => {
                     AND tracer_trf.created_date < DATE_ADD(CAST($toDate::date AS DATE), INTERVAL '1 DAY')
                 )                
             )
+            AND ( $birlaList :: VARCHAR = '' OR  $birlaList :: VARCHAR IS NULL
+            OR bf.fibre_name ILIKE  concat('%', $birlaList::varchar, '%'))
     `, {
     bind: values,
     type: QueryTypes.SELECT
@@ -1274,7 +1328,7 @@ const getTracerTRFListForBrand = async (values) => {
   INNER JOIN vw_companies vwc ON vwc.company_key_id = tracer_trf.company_key_id 
   LEFT JOIN company pc ON pc.company_id = vwc.parent_company_id    
 LEFT JOIN product_type pt ON pt.product_type_id= tracer_trf.product_type_id 
-  --left join birla_fibre_list bf ON bf.fibre_name = tracer_trf.birla_fibre
+left join birla_fibre_list bf ON bf.fibre_name = tracer_trf.birla_fibre
 WHERE  ((tracer_trf.company_key_id in (SELECT distinct(tracer_trf.company_key_id) as brand_company_id FROM tracer_trf
 --INNER JOIN vw_companies  where tracer_trf.brand_name=  vw_companies.company_name
 where tracer_trf.brand_name = (SELECT company_name FROM vw_companies WHERE company_key_id=$companyKeyId)) and tracer_trf.is_deleted=0 and tracer_trf.brand_name = (SELECT company_name FROM vw_companies WHERE company_key_id=$companyKeyId)) 
@@ -1285,6 +1339,7 @@ where tracer_trf.brand_name = (SELECT company_name FROM vw_companies WHERE compa
     OR tracer_trf.reference_courier_id ILIKE concat('%', $searchText :: varchar, '%')
     OR tracer_trf.courier_id ILIKE CONCAT('%', $searchText::varchar, '%')    
     OR tracer_trf.invoice_number ILIKE CONCAT('%', $searchText::varchar, '%')   
+    OR tracer_trf.brand_name ILIKE concat('%', $searchText :: varchar, '%') 
 )
 AND (    $trfStatus:: varchar is null OR  $trfStatus:: varchar = ''          
 OR $trfStatus:: varchar = 'Submitted' AND tracer_trf.is_submitted = 1  AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
@@ -1301,6 +1356,9 @@ OR $trfStatus:: varchar = 'Rejected' AND tracer_trf.is_submitted = 1 AND tracer_
         AND tracer_trf.created_date < DATE_ADD(CAST($toDate::date AS DATE), INTERVAL '1 DAY')
     )                
 )
+
+AND ( $birlaList :: VARCHAR = '' OR  $birlaList :: VARCHAR IS NULL
+            OR bf.fibre_name ILIKE  concat('%', $birlaList::varchar, '%'))
   AND tracer_trf.is_save_as_draft_delete = 0
 ORDER BY tracer_trf.trf_id DESC LIMIT $pageSize OFFSET $recordStartCount`, {
     bind: values,
@@ -1394,6 +1452,7 @@ const downloadBrandTrf = async (values) => {
   INNER JOIN vw_companies vwc ON vwc.company_key_id = tracer_trf.company_key_id 
   LEFT JOIN company pc ON pc.company_id = vwc.parent_company_id    
 LEFT JOIN product_type pt ON pt.product_type_id= tracer_trf.product_type_id 
+left join birla_fibre_list bf ON bf.fibre_name = tracer_trf.birla_fibre
   
 WHERE  ((tracer_trf.company_key_id in (SELECT distinct(tracer_trf.company_key_id) as brand_company_id FROM tracer_trf
 --INNER JOIN vw_companies  where tracer_trf.brand_name=  vw_companies.company_name
@@ -1405,6 +1464,7 @@ where tracer_trf.brand_name = (SELECT company_name FROM vw_companies WHERE compa
     OR tracer_trf.reference_courier_id ILIKE concat('%', $searchText :: varchar, '%')
     OR tracer_trf.courier_id ILIKE CONCAT('%', $searchText::varchar, '%')    
     OR tracer_trf.invoice_number ILIKE CONCAT('%', $searchText::varchar, '%')   
+    OR tracer_trf.brand_name ILIKE concat('%', $searchText :: varchar, '%') 
 )
 AND (    $trfStatus:: varchar is null OR  $trfStatus:: varchar = ''          
 OR $trfStatus:: varchar = 'Submitted' AND tracer_trf.is_submitted = 1  AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
@@ -1421,6 +1481,9 @@ OR $trfStatus:: varchar = 'Rejected' AND tracer_trf.is_submitted = 1 AND tracer_
         AND tracer_trf.created_date < DATE_ADD(CAST($toDate::date AS DATE), INTERVAL '1 DAY')
     )                
 )
+
+    AND ( $birlaList :: VARCHAR = '' OR  $birlaList :: VARCHAR IS NULL
+            OR bf.fibre_name ILIKE  concat('%', $birlaList::varchar, '%'))
     AND tracer_trf.is_save_as_draft_delete = 0
 ORDER BY tracer_trf.trf_id DESC`, {
     bind: values,
@@ -1434,6 +1497,8 @@ const downloadBrandTrfCount = async (values) => {
   INNER JOIN vw_companies vwc ON vwc.company_key_id = tracer_trf.company_key_id 
   LEFT JOIN company pc ON pc.company_id = vwc.parent_company_id    
 LEFT JOIN product_type pt ON pt.product_type_id= tracer_trf.product_type_id 
+
+left join birla_fibre_list bf ON bf.fibre_name = tracer_trf.birla_fibre
   
 WHERE  ((tracer_trf.company_key_id in (SELECT distinct(tracer_trf.company_key_id) as brand_company_id FROM tracer_trf
 --INNER JOIN vw_companies  where tracer_trf.brand_name=  vw_companies.company_name
@@ -1444,7 +1509,8 @@ where tracer_trf.brand_name = (SELECT company_name FROM vw_companies WHERE compa
     OR vwc.company_name ILIKE CONCAT('%', $searchText::varchar, '%')
     OR tracer_trf.reference_courier_id ILIKE concat('%', $searchText :: varchar, '%')
     OR tracer_trf.courier_id ILIKE CONCAT('%', $searchText::varchar, '%')    
-    OR tracer_trf.invoice_number ILIKE CONCAT('%', $searchText::varchar, '%')   
+    OR tracer_trf.invoice_number ILIKE CONCAT('%', $searchText::varchar, '%')
+    OR tracer_trf.brand_name ILIKE concat('%', $searchText :: varchar, '%')    
 )
 AND (    $trfStatus:: varchar is null OR  $trfStatus:: varchar = ''          
 OR $trfStatus:: varchar = 'Submitted' AND tracer_trf.is_submitted = 1  AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
@@ -1461,6 +1527,8 @@ OR $trfStatus:: varchar = 'Rejected' AND tracer_trf.is_submitted = 1 AND tracer_
         AND tracer_trf.created_date < DATE_ADD(CAST($toDate::date AS DATE), INTERVAL '1 DAY')
     )                
 )
+    AND ( $birlaList :: VARCHAR = '' OR  $birlaList :: VARCHAR IS NULL
+            OR bf.fibre_name ILIKE  concat('%', $birlaList::varchar, '%'))
     AND tracer_trf.is_save_as_draft_delete = 0`, {
     bind: values,
     type: QueryTypes.SELECT
@@ -1468,6 +1536,7 @@ OR $trfStatus:: varchar = 'Rejected' AND tracer_trf.is_submitted = 1 AND tracer_
 }
 // DAO for Download TRF
 const downloadTrf = async (values) => {
+  console.log("vvvvvvvvvvvvvvvvvvvvv",values)
   const resp = await sequelize.query(
     `SELECT
   ROW_NUMBER() OVER (ORDER BY ttf.trf_id DESC) AS sno,
@@ -1512,7 +1581,7 @@ const downloadTrf = async (values) => {
   ttf.tracer_region,
   ttf.reference_courier_id,
   pt.product_type_name,
-  cc.country,
+  vwc.country,
   ttf.warp_weft_blend,
   ttf.warp_weft_c,
   ttf.warp_weft_width,
@@ -1555,7 +1624,9 @@ END) AS status
 FROM tracer_trf ttf
 INNER JOIN vw_companies vwc ON vwc.company_key_id = ttf.company_key_id
 LEFT JOIN product_type pt ON pt.product_type_id = ttf.product_type_id
-LEFT JOIN company cc ON cc.company_id = ttf.company_key_id
+-- LEFT JOIN company cc ON cc.company_id = ttf.company_key_id
+left join birla_fibre_list bf ON bf.fibre_name = ttf.birla_fibre
+
 WHERE
   ttf.company_key_id IN (SELECT company_key_id FROM vw_companies WHERE is_deleted = 0) AND ttf.is_deleted=0 AND courier_id is not null
  AND (   $searchText :: varchar is null OR $searchText :: varchar = ''
@@ -1563,6 +1634,7 @@ WHERE
             OR ttf.reference_courier_id ILIKE concat('%', $searchText :: varchar, '%')
             OR ttf.courier_id ILIKE concat('%', $searchText :: varchar, '%')    
             OR ttf.invoice_number ILIKE concat('%', $searchText :: varchar, '%')  
+            OR ttf.brand_name ILIKE concat('%', $searchText :: varchar, '%') 
             )
     AND (    $status:: varchar is null OR $status:: varchar = ''          
                     OR $status:: varchar = 'Shortlisted' AND ttf.is_shortlisted = 1  AND ttf.is_verified = 0 AND ttf.is_rejected = 0 AND ttf.is_reject_reason = 0
@@ -1577,6 +1649,23 @@ WHERE
       OR (ttf.created_date >= CAST($fromDate::varchar AS DATE)  
       AND ttf.created_date < DATE_ADD(CAST($toDate::varchar AS DATE), INTERVAL '1 DAY')
   ))
+      AND
+            (CASE 
+                  WHEN $userId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1) THEN
+                  ttf.tracer_region = (SELECT country FROM company WHERE company_id=$companyKeyId)
+                  ELSE ttf.tracer_region is not null            
+              END)
+
+  AND ( $birlaList :: VARCHAR = '' OR  $birlaList :: VARCHAR IS NULL
+            OR bf.fibre_name ILIKE  concat('%', $birlaList::varchar, '%'))
+
+
+              AND ($blendPercent :: VARCHAR = '' OR $blendPercent :: VARCHAR IS NULL
+          OR ttf.claimed_composition= $blendPercent::varchar)
+            
+
+             AND ( $labLocation :: VARCHAR = '' OR  $labLocation :: VARCHAR IS NULL
+            OR ttf.tracer_region ILIKE  concat('%', $labLocation::varchar, '%'))
   
   AND (
     CASE 
@@ -1585,7 +1674,7 @@ WHERE
         ELSE ttf.tracer_region IS NOT NULL
     END
 )
-    AND ttf.is_save_as_draft_delete = 0
+     AND ttf.is_save_as_draft_delete = 0
 ORDER BY ttf.trf_id DESC ;`, {
     bind: values,
     type: QueryTypes.SELECT
@@ -1595,14 +1684,18 @@ ORDER BY ttf.trf_id DESC ;`, {
 
 // DAO to get the count of the total Download TRFs
 const fetchRecordCountOfDownloadTrf = async (values) => {
+  console.log("sssssssssssss",values)
   const totalCount = await sequelize.query(`SELECT COUNT(*)
   FROM tracer_trf ttf
   INNER JOIN vw_companies vwc ON vwc.company_key_id = ttf.company_key_id
   LEFT JOIN product_type pt ON pt.product_type_id = ttf.product_type_id
   LEFT JOIN company cc ON cc.company_id = ttf.company_key_id
+  left join birla_fibre_list bf ON bf.fibre_name = ttf.birla_fibre
+
   WHERE
     ttf.company_key_id IN (SELECT company_key_id FROM vw_companies WHERE is_deleted = 0) AND ttf.is_deleted=0 AND courier_id is not null
     AND ($searchText::varchar IS NULL OR vwc.company_name ILIKE CONCAT('%', $searchText::varchar, '%'))
+    OR ttf.brand_name ILIKE concat('%', $searchText :: varchar, '%') 
     AND (
       $fromDate :: varchar is null OR $toDate :: varchar is null OR $fromDate :: varchar = '' OR $toDate :: varchar = ''
       OR ttf.created_date >= CAST($fromDate::varchar AS DATE)  
@@ -1615,6 +1708,16 @@ const fetchRecordCountOfDownloadTrf = async (values) => {
     OR $status:: varchar = 'Not Verified' AND ttf.is_rejected = 1 AND ttf.is_reject_reason = 0
     OR $status:: varchar = 'Rejected' AND ttf.is_submitted = 1 AND ttf.is_reject_reason = 1               
 )
+    AND ( $birlaList :: VARCHAR = '' OR  $birlaList :: VARCHAR IS NULL
+            OR bf.fibre_name ILIKE  concat('%', $birlaList::varchar, '%'))
+
+
+            AND ($blendPercent :: VARCHAR = '' OR $blendPercent :: VARCHAR IS NULL
+          OR ttf.claimed_composition = $blendPercent::varchar)
+
+             AND ( $labLocation :: VARCHAR = '' OR  $labLocation :: VARCHAR IS NULL
+            OR ttf.tracer_region ILIKE  concat('%', $labLocation::varchar, '%'))
+
 AND (
   CASE 
       WHEN $userId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1) THEN
@@ -1637,12 +1740,14 @@ const fetchTotalRecordCountOfTrfInTagging = async (values) => {
         INNER JOIN vw_companies vwc ON vwc.company_key_id = ttf.company_key_id
         LEFT JOIN product_type pt ON pt.product_type_id = ttf.product_type_id
         LEFT JOIN company cc ON cc.company_id = ttf.company_key_id
+        left join birla_fibre_list bf ON bf.fibre_name = tracer_trf.birla_fibre
         WHERE ttf.company_key_id IN (SELECT company_key_id FROM vw_companies WHERE is_deleted = 0)
             AND (
                 $searchText::varchar IS NULL 
                 OR vwc.company_name ILIKE CONCAT('%', $searchText::varchar, '%')
                 OR ttf.courier_id ILIKE CONCAT('%', $searchText::varchar, '%')
                 OR ttf.reference_courier_id ILIKE CONCAT('%', $searchText::varchar, '%')
+                OR ttf.brand_name ILIKE CONCAT('%', $searchText::varchar, '%')
             )
             AND (
                 $fromDate::date IS NULL
@@ -1651,6 +1756,8 @@ const fetchTotalRecordCountOfTrfInTagging = async (values) => {
                     AND ttf.created_date < DATE_ADD(CAST($toDate::date AS DATE), INTERVAL '1 DAY')
                 ) 
             )
+            AND ( $birlaList :: VARCHAR = '' OR  $birlaList :: VARCHAR IS NULL
+            OR bf.fibre_name ILIKE  concat('%', $birlaList::varchar, '%'))
             AND (
                 CASE 
                     WHEN $userId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1) THEN

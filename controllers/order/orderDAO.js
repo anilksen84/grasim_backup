@@ -485,6 +485,8 @@ const getOrderCompanyKeyId = async (value) => {
 }
 
 const getIncomingOrders = async (value) => {
+    console.log("mmmmmmmmmmmmmmmmmmmmmmmmmmm",value)
+    
     // AND    //why are we using dbParamText? Below code not included in the API for now need to confirm with Anil sir
     // (		$dbParamText IS NULL 
     //     OR (
@@ -495,7 +497,7 @@ const getIncomingOrders = async (value) => {
     //         )
     // )
     const result = await sequelize.query(
-        ` SELECT orders.order_id, 
+        `SELECT * from (SELECT distinct orders.order_id, 
         orders.order_number, 
         ol.order_id as linked_order_id, o.order_number as linked_order_number,
         orders.supplier_company_key_id as receiver_company_key_id,
@@ -563,6 +565,9 @@ LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id
 left outer join order_linking ol on orders.order_id=ol.order_id AND ol.is_deleted=0
 left outer join orders o on o.order_id=ol.order_id
 
+LEFT JOIN order_product op on op.order_id = orders.order_id
+LEFT JOIN product p on p.product_id = op.product_id
+
 WHERE 
 orders.supplier_company_key_id = ANY($orderCompanyKeyIds::int[])
     AND orders.is_deleted = 0 
@@ -586,9 +591,12 @@ orders.supplier_company_key_id = ANY($orderCompanyKeyIds::int[])
             OR (orders.order_date >= CAST($fromDate::DATE AS DATE)  
             AND orders.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
         )
+        
+         AND ( $birlaProduct :: VARCHAR = '' OR  $birlaProduct :: VARCHAR IS NULL
+            OR p.birla_fibre_name ILIKE  concat('%', $birlaProduct::varchar, '%'))
 
 Order by orders.order_id DESC
-LIMIT $pageSize OFFSET $recordStartCount`,
+) as subquery where $orderStatus :: VARCHAR IS NULL OR $orderStatus :: VARCHAR = '' OR order_status = $orderStatus :: VARCHAR  LIMIT $pageSize OFFSET $recordStartCount`,
         {
             bind: value,
             type: QueryTypes.SELECT
@@ -598,37 +606,57 @@ LIMIT $pageSize OFFSET $recordStartCount`,
 }
 const getIncomingOrdersCount = async (value) => {
     const result = await sequelize.query(
-        ` SELECT count(*) FROM orders
-
-INNER JOIN vw_companies vwc ON vwc.company_key_id = orders.order_company_key_id
-INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = orders.supplier_company_key_id
-LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id    
-left outer join order_linking ol on orders.order_id=ol.order_id AND ol.is_deleted=0
-left outer join orders o on o.order_id=ol.order_id
-
-WHERE 
-orders.supplier_company_key_id = ANY($orderCompanyKeyIds::int[])
-    AND orders.is_deleted = 0 
-    AND (orders.order_status != 'Open') 
-    AND (	$searchText :: varchar is NULL 
-        OR vwc.company_name ILIKE  concat('%', $searchText::varchar, '%')
-         OR vwc1.company_name ILIKE  concat('%', $searchText::varchar, '%')
-        OR orders.order_number ILIKE  concat('%', $searchText::varchar, '%')
-        OR orders.order_description ILIKE  concat('%', $searchText::varchar, '%')
-        OR (orders.order_status ILIKE  concat('%', $searchText::varchar, '%')  and $searchText != 'Cancelled' and $searchText != 'cancelled') 
-        OR $searchText = 'Declined' and orders.order_description = 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by = orders.modified_by 
-        OR $searchText = 'declined' and orders.order_description = 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by = orders.modified_by 
-        OR $searchText = 'Cancelled' and orders.order_description = 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by != orders.modified_by 
-        OR $searchText = 'cancelled' and orders.order_description = 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by != orders.modified_by 
-        OR $searchText = 'Declined' and  orders.order_description != 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by != orders.modified_by 
-        OR $searchText = 'declined' and  orders.order_description != 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by != orders.modified_by 
-        OR $searchText = 'Cancelled' and orders.order_description != 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by = orders.modified_by 
-        OR $searchText = 'cancelled' and orders.order_description != 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by = orders.modified_by              
-        )
-            AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
-            OR (orders.order_date >= CAST($fromDate::DATE AS DATE)  
-            AND orders.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
-        )`,
+        ` SELECT * from (SELECT distinct orders.order_id ,
+            (CASE
+                When orders.order_description = 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by = orders.modified_by THEN 'Declined'
+                When orders.order_description = 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by != orders.modified_by THEN 'Cancelled'
+                WHEN orders.order_description != 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by != orders.modified_by THEN 'Declined'
+                WHEN orders.order_description != 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by = orders.modified_by THEN 'Cancelled'
+                WHEN orders.order_status = 'Fulfilled' THEN 'Fulfilled'
+                WHEN orders.order_status = 'Cancelled' THEN 'Cancelled'
+                ELSE orders.order_status
+            END) AS order_status           
+        
+    FROM orders
+    
+    INNER JOIN vw_companies vwc ON vwc.company_key_id = orders.order_company_key_id
+    INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = orders.supplier_company_key_id
+    LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id    
+    left outer join order_linking ol on orders.order_id=ol.order_id AND ol.is_deleted=0
+    left outer join orders o on o.order_id=ol.order_id
+    
+    LEFT JOIN order_product op on op.order_id = orders.order_id
+    LEFT JOIN product p on p.product_id = op.product_id
+    
+    WHERE 
+    orders.supplier_company_key_id = ANY($orderCompanyKeyIds::int[])
+        AND orders.is_deleted = 0 
+        AND (orders.order_status != 'Open') 
+        AND (	$searchText :: varchar is NULL 
+            OR vwc.company_name ILIKE  concat('%', $searchText::varchar, '%')
+            OR vwc1.company_name ILIKE  concat('%', $searchText::varchar, '%')
+            OR orders.order_number ILIKE  concat('%', $searchText::varchar, '%')
+            OR orders.order_description ILIKE  concat('%', $searchText::varchar, '%')  
+            OR (orders.order_status ILIKE  concat('%', $searchText::varchar, '%')  and $searchText != 'Cancelled' and $searchText != 'cancelled') 
+            OR $searchText = 'Declined' and orders.order_description = 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by = orders.modified_by 
+            OR $searchText = 'declined' and orders.order_description = 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by = orders.modified_by 
+            OR $searchText = 'Cancelled' and orders.order_description = 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by != orders.modified_by 
+            OR $searchText = 'cancelled' and orders.order_description = 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by != orders.modified_by 
+            OR $searchText = 'Declined' and  orders.order_description != 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by != orders.modified_by 
+            OR $searchText = 'declined' and  orders.order_description != 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by != orders.modified_by 
+            OR $searchText = 'Cancelled' and orders.order_description != 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by = orders.modified_by 
+            OR $searchText = 'cancelled' and orders.order_description != 'AUTO-GENERATED Order by system' AND orders.order_status = 'Cancelled' and orders.created_by = orders.modified_by       
+            )
+                AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+                OR (orders.order_date >= CAST($fromDate::DATE AS DATE)  
+                AND orders.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+            )
+            
+             AND ( $birlaProduct :: VARCHAR = '' OR  $birlaProduct :: VARCHAR IS NULL
+                OR p.birla_fibre_name ILIKE  concat('%', $birlaProduct::varchar, '%'))
+    
+    Order by orders.order_id DESC
+    ) as subquery where $orderStatus :: VARCHAR IS NULL OR $orderStatus :: VARCHAR = '' OR order_status = $orderStatus :: VARCHAR`,
         {
             bind: value,
             type: QueryTypes.SELECT
@@ -637,6 +665,7 @@ orders.supplier_company_key_id = ANY($orderCompanyKeyIds::int[])
     return result;
 }
 const downloadIncomingOrders = async (value) => {
+    console.log("llllllllllllllll",value)
     // AND    //why are we using dbParamText? Below code not included in the API for now need to confirm with Anil sir
     // (		$dbParamText IS NULL 
     //     OR (
@@ -647,7 +676,7 @@ const downloadIncomingOrders = async (value) => {
     //         )
     // )
     const result = await sequelize.query(
-        `SELECT 	orders.order_id, 
+        `SELECT * from (SELECT 	orders.order_id, 
         orders.order_number, 
         ol.order_id as linked_order_id, o.order_number as linked_order_number,
         orders.supplier_company_key_id as receiver_company_key_id,
@@ -713,7 +742,7 @@ const downloadIncomingOrders = async (value) => {
     
 FROM orders
 
-LEFT JOIN order_product op ON op.order_id = orders.order_id AND op.Is_deleted=0
+LEFT JOIN order_product op ON op.order_id = orders.order_id AND op.is_deleted=0
 LEFT JOIN product p ON p.product_id = op.product_id
 
 INNER JOIN vw_companies vwc ON vwc.company_key_id = orders.order_company_key_id
@@ -726,6 +755,9 @@ LEFT JOIN orders o1 ON o1.order_id = ol.linked_order_id
 LEFT JOIN vw_companies vwc2  ON vwc2.company_key_id = ol.linked_company_key_id
 LEFT JOIN order_product op1 ON op1.order_id = ol.linked_order_id
 LEFT JOIN product p1 ON p1.product_id = op1.product_id
+-- adding for birla fibre name dropdown filters
+
+
 
 WHERE 
 orders.supplier_company_key_id = ANY($orderCompanyKeyIds::int[])
@@ -750,7 +782,13 @@ orders.supplier_company_key_id = ANY($orderCompanyKeyIds::int[])
             OR (orders.order_date >= CAST($fromDate::DATE AS DATE)  
     AND orders.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
     ) 
-    ORDER BY orders.created_date DESC ;`,
+    
+
+    AND ( $birlaProduct :: VARCHAR = '' OR  $birlaProduct :: VARCHAR IS NULL
+            OR p.birla_fibre_name ILIKE  concat('%', $birlaProduct::varchar, '%'))
+    ORDER BY orders.created_date DESC) as subquery where $orderStatus :: VARCHAR IS NULL OR $orderStatus :: VARCHAR = '' OR order_status = $orderStatus :: VARCHAR;
+     
+    `,
         {
             bind: value,
             type: QueryTypes.SELECT
@@ -766,7 +804,7 @@ const getOutgoingOrders = async (value) => {
         `SELECT *
         FROM (
             SELECT
-                orders.order_id,
+                DISTINCT orders.order_id,
                 orders.order_number,
                 orders.supplier_company_key_id as receiver_company_key_id,
                 orders.order_company_key_id as sender_company_key_id,
@@ -816,6 +854,8 @@ const getOutgoingOrders = async (value) => {
             INNER JOIN vw_companies vwc ON vwc.company_key_id = orders.supplier_company_key_id
             INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = orders.order_company_key_id
             LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id
+            LEFT JOIN order_product op on op.order_id = orders.order_id
+            LEFT JOIN product p on p.product_id = op.product_id
            
             WHERE
                 orders.order_company_key_id = ANY($orderCompanyKeyIds)
@@ -841,12 +881,22 @@ const getOutgoingOrders = async (value) => {
                         OR (orders.order_date >= CAST($fromDate::DATE AS DATE)  
                          AND orders.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
                 )
+                
+
+            AND ( $birlaProduct :: VARCHAR = '' OR  $birlaProduct :: VARCHAR IS NULL
+            OR p.birla_fibre_name ILIKE  concat('%', $birlaProduct::varchar, '%'))
+                
         ) AS subquery
         WHERE
-            $dbParamText::VARCHAR = '' OR shipment_status = $dbParamText
+         $orderStatus :: VARCHAR IS NULL OR $orderStatus :: VARCHAR = '' OR order_status = $orderStatus :: VARCHAR
+
+        
+
+         
     ORDER BY subquery.order_id DESC
         LIMIT $pageSize OFFSET $recordStartCount;
         `,
+        
         {
             bind: value,
             type: QueryTypes.SELECT
@@ -860,18 +910,7 @@ const getOutgoingOrdersCount = async (value) => {
         `SELECT *
         FROM (
             SELECT
-                orders.order_id,
-                orders.order_number,
-                orders.supplier_company_key_id as receiver_company_key_id,
-                orders.order_company_key_id as sender_company_key_id,
-                vwc.company_name as receiver_company_name,
-                vwc1.company_name as sender_company_name,
-                vwc1.parent_company_id as sender_parent_company_id,
-                pc.company_name as sender_parent_company_name,
-                orders.order_date,
-                orders.order_expected_date,
-                orders.order_description,
-                orders.order_status,
+               DISTINCT orders.order_id,
                 (CASE
                     WHEN order_status = 'Fulfilled' THEN 'Completed'
                     WHEN order_status = 'Cancelled' THEN 'Cancelled'
@@ -883,22 +922,23 @@ const getOutgoingOrdersCount = async (value) => {
                     ) > 0 THEN 'In Progress'
                     ELSE 'Not Linked'
                 END) AS shipment_status,
-                orders.is_order_placed,
-                orders.is_linked,
-                orders.is_deleted,
-                orders.is_cancelled,
-                orders.is_fulfilled,
-                orders.asset_id,
-                orders.is_fulfilled_enabled,
-                orders.created_date,
-                orders.created_by,
-                orders.modified_date,
-                orders.modified_by,
-                is_read
+                (CASE
+                    When orders.order_description = 'AUTO-GENERATED Order by system' AND order_status = 'Cancelled' and orders.created_by = orders.modified_by THEN 'Declined'
+                    When orders.order_description = 'AUTO-GENERATED Order by system' AND order_status = 'Cancelled' and orders.created_by != orders.modified_by THEN 'Cancelled'
+                     WHEN orders.order_description != 'AUTO-GENERATED Order by system' AND order_status = 'Cancelled' and orders.created_by = orders.modified_by THEN 'Cancelled'
+                     WHEN orders.order_description != 'AUTO-GENERATED Order by system' AND order_status = 'Cancelled' and orders.created_by != orders.modified_by THEN 'Declined'
+                     
+                     ELSE orders.order_status
+                 END) AS order_status
+               
             FROM orders
             INNER JOIN vw_companies vwc ON vwc.company_key_id = orders.supplier_company_key_id
             INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = orders.order_company_key_id
             LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id
+
+             LEFT JOIN order_product op on op.order_id = orders.order_id
+            LEFT JOIN product p on p.product_id = op.product_id
+           
           
             WHERE
                 orders.order_company_key_id = ANY($orderCompanyKeyIds)
@@ -924,9 +964,13 @@ const getOutgoingOrdersCount = async (value) => {
                         OR (orders.order_date >= CAST($fromDate::DATE AS DATE)  
                          AND orders.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
                 )
+               
+             AND ( $birlaProduct :: VARCHAR = '' OR  $birlaProduct :: VARCHAR IS NULL
+            OR p.birla_fibre_name ILIKE  concat('%', $birlaProduct::varchar, '%'))
+               
         ) AS subquery
-        WHERE
-            $dbParamText::VARCHAR = '' OR shipment_status = $dbParamText;
+        
+        where $orderStatus :: VARCHAR IS NULL OR $orderStatus :: VARCHAR = '' OR order_status = $orderStatus :: VARCHAR;
         `,
         {
             bind: value,
@@ -938,7 +982,7 @@ const getOutgoingOrdersCount = async (value) => {
 const downloadOutgoingOrders = async (value) => {
     //why are we using dbParamText? dbParamText code not included in the API for now need to confirm with Anil sir
     const result = await sequelize.query(
-        ` SELECT orders.order_id, 
+        ` SELECT * from (SELECT orders.order_id, 
         orders.order_number, 
         orders.supplier_company_key_id as receiver_company_key_id,
         orders.order_company_key_id as sender_company_key_id, 
@@ -1002,6 +1046,9 @@ LEFT JOIN vw_companies vwc2  ON vwc2.company_key_id = ol.linked_company_key_id
 LEFT JOIN order_product op1 ON op1.order_id = ol.linked_order_id
 LEFT JOIN product p1 ON p1.product_id = op1.product_id   
 
+
+           
+
 WHERE 
     orders.order_company_key_id  = ANY($orderCompanyKeyIds::int[])
     AND orders.is_deleted = 0 
@@ -1025,7 +1072,16 @@ WHERE
             OR (orders.order_date >= CAST($fromDate::DATE AS DATE)  
     AND orders.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
     ) 
- ORDER BY orders.order_id DESC ;`,
+  
+
+    AND ( $birlaProduct :: VARCHAR = '' OR  $birlaProduct :: VARCHAR IS NULL
+            OR p.birla_fibre_name ILIKE  concat('%', $birlaProduct::varchar, '%'))
+
+        
+    
+ ORDER BY orders.order_id DESC ) AS subquery
+        
+ where $orderStatus :: VARCHAR IS NULL OR $orderStatus :: VARCHAR = '' OR order_status = $orderStatus :: VARCHAR;`,
         {
             bind: value,
             type: QueryTypes.SELECT
