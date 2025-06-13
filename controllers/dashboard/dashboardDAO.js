@@ -262,6 +262,31 @@ const getBirlaFibreNames = async () => {
     })
 }
 
+const getTopSupplierNames = async (value) => {
+    return await sequelize.query(`select o.supplier_company_key_id, COUNT(o.supplier_company_key_id) as total, c.company_name from orders o
+    JOIN company c ON c.company_id = o.supplier_company_key_id
+    where order_company_key_id = $companyId
+    group by supplier_company_key_id,c.company_name order by total DESC limit 3;
+
+    `,  {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
+const getTopBuyerNames = async (value) => {
+    return await sequelize.query(`select s.buyer_company_key_id, COUNT(s.buyer_company_key_id) as total, c.company_name from shipment s
+    JOIN company c ON c.company_id = s.buyer_company_key_id
+    where s.seller_company_key_id = $companyId
+    group by s.buyer_company_key_id,c.company_name order by total DESC limit 3;
+
+    `,  {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
+
 
 export default {
   
@@ -279,6 +304,8 @@ export default {
     birlaFibreWiseWovenCountReceivedOrders,
     birlaFibreWiseKnitsCountReceivedOrders,
     birlaFibreWiseCountReceivedOrders,
-    getBirlaFibreNames
+    getBirlaFibreNames,
+    getTopBuyerNames,
+    getTopSupplierNames
    
 }
