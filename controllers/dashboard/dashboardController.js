@@ -1,5 +1,5 @@
 import productValidator from "./dashboardValidator.js";
-import productService from './dashboardService.js';
+import dashboardService from './dashboardService.js';
 import httpStatus from 'http-status'
 import { logger } from "../../config/logger.js";
 import { LoggerMessages } from "../../utils/Messages.js";
@@ -12,7 +12,7 @@ const getSentOrdersRecords = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} getSentOrdersRecords`, { filepath: filePath })
     const companyId = req.user.companyId
    // const result = await productValidator.productIdValidator.validateAsync(req.params)
-    const product = await productService.getSentOrdersRecords({companyId: companyId});
+    const product = await dashboardService.getSentOrdersRecords({companyId: companyId});
     console.log('res',product)
     res.status(httpStatus.OK).
         send(
@@ -29,7 +29,23 @@ const getReceivedOrdersRecords = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} getReceivedOrdersRecords`, { filepath: filePath })
     const companyId = req.user.companyId
    // const result = await productValidator.productIdValidator.validateAsync(req.params)
-    const product = await productService.getReceivedOrdersRecords({companyId: companyId});
+    const product = await dashboardService.getReceivedOrdersRecords({companyId: companyId});
+    res.status(httpStatus.OK).
+        send(
+            {
+                success: true,
+                msg: PRODUCTS.FETCHED_SUCCESS_MESSAGE,
+                data: product,
+            }
+        );
+    logger.info(`${LoggerMessages.infoMessages.exited} getReceivedOrdersRecords`, { filepath: filePath })
+}
+
+const getBirlaFibreNames = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} getBirlaFibreNames`, { filepath: filePath })
+    const companyId = req.user.companyId
+   // const result = await productValidator.productIdValidator.validateAsync(req.params)
+    const product = await dashboardService.getBirlaFibreNames();
     res.status(httpStatus.OK).
         send(
             {
@@ -45,5 +61,6 @@ const getReceivedOrdersRecords = async (req, res) => {
 
 export default {
     getSentOrdersRecords,
-    getReceivedOrdersRecords
+    getReceivedOrdersRecords,
+    getBirlaFibreNames
 }

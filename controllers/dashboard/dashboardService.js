@@ -1,10 +1,9 @@
 import { checkIfSomethingExists, checkIfSomethingExists2, getNextIdToInsert } from '../../helpers/commonFunctions.js';
 import { APIError } from "../../utils/api-error.js"
-import BirlaFibreDTOMapper from '../../utils/dtoMapper/BirlaFibreDTOMapper.js';
-import ProductDTOMapper from '../../utils/dtoMapper/ProductDTOMapper.js';
-import ProductEntityMapper from '../../utils/entityMapper/ProductEntityMapper.js';
+
 import dashboardDAO from './dashboardDAO.js'
 import httpStatus from 'http-status'
+import sequelize from "../../config/config.js";
 
 
 
@@ -62,8 +61,15 @@ const getSentOrdersRecords = async (results) => {
             obj1[key] = obj3[key];
         }
     });
+console.log('oooooooooooo1',obj1.total_orders.total_orders)
+const keyName = "Partially Fulfilled";
+    obj1["Pending"] = {
+        order_status: "Pending",
+        total_orders: obj1.total_orders.total_orders - (parseInt(obj1.Cancelled.total_orders) + parseInt(obj1.Fulfilled.total_orders) + parseInt(obj1[keyName].total_orders))
+    };
 
     return {
+        check:totalOrdersStatus,
         ordersStatus:obj1,
         // knitsStatus: obj2,
         // wovenStatus: obj3,
@@ -93,9 +99,15 @@ const getReceivedOrdersRecords = async (results) => {
       };
 }
 
+const getBirlaFibreNames = async () => {
+    return await dashboardDAO.getBirlaFibreNames()
+   
+}
+
 
 
 export default {
     getSentOrdersRecords,
-    getReceivedOrdersRecords
+    getReceivedOrdersRecords,
+    getBirlaFibreNames
 }

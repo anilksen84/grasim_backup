@@ -6,7 +6,11 @@ import { QueryTypes } from 'sequelize'
 const getSentOrderStatus = async (value) => {
     return await sequelize.query(`select order_status,count(order_status) as total from orders
     where order_company_key_id = $companyId and is_deleted = 0
-    group by order_status;
+    group by order_status
+    UNION ALL
+    SELECT 'Total', COUNT(order_status)
+    FROM orders
+    WHERE order_company_key_id = $companyId AND is_deleted = 0;
     `,  {
         type: QueryTypes.SELECT,
         bind: value
@@ -23,7 +27,7 @@ FROM orders o
 LEFT JOIN order_product op 
     ON op.order_id = o.order_id AND op.is_deleted = 0
 LEFT JOIN product p 
-    ON p.product_id = op.product_id AND p.is_deleted = 0
+    ON p.product_id = op.product_id
 WHERE o.order_company_key_id = $companyId
 GROUP BY o.order_status;
 
@@ -44,7 +48,7 @@ FROM orders o
 LEFT JOIN order_product op 
     ON op.order_id = o.order_id AND op.is_deleted = 0
 LEFT JOIN product p 
-    ON p.product_id = op.product_id AND p.is_deleted = 0
+    ON p.product_id = op.product_id 
 WHERE o.order_company_key_id = $companyId
 GROUP BY o.order_status;
     `,  {
@@ -60,7 +64,11 @@ const uniqueSuppliersCount = async (value) => {
     COUNT(DISTINCT supplier_company_key_id) AS unique_supplier_count
 FROM orders
 WHERE order_company_key_id = $companyId AND is_deleted = 0
-GROUP BY order_status;
+GROUP BY order_status
+UNION ALL
+SELECT 'total_orders',COUNT(order_status),COUNT(DISTINCT supplier_company_key_id)
+FROM orders
+WHERE order_company_key_id = $companyId AND is_deleted = 0;
 
 
 
@@ -248,6 +256,13 @@ GROUP BY p.birla_fibre_name;
 }
 
 
+const getBirlaFibreNames = async () => {
+    return await sequelize.query(`SELECT * from birla_fibre_names order by birla_fibre_name;`,  {
+        type: QueryTypes.SELECT
+    })
+}
+
+
 export default {
   
     getSentOrderStatus,
@@ -263,6 +278,7 @@ export default {
     birlaFibreWiseCountSentOrders,
     birlaFibreWiseWovenCountReceivedOrders,
     birlaFibreWiseKnitsCountReceivedOrders,
-    birlaFibreWiseCountReceivedOrders
+    birlaFibreWiseCountReceivedOrders,
+    getBirlaFibreNames
    
 }
