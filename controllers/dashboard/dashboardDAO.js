@@ -4,9 +4,11 @@ import { QueryTypes } from 'sequelize'
 // Sent Orders Details
 
 const getSentOrderStatus = async (value) => {
+    console.log('weHere',value)
     return await sequelize.query(`select order_status,count(order_status) as total from orders
     where order_company_key_id = $companyId and is_deleted = 0
-    group by order_status
+    
+    group by order_status 
     UNION ALL
     SELECT 'Total', COUNT(order_status)
     FROM orders
@@ -29,6 +31,10 @@ LEFT JOIN order_product op
 LEFT JOIN product p 
     ON p.product_id = op.product_id
 WHERE o.order_company_key_id = $companyId
+AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+OR (o.order_date >= CAST($fromDate::DATE AS DATE)  
+AND o.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+)
 GROUP BY o.order_status;
 
 
@@ -50,6 +56,10 @@ LEFT JOIN order_product op
 LEFT JOIN product p 
     ON p.product_id = op.product_id 
 WHERE o.order_company_key_id = $companyId
+AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+OR (o.order_date >= CAST($fromDate::DATE AS DATE)  
+AND o.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+)
 GROUP BY o.order_status;
     `,  {
         type: QueryTypes.SELECT,
@@ -63,12 +73,20 @@ const uniqueSuppliersCount = async (value) => {
     COUNT(order_status) AS total_orders,
     COUNT(DISTINCT supplier_company_key_id) AS unique_supplier_count
 FROM orders
-WHERE order_company_key_id = $companyId AND is_deleted = 0
+WHERE order_company_key_id = $companyId AND is_deleted = 0 
+AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+OR (orders.order_date >= CAST($fromDate::DATE AS DATE)  
+AND orders.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+)
 GROUP BY order_status
 UNION ALL
 SELECT 'total_orders',COUNT(order_status),COUNT(DISTINCT supplier_company_key_id)
 FROM orders
-WHERE order_company_key_id = $companyId AND is_deleted = 0;
+WHERE order_company_key_id = $companyId AND is_deleted = 0 
+AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+OR (orders.order_date >= CAST($fromDate::DATE AS DATE)  
+AND orders.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+);
 
 
 
@@ -87,6 +105,10 @@ LEFT JOIN order_product op
 Inner JOIN orders o
     ON o.order_id = op.order_id AND o.is_deleted = 0
     WHERE o.order_company_key_id = $companyId
+    AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+OR (o.order_date >= CAST($fromDate::DATE AS DATE)  
+AND o.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+)
 GROUP BY p.birla_fibre_name;
 
     `,  {
@@ -104,6 +126,10 @@ LEFT JOIN order_product op
 Inner JOIN orders o
     ON o.order_id = op.order_id AND o.is_deleted = 0
     WHERE o.order_company_key_id = $companyId AND p.product_classification = 'Knit'
+    AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+OR (o.order_date >= CAST($fromDate::DATE AS DATE)  
+AND o.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+)
 GROUP BY p.birla_fibre_name;
 
     `,  {
@@ -122,6 +148,10 @@ LEFT JOIN order_product op
 Inner JOIN orders o
     ON o.order_id = op.order_id AND o.is_deleted = 0
     WHERE o.order_company_key_id = $companyId AND p.product_classification = 'Woven'
+    AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+OR (o.order_date >= CAST($fromDate::DATE AS DATE)  
+AND o.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+)
 GROUP BY p.birla_fibre_name;
 
     `,  {
@@ -266,6 +296,7 @@ const getTopSupplierNames = async (value) => {
     return await sequelize.query(`select o.supplier_company_key_id, COUNT(o.supplier_company_key_id) as total, c.company_name from orders o
     JOIN company c ON c.company_id = o.supplier_company_key_id
     where order_company_key_id = $companyId
+  
     group by supplier_company_key_id,c.company_name order by total DESC limit 3;
 
     `,  {
@@ -278,6 +309,7 @@ const getTopBuyerNames = async (value) => {
     return await sequelize.query(`select s.buyer_company_key_id, COUNT(s.buyer_company_key_id) as total, c.company_name from shipment s
     JOIN company c ON c.company_id = s.buyer_company_key_id
     where s.seller_company_key_id = $companyId
+   
     group by s.buyer_company_key_id,c.company_name order by total DESC limit 3;
 
     `,  {

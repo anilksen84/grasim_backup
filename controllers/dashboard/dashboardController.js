@@ -1,4 +1,4 @@
-import productValidator from "./dashboardValidator.js";
+import dashboardValidator from "./dashboardValidator.js";
 import dashboardService from './dashboardService.js';
 import httpStatus from 'http-status'
 import { logger } from "../../config/logger.js";
@@ -11,15 +11,17 @@ const filePath = fileURLToPath(import.meta.url);
 const getSentOrdersRecords = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} getSentOrdersRecords`, { filepath: filePath })
     const companyId = req.user.companyId
-   // const result = await productValidator.productIdValidator.validateAsync(req.params)
-    const product = await dashboardService.getSentOrdersRecords({companyId: companyId});
-    console.log('res',product)
+    req.query.companyId = companyId
+    const { fromDate, toDate } = req.query;
+    const validator = await dashboardValidator.sendOrdersValidator.validateAsync(req.query)
+    const result = await dashboardService.getSentOrdersRecords(validator);
+    console.log('res',result)
     res.status(httpStatus.OK).
         send(
             {
                 success: true,
                 msg: PRODUCTS.FETCHED_SUCCESS_MESSAGE,
-                data: product,
+                data: result,
             }
         );
     logger.info(`${LoggerMessages.infoMessages.exited} getSentOrdersRecords`, { filepath: filePath })
