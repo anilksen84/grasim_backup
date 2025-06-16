@@ -50,7 +50,7 @@ const getStocklots = async (req, res) => {
     const companyId = req.user.companyId
     const action = req.query;
 
-    const results = await stocksValidator.getStocklotsValidator.validateAsync({ companyKeyid: companyId, searchText: action.searchText, fromDate: action.fromDate, toDate: action.toDate, pageSize: action.pageSize, pageNumber: action.pageNumber })
+    const results = await stocksValidator.getStocklotsValidator.validateAsync({ companyKeyid: companyId, searchText: action.searchText, fromDate: action.fromDate, toDate: action.toDate, pageSize: action.pageSize, pageNumber: action.pageNumber,birlaProduct:action.birlaProduct,productType:action.productType,blendPercent:action.blendPercent })
 
     const data = await stocksService.getStocklots(results);
     console.log("data data data data", data)

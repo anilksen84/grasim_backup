@@ -162,7 +162,10 @@ const validateForTrfInTaggingTeam = Joi.object().keys({
   userId: Joi.number().required(),
   pageSize: Joi.number().required(),
   pageNumber: Joi.number().required(),
-  status:Joi.string().default("").allow("")
+  status:Joi.string().default("").allow(""),
+  birlaList: Joi.string().allow('').trim() ,
+  blendPercent: Joi.number().allow('') ,
+  labLocation:Joi.string().allow('').trim() ,
 })
 
 //VALIDATOR FOR trfDocuments, trfByTracerId Service
@@ -192,6 +195,7 @@ const validateForDownloadTrfVcp = Joi.object().keys({
   toDate: Joi.date().format("YYYY-MM-DD").raw().allow(''),
   searchText: Joi.string().required().allow('').trim() ,
   trfStatus: Joi.string().allow('').trim() ,
+  birlaList: Joi.string().allow('').trim() ,
 })
 
 // VALIDATOR FOR getTrfCourierIds Service
@@ -214,6 +218,9 @@ const validateForGetAllTRF = Joi.object().keys({
   companyKeyId: Joi.number().required(),
   userId: Joi.number().required(),
   trfStatus: Joi.string().allow('').trim() ,
+  birlaList: Joi.string().allow('').trim() ,
+  blendPercent: Joi.number().allow(""),
+  labLocation: Joi.string().allow('').trim() ,
 });
 
 // VALIDATOR FOR setTracerTestStatus CONTROLLER FOR rejectTracerTRF SERVICE
@@ -240,6 +247,7 @@ const validateForTRFListByCompanyKeyId = Joi.object().keys({
   fromDate: Joi.date().format("YYYY-MM-DD").raw().allow(''),
   toDate: Joi.date().format("YYYY-MM-DD").raw().allow(''),
   trfStatus: Joi.string().allow('').trim() ,
+  birlaList: Joi.string().allow('').trim() ,
 });
 
 // VALIDATOR FOR setTracerTestStatus CONTROLLER FOR notVerifyTracerTRF SERVICE
@@ -264,6 +272,7 @@ const validateDownloadBrandTrf = Joi.object().keys({
   fromDate: Joi.date().format("YYYY-MM-DD").raw().allow(''),
   toDate: Joi.date().format("YYYY-MM-DD").raw().allow(''),
   trfStatus: Joi.string().allow(''),
+  birlaList: Joi.string().allow(''),
 });
 
 export default {

@@ -1,8 +1,9 @@
 import sequelize from "../../config/config.js"
 import { QueryTypes } from "sequelize"
 
-const getAllBanners = async (searchText, pageSize, recordStartCount) => {
-    return await sequelize.query(`SELECT banner_id,
+const getAllBanners = async (searchText, pageSize, recordStartCount,bannerStatus) => {
+    return await sequelize.query(`SELECT * FROM (
+                                    SELECT  banner_id,
                                             banner_header,
                                             banner_text,
                                             banner_image_path,
@@ -13,23 +14,46 @@ const getAllBanners = async (searchText, pageSize, recordStartCount) => {
                                                 WHEN DATE(now()+ interval '5 hours 30 minutes') between start_time AND end_time
                                                 then 'LIVE'
                                                 ELSE 'CLOSED'
-                                            END AS banner_status
+                                            END AS bannerStatus
                                             FROM banner
                                             WHERE is_deleted = 0  
-                                            AND LOWER(banner_header) like concat('%', $1::varchar, '%')
+                                            AND banner_header ILIKE concat('%', $1::varchar, '%')
                                             ORDER BY banner_id DESC
-                                            LIMIT $2 OFFSET $3`, {
-        bind: [searchText, pageSize, recordStartCount],
+                                            ) as subquery
+                                            where 
+                                            ($4::varchar IS NULL 
+                                            OR $4::varchar = '' 
+                                            OR bannerStatus = $4::varchar) LIMIT $2 OFFSET $3 `, {
+        bind: [searchText, pageSize, recordStartCount,bannerStatus],
         type: QueryTypes.SELECT
     })
 }
 
-const getTotalBannersCount = async (searchText) => {
-    return sequelize.query(`SELECT COUNT(*)
+const getTotalBannersCount = async (searchText,bannerStatus) => {
+    return sequelize.query(`SELECT count(*) FROM (
+                                    SELECT  banner_id,
+                                            banner_header,
+                                            banner_text,
+                                            banner_image_path,
+                                            start_time, 
+                                            end_time,
+                                            is_visible_to_all,
+                                            CASE 
+                                                WHEN DATE(now()+ interval '5 hours 30 minutes') between start_time AND end_time
+                                                then 'LIVE'
+                                                ELSE 'CLOSED'
+                                            END AS bannerStatus
                                             FROM banner
                                             WHERE is_deleted = 0  
-                                            AND LOWER(banner_header) like concat('%', $1::varchar, '%')`, {
-        bind: [searchText],
+                                            AND banner_header ILIKE concat('%', $1::varchar, '%')
+                                            ORDER BY banner_id DESC
+                                           ) as subquery
+                                            where 
+                                            ($2::varchar IS NULL 
+                                            OR $2::varchar = '' 
+                                            OR bannerStatus = $2::varchar)`,
+                                            {
+        bind: [searchText,bannerStatus],
         type: QueryTypes.SELECT
     })
 }

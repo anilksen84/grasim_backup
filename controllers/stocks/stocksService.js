@@ -20,6 +20,15 @@ const getStocklots = async(results)=>{
       if (results.searchText == '') {
         results.searchText = null
       }
+      if (results.birlaProduct == '') {
+        results.birlaProduct = null
+      }
+      if (results.productType == '') {
+        results.productType = null
+      }
+      if (results.blendPercent == '') {
+        results.blendPercent = 0
+      }
     if(results.pageSize != 0) {
        
       const recordEndCount = results.pageNumber * results.pageSize;
@@ -46,6 +55,15 @@ const getStocklots = async(results)=>{
 const getStocklotsCount = async(results)=>{
     if (results.searchText == '') {
         results.searchText = null
+      }
+      if (results.birlaProduct == '') {
+        results.birlaProduct = null
+      }
+      if (results.productType == '') {
+        results.productType = null
+      }
+      if (results.blendPercent == '') {
+        results.blendPercent = 0
       }
      
      

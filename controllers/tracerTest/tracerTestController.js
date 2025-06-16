@@ -643,12 +643,8 @@ const setTracerTestStatus = async (req, res) => {
                 address4 = "Plot No. 1 & 1-A/1, MIDC Taloja,"
                 address5 = "Section NC-1 & NC-2,"
                 address6 = "Taluka Panvel,"
-                address7 = "Dist. Raigad 410208, Maharastra, India"
-                // Birla Jingwei Fibres Co., Ltd.
-                // Mr. Ravi Sharma
-                // Chenjiahu, Taiping Town, Fancheng District, Xiangyang City
-                // Hubei Province, PRC. Post code: 441133
-                // Phone No: 0710-2105555-8259/8004
+                address7 = "Dist. Raigad 410208, Maharashtra, India"
+   
               }
               else {
                 tracer1 = "China lab :";
@@ -940,7 +936,7 @@ const deleteSaveAsDraftTRF = async (req, res) => {
 //     address3 = "Attn: PFIC Lab Manager(Mr. Nilesh Waghmare)"
 //     address4 = "Plot No. 1 & 1-A/1, MIDC Taloja, Section NC-1 & NC-2"
 //     address5 = "Taluka Panvel"
-//     address6 = "Dist. Raigad 410208, Maharastra, India"
+//     address6 = "Dist. Raigad 410208, Maharashtra, India"
 //   }
 //   else {
 //     tracer1 = "China lab :";

@@ -35,40 +35,64 @@ const getAuditDisplay = async (results) => {
 
 const getTotalrecordCount = async (results) => {
 
-    const res = await sequelize.query(`SELECT COUNT(*)
+    const res = await sequelize.query(`SELECT * from ( SELECT orders.order_id,
+                                        (CASE
+                                            WHEN order_status = 'Fulfilled' THEN 'Completed'
+                                            WHEN order_status = 'Cancelled' THEN 'Cancelled'
+                                            WHEN (
+                                                    SELECT COUNT(shipment_id) FROM shipment
+                                                        WHERE asset_id = orders.asset_id                            
+                                                            AND is_shipped=1 AND is_deleted=0 AND is_cancelled=0
+                                                    )>0 THEN 'In Progress'   
+                                            ELSE 'Not Linked'
+                                        END) AS shipment_status
+                                        
                                     FROM orders
+
                                     INNER JOIN vw_companies vwc ON vwc.company_key_id = orders.supplier_company_key_id
                                     INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = orders.order_company_key_id
-                                    LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id
+                                    LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id   
+
                                     WHERE
-                                    order_company_key_id IN (SELECT company_key_id FROM vw_companies WHERE company_key_id=$companyKeyid
+                                    order_company_key_id IN (SELECT company_key_id FROM vw_companies WHERE company_key_id=223
+                                    
                                     UNION
-                                    SELECT company_key_id FROM vw_companies WHERE parent_company_id=$companyKeyid)
+                                    SELECT company_key_id FROM vw_companies WHERE parent_company_id=223)
                                     AND orders.is_deleted = 0
+
 
                                             AND (
                                                 $searchText::varchar IS NULL 
                                                 OR orders.order_number ILIKE CONCAT('%', $searchText::varchar, '%')
                                                  OR vwc.company_name ILIKE CONCAT('%', $searchText::varchar, '%')
+                                                 OR vwc1.company_name ILIKE CONCAT('%', $searchText::varchar, '%')
                                             )
                                             AND (
                                                 $fromDate::DATE IS NULL
                                                 OR (
-                                                    orders.order_date >= CAST( $fromDate::DATE AS DATE)  
-                                                    AND orders.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY')
+                                                    orders.created_date >= CAST( $fromDate::DATE AS DATE)  
+                                                    AND orders.created_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY')
                                                 )
                                             )
-                                            `, {
+
+                                           
+                                            
+                                            Order by orders.order_id DESC) as subquery
+											
+											where 
+											$auditStatus::varchar IS NULL 
+                                            OR $auditStatus::varchar = '' 
+                                            OR shipment_status = $auditStatus::varchar`, {
 
         type: QueryTypes.SELECT,
         bind: results
     });
-    return res[0].count;
+    return res;
 }
 
 const getAuditListing = async (results) => {
-
-    const res = await sequelize.query(`SELECT orders.order_id, orders.order_number, orders.supplier_company_key_id as receiver_company_key_id,
+    console.log("ppppppppppppppppppppp",results)
+    const res = await sequelize.query(`SELECT * from ( SELECT orders.order_id, orders.order_number, orders.supplier_company_key_id as receiver_company_key_id,
                                         orders.order_company_key_id as sender_company_key_id,
                                         vwc.company_name as receiver_company_name,
                                         vwc1.company_name as sender_company_name,
@@ -99,25 +123,35 @@ const getAuditListing = async (results) => {
                                     LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id   
 
                                     WHERE
-                                    order_company_key_id IN (SELECT company_key_id FROM vw_companies WHERE company_key_id=$companyKeyid
+                                    order_company_key_id IN (SELECT company_key_id FROM vw_companies WHERE company_key_id=223
+                                    
                                     UNION
-                                    SELECT company_key_id FROM vw_companies WHERE parent_company_id=$companyKeyid)
+                                    SELECT company_key_id FROM vw_companies WHERE parent_company_id=223)
                                     AND orders.is_deleted = 0
+
 
                                             AND (
                                                 $searchText::varchar IS NULL 
                                                 OR orders.order_number ILIKE CONCAT('%', $searchText::varchar, '%')
                                                  OR vwc.company_name ILIKE CONCAT('%', $searchText::varchar, '%')
+                                                 OR vwc1.company_name ILIKE CONCAT('%', $searchText::varchar, '%')
                                             )
                                             AND (
                                                 $fromDate::DATE IS NULL
                                                 OR (
-                                                    orders.order_date >= CAST( $fromDate::DATE AS DATE)  
-                                                    AND orders.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY')
+                                                    orders.created_date >= CAST( $fromDate::DATE AS DATE)  
+                                                    AND orders.created_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY')
                                                 )
                                             )
+
+                                           
                                             
-                                            Order by orders.order_id DESC 
+                                            Order by orders.order_id DESC) as subquery
+											
+											where 
+											$auditStatus::varchar IS NULL 
+                                            OR $auditStatus::varchar = '' 
+                                            OR shipment_status = $auditStatus::varchar 
                                         LIMIT $pageSize OFFSET $recordStartCount ;`, {
 
         type: QueryTypes.SELECT,

@@ -1083,6 +1083,8 @@ const getShipments = async (req, res) => {
         companyId,
         searchText: action.searchText,
         shipmentStatus: action.shipmentStatus,
+        birlaProduct: action.birlaProduct,
+        blendPercent: action.blendPercent,
         fromDate: action.fromDate,
         toDate: action.toDate,
       });
@@ -1124,6 +1126,8 @@ const getShipments = async (req, res) => {
       pageSize: action.pageSize,
       pageNumber: action.pageNumber,
       shipmentStatus: action.shipmentStatus,
+      birlaProduct: action.birlaProduct,
+      blendPercent: action.blendPercent,
     });
     if (action.type == SHIPMENTS.INCOMING) {
       logger.info(
