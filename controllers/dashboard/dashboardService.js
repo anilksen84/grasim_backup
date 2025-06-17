@@ -20,8 +20,6 @@ const getSentOrdersRecords = async (results) => {
     const getTopBuyerNames = await dashboardDAO.getTopBuyerNames(results)
     const getTopSupplierNames = await dashboardDAO.getTopSupplierNames(results)
 
-  
-
     const obj1 = totalOrdersStatus.reduce((acc, curr) => {
         acc[curr.order_status] = curr;
         return acc;
@@ -67,8 +65,7 @@ const getSentOrdersRecords = async (results) => {
             obj1[key] = obj3[key];
         }
     });
-    
-   
+console.log('oooooooooooo1',(parseInt(obj1.Open)?obj1.Open.total_woven : 0))
 const keyName = "Partially Fulfilled";
     obj1["Pending"] = {
         order_status: "Pending",
@@ -84,10 +81,8 @@ const keyName = "Partially Fulfilled";
     obj1.total_orders.knits_volume = (parseInt((obj1.Open)?obj1.Open.knits_volume:0)  + parseInt((obj1.Placed)?obj1.Placed.knits_volume:0) + parseInt((obj1.Cancelled)?obj1.Cancelled.knits_volume:0) + parseInt((obj1.Fulfilled)?obj1.Fulfilled.knits_volume:0) + parseInt((obj1[keyName])?obj1[keyName].knits_volume:0));
     obj1.total_orders.total_woven = (parseInt((obj1.Open)?obj1.Open.total_woven:0)  + parseInt((obj1.Placed)?obj1.Placed.total_woven:0) + parseInt((obj1.Cancelled)?obj1.Cancelled.total_woven:0) + parseInt((obj1.Fulfilled)?obj1.Fulfilled.total_woven:0) + parseInt((obj1[keyName])?obj1[keyName].total_woven:0));
     obj1.total_orders.woven_volume = (parseInt((obj1.Open)?obj1.Open.woven_volume:0)  + parseInt((obj1.Placed)?obj1.Placed.woven_volume:0) + parseInt((obj1.Cancelled)?obj1.Cancelled.woven_volume:0) + parseInt((obj1.Fulfilled)?obj1.Fulfilled.woven_volume:0) + parseInt((obj1[keyName])?obj1[keyName].woven_volume:0));
-    
-    const orderDTO = Object.values(obj1).map((order) => new orderStatusMapper().map(order));
-
-    console.log('weHere',orderDTO)
+    const orderDTO = Object.values(obj1).map(order => new orderStatusMapper().map(order));
+    console.log('orderDTO',orderDTO);
     return {
        
         ordersStatus:obj1,
