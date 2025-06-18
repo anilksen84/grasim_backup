@@ -5,6 +5,7 @@ import dashboardDAO from './dashboardDAO.js'
 import httpStatus from 'http-status'
 import sequelize from "../../config/config.js";
 import orderStatusMapper from "../../utils/dtoMapper/dashboardOrderStatusDTOMapper.js"
+import birlaWiseCountMapper from "../../utils/dtoMapper/dashboardBirlaWiseCountDTOMapper.js"
 
 
 
@@ -81,16 +82,72 @@ const keyName = "Partially Fulfilled";
     obj1.total_orders.knits_volume = (parseInt((obj1.Open)?obj1.Open.knits_volume:0)  + parseInt((obj1.Placed)?obj1.Placed.knits_volume:0) + parseInt((obj1.Cancelled)?obj1.Cancelled.knits_volume:0) + parseInt((obj1.Fulfilled)?obj1.Fulfilled.knits_volume:0) + parseInt((obj1[keyName])?obj1[keyName].knits_volume:0));
     obj1.total_orders.total_woven = (parseInt((obj1.Open)?obj1.Open.total_woven:0)  + parseInt((obj1.Placed)?obj1.Placed.total_woven:0) + parseInt((obj1.Cancelled)?obj1.Cancelled.total_woven:0) + parseInt((obj1.Fulfilled)?obj1.Fulfilled.total_woven:0) + parseInt((obj1[keyName])?obj1[keyName].total_woven:0));
     obj1.total_orders.woven_volume = (parseInt((obj1.Open)?obj1.Open.woven_volume:0)  + parseInt((obj1.Placed)?obj1.Placed.woven_volume:0) + parseInt((obj1.Cancelled)?obj1.Cancelled.woven_volume:0) + parseInt((obj1.Fulfilled)?obj1.Fulfilled.woven_volume:0) + parseInt((obj1[keyName])?obj1[keyName].woven_volume:0));
+    
+    const keys = ["total_orders", "Fulfilled", "Partially Fulfilled", "Placed", "Pending"];
+    keys.forEach(key => {
+        if (!obj1.hasOwnProperty(key)) {
+            obj1[key] = {
+                order_status: key,
+                total_orders: 0,
+                unique_supplier_count: 0,
+                total_knits: 0,
+                product_classification: "",
+                knits_volume: 0,
+                total_woven: 0,
+                woven_volume: 0
+            };
+        }
+    });
+    
+    const birlaNameskeys = ["Livaeco viscose", "Birla viscose", "Birla Viscose FSC", "Liva Reviva", "Livaeco M.Modal","Livaeco M.Modal & Livaeco viscose","Birla Excel","Livaeco Modal","Birla M.Modal","Livaeco Modal & Livaeco viscose","Birla Modal","Birla Anti microbial","Spunshades Eco-enhanced","Liva Spunshade FSC","Birla Spunshades","Liva Reviva x Circulose","Birla Spunshades AM","Liva Sno"];
+    birlaNameskeys.forEach(key => {
+        if (!obj4.hasOwnProperty(key)) {
+            obj4[key] = {
+                birla_fibre_name: key,
+                total_fibre_count: 0,
+                woven_fibre_count: 0,
+                knit_fibre_count: 0
+            };
+        }
+    });
+
+    birlaNameskeys.forEach(key => {
+        if (!obj5.hasOwnProperty(key)) {
+            obj5[key] = {
+                birla_fibre_name: key,
+                total_fibre_count: 0,
+                woven_fibre_count: 0,
+                knit_fibre_count: 0
+            };
+        }
+    });
+
+    birlaNameskeys.forEach(key => {
+        if (!obj6.hasOwnProperty(key)) {
+            obj6[key] = {
+                birla_fibre_name: key,
+                total_fibre_count: 0,
+                woven_fibre_count: 0,
+                knit_fibre_count: 0
+            };
+        }
+    });
+
+    //console.log('birla',obj4)
+    
     const orderDTO = Object.values(obj1).map(order => new orderStatusMapper().map(order));
-    console.log('orderDTO',orderDTO);
+   // console.log('orderDTO',obj1);
+    const birlaCountDTO = Object.values(obj4).map(birla => new birlaWiseCountMapper().map(birla));
+    const birlaKnitCountDTO = Object.values(obj5).map(birla => new birlaWiseCountMapper().map(birla));
+    const birlaWovenCountDTO = Object.values(obj6).map(birla => new birlaWiseCountMapper().map(birla));
     return {
        
-        ordersStatus:obj1,
+        ordersStatus:orderDTO,
         // knitsStatus: obj2,
         // wovenStatus: obj3,
-        birlaWiseCount:obj4,
-        birlawiseKnitsCount:obj5,
-        birlaWiseWovenCount:obj6,
+        birlaWiseCount:birlaCountDTO,
+        birlawiseKnitsCount:birlaKnitCountDTO,
+        birlaWiseWovenCount:birlaWovenCountDTO,
         topBuyers: getTopBuyerNames,
         topSuppliers:getTopSupplierNames
       };
