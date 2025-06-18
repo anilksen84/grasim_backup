@@ -5,7 +5,7 @@ import dashboardDAO from './dashboardDAO.js'
 import httpStatus from 'http-status'
 import sequelize from "../../config/config.js";
 import orderStatusMapper from "../../utils/dtoMapper/dashboardOrderStatusDTOMapper.js"
-
+import topBuyerSellerDTOMapper from '../../utils/dtoMapper/topBuyerSellerDTOMapper.js';
 
 
 const getSentOrdersRecords = async (results) => {
@@ -82,7 +82,9 @@ const keyName = "Partially Fulfilled";
     obj1.total_orders.total_woven = (parseInt((obj1.Open)?obj1.Open.total_woven:0)  + parseInt((obj1.Placed)?obj1.Placed.total_woven:0) + parseInt((obj1.Cancelled)?obj1.Cancelled.total_woven:0) + parseInt((obj1.Fulfilled)?obj1.Fulfilled.total_woven:0) + parseInt((obj1[keyName])?obj1[keyName].total_woven:0));
     obj1.total_orders.woven_volume = (parseInt((obj1.Open)?obj1.Open.woven_volume:0)  + parseInt((obj1.Placed)?obj1.Placed.woven_volume:0) + parseInt((obj1.Cancelled)?obj1.Cancelled.woven_volume:0) + parseInt((obj1.Fulfilled)?obj1.Fulfilled.woven_volume:0) + parseInt((obj1[keyName])?obj1[keyName].woven_volume:0));
     const orderDTO = Object.values(obj1).map(order => new orderStatusMapper().map(order));
-    console.log('orderDTO',orderDTO);
+    const topBuyer = Object.values(getTopBuyerNames).map(order => new topBuyerSellerDTOMapper().map(order));
+    const topSeller = Object.values(getTopSupplierNames).map(order => new topBuyerSellerDTOMapper().map(order));
+    console.log('orderDTO',topBuyer, topSeller);
     return {
        
         ordersStatus:obj1,
@@ -91,8 +93,8 @@ const keyName = "Partially Fulfilled";
         birlaWiseCount:obj4,
         birlawiseKnitsCount:obj5,
         birlaWiseWovenCount:obj6,
-        topBuyers: getTopBuyerNames,
-        topSuppliers:getTopSupplierNames
+        topBuyers: topBuyer,
+        topSuppliers:topSeller
       };
 }
 
