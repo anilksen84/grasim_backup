@@ -67,7 +67,7 @@ const getSentOrdersRecords = async (results) => {
             obj1[key] = obj3[key];
         }
     });
-console.log('oooooooooooo1',(parseInt(obj1.Open)?obj1.Open.total_woven : 0))
+//console.log('oooooooooooo1',(parseInt(obj1.Open)?obj1.Open.total_woven : 0))
 const keyName = "Partially Fulfilled";
     obj1["Pending"] = {
         order_status: "Pending",
@@ -161,6 +161,22 @@ const keyName = "Partially Fulfilled";
         acc[key] = value;
         return acc;
       }, {});
+
+      const birlaWovenStatusCount = birlaWovenCountDTO.reduce((acc, item) => {
+        const [key, value] = Object.entries(item)[0];
+        acc[key] = value;
+        return acc;
+      }, {});
+
+    //   const topBuyersList = topBuyer.reduce((acc, item) => {
+    //     const [key, value] = Object.entries(item)[0];
+    //     acc[key] = value;
+    //     return acc;
+    //   }, {});
+
+ //  const topBuyersList =  Object.assign({}, ...topBuyer);
+
+     // console.log('TotBuyer',topBuyersList)
     return {
        
         ordersStatus:orderStatusCount,
@@ -168,7 +184,7 @@ const keyName = "Partially Fulfilled";
         // wovenStatus: obj3,
         birlaWiseCount:birlaStatusCount,
         birlawiseKnitsCount:birlaKnitStatusCount,
-        birlaWiseWovenCount:birlaWovenCountDTO,
+        birlaWiseWovenCount:birlaWovenStatusCount,
         topBuyers: topBuyer,
         topSuppliers:topSeller
       };

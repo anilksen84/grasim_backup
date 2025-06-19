@@ -15,7 +15,7 @@ const getSentOrdersRecords = async (req, res) => {
     const { fromDate, toDate, productClassification } = req.query;
     const validator = await dashboardValidator.sendOrdersValidator.validateAsync(req.query)
     const result = await dashboardService.getSentOrdersRecords(validator);
-    console.log('res',result)
+   // console.log('res',result)
     res.status(httpStatus.OK).
         send(
             {
