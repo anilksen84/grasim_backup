@@ -200,7 +200,14 @@ const deleteProduct = async (req, res) => {
 
 const getProductType = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} getProductType`, { filepath: filePath })
-    const result = await productService.getProductType()
+    let result
+    // this condition is to get producttypes for fiber-productType dropdown and for all other vcp's
+    if (req.user.companyTypeId === 1)
+        {
+            result = await productService.getProductTypeForFiberDropdown()
+        }else{
+            result = await productService.getProductType()
+        }
     res.send(
         {
             success: true,
@@ -208,7 +215,7 @@ const getProductType = async (req, res) => {
             data: result,
         }
     )
-    logger.info("Product deleted with id : " + result.id)
+    // logger.info("Product deleted with id : " + result.id)
     logger.info(`${LoggerMessages.infoMessages.exited} getProductType`, { filepath: filePath })
 }
 const getProductUom = async (req, res) => {

@@ -102,6 +102,11 @@ const getProductType = async () => {
     const products = await productDAO.getProductType()
     return products.map((product) => new ProductDTOMapper().map(product))
 }
+//function specifically to get producttype for fiber - producttype dropdown
+const getProductTypeForFiberDropdown = async () => {
+    const products = await productDAO.getProductTypeForFiberDropdown()
+    return products.map((product) => new ProductDTOMapper().map(product))
+}
 
 
 const getProductUom = async (result) => {
@@ -166,6 +171,7 @@ export default {
     addProduct,
     deleteProduct,
     getProductType,
+    getProductTypeForFiberDropdown,
     getProductUom,
     checkOrderProductExists,
     checkDuplicateProduct,
