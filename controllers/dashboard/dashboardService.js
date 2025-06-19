@@ -13,12 +13,12 @@ import birlaWiseCountMapper from "../../utils/dtoMapper/dashboardBirlaWiseCountD
 const getSentOrdersRecords = async (results) => {
     const totalOrdersStatus = await dashboardDAO.uniqueSuppliersCount(results)
     console.log('totalOrdersStatus',totalOrdersStatus)
-    const totalKnitsStatus = await dashboardDAO.getSentOrderknitsStatus(results)
-    const totalWovenStatus = await dashboardDAO.getSentOrderWovenStatus(results)
+    const totalKnitsStatus = (results?.productClassification == 'Woven') ? [] : await dashboardDAO.getSentOrderknitsStatus(results)
+    const totalWovenStatus = (results?.productClassification == 'Knit') ? [] : await dashboardDAO.getSentOrderWovenStatus(results)
     //const totalSuppliersCount = await dashboardDAO.uniqueSuppliersCount(results)
     const birlaWiseCount = await dashboardDAO.birlaFibreWiseCountSentOrders(results)
-    const birlawiseKnitsCount = await dashboardDAO.birlaFibreWiseKnitsCountSentOrders(results)
-    const birlaWiseWovenCount = await dashboardDAO.birlaFibreWiseWovenCountSentOrders(results)
+    const birlawiseKnitsCount = (results?.productClassification == 'Woven') ? [] : await dashboardDAO.birlaFibreWiseKnitsCountSentOrders(results)
+    const birlaWiseWovenCount = (results?.productClassification == 'Knit') ? [] : await dashboardDAO.birlaFibreWiseWovenCountSentOrders(results)
     const getTopBuyerNames = await dashboardDAO.getTopBuyerNames(results)
     const getTopSupplierNames = await dashboardDAO.getTopSupplierNames(results)
 
@@ -139,7 +139,7 @@ const keyName = "Partially Fulfilled";
     const orderDTO = Object.values(obj1).map(order => new orderStatusMapper().map(order));
     const topBuyer = Object.values(getTopBuyerNames).map(order => new topBuyerSellerDTOMapper().map(order));
     const topSeller = Object.values(getTopSupplierNames).map(order => new topBuyerSellerDTOMapper().map(order));
-    console.log('orderDTO',topBuyer, topSeller);
+    //console.log('orderDTO',topBuyer, topSeller);
    // console.log('orderDTO',obj1);
     const birlaCountDTO = Object.values(obj4).map(birla => new birlaWiseCountMapper().map(birla));
     const birlaKnitCountDTO = Object.values(obj5).map(birla => new birlaWiseCountMapper().map(birla));

@@ -78,6 +78,8 @@ AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = ''
 OR (orders.order_date >= CAST($fromDate::DATE AS DATE)  
 AND orders.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
 )
+${(value?.productClassification) ? "AND orders.order_id IN (select order_id from order_product op LEFT JOIN product p ON op.product_id = p.product_id where p.product_classification = $productClassification)" : ""}
+
 GROUP BY order_status
 UNION ALL
 SELECT 'total_orders',COUNT(order_status),COUNT(DISTINCT supplier_company_key_id)
@@ -86,7 +88,8 @@ WHERE order_company_key_id = $companyId AND is_deleted = 0
 AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (orders.order_date >= CAST($fromDate::DATE AS DATE)  
 AND orders.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
-);
+)
+${(value?.productClassification) ? "AND orders.order_id IN (select order_id from order_product op LEFT JOIN product p ON op.product_id = p.product_id where p.product_classification = $productClassification)" : ""};
 
 
 
@@ -108,6 +111,9 @@ Inner JOIN orders o
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (o.order_date >= CAST($fromDate::DATE AS DATE)  
 AND o.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+)
+AND (	$productClassification::varchar is null 
+    OR p.product_classification ilike concat('%',$productClassification::varchar, '%')               
 )
 GROUP BY p.birla_fibre_name;
 

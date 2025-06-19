@@ -17,8 +17,9 @@ class  BirlaWiseCountDTOMapper extends IDTOMapper{
                 mappedObject[orderData.birla_fibre_name] = new BirlaWiseCountDTO(
                                 orderData.total_fibre_count ? orderData.total_fibre_count : 0,
                                 orderData.birla_fibre_name  ? orderData.birla_fibre_name : null,
-                                orderData.knit_fibre_count  ? orderData.knit_fibre_count : 0,
                                 orderData.woven_fibre_count  ? orderData.woven_fibre_count : 0,
+                                orderData.knit_fibre_count  ? orderData.knit_fibre_count : 0,
+                                
                               
                 )
                     
