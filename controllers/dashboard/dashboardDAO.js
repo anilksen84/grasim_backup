@@ -7,7 +7,7 @@ const getSentOrderStatus = async (value) => {
     console.log('weHere',value)
     return await sequelize.query(`select order_status,count(order_status) as total from orders
     where order_company_key_id = $companyId and is_deleted = 0
-    
+    p
     group by order_status 
     UNION ALL
     SELECT 'Total', COUNT(order_status)
@@ -22,20 +22,38 @@ const getSentOrderStatus = async (value) => {
 const getSentOrderknitsStatus = async (value) => {
     return await sequelize.query(`SELECT 
     o.order_status,
-    COUNT(*) FILTER (WHERE p.product_classification LIKE 'Knit') AS total_knits,
-    'Knit' AS product_classification,
-    SUM(CASE WHEN p.product_classification LIKE 'Knit' THEN op.product_qty ELSE 0 END) AS knits_volume
+
+    COUNT(DISTINCT o.order_id) FILTER (
+        WHERE EXISTS (
+            SELECT 1
+            FROM order_product op2
+            LEFT JOIN product p2 ON p2.product_id = op2.product_id
+            WHERE op2.order_id = o.order_id 
+              AND op2.is_deleted = 0
+              AND p2.product_classification = 'Knit'
+        )
+    ) AS total_knits,
+
+    SUM(
+        CASE 
+            WHEN op.is_deleted = 0 AND p.product_classification = 'Knit'
+            THEN op.product_qty
+            ELSE 0
+        END
+    ) AS knits_volume
+
 FROM orders o
-LEFT JOIN order_product op 
-    ON op.order_id = o.order_id AND op.is_deleted = 0
-LEFT JOIN product p 
-    ON p.product_id = op.product_id
-WHERE o.order_company_key_id = $companyId
-AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+LEFT JOIN order_product op ON op.order_id = o.order_id
+LEFT JOIN product p ON p.product_id = op.product_id
+
+WHERE o.order_company_key_id = $companyId 
+  AND o.is_deleted = 0
+
+  AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (o.order_date >= CAST($fromDate::DATE AS DATE)  
 AND o.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
 )
-GROUP BY o.order_status;
+ GROUP BY o.order_status;
 
 
     `,  {
@@ -47,20 +65,38 @@ GROUP BY o.order_status;
 const getSentOrderWovenStatus = async (value) => {
     return await sequelize.query(`SELECT 
     o.order_status,
-    COUNT(*) FILTER (WHERE p.product_classification LIKE 'Woven') AS total_woven,
-    'Woven' AS product_classification,
-SUM(CASE WHEN p.product_classification LIKE 'Woven' THEN op.product_qty ELSE 0 END) AS woven_volume
+
+    COUNT(DISTINCT o.order_id) FILTER (
+        WHERE EXISTS (
+            SELECT 1
+            FROM order_product op2
+            LEFT JOIN product p2 ON p2.product_id = op2.product_id
+            WHERE op2.order_id = o.order_id 
+              AND op2.is_deleted = 0
+              AND p2.product_classification = 'Woven'
+        )
+    ) AS total_woven,
+
+    SUM(
+        CASE 
+            WHEN op.is_deleted = 0 AND p.product_classification = 'Woven'
+            THEN op.product_qty
+            ELSE 0
+        END
+    ) AS woven_volume
+
 FROM orders o
-LEFT JOIN order_product op 
-    ON op.order_id = o.order_id AND op.is_deleted = 0
-LEFT JOIN product p 
-    ON p.product_id = op.product_id 
-WHERE o.order_company_key_id = $companyId
-AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+LEFT JOIN order_product op ON op.order_id = o.order_id
+LEFT JOIN product p ON p.product_id = op.product_id
+
+WHERE o.order_company_key_id = $companyId 
+  AND o.is_deleted = 0
+
+  AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (o.order_date >= CAST($fromDate::DATE AS DATE)  
 AND o.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
 )
-GROUP BY o.order_status;
+ GROUP BY o.order_status;
     `,  {
         type: QueryTypes.SELECT,
         bind: value
