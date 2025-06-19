@@ -274,6 +274,17 @@ const getProductType = async () => {
     return data;
 };
 
+//function specifically to get producttype for fiber - producttype dropdown
+const getProductTypeForFiberDropdown = async () => {
+    const data = await sequelize.query(
+        `SELECT product_type_id, product_type_name FROM product_type where product_type_id<=6 and is_deleted=0 ORDER BY product_type_name;`,
+        {
+            type: QueryTypes.SELECT
+        }
+    );
+    return data;
+};
+
 const getProductTypeId = async (result) => {
     const data = await sequelize.query(
         `SELECT product_type_id FROM product_type WHERE product_type_name=$productTypeName;`,
@@ -373,6 +384,7 @@ export default {
     getBirlaFibreType,
     deleteProduct,
     getProductType,
+    getProductTypeForFiberDropdown,
     getProductUom,
     getProductTypeId,
     getProductAllUom,
