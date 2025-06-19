@@ -9,7 +9,8 @@ dashboard.use(authHandler.checkTokenValidation)
 dashboard.get("/sentOrders", dashboardController.getSentOrdersRecords)
 dashboard.get("/receivedOrders", dashboardController.getReceivedOrdersRecords)
 dashboard.get("/birla-fibre-names", dashboardController.getBirlaFibreNames)
-
+dashboard.get("/dispatchedShipments", dashboardController.getDispatchedShipmentsRecords)
+dashboard.get("/receivedShipments", dashboardController.getReceivedShipmentsRecords)
 
 
 export default dashboard;

@@ -60,9 +60,47 @@ const getBirlaFibreNames = async (req, res) => {
 }
 
 
+const getDispatchedShipmentsRecords = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} getDispatchedShipmentsRecords`, { filepath: filePath })
+    const companyId = req.user.companyId
+    req.query.companyId = companyId
+    const { fromDate, toDate } = req.query;
+    const validator = await dashboardValidator.dispatchedShipmentsValidator.validateAsync(req.query)
+    const result = await dashboardService.getDispatchedShipmentsRecords(validator);
+    console.log('res',result)
+    res.status(httpStatus.OK).
+        send(
+            {
+                success: true,
+                msg: PRODUCTS.FETCHED_SUCCESS_MESSAGE,
+                data: result,
+            }
+        );
+    logger.info(`${LoggerMessages.infoMessages.exited} getReceivedShipmentsRecords`, { filepath: filePath })
+}
+const getReceivedShipmentsRecords = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} getReceivedShipmentsRecords`, { filepath: filePath })
+    const companyId = req.user.companyId
+    req.query.companyId = companyId
+    const { fromDate, toDate } = req.query;
+    const validator = await dashboardValidator.dispatchedShipmentsValidator.validateAsync(req.query)
+    const result = await dashboardService.getReceivedShipmentsRecords(validator);
+    console.log('res',result)
+    res.status(httpStatus.OK).
+        send(
+            {
+                success: true,
+                msg: PRODUCTS.FETCHED_SUCCESS_MESSAGE,
+                data: result,
+            }
+        );
+    logger.info(`${LoggerMessages.infoMessages.exited} getReceivedShipmentsRecords`, { filepath: filePath })
+}
 
 export default {
     getSentOrdersRecords,
     getReceivedOrdersRecords,
-    getBirlaFibreNames
+    getBirlaFibreNames,
+    getDispatchedShipmentsRecords,
+    getReceivedShipmentsRecords
 }

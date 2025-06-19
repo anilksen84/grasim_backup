@@ -324,8 +324,373 @@ const getTopBuyerNames = async (value) => {
     })
 }
 
+const getDispatchShipmentsknitsStatus = async (value) => {
+    return await sequelize.query(`SELECT 'ShipmentReceived' AS Status, COUNT(*) AS Count
+FROM shipment 
+WHERE is_received = 1 AND is_deleted = 0 AND seller_company_key_id = $companyId
+UNION ALL
+SELECT 'Pending' AS Status, COUNT(*) AS Count
+FROM shipment 
+WHERE is_shipped = 0 AND is_deleted = 0 AND is_received = 0 AND is_cancelled = 0 
+AND is_rejected = 0  AND seller_company_key_id = $companyId
+UNION ALL
+SELECT 'Cancelled' AS Status, COUNT(*) AS Count
+FROM shipment 
+WHERE is_cancelled = 1 AND is_deleted = 0 AND seller_company_key_id = $companyId
+UNION ALL
+SELECT 'Rejected' AS Status, COUNT(*) AS Count
+FROM shipment as s
+JOIN shipment_product sp 
+      ON sp.shipment_id = s.shipment_id 
+     AND sp.is_deleted = 0
+    JOIN product p 
+      ON p.product_id = sp.product_id 
+     AND p.is_deleted = 0 AND p.product_classification LIKE 'Knit'
+WHERE s.is_rejected = 1 AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId
+AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
+AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+);
+
+    `,  {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
+const getDispatchShipmentsWovenStatus = async (value) => {
+    return await sequelize.query(`SELECT 'ShipmentReceived' AS Status, COUNT(*) AS Count
+FROM shipment 
+WHERE is_received = 1 AND is_deleted = 0 AND seller_company_key_id = $companyId
+UNION ALL
+SELECT 'Pending' AS Status, COUNT(*) AS Count
+FROM shipment 
+WHERE is_shipped = 0 AND is_deleted = 0 AND is_received = 0 AND is_cancelled = 0 
+AND is_rejected = 0  AND seller_company_key_id = $companyId
+UNION ALL
+SELECT 'Cancelled' AS Status, COUNT(*) AS Count
+FROM shipment 
+WHERE is_cancelled = 1 AND is_deleted = 0 AND seller_company_key_id = $companyId
+UNION ALL
+SELECT 'Rejected' AS Status, COUNT(*) AS Count
+FROM shipment as s
+JOIN shipment_product sp 
+      ON sp.shipment_id = s.shipment_id 
+     AND sp.is_deleted = 0
+    JOIN product p 
+      ON p.product_id = sp.product_id 
+     AND p.is_deleted = 0 AND p.product_classification LIKE 'Woven'
+WHERE s.is_rejected = 1 AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId
+AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
+AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+);
+
+    `,  {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
 
 
+const birlaFibreWiseCountDispatchedShipments = async (value) => {
+    return await sequelize.query(`SELECT 
+    count(birla_fibre_name) as total_fibre_count,birla_fibre_name
+FROM product p
+LEFT JOIN shipment_product sp 
+    ON p.product_id = sp.product_id AND sp.is_deleted = 0
+Inner JOIN shipment s
+    ON s.shipment_id = sp.shipment_id AND s.is_deleted = 0
+    WHERE s.seller_company_key_id = $companyId
+    AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
+AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+)
+GROUP BY p.birla_fibre_name;
+    `,  {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
+const birlaFibreWiseWovenCountDispatchedShipments = async (value) => {
+    return await sequelize.query(`SELECT 
+    count(birla_fibre_name) as total_fibre_count,birla_fibre_name
+FROM product p
+LEFT JOIN shipment_product sp 
+    ON p.product_id = sp.product_id AND sp.is_deleted = 0
+Inner JOIN shipment s
+    ON s.shipment_id = sp.shipment_id AND s.is_deleted = 0
+    WHERE s.seller_company_key_id = $companyId AND p.product_classification = 'Woven'
+    AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
+AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+)
+GROUP BY p.birla_fibre_name;
+
+    `,  {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
+const birlaFibreWiseKnitCountDispatchedShipments = async (value) => {
+    return await sequelize.query(`SELECT 
+    count(birla_fibre_name) as total_fibre_count,birla_fibre_name
+FROM product p
+LEFT JOIN shipment_product sp 
+    ON p.product_id = sp.product_id AND sp.is_deleted = 0
+Inner JOIN shipment s
+    ON s.shipment_id = sp.shipment_id AND s.is_deleted = 0
+    WHERE s.seller_company_key_id = $companyId AND p.product_classification = 'Knit'
+    AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
+AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+)
+GROUP BY p.birla_fibre_name;
+
+    `,  {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
+const uniqueSellerCount = async (value) => {
+    return await sequelize.query(`SELECT 'ShipmentReceived' AS Status, count(DISTINCT buyer_company_key_id) as total
+FROM shipment 
+WHERE is_received = 1 AND is_deleted = 0 AND seller_company_key_id = $companyId 
+UNION ALL
+SELECT 'Pending' AS Status, count(DISTINCT buyer_company_key_id) as total
+FROM shipment 
+WHERE is_shipped = 0 AND is_deleted = 0 AND is_received = 0 AND is_cancelled = 0 
+AND is_rejected = 0  AND seller_company_key_id = $companyId 
+UNION ALL
+SELECT 'Cancelled' AS Status, count( DISTINCT buyer_company_key_id) as total
+FROM shipment 
+WHERE is_cancelled = 1 AND is_deleted = 0 AND seller_company_key_id = $companyId 
+UNION ALL
+SELECT 'Rejected' AS Status, count(DISTINCT buyer_company_key_id) as total
+FROM shipment 
+WHERE is_rejected = 1 AND is_deleted = 0 AND seller_company_key_id = $companyId
+AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+OR (shipment_date >= CAST($fromDate::DATE AS DATE)  
+AND shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+);
+
+    `,  {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+const uniqueBuyerCount = async (value) => {
+    return await sequelize.query(`SELECT 'ShipmentReceived' AS Status, count(DISTINCT buyer_company_key_id) as total
+FROM shipment 
+WHERE is_received = 1 AND is_deleted = 0 AND buyer_company_key_id = $companyId 
+UNION ALL
+SELECT 'Pending' AS Status, count(DISTINCT buyer_company_key_id) as total
+FROM shipment 
+WHERE is_shipped = 0 AND is_deleted = 0 AND is_received = 0 AND is_cancelled = 0 
+AND is_rejected = 0  AND buyer_company_key_id = $companyId 
+UNION ALL
+SELECT 'Cancelled' AS Status, count( DISTINCT buyer_company_key_id) as total
+FROM shipment 
+WHERE is_cancelled = 1 AND is_deleted = 0 AND buyer_company_key_id = $companyId 
+UNION ALL
+SELECT 'Rejected' AS Status, count(DISTINCT buyer_company_key_id) as total
+FROM shipment 
+WHERE is_rejected = 1 AND is_deleted = 0 AND buyer_company_key_id = $companyId
+AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+OR (shipment_date >= CAST($fromDate::DATE AS DATE)  
+AND shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+);
+
+    `,  {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+const getTotalDispatchedShipmentsStatus = async (value) => {
+    return await sequelize.query(`SELECT 'ShipmentReceived' AS Status, COUNT(*) AS Count
+FROM shipment 
+WHERE is_received = 1 AND is_deleted = 0 AND seller_company_key_id = $companyId 
+UNION ALL
+SELECT 'Pending' AS Status, COUNT(*) AS Count
+FROM shipment 
+WHERE is_shipped = 0 AND is_deleted = 0 AND is_received = 0 AND is_cancelled = 0 
+AND is_rejected = 0  AND seller_company_key_id = $companyId 
+UNION ALL
+SELECT 'Cancelled' AS Status, COUNT(*) AS Count
+FROM shipment 
+WHERE is_cancelled = 1 AND is_deleted = 0 AND seller_company_key_id = $companyId 
+UNION ALL
+SELECT 'Rejected' AS Status, COUNT(*) AS Count
+FROM shipment 
+WHERE is_rejected = 1 AND is_deleted = 0 AND seller_company_key_id = $companyId 
+AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+OR (shipment_date >= CAST($fromDate::DATE AS DATE)  
+AND shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+);
+
+    `,  {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
+const getTotalReceivedShipmentsStatus = async (value) => {
+    return await sequelize.query(`SELECT 'ShipmentReceived' AS Status, COUNT(*) AS Count
+FROM shipment 
+WHERE is_received = 1 AND is_deleted = 0 AND buyer_company_key_id = $companyId 
+UNION ALL
+SELECT 'Pending' AS Status, COUNT(*) AS Count
+FROM shipment 
+WHERE is_shipped = 0 AND is_deleted = 0 AND is_received = 0 AND is_cancelled = 0 
+AND is_rejected = 0  AND buyer_company_key_id = $companyId 
+UNION ALL
+SELECT 'Cancelled' AS Status, COUNT(*) AS Count
+FROM shipment 
+WHERE is_cancelled = 1 AND is_deleted = 0 AND buyer_company_key_id = $companyId 
+UNION ALL
+SELECT 'Rejected' AS Status, COUNT(*) AS Count
+FROM shipment 
+WHERE is_rejected = 1 AND is_deleted = 0 AND buyer_company_key_id = $companyId 
+AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+OR (shipment_date >= CAST($fromDate::DATE AS DATE)  
+AND shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+);
+
+    `,  {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
+const getReceivedShipmentsknitsStatus = async (value) => {
+    return await sequelize.query(`SELECT 'ShipmentReceived' AS Status, COUNT(*) AS Count
+FROM shipment 
+WHERE is_received = 1 AND is_deleted = 0 AND buyer_company_key_id = $companyId
+UNION ALL
+SELECT 'Pending' AS Status, COUNT(*) AS Count
+FROM shipment 
+WHERE is_shipped = 0 AND is_deleted = 0 AND is_received = 0 AND is_cancelled = 0 
+AND is_rejected = 0  AND buyer_company_key_id = $companyId
+UNION ALL
+SELECT 'Cancelled' AS Status, COUNT(*) AS Count
+FROM shipment 
+WHERE is_cancelled = 1 AND is_deleted = 0 AND buyer_company_key_id = $companyId
+UNION ALL
+SELECT 'Rejected' AS Status, COUNT(*) AS Count
+FROM shipment as s
+JOIN shipment_product sp 
+      ON sp.shipment_id = s.shipment_id 
+     AND sp.is_deleted = 0
+    JOIN product p 
+      ON p.product_id = sp.product_id 
+     AND p.is_deleted = 0 AND p.product_classification LIKE 'Knit'
+WHERE s.is_rejected = 1 AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId
+AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
+AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+);
+
+    `,  {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
+const getReceivedShipmentsWovenStatus = async (value) => {
+    return await sequelize.query(`SELECT 'ShipmentReceived' AS Status, COUNT(*) AS Count
+FROM shipment 
+WHERE is_received = 1 AND is_deleted = 0 AND buyer_company_key_id = $companyId
+UNION ALL
+SELECT 'Pending' AS Status, COUNT(*) AS Count
+FROM shipment 
+WHERE is_shipped = 0 AND is_deleted = 0 AND is_received = 0 AND is_cancelled = 0 
+AND is_rejected = 0  AND buyer_company_key_id = $companyId
+UNION ALL
+SELECT 'Cancelled' AS Status, COUNT(*) AS Count
+FROM shipment 
+WHERE is_cancelled = 1 AND is_deleted = 0 AND buyer_company_key_id = $companyId
+UNION ALL
+SELECT 'Rejected' AS Status, COUNT(*) AS Count
+FROM shipment as s
+JOIN shipment_product sp 
+      ON sp.shipment_id = s.shipment_id 
+     AND sp.is_deleted = 0
+    JOIN product p 
+      ON p.product_id = sp.product_id 
+     AND p.is_deleted = 0 AND p.product_classification LIKE 'Woven'
+WHERE s.is_rejected = 1 AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId
+AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
+AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+);
+
+    `,  {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+const birlaFibreWiseCountReceivedShipments = async (value) => {
+    return await sequelize.query(`SELECT 
+    count(birla_fibre_name) as total_fibre_count,birla_fibre_name
+FROM product p
+LEFT JOIN shipment_product sp 
+    ON p.product_id = sp.product_id AND sp.is_deleted = 0
+Inner JOIN shipment s
+    ON s.shipment_id = sp.shipment_id AND s.is_deleted = 0
+    WHERE s.buyer_company_key_id = $companyId
+    AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
+AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+)
+GROUP BY p.birla_fibre_name;
+    `,  {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+const birlaFibreWiseWovenCountReceivedShipments = async (value) => {
+    return await sequelize.query(`SELECT 
+    count(birla_fibre_name) as total_fibre_count,birla_fibre_name
+FROM product p
+LEFT JOIN shipment_product sp 
+    ON p.product_id = sp.product_id AND sp.is_deleted = 0
+Inner JOIN shipment s
+    ON s.shipment_id = sp.shipment_id AND s.is_deleted = 0
+    WHERE s.buyer_company_key_id = $companyId AND p.product_classification = 'Woven'
+    AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
+AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+)
+GROUP BY p.birla_fibre_name;
+
+    `,  {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+const birlaFibreWiseKnitCountReceivedShipments = async (value) => {
+    return await sequelize.query(`SELECT 
+    count(birla_fibre_name) as total_fibre_count,birla_fibre_name
+FROM product p
+LEFT JOIN shipment_product sp 
+    ON p.product_id = sp.product_id AND sp.is_deleted = 0
+Inner JOIN shipment s
+    ON s.shipment_id = sp.shipment_id AND s.is_deleted = 0
+    WHERE s.buyer_company_key_id = $companyId AND p.product_classification = 'Knit'
+    AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
+AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+)
+GROUP BY p.birla_fibre_name;
+
+    `,  {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
 export default {
   
     getSentOrderStatus,
@@ -344,6 +709,19 @@ export default {
     birlaFibreWiseCountReceivedOrders,
     getBirlaFibreNames,
     getTopBuyerNames,
-    getTopSupplierNames
-   
+    getTopSupplierNames,
+    getDispatchShipmentsknitsStatus,
+    getDispatchShipmentsWovenStatus,
+    birlaFibreWiseCountDispatchedShipments,
+    birlaFibreWiseWovenCountDispatchedShipments,
+    birlaFibreWiseKnitCountDispatchedShipments,
+    uniqueSellerCount,
+    getTotalDispatchedShipmentsStatus,
+    getTotalReceivedShipmentsStatus,
+    uniqueBuyerCount,
+    getReceivedShipmentsknitsStatus,
+    getReceivedShipmentsWovenStatus,
+    birlaFibreWiseCountReceivedShipments,
+    birlaFibreWiseWovenCountReceivedShipments,
+    birlaFibreWiseKnitCountReceivedShipments
 }

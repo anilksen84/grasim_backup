@@ -139,8 +139,6 @@ const keyName = "Partially Fulfilled";
     const orderDTO = Object.values(obj1).map(order => new orderStatusMapper().map(order));
     const topBuyer = Object.values(getTopBuyerNames).map(order => new topBuyerSellerDTOMapper().map(order));
     const topSeller = Object.values(getTopSupplierNames).map(order => new topBuyerSellerDTOMapper().map(order));
-    console.log('orderDTO',orderDTO);
-   // console.log('orderDTO',obj1);
     const birlaCountDTO = Object.values(obj4).map(birla => new birlaWiseCountMapper().map(birla));
     const birlaKnitCountDTO = Object.values(obj5).map(birla => new birlaWiseCountMapper().map(birla));
     const birlaWovenCountDTO = Object.values(obj6).map(birla => new birlaWiseCountMapper().map(birla));
@@ -214,10 +212,158 @@ const getBirlaFibreNames = async () => {
    
 }
 
+const getDispatchedShipmentsRecords = async (results) => {
+    const getTotalDispatchedShipments = await dashboardDAO.getTotalDispatchedShipmentsStatus(results)
+    const totalOrdersStatus = await dashboardDAO.uniqueSellerCount(results)
+    const totalKnitsStatus = await dashboardDAO.getDispatchShipmentsknitsStatus(results)
+    const totalWovenStatus = await dashboardDAO.getDispatchShipmentsWovenStatus(results)
+    
+    // //const totalSuppliersCount = await dashboardDAO.uniqueSuppliersCount(results)
+    const birlaWiseCount = await dashboardDAO.birlaFibreWiseCountDispatchedShipments(results)
+    console.log('totalWovenStatus',birlaWiseCount)
+    const birlawiseKnitsCount = await dashboardDAO.birlaFibreWiseWovenCountDispatchedShipments(results)
+    const birlaWiseWovenCount = await dashboardDAO.birlaFibreWiseKnitCountDispatchedShipments(results)
+    // const getTopBuyerNames = await dashboardDAO.getTopBuyerNames(results)
+    // const getTopSupplierNames = await dashboardDAO.getTopSupplierNames(results)
 
+    const obj1 = totalOrdersStatus.reduce((acc, curr) => {
+        acc[curr.status] = curr;
+        return acc;
+    }, {});
 
+    const obj2 = totalKnitsStatus.reduce((acc, curr) => {
+        acc[curr.status] = curr;
+        return acc;
+    }, {});
+
+    const obj3 = totalWovenStatus.reduce((acc, curr) => {
+        acc[curr.status] = curr;
+        return acc;
+    }, {});
+
+    const obj4 = birlaWiseCount.reduce((acc, curr) => {
+        acc[curr.birla_fibre_name] = curr;
+        return acc;
+    }, {});
+
+    const obj5 = birlawiseKnitsCount.reduce((acc, curr) => {
+        acc[curr.birla_fibre_name] = curr;
+        return acc;
+    }, {});
+
+    const obj6 = birlaWiseWovenCount.reduce((acc, curr) => {
+        acc[curr.birla_fibre_name] = curr;
+        return acc;
+    }, {});
+
+    const obj7 = getTotalDispatchedShipments.reduce((acc, curr) => {
+        acc[curr.status] = curr;
+        return acc;
+    }, {});
+
+    Object.keys(obj2).forEach(key => {
+        if (obj1[key]) {
+            obj1[key] = { ...obj1[key], ...obj2[key] };
+        } else {
+            obj1[key] = obj2[key];
+        }
+    });
+
+    Object.keys(obj3).forEach(key => {
+        if (obj1[key]) {
+            obj1[key] = { ...obj1[key], ...obj3[key] };
+        } else {
+            obj1[key] = obj3[key];
+        }
+    });
+    return {
+        totalShipments:obj7,
+        shipmentStatus:obj1,
+        knitsStatus: obj2,
+        wovenStatus: obj3,
+        birlaWiseCount:obj4,
+        birlawiseKnitsCount:obj5,
+        birlaWiseWovenCount:obj6,
+      };
+}
+
+const getReceivedShipmentsRecords = async (results) => {
+    const getTotalDispatchedShipments = await dashboardDAO.getTotalReceivedShipmentsStatus(results)
+    const totalOrdersStatus = await dashboardDAO.uniqueBuyerCount(results)
+    const totalKnitsStatus = await dashboardDAO.getReceivedShipmentsknitsStatus(results)
+    const totalWovenStatus = await dashboardDAO.getReceivedShipmentsWovenStatus(results)
+    // //const totalSuppliersCount = await dashboardDAO.uniqueSuppliersCount(results)
+    const birlaWiseCount = await dashboardDAO.birlaFibreWiseCountReceivedShipments(results)
+    console.log('totalWovenStatus',birlaWiseCount)
+    const birlawiseKnitsCount = await dashboardDAO.birlaFibreWiseWovenCountReceivedShipments(results)
+    const birlaWiseWovenCount = await dashboardDAO.birlaFibreWiseKnitCountReceivedShipments(results)
+    // const getTopBuyerNames = await dashboardDAO.getTopBuyerNames(results)
+    // const getTopSupplierNames = await dashboardDAO.getTopSupplierNames(results)
+
+    const obj1 = totalOrdersStatus.reduce((acc, curr) => {
+        acc[curr.status] = curr;
+        return acc;
+    }, {});
+
+    const obj2 = totalKnitsStatus.reduce((acc, curr) => {
+        acc[curr.status] = curr;
+        return acc;
+    }, {});
+
+    const obj3 = totalWovenStatus.reduce((acc, curr) => {
+        acc[curr.status] = curr;
+        return acc;
+    }, {});
+
+    const obj4 = birlaWiseCount.reduce((acc, curr) => {
+        acc[curr.birla_fibre_name] = curr;
+        return acc;
+    }, {});
+
+    const obj5 = birlawiseKnitsCount.reduce((acc, curr) => {
+        acc[curr.birla_fibre_name] = curr;
+        return acc;
+    }, {});
+
+    const obj6 = birlaWiseWovenCount.reduce((acc, curr) => {
+        acc[curr.birla_fibre_name] = curr;
+        return acc;
+    }, {});
+
+    const obj7 = getTotalDispatchedShipments.reduce((acc, curr) => {
+        acc[curr.status] = curr;
+        return acc;
+    }, {});
+
+    Object.keys(obj2).forEach(key => {
+        if (obj1[key]) {
+            obj1[key] = { ...obj1[key], ...obj2[key] };
+        } else {
+            obj1[key] = obj2[key];
+        }
+    });
+
+    Object.keys(obj3).forEach(key => {
+        if (obj1[key]) {
+            obj1[key] = { ...obj1[key], ...obj3[key] };
+        } else {
+            obj1[key] = obj3[key];
+        }
+    });
+    return {
+        totalShipments:obj7,
+        shipmentStatus:obj1,
+        knitsStatus: obj2,
+        wovenStatus: obj3,
+        birlaWiseCount:obj4,
+        birlawiseKnitsCount:obj5,
+        birlaWiseWovenCount:obj6,
+      };
+}
 export default {
     getSentOrdersRecords,
     getReceivedOrdersRecords,
-    getBirlaFibreNames
+    getBirlaFibreNames,
+    getDispatchedShipmentsRecords,
+    getReceivedShipmentsRecords
 }

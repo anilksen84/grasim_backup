@@ -15,6 +15,12 @@ const sendOrdersValidator = Joi.object().keys({
     productClassification: Joi.string().allow('').trim(),
 }).options({ abortEarly: false })
 
+const dispatchedShipmentsValidator = Joi.object().keys({
+    companyId: Joi.number().required(),
+    fromDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default(""),
+    toDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default(""),
+}).options({ abortEarly: false })
+
 const updateProductValidator = Joi.object().keys({
     productId: Joi.number().required(),
     productTypeId: Joi.number().required(),
@@ -83,5 +89,6 @@ export default {
     checkProduct,
     checkDuplicateProduct,
     getProductsByCompanyID,
-    getProductsForOrderCatalogue
+    getProductsForOrderCatalogue,
+    dispatchedShipmentsValidator
 }
