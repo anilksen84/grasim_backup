@@ -54,10 +54,10 @@ const getTotalrecordCount = async (results) => {
                                     LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id   
 
                                     WHERE
-                                    order_company_key_id IN (SELECT company_key_id FROM vw_companies WHERE company_key_id=223
+                                    order_company_key_id IN (SELECT company_key_id FROM vw_companies WHERE company_key_id=$companyKeyid
                                     
                                     UNION
-                                    SELECT company_key_id FROM vw_companies WHERE parent_company_id=223)
+                                    SELECT company_key_id FROM vw_companies WHERE parent_company_id=$companyKeyid)
                                     AND orders.is_deleted = 0
 
 
@@ -123,10 +123,10 @@ const getAuditListing = async (results) => {
                                     LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id   
 
                                     WHERE
-                                    order_company_key_id IN (SELECT company_key_id FROM vw_companies WHERE company_key_id=223
+                                    order_company_key_id IN (SELECT company_key_id FROM vw_companies WHERE company_key_id=$companyKeyid
                                     
                                     UNION
-                                    SELECT company_key_id FROM vw_companies WHERE parent_company_id=223)
+                                    SELECT company_key_id FROM vw_companies WHERE parent_company_id=$companyKeyid)
                                     AND orders.is_deleted = 0
 
 
