@@ -139,18 +139,35 @@ const keyName = "Partially Fulfilled";
     const orderDTO = Object.values(obj1).map(order => new orderStatusMapper().map(order));
     const topBuyer = Object.values(getTopBuyerNames).map(order => new topBuyerSellerDTOMapper().map(order));
     const topSeller = Object.values(getTopSupplierNames).map(order => new topBuyerSellerDTOMapper().map(order));
-    //console.log('orderDTO',topBuyer, topSeller);
+    console.log('orderDTO',orderDTO);
    // console.log('orderDTO',obj1);
     const birlaCountDTO = Object.values(obj4).map(birla => new birlaWiseCountMapper().map(birla));
     const birlaKnitCountDTO = Object.values(obj5).map(birla => new birlaWiseCountMapper().map(birla));
     const birlaWovenCountDTO = Object.values(obj6).map(birla => new birlaWiseCountMapper().map(birla));
+    const orderStatusCount = orderDTO.reduce((acc, item) => {
+        const [key, value] = Object.entries(item)[0];
+        acc[key] = value;
+        return acc;
+      }, {});
+
+    const birlaStatusCount = birlaCountDTO.reduce((acc, item) => {
+        const [key, value] = Object.entries(item)[0];
+        acc[key] = value;
+        return acc;
+      }, {});
+
+      const birlaKnitStatusCount = birlaKnitCountDTO.reduce((acc, item) => {
+        const [key, value] = Object.entries(item)[0];
+        acc[key] = value;
+        return acc;
+      }, {});
     return {
        
-        ordersStatus:orderDTO,
+        ordersStatus:orderStatusCount,
         // knitsStatus: obj2,
         // wovenStatus: obj3,
-        birlaWiseCount:birlaCountDTO,
-        birlawiseKnitsCount:birlaKnitCountDTO,
+        birlaWiseCount:birlaStatusCount,
+        birlawiseKnitsCount:birlaKnitStatusCount,
         birlaWiseWovenCount:birlaWovenCountDTO,
         topBuyers: topBuyer,
         topSuppliers:topSeller
