@@ -12,7 +12,7 @@ const getSentOrdersRecords = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} getSentOrdersRecords`, { filepath: filePath })
     const companyId = req.user.companyId
     req.query.companyId = companyId
-    const { fromDate, toDate, productClassification, blendPercentage } = req.query;
+    const { fromDate, toDate, productClassification, blendPercentage, supplierType,supplierName,birlaFibreName } = req.query;
     const validator = await dashboardValidator.sendOrdersValidator.validateAsync(req.query)
     const result = await dashboardService.getSentOrdersRecords(validator);
    // console.log('res',result)

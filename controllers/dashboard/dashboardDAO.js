@@ -3,23 +3,9 @@ import { QueryTypes } from 'sequelize'
 
 // Sent Orders Details
 
-const getSentOrderStatus = async (value) => {
-    console.log('weHere',value)
-    return await sequelize.query(`select order_status,count(order_status) as total from orders
-    where order_company_key_id = $companyId and is_deleted = 0
-    p
-    group by order_status 
-    UNION ALL
-    SELECT 'Total', COUNT(order_status)
-    FROM orders
-    WHERE order_company_key_id = $companyId AND is_deleted = 0;
-    `,  {
-        type: QueryTypes.SELECT,
-        bind: value
-    })
-}
 
 const getSentOrderknitsStatus = async (value) => {
+    //console.log('weHere',value)
     return await sequelize.query(`SELECT 
     o.order_status,
 
@@ -53,7 +39,11 @@ WHERE o.order_company_key_id = $companyId
 OR (o.order_date >= CAST($fromDate::DATE AS DATE)  
 AND o.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
 )
- GROUP BY o.order_status;
+AND (CAST($blendPercentage AS INTEGER) = 0 OR op.blend_percentage = CAST($blendPercentage AS INTEGER))
+${(value?.supplierType && value.supplierType > 0) ? " AND o.supplier_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
+${(value?.supplierName && value.supplierName != '') ? " AND supplier_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
+${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
+GROUP BY o.order_status;
 
 
     `,  {
@@ -96,7 +86,11 @@ WHERE o.order_company_key_id = $companyId
 OR (o.order_date >= CAST($fromDate::DATE AS DATE)  
 AND o.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
 )
- GROUP BY o.order_status;
+AND (CAST($blendPercentage AS INTEGER) = 0 OR op.blend_percentage = CAST($blendPercentage AS INTEGER))
+${(value?.supplierType && value.supplierType > 0) ? " AND o.supplier_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
+${(value?.supplierName && value.supplierName != '') ? " AND supplier_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
+${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
+GROUP BY o.order_status;
     `,  {
         type: QueryTypes.SELECT,
         bind: value
@@ -115,6 +109,10 @@ OR (orders.order_date >= CAST($fromDate::DATE AS DATE)
 AND orders.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
 )
 ${(value?.productClassification) ? "AND orders.order_id IN (select order_id from order_product op LEFT JOIN product p ON op.product_id = p.product_id where p.product_classification = $productClassification)" : ""}
+${(value?.blendPercentage && value.blendPercentage > 0) ? " AND order_id IN (select order_id from order_product where blend_percentage = $blendPercentage)" : ""}
+${(value?.supplierType && value.supplierType > 0) ? " AND supplier_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
+${(value?.supplierName && value.supplierName != '') ? " AND supplier_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
+${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND order_id IN (select op2.order_id FROM order_product op2  LEFT JOIN product p2 ON p2.product_id = op2.product_id WHERE op2.order_id = orders.order_id  AND op2.is_deleted = 0  AND p2.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,',')))" : ""}
 
 GROUP BY order_status
 UNION ALL
@@ -125,11 +123,12 @@ AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = ''
 OR (orders.order_date >= CAST($fromDate::DATE AS DATE)  
 AND orders.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
 )
-${(value?.productClassification) ? "AND orders.order_id IN (select order_id from order_product op LEFT JOIN product p ON op.product_id = p.product_id where p.product_classification = $productClassification)" : ""};
-
-
-
-    `,  {
+${(value?.productClassification && value.productClassification !== '') ? "AND orders.order_id IN (select order_id from order_product op LEFT JOIN product p ON op.product_id = p.product_id where p.product_classification = $productClassification)" : ""}
+${(value?.blendPercentage && value.blendPercentage > 0) ? " AND order_id IN (select order_id from order_product where blend_percentage = $blendPercentage)" : ""}
+${(value?.supplierType && value.supplierType > 0) ? " AND supplier_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
+${(value?.supplierName && value.supplierName != '') ? " AND supplier_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
+${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND order_id IN (select op2.order_id FROM order_product op2  LEFT JOIN product p2 ON p2.product_id = op2.product_id WHERE op2.order_id = orders.order_id  AND op2.is_deleted = 0  AND p2.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,',')))" : ""}
+`,  {
         type: QueryTypes.SELECT,
         bind: value
     })
@@ -151,6 +150,10 @@ AND o.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
 AND (	$productClassification::varchar is null 
     OR p.product_classification ilike concat('%',$productClassification::varchar, '%')               
 )
+AND (CAST($blendPercentage AS INTEGER) = 0 OR op.blend_percentage = CAST($blendPercentage AS INTEGER))
+${(value?.supplierType && value.supplierType > 0) ? " AND o.supplier_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
+${(value?.supplierName && value.supplierName != '') ? " AND o.supplier_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
+${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
 GROUP BY p.birla_fibre_name;
 
     `,  {
@@ -172,6 +175,10 @@ Inner JOIN orders o
 OR (o.order_date >= CAST($fromDate::DATE AS DATE)  
 AND o.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
 )
+AND (CAST($blendPercentage AS INTEGER) = 0 OR op.blend_percentage = CAST($blendPercentage AS INTEGER))
+${(value?.supplierType && value.supplierType > 0) ? " AND o.supplier_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
+${(value?.supplierName && value.supplierName != '') ? " AND o.supplier_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
+${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
 GROUP BY p.birla_fibre_name;
 
     `,  {
@@ -194,6 +201,10 @@ Inner JOIN orders o
 OR (o.order_date >= CAST($fromDate::DATE AS DATE)  
 AND o.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
 )
+AND (CAST($blendPercentage AS INTEGER) = 0 OR op.blend_percentage = CAST($blendPercentage AS INTEGER))
+${(value?.supplierType && value.supplierType > 0) ? " AND o.supplier_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
+${(value?.supplierName && value.supplierName != '') ? " AND o.supplier_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
+${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
 GROUP BY p.birla_fibre_name;
 
     `,  {
@@ -729,7 +740,6 @@ GROUP BY p.birla_fibre_name;
 }
 export default {
   
-    getSentOrderStatus,
     getSentOrderknitsStatus,
     getSentOrderWovenStatus,
     uniqueSuppliersCount,

@@ -13,6 +13,10 @@ const sendOrdersValidator = Joi.object().keys({
     fromDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default(""),
     toDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default(""),
     productClassification: Joi.string().allow('').trim(),
+    blendPercentage: Joi.number().allow(""),
+    supplierType: Joi.number().allow(""),
+    supplierName: Joi.string().allow("").trim(),
+    birlaFibreName: Joi.string().allow("").trim(),
 }).options({ abortEarly: false })
 
 const dispatchedShipmentsValidator = Joi.object().keys({
