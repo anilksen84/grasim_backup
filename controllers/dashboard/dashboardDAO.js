@@ -230,19 +230,42 @@ const getReceivedOrderStatus = async (value) => {
 }
 
 const getReceivedOrderknitsStatus = async (value) => {
-    return await sequelize.query(`SELECT 
-    o.order_status,
-    COUNT(*) FILTER (WHERE p.product_classification LIKE 'Knit') AS total,
-    'Knit' AS product_classification
+    return await sequelize.query(`SELECT o.order_status,
+    COUNT(DISTINCT o.order_id) FILTER (
+        WHERE EXISTS (
+            SELECT 1
+            FROM order_product op2
+            LEFT JOIN product p2 ON p2.product_id = op2.product_id
+            WHERE op2.order_id = o.order_id 
+              AND op2.is_deleted = 0
+              AND p2.product_classification = 'Knit'
+        )
+    ) AS total_knits,
+
+    SUM(
+        CASE 
+            WHEN op.is_deleted = 0 AND p.product_classification = 'Knit'
+            THEN op.product_qty
+            ELSE 0
+        END
+    ) AS knits_volume
+
 FROM orders o
-LEFT JOIN order_product op 
-    ON op.order_id = o.order_id AND op.is_deleted = 0
-LEFT JOIN product p 
-    ON p.product_id = op.product_id AND p.is_deleted = 0
-WHERE o.supplier_company_key_id = $companyId
+LEFT JOIN order_product op ON op.order_id = o.order_id
+LEFT JOIN product p ON p.product_id = op.product_id
+
+WHERE o.supplier_company_key_id = $companyId 
+  AND o.is_deleted = 0
+
+  AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+OR (o.order_date >= CAST($fromDate::DATE AS DATE)  
+AND o.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+)
+AND (CAST($blendPercentage AS INTEGER) = 0 OR op.blend_percentage = CAST($blendPercentage AS INTEGER))
+${(value?.supplierType && value.supplierType > 0) ? " AND o.order_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
+${(value?.supplierName && value.supplierName != '') ? " AND order_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
+${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
 GROUP BY o.order_status;
-
-
     `,  {
         type: QueryTypes.SELECT,
         bind: value
@@ -252,16 +275,42 @@ GROUP BY o.order_status;
 const getReceivedOrderWovenStatus = async (value) => {
     return await sequelize.query(`SELECT 
     o.order_status,
-    COUNT(*) FILTER (WHERE p.product_classification LIKE 'Woven') AS total,
-    'Woven' AS product_classification
-FROM orders o
-LEFT JOIN order_product op 
-    ON op.order_id = o.order_id AND op.is_deleted = 0
-LEFT JOIN product p 
-    ON p.product_id = op.product_id AND p.is_deleted = 0
-WHERE o.supplier_company_key_id = $companyId
-GROUP BY o.order_status;
 
+    COUNT(DISTINCT o.order_id) FILTER (
+        WHERE EXISTS (
+            SELECT 1
+            FROM order_product op2
+            LEFT JOIN product p2 ON p2.product_id = op2.product_id
+            WHERE op2.order_id = o.order_id 
+              AND op2.is_deleted = 0
+              AND p2.product_classification = 'Woven'
+        )
+    ) AS total_woven,
+
+    SUM(
+        CASE 
+            WHEN op.is_deleted = 0 AND p.product_classification = 'Woven'
+            THEN op.product_qty
+            ELSE 0
+        END
+    ) AS woven_volume
+
+FROM orders o
+LEFT JOIN order_product op ON op.order_id = o.order_id
+LEFT JOIN product p ON p.product_id = op.product_id
+
+WHERE o.supplier_company_key_id = $companyId 
+  AND o.is_deleted = 0
+
+  AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+OR (o.order_date >= CAST($fromDate::DATE AS DATE)  
+AND o.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+)
+AND (CAST($blendPercentage AS INTEGER) = 0 OR op.blend_percentage = CAST($blendPercentage AS INTEGER))
+${(value?.supplierType && value.supplierType > 0) ? " AND o.order_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
+${(value?.supplierName && value.supplierName != '') ? " AND order_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
+${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
+GROUP BY o.order_status;
 
 
     `,  {
@@ -274,14 +323,34 @@ const uniqueSuppliersCountReceviedOrders = async (value) => {
     return await sequelize.query(`SELECT 
     order_status,
     COUNT(order_status) AS total_orders,
-    COUNT(DISTINCT supplier_company_key_id) AS unique_supplier_count
+    COUNT(DISTINCT order_company_key_id) AS unique_supplier_count
 FROM orders
-WHERE supplier_company_key_id = $companyId AND is_deleted = 0
-GROUP BY order_status;;
+WHERE supplier_company_key_id = $companyId AND is_deleted = 0 
+AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+OR (orders.order_date >= CAST($fromDate::DATE AS DATE)  
+AND orders.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+)
+${(value?.productClassification) ? "AND orders.order_id IN (select order_id from order_product op LEFT JOIN product p ON op.product_id = p.product_id where p.product_classification = $productClassification)" : ""}
+${(value?.blendPercentage && value.blendPercentage > 0) ? " AND order_id IN (select order_id from order_product where blend_percentage = $blendPercentage)" : ""}
+${(value?.supplierType && value.supplierType > 0) ? " AND order_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
+${(value?.supplierName && value.supplierName != '') ? " AND order_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
+${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND order_id IN (select op2.order_id FROM order_product op2  LEFT JOIN product p2 ON p2.product_id = op2.product_id WHERE op2.order_id = orders.order_id  AND op2.is_deleted = 0  AND p2.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,',')))" : ""}
 
-
-
-    `,  {
+GROUP BY order_status
+UNION ALL
+SELECT 'total_orders',COUNT(order_status),COUNT(DISTINCT order_company_key_id)
+FROM orders
+WHERE supplier_company_key_id = $companyId AND is_deleted = 0 
+AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+OR (orders.order_date >= CAST($fromDate::DATE AS DATE)  
+AND orders.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+)
+${(value?.productClassification && value.productClassification !== '') ? "AND orders.order_id IN (select order_id from order_product op LEFT JOIN product p ON op.product_id = p.product_id where p.product_classification = $productClassification)" : ""}
+${(value?.blendPercentage && value.blendPercentage > 0) ? " AND order_id IN (select order_id from order_product where blend_percentage = $blendPercentage)" : ""}
+${(value?.supplierType && value.supplierType > 0) ? " AND order_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
+${(value?.supplierName && value.supplierName != '') ? " AND order_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
+${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND order_id IN (select op2.order_id FROM order_product op2  LEFT JOIN product p2 ON p2.product_id = op2.product_id WHERE op2.order_id = orders.order_id  AND op2.is_deleted = 0  AND p2.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,',')))" : ""}
+ `,  {
         type: QueryTypes.SELECT,
         bind: value
     })
@@ -289,13 +358,24 @@ GROUP BY order_status;;
 
 const birlaFibreWiseCountReceivedOrders = async (value) => {
     return await sequelize.query(`SELECT 
-    count(birla_fibre_name),birla_fibre_name
+    count(birla_fibre_name) as total_fibre_count,birla_fibre_name
 FROM product p
 LEFT JOIN order_product op 
     ON p.product_id = op.product_id AND op.is_deleted = 0
 Inner JOIN orders o
     ON o.order_id = op.order_id AND o.is_deleted = 0
     WHERE o.supplier_company_key_id = $companyId
+    AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+OR (o.order_date >= CAST($fromDate::DATE AS DATE)  
+AND o.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+)
+AND (	$productClassification::varchar is null 
+    OR p.product_classification ilike concat('%',$productClassification::varchar, '%')               
+)
+AND (CAST($blendPercentage AS INTEGER) = 0 OR op.blend_percentage = CAST($blendPercentage AS INTEGER))
+${(value?.supplierType && value.supplierType > 0) ? " AND o.order_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
+${(value?.supplierName && value.supplierName != '') ? " AND o.order_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
+${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
 GROUP BY p.birla_fibre_name;
 
     `,  {
@@ -306,13 +386,21 @@ GROUP BY p.birla_fibre_name;
 
 const birlaFibreWiseKnitsCountReceivedOrders = async (value) => {
     return await sequelize.query(`SELECT 
-    count(birla_fibre_name),birla_fibre_name
+    count(birla_fibre_name) as knit_fibre_count,birla_fibre_name
 FROM product p
 LEFT JOIN order_product op 
     ON p.product_id = op.product_id AND op.is_deleted = 0
 Inner JOIN orders o
     ON o.order_id = op.order_id AND o.is_deleted = 0
     WHERE o.supplier_company_key_id = $companyId AND p.product_classification = 'Knit'
+    AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+OR (o.order_date >= CAST($fromDate::DATE AS DATE)  
+AND o.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+)
+AND (CAST($blendPercentage AS INTEGER) = 0 OR op.blend_percentage = CAST($blendPercentage AS INTEGER))
+${(value?.supplierType && value.supplierType > 0) ? " AND o.order_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
+${(value?.supplierName && value.supplierName != '') ? " AND o.order_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
+${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
 GROUP BY p.birla_fibre_name;
 
     `,  {
@@ -323,13 +411,22 @@ GROUP BY p.birla_fibre_name;
 
 const birlaFibreWiseWovenCountReceivedOrders = async (value) => {
     return await sequelize.query(`SELECT 
-    count(birla_fibre_name),birla_fibre_name
+    count(birla_fibre_name) as woven_fibre_count,
+    birla_fibre_name
 FROM product p
 LEFT JOIN order_product op 
     ON p.product_id = op.product_id AND op.is_deleted = 0
 Inner JOIN orders o
     ON o.order_id = op.order_id AND o.is_deleted = 0
     WHERE o.supplier_company_key_id = $companyId AND p.product_classification = 'Woven'
+    AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+OR (o.order_date >= CAST($fromDate::DATE AS DATE)  
+AND o.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+)
+AND (CAST($blendPercentage AS INTEGER) = 0 OR op.blend_percentage = CAST($blendPercentage AS INTEGER))
+${(value?.supplierType && value.supplierType > 0) ? " AND o.order_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
+${(value?.supplierName && value.supplierName != '') ? " AND o.order_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
+${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
 GROUP BY p.birla_fibre_name;
 
     `,  {
@@ -337,6 +434,8 @@ GROUP BY p.birla_fibre_name;
         bind: value
     })
 }
+
+// End
 
 
 const getBirlaFibreNames = async () => {
@@ -372,20 +471,20 @@ const getTopBuyerNames = async (value) => {
 }
 
 const getDispatchShipmentsknitsStatus = async (value) => {
-    return await sequelize.query(`SELECT 'ShipmentReceived' AS Status, COUNT(*) AS Count
+    return await sequelize.query(`SELECT 'ShipmentReceived' AS Status, COUNT(*) AS knit_count
 FROM shipment 
 WHERE is_received = 1 AND is_deleted = 0 AND seller_company_key_id = $companyId
 UNION ALL
-SELECT 'Pending' AS Status, COUNT(*) AS Count
+SELECT 'Pending' AS Status, COUNT(*) AS knit_count
 FROM shipment 
 WHERE is_shipped = 0 AND is_deleted = 0 AND is_received = 0 AND is_cancelled = 0 
 AND is_rejected = 0  AND seller_company_key_id = $companyId
 UNION ALL
-SELECT 'Cancelled' AS Status, COUNT(*) AS Count
+SELECT 'Cancelled' AS Status, COUNT(*) AS knit_count
 FROM shipment 
 WHERE is_cancelled = 1 AND is_deleted = 0 AND seller_company_key_id = $companyId
 UNION ALL
-SELECT 'Rejected' AS Status, COUNT(*) AS Count
+SELECT 'Rejected' AS Status, COUNT(*) AS knit_count
 FROM shipment as s
 JOIN shipment_product sp 
       ON sp.shipment_id = s.shipment_id 
@@ -406,20 +505,20 @@ AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
 }
 
 const getDispatchShipmentsWovenStatus = async (value) => {
-    return await sequelize.query(`SELECT 'ShipmentReceived' AS Status, COUNT(*) AS Count
+    return await sequelize.query(`SELECT 'ShipmentReceived' AS Status, COUNT(*) AS woven_count
 FROM shipment 
 WHERE is_received = 1 AND is_deleted = 0 AND seller_company_key_id = $companyId
 UNION ALL
-SELECT 'Pending' AS Status, COUNT(*) AS Count
+SELECT 'Pending' AS Status, COUNT(*) AS woven_count
 FROM shipment 
 WHERE is_shipped = 0 AND is_deleted = 0 AND is_received = 0 AND is_cancelled = 0 
 AND is_rejected = 0  AND seller_company_key_id = $companyId
 UNION ALL
-SELECT 'Cancelled' AS Status, COUNT(*) AS Count
+SELECT 'Cancelled' AS Status, COUNT(*) AS woven_count
 FROM shipment 
 WHERE is_cancelled = 1 AND is_deleted = 0 AND seller_company_key_id = $companyId
 UNION ALL
-SELECT 'Rejected' AS Status, COUNT(*) AS Count
+SELECT 'Rejected' AS Status, COUNT(*) AS woven_count
 FROM shipment as s
 JOIN shipment_product sp 
       ON sp.shipment_id = s.shipment_id 
@@ -503,20 +602,20 @@ GROUP BY p.birla_fibre_name;
 }
 
 const uniqueSellerCount = async (value) => {
-    return await sequelize.query(`SELECT 'ShipmentReceived' AS Status, count(DISTINCT buyer_company_key_id) as total
+    return await sequelize.query(`SELECT 'ShipmentReceived' AS Status, count(DISTINCT buyer_company_key_id) as unique_seller_count
 FROM shipment 
 WHERE is_received = 1 AND is_deleted = 0 AND seller_company_key_id = $companyId 
 UNION ALL
-SELECT 'Pending' AS Status, count(DISTINCT buyer_company_key_id) as total
+SELECT 'Pending' AS Status, count(DISTINCT buyer_company_key_id) as unique_seller_count
 FROM shipment 
 WHERE is_shipped = 0 AND is_deleted = 0 AND is_received = 0 AND is_cancelled = 0 
 AND is_rejected = 0  AND seller_company_key_id = $companyId 
 UNION ALL
-SELECT 'Cancelled' AS Status, count( DISTINCT buyer_company_key_id) as total
+SELECT 'Cancelled' AS Status, count( DISTINCT buyer_company_key_id) as unique_seller_count
 FROM shipment 
 WHERE is_cancelled = 1 AND is_deleted = 0 AND seller_company_key_id = $companyId 
 UNION ALL
-SELECT 'Rejected' AS Status, count(DISTINCT buyer_company_key_id) as total
+SELECT 'Rejected' AS Status, count(DISTINCT buyer_company_key_id) as unique_seller_count
 FROM shipment 
 WHERE is_rejected = 1 AND is_deleted = 0 AND seller_company_key_id = $companyId
 AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 

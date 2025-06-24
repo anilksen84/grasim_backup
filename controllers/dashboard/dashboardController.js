@@ -4,7 +4,7 @@ import httpStatus from 'http-status'
 import { logger } from "../../config/logger.js";
 import { LoggerMessages } from "../../utils/Messages.js";
 import { fileURLToPath } from "url"; import { PRODUCTS } from "../../helpers/commonStrings.js";
-;
+import BirlaFibreDTOMapper from '../../utils/dtoMapper/BirlaFibreDTOMapper.js';
 const filePath = fileURLToPath(import.meta.url);
 
 
@@ -30,8 +30,10 @@ const getSentOrdersRecords = async (req, res) => {
 const getReceivedOrdersRecords = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} getReceivedOrdersRecords`, { filepath: filePath })
     const companyId = req.user.companyId
-   // const result = await productValidator.productIdValidator.validateAsync(req.params)
-    const product = await dashboardService.getReceivedOrdersRecords({companyId: companyId});
+    req.query.companyId = companyId
+    const { fromDate, toDate, productClassification, blendPercentage, supplierType,supplierName,birlaFibreName } = req.query;
+    const validator = await dashboardValidator.receviedOrdersValidator.validateAsync(req.query)
+    const product = await dashboardService.getReceivedOrdersRecords(validator);
     res.status(httpStatus.OK).
         send(
             {
@@ -47,13 +49,14 @@ const getBirlaFibreNames = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} getBirlaFibreNames`, { filepath: filePath })
     const companyId = req.user.companyId
    // const result = await productValidator.productIdValidator.validateAsync(req.params)
-    const product = await dashboardService.getBirlaFibreNames();
+    const birlaNamesResp = await dashboardService.getBirlaFibreNames();
+    const birlaNamesDTO = Object.values(birlaNamesResp).map(birla => new BirlaFibreDTOMapper().map(birla));
     res.status(httpStatus.OK).
         send(
             {
                 success: true,
                 msg: PRODUCTS.FETCHED_SUCCESS_MESSAGE,
-                data: product,
+                data: birlaNamesDTO,
             }
         );
     logger.info(`${LoggerMessages.infoMessages.exited} getReceivedOrdersRecords`, { filepath: filePath })
