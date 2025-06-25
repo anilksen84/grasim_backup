@@ -326,9 +326,10 @@ const getCompanyListingForBrand = async (req, res) => {
 }
 
 // Controller to get company by role
+// added isDummy for check dummy company - 25-06-2025
 const getCompanyByRole = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} getCompanyByRole`, { filepath: filePath })
-    const result = await companyValidator.getCompanyByRoleValidator.validateAsync(req.params);
+    const result = await companyValidator.getCompanyByRoleValidator.validateAsync({...req.params, isDummy: req.user.isDummy});
     const data = await companyService.getCompanyByRoleService(result);
     const responseData = data.map((company) => new CompanyDTOMapper().map(company))
 
