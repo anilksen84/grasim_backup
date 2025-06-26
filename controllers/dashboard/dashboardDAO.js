@@ -1294,6 +1294,48 @@ ORDER BY p.birla_fibre_name, c.product_classification;
         bind: value
     })
 }
+
+
+const getCompaniesForGeo = async (value) => {
+    return await sequelize.query(`SELECT
+    distinct ctm.company_key_id,
+     c.company_id,
+     c.company_name,
+    -- c.company_logo,
+     c.is_active,
+    -- c.rejected_reason,
+    -- ct.company_type_id,
+    -- ct.company_type_name,    
+   --  c.parent_company_id,
+    -- pc.company_name as parent_company_name,
+     c.company_address,            
+     c.country,
+     c.state,
+     c.city,
+     c.zip,
+    -- c.email_address,
+    -- c.phone_number,
+     c.latitude,
+     c.longitude
+    -- c.created_date,
+    -- c.modified_date,
+   --  c.is_active,
+   --  c.awards,
+   --  c.additional_email
+     FROM company c
+     INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
+     INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
+     INNER JOIN company_roles_mapping crm ON crm.company_key_id = c.company_id
+     LEFT JOIN company pc ON pc.company_id = c.parent_company_id
+     WHERE c.is_deleted=0 and c.is_active = 1  and crm.company_role_id in (SELECT partner_company_type_id FROM vcp_partner_role_type_mapping where company_role_id in (SELECT company_role_id from company_roles_mapping where company_key_id = $companyId  AND is_deleted = 0)AND is_deleted =0)
+     -- group by ctm.company_key_id
+     ORDER BY c.company_id ASC
+
+    `,  {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
 export default {
   
     getSentOrderknitsStatus,
@@ -1327,5 +1369,6 @@ export default {
     birlaFibreWiseWovenCountReceivedShipments,
     birlaFibreWiseKnitCountReceivedShipments,
     totalCountOfStocksForCompany,
-    birlaFibreWiseTotalCountOfStocksForCompany
+    birlaFibreWiseTotalCountOfStocksForCompany,
+    getCompaniesForGeo
 }

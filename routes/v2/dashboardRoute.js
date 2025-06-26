@@ -12,5 +12,6 @@ dashboard.get("/birla-fibre-names", dashboardController.getBirlaFibreNames)
 dashboard.get("/dispatchedShipments", dashboardController.getDispatchedShipmentsRecords)
 dashboard.get("/receivedShipments", dashboardController.getReceivedShipmentsRecords)
 dashboard.get("/stocksLotforCompany", dashboardController.getstocksLotforCompany)
+dashboard.get("/geoMapDashboard", dashboardController.getGeoDashboardData)
 
 export default dashboard;

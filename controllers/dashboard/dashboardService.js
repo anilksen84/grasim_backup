@@ -8,6 +8,7 @@ import topBuyerSellerDTOMapper from '../../utils/dtoMapper/topBuyerSellerDTOMapp
 import birlaWiseCountMapper from "../../utils/dtoMapper/dashboardBirlaWiseCountDTOMapper.js"
 import stockDTO from './stockDTO.js';
 import stockDTOMapper from '../../utils/dtoMapper/stockDTOMapper.js';
+import CompanyDTOMapper from '../../utils/dtoMapper/CompanyDTOMapper.js';
 
 
 
@@ -738,11 +739,11 @@ const getstocksLotforCompany = async (results) => {
 
     // Fetch total stock data for the company
     const getTotalStock = await dashboardDAO.totalCountOfStocksForCompany(results);
-    console.log("KHANS", getTotalStock);
+    //console.log("KHANS", getTotalStock);
 
     // Fetch stock data grouped by Birla fibre name
     const birlaWiseCount = await dashboardDAO.birlaFibreWiseTotalCountOfStocksForCompany(results);
-    console.log("KHANS1234", birlaWiseCount);
+    //console.log("KHANS1234", birlaWiseCount);
 
     // Convert total stock array into an object keyed by 'getTotalStock' (property of each item)
     const obj1 = getTotalStock.reduce((acc, curr) => {
@@ -761,7 +762,7 @@ const getstocksLotforCompany = async (results) => {
         acc[curr.birlaFibreName] = curr;
         return acc;
     }, {});
-    console.log("KHANS1234", totoalBirlaWiseCount);
+   // console.log("KHANS1234", totoalBirlaWiseCount);
 
     // Return the formatted result
     return {
@@ -770,6 +771,12 @@ const getstocksLotforCompany = async (results) => {
     };
 };
 
+const getCompaniesForGeo = async (results) => {
+    const getGeoCompanyData = await dashboardDAO.getCompaniesForGeo(results);
+    const geoMapData = getGeoCompanyData.map(order => new CompanyDTOMapper().map(order));
+    return geoMapData
+}
+
 
 export default {
     getSentOrdersRecords,
@@ -777,5 +784,6 @@ export default {
     getBirlaFibreNames,
     getDispatchedShipmentsRecords,
     getReceivedShipmentsRecords,
-    getstocksLotforCompany
+    getstocksLotforCompany,
+    getCompaniesForGeo
 }

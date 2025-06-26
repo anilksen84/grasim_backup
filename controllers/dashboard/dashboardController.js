@@ -119,11 +119,31 @@ const getstocksLotforCompany = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.exited} getstocksLotforCompany`, { filepath: filePath })
 }
 
+const getGeoDashboardData = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} getGeoDashboardData`, { filepath: filePath })
+    const companyId = req.user.companyId
+   // req.query.companyId = companyId
+    //const { fromDate, toDate } = req.query;
+   // const validator = await dashboardValidator.dispatchedShipmentsValidator.validateAsync(req.query)
+    const result = await dashboardService.getCompaniesForGeo({companyId:companyId});
+    console.log('res',result)
+    res.status(httpStatus.OK).
+        send(
+            {
+                success: true,
+                msg: PRODUCTS.FETCHED_SUCCESS_MESSAGE,
+                data: result,
+            }
+        );
+    logger.info(`${LoggerMessages.infoMessages.exited} getGeoDashboardData`, { filepath: filePath })
+}
+
 export default {
     getSentOrdersRecords,
     getReceivedOrdersRecords,
     getBirlaFibreNames,
     getDispatchedShipmentsRecords,
     getReceivedShipmentsRecords,
-    getstocksLotforCompany
+    getstocksLotforCompany,
+    getGeoDashboardData
 }
