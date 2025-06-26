@@ -1,4 +1,4 @@
-import totalOrderDTO from "../dashboard/totalOrderDTO.js"
+
 
 class OrderStatusDTO {
   constructor(orderStatus, totalOrders, uniqueSupplierCount, totalKnits, knitsVolume,totalWoven, wovenVolume) {
