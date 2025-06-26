@@ -1241,7 +1241,7 @@ INNER JOIN vw_companies vwc ON vwc.company_key_id = sl.supplier_company_key_id
 INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = sl.company_key_id
 LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id
 WHERE 
-    sl.company_key_id = 224
+    sl.company_key_id = $companyId
     AND (sl.product_qty - sl.product_consume_qty) > 0
     AND sl.is_deleted = 0     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (s.invoice_date >= CAST($fromDate::DATE AS DATE)  
@@ -1274,7 +1274,7 @@ CROSS JOIN (
 ) p
 LEFT JOIN product pr ON pr.product_classification = c.product_classification AND pr.birla_fibre_name = p.birla_fibre_name
 LEFT JOIN stock_lots sl ON pr.product_id = sl.product_id 
-    AND sl.company_key_id = 224 
+    AND sl.company_key_id = $companyId 
     AND sl.is_deleted = 0
 LEFT JOIN product_type pt ON pt.product_type_id = pr.product_type_id
 LEFT JOIN shipment s ON s.shipment_id = sl.shipment_id
