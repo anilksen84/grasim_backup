@@ -1226,6 +1226,74 @@ GROUP BY p.birla_fibre_name;
         bind: value
     })
 }
+//s.invoice_date
+const totalCountOfStocksForCompany = async (value) => {
+    return await sequelize.query(`SELECT 
+    p.product_classification,
+    SUM(sl.product_qty - sl.product_consume_qty) AS available_product_qty,
+    SUM(sl.product_qty) AS total_product_qty,
+    SUM(sl.product_consume_qty) AS consumed_product_qty
+FROM stock_lots sl
+INNER JOIN product p ON p.product_id = sl.product_id
+INNER JOIN product_type pt ON pt.product_type_id = p.product_type_id    
+LEFT OUTER JOIN shipment s ON s.shipment_id = sl.shipment_id
+INNER JOIN vw_companies vwc ON vwc.company_key_id = sl.supplier_company_key_id
+INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = sl.company_key_id
+LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id
+WHERE 
+    sl.company_key_id = 224
+    AND (sl.product_qty - sl.product_consume_qty) > 0
+    AND sl.is_deleted = 0     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+OR (s.invoice_date >= CAST($fromDate::DATE AS DATE)  
+AND s.invoice_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+)
+GROUP BY p.product_classification
+ORDER BY p.product_classification;
+
+    `,  {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+const birlaFibreWiseTotalCountOfStocksForCompany = async (value) => {
+    return await sequelize.query(`WITH classifications AS (
+    SELECT 'Knits' AS product_classification
+    UNION ALL
+    SELECT 'Woven'
+)
+ 
+SELECT 
+    p.birla_fibre_name,
+    c.product_classification,
+    COALESCE(SUM(sl.product_qty - sl.product_consume_qty), 0) AS available_product_qty,
+    COALESCE(SUM(sl.product_qty), 0) AS total_product_qty,
+    COALESCE(SUM(sl.product_consume_qty), 0) AS consumed_product_qty
+FROM classifications c
+CROSS JOIN (
+    SELECT DISTINCT birla_fibre_name FROM product
+) p
+LEFT JOIN product pr ON pr.product_classification = c.product_classification AND pr.birla_fibre_name = p.birla_fibre_name
+LEFT JOIN stock_lots sl ON pr.product_id = sl.product_id 
+    AND sl.company_key_id = 224 
+    AND sl.is_deleted = 0
+LEFT JOIN product_type pt ON pt.product_type_id = pr.product_type_id
+LEFT JOIN shipment s ON s.shipment_id = sl.shipment_id
+LEFT JOIN vw_companies vwc ON vwc.company_key_id = sl.supplier_company_key_id
+LEFT JOIN vw_companies vwc1 ON vwc1.company_key_id = sl.company_key_id
+LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id
+WHERE 
+         ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+OR (s.invoice_date >= CAST($fromDate::DATE AS DATE)  
+AND s.invoice_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+)
+GROUP BY p.birla_fibre_name, c.product_classification
+ORDER BY p.birla_fibre_name, c.product_classification;
+
+    `,  {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
 export default {
   
     getSentOrderknitsStatus,
@@ -1257,5 +1325,7 @@ export default {
     getReceivedShipmentsWovenStatus,
     birlaFibreWiseCountReceivedShipments,
     birlaFibreWiseWovenCountReceivedShipments,
-    birlaFibreWiseKnitCountReceivedShipments
+    birlaFibreWiseKnitCountReceivedShipments,
+    totalCountOfStocksForCompany,
+    birlaFibreWiseTotalCountOfStocksForCompany
 }

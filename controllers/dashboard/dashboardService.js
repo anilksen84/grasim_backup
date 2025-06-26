@@ -6,6 +6,8 @@ import orderStatusMapper from "../../utils/dtoMapper/dashboardOrderStatusDTOMapp
 import shipmentStatusMapper from "../../utils/dtoMapper/dashboardShipmentStatusDTOMapper.js"
 import topBuyerSellerDTOMapper from '../../utils/dtoMapper/topBuyerSellerDTOMapper.js';
 import birlaWiseCountMapper from "../../utils/dtoMapper/dashboardBirlaWiseCountDTOMapper.js"
+import stockDTO from './stockDTO.js';
+import stockDTOMapper from '../../utils/dtoMapper/stockDTOMapper.js';
 
 
 
@@ -390,7 +392,7 @@ const getBirlaFibreNames = async () => {
     return await dashboardDAO.getBirlaFibreNames()
    
 }
-
+// the below function is used to fetch totalDispatched shipments, 
 const getDispatchedShipmentsRecords = async (results) => {
     if(results?.blendPercentage == ''){
         results.blendPercentage = 0
@@ -399,24 +401,18 @@ const getDispatchedShipmentsRecords = async (results) => {
         results.supplierStatus = 0
     }
     const getTotalDispatchedShipments = await dashboardDAO.getTotalDispatchedShipmentsStatus(results)
-    const totalOrdersStatus = await dashboardDAO.uniqueSellerCount(results)
+    const totalSellerCount = await dashboardDAO.uniqueSellerCount(results)
     const totalKnitsStatus = (results?.productClassification == 'Woven') ? [] : await dashboardDAO.getDispatchShipmentsknitsStatus(results)
     const totalWovenStatus = (results?.productClassification == 'Knit') ? [] : await dashboardDAO.getDispatchShipmentsWovenStatus(results)
-    
-    // //const totalSuppliersCount = await dashboardDAO.uniqueSuppliersCount(results)
     const birlaWiseCount = await dashboardDAO.birlaFibreWiseCountDispatchedShipments(results)
-    //console.log('totalWovenStatus',birlaWiseCount)
     const birlaWiseWovenCount = (results?.productClassification == 'Knit') ? [] : await dashboardDAO.birlaFibreWiseWovenCountDispatchedShipments(results)
     const birlawiseKnitsCount = (results?.productClassification == 'Woven') ? [] : await dashboardDAO.birlaFibreWiseKnitCountDispatchedShipments(results)
-    // const getTopBuyerNames = await dashboardDAO.getTopBuyerNames(results)
-    // const getTopSupplierNames = await dashboardDAO.getTopSupplierNames(results)
-
     const obj7 = getTotalDispatchedShipments.reduce((acc, curr) => {
         acc[curr.status] = curr;
         return acc;
     }, {});
 
-    const obj1 = totalOrdersStatus.reduce((acc, curr) => {
+    const obj1 = totalSellerCount.reduce((acc, curr) => {
         acc[curr.status] = curr;
         return acc;
     }, {});
@@ -527,8 +523,6 @@ const getDispatchedShipmentsRecords = async (results) => {
 
 
     const shipmentDTO = Object.values(obj7).map(ship => new shipmentStatusMapper().map(ship));
-   // const topBuyer = Object.values(getTopBuyerNames).map(order => new topBuyerSellerDTOMapper().map(order));
-   // const topSeller = Object.values(getTopSupplierNames).map(order => new topBuyerSellerDTOMapper().map(order));
     const birlaCountDTO = Object.values(obj4).map(birla => new birlaWiseCountMapper().map(birla));
     const birlaKnitCountDTO = Object.values(obj5).map(birla => new birlaWiseCountMapper().map(birla));
     const birlaWovenCountDTO = Object.values(obj6).map(birla => new birlaWiseCountMapper().map(birla));
@@ -556,19 +550,8 @@ const getDispatchedShipmentsRecords = async (results) => {
         return acc;
       }, {});
 
-
-
-    // obj7.total.total_knits = parseInt((obj7.ShipmentReceived && obj7.ShipmentReceived.total_knits) ? obj7.ShipmentReceived.total_knits : 0)  + parseInt((obj1.Rejected && obj1.Rejected.total_knits)?obj1.Rejected.total_knits:0) + parseInt((obj1.Cancelled && obj1.Cancelled.total_knits)?obj1.Cancelled.total_knits:0);
-    // obj1.total.knits_volume = parseInt((obj1.ShipmentReceived && obj1.ShipmentReceived.knits_volume)?obj1.ShipmentReceived.knits_volume:0)  + parseInt((obj1.Rejected && obj1.Rejected.knits_volume)?obj1.Rejected.knits_volume:0) + parseInt((obj1.Cancelled && obj1.Cancelled.knits_volume)?obj1.Cancelled.knits_volume:0);
-    // obj1.total.total_woven = (parseInt((obj1.ShipmentReceived && obj1.ShipmentReceived.total_woven)?obj1.ShipmentReceived.total_woven:0)  + parseInt((obj1.Rejected && obj1.Rejected.total_woven)?obj1.Rejected.total_woven:0) + parseInt((obj1.Cancelled && obj1.Cancelled.total_woven)?obj1.Cancelled.total_woven:0));
-    // obj1.total.woven_volume = (parseInt((obj1.ShipmentReceived && obj1.ShipmentReceived.woven_volume)?obj1.ShipmentReceived.woven_volume:0)  + parseInt((obj1.Rejected && obj1.Rejected.woven_volume)?obj1.Rejected.woven_volume:0) + parseInt((obj1.Cancelled && obj1.Cancelled.woven_volume)?obj1.Cancelled.woven_volume:0));
-    
-
     return {
         totalShipments:shipmentStatusCount,
-        //shipmentStatus:obj1,
-       // knitsStatus: obj2,
-       // wovenStatus: obj3,
         birlaWiseCount:birlaStatusCount,
         birlawiseKnitsCount:birlaKnitStatusCount,
         birlaWiseWovenCount:birlaWovenStatusCount,
@@ -583,7 +566,7 @@ const getReceivedShipmentsRecords = async (results) => {
         results.supplierStatus = 0
     }
     const getTotalDispatchedShipments = await dashboardDAO.getTotalReceivedShipmentsStatus(results)
-    const totalOrdersStatus = await dashboardDAO.uniqueBuyerCount(results)
+    const totalSellerCount = await dashboardDAO.uniqueBuyerCount(results)
     const totalKnitsStatus = await dashboardDAO.getReceivedShipmentsknitsStatus(results)
     const totalWovenStatus = await dashboardDAO.getReceivedShipmentsWovenStatus(results)
     // //const totalSuppliersCount = await dashboardDAO.uniqueSuppliersCount(results)
@@ -594,7 +577,7 @@ const getReceivedShipmentsRecords = async (results) => {
     // const getTopBuyerNames = await dashboardDAO.getTopBuyerNames(results)
     // const getTopSupplierNames = await dashboardDAO.getTopSupplierNames(results)
 
-    const obj1 = totalOrdersStatus.reduce((acc, curr) => {
+    const obj1 = totalSellerCount.reduce((acc, curr) => {
         acc[curr.status] = curr;
         return acc;
     }, {});
@@ -740,7 +723,7 @@ const getReceivedShipmentsRecords = async (results) => {
        }, {});
     return {
         totalShipments:shipmentStatusCount,
-        //shipmentStatus:obj1,
+        shipmentStatus:obj1,
        // knitsStatus: obj2,
        // wovenStatus: obj3,
         birlaWiseCount:birlaStatusCount,
@@ -748,10 +731,51 @@ const getReceivedShipmentsRecords = async (results) => {
         birlaWiseWovenCount:birlaWovenStatusCount,
       };
 }
+
+
+// Async function to fetch and organize stock lot data for a given company
+const getstocksLotforCompany = async (results) => {
+
+    // Fetch total stock data for the company
+    const getTotalStock = await dashboardDAO.totalCountOfStocksForCompany(results);
+    console.log("KHANS", getTotalStock);
+
+    // Fetch stock data grouped by Birla fibre name
+    const birlaWiseCount = await dashboardDAO.birlaFibreWiseTotalCountOfStocksForCompany(results);
+    console.log("KHANS1234", birlaWiseCount);
+
+    // Convert total stock array into an object keyed by 'getTotalStock' (property of each item)
+    const obj1 = getTotalStock.reduce((acc, curr) => {
+        acc[curr.getTotalStock] = curr;
+        return acc;
+    }, {});
+
+    // Map total stock data to DTOs using stockDTOMapper
+    const totalStockCount = getTotalStock.map(order => new stockDTOMapper().map(order));
+
+    // Map Birla-wise stock data to DTOs
+    const totoalBirlaWiseCount = birlaWiseCount.map(order => new stockDTOMapper().map(order));
+
+    // Convert Birla-wise DTOs into an object keyed by 'birlaFibreName'
+    const obj2 = totoalBirlaWiseCount.reduce((acc, curr) => {
+        acc[curr.birlaFibreName] = curr;
+        return acc;
+    }, {});
+    console.log("KHANS1234", totoalBirlaWiseCount);
+
+    // Return the formatted result
+    return {
+        totalStockCount,
+        birlaWiseTotalCount: obj2
+    };
+};
+
+
 export default {
     getSentOrdersRecords,
     getReceivedOrdersRecords,
     getBirlaFibreNames,
     getDispatchedShipmentsRecords,
-    getReceivedShipmentsRecords
+    getReceivedShipmentsRecords,
+    getstocksLotforCompany
 }
