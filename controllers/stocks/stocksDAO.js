@@ -205,10 +205,30 @@ const getStocklotsDownload = async(results)=>{
         sl.lot_number,
         p.product_name,
         pt.product_type_name,
-        (sl.product_qty - sl.product_consume_qty) as product_qty,
-        sl.product_qty as invoice_qty,
-        sl.product_consume_qty,
+       -- (sl.product_qty - sl.product_consume_qty) as product_qty,
+       -- sl.product_qty as invoice_qty,
+       -- sl.product_consume_qty,
         sl.product_uom,
+        CASE       
+        when sl.product_uom = 'kg' then (sl.product_qty - sl.product_consume_qty)/1000   
+        ELSE (sl.product_qty - sl.product_consume_qty)
+        END AS product_qty,
+
+        CASE       
+        when sl.product_uom = 'kg' then (sl.product_consume_qty)/1000   
+        ELSE sl.product_consume_qty
+        END AS product_consume_qty,
+
+        CASE       
+        when sl.product_uom = 'kg' then (sl.product_qty)/1000   
+        ELSE sl.product_qty
+        END AS invoice_qty,
+
+        CASE       
+        when sl.product_uom = 'kg' then 'Metric Ton'   
+        ELSE sl.product_uom
+        END AS product_uom ,
+
         sl.blend_percentage,
         sl.product_source,
         sl.created_date,
