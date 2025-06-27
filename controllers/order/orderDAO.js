@@ -485,7 +485,7 @@ const getOrderCompanyKeyId = async (value) => {
 }
 
 const getIncomingOrders = async (value) => {
-    console.log("mmmmmmmmmmmmmmmmmmmmmmmmmmm",value)
+   // console.log("mmmmmmmmmmmmmmmmmmmmmmmmmmm",value)
     
     // AND    //why are we using dbParamText? Below code not included in the API for now need to confirm with Anil sir
     // (		$dbParamText IS NULL 
@@ -664,8 +664,10 @@ const getIncomingOrdersCount = async (value) => {
     );
     return result;
 }
+
+//converted Product Qty and Porduct UOM KG to Metric Ton - 20-06-25
 const downloadIncomingOrders = async (value) => {
-    console.log("llllllllllllllll",value)
+    //console.log("llllllllllllllll",value)
     // AND    //why are we using dbParamText? Below code not included in the API for now need to confirm with Anil sir
     // (		$dbParamText IS NULL 
     //     OR (
@@ -724,8 +726,18 @@ const downloadIncomingOrders = async (value) => {
         p.birla_fibre_name,
         p.product_classification,
         op.product_description,
-        op.product_qty,
-        op.product_uom,
+       -- op.product_qty,
+       CASE       
+	    when op.product_uom = 'kg' then (op.product_qty)/1000   
+	    ELSE op.product_qty
+        END AS product_qty,
+
+        CASE       
+	    when op.product_uom = 'kg' then 'Metric Ton'   
+	    ELSE op.product_uom
+        END AS product_uom,
+
+       -- op.product_uom,
         op.blend_percentage,
         p.count_value,
         p.birla_fibre_name,
@@ -736,8 +748,17 @@ const downloadIncomingOrders = async (value) => {
          o1.order_number as linked_order_number,
                 vwc2.company_name as linked_buyer_name,
                 p1.product_name as linked_buyer_product_name,
-                op1.product_qty as linked_buyer_product_qty,
-                op1.product_uom as linked_buyer_product_uom
+               -- op1.product_qty as linked_buyer_product_qty,
+               -- op1.product_uom as linked_buyer_product_uom
+                CASE       
+                when op1.product_uom = 'kg' then (op1.product_qty)/1000   
+                ELSE op1.product_qty
+                END AS linked_buyer_product_qty,
+        
+                CASE       
+                when op1.product_uom = 'kg' then 'Metric Ton'   
+                ELSE op1.product_uom
+                END AS linked_buyer_product_uom 
 
     
 FROM orders
@@ -761,7 +782,7 @@ LEFT JOIN product p1 ON p1.product_id = op1.product_id
 
 WHERE 
 orders.supplier_company_key_id = ANY($orderCompanyKeyIds::int[])
-    AND orders.is_deleted = 0 
+    AND orders.is_deleted = 0 AND op.product_uom != ''
     AND (orders.order_status != 'Open')
     AND (	$searchText :: varchar is NULL 
        OR vwc.company_name ILIKE  concat('%', $searchText::varchar, '%')
@@ -798,7 +819,7 @@ orders.supplier_company_key_id = ANY($orderCompanyKeyIds::int[])
 }
 
 const getOutgoingOrders = async (value) => {
-   // console.log(value)
+    console.log(value)
     // AND    //why are we using dbParamText? Need to confirm with Anil sir about its functionality.
     const result = await sequelize.query(
         `SELECT *
@@ -979,6 +1000,7 @@ const getOutgoingOrdersCount = async (value) => {
     );
     return result;
 }
+//Converted Product Qty and Product UOM KG to Metric Ton - 20-06-25
 const downloadOutgoingOrders = async (value) => {
     //why are we using dbParamText? dbParamText code not included in the API for now need to confirm with Anil sir
     const result = await sequelize.query(
@@ -1016,8 +1038,17 @@ const downloadOutgoingOrders = async (value) => {
         orders.is_read,
         p.product_name,
         op.product_description,
-        op.product_qty,
-        op.product_uom,
+        -- op.product_qty,
+        -- op.product_uom,
+        CASE       
+	    when op.product_uom = 'kg' then (op.product_qty)/1000   
+	    ELSE op.product_qty
+        END AS product_qty,
+
+        CASE       
+	    when op.product_uom = 'kg' then 'Metric Ton'   
+	    ELSE op.product_uom
+        END AS product_uom,
         op.blend_percentage,
         p.count_value,
         p.birla_fibre_name,
@@ -1028,8 +1059,17 @@ const downloadOutgoingOrders = async (value) => {
         o1.order_number as linked_order_number,
                 vwc2.company_name as linked_buyer_name,
                 p1.product_name as linked_buyer_product_name,
-                op1.product_qty as linked_buyer_product_qty,
-                op1.product_uom as linked_buyer_product_uom
+              --  op1.product_qty as linked_buyer_product_qty,
+              --  op1.product_uom as linked_buyer_product_uom
+                CASE       
+                when op1.product_uom = 'kg' then (op1.product_qty)/1000   
+                ELSE op1.product_qty
+                END AS linked_buyer_product_qty,
+        
+                CASE       
+                when op1.product_uom = 'kg' then 'Metric Ton'   
+                ELSE op1.product_uom
+                END AS linked_buyer_product_uom 
     
 FROM orders
 
@@ -1051,7 +1091,7 @@ LEFT JOIN product p1 ON p1.product_id = op1.product_id
 
 WHERE 
     orders.order_company_key_id  = ANY($orderCompanyKeyIds::int[])
-    AND orders.is_deleted = 0 
+    AND orders.is_deleted = 0 AND op.product_uom != ''
      AND (
                     $searchText::varchar = ''
         OR vwc.company_name ILIKE  concat('%', $searchText::varchar, '%')
