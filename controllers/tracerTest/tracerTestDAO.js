@@ -170,6 +170,9 @@ const getAllTracerTRF = async (values) => {
     pt.product_type_name,
     tracer_trf.yarn_type,
     tracer_trf.not_verified_reason_text,
+        tracer_trf.product_classification,
+      tracer_trf.finish_fabric_quantity,
+      tracer_trf.comments,
     --bf.birla_fibre_id,
     (SELECT birla_fibre_id from birla_fibre_list WHERE fibre_name= tracer_trf.birla_fibre AND is_deleted = 0 limit 1) as birla_fibre_id,
     (CASE 
@@ -354,6 +357,9 @@ const getTracerTRFListForNonBrand = async (values) => {
       pt.product_type_name,
       trf1.document_name,
       trf1.document_file_name,
+      tracer_trf.product_classification,
+      tracer_trf.finish_fabric_quantity,
+      tracer_trf.comments,
       --bf.birla_fibre_id,
       (SELECT birla_fibre_id from birla_fibre_list WHERE fibre_name= tracer_trf.birla_fibre AND is_deleted = 0 limit 1) as birla_fibre_id,
       (CASE 
@@ -771,6 +777,9 @@ const getTrfByTracerId = async (values) => {
   tracer_trf.yarn_type,
   tracer_trf.from_date, 
   tracer_trf.save_as_draft, 
+  tracer_trf.product_classification,
+  tracer_trf.finish_fabric_quantity,
+  tracer_trf.comments,
   crm.company_role_id,
   bf.birla_fibre_id
 FROM tracer_trf
@@ -1132,6 +1141,9 @@ const uspGetDownloadTrfVcp = async (values) => {
         tracer_trf.other_claimed_composition_text2,
         tracer_trf.other_claimed_composition_text3,
         tracer_trf.other_claimed_composition_text4,
+        tracer_trf.product_classification,
+        tracer_trf.comments,
+        tracer_trf.finish_fabric_quantity,
         pt.product_type_name,
         tracer_trf.warp_weft_blend,
         tracer_trf.warp_weft_c,
@@ -1313,6 +1325,9 @@ const getTracerTRFListForBrand = async (values) => {
     tracer_trf.production_date,
     tracer_trf.from_date,
     tracer_trf.save_as_draft,
+    tracer_trf.product_classification,
+  tracer_trf.finish_fabric_quantity,
+  tracer_trf.comments,
     -- bf.birla_fibre_id,
     (SELECT birla_fibre_id from birla_fibre_list WHERE fibre_name= tracer_trf.birla_fibre AND is_deleted = 0 limit 1) as birla_fibre_id,
     (CASE 
@@ -1427,6 +1442,9 @@ const downloadBrandTrf = async (values) => {
 	  tracer_trf.warp_weft_width,
     tracer_trf.product_details,
 	  tracer_trf.yarn_type,
+    tracer_trf.product_classification,
+    tracer_trf.comments,
+    tracer_trf.finish_fabric_quantity,
     --tracer_trf.created_date,
     TO_CHAR(tracer_trf.created_date, 'DD-MON-YYYY') as created_date,
     --tracer_trf.shortlist_date,
@@ -1600,6 +1618,9 @@ const downloadTrf = async (values) => {
   ttf.other_claimed_composition_text2,
   ttf.other_claimed_composition_text3,
   ttf.other_claimed_composition_text4,
+  ttf.product_classification,
+  ttf.comments,
+  ttf.finish_fabric_quantity,
   --ttf.created_date,
   TO_CHAR(ttf.created_date, 'DD-MON-YYYY') as created_date,
   --ttf.shortlist_date,
@@ -1789,11 +1810,11 @@ const createTRF = async (values) => {
   (trf_id,invoice_number,company_name,company_address,birla_fibre, product_type_id, fabric_order_number, brand_name,sanitized_brandame,other_brandname, sample_batch_no, garmenter, other_garmentname,finished_fabric_manufacturer,other_ffmname,
     greige_fabric_manufacturer,other_gfmname, spinner,other_spinnername, claimed_composition, warp_weft, fabric_gsm , company_key_id,created_by,tracer_region, production_date, product_details,notify_users_email,reference_no,claimed_composition1,
     claimed_composition2,claimed_composition3,claimed_composition4,claimed_composition_text1,claimed_composition_text2,claimed_composition_text3,claimed_composition_text4,other_claimed_composition_text1,other_claimed_composition_text2,other_claimed_composition_text3,
-    other_claimed_composition_text4,warp_weft_blend,warp_weft_c,warp_weft_width,yarn_type,from_date, save_as_draft)
+    other_claimed_composition_text4,warp_weft_blend,warp_weft_c,warp_weft_width,yarn_type,from_date, save_as_draft, product_classification,finish_fabric_quantity,comments)
   VALUES ($trf_id, $invoice_number, $company_name,  COALESCE($company_address,(SELECT company_address from company where company_id = $company_key_id)), $birla_fibre, $product_type_id , $fabric_order_number , $brand_name ,$sanitized_brandame, $other_brandname ,
     $sample_batch_no, $garmenter , $other_garmentname,$finished_fabric_manufacturer,$other_ffmname, $greige_fabric_manufacturer, $other_gfmname, $spinner ,$other_spinnername , $claimed_composition , $warp_weft , $fabric_gsm  , $company_key_id, $created_by,$tracer_region,$production_date,$product_details,$notify_users_email,$reference_no,
     $claimed_composition1,$claimed_composition2,$claimed_composition3,$claimed_composition4,$claimed_composition_text1,$claimed_composition_text2,$claimed_composition_text3,$claimed_composition_text4,
-    $other_claimed_composition_text1,$other_claimed_composition_text2,$other_claimed_composition_text3,$other_claimed_composition_text4,$warp_weft_blend,$warp_weft_c,$warp_weft_width,$yarn_type,$from_date, $save_as_draft);`,
+    $other_claimed_composition_text1,$other_claimed_composition_text2,$other_claimed_composition_text3,$other_claimed_composition_text4,$warp_weft_blend,$warp_weft_c,$warp_weft_width,$yarn_type,$from_date, $save_as_draft, $product_classification,$finish_fabric_quantity,$comments);`,
     {
       type: QueryTypes.INSERT,
       bind: values,
@@ -1861,7 +1882,10 @@ const editTRF = async (values) => {
       from_date = $from_date,
       save_as_draft = $save_as_draft,
       modified_date = now(),
-      sanitized_brandame = $sanitized_brandame
+      sanitized_brandame = $sanitized_brandame,
+      product_classification = $product_classification,
+      comments = $comments,
+      finish_fabric_quantity = $finish_fabric_quantity
     WHERE trf_id = $trf_id;`,
     {
       type: QueryTypes.UPDATE,

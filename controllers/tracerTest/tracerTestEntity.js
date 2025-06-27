@@ -67,6 +67,9 @@ class tracerTestEntity {
   yarn_type;
   from_date;
   save_as_draft;
+  product_classification;
+  finish_fabric_quantity;
+  comments;
 }
 
 export default tracerTestEntity;

@@ -61,6 +61,9 @@ const validateForCreateTRF = Joi.object().keys({
   documentFileName: Joi.string().allow("").trim(),
   saveAsDraft: Joi.number(),
   userId: Joi.number().greater(0),
+  productClassification: Joi.string().required(),
+  finishFabricQuantity: Joi.number().allow("").default(0),
+  comments: Joi.string().allow("").default("").trim(),
 });
 
 // VALIDATOR FOR createTracerTest CONTROLLER FOR createTRFDocument SERVICE
@@ -132,6 +135,10 @@ const validateForEditTRF = Joi.object().keys({
   documentFileName: Joi.string().allow("").trim(),
   saveAsDraft: Joi.number(),
   userId: Joi.number().required(),
+  // added the 3 fields in validation 
+  productClassification: Joi.string().required(),
+  finishFabricQuantity: Joi.number().allow("").default(0),
+  comments: Joi.string().allow("").default("").trim(),
 });
 
 // VALIDATOR FOR editTracerTest CONTROLLER FOR editTRFDocument SERVICE

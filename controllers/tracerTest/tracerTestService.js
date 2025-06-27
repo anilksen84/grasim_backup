@@ -141,7 +141,7 @@ const downloadTrfVcp = async (values) => {
       tracer_region: resp[i].tracer_region != null ? resp[i].tracer_region : "",
       created_date: resp[i].created_date != null ? resp[i].created_date : "",
       modified_date: resp[i].modified_date != null ? resp[i].modified_date : "",
-      from_date: resp[i].from_date != '' || resp[i].from_date != null ? resp[i] : "",
+      from_date: resp[i].from_date != '' || resp[i].from_date != null ? resp[i].from_date : "",
       production_date: resp[i].production_date != null ? resp[i].production_date : "",
       tested_date: resp[i].tested_date != null ? resp[i].tested_date : "",
       notify_users_email: resp[i].notify_users_email != null ? resp[i].notify_users_email : "",
@@ -172,6 +172,10 @@ const downloadTrfVcp = async (values) => {
       other_claimed_composition_text4: resp[i].other_claimed_composition_text4 != null && resp[i].other_claimed_composition_text4 != undefined ? resp[i].other_claimed_composition_text4 : "",
       claimed_composition4: resp[i].claimed_composition4 != null && resp[i].claimed_composition4 != undefined ? resp[i].claimed_composition4 : "",
       claimed_composition_text1: resp[i].claimed_composition_text1 != null && resp[i].claimed_composition_text1 != undefined ? resp[i].claimed_composition_text1 : "",
+      // added the below 3 fields to fetch in excel report 
+      product_classification: resp[i].product_classification != null ? resp[i].product_classification : "",
+      finish_fabric_quantity: resp[i].finish_fabric_quantity != '' || resp[i].finish_fabric_quantity != null ? resp[i].finish_fabric_quantity : "",
+      comments: resp[i].comments != null ? resp[i].comments : "",
     }
     resultArray.push(objValue)
   }
@@ -240,7 +244,7 @@ const downloadTrf = async (values) => {
       tracer_region: resp[i].tracer_region != null ? resp[i].tracer_region : "",
       created_date: resp[i].created_date != null ? resp[i].created_date : "",
       modified_date: resp[i].modified_date != null ? resp[i].modified_date : "",
-      from_date: resp[i].from_date != '' || resp[i].from_date != null ? resp[i]?.from_date : "",
+      from_date: resp[i].from_date != '' || resp[i].from_date != null ? resp[i].from_date : "",
       production_date: resp[i].production_date != null ? resp[i].production_date : "",
       tested_date: resp[i].tested_date != null ? resp[i].tested_date : "",
       tested_by: resp[i].tested_by !=null ? resp[i].tested_by : "",
@@ -272,6 +276,10 @@ const downloadTrf = async (values) => {
       other_claimed_composition_text4: resp[i].other_claimed_composition_text4 != null && resp[i].other_claimed_composition_text4 != undefined ? resp[i].other_claimed_composition_text4 : "",
       claimed_composition4: resp[i].claimed_composition4 != null && resp[i].claimed_composition4 != undefined ? resp[i].claimed_composition4 : "",
       claimed_composition_text1: resp[i].claimed_composition_text1 != null && resp[i].claimed_composition_text1 != undefined ? resp[i].claimed_composition_text1 : "",
+      // added the below 3 fields to fetch in excel report
+      product_classification: resp[i].product_classification != null ? resp[i].product_classification : "",
+      finish_fabric_quantity: resp[i].finish_fabric_quantity != '' || resp[i].finish_fabric_quantity != null ? resp[i].finish_fabric_quantity : "",
+      comments: resp[i].comments != null ? resp[i].comments : "",
     }
     resultArray.push(objValue)
   }
@@ -327,7 +335,7 @@ const downloadBrandTrf = async (values) => {
       tracer_region: resp[i].tracer_region != null ? resp[i].tracer_region : "",
       created_date: resp[i].created_date != null ? resp[i].created_date : "",
       modified_date: resp[i].modified_date != null ? resp[i].modified_date : "",
-      from_date: resp[i].from_date != '' || resp[i].from_date != null ? resp[i] : "",
+      from_date: resp[i].from_date != '' || resp[i].from_date != null ? resp[i].from_date : "",
       production_date: resp[i].production_date != null ? resp[i].production_date : "",
       tested_date: resp[i].tested_date != null ? resp[i].tested_date : "",
       notify_users_email: resp[i].notify_users_email != null ? resp[i].notify_users_email : "",
@@ -358,6 +366,10 @@ const downloadBrandTrf = async (values) => {
       other_claimed_composition_text4: resp[i].other_claimed_composition_text4 != null && resp[i].other_claimed_composition_text4 != undefined ? resp[i].other_claimed_composition_text4 : "",
       claimed_composition4: resp[i].claimed_composition4 != null && resp[i].claimed_composition4 != undefined ? resp[i].claimed_composition4 : "",
       claimed_composition_text1: resp[i].claimed_composition_text1 != null && resp[i].claimed_composition_text1 != undefined ? resp[i].claimed_composition_text1 : "",
+      // added the below 3 fields to fetch in excel report
+      product_classification: resp[i].product_classification != null ? resp[i].product_classification : "",
+      finish_fabric_quantity: resp[i].finish_fabric_quantity != '' || resp[i].finish_fabric_quantity != null ? resp[i].finish_fabric_quantity : "",
+      comments: resp[i].comments != null ? resp[i].comments : "",
     }
     resultArray.push(objValue)
   }
