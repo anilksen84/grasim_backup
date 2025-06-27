@@ -1925,7 +1925,7 @@ const editTRF = async (values) => {
       save_as_draft = $save_as_draft,
       modified_date = now(),
       sanitized_brandame = $sanitized_brandame,
-      is_submitted = 0
+      is_submitted = 0,
       product_classification = $product_classification,
       comments = $comments,
       finish_fabric_quantity = $finish_fabric_quantity
