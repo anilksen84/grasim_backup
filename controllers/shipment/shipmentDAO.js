@@ -2992,6 +2992,7 @@ const getOutgoingShipments = async (
 			vwc1.parent_company_id as seller_parent_company_id,
 			pc.company_name as seller_parent_company_name,
 			o.order_number as linked_PO,
+      o.order_id,
 			shipment.buyer_company_key_id,
 			shipment.seller_company_bu_id,
 			shipment.buyer_company_bu_id,
