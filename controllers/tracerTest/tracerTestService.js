@@ -524,6 +524,14 @@ const createTRFDocument = async (values) => {
   await tracerTestDAO.createTRFDocument(values);
 };
 
+//Service to duplicate TRF based on trf_id
+const duplicateTrf = async (values) => {
+  const trfId = await commonFunctions.getNewIdToInsert({ id_column_name: `trf_id`, table_name: `tracer_trf` });
+  await tracerTestDAO.duplicateTrf({ trf_id: values.trf_id });
+  values.trf_id = (trfId[0].max) + 1;
+  return values.trf_id;
+};
+
 /*---------------------------PUT SERVICES---------------------------*/
 
 //Service to UPDATE a TRF details
@@ -727,5 +735,6 @@ export default {
   downloadTrf,
   trfVerify,
   downloadBrandTrf,
-  getTracerTRFListForBrand
+  getTracerTRFListForBrand,
+  duplicateTrf
 }

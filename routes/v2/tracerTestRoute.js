@@ -15,6 +15,9 @@ tracerTests.get("/:id", tracerTestController.getAllTracerTRFById);
 // API ENDPOINT TO CREATE TRF AND TRF DOCUMENTS
 tracerTests.post("/", tracerTestController.createTracerTest);
 
+// API ENDPOINT TO DUPLICATE TRF
+tracerTests.post("/duplicate-trf/:id", tracerTestController.duplicateTracerTest);
+
 /*---------------------------PUT EndPoints---------------------------*/
 
 // API ENDPOINT TO EDIT TRF

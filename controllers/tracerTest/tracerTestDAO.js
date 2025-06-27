@@ -1833,6 +1833,48 @@ const createTRFDocument = async (values) => {
     }
   );
 };
+
+//DAO to Duplicate a TRF
+const duplicateTrf = async (values) => {
+  const response = await sequelize.query(
+    `INSERT INTO tracer_trf (
+      trf_id, company_name, company_address, reference_courier_id, invoice_number, birla_fibre, 
+      product_type_id, fabric_order_number, brand_name, sample_batch_no, garmenter, 
+      finished_fabric_manufacturer, greige_fabric_manufacturer, spinner, claimed_composition, warp_weft, 
+      fabric_gsm, courier_id, sample_no, is_rejected, is_shortlisted, remarks, is_deleted, 
+      is_submitted, is_verified, company_key_id, created_date, created_by, modified_date, modified_by, 
+      tested_date, test_reference_number, production_date, product_details, notify_users_email, tracer_region, 
+      reference_no, tested_by, other_brandname, other_garmentname, other_ffmname, other_gfmname, other_spinnername, 
+      shortlist_date, courier_date, is_reject_reason, reject_reason_text, reject_remark, not_verified_reason_text, 
+      sanitized_brandame, claimed_composition1, claimed_composition2, claimed_composition3, claimed_composition4, 
+      claimed_composition_text1, claimed_composition_text2, claimed_composition_text3, claimed_composition_text4, 
+      other_claimed_composition_text1, other_claimed_composition_text2, other_claimed_composition_text3, 
+      other_claimed_composition_text4, warp_weft_blend, warp_weft_width, warp_weft_c, yarn_type, 
+      from_date, save_as_draft, is_save_as_draft_delete, save_as_draft_delete_date
+    )
+    SELECT 
+      (SELECT MAX(trf_id) FROM tracer_trf) + 1, company_name, company_address, reference_courier_id, 
+      invoice_number, birla_fibre, product_type_id, fabric_order_number, brand_name, sample_batch_no, 
+      garmenter, finished_fabric_manufacturer, greige_fabric_manufacturer, spinner, claimed_composition, warp_weft, 
+      fabric_gsm, NULL, sample_no, 0, 0, remarks, 0, 
+      0, 0, company_key_id, now(), created_by, NULL, NULL, 
+      NULL, NULL, NULL, product_details, notify_users_email, tracer_region, 
+      reference_no, NULL, other_brandname, other_garmentname, other_ffmname, other_gfmname, other_spinnername, 
+      NULL, NULL, 0, NULL, NULL, NULL, 
+      sanitized_brandame, claimed_composition1, claimed_composition2, claimed_composition3, claimed_composition4, 
+      claimed_composition_text1, claimed_composition_text2, claimed_composition_text3, claimed_composition_text4, 
+      other_claimed_composition_text1, other_claimed_composition_text2, other_claimed_composition_text3, 
+      other_claimed_composition_text4, warp_weft_blend, warp_weft_width, warp_weft_c, yarn_type, 
+      NULL, 1, 0, NULL
+    FROM tracer_trf
+    WHERE trf_id = $trf_id;`,
+    {
+      type: QueryTypes.INSERT,
+      bind: values,
+    }
+  );
+};
+
 /*---------------------------DAO'S FOR UDATE---------------------------*/
 
 //DAO to UPDATE a TRF details
@@ -1883,6 +1925,7 @@ const editTRF = async (values) => {
       save_as_draft = $save_as_draft,
       modified_date = now(),
       sanitized_brandame = $sanitized_brandame,
+      is_submitted = 0
       product_classification = $product_classification,
       comments = $comments,
       finish_fabric_quantity = $finish_fabric_quantity
@@ -2191,5 +2234,6 @@ export default {
   downloadBrandTrfCount,
   uspGetDownloadTrfVcpCount,
   getTracerTRFListForBrand,
-  deleteSaveAsDraftTRF
+  deleteSaveAsDraftTRF,
+  duplicateTrf
 };

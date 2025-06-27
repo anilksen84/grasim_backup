@@ -282,6 +282,15 @@ const validateDownloadBrandTrf = Joi.object().keys({
   birlaList: Joi.string().allow(''),
 });
 
+// Validator for validating the keys, when the duplicate trf api is called
+const validateForDuplicateTrf = Joi.object().keys({
+  companyKeyId: Joi.number().required(),
+  userId: Joi.number().required(),
+  trfId: Joi.number().required(),
+  documentName: Joi.string().allow("").trim(),
+  documentFileName: Joi.string().allow("").trim(),
+});
+
 export default {
   validateForCreateTRF,
   validateForCreateTRFDoc,
@@ -302,4 +311,5 @@ export default {
   validateForTRFListByCompanyKeyId,
   validateForNotVerifyTRF,
   validateDownloadBrandTrf,
+  validateForDuplicateTrf
 };
