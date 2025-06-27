@@ -75,6 +75,9 @@ class tracerTestEntityMapper extends IEntityMapper {
     tracerTestEntity.yarn_type = data.yarnType;
     tracerTestEntity.from_date = data.fromDate;
     tracerTestEntity.save_as_draft = data.saveAsDraft;
+    tracerTestEntity.product_classification = data.productClassification;
+    tracerTestEntity.finish_fabric_quantity = data.finishFabricQuantity;
+    tracerTestEntity.comments = data.comments;
     return tracerTestEntity;
   }
 }

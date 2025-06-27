@@ -2611,6 +2611,7 @@ const getChildCompanyIdFromParentCompanyId = async (id) => {
   );
 };
 
+// Converted Prodcut UOM,Product Qty and Recevied Product Qty KG to Metric Ton - 22-06-25
 const downloadIncomingShipments = async (
   buyerCompanyId,
   searchText,
@@ -2618,7 +2619,7 @@ const downloadIncomingShipments = async (
   toDate,
   birlaProduct,
   blendPercent
-) => { console.log("mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm00000000000000",buyerCompanyId,birlaProduct,blendPercent)
+) => { //console.log("mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm00000000000000",buyerCompanyId,birlaProduct,blendPercent)
   return await sequelize.query(
     `SELECT 	shipment.shipment_id,
                                     shipment.invoice_number,
@@ -2657,11 +2658,24 @@ const downloadIncomingShipments = async (
                                     p.product_classification,
                                     p.count_value,
                                     sp.product_description,
-                                    sp.product_qty,
-                                    sp.product_uom,
+                                   -- sp.product_qty,
+                                   -- sp.product_uom,
+                                    CASE       
+                                    when sp.product_uom = 'kg' then (sp.product_qty)/1000   
+                                    ELSE sp.product_qty
+                                      END AS product_qty,
+                              
+                                    CASE       
+                                    when sp.product_uom = 'kg' then 'Metric Ton'   
+                                    ELSE sp.product_uom
+                                      END AS product_uom,
                                    
                                     sp.blend_percentage,
-                                    sp.product_qty_received,
+                                    CASE       
+                                    when sp.product_uom = 'kg' and sp.product_qty_received > 0  then (sp.product_qty_received)/1000   
+                                    ELSE sp.product_qty_received
+                                      END AS product_qty_received,
+                                   -- sp.product_qty_received,
                                     sp.product_received_description,
                                     sl.fibre_product_names,
                                     sl.birla_fibre_names,
@@ -2717,6 +2731,7 @@ const downloadIncomingShipments = async (
   );
 };
 
+// Converted Prodcut UOM,Product Qty and Recevied Product Qty KG to Metric Ton - 22-06-25
 const downloadOutgoingShipments = async (
   sellerCompanyId,
   searchText,
@@ -2724,7 +2739,7 @@ const downloadOutgoingShipments = async (
   toDate,
   birlaProduct,
   blendPercent
-) => {   console.log('outgoingDownload',sellerCompanyId)
+) => {   //console.log('outgoingDownload',sellerCompanyId)
   return await sequelize.query(
     `SELECT 	shipment.shipment_id,
                                             shipment.invoice_number,
@@ -2764,10 +2779,24 @@ const downloadOutgoingShipments = async (
                                             p.product_classification,
                                             p.count_value,
                                             sp.product_description,
-                                            sp.product_qty,
-                                            sp.product_uom,
-                                            sp.blend_percentage,
-                                            sp.product_qty_received,
+                                           -- sp.product_qty,
+                                           -- sp.product_uom,
+                                            CASE       
+                                    when sp.product_uom = 'kg' then (sp.product_qty)/1000   
+                                    ELSE sp.product_qty
+                                      END AS product_qty,
+                              
+                                    CASE       
+                                    when sp.product_uom = 'kg' then 'Metric Ton'   
+                                    ELSE sp.product_uom
+                                      END AS product_uom,
+                                   
+                                    sp.blend_percentage,
+                                    CASE       
+                                    when sp.product_uom = 'kg' and sp.product_qty_received > 0  then (sp.product_qty_received)/1000   
+                                    ELSE sp.product_qty_received
+                                      END AS product_qty_received,
+                                           -- sp.product_qty_received,
                                             sp.product_received_description,
                                             s.invoice_number as r_invoice_number,
                                             sl.product_uom as consume_product_uom,
@@ -2963,6 +2992,7 @@ const getOutgoingShipments = async (
 			vwc1.parent_company_id as seller_parent_company_id,
 			pc.company_name as seller_parent_company_name,
 			o.order_number as linked_PO,
+      o.order_id,
 			shipment.buyer_company_key_id,
 			shipment.seller_company_bu_id,
 			shipment.buyer_company_bu_id,

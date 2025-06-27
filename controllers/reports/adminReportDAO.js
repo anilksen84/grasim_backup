@@ -560,7 +560,7 @@ ORDER BY s_no,product_qty DESC`, {
     return res
 }
 
-
+//Converted Product Qty and Product UOM KG to Metric Ton - 20-06-25
 const getAllStockProductData = async () => {
     const res = await sequelize.query(`SELECT  
             s.Invoice_number,
@@ -570,8 +570,18 @@ const getAllStockProductData = async () => {
             p.count_value,
             vwc.company_name,           
             pt.product_type_name,
-            (sl.product_qty - sl.product_consume_qty) as product_qty,
-            sl.product_uom,
+           -- (sl.product_qty - sl.product_consume_qty) as product_qty,
+          --  sl.product_uom,
+            CASE       
+                when sl.product_uom = 'kg' then (sl.product_qty - sl.product_consume_qty)/1000   
+                ELSE sl.product_qty
+                END AS product_qty,
+
+            CASE       
+                when sl.product_uom = 'kg' then 'Metric Ton'   
+                ELSE sl.product_uom
+                END AS product_uom,
+
             sl.lot_number,
             sl.blend_percentage
             
@@ -591,6 +601,7 @@ const getAllStockProductData = async () => {
     return res
 }
 
+//Converted Product Qty Recevied and Product UOM KG to Metric Ton - 20-06-25
 const getOrderShipmentData = async () => {
     const res = await sequelize.query(`SELECT 	orders.order_number, 
 			
@@ -616,8 +627,17 @@ const getOrderShipmentData = async () => {
             p.birla_fibre_name,
             p.product_classification,
             p.count_value,
-            sp.product_qty_received,
-            sp.product_uom,
+           -- sp.product_qty_received,
+           -- sp.product_uom,
+                  
+            CASE       
+                when sp.product_uom = 'kg' and sp.product_qty_received > 0  then (sp.product_qty_received)/1000   
+                ELSE sp.product_qty_received
+                END AS product_qty_received,
+            CASE       
+                when sp.product_uom = 'kg' then 'Metric Ton'   
+                ELSE sp.product_uom
+                  END AS product_uom,
             sp.product_description
             
 	FROM orders
@@ -640,6 +660,7 @@ const getOrderShipmentData = async () => {
 }
 
 // DAO to get the order data in the Admin Reports
+//Converted Product Qty and Product UOM KG to Metric Ton - 20-06-25
 const getOrderData = async () => {
     const res = await sequelize.query(`SELECT orders.order_number,  
             vwc.company_name as buyer_company_name,
@@ -649,8 +670,17 @@ const getOrderData = async () => {
            orders.order_status,
             vwc1.company_name as supplier_company_name,
             p.product_name,
-            op.product_qty as product_order_qty,
-            op.product_uom,
+           -- op.product_qty as product_order_qty,
+           -- op.product_uom,
+            CASE       
+	    when op.product_uom = 'kg' and op.product_qty > 0 then (op.product_qty)/1000   
+	    ELSE op.product_qty
+        END AS product_order_qty,
+
+        CASE       
+	    when op.product_uom = 'kg' then 'Metric Ton'   
+	    ELSE op.product_uom
+        END AS product_uom,
             op.product_description,
             TO_CHAR(orders.created_date, 'DD-MON-YYYY') as created_date,
 		   TO_CHAR(orders.modified_date, 'DD-MON-YYYY') as modified_date

@@ -34,12 +34,12 @@ const getIncomingOrders = async (companyKeyId, fromDate = '', toDate = '', searc
   let totalLength = 0
   let orderDTO = []
   const orderCompanyKeyIdArray = await orderDAO.getOrderCompanyKeyId({ companyKeyId });
-  console.log("orderCompanyKeyIdArray", orderCompanyKeyIdArray)
+  //console.log("orderCompanyKeyIdArray", orderCompanyKeyIdArray)
   const orderCompanyKeyIds = orderCompanyKeyIdArray.map(company => company.company_key_id);
-  console.log("orderCompanyKeyIds", orderCompanyKeyIds)
+ // console.log("orderCompanyKeyIds", orderCompanyKeyIds)
   if (orderCompanyKeyIds != undefined && action === ORDERS.DOWNLOAD) {
     const orders = await orderDAO.downloadIncomingOrders({ orderCompanyKeyIds, fromDate, toDate, searchText, dbParamText,orderStatus,birlaProduct });
-    console.log(orders,"checking data")
+    console.log(orders,"checking data111")
     orderDTO = orders.map((order) => new OrderDTOMapper().map(order))
     return orderDTO
   }
