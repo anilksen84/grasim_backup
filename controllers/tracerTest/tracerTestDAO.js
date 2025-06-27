@@ -1850,7 +1850,7 @@ const duplicateTrf = async (values) => {
       claimed_composition_text1, claimed_composition_text2, claimed_composition_text3, claimed_composition_text4, 
       other_claimed_composition_text1, other_claimed_composition_text2, other_claimed_composition_text3, 
       other_claimed_composition_text4, warp_weft_blend, warp_weft_width, warp_weft_c, yarn_type, 
-      from_date, save_as_draft, is_save_as_draft_delete, save_as_draft_delete_date
+      from_date, save_as_draft, is_save_as_draft_delete, save_as_draft_delete_date, product_classification, finish_fabric_quantity, comments
     )
     SELECT 
       (SELECT MAX(trf_id) FROM tracer_trf) + 1, company_name, company_address, reference_courier_id, 
@@ -1865,7 +1865,7 @@ const duplicateTrf = async (values) => {
       claimed_composition_text1, claimed_composition_text2, claimed_composition_text3, claimed_composition_text4, 
       other_claimed_composition_text1, other_claimed_composition_text2, other_claimed_composition_text3, 
       other_claimed_composition_text4, warp_weft_blend, warp_weft_width, warp_weft_c, yarn_type, 
-      NULL, 1, 0, NULL
+      NULL, 1, 0, NULL, product_classification, finish_fabric_quantity, comments
     FROM tracer_trf
     WHERE trf_id = $trf_id;`,
     {
