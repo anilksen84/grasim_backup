@@ -2799,8 +2799,17 @@ const downloadOutgoingShipments = async (
                                            -- sp.product_qty_received,
                                             sp.product_received_description,
                                             s.invoice_number as r_invoice_number,
-                                            sl.product_uom as consume_product_uom,
-                                            spl.consume_product_qty,
+                                           -- sl.product_uom as consume_product_uom,
+                                           -- spl.consume_product_qty,
+                                           CASE       
+                                           when sl.product_uom = 'kg' and spl.consume_product_qty > 0 then (spl.consume_product_qty)/1000   
+                                           ELSE spl.consume_product_qty
+                                             END AS consume_product_qty,
+                                     
+                                           CASE       
+                                           when sl.product_uom = 'kg' then 'Metric Ton'   
+                                           ELSE sl.product_uom
+                                             END AS consume_product_uom,
                                             p2.product_name as temp_wrap_weft_consume,
                                             c.company_name as supplier_company_key_id
                                             
