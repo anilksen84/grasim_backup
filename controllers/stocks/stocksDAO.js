@@ -107,6 +107,15 @@ const getTotalrecordCount = async(results)=>{
             OR vwc.company_name ILIKE CONCAT('%', $searchText::varchar, '%')
             OR vwc1.company_name ILIKE CONCAT('%',$searchText::varchar, '%')
         )
+           
+       AND (
+                $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = ''
+                OR (
+                    s.invoice_date >= CAST($fromDate::date AS DATE)  
+                    AND s.invoice_date < DATE_ADD(CAST($toDate::date AS DATE), INTERVAL '1 DAY')
+                ) 
+            )
+       
          AND ( $birlaProduct :: VARCHAR = '' OR  $birlaProduct :: VARCHAR IS NULL
             OR p.birla_fibre_name ILIKE  concat('%', $birlaProduct::varchar, '%'))
 
