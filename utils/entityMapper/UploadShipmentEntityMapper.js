@@ -38,6 +38,10 @@ class UploadShipmentEntityMapper extends IEntityMapper {
         uploadShipmentEntity.glm = data['Grams Per Linear Meter (GLM)*'] != undefined ? data['Grams Per Linear Meter (GLM)*'] : data['Grams Per Linear Meter (GLM)'] != undefined ? data['Grams Per Linear Meter (GLM)'] : null
         uploadShipmentEntity.ppi = data['Picks Per Inch (PPI)*'] != undefined ? data['Picks Per Inch (PPI)*'] : data['Picks Per Inch (PPI)'] != undefined ? data['Picks Per Inch (PPI)'] : null
         uploadShipmentEntity.process_selection = data['Process Selection*'] != undefined ? data['Process Selection*'] : null
+        uploadShipmentEntity.process_loss_garmenter = data['Process Loss Garment Maker (%)*'] != undefined ? data['Process Loss Garment Maker (%)*'] : data['Process Loss Garment Maker (%)'] != undefined ? data['Process Loss Garment Maker (%)'] : null
+        uploadShipmentEntity.process_loss_ffm = data['Process Loss (%)*'] != undefined ? data['Process Loss (%)*'] : data['Process Loss Finished Fabric Manufacturer (%)'] != undefined ? data['Process Loss Finished Fabric Manufacturer (%)'] : null
+        uploadShipmentEntity.process_loss_gfm = data['Process Loss (%)*'] != undefined ? data['Process Loss (%)*'] : data['Process Loss Greige Fabric Manufacturer (%)'] != undefined ? data['Process Loss Greige Fabric Manufacturer (%)'] : null
+        uploadShipmentEntity.process_loss_spinner = data['Process Loss (%)*'] != undefined ? data['Process Loss (%)*'] : data['Process Loss Spinning (%)'] != undefined ? data['Process Loss Spinning (%)'] : null
        
         return uploadShipmentEntity
 

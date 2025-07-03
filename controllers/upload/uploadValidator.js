@@ -830,10 +830,167 @@ const ShipmentValidator = Joi.object().keys({
             
         }
     ), 
-   
-   
+   // PROCESS LOSS FIELD VALIDATION STARTS
+    'Process Loss Garment Maker (%)*': Joi.alternatives().conditional('companyTypeId',
+        {
+            is: Joi.valid(COMPANIES.GARMENT_MANUFACTURER),
+            then: Joi.number().min(1).max(25).required().error(errors => {
+                errors.forEach(err => {           
+                    switch (err.code) {                
+                        case "number.max":
+                            err.message = "Process Loss Garment Maker (%)* max upto 25";
+                            break;
+                        case "number.positive":
+                                err.message = "Process Loss Garment Maker (%)* must be positive";
+                                break;
+                        case "number.min":
+                                err.message = "Process Loss Garment Maker (%)* must be greater than or equal to 1";
+                                break;
+                        default:
+                            break;
+                           
+                    }
+                        });
+            return errors;
+        }),
+            otherwise: Joi.forbidden()  
+        }
+    ),
 
-    
+    'Process Loss Garment Maker (%)': Joi.alternatives().conditional('companyTypeId',
+        {
+            is: Joi.valid(COMPANIES.INTEGRATED_PLAYER),
+            then: Joi.number().min(1).max(25).allow("").error(errors => {
+                errors.forEach(err => {           
+            switch (err.code) {                
+                case "number.max":
+                    err.message = "Process Loss Garment Maker (%) max upto 25";
+                    break;
+                case "number.positive":
+                        err.message = "Process Loss Garment Maker (%) must be positive";
+                        break;
+                case "number.min":
+                        err.message = "Process Loss Garment Maker (%) must be greater than or equal to 1";
+                        break;
+                default:
+                    break;
+                   
+            }
+                });
+            return errors;
+        }),
+            otherwise: Joi.forbidden()
+           
+        }
+    ),
+
+    'Process Loss Finished Fabric Manufacturer (%)': Joi.alternatives().conditional('companyTypeId',
+        {
+            is: Joi.valid(COMPANIES.INTEGRATED_PLAYER),
+            then: Joi.number().min(1).max(25).allow("").error(errors => {
+                errors.forEach(err => {           
+            switch (err.code) {                
+                case "number.max":
+                    err.message = "Process Loss Finished Fabric Manufacturer (%) max upto 25";
+                    break;
+                case "number.positive":
+                        err.message = "Process Loss Finished Fabric Manufacturer (%) must be positive";
+                        break;
+                case "number.min":
+                        err.message = "Process Loss Finished Fabric Manufacturer (%) must be greater than or equal to 1";
+                        break;
+                default:
+                    break;
+                   
+            }
+                });
+            return errors;
+        }),
+            otherwise: Joi.forbidden()
+           
+        }
+    ),
+
+    'Process Loss Greige Fabric Manufacturer (%)': Joi.alternatives().conditional('companyTypeId',
+        {
+            is: Joi.valid(COMPANIES.INTEGRATED_PLAYER),
+            then: Joi.number().min(1).max(25).allow("").error(errors => {
+                errors.forEach(err => {           
+            switch (err.code) {                
+                case "number.max":
+                    err.message = "Process Loss Greige Fabric Manufacturer (%) max upto 25";
+                    break;
+                case "number.positive":
+                        err.message = "Process Loss Greige Fabric Manufacturer (%) must be positive";
+                        break;
+                case "number.min":
+                        err.message = "Process Loss Greige Fabric Manufacturer (%) must be greater than or equal to 1";
+                        break;
+                default:
+                    break;
+                   
+            }
+                });
+            return errors;
+        }),
+            otherwise: Joi.forbidden()
+           
+        }
+    ),
+
+    'Process Loss Spinning (%)': Joi.alternatives().conditional('companyTypeId',
+        {
+            is: Joi.valid(COMPANIES.INTEGRATED_PLAYER),
+            then: Joi.number().min(1).max(25).allow("").error(errors => {
+                errors.forEach(err => {           
+            switch (err.code) {                
+                case "number.max":
+                    err.message = "Process Loss Spinning (%) max upto 25";
+                    break;
+                case "number.positive":
+                        err.message = "Process Loss Spinning (%) must be positive";
+                        break;
+                case "number.min":
+                        err.message = "Process Loss Spinning (%) must be greater than or equal to 1";
+                        break;
+                default:
+                    break;
+                   
+            }
+                });
+            return errors;
+        }),
+            otherwise: Joi.forbidden()
+           
+        }
+    ),
+
+    'Process Loss (%)*': Joi.alternatives().conditional('companyTypeId',
+        {
+            is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER),
+            then: Joi.number().min(1).max(25).required().error(errors => {
+                errors.forEach(err => {           
+                    switch (err.code) {                
+                        case "number.max":
+                            err.message = "Process Loss (%)* max upto 25";
+                            break;
+                        case "number.positive":
+                                err.message = "Process Loss (%)* must be positive";
+                                break;
+                        case "number.min":
+                                err.message = "Process Loss (%)* must be greater than or equal to 1";
+                                break;
+                        default:
+                            break;
+                           
+                    }
+                        });
+            return errors;
+        }),
+            otherwise: Joi.forbidden()  
+        }
+    ),
+// PROCESS LOSS FIELD VALIDATION ENDS
     'supplier_company_type*': Joi.alternatives().conditional('companyTypeId',
         [
             {

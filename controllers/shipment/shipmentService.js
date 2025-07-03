@@ -1358,39 +1358,31 @@ const placeShipmentServices = async (value) => {
 
         if (companyTypeId === 5 || companyTypeId === 4 || companyTypeId === 3 || companyTypeId === 2 || companyTypeId === 9) {
           // MASS BALANCING LOGIC CONSIDERING APPROACH 1 STARTS
-          const processLoss = await processLossDAO.getDefinedProcessLoss();
-          let processLossWoven = {}, processLossKnits = {};
-          processLoss.map((item) => {
-            processLossWoven[item["process_name"]] = parseFloat(
-              item["process_loss"]
-            );
-            processLossKnits[item["process_name"]] = parseFloat(
-              item["process_loss_knits"]
-            );
-          });
-          console.log("processLossKnit", processLossKnits, "processLossWoven", processLossWoven);
-
-          console.log("products products products products", products)
+          // const processLoss = await processLossDAO.getDefinedProcessLoss();
+          // let processLossWoven = {}, processLossKnits = {};
+          // processLoss.map((item) => {
+          //   processLossWoven[item["process_name"]] = parseFloat(
+          //     item["process_loss"]
+          //   );
+          //   processLossKnits[item["process_name"]] = parseFloat(
+          //     item["process_loss_knits"]
+          //   );
+          // });
           let shipment_formula_id = await getNextIdToInsert('shipment_formula_id', 'shipment_formula')
           const data = products.map((product) => {
-            // product.mpg = 2.4;
-            // product.fabric_gsm = 110;
-            // product.fabric_width = 63;
             let minQty, maxQty, formulas;
             if (product?.product_classification === 'Woven') {
               [minQty, maxQty, formulas] = validateProductStockLot(
-                product,
-                processLossWoven
+                product
               );
             } else {
               [minQty, maxQty, formulas] = validateProductStockLotForKnits(
-                product,
-                processLossKnits
+                product
               );
             }
-            console.log(product.total_consumed_qty < minQty || product.total_consumed_qty > maxQty, "product.total_consumed_qty < minQty || product.total_consumed_qty > maxQty")
-            console.log(product.total_consumed_qty, minQty, maxQty, "max min qty")
-            console.log(product.total_consumed_qty > maxQty, product.total_consumed_qty < minQty, " product.total_consumed_qty < minQtymax min qty")
+            // console.log(product.total_consumed_qty < minQty || product.total_consumed_qty > maxQty, "product.total_consumed_qty < minQty || product.total_consumed_qty > maxQty")
+            // console.log(product.total_consumed_qty, minQty, maxQty, "max min qty")
+            // console.log(product.total_consumed_qty > maxQty, product.total_consumed_qty < minQty, " product.total_consumed_qty < minQtymax min qty")
             if (
               parseFloat(product.total_consumed_qty) < parseFloat(minQty) ||
               parseFloat(product.total_consumed_qty) > parseFloat(maxQty)
@@ -1414,7 +1406,7 @@ const placeShipmentServices = async (value) => {
               return product;
             }
           });
-          console.log("data of product", data)
+          // console.log("data of product", data)
           if (errorCount !== 0) {
             console.log("errors", errors);
             throw new APIError(
@@ -1448,7 +1440,6 @@ const placeShipmentServices = async (value) => {
 
         if (isLinked !== 1) {
           const orderNumber = '';
-          console.log("about to call generateShipmentAutoOrder")
           await generateShipmentAutoOrder({ shipmentId, userId, orderNumber }, t)
         }
 
@@ -1456,61 +1447,7 @@ const placeShipmentServices = async (value) => {
         if (companyTypeId === 10) {
           await generateAutoForestShipment(shipmentId, companyId, userId, t)
         }
-
-        // MASS BALANCING LOGIC CONSIDERING APPROACH 2 STARTS
-        // const data =
-        //   await await shipmentDAO.getProductAndLotsDataGroupByConsumedLotProductId(
-        //     shipmentId,
-        //     t
-        //   );
-        // console.log("data containssssss", data);
-        // const groupedByShipmentProductId = data.reduce((acc, item) => {
-        //   const { shipment_product_id } = item;
-        //   if (!acc[shipment_product_id]) {
-        //     acc[shipment_product_id] = [];
-        //   }
-        //   acc[shipment_product_id].push(item);
-        //   return acc;
-        // }, {});
-        // const shipmentProducts = Object.values(groupedByShipmentProductId);
-        // console.log("shipmentProducts containssssss", shipmentProducts);
-        // shipmentProducts.map((productWithLots) => {
-        //   let shippedQty = productWithLots[0].shipped_qty,
-        //     count = 0;
-        //   productWithLots.map((productWithLot) => {
-        //     productWithLot.mpg = 2.4;
-        //     productWithLot.fabric_gsm = 2.4;
-        //     productWithLot.fabric_width = 2.4;
-        //     count++;
-        //     const [minQty, maxQty] = validateProductStockLots(
-        //       shippedQty,
-        //       productWithLot
-        //     );
-        //     shippedQty = minQty - productWithLot.total_consumed_qty;
-        //     if (
-        //       count < productWithLots.length &&
-        //       productWithLot.total_consumed_qty >= minQty &&
-        //       productWithLot.total_consumed_qty <= maxQty
-        //     ) {
-        //       console.log(
-        //         "Consumed lot is higher than expected for product",
-        //         productWithLot.shipment_product_id
-        //       );
-        //     } else if (
-        //       count === productWithLots.length &&
-        //       productWithLot.total_consumed_qty >= minQty &&
-        //       productWithLot.total_consumed_qty <= maxQty
-        //     ) {
-        //       console.log(
-        //         "OKKKKKK for product",
-        //         productWithLot.shipment_product_id
-        //       );
-        //     }
-        //   });
-        // });
-        // MASS BALANCING LOGIC CONSIDERING APPROACH 2 ENDS
       }
-      console.log('FirstCheck3')
       await registerShipmentsForblockChain(value)
 
     });
@@ -3451,9 +3388,9 @@ const addShipmentProductCsv = async (value) => {
 
 const createShipmentCsv = async (value, t) => {
   let shipment_id1 = "";
-  console.log("inside createShipmentCsv value", value)
+  // console.log("inside createShipmentCsv value", value)
   const checkExist = await shipmentDAO.checkExistCompanyRolesMapping(value);
-  console.log("checkExist checkExist v v", checkExist)
+  // console.log("checkExist checkExist v v", checkExist)
   if (checkExist[0].count == 0) {
     value.linked_forest_key_id = null;
   }
@@ -4548,20 +4485,26 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId, isDumm
   // const mapInvoiceNumberProductAndConsumedProduct = new Map();
   try {
     const processLoss = await processLossDAO.getDefinedProcessLoss();
-    let processLossWoven = {}, processLossKnits = {};
+    // MODIFIED THE LOGIC TO MAKE SURE THAT THE USER ENTERED PROCESS LOSS ALIGNS WITH THE PERMISSIBLE PROCESS LOSS CONFIGURED BY THE ADMIN.
+    let minProcessLossWoven = {}, maxProcessLossWoven = {}, minProcessLossKnits = {}, maxProcessLossKnits = {};
     processLoss.map((item) => {
-      processLossWoven[item["process_name"]] = parseFloat(
-        item["process_loss"]
+      minProcessLossWoven[item["process_name"]] = parseFloat(
+        item["min_process_loss_woven"]
       );
-      processLossKnits[item["process_name"]] = parseFloat(
-        item["process_loss_knits"]
+      maxProcessLossWoven[item["process_name"]] = parseFloat(
+        item["max_process_loss_woven"]
+      );
+      minProcessLossKnits[item["process_name"]] = parseFloat(
+        item["min_process_loss_knits"]
+      );
+      maxProcessLossKnits[item["process_name"]] = parseFloat(
+        item["max_process_loss_knits"]
       );
     });
-    // console.log("processLossKnit", processLossKnits, "processLossWoven", processLossWoven);
     await sequelize.transaction(async (t) => {
       for (const shipment of shipments) {
         // console.log("shipment var contains", shipment)
-        const { invoice_number, invoice_date, buyer_name, buyer_order_number, shipment_description, transport_mode, product, product_quantity, product_description, product_lot_number, mpg, glm, fabric_gsm, fabric_width, epi, ppi, blend_percentage, supplier_name, received_invoice_number, consumed_product, consumed_quantity, created_by } = shipment;
+        const { invoice_number, invoice_date, buyer_name, buyer_order_number, shipment_description, transport_mode, product, product_quantity, product_description, product_lot_number, mpg, glm, fabric_gsm, fabric_width, epi, ppi, process_loss_garmenter, process_loss_ffm, process_loss_gfm, process_loss_spinner, blend_percentage, supplier_name, received_invoice_number, consumed_product, consumed_quantity, created_by } = shipment;
 
         // 1. Check consistency for when 'invoice_number' is the same
         const keyInvoiceNumber = `${invoice_number}`;
@@ -4641,7 +4584,7 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId, isDumm
                     asset_id: linkedOrder?.asset_id
                   }, t)
                 }
-                console.log("Shipment IDDDDDDDD shipment_id", shipment_id)
+                // console.log("Shipment IDDDDDDDD shipment_id", shipment_id)
                 // }
               }
             }
@@ -4655,17 +4598,17 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId, isDumm
         const shipmentMap = mapInvoiceNumber.get(keyInvoiceNumber); // USED TO GET THE SHIPMENT ID FOR THE ALREADY CREATED SHIPMENT
 
         if (mapInvoiceNumberAndProductName.has(keyInvoiceNumberAndProduct)) {
-          const { row_numbers: rowNumbers, shipment_id: shipmentId, shipment_product_id: shipmentProductId, invoice_number: invoiceNumber, product: product, product_quantity: productQuantity, product_description: productDescription, product_lot_number: productLotNumber, mpg: storedMpg, glm: storedGlm, fabric_gsm: fabricGsm, fabric_width: fabricWidth, epi: storedEpi, ppi: storedPpi, blend_percentage: blendPercentage, count_value: countValue, product_classification: productClassification, birla_fibre_name: birlaFibreName, product_type_id: productTypeId, total_consumed_quantity: totalConsumedQuantity, created_by: createdBy } = mapInvoiceNumberAndProductName.get(keyInvoiceNumberAndProduct);
+          const { row_numbers: rowNumbers, shipment_id: shipmentId, shipment_product_id: shipmentProductId, invoice_number: invoiceNumber, product: product, product_quantity: productQuantity, product_description: productDescription, product_lot_number: productLotNumber, mpg: storedMpg, glm: storedGlm, fabric_gsm: fabricGsm, fabric_width: fabricWidth, epi: storedEpi, ppi: storedPpi, process_loss_garmenter: processLossGarmenter, process_loss_ffm: processLossFfm, process_loss_gfm: processLossGfm, process_loss_spinner: processLossSpinner, blend_percentage: blendPercentage, count_value: countValue, product_classification: productClassification, birla_fibre_name: birlaFibreName, product_type_id: productTypeId, total_consumed_quantity: totalConsumedQuantity, created_by: createdBy } = mapInvoiceNumberAndProductName.get(keyInvoiceNumberAndProduct);
           // const totalProductQty = product_quantity + productQuantity;
           // If 'invoice_number' and 'product' are the same, check that 'product, product_description, product_lot_number, mpg, glm, fabric_gsm, fabric_width, epi, ppi, blend_percentage' are consistent
-          if (product_quantity !== productQuantity || product_description !== productDescription || product_lot_number !== productLotNumber || mpg !== storedMpg || glm !== storedGlm || fabric_gsm !== fabricGsm || fabric_width !== fabricWidth || epi !== storedEpi || ppi !== storedPpi || blend_percentage !== blendPercentage) {
-            err_message = `Row no # ${rowCount} Inconsistent values for Invoice Number: ${invoice_number} and Product Name: ${product}. Product Quantity, Product Description, Meters Per Garment (MPG), Grams Per Linear Meter (GLM), Grams Per Square Meter (GSM), Fabric Width (in inches), Ends Per Inch (EPI), Picks Per Inch (PPI),  Product Lot Number, Blend % of Birla Fibre must match for all entries with same Product and Invoice Number`;
+          if (product_quantity !== productQuantity || product_description !== productDescription || product_lot_number !== productLotNumber || mpg !== storedMpg || glm !== storedGlm || fabric_gsm !== fabricGsm || fabric_width !== fabricWidth || epi !== storedEpi || ppi !== storedPpi || blend_percentage !== blendPercentage || process_loss_garmenter !== processLossGarmenter || process_loss_ffm !== processLossFfm || process_loss_gfm !== processLossGfm || process_loss_spinner !== processLossSpinner) {
+            err_message = `Row no # ${rowCount} Inconsistent values for Invoice Number: ${invoice_number} and Product Name: ${product}. Product Quantity, Product Description, Meters Per Garment (MPG), Grams Per Linear Meter (GLM), Grams Per Square Meter (GSM), Fabric Width (in inches), Ends Per Inch (EPI), Picks Per Inch (PPI),  Product Lot Number, Blend % of Birla Fibre, Process Loss (if applicable) must match for all entries with same Product and Invoice Number`;
             err_message = { err_message };
             errors.push(err_message);
           } else {
             const rowNumberStr = rowNumbers + ', ' + rowCount.toString();
             // console.log("rowNumberStr rowNumberStr", rowNumberStr)
-            mapInvoiceNumberAndProductName.set(keyInvoiceNumberAndProduct, { row_numbers: rowNumberStr, shipment_id: shipmentId, shipment_product_id: shipmentProductId, invoice_number, product, product_quantity, product_description, product_lot_number, mpg, glm, fabric_gsm, fabric_width, epi, ppi, blend_percentage, count_value: countValue, product_classification: productClassification, birla_fibre_name: birlaFibreName, product_type_id: productTypeId, total_consumed_quantity: totalConsumedQuantity + consumed_quantity, created_by });
+            mapInvoiceNumberAndProductName.set(keyInvoiceNumberAndProduct, { row_numbers: rowNumberStr, shipment_id: shipmentId, shipment_product_id: shipmentProductId, invoice_number, product, product_quantity, product_description, product_lot_number, mpg, glm, fabric_gsm, fabric_width, epi, ppi, process_loss_garmenter, process_loss_ffm, process_loss_gfm, process_loss_spinner, blend_percentage, count_value: countValue, product_classification: productClassification, birla_fibre_name: birlaFibreName, product_type_id: productTypeId, total_consumed_quantity: totalConsumedQuantity + consumed_quantity, created_by });
           }
         } else {
           // if(shipmentMap?.invoice_number === invoice_number){
@@ -4706,6 +4649,103 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId, isDumm
               shipment_product_id = await getNextIdToInsert("shipment_product_id", "shipment_product") + mapInvoiceNumberAndProductName.size;
               // console.log(mapInvoiceNumberAndProductName.get(keyInvoiceNumberAndProduct), "shipment_product_idshipment_product_id", shipment_product_id)
               if (shipment_id) {
+                // TO GET THE SELECTED PROCESS BASED ON SHIPMENT AND CONSUMED PRODUCT.
+                const availableProcess = ["BH", "TR", "SPG", "GFM", "FFM", "GM"];
+                let selectedProcess = [];
+                if (supplier_name != null && supplier_name != "") {
+                  let shipmentProductTypeId = shipmentProduct?.product_type_id;
+                  const supplierCompId = await shipmentDAO.getSupplierCompanyId({
+                    suppliername: supplier_name
+                  });
+                  const consumedProductData = await shipmentDAO.getConsumedProductByProductName({
+                    companyKeyId: supplierCompId,
+                    productName: consumed_product,
+                  });
+                  let consumedproductTypeId = consumedProductData?.product_type_id
+                  if(shipmentProductTypeId === consumedproductTypeId && shipmentProductTypeId === 5){
+                    selectedProcess = availableProcess[0];
+                  } else if(shipmentProduct?.product_type_id === consumedproductTypeId){
+                    selectedProcess = availableProcess[1];
+                  } else{
+                    err_message = `Row no # ${rowCount} `;
+                    let missingProcesses = [], is_error = false;
+                    // console.log("min", minProcessLossWoven, "max", maxProcessLossWoven)
+                    // console.log("minKnit", minProcessLossKnits, "max", maxProcessLossKnits)
+                    while (shipmentProductTypeId > consumedproductTypeId) { 
+                      selectedProcess.push(availableProcess[shipmentProductTypeId]); 
+                      // TO VALIDATE PROCESS LOSS FIELDS AS APPLICABLE.
+                      switch(availableProcess[shipmentProductTypeId]){
+                        case "GM":
+                          if(process_loss_garmenter === ''){
+                            missingProcesses.push("Process Loss Garment Maker(%)");
+                          } else {
+                            if(shipmentProduct?.product_classification === 'Woven'){
+                              if(process_loss_garmenter < minProcessLossWoven['Designing'] || process_loss_garmenter > maxProcessLossWoven['Designing']){
+                                err_message = err_message + `Process Loss Garment Maker(%) must be between ${minProcessLossWoven['Designing']} and ${maxProcessLossWoven['Designing']}`;
+                                is_error = true;
+                              }
+                            } else{
+                              if(process_loss_garmenter < minProcessLossKnits['Designing'] || process_loss_garmenter > maxProcessLossKnits['Designing']){
+                                err_message = err_message + `Process Loss Garment Maker(%) must be between ${minProcessLossKnits['Designing']} and ${maxProcessLossKnits['Designing']}`
+                                is_error = true;
+                              }
+                            }                           
+                          }
+                          break;
+                        case "FFM":
+                          if(process_loss_ffm === ''){
+                            missingProcesses.push("Process Loss Finished Fabric Manufacturer(%)");
+                          } else {
+                            if(shipmentProduct?.product_classification === 'Woven'){
+                              if(process_loss_ffm < minProcessLossWoven['Processing'] || process_loss_ffm > maxProcessLossWoven['Processing']){
+                                err_message = err_message + `, Process Loss Finished Fabric Manufacturer (%) must be between ${minProcessLossWoven['Processing']} and ${maxProcessLossWoven['Processing']}`;  
+                                is_error = true;
+                              }
+                            } else{
+                              if(process_loss_ffm < minProcessLossKnits['Processing'] || process_loss_ffm > maxProcessLossKnits['Processing']){
+                                err_message = err_message + `, Process Loss Finished Fabric Manufacturer (%) must be between ${minProcessLossKnits['Processing']} and ${maxProcessLossKnits['Processing']}` 
+                                is_error = true;
+                              }
+                            }                            
+                          }
+                          break;
+                        case "GFM":
+                          if(process_loss_gfm === ''){
+                            missingProcesses.push("Process Loss Greige Fabric Manufacturer (%)");
+                          } else {
+                            if(shipmentProduct?.product_classification === 'Woven'){
+                              if(process_loss_gfm < minProcessLossWoven['Yarning'] || process_loss_gfm > maxProcessLossWoven['Yarning']){
+                                err_message = err_message + `, Process Loss Greige Fabric Manufacturer (%) must be between ${minProcessLossWoven['Yarning']} and ${maxProcessLossWoven['Yarning']}`
+                                is_error = true;
+                              }
+                            } else{
+                              if(process_loss_gfm < minProcessLossKnits['Yarning'] || process_loss_gfm > maxProcessLossKnits['Yarning']){
+                                err_message = err_message + `, Process Loss Greige Fabric Manufacturer (%) must be between ${minProcessLossKnits['Yarning']} and ${maxProcessLossKnits['Yarning']}`
+                                is_error = true;
+                              }
+                            }                            
+                          }
+                          break;
+                        case "SPG":
+                          if(process_loss_spinner === ''){
+                            missingProcesses.push("Process Loss Spinning (%)");
+                          } else {
+                              if(process_loss_spinner < minProcessLossWoven['Spinning'] || process_loss_spinner > maxProcessLossWoven['Spinning']){
+                                err_message = err_message + `, Process Loss Spinning (%) must be between ${minProcessLossWoven['Spinning']} and ${maxProcessLossWoven['Spinning']}`
+                                is_error = true;
+                              }                            
+                          }
+                          break;
+                      }
+                      shipmentProductTypeId--; 
+                    }
+                       selectedProcess = selectedProcess.join(", ");
+                       if (missingProcesses.length > 0 || is_error) {
+                        err_message = missingProcesses.length > 0 ? err_message + missingProcesses.join(', ') + ' is required.' : err_message;
+                        errors.push({ err_message });
+                      }
+                  }
+                }
                 await shipmentDAO.insertShipmentProductCsv({
                   shipment_product_id: shipment_product_id,
                   shipment_id: shipmentMap?.shipment_id,
@@ -4722,6 +4762,11 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId, isDumm
                   fabric_width: fabric_width || null,
                   epi: epi || null,
                   ppi: ppi || null,
+                  selected_process: selectedProcess?.length === 0 ? null : selectedProcess,
+                  process_loss_garmenter: process_loss_garmenter || null,
+                  process_loss_ffm: process_loss_ffm || null,
+                  process_loss_gfm: process_loss_gfm || null,
+                  process_loss_spinner: process_loss_spinner || null,
                   created_by: userId
                 }, t);
               }
@@ -4733,7 +4778,7 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId, isDumm
           }
           // }
           // Store the first occurrence of the combination of 'product, product_description, product_lot_number, mpg, glm, fabric_gsm, fabric_width, epi, ppi, blend_percentage' for this {invoice_number, product}
-          mapInvoiceNumberAndProductName.set(keyInvoiceNumberAndProduct, { row_numbers: rowCount.toString(), shipment_id, shipment_product_id, invoice_number, product, product_quantity, product_description, product_lot_number, mpg, glm, fabric_gsm, fabric_width, epi, ppi, blend_percentage, count_value: shipmentProduct?.count_value, product_classification: shipmentProduct?.product_classification, birla_fibre_name: shipmentProduct?.birla_fibre_name, product_type_id: shipmentProduct?.product_type_id, total_consumed_quantity: consumed_quantity, created_by });
+          mapInvoiceNumberAndProductName.set(keyInvoiceNumberAndProduct, { row_numbers: rowCount.toString(), shipment_id, shipment_product_id, invoice_number, product, product_quantity, product_description, product_lot_number, mpg, glm, fabric_gsm, fabric_width, epi, ppi, process_loss_garmenter, process_loss_ffm, process_loss_gfm, process_loss_spinner, blend_percentage, count_value: shipmentProduct?.count_value, product_classification: shipmentProduct?.product_classification, birla_fibre_name: shipmentProduct?.birla_fibre_name, product_type_id: shipmentProduct?.product_type_id, total_consumed_quantity: consumed_quantity, created_by });
         }
 
         shipmentProductMap = mapInvoiceNumberAndProductName.get(keyInvoiceNumberAndProduct); // contains all required data about current shipment product.
@@ -4789,7 +4834,7 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId, isDumm
                     companyKeyId: companyId,
                   }); // CONTAINS THE DATA FOR CURRENT STOCK FROM STOCK_LOTS TABLE
 
-                  console.log(shipmentProductMap, " shipmentProductMap consumedProduct", consumedProduct, 'stockLot stockLot', stockLot)
+                  // console.log(shipmentProductMap, " shipmentProductMap consumedProduct", consumedProduct, 'stockLot stockLot', stockLot)
                   if (stockLot.length < 1) {
                     const err_message =
                       "Row no # " +
@@ -5085,9 +5130,10 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId, isDumm
             }, null); // Initial value is null
 
           // console.log(shipmentProductWithLot, "shipmentProductWithLot lotWithMaxBlendPercentage", lotWithMaxBlendPercentage)
+          // console.log("shipmentProductMap", shipmentProductMap);
           if (lotWithMaxBlendPercentage !== null) {
             let minQty, maxQty, formulas;
-            if (shipmentProductMap?.product_classification === 'Woven') {
+            if (shipmentProductWithLot?.product_classification === 'Woven') {
               [minQty, maxQty, formulas] = validateProductStockLot(
                 {
                   shipped_qty: shipmentProductWithLot.product_quantity,
@@ -5098,10 +5144,12 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId, isDumm
                   blend_percentage: shipmentProductWithLot.blend_percentage,
                   consumed_blend_percentage: lotWithMaxBlendPercentage?.consumed_blend_percentage,
                   shipped_product_type_id: lotWithMaxBlendPercentage?.shipped_product_type_id,
-                  consumed_product_type_id: lotWithMaxBlendPercentage?.consumed_product_type_id
-                },
-                processLossWoven
-              );
+                  consumed_product_type_id: lotWithMaxBlendPercentage?.consumed_product_type_id,
+                  process_loss_garmenter: shipmentProductWithLot?.process_loss_garmenter,
+                  process_loss_ffm: shipmentProductWithLot?.process_loss_ffm,
+                  process_loss_gfm: shipmentProductWithLot?.process_loss_gfm,
+                  process_loss_spinner: shipmentProductWithLot?.process_loss_spinner
+                });
             } else {
               [minQty, maxQty, formulas] = validateProductStockLotForKnits(
                 {
@@ -5113,9 +5161,12 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId, isDumm
                   blend_percentage: shipmentProductWithLot.blend_percentage,
                   consumed_blend_percentage: lotWithMaxBlendPercentage.consumed_blend_percentage,
                   shipped_product_type_id: lotWithMaxBlendPercentage?.shipped_product_type_id,
-                  consumed_product_type_id: lotWithMaxBlendPercentage?.consumed_product_type_id
-                },
-                processLossKnits
+                  consumed_product_type_id: lotWithMaxBlendPercentage?.consumed_product_type_id,
+                  process_loss_garmenter: shipmentProductWithLot?.process_loss_garmenter,
+                  process_loss_ffm: shipmentProductWithLot?.process_loss_ffm,
+                  process_loss_gfm: shipmentProductWithLot?.process_loss_gfm,
+                  process_loss_spinner: shipmentProductWithLot?.process_loss_spinner
+                }
               );
             }
             // console.log(shipmentProductWithLot, "shipmentProductWithLotlotWithMaxBlendPercentage", lotWithMaxBlendPercentage)
