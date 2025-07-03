@@ -32,6 +32,10 @@ class ShipmentProductEntityMapper extends IEntityMapper {
         shipmentProductEntity.epi = data.epi      
         shipmentProductEntity.ppi = data.ppi      
         shipmentProductEntity.selected_process = data.selectedProcess      
+        shipmentProductEntity.process_loss_garmenter = data.processLossGarmenter      
+        shipmentProductEntity.process_loss_ffm = data.processLossFfm      
+        shipmentProductEntity.process_loss_gfm = data.processLossGfm      
+        shipmentProductEntity.process_loss_spinner = data.processLossSpinner      
         return shipmentProductEntity
     }
 }

@@ -113,9 +113,8 @@ export const FibreToYarnKnitsConversion = (shippedQty, processLossFactor, data) 
 // FUNCTIONS FOR KNITS ENDS
 
 // APPROACH 1 and 3 
-export const validateProductStockLot = (product, processLossDict) => {
+export const validateProductStockLot = (product) => {
   // console.log("product", product);
-  // console.log("processLossDict['Designing']", processLossDict["Designing"]);
   product.shipped_blend_percentage = product.blend_percentage;
   let minQty = parseFloat(product.shipped_qty),
     maxQty = 0,
@@ -128,7 +127,7 @@ export const validateProductStockLot = (product, processLossDict) => {
   ) {
     [minQty, maxQty, formulaUsed] = FinishedToGarmentConversion(
       product.shipped_qty,
-      processLossDict["Designing"],
+      Number(product.process_loss_garmenter),
       product
     );
     formulas['formula_garmenter'] = formulaUsed;
@@ -142,7 +141,7 @@ export const validateProductStockLot = (product, processLossDict) => {
     // if (product.is_finishing) {
     [minQty, maxQty, formulaUsed] = GreigeToFinishedConversion(
       minQty,
-      processLossDict["Processing"],
+      Number(product.process_loss_ffm),
       product
     );
     formulas['formula_ffm'] = formulaUsed;
@@ -156,7 +155,7 @@ export const validateProductStockLot = (product, processLossDict) => {
   ) {
     [minQty, maxQty, formulaUsed] = YarnToGreigeConversion(
       minQty,
-      processLossDict["Yarning"],
+      Number(product.process_loss_gfm),
       product
     );
     formulas['formula_gfm'] = formulaUsed;
@@ -169,7 +168,7 @@ export const validateProductStockLot = (product, processLossDict) => {
     product.shipped_blend_percentage = count !== 0 ? 100 : product.blend_percentage;
     [minQty, maxQty, formulaUsed] = FibreToYarnConversion(
       minQty,
-      processLossDict["Spinning"],
+      Number(product.process_loss_spinner),
       product
     );
     formulas['formula_spinner'] = formulaUsed;
@@ -180,9 +179,8 @@ export const validateProductStockLot = (product, processLossDict) => {
 };
 
 // APPROACH 1 - CONSUMED STOCK VALIDATION FOR KNITS
-export const validateProductStockLotForKnits = (product, processLossDict) => {
+export const validateProductStockLotForKnits = (product) => {
   // console.log("product knitt", product);
-  // console.log("processLossDict['Designing'] knitt", processLossDict["Designing"]);
   product.shipped_blend_percentage = product.blend_percentage;
   let minQty = parseFloat(product.shipped_qty),
     maxQty = 0,
@@ -195,7 +193,7 @@ export const validateProductStockLotForKnits = (product, processLossDict) => {
   ) {
     [minQty, maxQty, formulaUsed] = FinishedToGarmentKnitsConversion(
       product.shipped_qty,
-      processLossDict["Designing"],
+      Number(product.process_loss_garmenter),
       product
     );
     formulas['formula_garmenter'] = formulaUsed;
@@ -209,7 +207,7 @@ export const validateProductStockLotForKnits = (product, processLossDict) => {
     // if (product.is_finishing) {
     [minQty, maxQty, formulaUsed] = GreigeToFinishedKnitsConversion(
       minQty,
-      processLossDict["Processing"],
+      Number(product.process_loss_ffm),
       product
     );
     formulas['formula_ffm'] = formulaUsed;
@@ -223,7 +221,7 @@ export const validateProductStockLotForKnits = (product, processLossDict) => {
   ) {
     [minQty, maxQty, formulaUsed] = YarnToGreigeKnitsConversion(
       minQty,
-      processLossDict["Yarning"],
+      Number(product.process_loss_gfm),
       product
     );
     formulas['formula_gfm'] = formulaUsed;
@@ -236,13 +234,12 @@ export const validateProductStockLotForKnits = (product, processLossDict) => {
     product.shipped_blend_percentage = count !== 0 ? 100 : product.blend_percentage;
     [minQty, maxQty, formulaUsed] = FibreToYarnKnitsConversion(
       minQty,
-      processLossDict["Spinning"],
+      Number(product.process_loss_spinner),
       product
     );
     formulas['formula_spinner'] = formulaUsed;
     count++;
   }
-  // console.log("minQty", minQty, "maxQty", maxQty, "formulaUsed", formulaUsed);
   return [minQty ? parseFloat(minQty).toFixed(2) : 0, maxQty ? parseFloat(maxQty).toFixed(2) : 0, formulas];
 };
 
