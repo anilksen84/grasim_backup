@@ -611,6 +611,7 @@ const updateCompanyAdmin = async (req, res) => {
     req.body.userId = req.user.userId
     const validationData = await companyValidator.updateCompanyAdmin.validateAsync(req.body);
     const result = await companyService.updateCompanyAdmin(validationData);
+    await companyService.createCompanyHistory(validationData.companyId);
     res.status(httpStatus.OK).send({
         error: 0,
         msg: COMPANIES.UPDATED_SUCCESS_MESSAGE,
