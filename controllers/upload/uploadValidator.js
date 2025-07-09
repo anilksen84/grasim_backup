@@ -834,7 +834,7 @@ const ShipmentValidator = Joi.object().keys({
     'Process Loss Garment Maker (%)*': Joi.alternatives().conditional('companyTypeId',
         {
             is: Joi.valid(COMPANIES.GARMENT_MANUFACTURER),
-            then: Joi.number().min(1).max(25).required().error(errors => {
+            then: Joi.number().min(0).max(25).required().error(errors => {
                 errors.forEach(err => {           
                     switch (err.code) {                
                         case "number.max":
@@ -844,7 +844,7 @@ const ShipmentValidator = Joi.object().keys({
                                 err.message = "Process Loss Garment Maker (%)* must be positive";
                                 break;
                         case "number.min":
-                                err.message = "Process Loss Garment Maker (%)* must be greater than or equal to 1";
+                                err.message = "Process Loss Garment Maker (%)* must be greater than or equal to 0";
                                 break;
                         default:
                             break;
@@ -860,7 +860,7 @@ const ShipmentValidator = Joi.object().keys({
     'Process Loss Garment Maker (%)': Joi.alternatives().conditional('companyTypeId',
         {
             is: Joi.valid(COMPANIES.INTEGRATED_PLAYER),
-            then: Joi.number().min(1).max(25).allow("").error(errors => {
+            then: Joi.number().min(0).max(25).allow("").error(errors => {
                 errors.forEach(err => {           
             switch (err.code) {                
                 case "number.max":
@@ -870,7 +870,7 @@ const ShipmentValidator = Joi.object().keys({
                         err.message = "Process Loss Garment Maker (%) must be positive";
                         break;
                 case "number.min":
-                        err.message = "Process Loss Garment Maker (%) must be greater than or equal to 1";
+                        err.message = "Process Loss Garment Maker (%) must be greater than or equal to 0";
                         break;
                 default:
                     break;
@@ -886,8 +886,8 @@ const ShipmentValidator = Joi.object().keys({
 
     'Process Loss Finished Fabric Manufacturer (%)': Joi.alternatives().conditional('companyTypeId',
         {
-            is: Joi.valid(COMPANIES.INTEGRATED_PLAYER),
-            then: Joi.number().min(1).max(25).allow("").error(errors => {
+            is: Joi.valid(COMPANIES.GARMENT_MANUFACTURER, COMPANIES.INTEGRATED_PLAYER),
+            then: Joi.number().min(0).max(25).allow("").error(errors => {
                 errors.forEach(err => {           
             switch (err.code) {                
                 case "number.max":
@@ -897,7 +897,7 @@ const ShipmentValidator = Joi.object().keys({
                         err.message = "Process Loss Finished Fabric Manufacturer (%) must be positive";
                         break;
                 case "number.min":
-                        err.message = "Process Loss Finished Fabric Manufacturer (%) must be greater than or equal to 1";
+                        err.message = "Process Loss Finished Fabric Manufacturer (%) must be greater than or equal to 0";
                         break;
                 default:
                     break;
@@ -914,7 +914,7 @@ const ShipmentValidator = Joi.object().keys({
     'Process Loss Greige Fabric Manufacturer (%)': Joi.alternatives().conditional('companyTypeId',
         {
             is: Joi.valid(COMPANIES.INTEGRATED_PLAYER),
-            then: Joi.number().min(1).max(25).allow("").error(errors => {
+            then: Joi.number().min(0).max(25).allow("").error(errors => {
                 errors.forEach(err => {           
             switch (err.code) {                
                 case "number.max":
@@ -924,7 +924,7 @@ const ShipmentValidator = Joi.object().keys({
                         err.message = "Process Loss Greige Fabric Manufacturer (%) must be positive";
                         break;
                 case "number.min":
-                        err.message = "Process Loss Greige Fabric Manufacturer (%) must be greater than or equal to 1";
+                        err.message = "Process Loss Greige Fabric Manufacturer (%) must be greater than or equal to 0";
                         break;
                 default:
                     break;
@@ -941,7 +941,7 @@ const ShipmentValidator = Joi.object().keys({
     'Process Loss Spinning (%)': Joi.alternatives().conditional('companyTypeId',
         {
             is: Joi.valid(COMPANIES.INTEGRATED_PLAYER),
-            then: Joi.number().min(1).max(25).allow("").error(errors => {
+            then: Joi.number().min(0).max(25).allow("").error(errors => {
                 errors.forEach(err => {           
             switch (err.code) {                
                 case "number.max":
@@ -951,7 +951,7 @@ const ShipmentValidator = Joi.object().keys({
                         err.message = "Process Loss Spinning (%) must be positive";
                         break;
                 case "number.min":
-                        err.message = "Process Loss Spinning (%) must be greater than or equal to 1";
+                        err.message = "Process Loss Spinning (%) must be greater than or equal to 0";
                         break;
                 default:
                     break;
@@ -968,7 +968,7 @@ const ShipmentValidator = Joi.object().keys({
     'Process Loss (%)*': Joi.alternatives().conditional('companyTypeId',
         {
             is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER),
-            then: Joi.number().min(1).max(25).required().error(errors => {
+            then: Joi.number().min(0).max(25).required().error(errors => {
                 errors.forEach(err => {           
                     switch (err.code) {                
                         case "number.max":
@@ -978,7 +978,7 @@ const ShipmentValidator = Joi.object().keys({
                                 err.message = "Process Loss (%)* must be positive";
                                 break;
                         case "number.min":
-                                err.message = "Process Loss (%)* must be greater than or equal to 1";
+                                err.message = "Process Loss (%)* must be greater than or equal to 0";
                                 break;
                         default:
                             break;
