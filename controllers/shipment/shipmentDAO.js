@@ -4158,8 +4158,7 @@ const CheckExistShipmentProduct = async (value) => {
   return orderShipment;
 };
 const insertIntoShipmentProduct = async (value) => {
-  console.log('anilSen',value);
-
+  // console.log('anilSen',value);
   const res = await sequelize.query(
     `SELECT product_id, product_description, product_qty, product_qty, product_uom, blend_percentage
     FROM order_product where order_id = $orderId AND is_deleted = 0 AND product_id NOT IN (select product_id from temp_rec_ship where total = 0 and order_id = $orderId group by product_id)`,
@@ -4169,20 +4168,26 @@ const insertIntoShipmentProduct = async (value) => {
     }
   );
 
-  //console.log('res',res[i].product_id)
-
   if (res.length > 0) {
     for (let i = 0; i < res.length; i++) {
       if (res[i].product_description === "") {
         res[i].product_description = "";
       }
-      //console.log("hereeee");
+
       await sequelize.query(
         `INSERT INTO shipment_product(shipment_product_id,shipment_id, product_id, product_description, product_qty, product_qty_received, product_uom, blend_percentage, created_by)
-    VALUES ((select MAX(shipment_product_id) from shipment_product) +1 , $shipment_id, ${res[i].product_id}, '${res[i].product_description}', ${res[i].product_qty}, 0, '${res[i].product_uom}', ${res[i].blend_percentage}, $userId)
+    VALUES ((select MAX(shipment_product_id) from shipment_product) +1 , $shipment_id, $product_id, $product_description, $product_qty, 0, $product_uom, $blend_percentage, $userId)
        `,
         {
-          bind: value,
+          bind: {
+      shipment_id: value?.shipment_id,
+      product_id: res[i]?.product_id,
+      product_description: res[i]?.product_description,
+      product_qty: res[i]?.product_qty,
+      product_uom: res[i]?.product_uom,
+      blend_percentage: res[i]?.blend_percentage,
+      userId: value?.userId
+    },
           type: QueryTypes.INSERT,
         }
       );
