@@ -88,7 +88,11 @@ const updateShipmentProduct = async (value) => {
                                     fabric_width = $fabric_width,
                                     epi = $epi,
                                     ppi = $ppi,                                  
-                                    selected_process = $selected_process                                  
+                                    selected_process = $selected_process,                                  
+                                    process_loss_garmenter = $process_loss_garmenter,                                  
+                                    process_loss_ffm = $process_loss_ffm,                                  
+                                    process_loss_gfm = $process_loss_gfm,                                  
+                                    process_loss_spinner = $process_loss_spinner                                  
                                 WHERE shipment_product_id = $shipment_product_id;`,
     {
       bind: value,
@@ -336,6 +340,10 @@ SELECT shipment_product_id,
   fabric_gsm,
   fabric_width,
   selected_process,
+  process_loss_garmenter,
+  process_loss_ffm,
+  process_loss_gfm,
+  process_loss_spinner,
 	p.product_type_id as shipped_product_type_id,
   p.product_classification
         FROM shipment_product AS sp
@@ -358,7 +366,11 @@ SELECT
   sl.product_uom,
   sl.blend_percentage as consumed_blend_percentage,
 	sp.shipped_product_type_id,
-  sp.product_classification
+  sp.product_classification,
+  sp.process_loss_garmenter,
+  sp.process_loss_ffm,
+  sp.process_loss_gfm,
+  sp.process_loss_spinner
       FROM shipment_product_lots AS spl
 	INNER JOIN shipment_products AS sp
 	  ON sp.shipment_product_id = spl.shipment_product_id
@@ -372,7 +384,7 @@ SELECT
 SELECT sum(consume_product_qty) as total_consumed_qty, max(product_uom) as consumed_product_uom, max(shipment_id) as shipment_id, shipment_product_id, 
 consumed_product_type_id, max(shipped_qty) as shipped_qty, max(blend_percentage) as blend_percentage, max(mpg) as mpg, max(fabric_gsm) as fabric_gsm, 
 max(fabric_width) as fabric_width, max(selected_process) as selected_process, shipped_product_type_id, max(consumed_blend_percentage) as consumed_blend_percentage,
-max(product_classification) as product_classification
+max(product_classification) as product_classification, max(process_loss_garmenter) as process_loss_garmenter, max(process_loss_ffm) as process_loss_ffm, max(process_loss_gfm) as process_loss_gfm, max(process_loss_spinner) as process_loss_spinner
 FROM total_stocks_consumed
 group by shipment_product_id, consumed_product_type_id, shipped_product_type_id order by consumed_product_type_id desc;`,
     {
@@ -2798,6 +2810,10 @@ const downloadOutgoingShipments = async (
                                       END AS product_qty_received,
                                            -- sp.product_qty_received,
                                             sp.product_received_description,
+                                            sp.process_loss_garmenter,
+                                            sp.process_loss_ffm,
+                                            sp.process_loss_gfm,
+                                            sp.process_loss_spinner,
                                             s.invoice_number as r_invoice_number,
                                            -- sl.product_uom as consume_product_uom,
                                            -- spl.consume_product_qty,
@@ -3898,7 +3914,11 @@ const getProductDetailsByOrderShipment = async (value) => {
         sp.fabric_width,
         sp.epi,
         sp.ppi,
-        sp.selected_process        
+        sp.selected_process,        
+        sp.process_loss_garmenter,        
+        sp.process_loss_ffm,        
+        sp.process_loss_gfm,        
+        sp.process_loss_spinner        
         -- os.order_id,
         --  (od.product_qty) as product_qty_requested
     FROM shipment_product sp 
@@ -4138,8 +4158,7 @@ const CheckExistShipmentProduct = async (value) => {
   return orderShipment;
 };
 const insertIntoShipmentProduct = async (value) => {
-  console.log('anilSen',value);
-
+  // console.log('anilSen',value);
   const res = await sequelize.query(
     `SELECT product_id, product_description, product_qty, product_qty, product_uom, blend_percentage
     FROM order_product where order_id = $orderId AND is_deleted = 0 AND product_id NOT IN (select product_id from temp_rec_ship where total = 0 and order_id = $orderId group by product_id)`,
@@ -4149,20 +4168,26 @@ const insertIntoShipmentProduct = async (value) => {
     }
   );
 
-  //console.log('res',res[i].product_id)
-
   if (res.length > 0) {
     for (let i = 0; i < res.length; i++) {
       if (res[i].product_description === "") {
         res[i].product_description = "";
       }
-      //console.log("hereeee");
+
       await sequelize.query(
         `INSERT INTO shipment_product(shipment_product_id,shipment_id, product_id, product_description, product_qty, product_qty_received, product_uom, blend_percentage, created_by)
-    VALUES ((select MAX(shipment_product_id) from shipment_product) +1 , $shipment_id, ${res[i].product_id}, '${res[i].product_description}', ${res[i].product_qty}, 0, '${res[i].product_uom}', ${res[i].blend_percentage}, $userId)
+    VALUES ((select MAX(shipment_product_id) from shipment_product) +1 , $shipment_id, $product_id, $product_description, $product_qty, 0, $product_uom, $blend_percentage, $userId)
        `,
         {
-          bind: value,
+          bind: {
+      shipment_id: value?.shipment_id,
+      product_id: res[i]?.product_id,
+      product_description: res[i]?.product_description,
+      product_qty: res[i]?.product_qty,
+      product_uom: res[i]?.product_uom,
+      blend_percentage: res[i]?.blend_percentage,
+      userId: value?.userId
+    },
           type: QueryTypes.INSERT,
         }
       );
@@ -4267,14 +4292,14 @@ const getShipmentProductIdByProduct = async (value) => {
   return shipmentProductId;
 };
 const insertIntoShipmentProductShipment = async (value) => {
-  //console.log("till", value);
+  // console.log("till", value);
   return await sequelize.query(
     `INSERT INTO shipment_product(shipment_product_id,shipment_id, shipment_product_lot_no, blend_percentage,
     product_id, product_description, product_qty, product_qty_received, product_uom, created_by, mpg, glm,
-    fabric_gsm, fabric_width, epi, ppi, selected_process)
+    fabric_gsm, fabric_width, epi, ppi, selected_process, process_loss_garmenter, process_loss_ffm, process_loss_gfm, process_loss_spinner)
 VALUES ((SELECT MAX(shipment_product_id) from shipment_product)+1,$shipmentId, $shipmentProductLotNo, $blendPercentage,
     $productId, $productDescription, $productQty, 0, $productUom, $userId, $mpg, $glm, $fabricGsm,
-    $fabricWidth, $epi, $ppi, $selectedProcess);`,
+    $fabricWidth, $epi, $ppi, $selectedProcess, $processLossGarmenter, $processLossFfm, $processLossGfm, $processLossSpinner);`,
     {
       bind: value,
       type: QueryTypes.INSERT,
@@ -5455,10 +5480,10 @@ const insertShipmentProductCsv = async (value, t) => {
   await sequelize.query(
     `INSERT INTO shipment_product(shipment_product_id, shipment_id, shipment_product_lot_no, blend_percentage,
     product_id, product_description, product_qty, product_qty_received, product_uom, mpg, glm, fabric_gsm, 
-    fabric_width, epi, ppi, created_by)
+    fabric_width, epi, ppi, selected_process, process_loss_garmenter, process_loss_ffm, process_loss_gfm, process_loss_spinner, created_by)
 VALUES ($shipment_product_id, $shipment_id, $product_lot_no, $blend_percentage,
     $product_id, $product_description, $product_qty, $product_qty_received, $product_uom, $mpg, $glm, $fabric_gsm,  
-    $fabric_width, $epi, $ppi, $created_by);`,
+    $fabric_width, $epi, $ppi, $selected_process, $process_loss_garmenter, $process_loss_ffm, $process_loss_gfm, $process_loss_spinner, $created_by);`,
     {
       bind: value,
       type: QueryTypes.INSERT,
@@ -5658,7 +5683,7 @@ const registerShipmentWithNoassetId = async(value) => {
 }
 
 const updateShipmentProductReceivedQuantities = async(shipmentProducts) => {
-  console.log("shipmentProducts", shipmentProducts)
+  // console.log("shipmentProducts", shipmentProducts)
   let updateQuery = "UPDATE shipment_product SET product_qty_received = CASE ";
   const shipmentProductIds = [];
 

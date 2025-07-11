@@ -38,6 +38,10 @@ const addShipmentProduct = Joi.object().keys({
     epi: Joi.number().default(0).allow(null),
     ppi: Joi.number().default(0).allow(null),
     selectedProcess: Joi.string().allow(''),
+    processLossGarmenter: Joi.number().default(0).allow(null),
+    processLossFfm: Joi.number().default(0).allow(null),
+    processLossGfm: Joi.number().default(0).allow(null),
+    processLossSpinner: Joi.number().default(0).allow(null),
 });
 const deleteShipmentProduct = Joi.object().keys({
     shipmentId: Joi.number().required(),
@@ -173,6 +177,10 @@ const updateShipmentProduct = Joi.object().keys({
     epi: Joi.number().default(0).allow(null),
     ppi: Joi.number().default(0).allow(null),
     selectedProcess: Joi.string().allow(''),
+    processLossGarmenter: Joi.number().default(0).allow(null),
+    processLossFfm: Joi.number().default(0).allow(null),
+    processLossGfm: Joi.number().default(0).allow(null),
+    processLossSpinner: Joi.number().default(0).allow(null),
 });
 
 const updateShipment = Joi.object().keys({

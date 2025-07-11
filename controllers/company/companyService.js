@@ -121,6 +121,7 @@ const deleteCompany = async (results) => {
 };
 
 // UPDATE COMPANY
+// Service to track the changes in the company history table when changes were made in the active company module.
 const updateCompany = async (results) => {
    
   if (results.companyLogo == "") {
@@ -733,7 +734,7 @@ const updateCompanyAdmin = async (value) => {
 
       const companyId = data[0].company_id;
 
-      console.log("companyKeyId", companyId);
+     // console.log("companyKeyId", companyId);
 
       value.companyKeyId = value.companyId;
 
@@ -769,7 +770,7 @@ const updateCompanyAdmin = async (value) => {
 
         // array = rolesIds.split(',');
 
-        console.log("dfdgfdgg", rolesIds.length);
+       // console.log("dfdgfdgg", rolesIds.length);
 
         if (rolesIds.length > 0) {
           for (var i = 0; i < rolesIds.length; i++) {
@@ -781,7 +782,7 @@ const updateCompanyAdmin = async (value) => {
           }
         }
 
-        // await createCompanyHistory(value.companyId);
+        //await createCompanyHistory(value.companyId);
       });
     } else {
       throw new APIError(httpStatus.CONFLICT, "Company Id not Exists");
@@ -869,6 +870,7 @@ const updatePendingCompanyAdmin = async (value) => {
 
     const result = await sequelize.transaction(async (t) => {
       await companyDAO.updateCompanyAdmin(value, t);
+      
       //console.log('here')
 
       await companyDAO.updateCompanyTypeMap(value, t);
@@ -926,8 +928,7 @@ const updatePendingCompanyAdmin = async (value) => {
         await companyDAO.createBuCompany(value, t);
       }
     });
-
-    // console.log(companyKeyId)
+  
     // await sequelize.query(`COMMIT`);
   } catch (error) {
     // await sequelize.query(`ROLLBACK`);
