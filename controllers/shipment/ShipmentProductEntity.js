@@ -22,6 +22,10 @@ class ShipmentProductEntity {
     epi
     ppi
     selected_process
+    process_loss_garmenter
+    process_loss_ffm
+    process_loss_gfm
+    process_loss_spinner
 }
 export default ShipmentProductEntity
 

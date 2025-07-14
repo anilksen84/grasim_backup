@@ -659,7 +659,8 @@ const companyHistory = async () => {
     u1.email AS created_by_email, u2.email AS modified_by_email
     FROM company_history ch
     LEFT JOIN users u1 ON u1.user_id = ch.created_by
-    LEFT JOIN users u2 ON u2.user_id = ch.modified_by;
+    LEFT JOIN users u2 ON u2.user_id = ch.modified_by
+    order by ch.company_history_id ASC;
 `, {
         type: sequelize.QueryTypes.SELECT,
         bind: {}

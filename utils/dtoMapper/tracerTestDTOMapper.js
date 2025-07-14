@@ -72,6 +72,9 @@ class tracerTestDTOMapper extends IDTOMapper {
     tracerTest.otherClaimedCompositionText2 = data.other_claimed_composition_text2;
     tracerTest.otherClaimedCompositionText3 = data.other_claimed_composition_text3;
     tracerTest.otherClaimedCompositionText4 = data.other_claimed_composition_text4;
+    tracerTest.productClassification = data.product_classification;
+    tracerTest.finishFabricQuantity = data.finish_fabric_quantity;
+    tracerTest.comments = data.comments;
     // tracerTest.warpWeftBlend = data.warp_weft_blend;
     if(data.claimed_composition_text1 === null ){
       data.claimed_composition_text1= ''

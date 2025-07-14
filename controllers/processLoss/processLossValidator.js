@@ -14,7 +14,10 @@ const actualProcessLossValidator = Joi.object().keys({
 
 const updateDefinedProcessLossValidator = Joi.array().items({
     process_loss_id: Joi.number().required(),
-    process_loss: Joi.number().required()
+    min_process_loss_woven: Joi.number().required(),
+    max_process_loss_woven: Joi.number().required(),
+    min_process_loss_knits: Joi.number().required(),
+    max_process_loss_knits: Joi.number().required(),
 }).options({ abortEarly: false })
 
 export default {

@@ -395,6 +395,64 @@ const createTracerTest = async (req, res) => {
   });
 };
 
+// CONTROLLER for Duplicating TRF
+const duplicateTracerTest = async (req, res) => {
+  // Logging the entry in the controller
+  logger.info(`${LoggerMessages.infoMessages.entered}duplicateTracerTest`, {
+    errorContext: errorContext,
+  });
+  //Declaring variables
+  var requestData = "";
+  var requestDocInfo = "";
+  var data = "";
+  var validatorResult = "";
+  var successMessage = "";
+  var reqValues = {};
+  //append companyKeyID and userID from session
+  reqValues.userId = req.user.userId;
+  reqValues.companyKeyId = req.user.companyId;
+  //append trfId from params
+  reqValues.trfId = req.params.id;
+  //Validating Data
+  validatorResult = await tracerTestValidator.validateForDuplicateTrf.validateAsync(reqValues);
+  //calling Entity mapper for Tracer Test Entity (to convert the keys from camel case to snake case)
+  requestData = new tracerTestEntityMapper().map(validatorResult);
+  //Service Call to duplicate Tracer Test
+  const trfIdData = await tracerTestService.duplicateTrf(requestData);
+  const trfDocData = {
+    trfId: trfIdData,
+    documentName: validatorResult.documentName,
+    documentFileName: validatorResult.documentFileName,
+    createdBy: req.user.userId,
+  };
+  //Validate Data for trf document
+  const validatorResultDOC =
+    await tracerTestValidator.validateForCreateTRFDoc.validateAsync(trfDocData);
+  //calling Entity mapper for Tracer Test Document Entity (to convert the keys from camel case to snake case)
+  requestDocInfo = new tracerTestDocumentEntityMapper().map(validatorResultDOC);
+  //Service Call to create Tracer Test Document
+  if (!requestDocInfo.document_name) {
+    requestDocInfo.document_name = '';
+  }
+  if (!requestDocInfo.document_file_name) {
+    requestDocInfo.document_file_name = '';
+  }
+  data = await tracerTestService.createTRFDocument(requestDocInfo);
+  //Setting Success Message
+  successMessage = tracerTestMessage.success.duplicatedTRF;
+  // Sending Response from the api call
+  res.status(httpStatus.OK).send({
+    success: true,
+    error: 0,
+    message: successMessage,
+    data: trfIdData
+  });
+  // Logging the exit from the controller
+  logger.info(`${LoggerMessages.infoMessages.exited}duplicateTracerTest`, {
+    errorContext: errorContext,
+  });
+};
+
 /*---------------------------PUT CONTROLLERS---------------------------*/
 
 //CONTROLLER for Editing TRF Document
@@ -968,6 +1026,7 @@ export default {
   editTracerTest,
   setTracerTestStatus,
   deleteTracerTest,
-  deleteSaveAsDraftTRF
+  deleteSaveAsDraftTRF,
+  duplicateTracerTest
   // sendDummyMail
 };
