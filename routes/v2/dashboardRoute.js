@@ -14,4 +14,6 @@ dashboard.get("/receivedShipments", dashboardController.getReceivedShipmentsReco
 dashboard.get("/stocksLotforCompany", dashboardController.getstocksLotforCompany)
 dashboard.get("/geoMapDashboard", dashboardController.getGeoDashboardData)
 
+dashboard.get("/sentOrdersNew", dashboardController.getSentOrdersNewRecords)
+
 export default dashboard;

@@ -138,6 +138,25 @@ const getGeoDashboardData = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.exited} getGeoDashboardData`, { filepath: filePath })
 }
 
+const getSentOrdersNewRecords = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} getSentOrdersRecords`, { filepath: filePath })
+    const companyId = req.user.companyId
+    req.query.companyId = companyId
+    const { fromDate, toDate, productClassification, blendPercentage, supplierType,supplierName,birlaFibreName } = req.query;
+    const validator = await dashboardValidator.sendOrdersValidator.validateAsync(req.query)
+    const result = await dashboardService.getSentOrdersNewRecords(validator);
+   // console.log('res',result)
+    res.status(httpStatus.OK).
+        send(
+            {
+                success: true,
+                msg: PRODUCTS.FETCHED_SUCCESS_MESSAGE,
+                data: result,
+            }
+        );
+    logger.info(`${LoggerMessages.infoMessages.exited} getSentOrdersRecords`, { filepath: filePath })
+}
+
 export default {
     getSentOrdersRecords,
     getReceivedOrdersRecords,
@@ -145,5 +164,6 @@ export default {
     getDispatchedShipmentsRecords,
     getReceivedShipmentsRecords,
     getstocksLotforCompany,
-    getGeoDashboardData
+    getGeoDashboardData,
+    getSentOrdersNewRecords
 }

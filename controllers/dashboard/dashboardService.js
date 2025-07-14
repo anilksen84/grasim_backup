@@ -1,5 +1,6 @@
 import { APIError } from "../../utils/api-error.js"
 import dashboardDAO from './dashboardDAO.js'
+import dashboardNewDAO from "./dashboardNewDAO.js";
 import httpStatus from 'http-status'
 import sequelize from "../../config/config.js";
 import orderStatusMapper from "../../utils/dtoMapper/dashboardOrderStatusDTOMapper.js"
@@ -777,6 +778,29 @@ const getCompaniesForGeo = async (results) => {
     return geoMapData
 }
 
+const getSentOrdersNewRecords = async (results) => {
+   
+     const orders  = await dashboardNewDAO.getAllCount(results)
+
+     const groupedData = {};
+
+orders.forEach(({ order_status, order_month, total_orders, unique_supplier_count }) => {
+  if (!groupedData[order_status]) {
+    groupedData[order_status] = {};
+  }
+
+  groupedData[order_status][order_month] = {
+    total_orders: Number(total_orders),
+    unique_supplier_count: unique_supplier_count
+  };
+});
+
+// Output the result
+//console.log(JSON.stringify(groupedData, null, 2));
+     return groupedData
+
+}
+
 
 export default {
     getSentOrdersRecords,
@@ -785,5 +809,6 @@ export default {
     getDispatchedShipmentsRecords,
     getReceivedShipmentsRecords,
     getstocksLotforCompany,
-    getCompaniesForGeo
+    getCompaniesForGeo,
+    getSentOrdersNewRecords
 }
