@@ -784,14 +784,19 @@ const getSentOrdersNewRecords = async (results) => {
 
      const groupedData = {};
 
-orders.forEach(({ order_status, order_month, total_orders, unique_supplier_count }) => {
+orders.forEach(({ order_status,total_count, order_month,total_knits, knits_volume, total_woven, woven_volume }) => {
   if (!groupedData[order_status]) {
     groupedData[order_status] = {};
   }
 
   groupedData[order_status][order_month] = {
-    total_orders: Number(total_orders),
-    unique_supplier_count: unique_supplier_count
+    total_count: Number(total_count),
+    total_knits: Number(total_knits),
+    knits_volume: Number(knits_volume),
+    total_woven: Number(total_woven),
+    woven_volume: Number(woven_volume),
+
+    // unique_supplier_count: unique_supplier_count
   };
 });
 
