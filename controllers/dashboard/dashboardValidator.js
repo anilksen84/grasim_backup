@@ -10,6 +10,7 @@ const productIdValidator = Joi.object().keys({
 
 const sendOrdersValidator = Joi.object().keys({
     companyId: Joi.number().required(),
+    granularity: Joi.string().required(),
     fromDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default(""),
     toDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default(""),
     productClassification: Joi.string().allow('').trim(),

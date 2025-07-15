@@ -779,6 +779,24 @@ const getCompaniesForGeo = async (results) => {
 }
 
 const getSentOrdersNewRecords = async (results) => {
+
+    if(results.productClassification) {
+        results.knitProdClass = 'Knit';
+        results.wovenProdClass = 'Woven';
+    } else if(results.productClassification == "Knit") {
+        results.knitProdClass = 'Knit';
+        results.wovenProdClass = '';
+    } else {
+        results.knitProdClass = '';
+        results.wovenProdClass = 'Woven';
+    }
+
+    if(results?.blendPercentage == ''){
+        results.blendPercentage = 0
+    }
+    if(results?.supplierStatus == ''){
+        results.supplierStatus = 0
+    }
    
      const orders  = await dashboardNewDAO.getAllCount(results)
 
