@@ -27,7 +27,7 @@ const TRCER_TESTS = {
     LAB_MARKET_DOWNLOAD: "lab-market-downloads",
     TRF_ID: "trf-id",
     BRAND_DOWNLOAD: "brand-download",
-    BRAND_COMPANY_TRF:"brand-company"
+    BRAND_COMPANY_TRF: "brand-company"
 
 
 }
@@ -58,7 +58,7 @@ const USERS = {
 const PRODUCTS = {
     PRODUCT_TYPE_ID: "productTypeId",
     COMPANY: "company",
-    ORDERCATAELOGUE : "orderCatalogue",
+    ORDERCATAELOGUE: "orderCatalogue",
     COMPANY_ROLE: "companyRole",
     FETCHED_SUCCESS_MESSAGE: "FETCHED SUCCESSFULLY!!",
     CREATED_SUCCESS_MESSAGE: "ADDED SUCCESSFULLY!!",
@@ -68,7 +68,7 @@ const PRODUCTS = {
     DELETED_SUCCESS_CODE: 1,
     UPDATED_SUCCESS_CODE: 1,
     SHIPMENT_CATALOGUE: "shipmentCatalogue",
-    PRODUCT_MASTER:"productMaster"
+    PRODUCT_MASTER: "productMaster"
 }
 
 const PROCESS_LOSS = {
@@ -129,7 +129,8 @@ const BANNERS = {
     FETCHED_SUCCESS_MESSAGE: "FETCHED SUCCESSFULLY!!",
     ADDED_SUCCESS_MESSAGE: "ADDED SUCCESSFULLY!!",
     DELETED_SUCCESS_MESSAGE: "DELETED SUCCESSFULLY!!",
-    UPDATED_SUCCESS_MESSAGE: "UPDATED SUCCESSFULLY!!"
+    UPDATED_SUCCESS_MESSAGE: "UPDATED SUCCESSFULLY!!",
+    ALREADY_EXIST: "BANNER WITH THE SAME PRIORITY ALREADY EXISTS"
 }
 
 const AUDIT = {
@@ -249,5 +250,37 @@ const EMAIL_SUBJECTS = {
 
 }
 
-export { ORDERS, USERS, PROCESS_LOSS, PRODUCTS, BANNERS, SHIPMENTS, COMPANIES, BUSINESS_UNIT, AUDIT, TRCER_TESTS, TAGS, EMAIL_SUBJECTS }
+const BANNER_PRIORITY = [{
+    name: 'P1',
+    value: 'P1'
+}, {
+    name: 'P2',
+    value: 'P2'
+}, {
+    name: 'P3',
+    value: 'P3'
+}, {
+    name: 'P4',
+    value: 'P4'
+}, {
+    name: 'P5',
+    value: 'P5'
+}, {
+    name: 'P6',
+    value: 'P6'
+}, {
+    name: 'P7',
+    value: 'P7'
+}, {
+    name: 'P8',
+    value: 'P8'
+}, {
+    name: 'P9',
+    value: 'P9'
+}, {
+    name: 'P10',
+    value: 'P10'
+},]
+
+export { ORDERS, USERS, PROCESS_LOSS, PRODUCTS, BANNERS, SHIPMENTS, COMPANIES, BUSINESS_UNIT, AUDIT, TRCER_TESTS, TAGS, EMAIL_SUBJECTS, BANNER_PRIORITY }
 
