@@ -49,6 +49,12 @@ const getBannerByCompanyId = async (results) => {
     }
 }
 
+// QUERY TO FIND BANNER WITH THE SAME PRIORITY AND HAVING END TIME GREATER THAN THE NEW BANNER START TIME
+const getBannerWithSamePriorityAndEndDate = async (priority, endDate) => {
+    const results = await bannerDAO.getBannerWithSamePriorityAndEndDate(priority, endDate)
+    return results;
+}
+
 const updateBannerByBannerId = async (results) => {
     await sequelize.transaction(async (t) => {
         await bannerDAO.updateBannerByBannerId(results, t)
@@ -67,5 +73,6 @@ export default {
     deleteBanner,
     getAllBanners,
     getBannerByCompanyId,
-    updateBannerByBannerId
+    updateBannerByBannerId,
+    getBannerWithSamePriorityAndEndDate
 }

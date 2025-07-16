@@ -5,6 +5,7 @@ import authRoute from './authRoute.js'
 import shipmentController from '../../controllers/shipment/shipmentController.js';
 import tracerTestController from '../../controllers/tracerTest/tracerTestController.js';
 import AuditTrailController from '../../controllers/auditTrail/AuditTrailController.js';
+import bannerController from '../../controllers/banner/bannerController.js';
 
 const publicRoute = express.Router();
 
@@ -25,5 +26,8 @@ publicRoute.get("/auditDisplay", AuditTrailController.getAuditDisplay);
 //TracerTest Qr code
 //publicRoute.get("/tracer-test/:id", tracerTestController.viewTracerTest);
 publicRoute.get("/tracer-test/:id", tracerTestController.getAllTracerTRFById);
+
+// API TO GET THE CONSTANT PRIORITY OF ALL THE BANNERS;
+publicRoute.get("/banners/priority-list", bannerController.getBannerPriorityList)
 
 export default publicRoute;
