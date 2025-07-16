@@ -5,6 +5,7 @@ class BannerDTO {
     bannerImagePath
     bannerStatus
     companyTypeId
+    bannerPriority // ADDED A FIELD OF PRIORITY
     startTime
     endTime
     isVisibleToAll

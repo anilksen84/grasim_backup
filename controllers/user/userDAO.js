@@ -13,7 +13,22 @@ const getAllUsers = async (search_text, page_size, recordStartCount,userStatus) 
                                             vwc.company_name,
                                             vwc.company_type_name,
                                             u.is_super_user,
-                                            u.is_active         
+                                            u.is_active,
+                                            
+                                             -- Fetching company roles breakdown for the roles associated with the company when the company type is Integrated Player
+                                             (
+                                                SELECT 
+                                                    ARRAY_AGG(DISTINCT crm.company_role_id) 
+                                                FROM company_roles_mapping crm
+                                                WHERE crm.company_key_id = u.company_key_id
+                                                AND (
+                                                    9 IN (
+                                                        SELECT company_role_id FROM company_roles_mapping 
+                                                        WHERE company_key_id = u.company_key_id
+                                                    ) OR crm.company_role_id <> 9
+                                                )
+                                            ) AS company_roles
+
                                             FROM users u
                                             INNER JOIN vw_companies vwc ON vwc.company_key_id = u.company_key_id
                                             WHERE 	u.is_deleted=0 
@@ -115,7 +130,21 @@ const getUserById = async (userId) => {
                                             u.user_type,u.view_access,u.edit_access,u.delete_access,
                                             u.is_marketing_lab,u.is_accounts,u.is_tagging_team,c.is_export,
                                             ct.company_type_id, ct.company_type_name, u.notify_users_email,u.is_dummy, 
-                                            string_agg(company_role_shortname,',') as company_roles
+                                            string_agg(company_role_shortname,',') as company_roles,
+
+                                             -- Fetching company roles breakdown for the roles associated with the company when the company type is Integrated Player
+                                            (
+                                                SELECT ARRAY_AGG(DISTINCT crm2.company_role_id)
+                                                FROM company_roles_mapping crm2
+                                                WHERE crm2.company_key_id = u.company_key_id
+                                                AND (
+                                                    9 IN (
+                                                        SELECT company_role_id 
+                                                        FROM company_roles_mapping 
+                                                        WHERE company_key_id = u.company_key_id
+                                                    ) OR crm2.company_role_id <> 9
+                                                )
+                                            ) AS company_role_ids
                                             FROM company c
                                             INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
                                             INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id

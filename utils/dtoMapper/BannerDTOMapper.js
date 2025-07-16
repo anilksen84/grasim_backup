@@ -22,7 +22,8 @@ class BannerDTOMapper extends IDTOMapper {
         bannerDTO.createdBy = data.created_by
         bannerDTO.modifiedDate = data.modified_date
         bannerDTO.modifiedBy = data.modified_by
-        bannerDTO.bannerStatus = data.bannerstatus
+        bannerDTO.bannerStatus = data.banner_status
+        bannerDTO.bannerPriority = data.banner_priority
         return bannerDTO
     }
 

@@ -2117,9 +2117,41 @@ const getCompaniesListingBasedOnVcp = async (values) => {
         c.company_logo,
         c.is_active,
         c.rejected_reason,
-		ct.company_type_id,
-		ct.company_type_name,    
-		c.parent_company_id,
+        ct.company_type_id,
+
+        -- Added the company roles where the company type is Integrated Player, for others fetching the company type name directly.
+        CASE 
+            WHEN ct.company_type_id = 9 THEN 
+                CONCAT(
+                    'Integrated Player (',
+                    (
+                        SELECT STRING_AGG(mapped.label, ', ' ORDER BY mapped.sort_order)
+                        FROM (
+                            SELECT DISTINCT
+                                CASE 
+                                    WHEN cr.company_role_shortname = 'Garment' THEN 'GM'
+                                    WHEN cr.company_role_shortname = 'SPG' THEN 'Spn'
+                                    WHEN cr.company_role_shortname = 'FFM' THEN 'FFM'
+                                    WHEN cr.company_role_shortname = 'GFM' THEN 'GFM'
+                                    ELSE cr.company_role_shortname
+                                END AS label,
+                                CASE 
+                                    WHEN cr.company_role_shortname = 'SPG' THEN 1
+                                    WHEN cr.company_role_shortname = 'GFM' THEN 2
+                                    WHEN cr.company_role_shortname = 'FFM' THEN 3
+                                    WHEN cr.company_role_shortname = 'Garment' THEN 4
+                                    ELSE 5
+                                END AS sort_order
+                            FROM company_roles_mapping crm
+                            JOIN company_roles cr ON cr.company_role_id = crm.company_role_id
+                            WHERE crm.company_key_id = c.company_id
+                        ) AS mapped
+                    ),
+                    ')'
+                )
+            ELSE ct.company_type_name
+        END AS company_type_name,
+        c.parent_company_id,
         pc.company_name as parent_company_name,
         c.company_address,            
 		c.country,
@@ -2175,7 +2207,39 @@ const getCompaniesListingBasedOnBc = async (values) => {
         c.is_active,
         c.rejected_reason,
 		ct.company_type_id,
-		ct.company_type_name,    
+		--ct.company_type_name,    
+        -- Added the company roles where the company type is Integrated Player, for others fetching the company type name directly.
+        CASE 
+            WHEN ct.company_type_id = 9 THEN 
+                CONCAT(
+                    'Integrated Player (',
+                    (
+                        SELECT STRING_AGG(mapped.label, ', ' ORDER BY mapped.sort_order)
+                        FROM (
+                            SELECT DISTINCT
+                                CASE 
+                                    WHEN cr.company_role_shortname = 'Garment' THEN 'GM'
+                                    WHEN cr.company_role_shortname = 'SPG' THEN 'Spn'
+                                    WHEN cr.company_role_shortname = 'FFM' THEN 'FFM'
+                                    WHEN cr.company_role_shortname = 'GFM' THEN 'GFM'
+                                    ELSE cr.company_role_shortname
+                                END AS label,
+                                CASE 
+                                    WHEN cr.company_role_shortname = 'SPG' THEN 1
+                                    WHEN cr.company_role_shortname = 'GFM' THEN 2
+                                    WHEN cr.company_role_shortname = 'FFM' THEN 3
+                                    WHEN cr.company_role_shortname = 'Garment' THEN 4
+                                    ELSE 5
+                                END AS sort_order
+                            FROM company_roles_mapping crm
+                            JOIN company_roles cr ON cr.company_role_id = crm.company_role_id
+                            WHERE crm.company_key_id = c.company_id
+                        ) AS mapped
+                    ),
+                    ')'
+                )
+            ELSE ct.company_type_name
+        END AS company_type_name,
 		c.parent_company_id,
         pc.company_name as parent_company_name,
         c.company_address,            

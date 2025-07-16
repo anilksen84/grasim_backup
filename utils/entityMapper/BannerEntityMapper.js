@@ -18,6 +18,7 @@ class BannerEntityMapper extends IDTOMapper {
         bannerEntity.banner_image_path = data.bannerImagePath
         bannerEntity.modified_by = userId
         bannerEntity.created_by = userId
+        bannerEntity.banner_priority = data.bannerPriority
         return bannerEntity
     }
 }
