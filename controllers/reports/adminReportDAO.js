@@ -463,14 +463,39 @@ ORDER BY shipment_id DESC;
 
 const getAdminUserData = async () => {
     const res = await sequelize.query(`SELECT ROW_NUMBER() OVER (ORDER BY c.company_id ASC) AS  s_no , vc.company_name, 
-(CASE 
-                    WHEN (vc.company_type_id = 9 ) THEN 
-						concat(vc.company_type_name,' - ',(SELECT STRING_AGG(cr.company_rolename , ', 'ORDER BY cr.company_role_id ASC )
-														   FROM company_roles cr where company_role_id in 
-														   (Select crm.company_role_id from company_roles_mapping crm, vw_companies vc where crm.company_key_id = c.company_id group by c.company_id,crm.company_role_id)))
-                    WHEN (vc.company_type_id <> 9 ) THEN vc.company_type_name
-                END) AS company_type_name, -- If the company is an Intergrated Palyer mention what combination of Integrated player it is Hashmitha S(26-04-2023)
-concat(u.first_name ,' ',u.last_name) as name, u.email,u.is_dummy, u.phone_number, TO_CHAR(u.created_date, 'DD-MON-YYYY') as user_created_date, c.company_address,c.country , c.state, c.city,c.zip, TO_CHAR(c.created_date, 'DD-MON-YYYY') as company_created_date,
+        -- If the company is an Integrated Player mention what combination of Integrated player it is.
+CASE 
+        WHEN vc.company_type_id = 9 THEN 
+            CONCAT(
+                'IP (',
+                (
+                    SELECT STRING_AGG(mapped.label, ', ' ORDER BY mapped.sort_order)
+                    FROM (
+                        SELECT DISTINCT
+                            CASE 
+                                WHEN cr.company_role_shortname = 'Garment' THEN 'GM'
+                                WHEN cr.company_role_shortname = 'SPG' THEN 'Spn'
+                                WHEN cr.company_role_shortname = 'FFM' THEN 'FFM'
+                                WHEN cr.company_role_shortname = 'GFM' THEN 'GFM'
+                                ELSE cr.company_role_shortname
+                            END AS label,
+                            CASE 
+                                WHEN cr.company_role_shortname = 'SPG' THEN 1
+                                WHEN cr.company_role_shortname = 'GFM' THEN 2
+                                WHEN cr.company_role_shortname = 'FFM' THEN 3
+                                WHEN cr.company_role_shortname = 'Garment' THEN 4
+                                ELSE 5
+                            END AS sort_order
+                        FROM company_roles_mapping crm
+                        JOIN company_roles cr ON cr.company_role_id = crm.company_role_id
+                        WHERE crm.company_key_id = c.company_id
+                    ) AS mapped
+                ),
+                ')'
+            )
+        ELSE vc.company_type_name
+    END AS company_type_name, 
+COALESCE(NULLIF(TRIM(CONCAT(u.first_name, ' ', u.last_name)), ''), '') AS name, u.email,u.is_dummy, u.phone_number, TO_CHAR(u.created_date, 'DD-MON-YYYY') as user_created_date, c.company_address,c.country , c.state, c.city,c.zip, TO_CHAR(c.created_date, 'DD-MON-YYYY') as company_created_date,
 (CASE 
 
                     WHEN (c.is_active = 0 ) THEN 'Rejected'
@@ -482,10 +507,26 @@ concat(u.first_name ,' ',u.last_name) as name, u.email,u.is_dummy, u.phone_numbe
                     WHEN (u.is_active = 0 ) THEN 'In-Active'
                     WHEN (u.is_active = 1 ) THEN 'Active'
                 END) AS user_status,
-u.user_type as user_role 
+u.user_type as user_role ,
 
-FROM vw_companies vc , company c , users u
-where vc.company_id= c.company_id and vc.company_key_id = u.company_key_id and u.is_deleted = 0 and c.is_deleted=0 order by c.company_id ASC;`, {
+-- Adding a key for parent/child classification. The comany for which the parent_company_id exists will be treated as Parent company, others as Child company.
+(CASE 
+    WHEN c.parent_company_id IS NOT NULL AND c.parent_company_id != 0 THEN 'Child'
+    ELSE 'Parent' 
+END) as parent_child_classification,
+
+-- Adding a key to fetch the name of the parent company, for the cases where the parent company exists, and null for others.
+(CASE 
+    WHEN c.parent_company_id IS NOT NULL AND c.parent_company_id != 0 THEN (SELECT company_name from company where company_id = c.parent_company_id)
+    ELSE null 
+END) as parent_company_name
+
+--Modified the below join, to show the details for all companies, irrespective of user's presence for that company.
+--FROM vw_companies vc , company c , users u
+FROM vw_companies vc
+JOIN company c ON vc.company_id = c.company_id
+LEFT JOIN users u ON vc.company_key_id = u.company_key_id AND u.is_deleted = 0
+and u.is_deleted = 0 and c.is_deleted=0 order by c.company_id ASC;`, {
         type: QueryTypes.SELECT
     })
 
@@ -587,7 +628,41 @@ const getAllStockProductData = async () => {
                 END AS product_uom,
 
             sl.lot_number,
-            sl.blend_percentage
+            sl.blend_percentage,
+            
+            -- Fetching company roles breakdown to get the associated roles when the company type is Integrated Player 
+
+            CASE 
+                WHEN vwc.company_type_id = 9 THEN 
+                    CONCAT(
+                        'IP (',
+                        (
+                            SELECT STRING_AGG(mapped.label, ', ' ORDER BY mapped.sort_order)
+                            FROM (
+                                SELECT DISTINCT
+                                    CASE 
+                                        WHEN cr.company_role_shortname = 'Garment' THEN 'GM'
+                                        WHEN cr.company_role_shortname = 'SPG' THEN 'Spn'
+                                        WHEN cr.company_role_shortname = 'FFM' THEN 'FFM'
+                                        WHEN cr.company_role_shortname = 'GFM' THEN 'GFM'
+                                        ELSE cr.company_role_shortname
+                                    END AS label,
+                                    CASE 
+                                        WHEN cr.company_role_shortname = 'SPG' THEN 1
+                                        WHEN cr.company_role_shortname = 'GFM' THEN 2
+                                        WHEN cr.company_role_shortname = 'FFM' THEN 3
+                                        WHEN cr.company_role_shortname = 'Garment' THEN 4
+                                        ELSE 5
+                                    END AS sort_order
+                                FROM company_roles_mapping crm
+                                JOIN company_roles cr ON cr.company_role_id = crm.company_role_id
+                                WHERE crm.company_key_id = sl.company_key_id
+                            ) AS mapped
+                        ),
+                        ')'
+                    )
+                ELSE vwc.company_type_name
+            END AS company_roles
             
         FROM stock_lots sl
         INNER JOIN product p ON p.product_id = sl.product_id
@@ -642,7 +717,75 @@ const getOrderShipmentData = async () => {
                 when sp.product_uom = 'kg' then 'Metric Ton'   
                 ELSE sp.product_uom
                   END AS product_uom,
-            sp.product_description
+            sp.product_description,
+
+             -- Fetching supplier company roles breakdown to get the associated roles when the supplier company type is Integrated Player 
+
+            CASE 
+                WHEN vwc1.company_type_id = 9 THEN 
+                    CONCAT(
+                        'IP (',
+                        (
+                            SELECT STRING_AGG(role_map.label, ', ' ORDER BY role_map.sort_order)
+                            FROM (
+                                SELECT DISTINCT
+                                    CASE 
+                                        WHEN cr.company_role_shortname = 'Garment' THEN 'GM'
+                                        WHEN cr.company_role_shortname = 'SPG' THEN 'Spn'
+                                        WHEN cr.company_role_shortname = 'FFM' THEN 'FFM'
+                                        WHEN cr.company_role_shortname = 'GFM' THEN 'GFM'
+                                        ELSE cr.company_role_shortname
+                                    END AS label,
+                                    CASE 
+                                        WHEN cr.company_role_shortname = 'SPG' THEN 1
+                                        WHEN cr.company_role_shortname = 'GFM' THEN 2
+                                        WHEN cr.company_role_shortname = 'FFM' THEN 3
+                                        WHEN cr.company_role_shortname = 'Garment' THEN 4
+                                        ELSE 5
+                                    END AS sort_order
+                                FROM company_roles_mapping crm
+                                JOIN company_roles cr ON cr.company_role_id = crm.company_role_id
+                                WHERE crm.company_key_id = vwc1.company_key_id
+                            ) AS role_map
+                        ),
+                        ')'
+                    )
+                ELSE vwc1.company_type_name
+            END AS supplier_company_roles,
+
+             -- Fetching buyer company roles breakdown to get the associated roles when the buyer company type is Integrated Player 
+            
+            CASE 
+                WHEN vwc.company_type_id = 9 THEN 
+                    CONCAT(
+                        'IP (',
+                        (
+                            SELECT STRING_AGG(role_map.label, ', ' ORDER BY role_map.sort_order)
+                            FROM (
+                                SELECT DISTINCT
+                                    CASE 
+                                        WHEN cr.company_role_shortname = 'Garment' THEN 'GM'
+                                        WHEN cr.company_role_shortname = 'SPG' THEN 'Spn'
+                                        WHEN cr.company_role_shortname = 'FFM' THEN 'FFM'
+                                        WHEN cr.company_role_shortname = 'GFM' THEN 'GFM'
+                                        ELSE cr.company_role_shortname
+                                    END AS label,
+                                    CASE 
+                                        WHEN cr.company_role_shortname = 'SPG' THEN 1
+                                        WHEN cr.company_role_shortname = 'GFM' THEN 2
+                                        WHEN cr.company_role_shortname = 'FFM' THEN 3
+                                        WHEN cr.company_role_shortname = 'Garment' THEN 4
+                                        ELSE 5
+                                    END AS sort_order
+                                FROM company_roles_mapping crm
+                                JOIN company_roles cr ON cr.company_role_id = crm.company_role_id
+                                WHERE crm.company_key_id = vwc.company_key_id
+                            ) AS role_map
+                        ),
+                        ')'
+                    )
+                ELSE vwc.company_type_name
+            END AS buyer_company_roles
             
 	FROM orders
     
@@ -687,7 +830,75 @@ const getOrderData = async () => {
         END AS product_uom,
             op.product_description,
             TO_CHAR(orders.created_date, 'DD-MON-YYYY') as created_date,
-		   TO_CHAR(orders.modified_date, 'DD-MON-YYYY') as modified_date
+		   TO_CHAR(orders.modified_date, 'DD-MON-YYYY') as modified_date,
+        
+             -- Fetching supplier company roles breakdown to get the associated roles when the supplier company type is Integrated Player 
+
+            CASE 
+                WHEN vwc1.company_type_id = 9 THEN 
+                    CONCAT(
+                        'IP (',
+                        (
+                            SELECT STRING_AGG(role_data.label, ', ' ORDER BY role_data.sort_order)
+                            FROM (
+                                SELECT DISTINCT
+                                    CASE 
+                                        WHEN cr.company_role_shortname = 'Garment' THEN 'GM'
+                                        WHEN cr.company_role_shortname = 'SPG' THEN 'Spn'
+                                        WHEN cr.company_role_shortname = 'FFM' THEN 'FFM'
+                                        WHEN cr.company_role_shortname = 'GFM' THEN 'GFM'
+                                        ELSE cr.company_role_shortname
+                                    END AS label,
+                                    CASE 
+                                        WHEN cr.company_role_shortname = 'SPG' THEN 1
+                                        WHEN cr.company_role_shortname = 'GFM' THEN 2
+                                        WHEN cr.company_role_shortname = 'FFM' THEN 3
+                                        WHEN cr.company_role_shortname = 'Garment' THEN 4
+                                        ELSE 5
+                                    END AS sort_order
+                                FROM company_roles_mapping crm
+                                JOIN company_roles cr ON cr.company_role_id = crm.company_role_id
+                                WHERE crm.company_key_id = vwc1.company_key_id
+                            ) AS role_data
+                        ),
+                        ')'
+                    )
+                ELSE vwc1.company_type_name
+            END AS supplier_company_roles,
+
+             -- Fetching buyer company roles breakdown to get the associated roles when the buyer company type is Integrated Player 
+            
+            CASE 
+                WHEN vwc.company_type_id = 9 THEN 
+                    CONCAT(
+                        'IP (',
+                        (
+                            SELECT STRING_AGG(role_data.label, ', ' ORDER BY role_data.sort_order)
+                            FROM (
+                                SELECT DISTINCT
+                                    CASE 
+                                        WHEN cr.company_role_shortname = 'Garment' THEN 'GM'
+                                        WHEN cr.company_role_shortname = 'SPG' THEN 'Spn'
+                                        WHEN cr.company_role_shortname = 'FFM' THEN 'FFM'
+                                        WHEN cr.company_role_shortname = 'GFM' THEN 'GFM'
+                                        ELSE cr.company_role_shortname
+                                    END AS label,
+                                    CASE 
+                                        WHEN cr.company_role_shortname = 'SPG' THEN 1
+                                        WHEN cr.company_role_shortname = 'GFM' THEN 2
+                                        WHEN cr.company_role_shortname = 'FFM' THEN 3
+                                        WHEN cr.company_role_shortname = 'Garment' THEN 4
+                                        ELSE 5
+                                    END AS sort_order
+                                FROM company_roles_mapping crm
+                                JOIN company_roles cr ON cr.company_role_id = crm.company_role_id
+                                WHERE crm.company_key_id = vwc.company_key_id
+                            ) AS role_data
+                        ),
+                        ')'
+                    )
+                ELSE vwc.company_type_name
+            END AS buyer_company_roles
             
 	FROM orders 
     
