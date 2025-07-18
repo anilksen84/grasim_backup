@@ -28,6 +28,7 @@ class UserDTOMapper extends IDTOMapper {
             user.company.companyTypeId = data.company_type_id          
             user.additionalPhone = data.additional_phone
             user.company.companyRoles = data.company_roles
+            user.company.companyRolesIds = data.company_role_ids
             user.notifyUsersEmail = data.notify_users_email
             user.isDeleted = data.is_deleted
             user.isAccounts = data.is_accounts

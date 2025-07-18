@@ -1858,7 +1858,7 @@ const duplicateTrf = async (values) => {
       garmenter, finished_fabric_manufacturer, greige_fabric_manufacturer, spinner, claimed_composition, warp_weft, 
       fabric_gsm, NULL, sample_no, 0, 0, remarks, 0, 
       0, 0, company_key_id, now(), created_by, NULL, NULL, 
-      NULL, NULL, NULL, product_details, notify_users_email, tracer_region, 
+      NULL, NULL, production_date, product_details, notify_users_email, tracer_region, 
       reference_no, NULL, other_brandname, other_garmentname, other_ffmname, other_gfmname, other_spinnername, 
       NULL, NULL, 0, NULL, NULL, NULL, 
       sanitized_brandame, claimed_composition1, claimed_composition2, claimed_composition3, claimed_composition4, 
