@@ -65,7 +65,7 @@ const addBanner = async (req, res) => {
     // TODO : FUNCTION TO ADD/ CREATE A BANNER
     //  FUNCTION TO CHECK IF THERE EXIST ANY BANNER WITH THE SAME PRIORITY AND END DATE GREATER THAN THE NEW BANNERS START DATE.
     //  IN CASE BANNER IS FOUND RETURN 412 ERROR AND THE CONFLICTING BANNER
-    const checkBannerExist = await bannerService.getBannerWithSamePriorityAndEndDate(banner.banner_priority, banner.start_time)
+    const checkBannerExist = await bannerService.getBannerWithSamePriorityAndEndDate(banner.banner_priority, banner.start_time, banner.end_time)
     const bannersDTO = checkBannerExist.map((b) => new BannerDTOMapper().map(b))
     if (checkBannerExist.length > 0) {
         res.status(412).send({
@@ -103,7 +103,7 @@ const updateBannerByBannerId = async (req, res) => {
     //  FUNCTION TO ADD/ CREATE A BANNER
     //  FUNCTION TO CHECK IF THERE EXIST ANY BANNER WITH THE SAME PRIORITY AND END DATE GREATER THAN THE NEW BANNERS START DATE.
     //  IN CASE BANNER IS FOUND RETURN 412 ERROR AND THE CONFLICTING BANNER
-    const checkBannerExist = await bannerService.getBannerWithSamePriorityAndEndDate(banner.banner_priority, banner.start_time)
+    const checkBannerExist = await bannerService.getBannerWithSamePriorityAndEndDate(banner.banner_priority, banner.start_time, banner.end_time)
     const bannersDTO = checkBannerExist.map((b) => new BannerDTOMapper().map(b))
     if (checkBannerExist.length > 0 && checkBannerExist[0].banner_id != banner.banner_id) {
         res.status(412).send({
