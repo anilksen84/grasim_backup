@@ -37,7 +37,7 @@ const getAllBanners = async (searchText, pageSize, recordStartCount, bannerStatu
                                         ELSE 4
                                     END,
                                     CAST(SUBSTRING(banner_priority FROM 2) AS INTEGER),
-                                    banner_id DESC
+                                    start_time ASC
                                 LIMIT $2 OFFSET $3;
                                 `, {
         bind: [searchText, pageSize, recordStartCount, bannerStatus],
@@ -290,10 +290,10 @@ const insertBannerCompanyTypeMap = async (value, t) => {
     })
 }
 
-// QUERY TO FIND BANNER WITH THE SAME PRIORITY AND HAVING END TIME GREATER THAN THE NEW BANNER START TIME
-const getBannerWithSamePriorityAndEndDate = async (banner_priority, start_time) => {
-    return await sequelize.query('SELECT * FROM banner WHERE banner_priority = $1 AND end_time >= $2 AND is_deleted = 0', {
-        bind: [banner_priority, start_time],
+// QUERY TO FIND BANNER WITH THE SAME PRIORITY AND COVERING ALL THE OVERLAPS
+const getBannerWithSamePriorityAndEndDate = async (banner_priority, start_time, end_time) => {
+    return await sequelize.query('SELECT * FROM banner WHERE banner_priority = $1 AND is_deleted = 0 AND NOT ($3 < start_time OR $2 > end_time);', {
+        bind: [banner_priority, start_time, end_time],
         type: QueryTypes.SELECT
     })
 }
@@ -312,3 +312,4 @@ export default {
     insertBannerCompanyTypeMap,
     getBannerWithSamePriorityAndEndDate
 }
+
