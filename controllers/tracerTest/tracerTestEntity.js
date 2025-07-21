@@ -69,6 +69,10 @@ class tracerTestEntity {
   save_as_draft;
   product_classification;
   finish_fabric_quantity;
+  other_courier_name;
+  waybill_number;
+  is_in_transit;
+  is_acknowledged;
   comments;
 }
 

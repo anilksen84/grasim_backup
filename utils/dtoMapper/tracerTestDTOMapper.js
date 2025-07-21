@@ -101,6 +101,11 @@ class tracerTestDTOMapper extends IDTOMapper {
     tracerTest.country=data.country;
     tracerTest.productTypeName = data.product_type_name;
     tracerTest.saveAsDraft = data.save_as_draft;
+    tracerTest.otherCourierName = data.other_courier_name ? data.other_courier_name : '';
+    tracerTest.waybillNumber = data.waybill_number ? data.waybill_number : '';
+    tracerTest.isInTransit = data.is_in_transit;
+    tracerTest.isAcknowledged = data.is_acknowledged;
+    tracerTest.comments = data.comments ? data.comments : '';
     tracerTest.birlaFibreId = data.birla_fibre_id;
     tracerTest.productTypeId = data.product_type_id!=undefined?data.product_type_id:'';
     if(documentData != undefined){ // this condition is executed in the case of view Shipment

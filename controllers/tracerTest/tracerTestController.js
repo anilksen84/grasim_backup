@@ -74,7 +74,6 @@ const getAllTracerTRF = async (req, res) => {
       [data, responseData] = await tracerTestService.getTracerTRFListForNonBrand(
         validatorResult
       );
-      console.log("data data data data in tracer data", data)
 
       //calling DTO mapper (to convert the keys from snake case to camel case)
       var mappedData = data.map((tracerTest) =>
@@ -530,7 +529,6 @@ const setTracerTestStatus = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered}setTracerTestStatus`, {
     errorContext: errorContext,
   });
-
   //Variable Decleration
   var validatorResult = "";
   var successMessage = "";
@@ -769,7 +767,9 @@ const setTracerTestStatus = async (req, res) => {
       logger.info("Inside updated Reference Courier for a TRF Case", {
         errorContext: errorContext,
       });
-      (reqValues.referenceCourierId = req.body.referenceCourierId),
+      reqValues.referenceCourierId = req.body.referenceCourierId;
+      reqValues.otherCourierName = req.body.otherCourierName || "";
+      reqValues.waybillNumber = req.body.waybillNumber;
         //Validate Data
         (validatorResult =
           await tracerTestValidator.validateForUpdateReferenceCourierId.validateAsync(
@@ -780,7 +780,27 @@ const setTracerTestStatus = async (req, res) => {
       //Service Call
       trfIdExistCount = await tracerTestService.checkExistTrf(requestData); //check is TRF doc alreday exists
       if (trfIdExistCount[0].count != 0) {
-        data = await tracerTestService.upadteReferenceCourierId(requestData); //If TRF exists then the reject TRF Service is called
+        let result = await tracerTestService.upadteReferenceCourierId(requestData); //If TRF exists then the reject TRF Service is called
+         // ACKNOWLEDGE COURIER FUNCTIONALITY:- PARKED FOR NOW
+        // if(result){
+        //   responseData = await tracerTestDAO.getTrfEmailData({ trf_id: reqValues.trfId })
+        //   data = responseData.map((tracerTest) =>
+        //       new tracerTestDTOMapper().map(tracerTest)
+        //   );
+        //   const emailData = {
+        //     trfInTransit: true,
+        //     subject: EMAIL_SUBJECTS.TRF_IN_TRANSIT,
+        //     brandName: data[0].brandName,
+        //     invoiceNumber: data[0].invoiceNumber,
+        //     companyName: data[0].companyName,
+        //     courierId: data[0].courierId,
+        //     courierName: `${reqValues.referenceCourierId} - ${reqValues.otherCourierName}`,
+        //     waybillNumber: reqValues.waybillNumber,
+        //     email: data[0].tracerRegion === 'India' ? 'birlatest.in@adityabirla.com' : 'birlatest.cn@adityabirla.com',
+        //     tracer_region: data[0].tracerRegion
+        //   }
+        //   emailController.sendEmail(emailData)
+        // }
       } else {
         throw new apiError.APIError(
           httpStatus.CONFLICT,
@@ -870,6 +890,42 @@ const setTracerTestStatus = async (req, res) => {
 
       // Setting Success Message
       successMessage = tracerTestMessage.success.verifiedTRF;
+        break;
+      case TRCER_TESTS.IS_ACKNOWLEDGED:
+      logger.info("Inside Acknowledge TRF Case", {
+        errorContext: errorContext,
+      });
+      console.log("Inside Acknowledge TRF Case")
+      reqValues.comments = req.body.comments;
+      //Validate Data
+      validatorResult =
+        await tracerTestValidator.validateForAcknowledgeTRF.validateAsync(
+          reqValues
+        );
+      //calling Entity mapper for Tracer Test Entity (to convert the keys from camel case to snake case)
+      requestData = new tracerTestEntityMapper().map(validatorResult);
+      //Service Call
+        responseData = await tracerTestService.acknowledgeTracerTRF(requestData); 
+        //calling DTO mapper for Tracer Test Response Data (to convert the keys from snake case to camel case)
+        data = responseData.map((tracerTest) =>
+          new tracerTestDTOMapper().map(tracerTest)
+        );
+        if(responseData){
+        const emails = await tracerTestDAO.labEmails({ id: validatorResult.trfId })
+        const emailLists = emails.map((email) => email.email)
+        const emailData = {
+          acknowledgeTrf: true,
+          subject: EMAIL_SUBJECTS.TRF_ACKNOWLEDGED,
+          brandName: data[0].brandName,
+          invoiceNumber: data[0].invoiceNumber,
+          companyName: data[0].companyName,
+          courierId: data[0].courierId,
+          email: emailLists,
+          tracer_region: data[0].tracerRegion
+        }
+        emailController.sendEmail(emailData)
+      }
+      successMessage = tracerTestMessage.success.trfAcknowledged;
   }
   // Send Responce
   res.status(httpStatus.OK).send({
