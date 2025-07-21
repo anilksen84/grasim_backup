@@ -199,6 +199,12 @@ const patchCompany = async (req, res) => {
                 emailData.companyName = result2?.company_name || '-'
                 emailData.companyTypeName = result2?.company_type_name || '-'
                 emailData.fullName = `${result2?.first_name || ''} ${result2?.last_name || ''}`.trim();
+                // Added isTrader key to check for the company type as Trader
+                emailData.isTrader = result2?.company_type_name == 'Trader' ? true : false
+                // Added isManufacturer key to check for the company type as any of the following: Spinner, GFM, FFM, GM, IP
+                emailData.isManufacturer = (result2?.company_type_name == 'Integrated Player' || result2?.company_type_name == 'Spinner'  || result2?.company_type_name == 'Greige Fabric Manufacturer'  || result2?.company_type_name == 'Finish Fabric Manufacturer' || result2?.company_type_name == 'Garment Manufacturer' ) ? true : false
+                // Added isTraderOrManufacturer key to check whether it is (Trader or Manufacturer) or not.
+                emailData.isTraderOrManufacturer = (emailData.isTrader || emailData.isManufacturer) ? true : false;
                 // console.log("emailData ", emailData)
                 // ADDING THE KEY FOR TEMPLATE RENDERING
                 emailData.user_approve = true

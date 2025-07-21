@@ -2827,7 +2827,13 @@ const downloadOutgoingShipments = async (
                                            ELSE sl.product_uom
                                              END AS consume_product_uom,
                                             p2.product_name as temp_wrap_weft_consume,
-                                            c.company_name as supplier_company_key_id
+                                            c.company_name as supplier_company_key_id,
+                                            sp.glm,
+                                            sp.mpg,
+                                            sp.fabric_gsm,
+                                            sp.fabric_width,
+                                            sp.epi,
+                                            sp.ppi
                                             
                                     FROM shipment
 

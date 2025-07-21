@@ -27,9 +27,8 @@ const TRCER_TESTS = {
     LAB_MARKET_DOWNLOAD: "lab-market-downloads",
     TRF_ID: "trf-id",
     BRAND_DOWNLOAD: "brand-download",
-    BRAND_COMPANY_TRF: "brand-company"
-
-
+    BRAND_COMPANY_TRF:"brand-company",
+    IS_ACKNOWLEDGED: 'is-acknowledged'
 }
 
 const ORDERS = {
@@ -246,6 +245,8 @@ const EMAIL_SUBJECTS = {
     SHIPMENT_PLACED: 'Shipment placed : Invoice number - ',
     SHIPMENT_CANCELLED: 'Shipment cancelled : Invoice number - ',
     SHIPMENT_REJECTED: 'Shipment rejected : Invoice number - ',
+    TRF_IN_TRANSIT: 'TRF Courier Details Updated',
+    TRF_ACKNOWLEDGED: 'TRF Acknowledged | Courier Received',    
     COMPANY_REGISTERED: "Registration request submitted - Green Track™"
 
 }

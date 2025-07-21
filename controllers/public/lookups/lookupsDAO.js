@@ -109,6 +109,13 @@ const getAllLivaLogos = async () => {
     })
 }
 
+const getCourierNames = async () => {
+  return await sequelize.query(`SELECT courier_name FROM courier_names WHERE is_deleted = 0 ORDER BY courier_name;`,
+    {
+      type: QueryTypes.SELECT,
+    })
+}
+
 export default {
   getAllTracerMarketingRegion,
   fetchBirlaFibre,
@@ -121,4 +128,5 @@ export default {
   getAllLabels,
   getProductTypes,
   getAllLivaLogos,
+  getCourierNames
 }
