@@ -122,6 +122,8 @@ const downloadTrfVcp = async (values) => {
       company_name: resp[i].company_name != null ? resp[i].company_name : "",
       birla_fibre: resp[i].birla_fibre != null ? resp[i].birla_fibre : "",
       reference_courier_id: resp[i].reference_courier_id != null ? resp[i].reference_courier_id : "",
+      other_courier_name: resp[i].other_courier_name != null ? resp[i].other_courier_name : "",
+      waybill_number: resp[i].waybill_number != null ? resp[i].waybill_number : "",
       applicant_company_name: resp[i].applicant_company_name != null ? resp[i].applicant_company_name : "",
       company_address: resp[i].company_address != null ? resp[i].company_address : "",
       country: resp[i].country != null ? resp[i].country : "",
@@ -223,7 +225,9 @@ const downloadTrf = async (values) => {
       invoice_number: resp[i].invoice_number != null ? resp[i].invoice_number : " ",
       company_name: resp[i].company_name != null ? resp[i].company_name : "",
       birla_fibre: resp[i].birla_fibre != null ? resp[i].birla_fibre : "",
-      reference_courier_id: resp[i].reference_courier_id != null ? resp[i].reference_courier_id : "",
+      reference_courier_id: resp[i].reference_courier_id ? (resp[i].reference_courier_id === "Others" ? `Others - ${resp[i].other_courier_name || ''}` : resp[i].reference_courier_id) + (resp[i].waybill_number ? ` & ${resp[i].waybill_number}` : '') : '',
+      other_courier_name: resp[i].other_courier_name != null ? resp[i].other_courier_name : "",
+      waybill_number: resp[i].waybill_number != null ? resp[i].waybill_number : "",
       applicant_company_name: resp[i].applicant_company_name != null ? resp[i].applicant_company_name : "",
       company_address: resp[i].company_address != null ? resp[i].company_address : "",
       country: resp[i].country != null ? resp[i].country : "",
@@ -315,6 +319,8 @@ const downloadBrandTrf = async (values) => {
       company_name: resp[i].company_name != null ? resp[i].company_name : "",
       birla_fibre: resp[i].birla_fibre != null ? resp[i].birla_fibre : "",
       reference_courier_id: resp[i].reference_courier_id != null ? resp[i].reference_courier_id : "",
+      other_courier_name: resp[i].other_courier_name != null ? resp[i].other_courier_name : "",
+      waybill_number: resp[i].waybill_number != null ? resp[i].waybill_number : "",
       applicant_company_name: resp[i].applicant_company_name != null ? resp[i].applicant_company_name : "",
       company_address: resp[i].company_address != null ? resp[i].company_address : "",
       country: resp[i].country != null ? resp[i].country : "",
@@ -642,7 +648,7 @@ const submitTracerTRF = async (values) => {
 
 //Service for udating the reference courier Id of TRF (Done by VCP)
 const upadteReferenceCourierId = async (values) => {
-  await tracerTestDAO.upadteReferenceCourierId({ reference_courier_id: values.reference_courier_id, modified_by: values.modified_by, trf_id: values.trf_id });
+  return await tracerTestDAO.upadteReferenceCourierId({ reference_courier_id: values.reference_courier_id, other_courier_name: values.other_courier_name, waybill_number: values.waybill_number, modified_by: values.modified_by, trf_id: values.trf_id });
 };
 
 //Service for Marking TRF as Not Verified (Done by Lab Team)
@@ -654,6 +660,13 @@ const notVerifyTracerTRF = async (values) => {
   const testReferenceNumber = `${tracerTRFRegion[0].tracer_region}/${todaysDateTemp[0].substring(8)}${todaysDateTemp[0].substring(5, 7)}${todaysDateTemp[0].substring(2, 4)}/${referenceNo[0].reference_no}`;
   values.test_reference_number = testReferenceNumber;
   await tracerTestDAO.notVerifyTracerTRF({ not_verified_reason_text: values.not_verified_reason_text, test_reference_number: values.test_reference_number, tested_by: values.tested_by, modified_by: values.modified_by, trf_id: values.trf_id, company_key_id: values.company_key_id });
+  const trfSubmitEmailData = await tracerTestDAO.getTrfEmailData({ trf_id: values.trf_id }); //get  Email Data requied after sbmitting of TRF
+  return trfSubmitEmailData;
+}
+
+//Service for Marking TRF as Acknowledged (Done by Lab Team)
+const acknowledgeTracerTRF = async (values) => {
+  await tracerTestDAO.acknowledgeTracerTRF({ comments: values.comments,  trfId: values.trf_id });
   const trfSubmitEmailData = await tracerTestDAO.getTrfEmailData({ trf_id: values.trf_id }); //get  Email Data requied after sbmitting of TRF
   return trfSubmitEmailData;
 }
@@ -736,5 +749,6 @@ export default {
   trfVerify,
   downloadBrandTrf,
   getTracerTRFListForBrand,
-  duplicateTrf
+  duplicateTrf,
+  acknowledgeTracerTRF
 }

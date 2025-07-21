@@ -132,7 +132,8 @@ const tracerTestMessage = {
         deleteSaveAsDraft: "Draft TRF Deleted Successfully!",
         notVerifiedTRFRecord: "Marked TRF as Not Verified!",
         verifiedTRF: "TRF Verified Successfully",
-        duplicatedTRF: "TRF Duplicated Successfully!"
+        duplicatedTRF: "TRF Duplicated Successfully!",
+        trfAcknowledged: "TRF Acknowledged Successfully"
     },
     error: {
         trfNotExists: "TRF Does Not Exist",

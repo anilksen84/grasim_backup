@@ -108,6 +108,8 @@ const getAllTracerTRF = async (values) => {
     `
   SELECT
     tracer_trf.courier_id,
+    tracer_trf.other_courier_name,
+    tracer_trf.waybill_number,
     tracer_trf.company_name,
     tracer_trf.invoice_number,
     tracer_trf.birla_fibre,
@@ -190,6 +192,12 @@ const getAllTracerTRF = async (values) => {
             AND (   $searchText :: varchar is null OR $searchText :: varchar = ''
             OR vwc.company_name ILIKE concat('%', $searchText :: varchar, '%')
             OR tracer_trf.reference_courier_id ILIKE concat('%', $searchText :: varchar, '%')
+            OR CONCAT(tracer_trf.reference_courier_id, ' & ', tracer_trf.waybill_number) ILIKE CONCAT('%', $searchText, '%')
+            OR tracer_trf.other_courier_name ILIKE CONCAT('%', $searchText, '%')
+            OR tracer_trf.waybill_number ILIKE CONCAT('%', $searchText, '%')
+            OR CONCAT(tracer_trf.reference_courier_id, ' - ', tracer_trf.other_courier_name) ILIKE CONCAT('%', $searchText, '%')
+            OR CONCAT(tracer_trf.other_courier_name, ' & ', tracer_trf.waybill_number) ILIKE CONCAT('%', $searchText, '%')
+            OR CONCAT(tracer_trf.reference_courier_id, ' - ', tracer_trf.other_courier_name, ' & ', tracer_trf.waybill_number) ILIKE CONCAT('%', $searchText, '%')
             OR tracer_trf.courier_id ILIKE concat('%', $searchText :: varchar, '%')    
             OR tracer_trf.invoice_number ILIKE concat('%', $searchText :: varchar, '%')   
             OR tracer_trf.brand_name ILIKE concat('%', $searchText :: varchar, '%')
@@ -201,7 +209,7 @@ const getAllTracerTRF = async (values) => {
                     OR $trfStatus:: varchar = 'Under Testing' AND tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
                     OR $trfStatus:: varchar = 'Verified' AND tracer_trf.is_verified = 1 AND tracer_trf.is_reject_reason = 0
                     OR $trfStatus:: varchar = 'Not Verified' AND tracer_trf.is_rejected = 1 AND tracer_trf.is_reject_reason = 0
-                    OR $trfStatus:: varchar = 'Rejected' AND tracer_trf.is_submitted = 1 AND tracer_trf.is_reject_reason = 1               
+                    OR $trfStatus:: varchar = 'Rejected' AND tracer_trf.is_submitted = 1 AND tracer_trf.is_reject_reason = 1 
             )
             AND (
             $fromDate :: varchar is null OR $toDate :: varchar is null OR $fromDate :: varchar = '' OR $toDate :: varchar = ''
@@ -246,6 +254,12 @@ const getRecordCountAllTracerTRF = async (values) => {
             AND (   $searchText :: varchar is null OR $searchText :: varchar = ''
             OR vwc.company_name ILIKE concat('%', $searchText :: varchar, '%')
             OR tracer_trf.reference_courier_id ILIKE concat('%', $searchText :: varchar, '%')
+            OR CONCAT(tracer_trf.reference_courier_id, ' & ', tracer_trf.waybill_number) ILIKE CONCAT('%', $searchText, '%')
+            OR tracer_trf.other_courier_name ILIKE CONCAT('%', $searchText, '%')
+            OR tracer_trf.waybill_number ILIKE CONCAT('%', $searchText, '%')
+            OR CONCAT(tracer_trf.reference_courier_id, ' - ', tracer_trf.other_courier_name) ILIKE CONCAT('%', $searchText, '%')
+            OR CONCAT(tracer_trf.other_courier_name, ' & ', tracer_trf.waybill_number) ILIKE CONCAT('%', $searchText, '%')
+            OR CONCAT(tracer_trf.reference_courier_id, ' - ', tracer_trf.other_courier_name, ' & ', tracer_trf.waybill_number) ILIKE CONCAT('%', $searchText, '%')
             OR tracer_trf.courier_id ILIKE concat('%', $searchText :: varchar, '%')    
             OR tracer_trf.invoice_number ILIKE concat('%', $searchText :: varchar, '%')  
             OR tracer_trf.brand_name ILIKE concat('%', $searchText :: varchar, '%')  
@@ -257,7 +271,7 @@ const getRecordCountAllTracerTRF = async (values) => {
                     OR $trfStatus:: varchar = 'Under Testing' AND tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
                     OR $trfStatus:: varchar = 'Verified' AND tracer_trf.is_verified = 1 AND tracer_trf.is_reject_reason = 0
                     OR $trfStatus:: varchar = 'Not Verified' AND tracer_trf.is_rejected = 1 AND tracer_trf.is_reject_reason = 0
-                    OR $trfStatus:: varchar = 'Rejected' AND tracer_trf.is_submitted = 1 AND tracer_trf.is_reject_reason = 1               
+                    OR $trfStatus:: varchar = 'Rejected' AND tracer_trf.is_submitted = 1 AND tracer_trf.is_reject_reason = 1  
             )
             AND (
             $fromDate :: varchar is null OR $toDate :: varchar is null OR $fromDate :: varchar = '' OR $toDate :: varchar = ''
@@ -297,6 +311,8 @@ const getTracerTRFListForNonBrand = async (values) => {
       tracer_trf.company_name,
       tracer_trf.company_address,
       tracer_trf.reference_courier_id,
+      tracer_trf.other_courier_name,
+      tracer_trf.waybill_number,
       tracer_trf.invoice_number,
       tracer_trf.birla_fibre,
       tracer_trf.brand_name,
@@ -382,6 +398,12 @@ const getTracerTRFListForNonBrand = async (values) => {
         AND (   $searchText :: varchar is null OR $searchText :: varchar = ''
                 OR vwc.company_name ILIKE concat('%', $searchText :: varchar, '%')
                 OR tracer_trf.reference_courier_id ILIKE concat('%', $searchText :: varchar, '%')
+                OR CONCAT(tracer_trf.reference_courier_id, ' & ', tracer_trf.waybill_number) ILIKE CONCAT('%', $searchText, '%')
+                OR tracer_trf.other_courier_name ILIKE CONCAT('%', $searchText, '%')
+                OR tracer_trf.waybill_number ILIKE CONCAT('%', $searchText, '%')
+                OR CONCAT(tracer_trf.reference_courier_id, ' - ', tracer_trf.other_courier_name) ILIKE CONCAT('%', $searchText, '%')
+                OR CONCAT(tracer_trf.other_courier_name, ' & ', tracer_trf.waybill_number) ILIKE CONCAT('%', $searchText, '%')
+                OR CONCAT(tracer_trf.reference_courier_id, ' - ', tracer_trf.other_courier_name, ' & ', tracer_trf.waybill_number) ILIKE CONCAT('%', $searchText, '%')
                 OR tracer_trf.courier_id ILIKE concat('%', $searchText :: varchar, '%')    
                 OR tracer_trf.invoice_number ILIKE concat('%', $searchText :: varchar, '%')   
                 OR tracer_trf.brand_name ILIKE concat('%', $searchText :: varchar, '%') 
@@ -429,6 +451,12 @@ const getTracerTRFCountForNonBrand = async (values) => {
         AND (   $searchText :: varchar is null OR $searchText :: varchar = ''
                 OR vwc.company_name ILIKE concat('%', $searchText :: varchar, '%')
                 OR tracer_trf.reference_courier_id ILIKE concat('%', $searchText :: varchar, '%')
+                OR CONCAT(tracer_trf.reference_courier_id, ' & ', tracer_trf.waybill_number) ILIKE CONCAT('%', $searchText, '%')
+                OR tracer_trf.other_courier_name ILIKE CONCAT('%', $searchText, '%')
+                OR tracer_trf.waybill_number ILIKE CONCAT('%', $searchText, '%')
+                OR CONCAT(tracer_trf.reference_courier_id, ' - ', tracer_trf.other_courier_name) ILIKE CONCAT('%', $searchText, '%')
+                OR CONCAT(tracer_trf.other_courier_name, ' & ', tracer_trf.waybill_number) ILIKE CONCAT('%', $searchText, '%')
+                OR CONCAT(tracer_trf.reference_courier_id, ' - ', tracer_trf.other_courier_name, ' & ', tracer_trf.waybill_number) ILIKE CONCAT('%', $searchText, '%')
                 OR tracer_trf.courier_id ILIKE concat('%', $searchText :: varchar, '%')    
                 OR tracer_trf.invoice_number ILIKE concat('%', $searchText :: varchar, '%') 
                 OR tracer_trf.brand_name ILIKE concat('%', $searchText :: varchar, '%')   
@@ -688,6 +716,8 @@ const getTrfByCourierId = async (values) => {
   tracer_trf.notify_users_email,
   tracer_trf.tracer_region,
   tracer_trf.reference_courier_id,
+  tracer_trf.other_courier_name,
+  tracer_trf.waybill_number,
   product_type.product_type_name
 FROM tracer_trf,product_type , company
       WHERE  courier_id = $courierId AND 
@@ -780,6 +810,8 @@ const getTrfByTracerId = async (values) => {
   tracer_trf.product_classification,
   tracer_trf.finish_fabric_quantity,
   tracer_trf.comments,
+  tracer_trf.other_courier_name,
+  tracer_trf.waybill_number,
   crm.company_role_id,
   bf.birla_fibre_id
 FROM tracer_trf
@@ -798,6 +830,8 @@ WHERE tracer_trf.trf_id = $id and tracer_trf.is_deleted=0;`, {
 const getTrfDetailsInTaggingTeam = async (values) => {
   const resp = await sequelize.query(`SELECT  
         ttf.courier_id,
+        ttf.other_courier_name,
+        ttf.waybill_number,
         ttf.company_name,
         ttf.invoice_number,
         ttf.birla_fibre,
@@ -983,6 +1017,8 @@ const fetchRecordCountOfTrfinTagging = async () => {
   const resp = await sequelize.query(` SELECT
   COUNT(*) OVER
   ttf.courier_id,
+  ttf.other_courier_name,
+  ttf.waybill_number,
   ttf.company_name,
   ttf.invoice_number,
   ttf.birla_fibre,
@@ -1051,6 +1087,12 @@ WHERE ttf.company_key_id IN (SELECT company_key_id FROM vw_companies WHERE is_de
     OR vwc.company_name ILIKE CONCAT('%', $searchText::varchar, '%')
     OR ttf.courier_id ILIKE CONCAT('%', $searchText::varchar, '%')
     OR ttf.reference_courier_id ILIKE CONCAT('%', $searchText::varchar, '%')
+    OR ttf.other_courier_name ILIKE CONCAT('%', $searchText, '%')
+    OR ttf.waybill_number ILIKE CONCAT('%', $searchText, '%')
+    OR CONCAT(ttf.reference_courier_id, ' & ', ttf.waybill_number) ILIKE CONCAT('%', $searchText, '%')
+    OR CONCAT(ttf.other_courier_name, ' & ', ttf.waybill_number) ILIKE CONCAT('%', $searchText, '%')
+    OR CONCAT(ttf.reference_courier_id, ' - ', ttf.other_courier_name) ILIKE CONCAT('%', $searchText, '%')
+    OR CONCAT(ttf.reference_courier_id, ' - ', ttf.other_courier_name, ' & ', ttf.waybill_number) ILIKE CONCAT('%', $searchText, '%')
     OR ttf.brand_name ILIKE CONCAT('%', $searchText::varchar, '%')
   )
   AND (
@@ -1150,6 +1192,8 @@ const uspGetDownloadTrfVcp = async (values) => {
         tracer_trf.warp_weft_width,
         tracer_trf.product_details,
         tracer_trf.yarn_type,
+        tracer_trf.other_courier_name,
+        tracer_trf.waybill_number,
          (CASE 
             WHEN (tracer_trf.is_submitted = 1 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0) THEN 'Submitted'
             WHEN (tracer_trf.is_submitted = 0 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0) THEN 'Pending'
@@ -1173,6 +1217,12 @@ const uspGetDownloadTrfVcp = async (values) => {
                 OR vwc.company_name ILIKE concat('%', $searchText :: varchar, '%')
 
                 OR tracer_trf.reference_courier_id ILIKE concat('%', $searchText :: varchar, '%')
+                OR CONCAT(tracer_trf.reference_courier_id, ' & ', tracer_trf.waybill_number) ILIKE CONCAT('%', $searchText, '%')
+                OR tracer_trf.other_courier_name ILIKE CONCAT('%', $searchText, '%')
+                OR tracer_trf.waybill_number ILIKE CONCAT('%', $searchText, '%')
+                OR CONCAT(tracer_trf.reference_courier_id, ' - ', tracer_trf.other_courier_name) ILIKE CONCAT('%', $searchText, '%')
+                OR CONCAT(tracer_trf.other_courier_name, ' & ', tracer_trf.waybill_number) ILIKE CONCAT('%', $searchText, '%')
+                OR CONCAT(tracer_trf.reference_courier_id, ' - ', tracer_trf.other_courier_name, ' & ', tracer_trf.waybill_number) ILIKE CONCAT('%', $searchText, '%')
 
                 OR tracer_trf.courier_id ILIKE concat('%', $searchText :: varchar, '%')    
 
@@ -1326,17 +1376,19 @@ const getTracerTRFListForBrand = async (values) => {
     tracer_trf.from_date,
     tracer_trf.save_as_draft,
     tracer_trf.product_classification,
-  tracer_trf.finish_fabric_quantity,
-  tracer_trf.comments,
+    tracer_trf.finish_fabric_quantity,
+    tracer_trf.comments,
+    tracer_trf.other_courier_name,
+    tracer_trf.waybill_number,
     -- bf.birla_fibre_id,
     (SELECT birla_fibre_id from birla_fibre_list WHERE fibre_name= tracer_trf.birla_fibre AND is_deleted = 0 limit 1) as birla_fibre_id,
     (CASE 
 		WHEN (tracer_trf.is_submitted = 1 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0) THEN 'Submitted'
-        WHEN (tracer_trf.is_submitted = 0 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0) THEN 'Pending'
+    WHEN (tracer_trf.is_submitted = 0 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0) THEN 'Pending'
 		WHEN (tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0) THEN 'Under Testing'
 		WHEN (tracer_trf.is_verified = 1 AND tracer_trf.is_reject_reason = 0) THEN 'Verified'
 		WHEN  (tracer_trf.is_rejected = 1 AND tracer_trf.is_reject_reason = 0) THEN 'Not Verified'
-        WHEN (tracer_trf.is_submitted = 1 AND  tracer_trf.is_reject_reason = 1) THEN 'Rejected'
+    WHEN (tracer_trf.is_submitted = 1 AND  tracer_trf.is_reject_reason = 1) THEN 'Rejected'
 		END) as status
 
 	FROM tracer_trf
@@ -1352,6 +1404,12 @@ where tracer_trf.brand_name = (SELECT company_name FROM vw_companies WHERE compa
     $searchText::varchar IS NULL 
     OR vwc.company_name ILIKE CONCAT('%', $searchText::varchar, '%')
     OR tracer_trf.reference_courier_id ILIKE concat('%', $searchText :: varchar, '%')
+    OR CONCAT(tracer_trf.reference_courier_id, ' & ', tracer_trf.waybill_number) ILIKE CONCAT('%', $searchText, '%')
+    OR tracer_trf.other_courier_name ILIKE CONCAT('%', $searchText, '%')
+    OR tracer_trf.waybill_number ILIKE CONCAT('%', $searchText, '%')
+    OR CONCAT(tracer_trf.reference_courier_id, ' - ', tracer_trf.other_courier_name) ILIKE CONCAT('%', $searchText, '%')
+    OR CONCAT(tracer_trf.other_courier_name, ' & ', tracer_trf.waybill_number) ILIKE CONCAT('%', $searchText, '%')
+    OR CONCAT(tracer_trf.reference_courier_id, ' - ', tracer_trf.other_courier_name, ' & ', tracer_trf.waybill_number) ILIKE CONCAT('%', $searchText, '%')
     OR tracer_trf.courier_id ILIKE CONCAT('%', $searchText::varchar, '%')    
     OR tracer_trf.invoice_number ILIKE CONCAT('%', $searchText::varchar, '%')   
     OR tracer_trf.brand_name ILIKE concat('%', $searchText :: varchar, '%') 
@@ -1388,6 +1446,8 @@ const downloadBrandTrf = async (values) => {
     tracer_trf.company_name,
     tracer_trf.company_address,
     tracer_trf.reference_courier_id,
+    tracer_trf.other_courier_name,
+    tracer_trf.waybill_number,
 	  tracer_trf.invoice_number,
     tracer_trf.birla_fibre,
     tracer_trf.brand_name,
@@ -1459,11 +1519,11 @@ const downloadBrandTrf = async (values) => {
    -- tracer_trf.from_date,
     (CASE 
 		WHEN (tracer_trf.is_submitted = 1 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0) THEN 'Submitted'
-        WHEN (tracer_trf.is_submitted = 0 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0) THEN 'Pending'
+    WHEN (tracer_trf.is_submitted = 0 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0) THEN 'Pending'
 		WHEN (tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0) THEN 'Under Testing'
 		WHEN (tracer_trf.is_verified = 1 AND tracer_trf.is_reject_reason = 0) THEN 'Verified'
 		WHEN  (tracer_trf.is_rejected = 1 AND tracer_trf.is_reject_reason = 0) THEN 'Not Verified'
-        WHEN (tracer_trf.is_submitted = 1 AND  tracer_trf.is_reject_reason = 1) THEN 'Rejected'
+    WHEN (tracer_trf.is_submitted = 1 AND  tracer_trf.is_reject_reason = 1) THEN 'Rejected'
 		END) as status
 
 	FROM tracer_trf
@@ -1480,6 +1540,12 @@ where tracer_trf.brand_name = (SELECT company_name FROM vw_companies WHERE compa
     $searchText::varchar IS NULL 
     OR vwc.company_name ILIKE CONCAT('%', $searchText::varchar, '%')
     OR tracer_trf.reference_courier_id ILIKE concat('%', $searchText :: varchar, '%')
+    OR CONCAT(tracer_trf.reference_courier_id, ' & ', tracer_trf.waybill_number) ILIKE CONCAT('%', $searchText, '%')
+    OR tracer_trf.other_courier_name ILIKE CONCAT('%', $searchText, '%')
+    OR tracer_trf.waybill_number ILIKE CONCAT('%', $searchText, '%')
+    OR CONCAT(tracer_trf.reference_courier_id, ' - ', tracer_trf.other_courier_name) ILIKE CONCAT('%', $searchText, '%')
+    OR CONCAT(tracer_trf.other_courier_name, ' & ', tracer_trf.waybill_number) ILIKE CONCAT('%', $searchText, '%')
+    OR CONCAT(tracer_trf.reference_courier_id, ' - ', tracer_trf.other_courier_name, ' & ', tracer_trf.waybill_number) ILIKE CONCAT('%', $searchText, '%')
     OR tracer_trf.courier_id ILIKE CONCAT('%', $searchText::varchar, '%')    
     OR tracer_trf.invoice_number ILIKE CONCAT('%', $searchText::varchar, '%')   
     OR tracer_trf.brand_name ILIKE concat('%', $searchText :: varchar, '%') 
@@ -1526,6 +1592,12 @@ where tracer_trf.brand_name = (SELECT company_name FROM vw_companies WHERE compa
     $searchText::varchar IS NULL 
     OR vwc.company_name ILIKE CONCAT('%', $searchText::varchar, '%')
     OR tracer_trf.reference_courier_id ILIKE concat('%', $searchText :: varchar, '%')
+    OR CONCAT(tracer_trf.reference_courier_id, ' & ', tracer_trf.waybill_number) ILIKE CONCAT('%', $searchText, '%')
+    OR tracer_trf.other_courier_name ILIKE CONCAT('%', $searchText, '%')
+    OR tracer_trf.waybill_number ILIKE CONCAT('%', $searchText, '%')
+    OR CONCAT(tracer_trf.reference_courier_id, ' - ', tracer_trf.other_courier_name) ILIKE CONCAT('%', $searchText, '%')
+    OR CONCAT(tracer_trf.other_courier_name, ' & ', tracer_trf.waybill_number) ILIKE CONCAT('%', $searchText, '%')
+    OR CONCAT(tracer_trf.reference_courier_id, ' - ', tracer_trf.other_courier_name, ' & ', tracer_trf.waybill_number) ILIKE CONCAT('%', $searchText, '%')
     OR tracer_trf.courier_id ILIKE CONCAT('%', $searchText::varchar, '%')    
     OR tracer_trf.invoice_number ILIKE CONCAT('%', $searchText::varchar, '%')
     OR tracer_trf.brand_name ILIKE concat('%', $searchText :: varchar, '%')    
@@ -1559,6 +1631,8 @@ const downloadTrf = async (values) => {
     `SELECT
   ROW_NUMBER() OVER (ORDER BY ttf.trf_id DESC) AS sno,
   ttf.courier_id,
+  ttf.other_courier_name,
+  ttf.waybill_number,
   ttf.company_name,
   ttf.invoice_number,
   ttf.birla_fibre,
@@ -1653,6 +1727,12 @@ WHERE
  AND (   $searchText :: varchar is null OR $searchText :: varchar = ''
             OR vwc.company_name ILIKE concat('%', $searchText :: varchar, '%')
             OR ttf.reference_courier_id ILIKE concat('%', $searchText :: varchar, '%')
+            OR ttf.other_courier_name ILIKE CONCAT('%', $searchText, '%')
+            OR ttf.waybill_number ILIKE CONCAT('%', $searchText, '%')
+            OR CONCAT(ttf.reference_courier_id, ' & ', ttf.waybill_number) ILIKE CONCAT('%', $searchText, '%')
+            OR CONCAT(ttf.other_courier_name, ' & ', ttf.waybill_number) ILIKE CONCAT('%', $searchText, '%')
+            OR CONCAT(ttf.reference_courier_id, ' - ', ttf.other_courier_name) ILIKE CONCAT('%', $searchText, '%')
+            OR CONCAT(ttf.reference_courier_id, ' - ', ttf.other_courier_name, ' & ', ttf.waybill_number) ILIKE CONCAT('%', $searchText, '%')
             OR ttf.courier_id ILIKE concat('%', $searchText :: varchar, '%')    
             OR ttf.invoice_number ILIKE concat('%', $searchText :: varchar, '%')  
             OR ttf.brand_name ILIKE concat('%', $searchText :: varchar, '%') 
@@ -1727,7 +1807,7 @@ const fetchRecordCountOfDownloadTrf = async (values) => {
     OR $status:: varchar = 'Not Shortlisted' AND ttf.is_shortlisted = 0 AND ttf.is_verified = 0 AND ttf.is_rejected = 0 AND  ttf.is_reject_reason = 0
     OR $status:: varchar = 'Verified' AND ttf.is_verified = 1 AND ttf.is_reject_reason = 0
     OR $status:: varchar = 'Not Verified' AND ttf.is_rejected = 1 AND ttf.is_reject_reason = 0
-    OR $status:: varchar = 'Rejected' AND ttf.is_submitted = 1 AND ttf.is_reject_reason = 1               
+    OR $status:: varchar = 'Rejected' AND ttf.is_submitted = 1 AND ttf.is_reject_reason = 1   
 )
     AND ( $birlaList :: VARCHAR = '' OR  $birlaList :: VARCHAR IS NULL
             OR bf.fibre_name ILIKE  concat('%', $birlaList::varchar, '%'))
@@ -1768,6 +1848,12 @@ const fetchTotalRecordCountOfTrfInTagging = async (values) => {
                 OR vwc.company_name ILIKE CONCAT('%', $searchText::varchar, '%')
                 OR ttf.courier_id ILIKE CONCAT('%', $searchText::varchar, '%')
                 OR ttf.reference_courier_id ILIKE CONCAT('%', $searchText::varchar, '%')
+                OR ttf.other_courier_name ILIKE CONCAT('%', $searchText, '%')
+                OR ttf.waybill_number ILIKE CONCAT('%', $searchText, '%')
+                OR CONCAT(ttf.reference_courier_id, ' & ', ttf.waybill_number) ILIKE CONCAT('%', $searchText, '%')
+                OR CONCAT(ttf.other_courier_name, ' & ', ttf.waybill_number) ILIKE CONCAT('%', $searchText, '%')
+                OR CONCAT(ttf.reference_courier_id, ' - ', ttf.other_courier_name) ILIKE CONCAT('%', $searchText, '%')
+                OR CONCAT(ttf.reference_courier_id, ' - ', ttf.other_courier_name, ' & ', ttf.waybill_number) ILIKE CONCAT('%', $searchText, '%')
                 OR ttf.brand_name ILIKE CONCAT('%', $searchText::varchar, '%')
             )
             AND (
@@ -2018,9 +2104,12 @@ const submitTracerTRF = async (values) => {
 
 //DAO for udating the reference courier Id of TRF (Done by VCP)
 const upadteReferenceCourierId = async (values) => {
+  try{
   await sequelize.query(
     ` UPDATE tracer_trf 
     SET reference_courier_id = $reference_courier_id,
+        other_courier_name = $other_courier_name,
+        waybill_number = $waybill_number,
         courier_date = now(),
         modified_by = $modified_by
     WHERE trf_id = $trf_id and is_deleted = 0;`,
@@ -2029,6 +2118,11 @@ const upadteReferenceCourierId = async (values) => {
       bind: values,
     }
   );
+  return true;
+} catch(err){
+  // console.log("err err is",err)
+  return false;
+}
 };
 
 //DAO for Marking TRF as Not Verified (Done by Lab Team)
@@ -2171,8 +2265,17 @@ const updateShortlistedStatus = async (value) => {
     });
 }
 
-
-
+// DAO TO ACKNOWLEDGE THE TRF - FUNCTIONALITY PARKED FOR NOW.
+const acknowledgeTracerTRF = async (value) => {
+  return await sequelize.query(`UPDATE tracer_trf
+      SET is_acknowledged = 1,
+          comments = $comments
+      WHERE trf_id = $trfId`,
+    {
+      bind: value,
+      type: QueryTypes.UPDATE
+    });
+}
 
 export default {
   checkExistsTrfDoc,
@@ -2235,5 +2338,6 @@ export default {
   uspGetDownloadTrfVcpCount,
   getTracerTRFListForBrand,
   deleteSaveAsDraftTRF,
-  duplicateTrf
+  duplicateTrf,
+  acknowledgeTracerTRF
 };

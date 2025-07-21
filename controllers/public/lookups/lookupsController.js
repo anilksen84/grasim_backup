@@ -207,7 +207,20 @@ const getAllLivaLogos = async (req, res) => {
     errorContext: errorContext,
   });
 }
-
+// TO GET COURIER NAME LIST IN TRF.
+const getCourierNames = async (req, res) => {
+  logger.info(`${LoggerMessages.infoMessages.entered}getCourierNames`, {
+    errorContext: errorContext,
+  });
+  const data = await lookupsServices.getCourierNames()
+  res.send({
+    success: true,
+    data: data
+  })
+  logger.info(`${LoggerMessages.infoMessages.exited}getCourierNames`, {
+    errorContext: errorContext,
+  });
+}
 
 export default {
   getAllTracerMarketingRegion,
@@ -218,5 +231,6 @@ export default {
   getCompanyTypes,
   getCompanyTypesRegister,
   getCompanyAccess,
-  getAllLivaLogos
+  getAllLivaLogos,
+  getCourierNames
 };

@@ -54,6 +54,10 @@ const getAllLivaLogos = async () => {
   return await lookupsDAO.getAllLivaLogos()
 }
 
+const getCourierNames = async () => {
+  return await lookupsDAO.getCourierNames();
+}
+
 export default {
   getAllTracerMarketingRegion,
   birlaFibre,
@@ -65,5 +69,6 @@ export default {
   getAllCompanyTypes,
   getAllCompanyTypesRegister,
   getCompanyAccess,
-  getAllLivaLogos
+  getAllLivaLogos,
+  getCourierNames
 };

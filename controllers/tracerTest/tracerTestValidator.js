@@ -241,6 +241,8 @@ const validateForRejectTRF = Joi.object().keys({
 // VALIDATOR FOR setTracerTestStatus CONTROLLER FOR upadteReferenceCourierId SERVICE
 const validateForUpdateReferenceCourierId = Joi.object().keys({
   referenceCourierId: Joi.string().required().trim() ,
+  otherCourierName: Joi.string().allow("").trim() ,
+  waybillNumber: Joi.string().required().trim() ,
   trfId: Joi.number().required(),
   userId: Joi.number().required(),
 });
@@ -291,6 +293,13 @@ const validateForDuplicateTrf = Joi.object().keys({
   documentFileName: Joi.string().allow("").trim(),
 });
 
+// VALIDATOR FOR setTracerTestStatus CONTROLLER FOR ACKNOWLEDGING THE TRF
+const validateForAcknowledgeTRF = Joi.object().keys({
+  trfId: Joi.number().required(),
+  comments: Joi.string().allow(''),
+  userId: Joi.number().required()
+});
+
 export default {
   validateForCreateTRF,
   validateForCreateTRFDoc,
@@ -311,5 +320,6 @@ export default {
   validateForTRFListByCompanyKeyId,
   validateForNotVerifyTRF,
   validateDownloadBrandTrf,
-  validateForDuplicateTrf
+  validateForDuplicateTrf,
+  validateForAcknowledgeTRF
 };

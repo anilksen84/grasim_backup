@@ -77,6 +77,10 @@ class tracerTestEntityMapper extends IEntityMapper {
     tracerTestEntity.save_as_draft = data.saveAsDraft;
     tracerTestEntity.product_classification = data.productClassification;
     tracerTestEntity.finish_fabric_quantity = data.finishFabricQuantity;
+    tracerTestEntity.other_courier_name = data.otherCourierName;
+    tracerTestEntity.waybill_number = data.waybillNumber;
+    tracerTestEntity.is_in_transit = data.isInTransit;
+    tracerTestEntity.is_acknowledged = data.isAcknowledged;
     tracerTestEntity.comments = data.comments;
     return tracerTestEntity;
   }

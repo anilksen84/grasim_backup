@@ -81,6 +81,10 @@ class tracerTestDTO {
   birlaFibreId;
   productClassification;
   finishFabricQuantity;
+  otherCourierName;
+  waybillNumber;
+  isInTransit;
+  isAcknowledged;
   comments;
   tracerDocumentFileName;
   tracerDocument = new tracerTestDocumentDTO();
