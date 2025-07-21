@@ -1655,24 +1655,68 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 <b>Password:</b> {{password}}<br />
                                                                                 
                                                                             </p>
-                                                                            <p
-                                                                                style="
-                                                                                    color: #000000;
-                                                                                    font-family: Helvetica, Arial, sans-serif;
-                                                                                    font-size: 14px;
-                                                                                    font-weight: 400;
-                                                                                    line-height: 19px;
-                                                                                    margin: 0;
-                                                                                    margin-bottom: 10px;
-                                                                                    padding: 0;
-                                                                                    text-align: left;
-                                                                                "
-                                                                            >   
-                                                                                
-                                                                                <b>IMPORTANT:</b> Post login with the temporary password (mentioned above) you will be redirected to the update password screen. Please ensure that you change your password immediately to activate your account. The new password must follow the below mentioned criteria: <br/>  
-                                                                                                1.	Password must be between 8 to 16 characters.<br/> 
-                                                                                                2.	Must contain at least 1 uppercase letter, 1 lowercase letter, 1 number and 1 special character (! @ # $ % ^ & * ( ) - _ = + \ | [ ] { } ; : / ? . > ~).<br/> 
-                                                                                    <br/> 
+                                                                            <p style="
+                                                                                color: #000000;
+                                                                                font-family: Helvetica, Arial, sans-serif;
+                                                                                font-size: 14px;
+                                                                                font-weight: 400;
+                                                                                line-height: 19px;
+                                                                                margin: 0;
+                                                                                margin-bottom: 10px;
+                                                                                padding: 0;
+                                                                                text-align: left;
+                                                                                ">
+                                                                            
+                                                                                <b>IMPORTANT:</b>
+                                                                                {{^isTraderOrManufacturer}}
+                                                                                Post login with the <b>temporary password</b> (mentioned above) you will be redirected to the update password screen.
+                                                                                Please ensure that you change your password immediately to activate your account. The new password must follow the
+                                                                                below mentioned criteria: <br />
+                                                                                1. Password must be between 8 to 16 characters.<br />
+                                                                                2. Must contain at least 1 uppercase letter, 1 lowercase letter, 1 number and 1 special character (! @ # $ % ^ & * (
+                                                                                ) - _ = + \ | [ ] { } ; : / ? . > ~).<br />
+                                                                            
+                                                                                {{/isTraderOrManufacturer}}
+                                                                            
+                                                                                {{#isTraderOrManufacturer}}
+                                                                            <ol>
+                                                                                <li>
+                                                                                    Post login with the <b>temporary password</b> (mentioned above) you will be redirected to the update password
+                                                                                    screen. Please ensure that you change your password immediately to activate your account. The new password must
+                                                                                    follow the below mentioned criteria: <br />
+                                                                                    1. Password must be between 8 to 16 characters.<br />
+                                                                                    2. Must contain at least 1 uppercase letter, 1 lowercase letter, 1 number and 1 special character (! @ # $ % ^ &
+                                                                                    * ( ) - _ = + \ | [ ] { } ; : / ? . > ~).<br />
+                                                                                    <br />
+                                                                                </li>
+                                                                            
+                                                                                {{#isManufacturer}}
+                                                                            
+                                                                                <li >
+                                                                                    Kindly note you have <b>registered as a manufacturer</b> and will be able to only transact as a manufacturer.
+                                                                                    <br />
+                                                                                    <br />
+                                                                                </li>
+                                                                                <li >
+                                                                                    To <b>transact as a TRADER</b>, you will need to register separately as a Trader account.
+                                                                                </li>
+                                                                                {{/isManufacturer}}
+                                                                            
+                                                                                {{#isTrader}}
+                                                                                <li >
+                                                                                    Kindly note you have <b>registered as a TRADER</b> and will be able to only transact as a trader.
+                                                                                    <br />
+                                                                                    <br />
+                                                                                </li>
+                                                                                <li >
+                                                                                    To <b>transact as a MANUFACTURER</b>, you will need to register separately as a manufacturer account.
+                                                                                </li>
+                                                                                {{/isTrader}}
+                                                                            
+                                                                            </ol>
+                                                                            {{/isTraderOrManufacturer}}
+                                                                            <br />
+                                                                            
                                                                             </p>
                                                                             <p
                                                                                 style="
