@@ -11,7 +11,6 @@ lookUpsRoute.get('/company-access', lookUpsController.getCompanyAccess)
 lookUpsRoute.get('/tracer-region',lookUpsController.getAllTracerMarketingRegion)// to get all trcaer region
 lookUpsRoute.get('/birla-fibre', lookUpsController.getBirlaFibre)
 lookUpsRoute.get('/liva-logos', lookUpsController.getAllLivaLogos) //to get the logos list type for tag
-
-
+lookUpsRoute.get('/courier-name', lookUpsController.getCourierNames) //to get the courier name list for trf
 
 export default lookUpsRoute;
