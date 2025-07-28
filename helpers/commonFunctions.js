@@ -189,3 +189,23 @@ export const getDateYYYYMMDD = (dateStr) => {
   const formattedDate = date.toISOString().split('T')[0];
   return formattedDate;
 }
+
+// FUNCTION TO CHECK IF ANY STOCK HAVING BIRLA FIBRE THAT IS NOT PRESENT IN SHIPPED PRODUCT IS ATTACHED.
+export const checkSubset = (consumedParam, shippedParam, separator = ',') => {
+    const shippedParamSet = new Set(shippedParam.split(separator).map(item => item.trim().toLowerCase()));
+    const consumedParamArr = consumedParam.split(separator).map(item => item.trim().toLowerCase());
+    // console.log("shippedParamSet", shippedParamSet, "consumedParamArr", consumedParamArr)
+    // console.log("shippedParamArr.every(item => consumedParamSet.has(item))", consumedParamArr.every(item => shippedParamSet.has(item)))
+    return consumedParamArr.every(item => shippedParamSet.has(item));
+  }
+
+  // FUNCTION TO CHECK WHETHER STOCKS FOR ALL BIRLA FIBRES PRESENT IN SHIPMENT PRODUCT ARE ATTACHED OR NOT.
+export const checkEqualSet = (consumedParam, shippedParam, separator = ',') => {
+    const shippedParamSet = new Set(shippedParam.split(separator).map(item => item.trim().toLowerCase()));
+    const consumedParamSet = new Set(consumedParam.split(separator).map(item => item.trim().toLowerCase()));
+     if (consumedParamSet.size !== shippedParamSet.size) return false;
+     for (const item of consumedParamSet) {
+        if (!shippedParamSet.has(item)) return false;
+    }
+  return true;
+  }

@@ -26,6 +26,7 @@ class ShipmentProductLotDTOMapper extends IDTOMapper {
         shipmentProductLot.stock.productQty = data.consume_product_qty != undefined ? qtyCheck(data.consume_product_qty) : null
         shipmentProductLot.stock.product.productId = data.consume_product_id != undefined ? data.consume_product_id : null
         shipmentProductLot.stock.product.productName = data.product_name != undefined ? data.product_name : null
+        shipmentProductLot.stock.product.birlaFibreName = data.birla_fibre_name != undefined ? data.birla_fibre_name : null
         
         
         return shipmentProductLot
