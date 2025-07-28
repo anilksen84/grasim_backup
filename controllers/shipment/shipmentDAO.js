@@ -345,7 +345,8 @@ SELECT shipment_product_id,
   process_loss_gfm,
   process_loss_spinner,
 	p.product_type_id as shipped_product_type_id,
-  p.product_classification
+  p.product_classification,
+  p.birla_fibre_name
         FROM shipment_product AS sp
 	INNER JOIN product AS p
 	  ON sp.product_id = p.product_id
@@ -355,6 +356,7 @@ SELECT
         spl.consume_stock_lot_id AS stock_id, 
         spl.consume_product_qty,
         p.product_type_id AS consumed_product_type_id,
+        p.birla_fibre_name AS consumed_birla_fibre_name,   
         sp.shipment_id,
 	sp.shipment_product_id, 
 	sp.shipped_qty,
@@ -367,6 +369,7 @@ SELECT
   sl.blend_percentage as consumed_blend_percentage,
 	sp.shipped_product_type_id,
   sp.product_classification,
+  sp.birla_fibre_name,
   sp.process_loss_garmenter,
   sp.process_loss_ffm,
   sp.process_loss_gfm,
@@ -384,7 +387,8 @@ SELECT
 SELECT sum(consume_product_qty) as total_consumed_qty, max(product_uom) as consumed_product_uom, max(shipment_id) as shipment_id, shipment_product_id, 
 consumed_product_type_id, max(shipped_qty) as shipped_qty, max(blend_percentage) as blend_percentage, max(mpg) as mpg, max(fabric_gsm) as fabric_gsm, 
 max(fabric_width) as fabric_width, max(selected_process) as selected_process, shipped_product_type_id, max(consumed_blend_percentage) as consumed_blend_percentage,
-max(product_classification) as product_classification, max(process_loss_garmenter) as process_loss_garmenter, max(process_loss_ffm) as process_loss_ffm, max(process_loss_gfm) as process_loss_gfm, max(process_loss_spinner) as process_loss_spinner
+max(product_classification) as product_classification, max(process_loss_garmenter) as process_loss_garmenter, max(process_loss_ffm) as process_loss_ffm,
+max(process_loss_gfm) as process_loss_gfm, max(process_loss_spinner) as process_loss_spinner, max(birla_fibre_name) as birla_fibre_name, STRING_AGG(consumed_birla_fibre_name, ', ') AS consumed_birla_fibre_name
 FROM total_stocks_consumed
 group by shipment_product_id, consumed_product_type_id, shipped_product_type_id order by consumed_product_type_id desc;`,
     {
@@ -967,13 +971,14 @@ const getShipmentProductCsvId = async (value) => {
 };
 
 const getShipmentLots = async (value) => {
-  console.log("value v value", value);
+  // console.log("value v value", value);
   const res = await sequelize.query(
     `SELECT 	spl.shipment_product_lot_id,
                                                 spl.shipment_product_id,
                                                 spl.consume_lot_number,
                                                 spl.consume_product_id,
                                                 p.product_name,
+                                                p.birla_fibre_name,
                                                 spl.consume_product_qty,
                                                 sl.product_uom,
                                                 spl.consume_stock_lot_id,
@@ -3520,7 +3525,7 @@ const getShipmentProducts = async (value) => {
                                                                 SELECT product_type_id FROM product_access_map 
                                                                     WHERE company_type_id IN (
                                                                             SELECT company_role_id FROM company_roles_mapping 
-                                                                                WHERE company_key_id=$sellerCompanyKeyId
+                                                                                WHERE company_key_id=$sellerCompanyKeyId AND is_deleted = 0
                                                                     ) 
                                                                     AND map_type='SHP' AND is_deleted = 0
                                                             )
@@ -3531,7 +3536,7 @@ const getShipmentProducts = async (value) => {
                                                                 SELECT product_type_id FROM product_access_map 
                                                                     WHERE company_type_id IN (
                                                                             SELECT company_role_id FROM company_roles_mapping 
-                                                                                WHERE company_key_id=$buyerCompanyKeyId
+                                                                                WHERE company_key_id=$buyerCompanyKeyId AND is_deleted = 0
                                                                     ) 
                                                                     AND map_type='ORP' AND is_deleted = 0
                                                             )
@@ -4210,6 +4215,7 @@ const getShipmentProductLotsByShipmentId = async (value) => {
    spl.consume_lot_number,
    spl.consume_product_id,
    p.product_name,
+   p.birla_fibre_name,
    spl.consume_product_qty,
    sl.stock_lot_id as consume_stock_lot_id,
    sl.product_uom,
@@ -5547,8 +5553,8 @@ WHERE stock_lots.stock_lot_id = summed_data.stock_lot_id
 const getConsumedProductByProductName = async (value) => {
   console.log("value in getConsumedProductByProductName", value)
   const res = await sequelize.query(
-    `SELECT product_id,product_uom,product_type_id,count_value, product_classification, birla_fibre_name FROM product     
-    WHERE product_name = $productName`,
+    `SELECT product_id, product_uom, product_type_id, count_value, product_classification, birla_fibre_name FROM product     
+    WHERE product_name = $productName and is_deleted = 0`,
     {
       bind: value,
       type: QueryTypes.SELECT,

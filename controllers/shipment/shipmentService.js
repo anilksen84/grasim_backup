@@ -1,4 +1,4 @@
-import { checkIfSomethingExists, getNextIdToInsert, getStatus, getId, getIdCsv } from "../../helpers/commonFunctions.js";
+import { checkIfSomethingExists, getNextIdToInsert, getStatus, getId, getIdCsv, checkEqualSet } from "../../helpers/commonFunctions.js";
 import { v4 } from "uuid";
 import ShipmentDTOMapper from "../../utils/dtoMapper/ShipmentDTOMapper.js";
 import ShipmentProductDTOMapper from "../../utils/dtoMapper/ShipmentProductDTOMapper.js";
@@ -24,6 +24,22 @@ import processLossDAO from "../processLoss/processLossDAO.js";
 import ProductDTOMapper from "../../utils/dtoMapper/ProductDTOMapper.js";
 import AuditTrailService from "../auditTrail/AuditTrailService.js";
 import AuditTrailDAO from "../auditTrail/AuditTrailDAO.js";
+
+// FUNCTION TO CHECK WHETHER STOCKS FOR ALL BIRLA FIBRES PRESENT IN SHIPMENT PRODUCT ARE ATTACHED OR NOT.
+const checkFibres = (shippedBirlaFibreName, consumedBirlaFibreName) => {
+  let shippedBirlaSet = new Set(shippedBirlaFibreName?.toLowerCase()?.replace('&', ',').split(',').map(fibre => fibre.trim()));
+  let consumedBirlaSet = new Set(consumedBirlaFibreName?.toLowerCase()?.replace('&', ',').split(',').map(fibre => fibre.trim()));
+  // Check if all fibres in shippedBirlaSet exist in consumedBirlaSet
+  return [...shippedBirlaSet].every(fibre => consumedBirlaSet.has(fibre));
+}
+
+// FUNCTION TO CHECK AND PROHIBIT THE SHIPMENT PLACEMENT IF ANY STOCK HAVING BIRLA FIBRE THAT IS NOT PRESENT IN SHIPPED PRODUCT IS ATTACHED.
+const verifyFibres = (shippedBirlaFibreName, consumedBirlaFibreName) => {
+  let shippedBirlaSet = new Set(shippedBirlaFibreName?.toLowerCase()?.replace('&', ',').split(',').map(fibre => fibre.trim()));
+  let consumedBirlaSet = new Set(consumedBirlaFibreName?.toLowerCase()?.replace('&', ',').split(',').map(fibre => fibre.trim()));
+  // Check if all fibres in consumedBirlaSet exist in shippedBirlaSet
+  return [...consumedBirlaSet].every(fibre => shippedBirlaSet.has(fibre));
+}
 
 const getNewShipmentCount = async (value) => {
   return await shipmentDAO.getNewShipmentCount(value);
@@ -1311,6 +1327,7 @@ const placeShipmentServices = async (value) => {
     result,
     errors = [],
     errorCount = 0;
+  const errorsMap = new Map();
 
   // Check if the shipment exists and meets certain conditions
   const checkExist = await shipmentDAO.extVendorShipmentCount({ shipmentId });
@@ -1333,23 +1350,12 @@ const placeShipmentServices = async (value) => {
         // CHECK FOR THE AVAILABILITY OF CONSUMED QUANTITY OF ATTACHED LOT
         const isQtyAvailableForAllStock =
           await shipmentDAO.checkSufficientStockAvailable(shipmentId, t);
-        console.log(
-          isQtyAvailableForAllStock[0].condition_satisfied == 1,
-          "isQtyAvailableForAllStock",
-          isQtyAvailableForAllStock[0].condition_satisfied,
-          isQtyAvailableForAllStock
-        );
 
         if (!isQtyAvailableForAllStock[0].condition_satisfied) {
-          console.log("Insufficient stock available.");
+          // console.log("Insufficient stock available.");
           // throw new Error("Insufficient stock available."); // Throw an error to rollback the transaction         
           throw new APIError(httpStatus.CONFLICT, 'Insufficient stock available.');
         }
-
-        console.log(
-          "isQtyAvailableForAllStock isQtyAvailableForAllStock isQtyAvailableForAllStock",
-          isQtyAvailableForAllStock
-        );
 
         // BASIS THE TYPE ID OF CONSUMED LOT GROUPING THE DATA
         const products = await shipmentDAO.getProductAndLotsDataGroupByConsumedLotProductId(
@@ -1380,6 +1386,25 @@ const placeShipmentServices = async (value) => {
                 product
               );
             }
+            // To throw an error if lot is not present for all birla fibres present in shipment product
+            let isAllBirlafibrePresent = checkFibres(product.birla_fibre_name, product.consumed_birla_fibre_name);
+            if(!isAllBirlafibrePresent){
+              errorsMap.set(product["shipment_product_id"], {
+                shipmentProductId: product["shipment_product_id"],
+                errorMessage: 'Please attach atleast one lot in Consumed Product for each birla fibre present in the shipment Product.'
+              }); errorCount++;   
+            }
+
+              // To throw an error if lot is present for a birla fibres which is not present in shipment product. - THIS CAN BE A CASE FOR HISTORIC OPEN SHIPMENTS
+            let isAllStocksPermissible = verifyFibres(product.birla_fibre_name, product.consumed_birla_fibre_name);
+            if(!isAllStocksPermissible){
+              errorsMap.set(product["shipment_product_id"], {
+                shipmentProductId: product["shipment_product_id"],
+                errorMessage: 'One or more stock lots contain a non-permissible Birla Fibre name. Please review and delete the incorrect entries to proceed.'
+              });
+
+              errorCount++;   
+            }
             // console.log(product.total_consumed_qty < minQty || product.total_consumed_qty > maxQty, "product.total_consumed_qty < minQty || product.total_consumed_qty > maxQty")
             // console.log(product.total_consumed_qty, minQty, maxQty, "max min qty")
             // console.log(product.total_consumed_qty > maxQty, product.total_consumed_qty < minQty, " product.total_consumed_qty < minQtymax min qty")
@@ -1387,9 +1412,22 @@ const placeShipmentServices = async (value) => {
               parseFloat(product.total_consumed_qty) < parseFloat(minQty) ||
               parseFloat(product.total_consumed_qty) > parseFloat(maxQty)
             ) {
-              const error = { shipmentProductId: product["shipment_product_id"], minQty, maxQty, consumedProductUnit: product["consumed_product_uom"] };
-              // error[product["shipment_product_id"]] = [minQty, maxQty];
-              errors.push(error);
+              if (errorsMap.has(product["shipment_product_id"])) {
+                // Append new error message to existing one
+                errorsMap.get(product["shipment_product_id"]).errorMessage += ` Consumed quantity must be between ${minQty} ${product["consumed_product_uom"]} to ${maxQty} ${product["consumed_product_uom"]}. Please click on 'Edit Shipment' button to edit the quantity.`
+              } else {
+                // Create new error object and store it in the map
+                errorsMap.set(product["shipment_product_id"], {
+                  shipmentProductId: product["shipment_product_id"],
+                  minQty,
+                  maxQty,
+                  consumedProductUnit: product["consumed_product_uom"],
+                  errorMessage: `Consumed quantity must be between ${minQty} ${product["consumed_product_uom"]} to ${maxQty} ${product["consumed_product_uom"]}. Please click on 'Edit Shipment' button to edit the quantity.`
+                });
+              }
+              // const error = { shipmentProductId: product["shipment_product_id"], minQty, maxQty, consumedProductUnit: product["consumed_product_uom"], errorMessage: `Consumed quantity must be between ${minQty} ${product["consumed_product_uom"]} to ${maxQty} ${product["consumed_product_uom"]}. Please click on 'Edit Shipment' button to edit the quantity.` };
+              // // error[product["shipment_product_id"]] = [minQty, maxQty];
+              // errors.push(error);
               errorCount++;
             } else {
               product['shipment_formula_id'] = shipment_formula_id++;
@@ -1408,10 +1446,11 @@ const placeShipmentServices = async (value) => {
           });
           // console.log("data of product", data)
           if (errorCount !== 0) {
+            errors = Array.from(errorsMap.values());
             console.log("errors", errors);
             throw new APIError(
               httpStatus.CONFLICT,
-              "Consumed Quantity is less/more than expected. Please hover on the exclamation mark(!) highlighted in red in product details.",
+              "Validation failed for one or more products. For more details, please hover on the exclamation mark(!) highlighted in red in product details.",
               errors
             );
           } else {
@@ -4457,9 +4496,9 @@ const generateAutoOrderCsv = async (shipment, orderId, orderNumber, userId, t) =
   }
 }
 
-const checkSubset = (consumedParam, shippedParam) => {
-  const shippedParamSet = new Set(shippedParam.split(',').map(item => item.trim()));
-  const consumedParamArr = consumedParam.split(',').map(item => item.trim());
+const checkSubset = (consumedParam, shippedParam, separator = ',') => {
+  const shippedParamSet = new Set(shippedParam.split(separator).map(item => item.trim()));
+  const consumedParamArr = consumedParam.split(separator).map(item => item.trim());
   // console.log("shippedParamSet", shippedParamSet, "consumedParamArr", consumedParamArr)
   // console.log("shippedParamArr.every(item => consumedParamSet.has(item))", consumedParamArr.every(item => shippedParamSet.has(item)))
   return consumedParamArr.every(item => shippedParamSet.has(item));
@@ -4482,7 +4521,7 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId, isDumm
 
   const mapInvoiceNumber = new Map();    // To check consistency when 'Invoice number' is the same
   const mapInvoiceNumberAndProductName = new Map();   // To check consistency when both 'Invoice Number' and 'Product Name' are the same
-  // const mapInvoiceNumberProductAndConsumedProduct = new Map();
+  const mapInvoiceProductAndConsumedBirlaFibres = new Map(); // Contains all the birla fibres in lots attched corresponding to shipment products.
   try {
     const processLoss = await processLossDAO.getDefinedProcessLoss();
     // MODIFIED THE LOGIC TO MAKE SURE THAT THE USER ENTERED PROCESS LOSS ALIGNS WITH THE PERMISSIBLE PROCESS LOSS CONFIGURED BY THE ADMIN.
@@ -4564,7 +4603,7 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId, isDumm
                 }
               } else {
                 // if(errors.length === 0){
-                console.log("about to call create shipment csv")
+                // console.log("about to call create shipment csv")
                 shipment_id = await createShipmentCsv({
                   invoice_number: invoice_number,
                   seller_company_key_id: companyId,
@@ -4826,6 +4865,20 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId, isDumm
             } else {
               // PERFORM STOCK VALIDATION IF AND ONLY IF THE CORRESPONDING PRODUCT IS INSERTED INTO THE DB SUCCESSFULLY.
               if (shipmentProductMap?.shipment_product_id !== 0) {
+                if (mapInvoiceProductAndConsumedBirlaFibres.has(shipment_product_id)) {
+                  const existing = mapInvoiceProductAndConsumedBirlaFibres.get(shipment_product_id);            
+                  // Append with comma separation
+                  existing.row_count = `${existing.row_count}, ${rowCount}`;
+                  existing.consumed_birla_fibre_name = `${existing.consumed_birla_fibre_name}, ${consumedProduct?.birla_fibre_name}`;             
+                  mapInvoiceProductAndConsumedBirlaFibres.set(shipment_product_id, existing);
+              } else {
+                  mapInvoiceProductAndConsumedBirlaFibres.set(shipment_product_id, {
+                      shipment_product_id,
+                      row_count: rowCount,
+                      shipped_birla_fibre_name: shipmentProduct?.birla_fibre_name,
+                      consumed_birla_fibre_name: consumedProduct?.birla_fibre_name
+                  });
+              }              
                 // TO CHECK WHETHER THE ATTACHED LOT IS PERMISSIBLE OR NOT
                 if (consumedProduct?.product_type_id < shipmentProduct?.product_type_id || shipmentProduct?.product_type_id === 1 || companyTypeId === 7 || companyTypeId === 8) {
                   const stockLot = await shipmentDAO.getStockLotId({
@@ -4833,7 +4886,6 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId, isDumm
                     consumeProductId: consumedProduct?.product_id,
                     companyKeyId: companyId,
                   }); // CONTAINS THE DATA FOR CURRENT STOCK FROM STOCK_LOTS TABLE
-
                   // console.log(shipmentProductMap, " shipmentProductMap consumedProduct", consumedProduct, 'stockLot stockLot', stockLot)
                   if (stockLot.length < 1) {
                     const err_message =
@@ -4895,7 +4947,7 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId, isDumm
                           errors.push({ err_message });
                           stockError++;
                         } else {
-                          // console.log("count value and product classification of consumed product is correct.")
+                          // IF THE CONSUMED PRODUCT FULFILLS EVERY FILTRATION CRITERIA, THEN NEED TO MAKE SURE MANDATORY FIELDS ARE FILLED IN.// IF THE CONSUMED PRODUCT FULFILLS EVERY FILTRATION CRITERIA, THEN NEED TO MAKE SURE MANDATORY FIELDS ARE FILLED IN.
                           if (shipmentProductMap?.product_classification === "Woven") {
                             if (shipmentProduct?.product_type_id === 5 && consumedProduct?.product_type_id === 4 && (mpg === '' || glm === '')) {
                               err_message = `Row no # ${rowCount} Meters Per Garment (MPG) and Grams Per Linear Meter (GLM) is required.`;
@@ -4927,7 +4979,7 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId, isDumm
                             if (shippedProductCountValue !== 'NA' && shippedProductCountValue !== '#N/A') {
                               // console.log("INSIDE 3 IF - ELSE IF");
                               // NEED TO CONFIRM ON THE CASES WHERE COUNT_VALUE IS NA FOR SHIPPED AND CONSUMED PRODUCT
-                              const isSubset = checkSubset(consumedProduct?.count_value, shippedProductCountValue)
+                              const isSubset = checkSubset(consumedProduct?.count_value, shippedProductCountValue, ',')
                               if (!isSubset) {
                                 // console.log("INSIDE 3 IF - ELSE IF KA IF");
                                 err_message = `Row no # ${rowCount} Consumed Product does not fulfills the required specifications in terms of count value.`;
@@ -4936,6 +4988,33 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId, isDumm
                               }
                             }
                           }
+                          if(shipmentProduct.product_type_id === 5 && consumedProduct.productTypeId === 4 ){
+                              const isEqual = checkEqualSet(consumedProduct?.birla_fibre_name, shipmentProduct?.birla_fibre_name, '&');
+                              if (!isEqual) {
+                                // BIRLA FIBRE NAME - Filtration based on birla Fibre name applicable when the shipped product is either Garment or Finished Fabric, and the consumed product is either Finished or Greige Fabric.
+                                //  CRITERIA - Only those stock lots should be permissible that contains all the Birla Fibre names present in the shipped product.
+                                err_message = `Row no # ${rowCount} Finished fabric consumed stock selected does not match the Birla Fibre content of Shipped Product.`;
+                                errors.push({ err_message });
+                                stockError++;
+                              }
+                            }else if((shipmentProduct.product_type_id === 5 || shipmentProduct.product_type_id === 4) && (consumedProduct.productTypeId === 3)){
+                              const isEqual = checkEqualSet(consumedProduct?.birla_fibre_name, shipmentProduct?.birla_fibre_name, '&');
+                              if (!isEqual) {
+                                // BIRLA FIBRE NAME - Filtration based on birla Fibre name applicable when the shipped product is either Garment or Finished Fabric, and the consumed product is either Finished or Greige Fabric.
+                                //  CRITERIA - Only those stock lots should be permissible that contains all the Birla Fibre names present in the shipped product.
+                                err_message = `Row no # ${rowCount} Greige fabric consumed stock selected does not match the Birla Fibre content of Shipped Product.`;
+                                errors.push({ err_message });
+                                stockError++;
+                              }
+                            } else{
+                              // TO VALIDATE WHETHER ALL BIRLA FIBRES IN CONSUMED PRODUCT IS PRESENT IN SHIPMENT PRODUCT OR NOT.
+                              const isBirlaSubset = checkSubset(consumedProduct?.birla_fibre_name, shipmentProduct?.birla_fibre_name, '&')
+                              if (!isBirlaSubset) {
+                                err_message = `Row no # ${rowCount} Consumed Product does not match the Birla Fibre Name of Shipped Product.`;
+                                errors.push({ err_message });
+                                stockError++;
+                              }
+                            }
                         }
                         if (shipmentProductLots?.length !== 0) {
                           // console.log("INSIDE 4 IF - ELSE shipmentProductLots?.length !== 0");
@@ -4975,7 +5054,6 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId, isDumm
                       errors.push({ err_message });
                       stockError++;
                     } else {
-                      // IF THE CONSUMED PRODUCT FULFILLS EVERY FILTRATION CRITERIA, THEN NEED TO MAKE SURE MANDATORY FIELDS ARE FILLED IN.
                       // console.log("INSIDE LAST ELSE", shipmentProduct, consumedProduct);
                       // console.log("stockError in wde", stockError)
                       // console.log("errors in wde", errors)
@@ -5113,7 +5191,19 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId, isDumm
         // console.log("invoice_number, invoice_date, buyer_name, buyer_order_number, shipment_description, transport_mode, product, product_quantity, product_description, product_lot_number, mpg, glm, fabric_gsm, fabric_width, epi, ppi, blend_percentage, supplier_name, received_invoice_number, consumed_product, consumed_quantity, created_by contains", invoice_number, invoice_date, buyer_name, buyer_order_number, shipment_description, transport_mode, product, product_quantity, product_description, product_lot_number, mpg, glm, fabric_gsm, fabric_width, epi, ppi, blend_percentage, supplier_name, received_invoice_number, consumed_product, consumed_quantity, created_by)
         rowCount++;
       }
-
+      // VALIDATING WHETHER ATLEAST ONE STOCK CORRESPONDING TO EACH BIRLA FIBRE PRESENT IN SHIPMENT PRODUCT IS ATTACHED OR NOT.
+      for (const [shipment_product_id, data] of mapInvoiceProductAndConsumedBirlaFibres.entries()) {
+        const { row_count, shipped_birla_fibre_name, consumed_birla_fibre_name } = data;
+    
+        const isAllBirlafibrePresent = checkFibres(shipped_birla_fibre_name, consumed_birla_fibre_name);
+        if(!isAllBirlafibrePresent){
+          err_message = `Row no # ${row_count} Please attach atleast one lot in Consumed Product for each birla fibre present in the shipment Product.`;
+          errors.push({ err_message });
+          stockError++;
+        }
+        
+    }
+    
       // console.log(errors?.length === 0, errors?.length, "errors in upload", errors);
       // HERE WE HAVE TO VALIDATE FOR MIN AND MAX
       if (errors?.length === 0) {
