@@ -140,6 +140,7 @@ const getStocklots = async(results)=>{
     sl.stock_lot_id,
         sl.lot_number,
         p.product_name,
+        p.birla_fibre_name,
         pt.product_type_name,
         (sl.product_qty - sl.product_consume_qty) as product_qty,
         sl.product_qty as invoice_qty,
@@ -306,6 +307,7 @@ const getStockLotsByShipmentProductId = async(results)=>{
             sl.lot_number,
             p.product_name,
             p.product_classification,
+            p.birla_fibre_name, 
             pt.product_type_name,
             (sl.product_qty - sl.product_consume_qty) as product_qty,
             sl.product_uom,
@@ -355,8 +357,7 @@ const getStockLotsByShipmentProductId = async(results)=>{
            
             AND sl.is_deleted = 0
              
-        ORDER BY sl.created_date DESC
-        LIMIT $pageSize OFFSET $recordStartCount ;`,{
+        ORDER BY sl.created_date DESC;`,{
    
             type: QueryTypes.SELECT,
                 bind: results
@@ -375,7 +376,8 @@ const getStockLotsByShipmentProductId = async(results)=>{
         INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = sl.company_key_id
         LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id
         WHERE  
-         ($countValue::varchar IS NULL OR 
+        sl.is_deleted = 0
+        AND ($countValue::varchar IS NULL OR 
     array(
         SELECT trim(both ' ' from unnest(string_to_array(p.count_value, ',')))
     ) <@ 
@@ -387,7 +389,10 @@ const getStockLotsByShipmentProductId = async(results)=>{
          AND ((p.product_type_id IN (3,4) AND p.product_classification = $productClassification)
          OR (p.product_type_id NOT IN (3,4)))
         AND (($consumedBlendPercentage::varchar IS NULL AND ((sl.blend_percentage between $minBlend and $maxBlend OR (sl.blend_percentage = 100 AND p.product_type_id in (1, 2)))) OR ($consumedBlendPercentage::varchar LIKE '100' AND sl.blend_percentage = 100) OR ($consumedBlendPercentage::varchar NOT LIKE '100' AND sl.blend_percentage between $minBlend and $maxBlend)))  
-         AND sl.company_key_id IN (
+        AND ($shipmentProductTypeId = 1 OR 
+         string_to_array(p.birla_fibre_name, ' & ') <@ 
+         string_to_array($birlaFibreName::varchar, ' & ')) 
+        AND sl.company_key_id IN (
                 SELECT company_key_id FROM vw_companies WHERE company_key_id = $companyKeyid
                 UNION
                 SELECT company_key_id FROM vw_companies WHERE parent_company_id = $companyId
@@ -401,9 +406,7 @@ const getStockLotsByShipmentProductId = async(results)=>{
                 OR s.invoice_number ILIKE CONCAT('%', $searchText::varchar, '%')
                 OR vwc.company_name ILIKE CONCAT('%', $searchText::varchar, '%')
                 OR vwc1.company_name ILIKE CONCAT('%',$searchText::varchar, '%')
-            )
-           
-            AND sl.is_deleted = 0;`,{
+            );`,{
     
         type: QueryTypes.SELECT,
             bind: results
