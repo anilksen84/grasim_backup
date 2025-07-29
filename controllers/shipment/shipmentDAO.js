@@ -2362,7 +2362,8 @@ const getShipmentOrderProduct = async (value) => {
 				od.order_id,
                 s.shipment_date,
                 s.invoice_number,
-                STRING_AGG(sr.invoice_number::TEXT, ', ') as received_invoice_number
+                STRING_AGG(sr.invoice_number::TEXT, ', ') as received_invoice_number,
+                s.received_date
                 
               
 				--  (od.product_qty) as product_qty_requested
@@ -2391,7 +2392,7 @@ const getShipmentOrderProduct = async (value) => {
 				
 				WHERE sp.is_deleted = 0 and s.created_date <= $createdDate
          and sp.shipment_id in (select  CAST(STRING_AGG(shipment_id::TEXT, ', ') AS INTEGER) from order_shipments where order_id = $orderId group by shipment_id)
-         GROUP BY sp.shipment_product_id, p.product_name, sl.birla_fibre_names, sl.fibre_product_qty_per_unit, sl.fibre_product_names, od.product_qty, od.order_id, s.shipment_date, s.invoice_number
+         GROUP BY sp.shipment_product_id, p.product_name, sl.birla_fibre_names, sl.fibre_product_qty_per_unit, sl.fibre_product_names, od.product_qty, od.order_id, s.shipment_date, s.invoice_number,s.received_date
 		 ORDER BY sp.shipment_product_id DESC;`,
     {
       bind: value,
