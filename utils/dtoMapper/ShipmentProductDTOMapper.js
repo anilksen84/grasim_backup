@@ -48,6 +48,7 @@ class ShipmentProductDTOMapper extends IDTOMapper {
         shipmentProduct.modifiedDate = data.modified_date
         shipmentProduct.modifiedBy = data.modified_by
         shipmentProduct.stocks = data.stocks
+        shipmentProduct.receivedDateShipment = data.received_date
         return shipmentProduct
     }
 }
