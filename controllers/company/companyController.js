@@ -1,4 +1,5 @@
-import companyService from './companyService.js'
+import companyService from './companyService.js';
+import rmService from '../rmUser/rmService.js';
 import httpStatus from 'http-status';
 import companyValidator from './companyValidator.js';
 import { fileURLToPath } from "url";
@@ -38,19 +39,21 @@ const getCompanyById = async (req, res) => {
     if (action.type == COMPANIES.PENDING_COMPANIES) {
         logger.info(`${LoggerMessages.infoMessages.entered} getPendingCompanies`, { filepath: filePath })
         result = await companyValidator.companyIDvalidator.validateAsync({ companyId: req.params.companyId })// WILL BE FETCHED FROM USER DETAILS OBJECT
-        const company = await companyService.getPendingCompanies(result);
-        const companyRolesId = await companyService.getCompanyRolesIdArray(result);
-        console.log(companyRolesId)
-        if (company.length > 0) {
-            company[0]['companyRolesIds'] = companyRolesId;
 
-        }
+        // GETTING THE COMPANY DETAILS 
+        var data = await companyService.getPendingCompanies(result);
+        // GETTING ARRAY OF COMPANY ROLES IDs
+        const companyRolesId = await companyService.getCompanyRolesIdArray(result)
+
+        // RESPONSE VARIABLE
+        let responseData = data.map((company) => new CompanyDTOMapper().map(company, companyRolesId))
+
         res.status(httpStatus.OK).
             send(
                 {
                     success: true,
                     msg: COMPANIES.FETCHED_SUCCESS_MESSAGE,
-                    data: company
+                    data: responseData
                 }
             );
         logger.info(`${LoggerMessages.infoMessages.exited} getPendingCompanies`, { filepath: filePath })
@@ -100,15 +103,15 @@ const getCompanyById = async (req, res) => {
         logger.info(`${LoggerMessages.infoMessages.entered} getCompanyDetails`, { filepath: filePath })
         // Validate the request parameter
         const result = await companyValidator.getCompanyDetailValidator.validateAsync(req.params);
-        const data = await companyService.getCompanyDetailService(result);
-        const responseData = data.map((company) => new CompanyDTOMapper().map(company))
 
+        // GETTING THE COMPANY DETAILS 
+        const data = await companyService.getCompanyDetailService(result);
+
+        // GETTING ARRAY OF COMPANY ROLES IDs
         const companyRolesId = await companyService.getCompanyRolesIdArray(result);
 
-        if (responseData.length > 0) {
-            responseData[0]['companyRolesIds'] = companyRolesId;
-
-        }
+        // RESPONSE VARIABLE
+        let responseData = data.map((company) => new CompanyDTOMapper().map(company, companyRolesId))
 
         // Sending the response with the fetched data and appropriate status
         res.status(httpStatus.OK).send({
@@ -202,7 +205,7 @@ const patchCompany = async (req, res) => {
                 // Added isTrader key to check for the company type as Trader
                 emailData.isTrader = result2?.company_type_name == 'Trader' ? true : false
                 // Added isManufacturer key to check for the company type as any of the following: Spinner, GFM, FFM, GM, IP
-                emailData.isManufacturer = (result2?.company_type_name == 'Integrated Player' || result2?.company_type_name == 'Spinner'  || result2?.company_type_name == 'Greige Fabric Manufacturer'  || result2?.company_type_name == 'Finish Fabric Manufacturer' || result2?.company_type_name == 'Garment Manufacturer' ) ? true : false
+                emailData.isManufacturer = (result2?.company_type_name == 'Integrated Player' || result2?.company_type_name == 'Spinner' || result2?.company_type_name == 'Greige Fabric Manufacturer' || result2?.company_type_name == 'Finish Fabric Manufacturer' || result2?.company_type_name == 'Garment Manufacturer') ? true : false
                 // Added isTraderOrManufacturer key to check whether it is (Trader or Manufacturer) or not.
                 emailData.isTraderOrManufacturer = (emailData.isTrader || emailData.isManufacturer) ? true : false;
                 // console.log("emailData ", emailData)
@@ -335,7 +338,7 @@ const getCompanyListingForBrand = async (req, res) => {
 // added isDummy for check dummy company - 25-06-2025
 const getCompanyByRole = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} getCompanyByRole`, { filepath: filePath })
-    const result = await companyValidator.getCompanyByRoleValidator.validateAsync({...req.params, isDummy: req.user.isDummy});
+    const result = await companyValidator.getCompanyByRoleValidator.validateAsync({ ...req.params, isDummy: req.user.isDummy });
     const data = await companyService.getCompanyByRoleService(result);
     const responseData = data.map((company) => new CompanyDTOMapper().map(company))
 
@@ -352,7 +355,7 @@ const getCompanyByRole = async (req, res) => {
 const getCompanyByRoleDummy = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} getCompanyByRoleDummy`, { filepath: filePath })
     // Adding isDummy key to the validator for excluding dummy users for real users login only - Changes made on: 02.05.25
-    const result = await companyValidator.getCompanyByRoleValidator.validateAsync({isDummy: req.user.isDummy, ...req.params});
+    const result = await companyValidator.getCompanyByRoleValidator.validateAsync({ isDummy: req.user.isDummy, ...req.params });
     const data = await companyService.getCompanyByRoleDummyService(result);
     const responseData = data.map((company) => new CompanyDTOMapper().map(company))
 
@@ -615,9 +618,16 @@ const createCompany = async (req, res) => {
 const updateCompanyAdmin = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} updateCompanyAdmin`, { filepath: filePath })
     req.body.userId = req.user.userId
+    delete req.body.rmName
+    delete req.body.rmEmail
+    delete req.body.rmNotifyEmail
+    delete req.body.rmPhoneNumber
+    delete req.body.rmPrefix
+    delete req.body.rmIsd
     const validationData = await companyValidator.updateCompanyAdmin.validateAsync(req.body);
+
     const result = await companyService.updateCompanyAdmin(validationData);
-    await companyService.createCompanyHistory(validationData.companyId);
+    //await companyService.createCompanyHistory(validationData.companyId);
     res.status(httpStatus.OK).send({
         error: 0,
         msg: COMPANIES.UPDATED_SUCCESS_MESSAGE,
@@ -630,7 +640,13 @@ const updateCompanyAdmin = async (req, res) => {
 
 const updatePendingCompanyAdmin = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} updatePendingCompanyAdmin`, { filepath: filePath })
-    //req.body.userId = req.user.userId
+    // console.log("lllllllllllllllllllllll",req)
+    delete req.body.rmName
+    delete req.body.rmEmail
+    delete req.body.rmNotifyEmail
+    delete req.body.rmPhoneNumber
+    delete req.body.rmPrefix
+    delete req.body.rmIsd
 
 
     //req.body.firstName = req.body.user.firstName
@@ -809,13 +825,14 @@ const checkCompanyBuName = async (req, res) => {
 
 const getCompanyProfile = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} getCompanyProfile`, { filepath: filePath })
-    
-    req.body.companyId = req.user.companyId
 
-       
+    req.body.companyId = req.user.companyId
+    req.body.userId = req.user.userId
+
+
     const validationData = await companyValidator.getCompanyProfile.validateAsync(req.body);
     const data = await companyService.getCompanyDetailService(validationData);
-    const responseData = data.map((company) => new CompanyDTOMapper().map(company))
+    var responseData = data.map((company) => new CompanyDTOMapper().map(company))
 
     const companyRolesId = await companyService.getCompanyRolesIdArray(validationData);
 
@@ -823,26 +840,27 @@ const getCompanyProfile = async (req, res) => {
         responseData[0]['companyRolesIds'] = companyRolesId;
 
     }
+
     const validatorResult =
-                await companyValidator.validateForCertificateDataFetch.validateAsync(
-                    {
-                        pageSize: 50,
-                        pageNumber: 1,
-                        searchText: '',
-                        companyKeyId: req.user.companyId
+        await companyValidator.validateForCertificateDataFetch.validateAsync(
+            {
+                pageSize: 50,
+                pageNumber: 1,
+                searchText: '',
+                companyKeyId: req.user.companyId
 
-                    }
-                );
-
-        
-        const dataCert = await companyService.getCertificateDataByCompanyKeyId(
-            validatorResult
+            }
         );
-        
-        if(dataCert){
-            const cartificate = dataCert.map((certificate) => new CertificateDTOMapper().map(certificate))
-            responseData[0]['certificateList'] = cartificate;
-        }
+
+
+    const dataCert = await companyService.getCertificateDataByCompanyKeyId(
+        validatorResult
+    );
+
+    if (dataCert) {
+        const cartificate = dataCert.map((certificate) => new CertificateDTOMapper().map(certificate))
+        responseData[0]['certificateList'] = cartificate;
+    }
 
     res.status(httpStatus.OK).send({
         error: 0,

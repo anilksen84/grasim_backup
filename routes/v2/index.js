@@ -17,7 +17,7 @@ import stocksRoute from './stocksRoute.js';
 import auditTrailRoute from './auditTrailRoute.js';
 import reportsRoute from './reportsRoute.js';
 import videosRoute from './videosRoute.js';
-
+import rmUser from './rmUserRoute.js'
 
 const router = express.Router();
 router.use('/companies', companyRoute);
@@ -37,5 +37,5 @@ router.use("/auditTrail", auditTrailRoute);
 router.use('/tracer-tests', tracerTestRoute);
 router.use('/reports', reportsRoute);
 router.use('/video', videosRoute);
-
+router.use('/relationship-manager', rmUser);
 export default router;

@@ -127,7 +127,7 @@ const getUserById = async (userId) => {
     return await sequelize.query(`SELECT u.prefix,up.prefix_name,u.first_name, u.last_name, u.email, u.isd_code,u.phone_number, u.is_super_user, 
                                             u.company_key_id, c.company_name,u.created_date,
                                             u.is_marketing_tracer,u.is_active,
-                                            u.user_type,u.view_access,u.edit_access,u.delete_access,
+                                            u.user_type,u.view_access,u.edit_access,u.delete_access,u.login_time, u.last_login,
                                             u.is_marketing_lab,u.is_accounts,u.is_tagging_team,c.is_export,
                                             ct.company_type_id, ct.company_type_name, u.notify_users_email,u.is_dummy, 
                                             string_agg(company_role_shortname,',') as company_roles,
@@ -158,7 +158,7 @@ const getUserById = async (userId) => {
                                             u.is_marketing_tracer,u.is_active,
                                             u.user_type,u.view_access,u.edit_access,u.delete_access,
                                             u.is_marketing_lab,u.is_accounts,u.is_tagging_team,c.is_export,
-                                            ct.company_type_id, ct.company_type_name, u.notify_users_email,u.is_dummy,u.created_date;`, {
+                                            ct.company_type_id, ct.company_type_name, u.notify_users_email,u.is_dummy,u.created_date,u.login_time, u.last_login;`, {
         type: QueryTypes.SELECT,
         bind: [userId]
     })
@@ -300,6 +300,20 @@ const getUserList = async (value) => {
         bind: value
     })
 }
+// TO UPDATE THE LOGIN TIME OF USER IN DB
+const updateLoggedInTime = async (userEntity) => {
+   // console.log('vvvvvvv',userEntity)
+   return await sequelize.query(`UPDATE users
+     SET
+         last_login= $lastLogin, 
+         login_time = now()
+         WHERE user_id =$userId;`,
+       {
+           bind: userEntity,
+           type: QueryTypes.UPDATE
+       })
+}
+
 
 export default {
     getAllUsers,
@@ -316,5 +330,6 @@ export default {
     getPassword,
     getUserByEmail,
     checkUser,
-    getUserList
+    getUserList,
+    updateLoggedInTime
 }

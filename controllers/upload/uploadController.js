@@ -26,6 +26,10 @@ import productService from '../product/productService.js';
 import { LoggerMessages, orderErrorMessage } from '../../utils/Messages.js'
 import { logger } from "../../config/logger.js";
 import { fileURLToPath } from "url";
+import RmEntityMapper from '../../utils/entityMapper/RmEntityMapper.js';
+import rmValidator from '../rmUser/rmValidator.js';
+import rmDAO from '../rmUser/rmDAO.js';
+import rmService from '../rmUser/rmService.js';
 //XLSX.set_cptable(cpexcel);
 
 var filePath = fileURLToPath(import.meta.url);
@@ -102,16 +106,16 @@ class ShipmentEntity {
 
     checkSameProduct(invoice_number, buyer_name, product) {
         return this.shipmentEntities.filter((entity) => entity.invoice_number == invoice_number)
-        .filter((entity) => entity.product == product)
-        .filter((entity) => entity.buyer_name == buyer_name)
+            .filter((entity) => entity.product == product)
+            .filter((entity) => entity.buyer_name == buyer_name)
 
     }
 
-    getProductWithBlend(invoice_number, buyer_name, product,blend_percentage) {
+    getProductWithBlend(invoice_number, buyer_name, product, blend_percentage) {
         return this.shipmentEntities.filter((entity) => entity.invoice_number == invoice_number)
-        .filter((entity) => entity.blend_percentage == blend_percentage)
-        .filter((entity) => entity.product == product)
-        .filter((entity) => entity.buyer_name == buyer_name)
+            .filter((entity) => entity.blend_percentage == blend_percentage)
+            .filter((entity) => entity.product == product)
+            .filter((entity) => entity.buyer_name == buyer_name)
 
     }
 
@@ -131,6 +135,40 @@ class ProductEntity {
     }
 
 }
+
+// RM ENTITY/ CLASS FOR BULK UPLOAD
+class RelationshipManagerEntity {
+    relationshipManagerList = []
+    set(rmDetail) {
+        this.relationshipManagerList.push(rmDetail)
+    }
+
+    // CHECK IF THERE IS ANY DUPLICATE RM NAME IN THE SHEET
+    checkDuplicateRMByName(rmName) {
+        return this.relationshipManagerList.filter((entity) => entity.rmName == rmName)
+    }
+
+    // CHECK IF THERE IS ANY DUPLICATE RM EMAIL
+    checkDuplicateRMByEmail(rmEmail) {
+        return this.relationshipManagerList.filter((entity) => entity.rmEmail == rmEmail)
+
+    }
+}
+
+// ENTITY CLASS FOR CRM BULK UPLOAD
+class CompanyRelationshipManagerMapperEntity {
+    crmList = []
+    set(crm) {
+        this.crmList.push(crm)
+    }
+
+    // CHECK IF THERE IS ANY DUPLICATE COMPANY NAME IN THE SHEET
+    checkDuplicateCompanyByName(companyName) {
+        return this.crmList.filter((entity) => entity.companyName == companyName)
+    }
+
+}
+
 //TODO: errors should be logs
 const uploadFile = async (req, res) => {
     const { companyId, userId, companyTypeId, isDummy } = req.user
@@ -144,7 +182,8 @@ const uploadFile = async (req, res) => {
     const entities = new Entity()
     const shipmentEntities = new ShipmentEntity()
     const productEntities = new ProductEntity()
-
+    const relationshipEntities = new RelationshipManagerEntity()
+    const crmEntities = new CompanyRelationshipManagerMapperEntity()
 
     if (!req.files.uploadFile) {
         res.status(httpStatus.NOT_ACCEPTABLE).send({
@@ -156,8 +195,6 @@ const uploadFile = async (req, res) => {
     const { type } = req.body
     var file = req.files.uploadFile
     var name = file.name
-
-
 
 
     // 1
@@ -175,90 +212,95 @@ const uploadFile = async (req, res) => {
     // 2
     await uploadService.uploadFile(file, uploadPath)
 
-    const workbook = XLSX.readFile(uploadPath, {header: 1,cellDates: true,raw: false,dateNF: 'dd-mm-yyyy',sourceMap: true,
-        inlineSourceMap: true});
+    const workbook = XLSX.readFile(uploadPath, {
+        header: 1, cellDates: true, raw: false, dateNF: 'dd-mm-yyyy', sourceMap: true,
+        inlineSourceMap: true
+    });
 
-       // console.log('wehere',workbook.SheetNames)
+    // console.log('wehere',workbook.SheetNames)
 
-        if (workbook.SheetNames.length > 1) {
-            res.status(412).send({
-                success: false,
-                errors: [{error: "Multiple sheets are not allowed. ONLY 1 sheet with the default format is allowed. "}]
-            })
-            return
-        }
+    if (workbook.SheetNames.length > 1) {
+        res.status(412).send({
+            success: false,
+            errors: [{ error: "Multiple sheets are not allowed. ONLY 1 sheet with the default format is allowed. " }]
+        })
+        return
+    }
 
-       
+
 
     workbook.SheetNames.forEach(async (sheetName) => {
-        var header = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header:1, raw: false,
-            dateNF: ['DD-MM-YYYY']})[0]
+        var header = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], {
+            header: 1, raw: false,
+            dateNF: ['DD-MM-YYYY']
+        })[0]
 
-            
 
-            if (typeof header === 'undefined') {
-                res.status(412).send({
-                    success: false,
-                    errors: [{error: "Please do not change the file header. Only default column headings are allowed. To proceed, consider re-downloading the file and Uploading again."}]
-                })
-                await uploadService.deleteFile(uploadPath)
-                return false
-            }
+        if (typeof header === 'undefined') {
+            res.status(412).send({
+                success: false,
+                errors: [{ error: "Please do not change the file header. Only default column headings are allowed. To proceed, consider re-downloading the file and Uploading again." }]
+            })
+            await uploadService.deleteFile(uploadPath)
+            return false
+        }
 
-       // var header = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName][0])
+        // var header = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName][0])
 
-       
-        
-        var temp = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { defval: "" , header: 0,blankrows:true,
-        raw: false})
 
-      // Filter out empty columns
+
+        var temp = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], {
+            defval: "", header: 0, blankrows: true,
+            raw: false
+        })
+
+        console.log(temp)
+
+        // Filter out empty columns
         temp = temp.map(row => {
             let filteredRow = {};
             for (let key in row) {
                 if (!key.includes('__EMPTY')) {
-                filteredRow[key] = row[key];
+                    filteredRow[key] = row[key];
                 }
             }
             return filteredRow;
         });
 
-       
         //3
         rows.push(...temp)
         headers.push(...header)
-       // console.log('Data5010',temp)
+        // console.log('Data5010',temp)
 
-      
+
 
     })
-   // console.log('headerAnil1',headers)
+    // console.log('headerAnil1',headers)
 
     if (headers.length === 0) {
         res.status(412).send({
             success: false,
-            errors: [{error: "Blank file is not allowed. Please use default format to proceed. "}]
+            errors: [{ error: "Blank file is not allowed. Please use default format to proceed. " }]
         })
         await uploadService.deleteFile(uploadPath)
         return
     }
 
-    if (rows.length > 100) {
+    if (rows.length > 100 && type !== 'Company_RM_Mapping') {
         res.status(412).send({
             success: false,
-            errors: [{error: "Only up to 100 rows are allowed in a file. To add more, please upload in a separate file. "}]
+            errors: [{ error: "Only up to 100 rows are allowed in a file. To add more, please upload in a separate file. " }]
         })
         await uploadService.deleteFile(uploadPath)
         return
     }
 
-    
-   
-    rows.map((r, index) => {        
-        console.log('second',index)
+
+    rows.map((r, index) => {
+        console.log('second', index)
         const row = uploadService.toString(r)
         row.companyTypeId = companyTypeId
-        console.log('frist',row);
+        console.log('frist', row);
         //4
         if (type == 'Order') {
             logger.info(`${LoggerMessages.infoMessages.entered} OrderUpload`, { filepath: filePath })
@@ -277,7 +319,7 @@ const uploadFile = async (req, res) => {
             logger.info(`${LoggerMessages.infoMessages.exited} OrderUpload`, { filepath: filePath })
 
         }
-  
+
         if (type == 'Shipment') {
 
             logger.info(`${LoggerMessages.infoMessages.entered} ShipmentUpload`, { filepath: filePath })
@@ -316,9 +358,97 @@ const uploadFile = async (req, res) => {
 
         }
 
+        // CHECK IF THE UPLOADED FILE IS OF TYPE RELATIONSHIP MANAGER
+        if (type == "Relationship_Manager") {
+            const rmHeaders = ['rmPrefix', 'rmName', 'rmEmail', 'rmIsd', 'rmPhoneNumber', 'rmNotifyEmail', 'isActive']
+            // MAPPER TO GET PREFIX 
+            const prefixOptions = {
+                'Mr': '2',
+                'Mrs': '3',
+                'Ms': '1',
+            };
+
+            // MAPPER TO GET STATUS
+            const statusOptions = {
+                'Active': 1,
+                'Inactive': 0
+            }
+
+
+            // VALIDATE INDIVIDUAL ROW
+            data = rmValidator.addRmBulkValidator.validate({
+                rmPrefix: prefixOptions[row['Prefix*']] ? prefixOptions[row['Prefix*']] : '',
+                rmName: row['Relationship Manager Name*'],
+                rmEmail: row['Relationship Manager Email*'],
+                rmIsd: row['ISD Code*'],
+                rmPhoneNumber: row['Phone number*'],
+                rmNotifyEmail: row['Notify Email'],
+                isActive: statusOptions[row['Status (Active/ Inactive)*']] != undefined ? statusOptions[row['Status (Active/ Inactive)*']] : ""
+            })
+            // IF ERROR INSERT INTO VALIDATION ERROR
+            if (data.error) {
+                data.error.details.map((err) => {
+                    let columnNumber = getColumnNumber(rmHeaders.indexOf(err.path[0]))
+                    const error = uploadService.createError(index, columnNumber, err.message)
+                    validationErrors.push(error)
+                })
+            }
+
+            // CHECK IF THERE IS ANY DUPLICATE ENTRY IN THE SHEET WITH THE SAME NAME AND PUSH INTO THE ARRAY IF ERRO
+            const checkRMName = relationshipEntities.checkDuplicateRMByName(data?.value?.rmName)
+
+            if (checkRMName.length > 0) {
+                const error = uploadService.createError(index, 'B', `Relationship Manager Name '${data?.value?.rmName}' is duplicate in the Sheet`)
+                validationErrors.push(error)
+            }
+
+            // CHECK IF THERE IS ANY DUPLICATE ENTRY IN THE SHEET WITH THE SAME EMAIL AND PUSH INTO THE ARRAY IF ERROR
+            const checkRMEmail = relationshipEntities.checkDuplicateRMByEmail(data?.value?.rmEmail)
+            if (checkRMEmail.length > 0) {
+                const error = uploadService.createError(index, 'C', `Relationship Manager Email '${data?.value?.rmEmail}' is duplicate in the Sheet`)
+                validationErrors.push(error)
+            }
+
+            // IF NOT ERROR INSERT THE VALUES IN THE LIST
+            if (!data.error && checkRMName.length == 0 && checkRMName.length == 0) {
+                relationshipEntities.set(data.value)
+            }
+        }
+
+        // CHECK IF THE UPLOADED FILE IS OF TYPE Company_RM_Mapping
+        if (type == "Company_RM_Mapping") {
+            const crmHeaders = ['companyName', 'rmName']
+            // VALIDATE INDIVIDUAL ROW
+            data = rmValidator.companyRMBulkUpdateValidator.validate({
+                companyName: row['Company Name*'],
+                rmName: row['Relationship Manager Name*']
+            })
+
+            // IF VALIDATION ERROR INSERT THE ERROR 
+            if (data.error) {
+                data.error.details.map((err) => {
+                    let columnNumber = getColumnNumber(crmHeaders.indexOf(err.path[0]))
+                    const error = uploadService.createError(index, columnNumber, err.message)
+                    validationErrors.push(error)
+                })
+            }
+
+            // CHECK IF THERE IS ANY DUPLICATE ENTRY IN THE SHEET WITH THE SAME COMPANY NAME
+            const checkCompanyName = crmEntities.checkDuplicateCompanyByName(data?.value?.companyName)
+            if (checkCompanyName.length > 0) {
+                const error = uploadService.createError(index, 'A', `Company '${data?.value?.companyName}' is duplicate in the Sheet`)
+                validationErrors.push(error)
+            }
+
+            // IF NO ERROR INSERT DATA INTO THE LIST
+            if (!data.error && checkCompanyName.length == 0) {
+                crmEntities.set(data.value)
+            }
+        }
+
 
     })
-   
+
     if (validationErrors.length > 0) {
         res.status(412).send({
             success: false,
@@ -360,25 +490,25 @@ const uploadFile = async (req, res) => {
                 success: false,
                 errors: result.errors
             })
-        } else{
+        } else {
             const shipmentIds = await shipmentService.getShipmentIds();
-            if(shipmentIds.length > 0){
+            if (shipmentIds.length > 0) {
                 const errors = [];
-                for(let i=0; i<shipmentIds.length; i++){
-                    const response = await shipmentService.registerBulkUploadShipmentsForblockChain({shipmentId: shipmentIds[i].shipment_id})
-                    if(response == true){
-                        await shipmentService.updateIsCsvFlag({shipmentId: shipmentIds[i].shipment_id});
+                for (let i = 0; i < shipmentIds.length; i++) {
+                    const response = await shipmentService.registerBulkUploadShipmentsForblockChain({ shipmentId: shipmentIds[i].shipment_id })
+                    if (response == true) {
+                        await shipmentService.updateIsCsvFlag({ shipmentId: shipmentIds[i].shipment_id });
                     } else {
-                        await shipmentService.updateBulkUploadFlagRevert({shipmentId: shipmentIds[i].shipment_id});
+                        await shipmentService.updateBulkUploadFlagRevert({ shipmentId: shipmentIds[i].shipment_id });
                         await shipmentDAO.revertConsumedProductQuantitiesBulkUpload(shipmentIds[i].shipment_id)
                         // throw new APIError('BlockChain Error: ');
                         var err_message = `Invoice No #${shipmentIds[i].invoice_number} - Shipment is not shipped due to a technical error, and is in Open state. You can manually place the shipment using Place Shipment button/icon present on Dispatched Shipments page. If the problem persists, please contact GreenTrack support at "gt.support@adityabirla.com".`;
                         err_message = { err_message };
                         errors.push(err_message);
-                       
+
                     }
                 }
-                if(errors.length>0) {
+                if (errors.length > 0) {
                     res.status(412).send({
                         success: false,
                         errors: errors
@@ -400,15 +530,40 @@ const uploadFile = async (req, res) => {
         }
     }
 
+    // CHECK IF THE TYPE IS Relationship_Manager AND CALL DATABASE FUNCTION
+    if (type == 'Relationship_Manager') {
+        result = await rmService.addRmBulk(relationshipEntities.relationshipManagerList)
+        if (result.status == false) {
+            res.status(412).send({
+                success: false,
+                errors: result.errors
+            })
+        }
+
+    }
+
+
+    // CHECK IF THE TYPE IS Company_RM_Mapping AND CALL DATABASE FUNCTION
+    if (type == 'Company_RM_Mapping') {
+        result = await rmService.addCRMappingBulk(crmEntities.crmList)
+        if (result.status == false) {
+            res.status(412).send({
+                success: false,
+                errors: result.errors
+            })
+        }
+
+    }
+
     // DUMMY CALL
     // await sequelize.query(`CALL usp_upload_order_data(${userId}, ${companyId},'')`)
     await uploadService.deleteFile(uploadPath)
-    if(result?.status != false){
-    res.status(httpStatus.OK).send({
-        success: true,
-        msg: "Uploaded Successfully"
-    })
-}
+    if (result?.status != false) {
+        res.status(httpStatus.OK).send({
+            success: true,
+            msg: "Uploaded Successfully"
+        })
+    }
 
 }
 
