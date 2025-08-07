@@ -229,6 +229,7 @@ const checkUser = async (req, res) => {
 const getUserList = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} getUserList`, { filepath: filePath })
     const result = await userService.getUserList();
+    await userService.updateLoginTime({ userId: req.user.userId, lastLogin: req.user.lastLogin })
     res.send({
         error: 0,
         data: result,

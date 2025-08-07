@@ -6,10 +6,10 @@ class CompanyDTOMapper extends IDTOMapper {
         super()
     }
 
-    map(data) {
+    map(data, companyRolesIds) {
         const company = new CompanyDTO()
-        company.companyId = data.company_key_id == undefined ? data.company_id : data.company_id
         company.companyKeyId = data.company_key_id  //Adding company_key_id to the mapper
+        company.companyId = data.company_key_id == undefined ? data.company_id : data.company_key_id
         company.companyName = data.company_name
         company.companyLogo = data.company_logo
         company.companyTypeId = data.company_type_id
@@ -27,8 +27,7 @@ class CompanyDTOMapper extends IDTOMapper {
         company.createdDate = data.created_date
         company.modifiedDate = data.modified_date
         company.companyTypeShortname = data.company_type_short_name
-        company.companyRoles = data.company_roles
-        company.companyRoleId = data.company_role_id
+        company.companyRolesIds = data.company_role_id
         company.isDeleted = data.is_deleted
         company.parentCompanyId = data.parent_company_id
         company.longitude = data.longitude
@@ -58,6 +57,14 @@ class CompanyDTOMapper extends IDTOMapper {
         company.user.additionalPhone = data.additional_phone
         company.user.prefix = data.prefix
         company.user.prefixName = data.prefixName
+        company.companyRolesIds = companyRolesIds
+        company.rmUser.rmId = data.rm_id
+        company.rmUser.rmName = data.rm_name
+        company.rmUser.rmPrefix = data.rm_prefix
+        company.rmUser.rmIsd = data.rm_isd
+        company.rmUser.rmEmail = data.rm_email
+        company.rmUser.rmPhoneNumber = data.rm_phone_number
+        company.rmUser.rmNotifyEmail = data.rm_notify_mail
         return company
     }
 }

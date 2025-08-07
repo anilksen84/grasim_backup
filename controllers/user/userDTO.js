@@ -28,6 +28,8 @@ class UserDTO {
     viewAccess
     editAccess
     deleteAccess
+    currentLogin
+    lastLogin
 }
 
 export default UserDTO

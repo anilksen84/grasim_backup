@@ -15,6 +15,8 @@ import tracerTestEntityMapper from "../../utils/entityMapper/tracerTestEntityMap
 import tracerTestDocumentEntityMapper from "../../utils/entityMapper/tracerTestDocumentEntityMapper.js";
 import tracerTestDAO from "./tracerTestDAO.js";
 import emailController from "../email/emailController.js";
+import rmDAO from "../rmUser/rmDAO.js";
+import rmService from "../rmUser/rmService.js";
 
 /*------------------------to fetch file path from where the log is logged and pass it to logger ----------------------------*/
 var errorContext = fileURLToPath(import.meta.url);
@@ -147,20 +149,20 @@ const getAllTracerTRF = async (req, res) => {
       });
       variableList.companyKeyId = req.user.companyId;
       validatorResult = await tracerTestValidator.validateDownloadBrandTrf.validateAsync(variableList);
-       responseData = await tracerTestService.downloadBrandTrf(validatorResult);  
-     
-   
-     
+      responseData = await tracerTestService.downloadBrandTrf(validatorResult);
+
+
+
       mappedData = responseData[1].map((tracerTest) =>
         new tracerTestDTOMapper().map(tracerTest)
       );
       data = [responseData[0], mappedData]
-            
+
       // Setting Success Message
       successMessage = tracerTestMessage.success.fetchData;
       break;
 
-      case TRCER_TESTS.BRAND_COMPANY_TRF:
+    case TRCER_TESTS.BRAND_COMPANY_TRF:
       logger.info(
         "Inside get all TRF list for Brand VCP based on companyKeyID case",
         { errorContext: errorContext }
@@ -559,6 +561,8 @@ const setTracerTestStatus = async (req, res) => {
         data = await tracerTestService.rejectTracerTRF(requestData); //If TRF exists then the reject TRF Service is called
         const emails = await tracerTestDAO.getLabUsersEmailForRejectCase(requestData)
         const emailLists = emails.map((email) => email.email)
+        // GET RM EMAILS
+        const rmEmails = await rmService.getRMUsersAndNotifyEmailsFromCompanyId(validatorResult?.companyKeyId, "reject", validatorResult?.trfId)
         let emailData = {
           rejectreason: true, // ADDING KEY
           invoiceNumber: data[0].invoice_number === null ? '0' : data[0].invoice_number,
@@ -568,9 +572,10 @@ const setTracerTestStatus = async (req, res) => {
           brandName: data[0].brand_name ? data[0].brand_name : null,
           subject: EMAIL_SUBJECTS.TRF_REJECTED,
           companyId: req.user.companyId,
-          rejectReasonText  : validatorResult.rejectReasonText,
-          rejectRemark : validatorResult.rejectRemark,
-          email: emailLists
+          rejectReasonText: validatorResult.rejectReasonText,
+          rejectRemark: validatorResult.rejectRemark,
+          email: emailLists,
+          ccEmails: rmEmails
         };
         emailController.sendEmail(emailData)
       } else {
@@ -647,93 +652,95 @@ const setTracerTestStatus = async (req, res) => {
       var trfIds = req.body.trfIds
       // var myArray = new Array();
       var myArray = req.body.trfIds;
-      console.log("req.body.trfIds",req.body.trfIds)
+      console.log("req.body.trfIds", req.body.trfIds)
 
       // console.log('trfIds', trfIds)
       // if (trfIds.indexOf(',') > -1) {
       //   myArray = trfIds.split(",");
 
-        if (myArray.length > 0) {
-          let todaysDate = new Date(); //get today's date
-          let randomValue = (Math.floor(10000 * Math.random())).toString(); //generating random value
-        
-          let courier_id = `${todaysDate.getDate()}${todaysDate.getMonth() + 1}${todaysDate.getFullYear()}/${randomValue.padStart(4, "0000")}`; //creating a unique courier id of length 12 characters using current date and randmon numbers generator.
-        
-          for (let i = 0; i < myArray.length; i++) {
-            var reqValues1 = { trfId: parseInt(myArray[i]), userId: req.user.userId };
-            validatorResult =
-              await tracerTestValidator.validateForUpdateDeleteTRF.validateAsync(
-                reqValues1
-              );
-            // 
-            console.log('reqValues', reqValues)
-            //calling Entity mapper for Tracer Test Entity (to convert the keys from camel case to snake case)
-            requestData = new tracerTestEntityMapper().map(validatorResult);
-            //Service Call
-            trfIdExistCount = await tracerTestService.checkExistTrf(requestData); //check is TRF doc alreday exists
-            if (trfIdExistCount[0].count != 0) {
-              requestData.courier_id = courier_id;
-              data = await tracerTestService.submitTracerTRF(requestData); //If TRF exists then the submit TRF Service is called
+      if (myArray.length > 0) {
+        let todaysDate = new Date(); //get today's date
+        let randomValue = (Math.floor(10000 * Math.random())).toString(); //generating random value
 
-              // ADDING THE ADDRESSES
-              var address7 ,address5, address6, address4, address3, address2, address1, tracer1
+        let courier_id = `${todaysDate.getDate()}${todaysDate.getMonth() + 1}${todaysDate.getFullYear()}/${randomValue.padStart(4, "0000")}`; //creating a unique courier id of length 12 characters using current date and randmon numbers generator.
 
-              // EMAIL FOR SUBMITTING THE TRF
-              let emailData = {
-                SubmitTrf: true, // ADDING KEY
-                invoiceNumber: data[0].invoice_number === null ? '0' : data[0].invoice_number,
-                companyName: data[0].company_name,
-                courierId: data[0].courier_id,
-                tracerRegion: data[0].tracer_region,
-                brandName: data[0].brand_name ? data[0].brand_name : null,
-                subject: EMAIL_SUBJECTS.TRF_SUBMITTED,
-                id: requestData.trf_id,
-                companyId: req.user.companyId
-              };
+        for (let i = 0; i < myArray.length; i++) {
+          var reqValues1 = { trfId: parseInt(myArray[i]), userId: req.user.userId };
+          validatorResult =
+            await tracerTestValidator.validateForUpdateDeleteTRF.validateAsync(
+              reqValues1
+            );
+          // 
+          console.log('reqValues', reqValues)
+          //calling Entity mapper for Tracer Test Entity (to convert the keys from camel case to snake case)
+          requestData = new tracerTestEntityMapper().map(validatorResult);
+          //Service Call
+          trfIdExistCount = await tracerTestService.checkExistTrf(requestData); //check is TRF doc alreday exists
+          if (trfIdExistCount[0].count != 0) {
+            requestData.courier_id = courier_id;
+            data = await tracerTestService.submitTracerTRF(requestData); //If TRF exists then the submit TRF Service is called
 
-              if (emailData.tracerRegion === "India") {
-                tracer1 = "India lab :";
-                address1 = "Grasim Industries Ltd."
-                address2 = "Unit : Pulp & Fibre Innovation Center"
-                address3 = "Mr. Nilesh Waghmare"
-                address4 = "Plot No. 1 & 1-A/1, MIDC Taloja,"
-                address5 = "Section NC-1 & NC-2,"
-                address6 = "Taluka Panvel,"
-                address7 = "Dist. Raigad 410208, Maharashtra, India"
-   
-              }
-              else {
-                tracer1 = "China lab :";
-                address1 = "Birla Jingwei Fibres Co., Ltd."
-                address2 = "Mr. Ravi Sharma"
-                address3 = "Chenjiahu, Taiping Town, Fancheng District, Xiangyang City"
-                address4 = "Hubei Province, PRC. Post code: 441133"
-                address5 = "Phone No: 0710-2105555-8259/8004"
-                address6 = ""
-                address7 = ""
+            // GET RM EMAILS
+            const rmEmails = await rmService.getRMUsersAndNotifyEmailsFromCompanyId(validatorResult?.companyKeyId, "submit", validatorResult?.trfId)
 
-              }
-              emailData.address1 = address1;
-              emailData.address2 = address2;
-              emailData.address3 = address3;
-              emailData.address4 = address4;
-              emailData.address5 = address5;
-              emailData.address6 = address6;
-              emailData.address7 = address7;
+            var address7, address5, address6, address4, address3, address2, address1, tracer1
+            // EMAIL FOR SUBMITTING THE TRF
+            let emailData = {
+              SubmitTrf: true, // ADDING KEY
+              invoiceNumber: data[0].invoice_number === null ? '0' : data[0].invoice_number,
+              companyName: data[0].company_name,
+              courierId: data[0].courier_id,
+              tracerRegion: data[0].tracer_region,
+              brandName: data[0].brand_name ? data[0].brand_name : null,
+              subject: EMAIL_SUBJECTS.TRF_SUBMITTED,
+              id: requestData.trf_id,
+              companyId: req.user.companyId,
+              ccEmails: rmEmails
+            };
 
+            if (emailData.tracerRegion === "India") {
+              tracer1 = "India lab :";
+              address1 = "Grasim Industries Ltd."
+              address2 = "Unit : Pulp & Fibre Innovation Center"
+              address3 = "Mr. Nilesh Waghmare"
+              address4 = "Plot No. 1 & 1-A/1, MIDC Taloja,"
+              address5 = "Section NC-1 & NC-2,"
+              address6 = "Taluka Panvel,"
+              address7 = "Dist. Raigad 410208, Maharashtra, India"
 
-              const emails = await tracerTestDAO.subscriberEmails({ id: emailData.id })
-              const emailLists = emails.map((email) => email.email)
-              emailData.email = emailLists
-              emailController.sendEmail(emailData)
-            } else {
-              throw new apiError.APIError(
-                httpStatus.CONFLICT,
-                tracerTestMessage.error.trfNotExists
-              ); //If TRF does not exists throws error
             }
+            else {
+              tracer1 = "China lab :";
+              address1 = "Birla Jingwei Fibres Co., Ltd."
+              address2 = "Mr. Ravi Sharma"
+              address3 = "Chenjiahu, Taiping Town, Fancheng District, Xiangyang City"
+              address4 = "Hubei Province, PRC. Post code: 441133"
+              address5 = "Phone No: 0710-2105555-8259/8004"
+              address6 = ""
+              address7 = ""
+
+            }
+            emailData.address1 = address1;
+            emailData.address2 = address2;
+            emailData.address3 = address3;
+            emailData.address4 = address4;
+            emailData.address5 = address5;
+            emailData.address6 = address6;
+            emailData.address7 = address7;
+
+
+            const emails = await tracerTestDAO.subscriberEmails({ id: emailData.id })
+            const emailLists = emails.map((email) => email.email)
+            emailData.email = emailLists
+            emailController.sendEmail(emailData)
+          } else {
+            throw new apiError.APIError(
+              httpStatus.CONFLICT,
+              tracerTestMessage.error.trfNotExists
+            ); //If TRF does not exists throws error
           }
         }
+      }
       // }
       //  else {
 
@@ -770,18 +777,18 @@ const setTracerTestStatus = async (req, res) => {
       reqValues.referenceCourierId = req.body.referenceCourierId;
       reqValues.otherCourierName = req.body.otherCourierName || "";
       reqValues.waybillNumber = req.body.waybillNumber;
-        //Validate Data
-        (validatorResult =
-          await tracerTestValidator.validateForUpdateReferenceCourierId.validateAsync(
-            reqValues
-          ));
+      //Validate Data
+      (validatorResult =
+        await tracerTestValidator.validateForUpdateReferenceCourierId.validateAsync(
+          reqValues
+        ));
       //calling Entity mapper for Tracer Test Entity (to convert the keys from camel case to snake case)
       requestData = new tracerTestEntityMapper().map(validatorResult);
       //Service Call
       trfIdExistCount = await tracerTestService.checkExistTrf(requestData); //check is TRF doc alreday exists
       if (trfIdExistCount[0].count != 0) {
         let result = await tracerTestService.upadteReferenceCourierId(requestData); //If TRF exists then the reject TRF Service is called
-         // ACKNOWLEDGE COURIER FUNCTIONALITY:- PARKED FOR NOW
+        // ACKNOWLEDGE COURIER FUNCTIONALITY:- PARKED FOR NOW
         // if(result){
         //   responseData = await tracerTestDAO.getTrfEmailData({ trf_id: reqValues.trfId })
         //   data = responseData.map((tracerTest) =>
@@ -834,6 +841,9 @@ const setTracerTestStatus = async (req, res) => {
         );
         const emails = await tracerTestDAO.labEmails({ id: validatorResult.trfId })
         const emailLists = emails.map((email) => email.email)
+
+        // GET RM EMAILS
+        const rmEmails = await rmService.getRMUsersAndNotifyEmailsFromCompanyId(validatorResult.companyKeyId)
         const emailData = {
           rejectTrf: true,
           subject: EMAIL_SUBJECTS.TRF_NOT_VERIFIED,
@@ -842,7 +852,8 @@ const setTracerTestStatus = async (req, res) => {
           companyName: data[0].companyName,
           courierId: data[0].courierId,
           email: emailLists,
-          tracer_region: data[0].tracerRegion
+          tracer_region: data[0].tracerRegion,
+          ccEmails: rmEmails
         }
         emailController.sendEmail(emailData)
       } else {
@@ -873,8 +884,11 @@ const setTracerTestStatus = async (req, res) => {
       );
       const emails = await tracerTestDAO.labEmails({ id: validatorResult.trfId })
       const emailLists = emails.map((email) => email.email)
-      console.log(data)
       if (data.length > 0) {
+
+        // GET RM EMAILS
+        const rmEmails = await rmService.getRMUsersAndNotifyEmailsFromCompanyId(validatorResult.companyKeyId)
+        console.log("RM EMAILS ", rmEmails, " company Id ", validatorResult?.companyKeyId)
         const emailData = {
           verifyTrf: true,
           subject: EMAIL_SUBJECTS.TRF_VERIFIED,
@@ -883,6 +897,7 @@ const setTracerTestStatus = async (req, res) => {
           companyName: data[0].companyName,
           courierId: data[0].courierId,
           email: emailLists,
+          ccEmails: rmEmails,
           tracer_region: data[0].tracerRegion
         }
         emailController.sendEmail(emailData)
@@ -890,8 +905,8 @@ const setTracerTestStatus = async (req, res) => {
 
       // Setting Success Message
       successMessage = tracerTestMessage.success.verifiedTRF;
-        break;
-      case TRCER_TESTS.IS_ACKNOWLEDGED:
+      break;
+    case TRCER_TESTS.IS_ACKNOWLEDGED:
       logger.info("Inside Acknowledge TRF Case", {
         errorContext: errorContext,
       });
@@ -905,12 +920,12 @@ const setTracerTestStatus = async (req, res) => {
       //calling Entity mapper for Tracer Test Entity (to convert the keys from camel case to snake case)
       requestData = new tracerTestEntityMapper().map(validatorResult);
       //Service Call
-        responseData = await tracerTestService.acknowledgeTracerTRF(requestData); 
-        //calling DTO mapper for Tracer Test Response Data (to convert the keys from snake case to camel case)
-        data = responseData.map((tracerTest) =>
-          new tracerTestDTOMapper().map(tracerTest)
-        );
-        if(responseData){
+      responseData = await tracerTestService.acknowledgeTracerTRF(requestData);
+      //calling DTO mapper for Tracer Test Response Data (to convert the keys from snake case to camel case)
+      data = responseData.map((tracerTest) =>
+        new tracerTestDTOMapper().map(tracerTest)
+      );
+      if (responseData) {
         const emails = await tracerTestDAO.labEmails({ id: validatorResult.trfId })
         const emailLists = emails.map((email) => email.email)
         const emailData = {
