@@ -453,7 +453,7 @@ ORDER BY shipment_id DESC;
     from trc_rep  JOIN stocktemp2 as st1 ON st1.shipment_id = trc_rep.shipment_id where trc_rep.is_deleted = 0 order by trc_rep.shipment_id ASC;
 `,
         {
-            
+
             type: QueryTypes.SELECT
         })
 
@@ -463,6 +463,7 @@ ORDER BY shipment_id DESC;
 
 const getAdminUserData = async () => {
     const res = await sequelize.query(`SELECT ROW_NUMBER() OVER (ORDER BY c.company_id ASC) AS  s_no , vc.company_name, 
+         rm.rm_name, rm.rm_email, rm.rm_isd, rm.rm_phone_number, rm.rm_notify_mail,
         -- If the company is an Integrated Player mention what combination of Integrated player it is.
 CASE 
         WHEN vc.company_type_id = 9 THEN 
@@ -515,6 +516,19 @@ u.user_type as user_role ,
     ELSE 'Parent' 
 END) as parent_child_classification,
 
+-- Adding case for rm_status
+(CASE 
+                    WHEN (rm.is_active = 0 ) THEN 'In-Active'
+                    WHEN (rm.is_active = 1 ) THEN 'Active'
+                END) AS rm_status,
+
+-- Adding case for rm_prefix
+(CASE 
+                    WHEN (rm.rm_prefix = '1' ) THEN 'Ms'
+                    WHEN (rm.rm_prefix = '2' ) THEN 'Mr'
+ 					WHEN (rm.rm_prefix = '3' ) THEN 'Mrs'
+                END) AS rm_prefix,
+
 -- Adding a key to fetch the name of the parent company, for the cases where the parent company exists, and null for others.
 (CASE 
     WHEN c.parent_company_id IS NOT NULL AND c.parent_company_id != 0 THEN (SELECT company_name from company where company_id = c.parent_company_id)
@@ -526,7 +540,9 @@ END) as parent_company_name
 FROM vw_companies vc
 JOIN company c ON vc.company_id = c.company_id
 LEFT JOIN users u ON vc.company_key_id = u.company_key_id AND u.is_deleted = 0
-and u.is_deleted = 0 and c.is_deleted=0 order by c.company_id ASC;`, {
+LEFT JOIN company_rm_mapping ON company_rm_mapping.company_id = c.company_id AND company_rm_mapping.is_deleted = 0
+LEFT JOIN rm_users rm ON rm.rm_id = company_rm_mapping.rm_id
+and u.is_deleted = 0 and c.is_deleted=0 order by c.company_id ASC`, {
         type: QueryTypes.SELECT
     })
 
@@ -799,8 +815,8 @@ const getOrderShipmentData = async () => {
 	WHERE 
 		orders.is_deleted = 0 and s.is_rejected=0 and s.is_deleted=0 
 			
-		Order by orders.created_date DESC`, { 
-        type: QueryTypes.SELECT 
+		Order by orders.created_date DESC`, {
+        type: QueryTypes.SELECT
     })
 
     return res
@@ -910,8 +926,8 @@ const getOrderData = async () => {
     
 	WHERE 
 			orders.is_deleted = 0 and orders.is_order_placed = 1 and op.is_deleted=0 
-		Order by orders.created_date DESC`, { 
-        type: QueryTypes.SELECT 
+		Order by orders.created_date DESC`, {
+        type: QueryTypes.SELECT
     })
 
     return res

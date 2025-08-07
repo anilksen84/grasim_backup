@@ -489,7 +489,7 @@ const getTracerTRFCountForNonBrand = async (values) => {
 //DAO to Fetch details required to send Email when TRF is deleted
 const getTrfEmailData = async (values) => {
   const trfRejectEmailData = await sequelize.query(
-    `SELECT invoice_number,company_name,courier_id,brand_name,tracer_region 
+    `SELECT invoice_number,company_name,courier_id,brand_name,tracer_region,company_key_id
       FROM tracer_trf 
       WHERE trf_id = $trf_id;`,
     {
@@ -1626,7 +1626,7 @@ OR $trfStatus:: varchar = 'Rejected' AND tracer_trf.is_submitted = 1 AND tracer_
 }
 // DAO for Download TRF
 const downloadTrf = async (values) => {
-  console.log("vvvvvvvvvvvvvvvvvvvvv",values)
+  console.log("vvvvvvvvvvvvvvvvvvvvv", values)
   const resp = await sequelize.query(
     `SELECT
   ROW_NUMBER() OVER (ORDER BY ttf.trf_id DESC) AS sno,
@@ -1785,7 +1785,7 @@ ORDER BY ttf.trf_id DESC ;`, {
 
 // DAO to get the count of the total Download TRFs
 const fetchRecordCountOfDownloadTrf = async (values) => {
-  console.log("sssssssssssss",values)
+  console.log("sssssssssssss", values)
   const totalCount = await sequelize.query(`SELECT COUNT(*)
   FROM tracer_trf ttf
   INNER JOIN vw_companies vwc ON vwc.company_key_id = ttf.company_key_id
@@ -2104,25 +2104,25 @@ const submitTracerTRF = async (values) => {
 
 //DAO for udating the reference courier Id of TRF (Done by VCP)
 const upadteReferenceCourierId = async (values) => {
-  try{
-  await sequelize.query(
-    ` UPDATE tracer_trf 
+  try {
+    await sequelize.query(
+      ` UPDATE tracer_trf 
     SET reference_courier_id = $reference_courier_id,
         other_courier_name = $other_courier_name,
         waybill_number = $waybill_number,
         courier_date = now(),
         modified_by = $modified_by
     WHERE trf_id = $trf_id and is_deleted = 0;`,
-    {
-      type: QueryTypes.UPDATE,
-      bind: values,
-    }
-  );
-  return true;
-} catch(err){
-  // console.log("err err is",err)
-  return false;
-}
+      {
+        type: QueryTypes.UPDATE,
+        bind: values,
+      }
+    );
+    return true;
+  } catch (err) {
+    // console.log("err err is",err)
+    return false;
+  }
 };
 
 //DAO for Marking TRF as Not Verified (Done by Lab Team)

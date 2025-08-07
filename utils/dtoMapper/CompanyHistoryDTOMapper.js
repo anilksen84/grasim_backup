@@ -94,6 +94,13 @@ company.cert13ModifyDate = data.cert_13_modified_date
 company.version = data.version
 company.createdByEmail = data.created_by_email
 company.modifiedByEmail = data.modified_by_email
+company.rmPrefix = data.rm_prefix
+company.rmName = data.rm_name
+company.rmEmail = data.rm_email
+company.rmNotifyEmail = data.rm_notify_mail
+company.rmPhoneNumber = data.rm_phone_number
+company.rmIsd = data.rm_isd
+
        
         return company
     }

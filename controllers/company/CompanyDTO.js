@@ -1,3 +1,5 @@
+import rmDTO from "../rmUser/rmDTO.js"
+
 class CompanyDTO {
     companyKeyId
     companyId
@@ -18,8 +20,7 @@ class CompanyDTO {
     createdDate
     modifiedDate
     companyTypeShortname
-    companyRoles
-    companyRoleId
+    companyRolesIds
     companyName
     isDeleted
     parentCompanyId
@@ -44,10 +45,11 @@ class CompanyDTO {
     companyBuId
     isActive
     rejectedReason
+    rmUser = new rmDTO()
     // user = new UserDTO()
     // TODO : TO MAKE CHANGES TO THIS OBJECT 
     user = {
-        userId:'',
+        userId: '',
         firstName: '',
         lastName: '',
         additionalPhone: '',
