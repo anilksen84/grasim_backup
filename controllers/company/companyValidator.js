@@ -314,9 +314,8 @@ const updateCertificate = Joi.object().keys({
 
 const getCompanyProfile = Joi.object().keys({
     companyId: Joi.number().required(),
-    // rmId: Joi.number().required(),
-
-
+    userId: Joi.number().required(),    
+    
 });
 
 export default {

@@ -251,7 +251,9 @@ const getCompanyListingBasedOnVCPForAdminService = async (values) => {
 // Service to get company details by company key ID
 const getCompanyDetailService = async (values) => {
   // Calling the DAO function to get company details by company key ID
-  return await companyDAO.getCompanyDetailsById(values);
+  //const lastLoginResponse = await companyDAO.getUserLastLoginDetails(values);
+  const companyDetailsResponse =  await companyDAO.getCompanyDetailsById(values);
+  return  companyDetailsResponse
 };
 
 // Service to get VCP partner company types

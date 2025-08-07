@@ -463,7 +463,7 @@ ORDER BY shipment_id DESC;
 
 const getAdminUserData = async () => {
     const res = await sequelize.query(`SELECT ROW_NUMBER() OVER (ORDER BY c.company_id ASC) AS  s_no , vc.company_name, 
-         rm.rm_name, rm.rm_email, rm.rm_isd, rm.rm_phone_number, rm.rm_notify_mail,
+         rm.rm_name, rm.rm_email, rm.rm_isd, rm.rm_phone_number, rm.rm_notify_mail,u.isd_code, u.additional_isd_code,c.company_gst, u.additional_phone,
         -- If the company is an Integrated Player mention what combination of Integrated player it is.
 CASE 
         WHEN vc.company_type_id = 9 THEN 
@@ -508,7 +508,12 @@ COALESCE(NULLIF(TRIM(CONCAT(u.first_name, ' ', u.last_name)), ''), '') AS name, 
                     WHEN (u.is_active = 0 ) THEN 'In-Active'
                     WHEN (u.is_active = 1 ) THEN 'Active'
                 END) AS user_status,
-u.user_type as user_role ,
+u.user_type as user_role, 
+(CASE 
+
+                    WHEN (u.last_login IS null ) THEN COALESCE(TO_CHAR(u.login_time::timestamp, 'DD-MON-YYYY HH24:MI:SS'),'')
+                    ELSE COALESCE(TO_CHAR(u.last_login::timestamp, 'DD-MON-YYYY HH24:MI:SS'), '')
+                END) AS last_login,
 
 -- Adding a key for parent/child classification. The comany for which the parent_company_id exists will be treated as Parent company, others as Child company.
 (CASE 

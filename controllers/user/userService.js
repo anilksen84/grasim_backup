@@ -149,7 +149,14 @@ const checkUser = async (values) => {
 
 
 };
+// SERVICE TO UPDATE THE LOGIN TIME
+const updateLoginTime = async (results) => {
+   // console.log('current_login1',results)
+    await userDAO.updateLoggedInTime({userId:results.userId,lastLogin:results.lastLogin})
+    
+    return true;
+}
 
 
 
-export default { listUsers, getUserById, addUser, deleteUser, updateUser, getUserByEmail, updateUserDetails, listUsersforCompany, updateUserManagementDetails, changePassword, checkUser , getUserList }
+export default { listUsers, getUserById, addUser, deleteUser, updateUser, getUserByEmail, updateUserDetails, listUsersforCompany, updateUserManagementDetails, changePassword, checkUser , getUserList , updateLoginTime}

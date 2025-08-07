@@ -2528,6 +2528,15 @@ const getCompanyIdFromTrfId = async (trfId) => {
     return res
 }
 
+// Function to get the last login details from user table
+const getUserLastLoginDetails = async (value) => {
+    const res = await sequelize.query(`SELECT last_login from users where user_id = $userId`, {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+
+    return res;
+}
 
 
 export default {
@@ -2629,6 +2638,7 @@ export default {
     checkBuCompanyExists,
     createBuCompanyForCompany,
     getCertificateListId,
+    getUserLastLoginDetails,
     getCompaniesListingBasedOnBc,
     getCompaniesListingBasedOnBcCount
 }

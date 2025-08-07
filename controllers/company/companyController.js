@@ -827,6 +827,7 @@ const getCompanyProfile = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} getCompanyProfile`, { filepath: filePath })
 
     req.body.companyId = req.user.companyId
+    req.body.userId = req.user.userId
 
 
     const validationData = await companyValidator.getCompanyProfile.validateAsync(req.body);
