@@ -1,5 +1,4 @@
 import companyService from './companyService.js';
-import rmService from '../rmUser/rmService.js';
 import httpStatus from 'http-status';
 import companyValidator from './companyValidator.js';
 import { fileURLToPath } from "url";
