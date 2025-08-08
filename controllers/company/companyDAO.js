@@ -138,8 +138,14 @@ const getCompanyTypeNameFromCompanyTypeId = async (companyTypeId) => {
     return companyName.length > 0 ? companyName[0].company_type_name : null
 }
 // added RM details in company history
-const updateCompanyHistoryService = async (arr) => {
-    console.log('we heeee', arr)
+const updateCompanyHistoryService = async (arr, transaction) => {
+    const value = {
+        bind: arr,
+        type: QueryTypes.UPDATE
+    }
+    if (transaction) {
+        value.transaction = transaction
+    }
     return await sequelize.query(`INSERT INTO company_history 
                     (   company_id, 
                         company_name, 
@@ -263,10 +269,7 @@ const updateCompanyHistoryService = async (arr) => {
                            LEFT JOIN rm_users rm ON rm.rm_id = crm.rm_id
                            LEFT JOIN user_prefix up ON up.prefix_id::text = rm.rm_prefix
                         WHERE 
-                                c.company_id = $43;`, {
-        bind: arr,
-        type: QueryTypes.UPDATE
-    })
+                                c.company_id = $43;`, value)
 }
 
 const checkCertExists = async (companyKeyId, certificateId) => {

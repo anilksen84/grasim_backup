@@ -6,6 +6,7 @@ import { APIError } from "../../utils/api-error.js";
 import httpStatus from 'http-status';
 import sequelize from "../../config/config.js"
 import companyDAO from "../company/companyDAO.js";
+import companyService from "../company/companyService.js";
 
 
 // SERVICE TO INSERT A NEW RM
@@ -104,7 +105,6 @@ const addRmBulk = async (data) => {
 // SERVICE TO BULK INSERT CRM MAPPING
 const addCRMappingBulk = async (data) => {
     // INITIALIZING ERROR ARRAY
-    console.log("addCRMappingBulk ", data)
     const errors = []
     // INITIALIZING RM ENTITIES 
     const crmEntities = []
@@ -169,7 +169,6 @@ const addCRMappingBulk = async (data) => {
 
         // MAPPING THROUGH ALL THE ELEMENTS IN THE ARRAY
         for (let i = 0; i < crmEntities.length; i++) {
-
             // STARTING A TRANSACTION
             await sequelize.transaction(async (t) => {
 
@@ -191,7 +190,16 @@ const addCRMappingBulk = async (data) => {
                 } else {
                     // INSERT A NEW ENTRY INTO THE TABLE 
                     await rmDAO.insertIntoCompanyRMMapping(crmEntities[i].companyId, crmEntities[i].rmId, t)
+
                 }
+            })
+        }
+
+        // // MAPPING TO ADD TO COMPANY HISTORY
+        for (let i = 0; i < crmEntities.length; i++) {
+            // STARTING A TRANSACTION
+            await sequelize.transaction(async (t) => {
+                await companyService.createCompanyHistory(crmEntities[i]?.companyId, t)
             })
         }
         return true
@@ -338,6 +346,7 @@ const checkRMExistsWithSameName = async (value) => {
 
 }
 
+// GET RM USERS EMAIL AND NOTIFY MAILS BY COMPANY ID
 const getRMUsersAndNotifyEmailsFromCompanyId = async (companyId, status, trfId) => {
     console.log(companyId)
     let cId = companyId
