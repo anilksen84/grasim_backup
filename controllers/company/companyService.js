@@ -41,7 +41,7 @@ const getCompaniesByCompanyTypeId = async (result) => {
   return companyDAO.getCompaniesByCompanyTypeId(result.companyTypeId);
 };
 
-const createCompanyHistory = async (companyId) => {
+const createCompanyHistory = async (companyId, transaction) => {
   let arr = [];
   let version;
 
@@ -87,7 +87,7 @@ const createCompanyHistory = async (companyId) => {
   arr1.push(id);
 
   // UPDATE THE HISTORY TABLE
-  await companyDAO.updateCompanyHistoryService(arr1);
+  await companyDAO.updateCompanyHistoryService(arr1, transaction);
   return;
 };
 
@@ -252,8 +252,8 @@ const getCompanyListingBasedOnVCPForAdminService = async (values) => {
 const getCompanyDetailService = async (values) => {
   // Calling the DAO function to get company details by company key ID
   //const lastLoginResponse = await companyDAO.getUserLastLoginDetails(values);
-  const companyDetailsResponse =  await companyDAO.getCompanyDetailsById(values);
-  return  companyDetailsResponse
+  const companyDetailsResponse = await companyDAO.getCompanyDetailsById(values);
+  return companyDetailsResponse
 };
 
 // Service to get VCP partner company types
