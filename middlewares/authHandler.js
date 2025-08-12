@@ -50,7 +50,7 @@ const checkTokenValidation = async (req, res, next) => {
           headers: {
             // add the token you received to the userinfo request, sent to keycloak
             Authorization: req.headers.authorization,
-            // 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.1787.97 Safari/537.36'
+            // 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36'
             'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36'
           },
           httpsAgent: httpsAgent
@@ -86,6 +86,7 @@ const checkTokenValidation = async (req, res, next) => {
                 companyTypeId: data[0].company.companyTypeId,
                 companyId: data[0].company.companyId,
                 userType: data[0].userType,
+                lastLogin: data[0].currentLogin,// adding to fetch the login time in session
                 isDummy: data[0].isDummy // Adding isDummy key to the logged-in user's object, to check for the user is dummy or real - Changes made on: 02.05.25
               };
 

@@ -86,6 +86,12 @@ class CompanyHistoryDTO {
     version
     createdByEmail
     modifiedByEmail
+    rmName
+    rmPrefix
+    rmEmail
+    rmNotifyEmail
+    rmPhoneNumber
+    rmIsd
 
     // user = new UserDTO()
     // TODO : TO MAKE CHANGES TO THIS OBJECT 

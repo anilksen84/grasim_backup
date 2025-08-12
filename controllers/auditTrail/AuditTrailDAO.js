@@ -91,7 +91,7 @@ const getTotalrecordCount = async (results) => {
 }
 
 const getAuditListing = async (results) => {
-    console.log("ppppppppppppppppppppp",results)
+    console.log("ppppppppppppppppppppp", results)
     const res = await sequelize.query(`SELECT * from ( SELECT orders.order_id, orders.order_number, orders.supplier_company_key_id as receiver_company_key_id,
                                         orders.order_company_key_id as sender_company_key_id,
                                         vwc.company_name as receiver_company_name,

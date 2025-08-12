@@ -116,7 +116,7 @@ const downloadTrfVcp = async (values) => {
     let reject_reason_text = resp[i].reject_reason_text != null ? resp[i].reject_reason_text.split(",") : ""
 
     const objValue = {
-      sno : resp[i].sno != null ? resp[i].sno : '',
+      sno: resp[i].sno != null ? resp[i].sno : '',
       courier_id: resp[i].courier_id != null ? resp[i].courier_id : '',
       invoice_number: resp[i].invoice_number != null ? resp[i].invoice_number : " ",
       company_name: resp[i].company_name != null ? resp[i].company_name : "",
@@ -136,7 +136,7 @@ const downloadTrfVcp = async (values) => {
       greige_fabric_manufacturer: resp[i].greige_fabric_manufacturer != "Others" ? resp[i].greige_fabric_manufacturer : ((resp[i].other_gfmname != "null") ? resp[i].greige_fabric_manufacturer + " - " + resp[i].other_gfmname : resp[i].greige_fabric_manufacturer + ""),
       spinner: resp[i].spinner != "Others" ? resp[i].spinner : ((resp[i].other_spinnername != "null") ? resp[i].spinner + " - " + resp[i].other_spinnername : resp[i].spinner + ""),
       claimed_composition: resp[i].claimed_composition != null ? resp[i].claimed_composition : "",
-      warp_weft: resp[i].warp_weft != null ? resp[i].warp_weft : "", 
+      warp_weft: resp[i].warp_weft != null ? resp[i].warp_weft : "",
       fabric_gsm: resp[i].fabric_gsm != null ? resp[i].fabric_gsm : "",
       test_reference_number: resp[i].test_reference_number != null ? resp[i].test_reference_number : "",
       product_type_name: resp[i].product_type_name != null ? resp[i].product_type_name : "",
@@ -150,7 +150,7 @@ const downloadTrfVcp = async (values) => {
       reject_reason_text1: (reject_reason_text) ? reject_reason_text[0] : "",
       reject_reason_text2: (reject_reason_text) ? reject_reason_text[1] : "",
       reject_reason_text3: (reject_reason_text) ? reject_reason_text[2] : "",
-      reject_remark: resp[i].reject_remark != null ? resp[i].reject_remark: "",
+      reject_remark: resp[i].reject_remark != null ? resp[i].reject_remark : "",
       not_verified_reason_text: resp[i].not_verified_reason_text != null ? resp[i].not_verified_reason_text : "",
       sanitized_brandame: resp[i].sanitized_brandame != null ? resp[i].sanitized_brandame : "",
       warp_weft_blend: resp[i].warp_weft_blend != null ? resp[i].warp_weft_blend : "",
@@ -220,7 +220,7 @@ const downloadTrf = async (values) => {
     let reject_reason_text = resp[i].reject_reason_text != null ? resp[i].reject_reason_text.split(",") : ""
 
     const objValue = {
-       sno : resp[i].sno != null ? resp[i].sno : '',
+      sno: resp[i].sno != null ? resp[i].sno : '',
       courier_id: resp[i].courier_id != null ? resp[i].courier_id : '',
       invoice_number: resp[i].invoice_number != null ? resp[i].invoice_number : " ",
       company_name: resp[i].company_name != null ? resp[i].company_name : "",
@@ -251,7 +251,7 @@ const downloadTrf = async (values) => {
       from_date: resp[i].from_date != '' || resp[i].from_date != null ? resp[i].from_date : "",
       production_date: resp[i].production_date != null ? resp[i].production_date : "",
       tested_date: resp[i].tested_date != null ? resp[i].tested_date : "",
-      tested_by: resp[i].tested_by !=null ? resp[i].tested_by : "",
+      tested_by: resp[i].tested_by != null ? resp[i].tested_by : "",
       notify_users_email: resp[i].notify_users_email != null ? resp[i].notify_users_email : "",
       reject_reason_text1: (reject_reason_text) ? reject_reason_text[0] : "",
       reject_reason_text2: (reject_reason_text) ? reject_reason_text[1] : "",
@@ -306,14 +306,14 @@ const downloadBrandTrf = async (values) => {
     values.trfStatus = null;
   if (values.birlaList == '')
     values.birlaList = null;
-  
+
   // var resp = await tracerTestDAO.downloadTrf(values);
   const resultArray = []
   for (let i = 0; i < resp.length; i++) {
     let reject_reason_text = resp[i].reject_reason_text != null ? resp[i].reject_reason_text.split(",") : ""
 
     const objValue = {
-      sno : resp[i].sno != null ? resp[i].sno : '',
+      sno: resp[i].sno != null ? resp[i].sno : '',
       courier_id: resp[i].courier_id != null ? resp[i].courier_id : '',
       invoice_number: resp[i].invoice_number != null ? resp[i].invoice_number : " ",
       company_name: resp[i].company_name != null ? resp[i].company_name : "",
@@ -388,7 +388,7 @@ const getAllTracerTRF = async (values) => {
   const record_end_count = values.pageNumber * values.pageSize - 1; //to set record end index
   const record_start_count = record_end_count - values.pageSize + 1; //to set record start index
   values.recordStartCount = record_start_count;
-  if(values.blendPercent == 0){
+  if (values.blendPercent == 0) {
     values.blendPercent = ''
   }
   let docData = []
@@ -511,10 +511,10 @@ const createTRF = async (values) => {
     if (!values.notify_users_email) {
       values.notify_users_email = 'ajay.kushwah@adityabirla.com';
     } else {
-     // values.notify_users_email = values.notify_users_email + ', ajay.kushwah@adityabirla.com';
-     if(!values.notify_users_email.includes("ajay.kushwah@adityabirla.com")){
-      values.notify_users_email = values.notify_users_email + ', ajay.kushwah@adityabirla.com';
-    }
+      // values.notify_users_email = values.notify_users_email + ', ajay.kushwah@adityabirla.com';
+      if (!values.notify_users_email.includes("ajay.kushwah@adityabirla.com")) {
+        values.notify_users_email = values.notify_users_email + ', ajay.kushwah@adityabirla.com';
+      }
     }
   }
 
@@ -601,11 +601,11 @@ const editTRF = async (values) => {
     if (!values.notify_users_email) {
       values.notify_users_email = 'ajay.kushwah@adityabirla.com';
     } else {
-      if(!values.notify_users_email.includes("ajay.kushwah@adityabirla.com")){
+      if (!values.notify_users_email.includes("ajay.kushwah@adityabirla.com")) {
         values.notify_users_email = values.notify_users_email + ', ajay.kushwah@adityabirla.com';
       }
     }
-    
+
   }
 
   //call DAO to edit TRF
@@ -666,7 +666,7 @@ const notVerifyTracerTRF = async (values) => {
 
 //Service for Marking TRF as Acknowledged (Done by Lab Team)
 const acknowledgeTracerTRF = async (values) => {
-  await tracerTestDAO.acknowledgeTracerTRF({ comments: values.comments,  trfId: values.trf_id });
+  await tracerTestDAO.acknowledgeTracerTRF({ comments: values.comments, trfId: values.trf_id });
   const trfSubmitEmailData = await tracerTestDAO.getTrfEmailData({ trf_id: values.trf_id }); //get  Email Data requied after sbmitting of TRF
   return trfSubmitEmailData;
 }
@@ -716,6 +716,11 @@ const trfVerify = async (value) => {
   console.log("courierId :", courierId, "isShortlisted : ", isShortlisted, "tracerRegion :", tracerRegion, "referenceNo", referenceNo)
 };
 
+
+const getRmEmailByCompanyId = async (values) => {
+  const resp = tracerTestDAO.getRmEmailByCompanyId(values);
+  return resp;
+}
 export default {
   checkExistTrf,
   checkTrfSubmitted,

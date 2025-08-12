@@ -10,7 +10,7 @@ user.get("/details", userController.getUserDetails)
 
 user.get("/listing", userController.getUsersListing)
 
-user.get("/user-list", userController.getUserList)
+user.get("/user-list", userController.getUserList) //todo
 
 user.get("/:userId", userController.getUserById)
 
