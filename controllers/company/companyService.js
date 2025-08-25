@@ -786,7 +786,7 @@ const updateCompanyAdmin = async (value) => {
           }
         }
 
-
+       
       });
       await createCompanyHistory(value.companyId);
     } else {

@@ -186,7 +186,6 @@ const addCRMappingBulk = async (data) => {
                     // INSERT A NEW ENTRY INTO THE TABLE ONLY IF RM_ID EXISTS
                     if (crmEntities[i].rmId) {
                         await rmDAO.insertIntoCompanyRMMapping(crmEntities[i].companyId, crmEntities[i].rmId, t)
-
                     }
                 } else {
                     // INSERT A NEW ENTRY INTO THE TABLE 
