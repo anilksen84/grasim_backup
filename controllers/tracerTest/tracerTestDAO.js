@@ -813,7 +813,14 @@ const getTrfByTracerId = async (values) => {
   tracer_trf.other_courier_name,
   tracer_trf.waybill_number,
   crm.company_role_id,
-  bf.birla_fibre_id
+  bf.birla_fibre_id,
+   (CASE 
+    WHEN (tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND  tracer_trf.is_reject_reason = 0) THEN 'Shortlisted'
+    WHEN (tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 1 AND tracer_trf.is_rejected = 0 AND  tracer_trf.is_reject_reason = 0) THEN 'Verified'
+    WHEN (tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 1 AND  tracer_trf.is_reject_reason = 0) THEN 'Not Verified'
+    WHEN (tracer_trf.is_submitted = 1  AND  tracer_trf.is_reject_reason = 1) THEN 'Rejected'
+    ELSE 'Not Shortlisted'
+END) AS status
 FROM tracer_trf
 inner join company_roles_mapping crm ON crm.company_key_id=tracer_trf.company_key_id
 left join product_type pt ON pt.product_type_id= tracer_trf.product_type_id  
