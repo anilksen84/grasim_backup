@@ -485,8 +485,8 @@ const getOrderCompanyKeyId = async (value) => {
 }
 
 const getIncomingOrders = async (value) => {
-   // console.log("mmmmmmmmmmmmmmmmmmmmmmmmmmm",value)
-    
+    // console.log("mmmmmmmmmmmmmmmmmmmmmmmmmmm",value)
+
     // AND    //why are we using dbParamText? Below code not included in the API for now need to confirm with Anil sir
     // (		$dbParamText IS NULL 
     //     OR (
@@ -917,7 +917,7 @@ const getOutgoingOrders = async (value) => {
     ORDER BY subquery.order_id DESC
         LIMIT $pageSize OFFSET $recordStartCount;
         `,
-        
+
         {
             bind: value,
             type: QueryTypes.SELECT
@@ -1842,7 +1842,7 @@ const getCompanyKeyIdFromCompanyName = async (value) => {
 }
 // DAO to fetch the company_key_id on behalf of supplier company name, by also checking over the real and dummy accounts.
 const getCompanyKeyIdFromCompanyNameEliminateDummyAccounts = async (value) => {
-    const res = await sequelize.query(`SELECT company_key_id FROM vw_companies WHERE company_name=$supplierCompanyName AND is_deleted=0
+    const res = await sequelize.query(`SELECT company_key_id FROM vw_companies WHERE company_name=$supplierCompanyName AND is_deleted=0 AND is_active = 1
         ${value.isDummy == 'No' ? "AND vw_companies.company_key_id NOT IN (SELECT company_key_id FROM users WHERE is_dummy = 'Yes')" : ""}`,
         {
             bind: value,
@@ -1889,22 +1889,22 @@ const getViewOrderIds = async (value) => {
 
 const getCountLinkedOrderIds = async (value) => {
     const temp_restOfWorld = value.inVal.replace("'", "");
-   // console.log("temp_restOfWorld", temp_restOfWorld);
+    // console.log("temp_restOfWorld", temp_restOfWorld);
     const res = await sequelize.query(
-      `SELECT order_id FROM order_linking
+        `SELECT order_id FROM order_linking
       WHERE linked_order_id in (${temp_restOfWorld})`,
-      {
-        bind: value,
-        type: QueryTypes.SELECT,
-      }
+        {
+            bind: value,
+            type: QueryTypes.SELECT,
+        }
     );
-  
-    return res;
-  };
 
-  const getTracerResult = async (value) => {
+    return res;
+};
+
+const getTracerResult = async (value) => {
     const res = await sequelize.query(
-      ` SELECT DISTINCT ON (o.order_id)
+        ` SELECT DISTINCT ON (o.order_id)
 			o.order_id,
 			o.order_number,
             vwc1.company_name as order_company_name,
@@ -1929,17 +1929,17 @@ const getCountLinkedOrderIds = async (value) => {
             vwc2.company_type_name,
             vwc1.company_type_name,
             vwc2.company_type_name`,
-  
-      {
-        bind: value,
-        type: QueryTypes.SELECT,
-      }
+
+        {
+            bind: value,
+            type: QueryTypes.SELECT,
+        }
     );
     console.log('Returnin11', res)
     return res;
-  };
+};
 
-  const deleteProductOrder = async (value) => {
+const deleteProductOrder = async (value) => {
 
 
     await sequelize.query(`UPDATE order_product 
@@ -1951,26 +1951,26 @@ const getCountLinkedOrderIds = async (value) => {
         type: QueryTypes.UPDATE
     })
 
-    
+
 }
 
 const getProductUnit = async (value) => {
 
-        return await sequelize.query(`SELECT product_uom FROM product 
+    return await sequelize.query(`SELECT product_uom FROM product 
         WHERE product_name = $productName  AND is_deleted = 0`,
 
-            {
-                bind: value,
-                type: QueryTypes.SELECT
-            }
-        );
+        {
+            bind: value,
+            type: QueryTypes.SELECT
+        }
+    );
 
 
 }
 
 
 
-  
+
 
 export default {
     getOrderIdByOrderNumberCSV, getOrderEmailUsers, getOrderProduct, viewOrder, checkIsOrderExists, checkOrderPlaced, getOrderIdByOrderNumber,
@@ -1992,14 +1992,14 @@ export default {
     // getLinkingOrdersList,getOrderLinkingCount,deleteCsvData,getOrderUploadData,getCsvCount,getOrderCompanyIdBylinkedNumber, getOrderIdByOrderNumber, getCountOrderByOrderNumber,updateCsv, 
     // deleteIdsByMinId, updateQtyByMinId, getMinId, getQtyOrderUpload, getOrderUploadCountWithProduct, getOrderUploadCountWithOrderNumber, getOrderCountWithOrderNumber,
     //  getProductUomCount,getCompanyKeyIdFromCompanyName,updateIsCsv,checkOrderPlacedCsv,checkSameProduct,insertOrderCSV, getOrderNumberByOrderId, checkPOExists
-    
 
-getCompanyTypeShortNameFromCompanyKeyID, getOrderStdQtyMeter, getOrderStdQtyKg, getOrderStdQtyPieces, getSupplierCompanyKeyIdFromOrderID,
+
+    getCompanyTypeShortNameFromCompanyKeyID, getOrderStdQtyMeter, getOrderStdQtyKg, getOrderStdQtyPieces, getSupplierCompanyKeyIdFromOrderID,
     getLinkedOrderIDByOrderId, getOrderProcessFlowByOrderID, getNewIncomingOrdersCount, updateOrderRead, generateOrder, downloadIncomingOrders,
     downloadOutgoingOrders, getSupplierCompanies, getSupplierType, getUomWithoutType, getUomWithType, getIncomingOrdersCount, getOutgoingOrdersCount,
-     getLinkingOrdersList, getOrderLinkingCount, deleteCsvData, getOrderUploadData, getCsvCount, getOrderCompanyIdBylinkedNumber, getOrderIdByOrderNumber,
-      getCountOrderByOrderNumber, updateCsv, deleteIdsByMinId, updateQtyByMinId, getMinId, getQtyOrderUpload, getOrderUploadCountWithProduct,
-       getOrderUploadCountWithOrderNumber, getOrderCountWithOrderNumber, getProductUomCount, getCompanyKeyIdFromCompanyName, updateIsCsv, checkOrderPlacedCsv,
-        checkSameProduct, insertOrderCSV, checkPOExists, getViewOrderIds, getCountLinkedOrderIds,
-    getTracerResult,deleteProductOrder,checkOrderNumberDuplicateForEdit, getOrderNumberByOrderId,getProductUnit, getCompanyKeyIdFromCompanyNameEliminateDummyAccounts
+    getLinkingOrdersList, getOrderLinkingCount, deleteCsvData, getOrderUploadData, getCsvCount, getOrderCompanyIdBylinkedNumber, getOrderIdByOrderNumber,
+    getCountOrderByOrderNumber, updateCsv, deleteIdsByMinId, updateQtyByMinId, getMinId, getQtyOrderUpload, getOrderUploadCountWithProduct,
+    getOrderUploadCountWithOrderNumber, getOrderCountWithOrderNumber, getProductUomCount, getCompanyKeyIdFromCompanyName, updateIsCsv, checkOrderPlacedCsv,
+    checkSameProduct, insertOrderCSV, checkPOExists, getViewOrderIds, getCountLinkedOrderIds,
+    getTracerResult, deleteProductOrder, checkOrderNumberDuplicateForEdit, getOrderNumberByOrderId, getProductUnit, getCompanyKeyIdFromCompanyNameEliminateDummyAccounts
 };
