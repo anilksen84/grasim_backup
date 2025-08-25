@@ -189,16 +189,71 @@ const getSentOrdersRecords = async (results) => {
  //  const topBuyersList =  Object.assign({}, ...topBuyer);
 
      // console.log('TotBuyer',topBuyersList)
+
+     if(results.productClassification) {
+        results.knitProdClass = 'Knit';
+        results.wovenProdClass = 'Woven';
+    } else if(results.productClassification == "Knit") {
+        results.knitProdClass = 'Knit';
+        results.wovenProdClass = '';
+    } else {
+        results.knitProdClass = '';
+        results.wovenProdClass = 'Woven';
+    }
+const orders  = await dashboardNewDAO.getVolumeKnitsWovenSentOrders(results)
+
+const groupedData = {};
+
+orders.forEach(({ order_status,total_count, order_month,total_knits, knits_volume, total_woven, woven_volume }) => {
+  if (!groupedData[order_status]) {
+    groupedData[order_status] = {};
+  }
+
+  groupedData[order_status][order_month] = {
+    total_count: Number(total_count),
+    total_knits: Number(total_knits),
+    knits_volume: Number(knits_volume),
+    total_woven: Number(total_woven),
+    woven_volume: Number(woven_volume),
+
+    // unique_supplier_count: unique_supplier_count
+  };
+});
+
+const birlaWiseCountWithKintsWoven  = await dashboardNewDAO.getBirlaWiseCountSentOrders(results)
+
+const groupedDataBirlaWise = {};
+
+birlaWiseCountWithKintsWoven.forEach(({ product_classification,total_fibre_count, time_bucket,birla_fibre_name }) => {
+  if (!groupedDataBirlaWise[product_classification]) {
+    groupedDataBirlaWise[product_classification] = {};
+  }
+
+  groupedDataBirlaWise[product_classification][time_bucket] = {
+    total_fibre_count: Number(total_fibre_count),
+    birla_fibre_name: birla_fibre_name,
+    //knits_volume: Number(knits_volume),
+   // total_woven: Number(total_woven),
+   // woven_volume: Number(woven_volume),
+
+    // unique_supplier_count: unique_supplier_count
+  };
+});
+
+
+     
     return {
        
         ordersStatus:orderStatusCount,
+        volumeWiseCount:groupedData,
+        birlaWiseCount: groupedDataBirlaWise
         // knitsStatus: obj2,
         // wovenStatus: obj3,
-        birlaWiseCount:birlaStatusCount,
-        birlawiseKnitsCount:birlaKnitStatusCount,
-        birlaWiseWovenCount:birlaWovenStatusCount,
-        topBuyers: topBuyer,
-        topSuppliers:topSeller
+       // birlaWiseCount:birlaStatusCount,
+        //birlawiseKnitsCount:birlaKnitStatusCount,
+       // birlaWiseWovenCount:birlaWovenStatusCount,
+       // topBuyers: topBuyer,
+       // topSuppliers:topSeller
       };
 }
 
@@ -378,6 +433,46 @@ const getReceivedOrdersRecords = async (results) => {
  //  const topBuyersList =  Object.assign({}, ...topBuyer);
 
      // console.log('TotBuyer',topBuyersList)
+
+const orders  = await dashboardNewDAO.getVolumeKnitsWovenReceviedOrders(results)
+
+const groupedData = {};
+
+orders.forEach(({ order_status,total_count, order_month,total_knits, knits_volume, total_woven, woven_volume }) => {
+  if (!groupedData[order_status]) {
+    groupedData[order_status] = {};
+  }
+
+  groupedData[order_status][order_month] = {
+    total_count: Number(total_count),
+    total_knits: Number(total_knits),
+    knits_volume: Number(knits_volume),
+    total_woven: Number(total_woven),
+    woven_volume: Number(woven_volume),
+
+    // unique_supplier_count: unique_supplier_count
+  };
+});
+
+const birlaWiseCountWithKintsWoven  = await dashboardNewDAO.getBirlaWiseCountReceviedOrders(results)
+
+const groupedDataBirlaWise = {};
+
+birlaWiseCountWithKintsWoven.forEach(({ product_classification,total_fibre_count, time_bucket,birla_fibre_name }) => {
+  if (!groupedDataBirlaWise[product_classification]) {
+    groupedDataBirlaWise[product_classification] = {};
+  }
+
+  groupedDataBirlaWise[product_classification][time_bucket] = {
+    total_fibre_count: Number(total_fibre_count),
+    birla_fibre_name: birla_fibre_name,
+    //knits_volume: Number(knits_volume),
+   // total_woven: Number(total_woven),
+   // woven_volume: Number(woven_volume),
+
+    // unique_supplier_count: unique_supplier_count
+  };
+});
     return {
        
         ordersStatus:orderStatusCount,
@@ -800,7 +895,7 @@ const getSentOrdersNewRecords = async (results) => {
    
      const orders  = await dashboardNewDAO.getAllCount(results)
 
-     const groupedData = {};
+const groupedData = {};
 
 orders.forEach(({ order_status,total_count, order_month,total_knits, knits_volume, total_woven, woven_volume }) => {
   if (!groupedData[order_status]) {
