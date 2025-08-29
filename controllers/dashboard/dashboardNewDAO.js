@@ -57,7 +57,15 @@ const getVolumeKnitsWovenSentOrders = async (value) => {
                     THEN op.product_qty
                     ELSE 0
                 END
-            ) AS woven_volume
+            ) AS woven_volume,
+            SUM(
+                CASE 
+                    WHEN op.is_deleted = 0 
+                        THEN op.product_qty
+                    ELSE 0
+                END
+            ) AS total_volume
+
 
         FROM orders o
         LEFT JOIN order_product op ON op.order_id = o.order_id AND op.is_deleted = 0
@@ -198,7 +206,14 @@ const getVolumeKnitsWovenReceviedOrders = async (value) => {
                     THEN op.product_qty
                     ELSE 0
                 END
-            ) AS woven_volume
+            ) AS woven_volume,
+            SUM(
+                CASE 
+                    WHEN op.is_deleted = 0 
+                        THEN op.product_qty
+                    ELSE 0
+                END
+            ) AS total_volume
 
         FROM orders o
         LEFT JOIN order_product op ON op.order_id = o.order_id AND op.is_deleted = 0

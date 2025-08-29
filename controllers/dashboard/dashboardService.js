@@ -244,8 +244,8 @@ birlaWiseCountWithKintsWoven.forEach(({ product_classification,total_fibre_count
      
     return {
        
-        ordersStatus:orderStatusCount,
-        volumeWiseCount:groupedData,
+        sentOrderCount:orderStatusCount,
+        sentOrderGraph:groupedData,
         birlaWiseCount: groupedDataBirlaWise
         // knitsStatus: obj2,
         // wovenStatus: obj3,
@@ -893,7 +893,7 @@ const getSentOrdersNewRecords = async (results) => {
         results.supplierStatus = 0
     }
    
-     const orders  = await dashboardNewDAO.getAllCount(results)
+     const orders  = await dashboardNewDAO.getVolumeKnitsWovenSentOrders(results)
 
 const groupedData = {};
 
