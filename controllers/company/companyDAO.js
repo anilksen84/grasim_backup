@@ -643,6 +643,138 @@ const getCompanyDetailsById = async (values) => {
     });
 }
 
+// Fetching the child company details of the current company which we are viewing, on behalf of company id.
+const getChildCompany = async (values) => {
+    return await sequelize.query(`
+    SELECT  
+        ctm.company_key_id,
+        c.company_name,
+        CASE 
+        WHEN ct.company_type_id = 9 THEN 
+            CONCAT(
+                'Integrated Player (',
+                (
+                    SELECT STRING_AGG(mapped.label, ', ' ORDER BY mapped.sort_order)
+                    FROM (
+                        SELECT DISTINCT
+                            CASE 
+                                WHEN cr.company_role_shortname = 'GM' THEN 'Garment'
+                                WHEN cr.company_role_shortname = 'SPG' THEN 'Spinner'
+                                WHEN cr.company_role_shortname = 'FFM' THEN 'FFM'
+                                WHEN cr.company_role_shortname = 'GFM' THEN 'GFM'
+                                ELSE cr.company_role_shortname
+                            END AS label,
+                            CASE 
+                                WHEN cr.company_role_shortname = 'SPG' THEN 1
+                                WHEN cr.company_role_shortname = 'GFM' THEN 2
+                                WHEN cr.company_role_shortname = 'FFM' THEN 3
+                                WHEN cr.company_role_shortname = 'Garment' THEN 4
+                                ELSE 5
+                            END AS sort_order
+                        FROM company_roles_mapping crm
+                        JOIN company_roles cr ON cr.company_role_id = crm.company_role_id
+                        WHERE crm.company_key_id = c.company_id
+                    ) AS mapped
+                ),
+                ')'
+            )
+        ELSE ct.company_type_name
+    END AS company_type_name,
+        c.company_logo,
+        c.is_active,
+        c.rejected_reason,
+        ct.company_type_id,
+       -- ct.company_type_name,    
+        c.company_address,
+        c.parent_company_id,
+        c.company_gst,
+        c.company_url,
+        c.country,
+        c.email_address,
+        c.isd_code, 
+        c.additional_isd_code, 
+        c.phone_number,
+        c.latitude,
+        c.longitude,
+        c.created_date,
+        c.modified_date,
+        c.is_external,
+        c.is_export,
+        rm_users.rm_name,
+        rm_users.rm_email,
+        rm_users.rm_phone_number
+     
+        
+    FROM company c
+        INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
+        INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
+        LEFT JOIN company parentcompany ON parentcompany.company_id = c.parent_company_id
+        LEFT JOIN company_bu cb ON cb.company_bu_id = c.company_id
+        LEFT JOIN company_rm_mapping ON company_rm_mapping.company_id = c.company_id AND company_rm_mapping.is_deleted = 0
+        LEFT JOIN rm_users ON rm_users.rm_id = company_rm_mapping.rm_id 
+        
+    WHERE   
+        c.parent_company_id = $companyId
+        AND c.is_active = 1 
+        AND c.is_deleted = 0;
+    `, {
+        bind: values,
+        type: sequelize.QueryTypes.SELECT,
+    });
+}
+
+// Fetching the users associated with the company, on behalf of company id.
+const getCompanyUsers = async (value) => {
+    const res = await sequelize.query(`SELECT u.user_id, u.email, u.first_name, u.last_name ,u.notify_users_email,
+    CASE 
+    WHEN ct.company_type_id = 9 THEN 
+        CONCAT(
+            'Integrated Player (',
+            (
+                SELECT STRING_AGG(mapped.label, ', ' ORDER BY mapped.sort_order)
+                FROM (
+                    SELECT DISTINCT
+                        CASE 
+                            WHEN cr.company_role_shortname = 'GM' THEN 'Garment'
+                            WHEN cr.company_role_shortname = 'SPG' THEN 'Spinner'
+                            WHEN cr.company_role_shortname = 'FFM' THEN 'FFM'
+                            WHEN cr.company_role_shortname = 'GFM' THEN 'GFM'
+                            ELSE cr.company_role_shortname
+                        END AS label,
+                        CASE 
+                            WHEN cr.company_role_shortname = 'SPG' THEN 1
+                            WHEN cr.company_role_shortname = 'GFM' THEN 2
+                            WHEN cr.company_role_shortname = 'FFM' THEN 3
+                            WHEN cr.company_role_shortname = 'Garment' THEN 4
+                            ELSE 5
+                        END AS sort_order
+                    FROM company_roles_mapping crm
+                    JOIN company_roles cr ON cr.company_role_id = crm.company_role_id
+                    WHERE crm.company_key_id = c.company_id
+                ) AS mapped
+            ),
+            ')'
+        )
+    ELSE ct.company_type_name
+END AS company_type_name, 
+    
+     u.user_type, u.is_active,u.user_type
+    FROM users u
+    INNER JOIN company c ON c.company_id = u.company_key_id
+    INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
+    INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
+    WHERE u.company_key_id = $companyId AND u.is_deleted = 0`, {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+
+    if (res.length > 0) {
+        return res
+    } else {
+        return null
+    }
+}
+
 // Function to get company ID from the view companies based on company key ID
 const getCompanyIdFromViewCompanies = async (values) => {
     const resp = await sequelize.query(
@@ -2260,7 +2392,7 @@ const getCompaniesListingBasedOnVcp = async (values) => {
 
 // Excluding dummy users for real users login only - Changes made on: 02.05.25
 const getCompaniesListingBasedOnBc = async (values) => {
-    console.log("getting inside")
+   // console.log("getting inside")
     // Added limit 1 to avoid multiple listing of the same records for IP
     const pendingcompaniesdata = await sequelize.query(
         `SELECT distinct
@@ -2643,5 +2775,7 @@ export default {
     getCertificateListId,
     getUserLastLoginDetails,
     getCompaniesListingBasedOnBc,
-    getCompaniesListingBasedOnBcCount
+    getCompaniesListingBasedOnBcCount,
+    getCompanyUsers,
+    getChildCompany
 }
