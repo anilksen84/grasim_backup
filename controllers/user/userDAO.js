@@ -2,7 +2,7 @@ import sequelize from "../../config/config.js"
 import { QueryTypes } from 'sequelize'
 
 const getAllUsers = async (search_text, page_size, recordStartCount,userStatus) => {
-    console.log("hhhhhhhhhhhhhhh",userStatus)
+    //console.log("hhhhhhhhhhhhhhh",userStatus)
     const users = await sequelize.query(`SELECT
                                             u.user_id,
                                             u.first_name,

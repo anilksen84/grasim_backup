@@ -256,6 +256,21 @@ const getCompanyDetailService = async (values) => {
   return companyDetailsResponse
 };
 
+// Calling the DAO function to get the details of the users of a company, by company key ID
+const getCompanyUsers = async (values) => {
+  return await companyDAO.getCompanyUsers(values);
+};
+
+// Calling the DAO function to get child company details of a company, by company key ID
+const getChildCompany = async (values) => {
+ // return await companyDAO.getChildCompany(values);
+
+  const res =  await companyDAO.getChildCompany(values);
+   return res
+
+
+};
+
 // Service to get VCP partner company types
 const getVcpPartnerCompanyTypesService = async (values) => {
   // Calling the DAO function to get VCP partner company types
@@ -1144,4 +1159,6 @@ export default {
   getCompaniesListingBasedOnVcpCount,
   getCompanyRolesIdArray,
   checkBucompany,
+  getChildCompany,
+  getCompanyUsers
 };
