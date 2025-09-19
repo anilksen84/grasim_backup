@@ -1,4 +1,5 @@
 import companyService from './companyService.js';
+import rmService from '../rmUser/rmService.js';
 import httpStatus from 'http-status';
 import companyValidator from './companyValidator.js';
 import { fileURLToPath } from "url";
@@ -10,6 +11,7 @@ import CertificateDTOMapper from '../../utils/dtoMapper/CertificateDTOMapper.js'
 import bcrypt from 'bcryptjs'
 import emailController from '../email/emailController.js';
 import CompanyHistoryDTOMapper from '../../utils/dtoMapper/CompanyHistoryDTOMapper.js';
+import UserDTOMapper from '../../utils/dtoMapper/UserDTOMapper.js';
 const filePath = fileURLToPath(import.meta.url);
 
 const getCompaniesByTypeId = async (req, res) => {
@@ -105,12 +107,44 @@ const getCompanyById = async (req, res) => {
 
         // GETTING THE COMPANY DETAILS 
         const data = await companyService.getCompanyDetailService(result);
-
         // GETTING ARRAY OF COMPANY ROLES IDs
         const companyRolesId = await companyService.getCompanyRolesIdArray(result);
 
-        // RESPONSE VARIABLE
         let responseData = data.map((company) => new CompanyDTOMapper().map(company, companyRolesId))
+        
+        // Getting users of the current company, on behalf of company id.
+        const userData = await companyService.getCompanyUsers(result);
+       
+        var userDTO = userData ? userData?.map((user) => new UserDTOMapper().map(user)) : null
+       // console.log('userData',userDTO)
+
+        //    Getting child company detials for the current company, on behalf of current company's id.
+        const companyChildData = await companyService.getChildCompany(result);
+       // console.log('companyChildData',companyChildData)
+        
+        var childCompanyData = companyChildData ? companyChildData.map((company) => new CompanyDTOMapper().map(company)) : null
+        //console.log('companyChildData',childCompanyData)
+
+        // Getting the list of child company's users, on behalf of child company data fetched in variable childCompanyData.
+        const enriched = await Promise.all(
+            childCompanyData.map(async (company, index) => {
+              // Fetch user details from SQL query using company_key_id
+              const users = await companyService.getCompanyUsers({ companyId: company.companyKeyId });
+              var userList = users ? users?.map((user) => new UserDTOMapper().map(user)) : null
+              // Attach user data to the company object
+              return {
+                ...company,
+                userList: userList // assuming users is an array of user objects
+              };
+            })
+          );
+        //  console.log('companyChildData2',enriched)
+
+    //    Adding user details and child company details along with its users into the response data object
+        responseData[0]['userDetails'] = userDTO
+        responseData[0]['childCompanyDetails'] = enriched
+
+       // const final = responseData.concat(userDTO,childCompanyData)
 
         // Sending the response with the fetched data and appropriate status
         res.status(httpStatus.OK).send({
@@ -831,14 +865,26 @@ const getCompanyProfile = async (req, res) => {
 
     const validationData = await companyValidator.getCompanyProfile.validateAsync(req.body);
     const data = await companyService.getCompanyDetailService(validationData);
-    var responseData = data.map((company) => new CompanyDTOMapper().map(company))
+    const responseData1 = data.map((company) => new CompanyDTOMapper().map(company))
+
+    // Fetching the child companies of the company which we are currently viewing, on behalf of company id.
+    const companyChildData = await companyService.getChildCompany({companyId:req.body.companyId});
+    var childCompanyData = companyChildData ? companyChildData.map((company) => new CompanyDTOMapper().map(company)) : null
 
     const companyRolesId = await companyService.getCompanyRolesIdArray(validationData);
-
-    if (responseData.length > 0) {
-        responseData[0]['companyRolesIds'] = companyRolesId;
+    
+    var rmDetails = []
+    if (responseData1[0].rmId) {
+        var rmDetails = await rmService.getRmUserById({ rmId: responseData1[0].rmId });
+        // console.log("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",rmDetails)
+        // var responseData1 = responseData1.concat(rmDetails)
+    }
+    if (responseData1.length > 0) {
+        responseData1[0]['companyRolesIds'] = companyRolesId;
+        responseData1[0]['childCompanyDetails'] = childCompanyData   // Appending the child company details in the response data.
 
     }
+    var responseData = responseData1.concat(rmDetails)
 
     const validatorResult =
         await companyValidator.validateForCertificateDataFetch.validateAsync(
