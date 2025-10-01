@@ -87,7 +87,8 @@ const checkTokenValidation = async (req, res, next) => {
                 companyId: data[0].company.companyId,
                 userType: data[0].userType,
                 lastLogin: data[0].currentLogin,// adding to fetch the login time in session
-                isDummy: data[0].isDummy // Adding isDummy key to the logged-in user's object, to check for the user is dummy or real - Changes made on: 02.05.25
+                isDummy: data[0].isDummy, // Adding isDummy key to the logged-in user's object, to check for the user is dummy or real - Changes made on: 02.05.25
+                email: data[0].email // Added the email for chen product access
               };
 
               // console.log('userdata',user)
@@ -136,9 +137,9 @@ const checkTokenValidation = async (req, res, next) => {
   }
 };
 
-// MIDDLEWARE TO CHECK IF THE USER IS ADMIN
+// MIDDLEWARE TO CHECK IF THE USER IS ADMIN and Addind the chen id for product access on UI.
 const checkAdmin = (req, res, next) => {
-  if (req.user.isAdmin) {
+  if (req.user.isAdmin || req.user.email ==='chen.tingting@adityabirla.com') {
     next()
     return
   }
