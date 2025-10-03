@@ -175,6 +175,8 @@ const getAllTracerTRF = async (values) => {
         tracer_trf.product_classification,
       tracer_trf.finish_fabric_quantity,
       tracer_trf.comments,
+       tracer_trf.revert_reason,
+       tracer_trf.is_revert,
     --bf.birla_fibre_id,
     (SELECT birla_fibre_id from birla_fibre_list WHERE fibre_name= tracer_trf.birla_fibre AND is_deleted = 0 limit 1) as birla_fibre_id,
     (CASE 
@@ -1702,6 +1704,8 @@ const downloadTrf = async (values) => {
   ttf.product_classification,
   ttf.comments,
   ttf.finish_fabric_quantity,
+  ttf.revert_reason,
+  TO_CHAR(ttf.revert_date :: DATE, 'DD-MON-YYYY') as revert_date,
   --ttf.created_date,
   TO_CHAR(ttf.created_date, 'DD-MON-YYYY') as created_date,
   --ttf.shortlist_date,
@@ -2284,6 +2288,455 @@ const acknowledgeTracerTRF = async (value) => {
     });
 }
 
+
+// DAO to get the Birla Fibre List 
+const getBirlaFibreList = async (value) =>{
+  return await sequelize.query(`Select * from birla_fibre_list where is_deleted = 0
+            AND (   $search :: varchar is null OR $search :: varchar = ''
+            OR fibre_name ILIKE concat('%', $search :: varchar, '%')
+            )
+            AND (   $status :: varchar is null OR $status :: varchar = ''
+            OR ($status :: varchar = 'Active' AND is_active = 1)
+            OR ($status :: varchar = 'Inactive' AND is_active = 0)
+            )
+            ORDER BY birla_fibre_id DESC LIMIT $pageSize OFFSET $recordStartCount`,
+{
+  bind: value,
+  type: QueryTypes.SELECT
+});
+}
+
+// DAO to get the count of Birla Fibre List 
+const getRecordCountBirlaFibreList = async (value) =>{
+  
+  return await sequelize.query(`Select count(*) from birla_fibre_list where is_deleted = 0
+            AND (   $search :: varchar is null OR $search :: varchar = ''
+            OR fibre_name ILIKE concat('%', $search :: varchar, '%')
+            )
+            AND (   $status :: varchar is null OR $status :: varchar = ''
+            OR ($status :: varchar = 'Active' AND is_active = 1)
+            OR ($status :: varchar = 'Inactive' AND is_active = 0)
+            )`,
+{
+  bind: value,
+  type: QueryTypes.SELECT
+});
+}
+
+
+// DAO to download the Birla Fibre List 
+const downloadBirlaFibreList = async (value) =>{
+  return await sequelize.query(`Select ROW_NUMBER() OVER (ORDER BY birla_fibre_id DESC) AS birla_fibre_id, fibre_name, is_deleted,
+  (case when is_active = 1 then 'Active'
+  else 'Inactive' end) as is_active  
+  from birla_fibre_list where is_deleted = 0
+  AND (   $search :: varchar is null OR $search :: varchar = ''
+  OR fibre_name ILIKE concat('%', $search :: varchar, '%')
+  )
+  AND (   $status :: varchar is null OR $status :: varchar = ''
+  OR ($status :: varchar = 'Active' AND is_active = 1)
+  OR ($status :: varchar = 'Inactive' AND is_active = 0)
+  )
+  ORDER BY birla_fibre_id ASC `,
+{
+  bind: value,
+  type: QueryTypes.SELECT
+});
+}
+// DAO to get download count Birla Fibre List 
+const downloadRecordCountBirlaFibreList = async (value) =>{
+  return await sequelize.query(`Select count(*) from birla_fibre_list where is_deleted = 0
+            AND (   $search :: varchar is null OR $search :: varchar = ''
+            OR fibre_name ILIKE concat('%', $search :: varchar, '%')
+            )
+            ${(value?.status && value.status < 2 ) ? " AND is_active=$status" : ""} `,
+{
+  bind: value,
+  type: QueryTypes.SELECT
+});
+}
+// DAO to get the plant name 
+const getPlantName = async (value) =>{
+  return await sequelize.query(`Select * from plant_name where is_deleted = 0
+            AND (   $search :: varchar is null OR $search :: varchar = ''
+            OR plant_name ILIKE concat('%', $search :: varchar, '%')
+            )
+            AND (   $status :: varchar is null OR $status :: varchar = ''
+            OR ($status :: varchar = 'Active' AND is_active = 1)
+            OR ($status :: varchar = 'Inactive' AND is_active = 0)
+            )
+            ORDER BY plant_id DESC LIMIT $pageSize OFFSET $recordStartCount`,
+{
+  bind: value,
+  type: QueryTypes.SELECT
+});
+}
+
+// DAO to get the RECORD COUNT plant name 
+const getRecordCountPlantName = async (value) =>{
+  
+  return await sequelize.query(`Select count(*) from plant_name where is_deleted = 0
+            AND (   $search :: varchar is null OR $search :: varchar = ''
+            OR plant_name ILIKE concat('%', $search :: varchar, '%')
+            )
+            AND (   $status :: varchar is null OR $status :: varchar = ''
+            OR ($status :: varchar = 'Active' AND is_active = 1)
+            OR ($status :: varchar = 'Inactive' AND is_active = 0)
+            )`,
+{
+  bind: value,
+  type: QueryTypes.SELECT
+});
+}
+
+// DAO to download the plant name 
+const downloadPlantName = async (value) =>{
+  
+  return await sequelize.query(` Select ROW_NUMBER() OVER (ORDER BY plant_id DESC) AS plant_id,plant_name ,
+  (case when is_active = 1 then 'Active'
+  else 'Inactive' end) as is_active 
+  from plant_name 
+  where is_deleted = 0
+  AND (   $search :: varchar is null OR $search :: varchar = ''
+  OR plant_name ILIKE concat('%', $search :: varchar, '%')
+  )
+  AND (   $status :: varchar is null OR $status :: varchar = ''
+  OR ($status :: varchar = 'Active' AND is_active = 1)
+  OR ($status :: varchar = 'Inactive' AND is_active = 0)
+  )
+  ORDER BY plant_id ASC`,
+{
+  bind: value,
+  type: QueryTypes.SELECT
+});
+}
+
+// DAO to get the download count of plant name  
+const downloadRecordCountPlantNamet = async (value) =>{
+  return await sequelize.query(`Select count(*) from plant_name where is_deleted = 0
+  AND (   $search :: varchar is null OR $search :: varchar = ''
+  OR plant_name ILIKE concat('%', $search :: varchar, '%')
+  )
+  AND (   $status :: varchar is null OR $status :: varchar = ''
+  OR ($status :: varchar = 'Active' AND is_active = 1)
+  OR ($status :: varchar = 'Inactive' AND is_active = 0)
+  )
+  ORDER BY plant_name DESC `,
+{
+  bind: value,
+  type: QueryTypes.SELECT
+});
+}
+
+// DAO to insert into plant name table
+const addBirlaFibre = async (values) => {
+  await sequelize.query(
+    `INSERT INTO birla_fibre_list (birla_fibre_id, fibre_name,created_date,is_deleted)
+    VALUES ((Select max(birla_fibre_id)from birla_fibre_list)+1, $birlaFibre,NOW(),0);`,
+    {
+      type: QueryTypes.INSERT,
+      bind: values,
+    }
+  );
+};
+// DAO to insert into plant name table
+const addPlantName = async (values) => {
+  await sequelize.query(
+    `INSERT INTO plant_name (plant_name,created_date)
+    VALUES ($plantName,NOW());`,
+    {
+      type: QueryTypes.INSERT,
+      bind: values,
+    }
+  );
+};
+
+// DAO TO MARK THE PLANT NAME as INACTIVE
+const editPlantName = async (value) => {
+  return await sequelize.query(`UPDATE plant_name
+      SET is_active = 0,
+          modified_date = NOW() WHERE plant_id = $plant_id`,
+          {
+            bind: value,
+            type: QueryTypes.UPDATE
+          });
+      }
+
+// TO revert the TRF Status
+const revertTracerTRF = async (value) => {
+  return await sequelize.query(`
+                  UPDATE tracer_trf
+                  SET is_verified=0 , tested_date = null, revert_reason=$revert_reason,previous_status=$previous_status,is_revert=1,is_rejected=0,is_reject_reason = 0,
+      reject_reason_text = null,reject_remark = null,not_verified_reason_text = null,
+        test_reference_number = null, revert_date = now()
+                  WHERE trf_id=$trf_id;`,
+    {
+      bind: value,
+      type: QueryTypes.UPDATE
+    });
+}
+
+
+// DAO to get the Fibre plant name 
+const getFibrePlantMapping = async (value) =>{
+  return await sequelize.query(` Select fpm.id as fibre_plant_id, pn.plant_name,bf.fibre_name, fpm.plant_id , fpm.is_active, TO_CHAR(fpm.start_date, 'DD-MON-YYYY') as start_date, TO_CHAR(fpm.end_date, 'DD-MON-YYYY') as end_date , fpm.visible_to 
+  , CASE 
+  WHEN  fpm.start_date - NOW() > INTERVAL '0 day' AND fpm.is_active = 1 THEN 'Upcoming'
+when fpm.is_active = 1 then 'Active'
+  ELSE 'Inactive'
+END AS is_active
+  from fibre_plant_mapping fpm 
+  join plant_name pn on pn.plant_id = fpm.plant_id
+  join birla_fibre_list bf on bf.birla_fibre_id = fpm.birla_fibre_id
+            AND (   $search :: varchar is null OR $search :: varchar = ''
+            OR pn.plant_name ILIKE concat('%', $search :: varchar, '%')
+            OR bf.fibre_name ILIKE concat('%', $search :: varchar, '%')
+            )
+            AND (
+              $fromDate::date IS NULL
+              OR (
+                  fpm.start_date >= CAST($fromDate::date AS DATE)  
+                  AND fpm.start_date < DATE_ADD(CAST($fromDate::date AS DATE), INTERVAL '1 DAY')
+              ) 
+          )
+          AND (
+            $status :: varchar IS NULL OR $status :: varchar = ''
+            OR (
+              $status :: varchar = 'Active' AND fpm.is_active = 1 AND fpm.start_date <= NOW()
+            )
+            OR (
+              $status :: varchar = 'Inactive' AND fpm.is_active = 0
+            )
+            OR (
+              $status :: varchar = 'Upcoming' AND fpm.is_active = 1 AND fpm.start_date > NOW()
+            )
+          )          
+            GROUP BY fpm.created_date , fpm.id ,pn.plant_name,bf.fibre_name ,fpm.plant_id ,fpm.is_active, fpm.start_date , fpm.end_date , fpm.visible_to ORDER BY fpm.created_date desc LIMIT $pageSize OFFSET $recordStartCount`,
+{
+  bind: value,
+  type: QueryTypes.SELECT
+});
+}
+// DAO to get the COUNT of Fibre plant name 
+const getRecordCountFibrePlantMapping = async (value) =>{
+  
+  return await sequelize.query(` Select count(*) from fibre_plant_mapping fpm 
+  join plant_name pn on pn.plant_id = fpm.plant_id
+  join birla_fibre_list bf on bf.birla_fibre_id = fpm.birla_fibre_id
+            AND (   $search :: varchar is null OR $search :: varchar = ''
+            OR pn.plant_name ILIKE concat('%', $search :: varchar, '%')
+            OR bf.fibre_name ILIKE concat('%', $search :: varchar, '%')
+            )
+            AND (
+              $fromDate::date IS NULL
+              OR (
+                  fpm.start_date >= CAST($fromDate::date AS DATE)  
+                  AND fpm.start_date < DATE_ADD(CAST($fromDate::date AS DATE), INTERVAL '1 DAY')
+              ) 
+          )
+          AND (
+            $status :: varchar IS NULL OR $status :: varchar = ''
+            OR (
+              $status :: varchar = 'Active' AND fpm.is_active = 1 AND fpm.start_date <= NOW()
+            )
+            OR (
+              $status :: varchar = 'Inactive' AND fpm.is_active = 0
+            )
+            OR (
+              $status :: varchar = 'Upcoming' AND fpm.is_active = 1 AND fpm.start_date > NOW()
+            )
+          )
+          `,
+{
+  bind: value,
+  type: QueryTypes.SELECT
+});
+}
+
+// DAO to get the Fibre plant name 
+const getFibrePlantMappingDownload = async (value) =>{
+  return await sequelize.query(` Select ROW_NUMBER() OVER (ORDER BY  fpm.id DESC) AS fibre_plant_id, pn.plant_name,bf.fibre_name, fpm.plant_id , TO_CHAR(fpm.start_date, 'DD-MON-YYYY') as start_date, TO_CHAR(fpm.end_date, 'DD-MON-YYYY') as end_date , fpm.visible_to 
+  , CASE 
+  WHEN  fpm.start_date - NOW() > INTERVAL '0 day' AND fpm.is_active = 1 THEN 'Upcoming'
+when fpm.is_active = 1 then 'Active'
+  ELSE 'Inactive'
+END AS is_active
+  from fibre_plant_mapping fpm 
+  join plant_name pn on pn.plant_id = fpm.plant_id
+  join birla_fibre_list bf on bf.birla_fibre_id = fpm.birla_fibre_id
+            AND (   $search :: varchar is null OR $search :: varchar = ''
+            OR pn.plant_name ILIKE concat('%', $search :: varchar, '%')
+            OR bf.fibre_name ILIKE concat('%', $search :: varchar, '%')
+            )
+            AND (
+              $fromDate::date IS NULL
+              OR (
+                  fpm.start_date >= CAST($fromDate::date AS DATE)  
+                  AND fpm.start_date < DATE_ADD(CAST($fromDate::date AS DATE), INTERVAL '1 DAY')
+              ) 
+          )
+          AND (
+            $status :: varchar IS NULL OR $status :: varchar = ''
+            OR (
+              $status :: varchar = 'Active' AND fpm.is_active = 1 AND fpm.start_date <= NOW()
+            )
+            OR (
+              $status :: varchar = 'Inactive' AND fpm.is_active = 0
+            )
+            OR (
+              $status :: varchar = 'Upcoming' AND fpm.is_active = 1 AND fpm.start_date > NOW()
+            )
+          )
+          
+            GROUP BY fpm.created_date , fpm.id ,pn.plant_name,bf.fibre_name ,fpm.plant_id ,fpm.is_active, fpm.start_date , fpm.end_date , fpm.visible_to`,
+{
+  bind: value,
+  type: QueryTypes.SELECT
+});
+}
+// DAO to get the Birla Fibre List 
+const getFibrePlantMappingRecordCountDownload = async (value) =>{
+  return await sequelize.query(`Select count(*) from fibre_plant_mapping fpm 
+  join plant_name pn on pn.plant_id = fpm.plant_id
+  join birla_fibre_list bf on bf.birla_fibre_id = fpm.birla_fibre_id
+            AND (   $search :: varchar is null OR $search :: varchar = ''
+            OR pn.plant_name ILIKE concat('%', $search :: varchar, '%')
+            OR bf.fibre_name ILIKE concat('%', $search :: varchar, '%')
+            )
+            AND (
+              $fromDate::date IS NULL
+              OR (
+                  fpm.start_date >= CAST($fromDate::date AS DATE)  
+                  AND fpm.start_date < DATE_ADD(CAST($fromDate::date AS DATE), INTERVAL '1 DAY')
+              ) 
+          )
+          AND (
+            $status :: varchar IS NULL OR $status :: varchar = ''
+            OR (
+              $status :: varchar = 'Active' AND fpm.is_active = 1 AND fpm.start_date <= NOW()
+            )
+            OR (
+              $status :: varchar = 'Inactive' AND fpm.is_active = 0
+            )
+            OR (
+              $status :: varchar = 'Upcoming' AND fpm.is_active = 1 AND fpm.start_date > NOW()
+            )
+          )
+          `,
+{
+  bind: value,
+  type: QueryTypes.SELECT
+});
+}
+// DAO to insert into fiber plant mapping name table
+const addFibrePlantMapping = async (values) => {
+  await sequelize.query(
+    `INSERT INTO fibre_plant_mapping (plant_id,birla_fibre_id,start_date,visible_to,created_date)
+    VALUES ($plantName,$birlaFibre,$startDate,$visibleTo,NOW());`,
+    {
+      type: QueryTypes.INSERT,
+      bind: values,
+    }
+  );
+};
+// DAO to to check if the mapping exists
+const checkFibrePlantMappingExists = async (values) => {
+ return await sequelize.query(
+    `SELECT count(*) from fibre_plant_mapping where plant_id=$plantName and birla_fibre_id=$birlaFibre and visible_to = $visibleTo and is_active=1`,
+    {
+      type: QueryTypes.SELECT,
+      bind: values,
+    }
+  );
+};
+// DAO TO MARK THE PLANT NAME as INACTIVE
+const plantFibreStatus = async (value) => {
+  return await sequelize.query(`UPDATE fibre_plant_mapping
+      SET is_active = $status, end_date = NOW(),
+          modified_date = NOW() WHERE id = $id`,
+    {
+      bind: value,
+      type: QueryTypes.UPDATE
+    });
+}
+
+// DAO TO MARK THE PLANT NAME as INACTIVE
+const birlaFibreStatus = async (value) => {
+  return await sequelize.query(`UPDATE birla_fibre_list
+      SET is_active = $status,
+          modified_date = NOW() WHERE birla_fibre_id = $birlaFibreId`,
+    {
+      bind: value,
+      type: QueryTypes.UPDATE
+    });
+}
+
+// DAO TO MARK THE PLANT NAME as INACTIVE
+const plantNameStatus = async (value) => {
+  return await sequelize.query(`UPDATE plant_name
+      SET is_active = $status,
+          modified_date = NOW() WHERE plant_id = $plantId`,
+    {
+      bind: value,
+      type: QueryTypes.UPDATE
+    });
+}
+
+// DAO to to check if the birla fibre exist before inserting into the table
+const checkBirlaFibreName = async (value) => {
+ const res=  await sequelize.query(`Select count(fibre_name) from  birla_fibre_list where fibre_name = $birlaFibre and is_deleted = 0`,
+    {
+      bind: value,
+      type: QueryTypes.SELECT
+    });
+    console.log("res", res)
+if(res[0].count>0){
+  return true
+}
+    else{
+      return false
+    }
+}
+// DAO to to check if the Plant name exist before inserting into the table
+const checkPlanteName = async (value) => {
+  const res=  await sequelize.query(`Select count(plant_name) from  plant_name where plant_name = $plantName and is_deleted = 0`,
+     {
+       bind: value,
+       type: QueryTypes.SELECT
+     });
+     console.log("res", res)
+ if(res[0].count>0){
+   return true
+ }
+     else{
+       return false
+     }
+ }
+
+ // DAO to get fibre plant mapping
+ const getMapping = async (value) =>{
+  return await sequelize.query(`Select fpm.birla_fibre_id,fpm.plant_id,p.plant_name,fpm.start_date,fpm.end_date from fibre_plant_mapping fpm
+  join plant_name p on fpm.plant_id=p.plant_id
+  where fpm.birla_fibre_id = $birlaFibreId and fpm.visible_to = $brandType and (fpm.start_date <= $createdDate OR fpm.start_date <= $modifiedDate) AND (fpm.is_active = 1 OR fpm.end_date >= $createdDate OR fpm.end_date >= $modifiedDate) 
+  ORDER BY fpm.start_date desc limit 1`,
+{
+  bind: value,
+  type: QueryTypes.SELECT
+});
+}
+
+//Check BirlaFire Active or not
+const checkIsBirlaFibreActive = async (value) =>{
+ // console.log('checking', value)
+  const res = await sequelize.query(`select fibre_name from birla_fibre_list where birla_fibre_id = $birlaFibreId and is_active = 1 and is_deleted = 0`,
+{
+  bind: value,
+  type: QueryTypes.SELECT
+});
+
+return res.length;
+}
+
 export default {
   checkExistsTrfDoc,
   checkExistTrf,
@@ -2346,5 +2799,30 @@ export default {
   getTracerTRFListForBrand,
   deleteSaveAsDraftTRF,
   duplicateTrf,
-  acknowledgeTracerTRF
+  acknowledgeTracerTRF,
+  getPlantName,
+  getRecordCountPlantName,
+  addPlantName,
+  editPlantName,
+  getFibrePlantMapping,
+  getRecordCountFibrePlantMapping,
+  addFibrePlantMapping,
+  plantFibreStatus,
+  getFibrePlantMappingDownload,
+  getBirlaFibreList,
+  getRecordCountBirlaFibreList,
+  addBirlaFibre,
+  downloadBirlaFibreList,
+  downloadRecordCountBirlaFibreList,
+  downloadPlantName,
+  downloadRecordCountPlantNamet,
+  birlaFibreStatus,
+  plantNameStatus,
+  getFibrePlantMappingRecordCountDownload,
+  checkBirlaFibreName,
+  checkPlanteName,
+  checkFibrePlantMappingExists,
+  getMapping,
+  revertTracerTRF,
+  checkIsBirlaFibreActive
 };

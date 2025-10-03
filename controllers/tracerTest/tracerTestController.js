@@ -17,6 +17,9 @@ import tracerTestDAO from "./tracerTestDAO.js";
 import emailController from "../email/emailController.js";
 import rmDAO from "../rmUser/rmDAO.js";
 import rmService from "../rmUser/rmService.js";
+import BirlaFibreListDTOMapper from "../../utils/dtoMapper/BirlaFibreListDTOMapper.js";
+import PlantNameListDTOMapper from "../../utils/dtoMapper/PlantNameListDTOMapper.js";
+import fibrePlantMappingListDTOMapper from "../../utils/dtoMapper/FibrePlantListDTOMapper.js";
 
 /*------------------------to fetch file path from where the log is logged and pass it to logger ----------------------------*/
 var errorContext = fileURLToPath(import.meta.url);
@@ -184,8 +187,167 @@ const getAllTracerTRF = async (req, res) => {
       );
 
       data = [responseData[0], mappedData]
-      successMessage = tracerTestMessage.success.fetchedTRFRecords;
+      successMessage = tracerTestMessage.success.FetchedRecords;
       break;
+      // TO get BIRLA FIBRE LIST
+      case TRCER_TESTS.BIRLA_FIBRE_LIST:
+        logger.info(
+          "Inside get all TRF list to get the BIRLA FIBRE name",
+          { errorContext: errorContext }
+        );
+        //append companyKeyID from session
+        variableList.companyKeyId = req.user.companyId;
+        //Validate Data
+        validatorResult =
+          await tracerTestValidator.validateForGetThePlantName.validateAsync(
+            variableList
+          );
+        //Service Call
+        [data, responseData] = await tracerTestService.getBirlaFibreList(
+          validatorResult
+        );
+       
+        //calling DTO mapper (to convert the keys from snake case to camel case)
+        var mappedData = data.map((tracerTest) =>
+        new BirlaFibreListDTOMapper().map(tracerTest)
+      );
+      data = [responseData[0], mappedData]
+        successMessage = tracerTestMessage.success.FetchedRecords;
+        break;
+      // controller to get the plant name
+      case TRCER_TESTS.PLANT_NAME:
+        logger.info(
+          "Inside get all TRF list to get the plant name",
+          { errorContext: errorContext }
+        );
+        //append companyKeyID from session
+        variableList.companyKeyId = req.user.companyId;
+        //Validate Data
+        validatorResult =
+          await tracerTestValidator.validateForGetThePlantName.validateAsync(
+            variableList
+          );
+          console.log("IN CONTROLLER validatorResult", validatorResult)
+        //Service Call
+
+        data = await tracerTestService.getPlantName(
+          validatorResult
+        );
+        responseData = await tracerTestService.getPlantNameCount(
+          validatorResult
+        );
+        console.log("IN CONTROLLER", data,responseData)
+        //calling DTO mapper (to convert the keys from snake case to camel case)
+        var mappedData = data.map((tracerTest) =>
+        new PlantNameListDTOMapper().map(tracerTest)
+      );
+      data = [responseData[0], mappedData]
+        // data = [responseData[0]]
+        successMessage = tracerTestMessage.success.FetchedRecords;
+        break;
+// Controller to call the fibre plant name
+        case TRCER_TESTS.FIBRE_PLANT_NAME:
+        logger.info(
+          "Inside get all TRF list to get the plant name",
+          { errorContext: errorContext }
+        );
+        console.log("IN CONTROLLER variableList", variableList)
+        //append companyKeyID from session
+        variableList.companyKeyId = req.user.companyId;
+        //Validate Data
+        validatorResult =
+          await tracerTestValidator.validateForGetTheFibrePlantName.validateAsync(
+            variableList
+          );
+        //Service Call
+        [data, responseData] = await tracerTestService.getFibrePlantName(
+          validatorResult
+        );
+        console.log("KHANSSSS ", responseData)
+        //calling DTO mapper (to convert the keys from snake case to camel case)
+        var mappedData = data.map((tracerTest) =>
+          new fibrePlantMappingListDTOMapper().map(tracerTest)
+        );
+        console.log("IN CONTROLLER variableList", data,responseData)
+        data = [responseData[0], mappedData]
+        successMessage = tracerTestMessage.success.fetchedTRFRecords;
+        break;
+        // Controller to Download the fibre name
+        case TRCER_TESTS.DOWNLOAD_BIRLA_FIBRE_LIST:
+        logger.info(
+          "Inside get all TRF Download birla list",
+          { errorContext: errorContext }
+        );
+        //append companyKeyID from session
+        variableList.companyKeyId = req.user.companyId;
+        //Validate Data
+        validatorResult =
+          await tracerTestValidator.validateForGetThePlantName.validateAsync(
+            variableList
+          );
+        //Service Call
+        [data, responseData] = await tracerTestService.downloadBirlaFibreList(
+          validatorResult
+        );
+        //calling DTO mapper (to convert the keys from snake case to camel case)
+        var mappedData = data.map((tracerTest) =>
+        new BirlaFibreListDTOMapper().map(tracerTest)
+      );
+  
+        data = [responseData[0], mappedData]
+        successMessage = tracerTestMessage.success.FetchedRecords;
+        break;
+        // Controller to Download the Plant name
+        case TRCER_TESTS.DOWNLOAD_PLANT_NAME_LIST:
+        logger.info(
+          "Inside get all TRF Download birla list",
+          { errorContext: errorContext }
+        );
+        //append companyKeyID from session
+        variableList.companyKeyId = req.user.companyId;
+        //Validate Data
+        validatorResult =
+          await tracerTestValidator.validateForGetThePlantName.validateAsync(
+            variableList
+          );
+        //Service Call
+        [data, responseData] = await tracerTestService.downloadPlantNameList(
+          validatorResult
+        );
+        //calling DTO mapper (to convert the keys from snake case to camel case)
+        var mappedData = data.map((tracerTest) =>
+        new PlantNameListDTOMapper().map(tracerTest)
+      );
+  
+        data = [responseData[0], mappedData]
+        successMessage = tracerTestMessage.success.FetchedRecords;
+        break;
+        // Controller to Download the fibre Plant name
+        case TRCER_TESTS.DOWNLOAD_FIBRE_PLANT_LIST:
+        logger.info(
+          "Inside get all TRF list to get the plant name",
+          { errorContext: errorContext }
+        );
+        console.log("IN CONTROLLER variableList", variableList)
+        //append companyKeyID from session
+        variableList.companyKeyId = req.user.companyId;
+        //Validate Data
+        validatorResult =
+          await tracerTestValidator.validateForGetTheFibrePlantName.validateAsync(
+            variableList
+          );
+        //Service Call
+        [data, responseData] = await tracerTestService.downloadFibrePlantMappingList(
+          validatorResult
+        );
+        //calling DTO mapper (to convert the keys from snake case to camel case)
+        var mappedData = data.map((tracerTest) =>
+          new fibrePlantMappingListDTOMapper().map(tracerTest)
+        );
+        console.log("IN CONTROLLER variableList", data,responseData)
+        data = [responseData[0], mappedData]
+        successMessage = tracerTestMessage.success.FetchedRecords;
+        break;
   }
   // Send Responce
   if (data.length > 0) {
@@ -194,7 +356,7 @@ const getAllTracerTRF = async (req, res) => {
       error: 0,
       message: successMessage,
       data: mappedData,
-      totalRecords: parseInt(responseData[0].count),
+      totalRecords: parseInt(responseData[0]?.count),
     });
   } else {
     res.status(httpStatus.OK).send({
@@ -906,6 +1068,63 @@ const setTracerTestStatus = async (req, res) => {
       // Setting Success Message
       successMessage = tracerTestMessage.success.verifiedTRF;
       break;
+     // to revert the birla fibre status
+      case TRCER_TESTS.BIRLA_FIBRE_ADMIN_STATUS:
+        logger.info("Inside update the status", {
+          errorContext: errorContext,
+        });
+        reqValues.birlaFibreId = req.params.id;
+        reqValues.status = req.body.isActive;
+        delete reqValues.trfId
+   
+        validatorResult =
+          await tracerTestValidator.validateForBirlaFibreStatus.validateAsync(
+            reqValues
+          );
+      
+          let result = await tracerTestService.birlaFibreStatus(validatorResult); //If TRF exists then the reject TRF Service is called
+        
+        successMessage = 'Updated the Birla Fibre Status';
+        break;
+        // to revert the fibre Plant status
+        case TRCER_TESTS.PLANT_NAME_ADMIN_STATUS:
+          logger.info("Inside updated the plant name status", {
+            errorContext: errorContext,
+          });
+          reqValues.plantId = req.params.id;
+          reqValues.status = req.body.isActive;
+          delete reqValues.trfId
+        
+          validatorResult =
+            await tracerTestValidator.validateForPlantNameStatus.validateAsync(
+              reqValues
+            );
+       
+            let result1 = await tracerTestService.plantNameStatus(validatorResult); //If TRF exists then the reject TRF Service is called
+          
+          successMessage = 'Updated the Birla Fibre Status';
+          break;
+           // to revert the fibre plant status
+          case TRCER_TESTS.FIBRE_PLANT_NAME_ADMIN_STATUS:
+            logger.info("Inside updated the Fibre Plant status", {
+              errorContext: errorContext,
+            });
+            reqValues.id = req.params.id;
+            reqValues.status = req.body.isActive;
+            delete reqValues.trfId
+ 
+            validatorResult =
+              await tracerTestValidator.validateForFibrePlantNameStatus.validateAsync(
+                reqValues
+              );
+            //calling Entity mapper for Tracer Test Entity (to convert the keys from camel case to snake case)
+            // requestData = new tracerTestEntityMapper().map(validatorResult);
+            //Service Call
+            
+              let result2 = await tracerTestService.fibrePlantStatus(validatorResult); //If TRF exists then the reject TRF Service is called
+            
+            successMessage = 'Updated the Birla Fibre Status';
+            break;
     case TRCER_TESTS.IS_ACKNOWLEDGED:
       logger.info("Inside Acknowledge TRF Case", {
         errorContext: errorContext,
@@ -941,7 +1160,39 @@ const setTracerTestStatus = async (req, res) => {
         emailController.sendEmail(emailData)
       }
       successMessage = tracerTestMessage.success.trfAcknowledged;
-  }
+       // TO REVERT THE TRF STATUS
+      case TRCER_TESTS.REVERT_TRF:
+        logger.info("Inside Revert TRF Case", {
+          errorContext: errorContext,
+        });
+        console.log("KHANS IS REVERT", req.body)
+        //append companyKeyID and userID from session
+        reqValues.companyKeyId = req.body.companyKeyId;
+        reqValues.revertReason = req.body.revertReason;
+        reqValues.previousStatus = req.body.previousStatus
+        //reqValues.testedBy = req.user.userId;
+        //Validate Data
+        validatorResult =
+          await tracerTestValidator.validateForRevertTRF.validateAsync(
+            reqValues
+          );
+        //calling Entity mapper for Tracer Test Entity (to convert the keys from camel case to snake case)
+        requestData = new tracerTestEntityMapper().map(validatorResult);
+        //Service Call
+        trfIdExistCount = await tracerTestService.checkExistTrf(requestData); //check is TRF doc alreday exists
+        if (trfIdExistCount[0].count != 0) {
+          responseData = await tracerTestService.revertTracerTRF(requestData); //If TRF exists then the submit TRF Service is called
+        } else {
+          throw new apiError.APIError(
+            httpStatus.CONFLICT,
+            tracerTestMessage.error.trfNotExists
+          ); //If TRF does not exists throws error
+        }
+        successMessage = tracerTestMessage.success.notVerifiedTRFRecord;
+        break;
+    }
+
+ 
   // Send Responce
   res.status(httpStatus.OK).send({
     success: true,
@@ -1090,6 +1341,75 @@ const deleteSaveAsDraftTRF = async (req, res) => {
 //   });
 // }
 
+
+//Controller to add the Fibre 
+const addBirlaFibre = async (req, res) => {
+  logger.info(`${LoggerMessages.infoMessages.entered}addbirlaFibre`, {
+    errorContext: errorContext,
+  });
+  //Variable Decleration
+  var requestData = "";
+  var requestDocInfo = "";
+  var data = "";
+  var validatorResult = "";
+  var successMessage = "";
+  var reqValues = req.body;
+  const queryType = req.body.type;
+
+  switch (queryType) {
+//case to add the Birla Fibre 
+  case TRCER_TESTS.ADD_BIRLA_FIBRE:
+    logger.info(`${LoggerMessages.infoMessages.entered}to add Birla Fibre`, {
+      errorContext: errorContext,
+    });
+    //  reqValues.testedBy = req.body.userId;
+    validatorResult =
+    await tracerTestValidator.validateForAddBirlaFibreName.validateAsync(reqValues);
+   //Service Call to create Tracer Test
+   await tracerTestService.addBirlaFibre(validatorResult);
+  //Setting Success Message
+  successMessage = tracerTestMessage.success.AddBirlaFibre;
+
+    break;
+    //case to add the Plant name
+    case TRCER_TESTS.ADD_PLANT_NAME:
+    logger.info(`${LoggerMessages.infoMessages.entered}to add plant name`, {
+      errorContext: errorContext,
+    });
+    //  reqValues.testedBy = req.body.userId;
+    validatorResult =
+    await tracerTestValidator.validateForAddPlantName.validateAsync(reqValues);
+   //Service Call to create Tracer Test
+   await tracerTestService.addPlantName(validatorResult);
+  //Setting Success Message
+  successMessage = tracerTestMessage.success.AddBirlaFibre;
+
+    break;
+  //case to add the Fibre Plant name
+    case TRCER_TESTS.ADD_FIBRE_PLANT_NAME:
+      logger.info(`${LoggerMessages.infoMessages.entered}to add Fibre plant name`, {
+        errorContext: errorContext,
+      });
+      validatorResult =
+      await tracerTestValidator.validateForAddFIBREPlantName.validateAsync(reqValues);
+     //Service Call to create Tracer Test
+     await tracerTestService.addFibrePlantMapping(validatorResult);
+    //Setting Success Message
+    successMessage = tracerTestMessage.success.AddBirlaFibre;
+      break;
+  }
+  // Send Responce
+  res.status(httpStatus.OK).send({
+    success: true,
+    error: 0,
+    message: successMessage
+  });
+  // Log exit
+  logger.info(`${LoggerMessages.infoMessages.exited}createTracerTest`, {
+    errorContext: errorContext,
+  });
+  
+};
 export default {
   getAllTracerTRF,
   getAllTracerTRFById,
@@ -1098,6 +1418,7 @@ export default {
   setTracerTestStatus,
   deleteTracerTest,
   deleteSaveAsDraftTRF,
-  duplicateTracerTest
+  duplicateTracerTest,
+  addBirlaFibre,
   // sendDummyMail
 };
