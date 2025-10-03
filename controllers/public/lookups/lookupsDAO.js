@@ -36,7 +36,7 @@ const getProductTypes = async () => {
 
 const fetchBirlaFibre = async () => {
   const resp = await sequelize.query(`SELECT birla_fibre_id,  fibre_name,  is_deleted FROM birla_fibre_list
-  WHERE is_deleted=0 ORDER BY fibre_name;`,
+  WHERE is_deleted=0 and is_active = 1 ORDER BY fibre_name;`,
     {
       bind: {},
       type: QueryTypes.SELECT

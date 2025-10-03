@@ -86,6 +86,10 @@ class tracerTestDTO {
   isInTransit;
   isAcknowledged;
   comments;
+ plantName;
+  revertReason;
+  isRevert;
+  revertDate;
   tracerDocumentFileName;
   tracerDocument = new tracerTestDocumentDTO();
 }
