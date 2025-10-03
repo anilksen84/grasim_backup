@@ -2365,7 +2365,7 @@ const getPlantName = async (value) =>{
             OR ($status :: varchar = 'Active' AND is_active = 1)
             OR ($status :: varchar = 'Inactive' AND is_active = 0)
             )
-            ORDER BY plant_id DESC LIMIT $pageSize OFFSET $recordStartCount`,
+            ORDER BY created_date DESC LIMIT $pageSize OFFSET $recordStartCount`,
 {
   bind: value,
   type: QueryTypes.SELECT
