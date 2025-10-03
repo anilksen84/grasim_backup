@@ -2,6 +2,8 @@ import { QueryTypes } from 'sequelize';
 import sequelize from '../../config/config.js';
 import tracerTestDAO from './tracerTestDAO.js';
 import commonFunctions from '../../utils/commonFunctions.js';
+import { APIError } from '../../utils/api-error.js';
+import httpStatus from 'http-status';
 
 /*---------------------------GET SERVICES---------------------------*/
 
@@ -82,12 +84,44 @@ const trfByCourierId = async (values) => {
 
 //Service to get TRF by tracer id
 const trfByTracerId = async (values) => {
-  console.log(values)
+  console.log('we here', values)
   const resp = await tracerTestDAO.getTrfByTracerId(values);
   // resp[0].warp_weft_blend = `Birla Fibre is: ${resp[0].claimed_composition}${resp[0]['claimed_composition_text1'] && `, ${resp[0].other_claimed_composition_text1} : ${resp[0].claimed_composition1}`}${resp[0]['claimed_composition_text2'] && `, ${resp[0].other_claimed_composition_text2} : ${resp[0].claimed_composition2}`}${resp[0]['claimed_composition_text3'] && `, ${resp[0].other_claimed_composition_text3} : ${resp[0].claimed_composition3}`}${resp[0]['claimed_composition_text4'] && `, ${resp[0].other_claimed_composition_text4} : ${resp[0].claimed_composition4}`}`;
   const documentData = await tracerTestDAO.getdocumentByTracerId(values);
+ // added the below const to check if the brand is inditex or not
+  const inditex_brands = ['Brand India Ltd', 'Inditex - Zara', 'Inditex - Stradivarius', 'Inditex - Bershka', 'Inditex - Pull & Bear', 'Inditex - Oysho', 'Inditex - Massimo Dutti', 'Inditex - Lefties', 'Inditex - Zara Home', 'Inditex - Tempe'];
+  values.brandType="Non-Inditex"
+  if (inditex_brands.includes(resp[0].brand_name)){
+    values.brandType="Inditex"
+  }
+  const createdDate = new Date(resp[0].created_date);
+  const submittedDateInditexBrand = new Date(resp[0].modified_date);
+  values.birlaFibreId=resp[0].birla_fibre_id
+  values.createdDate= resp[0].created_date
+  values.modifiedDate= resp[0].modified_date
+  const getMappingdata = await tracerTestDAO.getMapping(values)
+  if(getMappingdata.length>0){
+ const getMapping = getMappingdata[0] 
+    if((submittedDateInditexBrand>=new Date (getMapping.start_date)) || createdDate >= new Date (getMapping.start_date)){
+  resp[0].plant_name = getMapping.plant_name
+    }
+}
+
+//Added code for check existing birla fibre name is not active then prevent to update trf 
+if(resp[0].is_submitted === 0) {
+  const isBirlaFibreActive = await tracerTestDAO.checkIsBirlaFibreActive(values)
+
+  //console.log('isBirlaFibreActive',isBirlaFibreActive)
+
+  if(isBirlaFibreActive == 0) {
+
+      resp[0].birla_fibre = '' 
+
+  }
+
+}
+
   return { data: resp, documentData: documentData };
-  //return resp;
 }
 
 //Service to get tracer trf courier
@@ -218,7 +252,6 @@ const downloadTrf = async (values) => {
   const resultArray = []
   for (let i = 0; i < resp.length; i++) {
     let reject_reason_text = resp[i].reject_reason_text != null ? resp[i].reject_reason_text.split(",") : ""
-
     const objValue = {
       sno: resp[i].sno != null ? resp[i].sno : '',
       courier_id: resp[i].courier_id != null ? resp[i].courier_id : '',
@@ -284,6 +317,8 @@ const downloadTrf = async (values) => {
       product_classification: resp[i].product_classification != null ? resp[i].product_classification : "",
       finish_fabric_quantity: resp[i].finish_fabric_quantity != '' || resp[i].finish_fabric_quantity != null ? resp[i].finish_fabric_quantity : "",
       comments: resp[i].comments != null ? resp[i].comments : "",
+      revert_reason: resp[i].revert_reason != null ? resp[i].revert_reason : "",
+      revert_date: resp[i].revert_date !=null ? resp[i].revert_date : "",
     }
     resultArray.push(objValue)
   }
@@ -393,8 +428,38 @@ const getAllTracerTRF = async (values) => {
   }
   let docData = []
   const allTracerTRFData = await tracerTestDAO.getAllTracerTRF(values);
-
-  allTracerTRFData.forEach(async object => {
+  const inditex_brands = [
+    'Brand India Ltd', 'Inditex - Zara', 'Inditex - Stradivarius',
+    'Inditex - Bershka', 'Inditex - Pull & Bear', 'Inditex - Oysho',
+    'Inditex - Massimo Dutti', 'Inditex - Lefties', 'Inditex - Zara Home',
+    'Inditex - Tempe'
+  ];
+  
+  const updatedRecords = await Promise.all(
+    allTracerTRFData.map(async (record) => {
+      const values = {}; 
+      values.brandType = inditex_brands.includes(record.brand_name) ? "Inditex" : "Non-Inditex";
+      values.birlaFibreId = record.birla_fibre_id;
+      values.createdDate = record.created_date;
+      values.modifiedDate = record.modified_date;
+      const createdDate = new Date(record.created_date);
+      const submittedDateInditexBrand = new Date(record.modified_date);
+      const getMappingdata = await tracerTestDAO.getMapping(values);
+      let plant_name = null;
+      if (getMappingdata.length > 0) {
+        const getMapping = getMappingdata[0];
+        const startDate = new Date(getMapping.start_date);
+        if (submittedDateInditexBrand >= startDate || createdDate >= startDate) {
+          plant_name = getMapping.plant_name;
+        }
+      }
+      return {
+        ...record,
+        plant_name
+      };
+    })
+  );
+  updatedRecords.forEach(async object => {
     var documentData1 = await tracerTestDAO.getdocumentByTracerId({ id: object.trf_id })
     // console.log("documentData1", documentData1, "object", object)
     object.documentData = documentData1[0];
@@ -403,7 +468,7 @@ const getAllTracerTRF = async (values) => {
   });
   //console.log('DATA11',docData)
   const allTracerTRFCount = await tracerTestDAO.getRecordCountAllTracerTRF(values);
-  return [allTracerTRFData, allTracerTRFCount];
+  return [updatedRecords, allTracerTRFCount];
 };
 
 //Service to get List of TRF and details by a company key Id (VCP Other than Brand)
@@ -412,9 +477,44 @@ const getTracerTRFListForNonBrand = async (values) => {
   const record_start_count = record_end_count - values.pageSize + 1; //to set record start index
   values.recordStartCount = record_start_count;
   const trfListForNonBrand = await tracerTestDAO.getTracerTRFListForNonBrand(values);
+  // added the below const to check if the brand is inditex or not
+  const inditex_brands = [
+    'Brand India Ltd', 'Inditex - Zara', 'Inditex - Stradivarius',
+    'Inditex - Bershka', 'Inditex - Pull & Bear', 'Inditex - Oysho',
+    'Inditex - Massimo Dutti', 'Inditex - Lefties', 'Inditex - Zara Home',
+    'Inditex - Tempe'
+  ];
+  
+  const updatedRecords = await Promise.all(
+    trfListForNonBrand.map(async (record) => {
+      const values = {}; 
+      values.brandType = inditex_brands.includes(record.brand_name) ? "Inditex" : "Non-Inditex";
+      values.birlaFibreId = record.birla_fibre_id;
+      values.createdDate = record.created_date;
+      values.modifiedDate = record.modified_date;
+  
+      const createdDate = new Date(record.created_date);
+      const submittedDateInditexBrand = new Date(record.modified_date);
+  
+      const getMappingdata = await tracerTestDAO.getMapping(values);
+      let plant_name = null;
+      if (getMappingdata.length > 0) {
+        const getMapping = getMappingdata[0];
+        const startDate = new Date(getMapping.start_date);
+        if (submittedDateInditexBrand >= startDate || createdDate >= startDate) {
+          plant_name = getMapping.plant_name;
+        }
+      }
+  
+      return {
+        ...record,
+        plant_name
+      };
+    })
+  );
   let docData = []
 
-  trfListForNonBrand.forEach(async object => {
+  updatedRecords.forEach(async object => {
     var documentData1 = await tracerTestDAO.getdocumentByTracerId({ id: object.trf_id })
     // console.log("documentData1", documentData1, "object", object)
     object.documentData = documentData1[0];
@@ -422,7 +522,7 @@ const getTracerTRFListForNonBrand = async (values) => {
 
   });
   const trfCountForNonBrand = await tracerTestDAO.getTracerTRFCountForNonBrand(values);
-  return [trfListForNonBrand, trfCountForNonBrand];
+  return [updatedRecords, trfCountForNonBrand];
 }
 
 const getTracerTRFListForBrand = async (values) => {
@@ -430,9 +530,44 @@ const getTracerTRFListForBrand = async (values) => {
   const record_start_count = record_end_count - values.pageSize + 1; //to set record start index
   values.recordStartCount = record_start_count;
   const trfListForNonBrand = await tracerTestDAO.getTracerTRFListForBrand(values);
+  const inditex_brands = [
+    'Brand India Ltd', 'Inditex - Zara', 'Inditex - Stradivarius',
+    'Inditex - Bershka', 'Inditex - Pull & Bear', 'Inditex - Oysho',
+    'Inditex - Massimo Dutti', 'Inditex - Lefties', 'Inditex - Zara Home',
+    'Inditex - Tempe'
+  ];
+  
+  const updatedRecords = await Promise.all(
+    trfListForNonBrand.map(async (record) => {
+      const values = {};
+      values.brandType = inditex_brands.includes(record.brand_name) ? "Inditex" : "Non-Inditex";
+      values.birlaFibreId = record.birla_fibre_id;
+      values.createdDate = record.created_date;
+      values.modifiedDate = record.modified_date;
+  
+      const createdDate = new Date(record.created_date);
+      const submittedDateInditexBrand = new Date(record.modified_date);
+  
+      const getMappingdata = await tracerTestDAO.getMapping(values);
+      let plant_name = null;
+      if (getMappingdata.length > 0) {
+        const getMapping = getMappingdata[0];
+        const startDate = new Date(getMapping.start_date);
+        if (submittedDateInditexBrand >= startDate || createdDate >= startDate) {
+          plant_name = getMapping.plant_name;
+        }
+      }
+  
+      return {
+        ...record,
+        plant_name
+      };
+    })
+  );
+
   let docData = []
 
-  trfListForNonBrand.forEach(async object => {
+  updatedRecords.forEach(async object => {
     var documentData1 = await tracerTestDAO.getdocumentByTracerId({ id: object.trf_id })
     // console.log("documentData1", documentData1, "object", object)
     object.documentData = documentData1[0];
@@ -440,7 +575,7 @@ const getTracerTRFListForBrand = async (values) => {
 
   });
   const trfCountForNonBrand = await tracerTestDAO.downloadBrandTrfCount(values);
-  return [trfListForNonBrand, trfCountForNonBrand];
+  return [updatedRecords, trfCountForNonBrand];
 }
 
 /*---------------------------POST SERVICES---------------------------*/
@@ -641,7 +776,24 @@ const unshortlistTracerTRF = async (values) => {
 
 //Service for Submitting TRF (Done by VCP)
 const submitTracerTRF = async (values) => {
+ 
+  values.id = values.trf_id
+  const resp = await tracerTestDAO.getTrfByTracerId(values);
+  console.log('we here',values)
+  values.birlaFibreId=resp[0].birla_fibre_id
+  if(resp[0].is_submitted === 0) {
+    const isBirlaFibreActive = await tracerTestDAO.checkIsBirlaFibreActive(values)
+  
+    if(isBirlaFibreActive == 0) {
+  
+      throw new APIError(httpStatus.CONFLICT, "The selected Birla Fibre name is currently inactive or deleted. Please update it with an active fibre name and resubmit the form.");
+  
+    }
+  
+  }
+
   await tracerTestDAO.submitTracerTRF({ trf_id: values.trf_id, courier_id: values.courier_id, modified_by: values.modified_by }); //calling submit TRF DAO
+  
   const trfSubmitEmailData = await tracerTestDAO.getTrfEmailData({ trf_id: values.trf_id }); //get  Email Data requied after sbmitting of TRF
   return trfSubmitEmailData;
 };
@@ -715,11 +867,149 @@ const trfVerify = async (value) => {
   }
   console.log("courierId :", courierId, "isShortlisted : ", isShortlisted, "tracerRegion :", tracerRegion, "referenceNo", referenceNo)
 };
-
+//Service for Reverting the TRF
+const revertTracerTRF = async (values) => {
+   let todaysDate = new Date(); //get today's date
+  let todaysDateTemp = todaysDate.toISOString().split('T')
+  console.log("KHANS In service", values)
+  await tracerTestDAO.revertTracerTRF({ revert_reason: values.revert_reason,previous_status:values.previous_status ,trf_id: values.trf_id, company_key_id: values.company_key_id });
+  //const trfSubmitEmailData = await tracerTestDAO.getTrfEmailData({ trf_id: values.trf_id }); //get  Email Data requied after sbmitting of TRF
+ // return trfSubmitEmailData;
+ return true;
+}
 
 const getRmEmailByCompanyId = async (values) => {
   const resp = tracerTestDAO.getRmEmailByCompanyId(values);
   return resp;
+}
+
+
+// Service to the call the plant name
+const getBirlaFibreList = async (values) => {
+  const record_end_count = values.pageNumber * values.pageSize - 1; //to set record end index
+  const record_start_count = record_end_count - values.pageSize + 1; //to set record start index
+  values.recordStartCount = record_start_count;
+  if (values.search == '')
+    values.search = null;
+  const birlaFibre = await tracerTestDAO.getBirlaFibreList(values);
+  const countbirlaFibre = await tracerTestDAO.getRecordCountBirlaFibreList(values)
+  return [birlaFibre, countbirlaFibre];
+}
+
+// Service to the call the plant name
+const getPlantName = async (values) => {
+  const record_end_count = values.pageNumber * values.pageSize - 1; //to set record end index
+  const record_start_count = record_end_count - values.pageSize + 1; //to set record start index
+  values.recordStartCount = record_start_count;
+  if (values.search == '')
+    values.search = null;
+  const plantName = await tracerTestDAO.getPlantName(values);
+  // const countplantName = await tracerTestDAO.getRecordCountPlantName(values)
+  // console.log("IN SERVICE countplantName", countplantName)
+   return plantName;
+  //return plantName
+}
+// Service to the call the plant name
+const getPlantNameCount = async (values) => {
+  const record_end_count = values.pageNumber * values.pageSize - 1; //to set record end index
+  const record_start_count = record_end_count - values.pageSize + 1; //to set record start index
+  values.recordStartCount = record_start_count;
+  if (values.search == '')
+    values.search = null;
+  const countplantName = await tracerTestDAO.getRecordCountPlantName(values)
+   return countplantName;
+  //return plantName
+}
+// Service to the call the fibre plant name
+const getFibrePlantName = async (values) => {
+  const record_end_count = values.pageNumber * values.pageSize - 1; //to set record end index
+  const record_start_count = record_end_count - values.pageSize + 1; //to set record start index
+  values.recordStartCount = record_start_count;
+  if (values.search == '')
+    values.search = null;
+    if (values.fromDate == '')
+    values.fromDate = null;
+  const fibrePlantName = await tracerTestDAO.getFibrePlantMapping(values);
+  const countFibrePlantName = await tracerTestDAO.getRecordCountFibrePlantMapping(values)
+  return [fibrePlantName, countFibrePlantName];
+}
+
+// Service to download the birla fibre list
+const downloadBirlaFibreList = async (values) => {
+
+  if (values.search == '')
+    values.search = null;
+    if (values.status == '')
+    values.status = null;
+  const fibrePlantName = await tracerTestDAO.downloadBirlaFibreList(values);
+  const countFibrePlantName = await tracerTestDAO.downloadRecordCountBirlaFibreList(values)
+  return [fibrePlantName, countFibrePlantName];
+}
+// Service to download the plant name list
+const downloadPlantNameList = async (values) => {
+
+  if (values.search == '')
+    values.search = null;
+    if (values.status == '')
+    values.status = null;
+  const plantName = await tracerTestDAO.downloadPlantName(values);
+  const plantNameCount = await tracerTestDAO.downloadRecordCountBirlaFibreList(values)
+  return [plantName, plantNameCount];
+}
+// Service to download the fibre plant mapping list
+const downloadFibrePlantMappingList = async (values) => {
+
+  if (values.search == '')
+    values.search = null;
+    if (values.status == '')
+    values.status = null;
+    if (values.fromDate == '')
+    values.fromDate = null;
+  const plantName = await tracerTestDAO.getFibrePlantMappingDownload(values);
+  const plantNameCount = await tracerTestDAO.getFibrePlantMappingRecordCountDownload(values)
+  return [plantName, plantNameCount];
+}
+// Service to add the birla fibre
+const addBirlaFibre = async (values)=>{
+  const checkDuplicateBirlaFibre = await tracerTestDAO.checkBirlaFibreName(values)
+  if(checkDuplicateBirlaFibre){
+    throw new APIError(httpStatus.CONFLICT, "Birla Fibre name already Exists");
+  }
+  const addBirlaFibre = await tracerTestDAO.addBirlaFibre(values);
+  return addBirlaFibre
+}
+// Service to add the plant name
+const addPlantName = async (values)=>{
+  const checkDuplicateBirlaFibre = await tracerTestDAO.checkPlanteName(values)
+  if(checkDuplicateBirlaFibre){
+    throw new APIError(httpStatus.CONFLICT, "Plant name already Exists");
+  }
+  const addPlantName =await tracerTestDAO.addPlantName(values);
+  return addPlantName
+}
+// service to add the fibre plant mapping
+const addFibrePlantMapping = async (values)=>{
+  const checkDuplicateFibrePlant = await tracerTestDAO.checkFibrePlantMappingExists(values)
+  if(checkDuplicateFibrePlant[0].count>0){
+    throw new APIError(httpStatus.CONFLICT, "Mapping Already Exists");
+  }
+  const addPlantName = await tracerTestDAO.addFibrePlantMapping(values);
+  return addPlantName
+}
+// service to revert the birla Fibre status
+const birlaFibreStatus = async (values)=>{
+  const birlaFibre = await tracerTestDAO.birlaFibreStatus(values);
+  return birlaFibre
+}
+// service to revert the plant name status
+const plantNameStatus = async (values)=>{
+  const birlaFibre = await tracerTestDAO.plantNameStatus(values);
+  return birlaFibre
+}
+// service to revert the fibre plant status
+const fibrePlantStatus = async (values)=>{
+  const birlaFibre = await tracerTestDAO.plantFibreStatus(values);
+  return birlaFibre
 }
 export default {
   checkExistTrf,
@@ -755,5 +1045,19 @@ export default {
   downloadBrandTrf,
   getTracerTRFListForBrand,
   duplicateTrf,
-  acknowledgeTracerTRF
+  acknowledgeTracerTRF,
+  getPlantName,
+  getFibrePlantName,
+  getBirlaFibreList,
+  addBirlaFibre,
+  downloadBirlaFibreList,
+  getPlantNameCount,
+  downloadPlantNameList,
+  addPlantName,
+  birlaFibreStatus,
+  plantNameStatus,
+  downloadFibrePlantMappingList,
+  addFibrePlantMapping,
+  fibrePlantStatus,
+  revertTracerTRF
 }

@@ -139,6 +139,7 @@ const validateForEditTRF = Joi.object().keys({
   productClassification: Joi.string().allow("", null).default("").trim(),
   finishFabricQuantity: Joi.number().allow("", null).default(0),
   comments: Joi.string().allow("", null).default("").trim(),
+  plantName:Joi.string().allow("").default(""),
   status: Joi.string().allow("", null).default("").trim()
 });
 
@@ -268,7 +269,14 @@ const validateForNotVerifyTRF = Joi.object().keys({
   testedBy: Joi.number().required(),
   userId: Joi.number().required(),
 });
-
+// VALIDATOR FOR setTracerTestStatus CONTROLLER FOR REVERT TRF SERVICE
+const validateForRevertTRF = Joi.object().keys({
+  trfId: Joi.number().required(),
+  companyKeyId:Joi.number().required(),
+  revertReason: Joi.string().required(),
+  previousStatus: Joi.string().required(),
+  userId: Joi.number().required(),
+});
 //
 // VALIDATOR FOR deleteTracerTest CONTROLLER FOR deleteTRF SERVICE
 const validateForDelteTRF = Joi.object().keys({
@@ -301,6 +309,64 @@ const validateForAcknowledgeTRF = Joi.object().keys({
   userId: Joi.number().required()
 });
 
+// VALIDATOR FOR plant name CONTROLLER
+const validateForGetThePlantName = Joi.object().keys({
+    companyKeyId: Joi.number().required(),
+    search: Joi.string().allow('').trim() ,
+    pageSize: Joi.number().required(),
+    pageNumber: Joi.number().required(),
+    status: Joi.string().allow(''),
+});
+
+// VALIDATOR FOR fibre plant CONTROLLER
+const validateForGetTheFibrePlantName = Joi.object().keys({
+  companyKeyId: Joi.number().required(),
+  search: Joi.string().allow('').trim() ,
+  pageSize: Joi.number().required(),
+  pageNumber: Joi.number().required(),
+  fromDate: Joi.date().format("YYYY-MM-DD").raw().allow(''),
+  status: Joi.string().allow(''),
+});
+// validator to ADD birla Fibre name
+const validateForAddBirlaFibreName = Joi.object().keys({
+  birlaFibre: Joi.string().required().trim(),
+  type:Joi.string().required().trim(),
+});
+
+// validator to ADD plant name
+const validateForAddPlantName = Joi.object().keys({
+  plantName: Joi.string().required().trim(),
+  type:Joi.string().required().trim(),
+});
+
+// validator to ADD Fibre plant name
+const validateForAddFIBREPlantName = Joi.object().keys({
+  plantName: Joi.number().required(),
+  birlaFibre: Joi.number().required(),
+  visibleTo:Joi.string().required().trim(),
+  startDate: Joi.string().required(),
+  type:Joi.string().required().trim(),
+});
+
+
+// VALIDATOR FOR to set the Birla Fibre status
+const validateForBirlaFibreStatus = Joi.object().keys({
+  birlaFibreId: Joi.number().required(),
+  status: Joi.number().required(),
+  userId: Joi.number().required(),
+});
+// VALIDATOR FOR to set the Plant name status
+const validateForPlantNameStatus = Joi.object().keys({
+  plantId: Joi.number().required(),
+  status: Joi.number().required(),
+  userId: Joi.number().required(),
+});
+// VALIDATOR FOR to set the Fibre Plant status
+const validateForFibrePlantNameStatus = Joi.object().keys({
+  id: Joi.number().required(),
+  status: Joi.number().required(),
+  userId: Joi.number().required(),
+});
 export default {
   validateForCreateTRF,
   validateForCreateTRFDoc,
@@ -322,5 +388,14 @@ export default {
   validateForNotVerifyTRF,
   validateDownloadBrandTrf,
   validateForDuplicateTrf,
-  validateForAcknowledgeTRF
+  validateForAcknowledgeTRF,
+  validateForGetThePlantName,
+  validateForGetTheFibrePlantName,
+  validateForAddBirlaFibreName,
+  validateForAddPlantName,
+  validateForBirlaFibreStatus,
+  validateForPlantNameStatus,
+  validateForAddFIBREPlantName,
+  validateForRevertTRF,
+  validateForFibrePlantNameStatus
 };

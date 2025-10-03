@@ -28,7 +28,21 @@ const TRCER_TESTS = {
     TRF_ID: "trf-id",
     BRAND_DOWNLOAD: "brand-download",
     BRAND_COMPANY_TRF:"brand-company",
-    IS_ACKNOWLEDGED: 'is-acknowledged'
+    IS_ACKNOWLEDGED: 'is-acknowledged',
+    PLANT_NAME:'plant-name',
+    FIBRE_PLANT_NAME:'fibre-plant-name',
+    BIRLA_FIBRE_LIST:'birla-fibre-list',
+    ADD_BIRLA_FIBRE: 'add-birla-fibre',
+    ADD_PLANT_NAME: 'add-plant-name',
+    ADD_FIBRE_PLANT_NAME: 'add-fibre-plant-name',
+    DOWNLOAD_BIRLA_FIBRE_LIST: 'download-birla-fibre',
+    DOWNLOAD_PLANT_NAME_LIST: 'download-plant-name',
+    DOWNLOAD_FIBRE_PLANT_LIST: 'download-fibre-plant',
+    BIRLA_FIBRE_ADMIN_STATUS:'birla-fibre-status',
+    PLANT_NAME_ADMIN_STATUS:'plant-name-status',
+    FIBRE_PLANT_NAME_ADMIN_STATUS:'fibre-plant-name-status',
+    FIBRE_PLANT_Mapping_ADMIN_STATUS:'fibre-plant-status',
+    REVERT_TRF: 'revert_trf'
 }
 
 const ORDERS = {
