@@ -2365,7 +2365,7 @@ const getPlantName = async (value) =>{
             OR ($status :: varchar = 'Active' AND is_active = 1)
             OR ($status :: varchar = 'Inactive' AND is_active = 0)
             )
-            ORDER BY plant_id DESC LIMIT $pageSize OFFSET $recordStartCount`,
+            ORDER BY created_date DESC LIMIT $pageSize OFFSET $recordStartCount`,
 {
   bind: value,
   type: QueryTypes.SELECT
@@ -2588,7 +2588,7 @@ END AS is_active
             )
           )
           
-            GROUP BY fpm.created_date , fpm.id ,pn.plant_name,bf.fibre_name ,fpm.plant_id ,fpm.is_active, fpm.start_date , fpm.end_date , fpm.visible_to`,
+            GROUP BY fpm.created_date , fpm.id ,pn.plant_name,bf.fibre_name ,fpm.plant_id ,fpm.is_active, fpm.start_date , fpm.end_date , fpm.visible_to ORDER BY fpm.created_date DESC`,
 {
   bind: value,
   type: QueryTypes.SELECT
