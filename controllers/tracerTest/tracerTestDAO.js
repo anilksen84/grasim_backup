@@ -2488,6 +2488,7 @@ END AS is_active
   from fibre_plant_mapping fpm 
   join plant_name pn on pn.plant_id = fpm.plant_id
   join birla_fibre_list bf on bf.birla_fibre_id = fpm.birla_fibre_id
+  where fpm.is_deleted = 0
             AND (   $search :: varchar is null OR $search :: varchar = ''
             OR pn.plant_name ILIKE concat('%', $search :: varchar, '%')
             OR bf.fibre_name ILIKE concat('%', $search :: varchar, '%')
@@ -2523,6 +2524,7 @@ const getRecordCountFibrePlantMapping = async (value) =>{
   return await sequelize.query(` Select count(*) from fibre_plant_mapping fpm 
   join plant_name pn on pn.plant_id = fpm.plant_id
   join birla_fibre_list bf on bf.birla_fibre_id = fpm.birla_fibre_id
+  where fpm.is_deleted = 0
             AND (   $search :: varchar is null OR $search :: varchar = ''
             OR pn.plant_name ILIKE concat('%', $search :: varchar, '%')
             OR bf.fibre_name ILIKE concat('%', $search :: varchar, '%')
@@ -2564,6 +2566,7 @@ END AS is_active
   from fibre_plant_mapping fpm 
   join plant_name pn on pn.plant_id = fpm.plant_id
   join birla_fibre_list bf on bf.birla_fibre_id = fpm.birla_fibre_id
+  where fpm.is_deleted = 0
             AND (   $search :: varchar is null OR $search :: varchar = ''
             OR pn.plant_name ILIKE concat('%', $search :: varchar, '%')
             OR bf.fibre_name ILIKE concat('%', $search :: varchar, '%')
@@ -2599,6 +2602,7 @@ const getFibrePlantMappingRecordCountDownload = async (value) =>{
   return await sequelize.query(`Select count(*) from fibre_plant_mapping fpm 
   join plant_name pn on pn.plant_id = fpm.plant_id
   join birla_fibre_list bf on bf.birla_fibre_id = fpm.birla_fibre_id
+  where fpm.is_deleted = 0
             AND (   $search :: varchar is null OR $search :: varchar = ''
             OR pn.plant_name ILIKE concat('%', $search :: varchar, '%')
             OR bf.fibre_name ILIKE concat('%', $search :: varchar, '%')

@@ -227,7 +227,7 @@ const getAllTracerTRF = async (req, res) => {
           await tracerTestValidator.validateForGetThePlantName.validateAsync(
             variableList
           );
-          console.log("IN CONTROLLER validatorResult", validatorResult)
+          // console.log("IN CONTROLLER validatorResult", validatorResult)
         //Service Call
 
         data = await tracerTestService.getPlantName(
@@ -236,7 +236,7 @@ const getAllTracerTRF = async (req, res) => {
         responseData = await tracerTestService.getPlantNameCount(
           validatorResult
         );
-        console.log("IN CONTROLLER", data,responseData)
+        // console.log("IN CONTROLLER", data,responseData)
         //calling DTO mapper (to convert the keys from snake case to camel case)
         var mappedData = data.map((tracerTest) =>
         new PlantNameListDTOMapper().map(tracerTest)
@@ -251,7 +251,7 @@ const getAllTracerTRF = async (req, res) => {
           "Inside get all TRF list to get the plant name",
           { errorContext: errorContext }
         );
-        console.log("IN CONTROLLER variableList", variableList)
+        //console.log("IN CONTROLLER variableList", variableList)
         //append companyKeyID from session
         variableList.companyKeyId = req.user.companyId;
         //Validate Data
@@ -263,12 +263,12 @@ const getAllTracerTRF = async (req, res) => {
         [data, responseData] = await tracerTestService.getFibrePlantName(
           validatorResult
         );
-        console.log("KHANSSSS ", responseData)
+        //console.log("KHANSSSS ", responseData)
         //calling DTO mapper (to convert the keys from snake case to camel case)
         var mappedData = data.map((tracerTest) =>
           new fibrePlantMappingListDTOMapper().map(tracerTest)
         );
-        console.log("IN CONTROLLER variableList", data,responseData)
+       // console.log("IN CONTROLLER variableList", data,responseData)
         data = [responseData[0], mappedData]
         successMessage = tracerTestMessage.success.fetchedTRFRecords;
         break;
@@ -328,7 +328,7 @@ const getAllTracerTRF = async (req, res) => {
           "Inside get all TRF list to get the plant name",
           { errorContext: errorContext }
         );
-        console.log("IN CONTROLLER variableList", variableList)
+       // console.log("IN CONTROLLER variableList", variableList)
         //append companyKeyID from session
         variableList.companyKeyId = req.user.companyId;
         //Validate Data
@@ -344,7 +344,7 @@ const getAllTracerTRF = async (req, res) => {
         var mappedData = data.map((tracerTest) =>
           new fibrePlantMappingListDTOMapper().map(tracerTest)
         );
-        console.log("IN CONTROLLER variableList", data,responseData)
+        //console.log("IN CONTROLLER variableList", data,responseData)
         data = [responseData[0], mappedData]
         successMessage = tracerTestMessage.success.FetchedRecords;
         break;
@@ -814,7 +814,7 @@ const setTracerTestStatus = async (req, res) => {
       var trfIds = req.body.trfIds
       // var myArray = new Array();
       var myArray = req.body.trfIds;
-      console.log("req.body.trfIds", req.body.trfIds)
+      //console.log("req.body.trfIds", req.body.trfIds)
 
       // console.log('trfIds', trfIds)
       // if (trfIds.indexOf(',') > -1) {
@@ -833,7 +833,7 @@ const setTracerTestStatus = async (req, res) => {
               reqValues1
             );
           // 
-          console.log('reqValues', reqValues)
+         // console.log('reqValues', reqValues)
           //calling Entity mapper for Tracer Test Entity (to convert the keys from camel case to snake case)
           requestData = new tracerTestEntityMapper().map(validatorResult);
           //Service Call
@@ -1034,7 +1034,7 @@ const setTracerTestStatus = async (req, res) => {
 
       reqValues.companyKeyId = req.body.companyKeyId
       reqValues.testedBy = req.body.testedBy
-      console.log("HERE IN THE TRF VERIFY TO CHECK", reqValues)
+     // console.log("HERE IN THE TRF VERIFY TO CHECK", reqValues)
       // reqValues.
       // Validate Data
       validatorResult = await tracerTestValidator.validateForTrfVerification.validateAsync(reqValues);
@@ -1050,7 +1050,7 @@ const setTracerTestStatus = async (req, res) => {
 
         // GET RM EMAILS
         const rmEmails = await rmService.getRMUsersAndNotifyEmailsFromCompanyId(validatorResult.companyKeyId)
-        console.log("RM EMAILS ", rmEmails, " company Id ", validatorResult?.companyKeyId)
+        //console.log("RM EMAILS ", rmEmails, " company Id ", validatorResult?.companyKeyId)
         const emailData = {
           verifyTrf: true,
           subject: EMAIL_SUBJECTS.TRF_VERIFIED,
@@ -1129,7 +1129,7 @@ const setTracerTestStatus = async (req, res) => {
       logger.info("Inside Acknowledge TRF Case", {
         errorContext: errorContext,
       });
-      console.log("Inside Acknowledge TRF Case")
+      //console.log("Inside Acknowledge TRF Case")
       reqValues.comments = req.body.comments;
       //Validate Data
       validatorResult =
@@ -1165,7 +1165,7 @@ const setTracerTestStatus = async (req, res) => {
         logger.info("Inside Revert TRF Case", {
           errorContext: errorContext,
         });
-        console.log("KHANS IS REVERT", req.body)
+       // console.log("KHANS IS REVERT", req.body)
         //append companyKeyID and userID from session
         reqValues.companyKeyId = req.body.companyKeyId;
         reqValues.revertReason = req.body.revertReason;
