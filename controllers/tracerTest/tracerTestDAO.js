@@ -2392,7 +2392,7 @@ const getRecordCountPlantName = async (value) =>{
 // DAO to download the plant name 
 const downloadPlantName = async (value) =>{
   
-  return await sequelize.query(` Select ROW_NUMBER() OVER (ORDER BY plant_id DESC) AS plant_id,plant_name ,
+  return await sequelize.query(` Select ROW_NUMBER() OVER (ORDER BY created_date DESC) AS plant_id,plant_name ,
   (case when is_active = 1 then 'Active'
   else 'Inactive' end) as is_active 
   from plant_name 
@@ -2404,7 +2404,7 @@ const downloadPlantName = async (value) =>{
   OR ($status :: varchar = 'Active' AND is_active = 1)
   OR ($status :: varchar = 'Inactive' AND is_active = 0)
   )
-  ORDER BY plant_id ASC`,
+  ORDER BY created_date DESC`,
 {
   bind: value,
   type: QueryTypes.SELECT
@@ -2557,7 +2557,7 @@ const getRecordCountFibrePlantMapping = async (value) =>{
 
 // DAO to get the Fibre plant name 
 const getFibrePlantMappingDownload = async (value) =>{
-  return await sequelize.query(` Select ROW_NUMBER() OVER (ORDER BY  fpm.id DESC) AS fibre_plant_id, pn.plant_name,bf.fibre_name, fpm.plant_id , TO_CHAR(fpm.start_date, 'DD-MON-YYYY') as start_date, TO_CHAR(fpm.end_date, 'DD-MON-YYYY') as end_date , fpm.visible_to 
+  return await sequelize.query(` Select ROW_NUMBER() OVER (ORDER BY  fpm.created_date DESC) AS fibre_plant_id, pn.plant_name,bf.fibre_name, fpm.plant_id , TO_CHAR(fpm.start_date, 'DD-MON-YYYY') as start_date, TO_CHAR(fpm.end_date, 'DD-MON-YYYY') as end_date , fpm.visible_to 
   , CASE 
   WHEN  fpm.start_date - NOW() > INTERVAL '0 day' AND fpm.is_active = 1 THEN 'Upcoming'
 when fpm.is_active = 1 then 'Active'
