@@ -2588,7 +2588,7 @@ END AS is_active
             )
           )
           
-            GROUP BY fpm.created_date , fpm.id ,pn.plant_name,bf.fibre_name ,fpm.plant_id ,fpm.is_active, fpm.start_date , fpm.end_date , fpm.visible_to`,
+            GROUP BY fpm.created_date , fpm.id ,pn.plant_name,bf.fibre_name ,fpm.plant_id ,fpm.is_active, fpm.start_date , fpm.end_date , fpm.visible_to ORDER BY fpm.created_date DESC`,
 {
   bind: value,
   type: QueryTypes.SELECT
