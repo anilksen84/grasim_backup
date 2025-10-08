@@ -82,6 +82,10 @@ class tracerTestEntityMapper extends IEntityMapper {
     tracerTestEntity.is_in_transit = data.isInTransit;
     tracerTestEntity.is_acknowledged = data.isAcknowledged;
     tracerTestEntity.comments = data.comments;
+    tracerTestEntity.is_revert = data.isRevert;
+    tracerTestEntity.revert_date = data.revert_date;
+    tracerTestEntity.revert_reason = data.revertReason;
+    tracerTestEntity.previous_status = data.previousStatus;
     return tracerTestEntity;
   }
 }

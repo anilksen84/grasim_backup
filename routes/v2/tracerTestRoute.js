@@ -40,5 +40,8 @@ tracerTests.delete("/:id", tracerTestController.deleteTracerTest);
 // API ENDPOINT TO DELETE THE SAVE AS DRAFT TRF
 tracerTests.delete("/deleteDraft/:id", tracerTestController.deleteSaveAsDraftTRF);
 
+// to add the birlaFibre
+tracerTests.post("/add-tracertrf-config",tracerTestController.addBirlaFibre)
+
 
 export default tracerTests;

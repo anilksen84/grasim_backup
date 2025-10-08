@@ -75,6 +75,9 @@ class tracerTestDTOMapper extends IDTOMapper {
     tracerTest.productClassification = data.product_classification;
     tracerTest.finishFabricQuantity = data.finish_fabric_quantity;
     tracerTest.comments = data.comments;
+    tracerTest.revertReason = data.revert_reason;
+    tracerTest.isRevert = data.is_revert;
+    tracerTest.revertDate = data.revert_date;
     // tracerTest.warpWeftBlend = data.warp_weft_blend;
     if(data.claimed_composition_text1 === null ){
       data.claimed_composition_text1= ''
@@ -108,6 +111,7 @@ class tracerTestDTOMapper extends IDTOMapper {
     tracerTest.comments = data.comments ? data.comments : '';
     tracerTest.birlaFibreId = data.birla_fibre_id;
     tracerTest.productTypeId = data.product_type_id!=undefined?data.product_type_id:'';
+    tracerTest.plantName = data.plant_name;
     if(documentData != undefined){ // this condition is executed in the case of view Shipment
       tracerTest.tracerDocument = new tracerTestDocumentDTOMapper().map(documentData)
 
