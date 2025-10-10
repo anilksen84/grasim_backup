@@ -1296,40 +1296,92 @@ ORDER BY p.birla_fibre_name, c.product_classification;
 }
 
 
-const getCompaniesForGeo = async (value) => {
+const getBuyerCompaniesForGeo = async (value) => {
     return await sequelize.query(`SELECT
-    distinct ctm.company_key_id,
-     c.company_id,
-     c.company_name,
-    -- c.company_logo,
-     c.is_active,
-    -- c.rejected_reason,
-    -- ct.company_type_id,
-    -- ct.company_type_name,    
-   --  c.parent_company_id,
-    -- pc.company_name as parent_company_name,
-     c.company_address,            
-     c.country,
-     c.state,
-     c.city,
-     c.zip,
-    -- c.email_address,
-    -- c.phone_number,
-     c.latitude,
-     c.longitude
-    -- c.created_date,
-    -- c.modified_date,
-   --  c.is_active,
-   --  c.awards,
-   --  c.additional_email
-     FROM company c
-     INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
-     INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
-     INNER JOIN company_roles_mapping crm ON crm.company_key_id = c.company_id
-     LEFT JOIN company pc ON pc.company_id = c.parent_company_id
-     WHERE c.is_deleted=0 and c.is_active = 1  and crm.company_role_id in (SELECT partner_company_type_id FROM vcp_partner_role_type_mapping where company_role_id in (SELECT company_role_id from company_roles_mapping where company_key_id = $companyId  AND is_deleted = 0)AND is_deleted =0)
-     -- group by ctm.company_key_id
-     ORDER BY c.company_id ASC
+   
+    vwc.company_id as seller_company_id,
+    vwc.company_name as seller_company_name,
+    vwc.company_type_name as seller_company_type,
+    vwc1.company_id as company_id,
+    vwc1.company_name as company_name,
+    vwc1.company_type_name as company_type,
+    vwc1.latitude,
+    vwc1.longitude,
+    COUNT(DISTINCT s.shipment_id) as total_shipments
+    
+   
+   FROM shipment s
+   INNER JOIN vw_companies vwc ON vwc.company_key_id = s.seller_company_key_id
+   INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = s.buyer_company_key_id
+   LEFT JOIN shipment_product sp ON sp.shipment_id = s.shipment_id
+   LEFT Join product p ON p.product_id = sp.product_id
+    WHERE s.is_deleted=0  and  s.seller_company_key_id = $companyId
+
+    AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+    OR (s.created_date >= CAST($fromDate::DATE AS DATE)  
+    AND s.created_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+    )
+    AND (CAST($blendPercentage AS INTEGER) = 0 OR sp.blend_percentage = CAST($blendPercentage AS INTEGER))
+    ${(value?.companyType && value.companyType > 0) ? " AND s.buyer_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $companyType )" : ""}
+    ${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
+    ${(value?.productType && value.productType != '') ? " AND p.product_type_id = $productType" : ""}
+
+    group by s.buyer_company_key_id,
+    vwc1.company_id,
+    vwc.company_name,
+    vwc.company_type_name,vwc1.company_name,vwc1.company_type_name,vwc1.latitude,
+    vwc1.longitude,vwc.company_id
+    order by total_shipments desc
+
+    `,  {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
+const getSupplierCompaniesForGeo = async (value) => {
+    return await sequelize.query(`SELECT 
+    o.order_company_key_id as buyer_company_id,
+    vwc.company_name AS buyer_company_name,
+    vwc.company_type_name AS buyer_company_type, 
+    o.supplier_company_key_id as company_id,
+    vwc1.company_name AS company_name,
+    vwc1.company_type_name AS company_type,
+    vwc1.latitude,
+    vwc1.longitude,
+    COUNT(DISTINCT o.order_id) AS total_orders
+  FROM orders o
+  INNER JOIN vw_companies vwc ON vwc.company_key_id = o.order_company_key_id
+  INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = o.supplier_company_key_id
+  LEFT JOIN order_product op ON op.order_id = o.order_id
+  LEFT Join product p ON p.product_id = op.product_id
+  --LEFT JOIN order_product op ON op.order_id = o.order_id and op.is_deleted =0
+  WHERE o.order_company_key_id = $companyId
+  
+  AND o.is_deleted = 0
+
+  AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+  OR (o.created_date >= CAST($fromDate::DATE AS DATE)  
+  AND o.created_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+  )
+  AND (CAST($blendPercentage AS INTEGER) = 0 OR op.blend_percentage = CAST($blendPercentage AS INTEGER))
+  ${(value?.companyType && value.companyType > 0) ? " AND o.supplier_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $companyType )" : ""}
+  ${(value?.productType && value.productType != '') ? " AND p.product_type_id = $productType" : ""}
+  ${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
+
+
+  GROUP BY 
+  o.supplier_company_key_id,
+    o.order_company_key_id, 
+    
+    vwc.company_name,
+    vwc.company_type_name,
+    vwc1.company_name,
+    vwc1.company_type_name,
+    vwc1.latitude,
+    vwc1.longitude
+   
+  ORDER BY total_orders DESC;
 
     `,  {
         type: QueryTypes.SELECT,
@@ -1370,5 +1422,6 @@ export default {
     birlaFibreWiseKnitCountReceivedShipments,
     totalCountOfStocksForCompany,
     birlaFibreWiseTotalCountOfStocksForCompany,
-    getCompaniesForGeo
+    getBuyerCompaniesForGeo,
+    getSupplierCompaniesForGeo
 }

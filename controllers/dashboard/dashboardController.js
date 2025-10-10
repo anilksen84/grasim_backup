@@ -122,11 +122,14 @@ const getstocksLotforCompany = async (req, res) => {
 const getGeoDashboardData = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} getGeoDashboardData`, { filepath: filePath })
     const companyId = req.user.companyId
+    req.query.companyId = companyId
+    const { fromDate, toDate, productClassification, blendPercentage, companyType,productType,birlaFibreName } = req.query;
+    const validator = await dashboardValidator.geoValidator.validateAsync(req.query)
    // req.query.companyId = companyId
     //const { fromDate, toDate } = req.query;
    // const validator = await dashboardValidator.dispatchedShipmentsValidator.validateAsync(req.query)
-    const result = await dashboardService.getCompaniesForGeo({companyId:companyId});
-    console.log('res',result)
+    const result = await dashboardService.getCompaniesForGeo(validator);
+   // console.log('res',result)
     res.status(httpStatus.OK).
         send(
             {

@@ -42,13 +42,23 @@ const dispatchedShipmentsValidator = Joi.object().keys({
     birlaFibreName: Joi.string().allow("").trim(),
 }).options({ abortEarly: false })
 
-
+const geoValidator = Joi.object().keys({
+    companyId: Joi.number().required(),
+    fromDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default(""),
+    toDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default(""),
+    productClassification: Joi.string().allow('').trim(),
+    blendPercentage: Joi.number().allow(""),
+    companyType: Joi.number().allow(""),
+    productType: Joi.number().allow(""),
+    birlaFibreName: Joi.string().allow("").trim(),
+}).options({ abortEarly: false })
 
 
 
 export default {
     sendOrdersValidator,
     receviedOrdersValidator,
-    dispatchedShipmentsValidator
+    dispatchedShipmentsValidator,
+    geoValidator
     
 }

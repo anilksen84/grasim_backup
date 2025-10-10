@@ -10,6 +10,7 @@ import birlaWiseCountMapper from "../../utils/dtoMapper/dashboardBirlaWiseCountD
 import stockDTO from './stockDTO.js';
 import stockDTOMapper from '../../utils/dtoMapper/stockDTOMapper.js';
 import CompanyDTOMapper from '../../utils/dtoMapper/CompanyDTOMapper.js';
+import GeoDashboardDTOMapper from "../../utils/dtoMapper/GeoDashoardDTOMapper.js";
 
 
 
@@ -868,9 +869,19 @@ const getstocksLotforCompany = async (results) => {
 };
 
 const getCompaniesForGeo = async (results) => {
-    const getGeoCompanyData = await dashboardDAO.getCompaniesForGeo(results);
-    const geoMapData = getGeoCompanyData.map(order => new CompanyDTOMapper().map(order));
-    return geoMapData
+    if(results?.blendPercentage == ''){
+        results.blendPercentage = 0
+    }
+    const getBuyerCompaniesForGeo = await dashboardDAO.getBuyerCompaniesForGeo(results);
+    const geoMapBuyerData = getBuyerCompaniesForGeo.map(order => new GeoDashboardDTOMapper().map(order));
+    const getSupplierCompaniesForGeo = await dashboardDAO.getSupplierCompaniesForGeo(results);
+    const geoMapSupplierData = getSupplierCompaniesForGeo.map(order => new GeoDashboardDTOMapper().map(order));
+    console.log('geoMapBuyerData', getBuyerCompaniesForGeo)
+    console.log('geoMapSupplierData', getSupplierCompaniesForGeo)
+    return {
+        suppliers:geoMapSupplierData,
+        buyers:geoMapBuyerData 
+    }
 }
 
 const getSentOrdersNewRecords = async (results) => {
