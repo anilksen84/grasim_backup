@@ -439,7 +439,7 @@ GROUP BY p.birla_fibre_name;
 
 
 const getBirlaFibreNames = async () => {
-    return await sequelize.query(`SELECT * from birla_fibre_names order by birla_fibre_name;`,  {
+    return await sequelize.query(`SELECT * from birla_fibre_names where is_deleted = 0 order by birla_fibre_name ;`,  {
         type: QueryTypes.SELECT
     })
 }
