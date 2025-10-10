@@ -1308,14 +1308,14 @@ const getBuyerCompaniesForGeo = async (value) => {
     CASE 
     WHEN vwc1.company_type_id = 9 THEN 
         CONCAT(
-            'Integrated Player (',
+            'IP (',
             (
                 SELECT STRING_AGG(mapped.label, ', ' ORDER BY mapped.sort_order)
                 FROM (
                     SELECT DISTINCT
                         CASE 
-                            WHEN cr.company_role_shortname = 'GM' THEN 'Garment'
-                            WHEN cr.company_role_shortname = 'SPG' THEN 'Spinner'
+                            WHEN cr.company_role_shortname = 'GM' THEN 'GM'
+                            WHEN cr.company_role_shortname = 'SPG' THEN 'Spn'
                             WHEN cr.company_role_shortname = 'FFM' THEN 'FFM'
                             WHEN cr.company_role_shortname = 'GFM' THEN 'GFM'
                             ELSE cr.company_role_shortname
@@ -1385,14 +1385,14 @@ const getSupplierCompaniesForGeo = async (value) => {
     CASE 
     WHEN vwc1.company_type_id = 9 THEN 
         CONCAT(
-            'Integrated Player (',
+            'IP (',
             (
                 SELECT STRING_AGG(mapped.label, ', ' ORDER BY mapped.sort_order)
                 FROM (
                     SELECT DISTINCT
                         CASE 
-                            WHEN cr.company_role_shortname = 'GM' THEN 'Garment'
-                            WHEN cr.company_role_shortname = 'SPG' THEN 'Spinner'
+                            WHEN cr.company_role_shortname = 'GM' THEN 'GM'
+                            WHEN cr.company_role_shortname = 'SPG' THEN 'Spn'
                             WHEN cr.company_role_shortname = 'FFM' THEN 'FFM'
                             WHEN cr.company_role_shortname = 'GFM' THEN 'GFM'
                             ELSE cr.company_role_shortname
