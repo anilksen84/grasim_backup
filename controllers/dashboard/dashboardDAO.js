@@ -1359,7 +1359,7 @@ END AS company_type,
     ${(value?.companyType && value.companyType > 0) ? " AND s.buyer_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $companyType )" : ""}
     ${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
     ${(value?.productType && value.productType != '') ? " AND p.product_type_id = $productType" : ""}
-
+    ${(value?.productClassification && value.productClassification != '') ? " AND p.product_classification = $productClassification" : ""}
     group by s.buyer_company_key_id,
     vwc1.company_id,
     vwc.company_name,
@@ -1435,6 +1435,7 @@ END AS company_type,
   ${(value?.companyType && value.companyType > 0) ? " AND o.supplier_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $companyType )" : ""}
   ${(value?.productType && value.productType != '') ? " AND p.product_type_id = $productType" : ""}
   ${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
+  ${(value?.productClassification && value.productClassification != '') ? " AND p.product_classification = $productClassification" : ""}
 
 
   GROUP BY 
