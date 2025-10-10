@@ -1304,7 +1304,41 @@ const getBuyerCompaniesForGeo = async (value) => {
     vwc.company_type_name as seller_company_type,
     vwc1.company_id as company_id,
     vwc1.company_name as company_name,
-    vwc1.company_type_name as company_type,
+    
+    CASE 
+    WHEN vwc1.company_type_id = 9 THEN 
+        CONCAT(
+            'Integrated Player (',
+            (
+                SELECT STRING_AGG(mapped.label, ', ' ORDER BY mapped.sort_order)
+                FROM (
+                    SELECT DISTINCT
+                        CASE 
+                            WHEN cr.company_role_shortname = 'GM' THEN 'Garment'
+                            WHEN cr.company_role_shortname = 'SPG' THEN 'Spinner'
+                            WHEN cr.company_role_shortname = 'FFM' THEN 'FFM'
+                            WHEN cr.company_role_shortname = 'GFM' THEN 'GFM'
+                            ELSE cr.company_role_shortname
+                        END AS label,
+                        CASE 
+                            WHEN cr.company_role_shortname = 'SPG' THEN 1
+                            WHEN cr.company_role_shortname = 'GFM' THEN 2
+                            WHEN cr.company_role_shortname = 'FFM' THEN 3
+                            WHEN cr.company_role_shortname = 'Garment' THEN 4
+                            ELSE 5
+                        END AS sort_order
+                    FROM company_roles_mapping crm
+                    JOIN company_roles cr ON cr.company_role_id = crm.company_role_id
+                    WHERE crm.company_key_id = vwc1.company_id 
+                ) AS mapped
+            ),
+            ')'
+        )
+    ELSE vwc1.company_type_name
+END AS company_type,
+
+
+
     vwc1.latitude,
     vwc1.longitude,
     COUNT(DISTINCT s.shipment_id) as total_shipments
@@ -1330,7 +1364,7 @@ const getBuyerCompaniesForGeo = async (value) => {
     vwc1.company_id,
     vwc.company_name,
     vwc.company_type_name,vwc1.company_name,vwc1.company_type_name,vwc1.latitude,
-    vwc1.longitude,vwc.company_id
+    vwc1.longitude,vwc.company_id,vwc1.company_type_id
     order by total_shipments desc
 
     `,  {
@@ -1346,7 +1380,40 @@ const getSupplierCompaniesForGeo = async (value) => {
     vwc.company_type_name AS buyer_company_type, 
     o.supplier_company_key_id as company_id,
     vwc1.company_name AS company_name,
-    vwc1.company_type_name AS company_type,
+   -- vwc1.company_type_name AS company_type,
+
+    CASE 
+    WHEN vwc1.company_type_id = 9 THEN 
+        CONCAT(
+            'Integrated Player (',
+            (
+                SELECT STRING_AGG(mapped.label, ', ' ORDER BY mapped.sort_order)
+                FROM (
+                    SELECT DISTINCT
+                        CASE 
+                            WHEN cr.company_role_shortname = 'GM' THEN 'Garment'
+                            WHEN cr.company_role_shortname = 'SPG' THEN 'Spinner'
+                            WHEN cr.company_role_shortname = 'FFM' THEN 'FFM'
+                            WHEN cr.company_role_shortname = 'GFM' THEN 'GFM'
+                            ELSE cr.company_role_shortname
+                        END AS label,
+                        CASE 
+                            WHEN cr.company_role_shortname = 'SPG' THEN 1
+                            WHEN cr.company_role_shortname = 'GFM' THEN 2
+                            WHEN cr.company_role_shortname = 'FFM' THEN 3
+                            WHEN cr.company_role_shortname = 'Garment' THEN 4
+                            ELSE 5
+                        END AS sort_order
+                    FROM company_roles_mapping crm
+                    JOIN company_roles cr ON cr.company_role_id = crm.company_role_id
+                    WHERE crm.company_key_id = o.supplier_company_key_id 
+                ) AS mapped
+            ),
+            ')'
+        )
+    ELSE vwc1.company_type_name
+END AS company_type,
+
     vwc1.latitude,
     vwc1.longitude,
     COUNT(DISTINCT o.order_id) AS total_orders
@@ -1379,7 +1446,8 @@ const getSupplierCompaniesForGeo = async (value) => {
     vwc1.company_name,
     vwc1.company_type_name,
     vwc1.latitude,
-    vwc1.longitude
+    vwc1.longitude,
+    vwc1.company_type_id
    
   ORDER BY total_orders DESC;
 

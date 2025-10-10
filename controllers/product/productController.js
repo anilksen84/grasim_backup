@@ -208,7 +208,7 @@ const getProductType = async (req, res) => {
             data: result,
         }
     )
-    logger.info("Product deleted with id : " + result.id)
+   // logger.info("Product deleted with id : " + result.id)
     logger.info(`${LoggerMessages.infoMessages.exited} getProductType`, { filepath: filePath })
 }
 const getProductUom = async (req, res) => {
