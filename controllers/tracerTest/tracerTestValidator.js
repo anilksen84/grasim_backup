@@ -64,6 +64,10 @@ const validateForCreateTRF = Joi.object().keys({
   productClassification: Joi.string().allow("", null).default("").trim(),
   finishFabricQuantity: Joi.number().allow("", null).default(0),
   comments: Joi.string().allow("", null).default("").trim(),
+  carpetBottomGround: Joi.string().allow("", null).default("").trim(),
+  warpWeftBottomGround: Joi.string().allow("", null).default("").trim(),
+  totalBlendCompositionCarpetRugs: Joi.string().allow("", null).default("").trim(),
+
 });
 
 // VALIDATOR FOR createTracerTest CONTROLLER FOR createTRFDocument SERVICE
@@ -139,6 +143,10 @@ const validateForEditTRF = Joi.object().keys({
   productClassification: Joi.string().allow("", null).default("").trim(),
   finishFabricQuantity: Joi.number().allow("", null).default(0),
   comments: Joi.string().allow("", null).default("").trim(),
+  status: Joi.string().allow("", null).default("").trim(),
+  carpetBottomGround: Joi.string().allow("", null).default("").trim(),
+  warpWeftBottomGround: Joi.string().allow("", null).default("").trim(),
+  totalBlendCompositionCarpetRugs: Joi.string().allow("", null).default("").trim(),
   plantName:Joi.string().allow("").default(""),
   status: Joi.string().allow("", null).default("").trim()
 });

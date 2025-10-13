@@ -170,7 +170,10 @@ const downloadTrfVcp = async (values) => {
       greige_fabric_manufacturer: resp[i].greige_fabric_manufacturer != "Others" ? resp[i].greige_fabric_manufacturer : ((resp[i].other_gfmname != "null") ? resp[i].greige_fabric_manufacturer + " - " + resp[i].other_gfmname : resp[i].greige_fabric_manufacturer + ""),
       spinner: resp[i].spinner != "Others" ? resp[i].spinner : ((resp[i].other_spinnername != "null") ? resp[i].spinner + " - " + resp[i].other_spinnername : resp[i].spinner + ""),
       claimed_composition: resp[i].claimed_composition != null ? resp[i].claimed_composition : "",
-      warp_weft: resp[i].warp_weft != null ? resp[i].warp_weft : "",
+      // warp_weft: resp[i].warp_weft != null ? resp[i].warp_weft : "",
+      warp_weft: resp[i].product_type_name === "Carpet/ Rugs"
+        ? `Upper Pile: ${resp[i].warp_weft || "N/A"} | Bottom Ground: ${resp[i].warp_weft_bottom_ground || "N/A"}`
+        : resp[i].warp_weft || "",
       fabric_gsm: resp[i].fabric_gsm != null ? resp[i].fabric_gsm : "",
       test_reference_number: resp[i].test_reference_number != null ? resp[i].test_reference_number : "",
       product_type_name: resp[i].product_type_name != null ? resp[i].product_type_name : "",
@@ -212,6 +215,10 @@ const downloadTrfVcp = async (values) => {
       product_classification: resp[i].product_classification != null ? resp[i].product_classification : "",
       finish_fabric_quantity: resp[i].finish_fabric_quantity != '' || resp[i].finish_fabric_quantity != null ? resp[i].finish_fabric_quantity : "",
       comments: resp[i].comments != null ? resp[i].comments : "",
+      carpet_bottom_ground: resp[i].carpet_bottom_ground != null ? resp[i].carpet_bottom_ground : "",
+      warp_weft_bottom_ground: resp[i].warp_weft_bottom_ground != null ? resp[i].warp_weft_bottom_ground : "",
+      total_blend_composition_carpet_rugs: resp[i].total_blend_composition_carpet_rugs != null ? resp[i].total_blend_composition_carpet_rugs : "",
+
     }
     resultArray.push(objValue)
   }
@@ -274,7 +281,10 @@ const downloadTrf = async (values) => {
       greige_fabric_manufacturer: resp[i].greige_fabric_manufacturer != "Others" ? resp[i].greige_fabric_manufacturer : ((resp[i].other_gfmname != "null") ? resp[i].greige_fabric_manufacturer + " - " + resp[i].other_gfmname : resp[i].greige_fabric_manufacturer + ""),
       spinner: resp[i].spinner != "Others" ? resp[i].spinner : ((resp[i].other_spinnername != "null") ? resp[i].spinner + " - " + resp[i].other_spinnername : resp[i].spinner + ""),
       claimed_composition: resp[i].claimed_composition != null ? resp[i].claimed_composition : "",
-      warp_weft: resp[i].warp_weft != null ? resp[i].warp_weft : "",
+      // warp_weft: resp[i].warp_weft != null ? resp[i].warp_weft : "",
+      warp_weft: resp[i].product_type_name === "Carpet/ Rugs"
+        ? `Upper Pile: ${resp[i].warp_weft || "N/A"} | Bottom Ground: ${resp[i].warp_weft_bottom_ground || "N/A"}`
+        : resp[i].warp_weft || "",
       fabric_gsm: resp[i].fabric_gsm != null ? resp[i].fabric_gsm : "",
       test_reference_number: resp[i].test_reference_number != null ? resp[i].test_reference_number : "",
       product_type_name: resp[i].product_type_name != null ? resp[i].product_type_name : "",
@@ -317,6 +327,9 @@ const downloadTrf = async (values) => {
       product_classification: resp[i].product_classification != null ? resp[i].product_classification : "",
       finish_fabric_quantity: resp[i].finish_fabric_quantity != '' || resp[i].finish_fabric_quantity != null ? resp[i].finish_fabric_quantity : "",
       comments: resp[i].comments != null ? resp[i].comments : "",
+      carpet_bottom_ground: resp[i].carpet_bottom_ground != null ? resp[i].carpet_bottom_ground : "",
+      warp_weft_bottom_ground: resp[i].warp_weft_bottom_ground != null ? resp[i].warp_weft_bottom_ground : "",
+      total_blend_composition_carpet_rugs: resp[i].total_blend_composition_carpet_rugs != null ? resp[i].total_blend_composition_carpet_rugs : "",
       revert_reason: resp[i].revert_reason != null ? resp[i].revert_reason : "",
       revert_date: resp[i].revert_date !=null ? resp[i].revert_date : "",
     }
@@ -368,7 +381,10 @@ const downloadBrandTrf = async (values) => {
       greige_fabric_manufacturer: resp[i].greige_fabric_manufacturer != "Others" ? resp[i].greige_fabric_manufacturer : ((resp[i].other_gfmname != "null") ? resp[i].greige_fabric_manufacturer + " - " + resp[i].other_gfmname : resp[i].greige_fabric_manufacturer + ""),
       spinner: resp[i].spinner != "Others" ? resp[i].spinner : ((resp[i].other_spinnername != "null") ? resp[i].spinner + " - " + resp[i].other_spinnername : resp[i].spinner + ""),
       claimed_composition: resp[i].claimed_composition != null ? resp[i].claimed_composition : "",
-      warp_weft: resp[i].warp_weft != null ? resp[i].warp_weft : "",
+      // warp_weft: resp[i].warp_weft != null ? resp[i].warp_weft : "",
+      warp_weft: resp[i].product_type_name === "Carpet/ Rugs"
+        ? `Upper Pile: ${resp[i].warp_weft || "N/A"} | Bottom Ground: ${resp[i].warp_weft_bottom_ground || "N/A"}`
+        : resp[i].warp_weft || "",
       sanitized_brandame: resp[i].sanitized_brandame != null ? resp[i].sanitized_brandame : '',
       fabric_gsm: resp[i].fabric_gsm != null ? resp[i].fabric_gsm : "",
       test_reference_number: resp[i].test_reference_number != null ? resp[i].test_reference_number : "",
@@ -411,6 +427,9 @@ const downloadBrandTrf = async (values) => {
       product_classification: resp[i].product_classification != null ? resp[i].product_classification : "",
       finish_fabric_quantity: resp[i].finish_fabric_quantity != '' || resp[i].finish_fabric_quantity != null ? resp[i].finish_fabric_quantity : "",
       comments: resp[i].comments != null ? resp[i].comments : "",
+      carpet_bottom_ground: resp[i].carpet_bottom_ground != null ? resp[i].carpet_bottom_ground : "",
+      warp_weft_bottom_ground: resp[i].warp_weft_bottom_ground != null ? resp[i].warp_weft_bottom_ground : "",
+      total_blend_composition_carpet_rugs: resp[i].total_blend_composition_carpet_rugs != null ? resp[i].total_blend_composition_carpet_rugs : "",
     }
     resultArray.push(objValue)
   }

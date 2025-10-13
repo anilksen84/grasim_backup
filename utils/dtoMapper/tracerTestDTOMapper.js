@@ -79,6 +79,9 @@ class tracerTestDTOMapper extends IDTOMapper {
     tracerTest.isRevert = data.is_revert;
     tracerTest.revertDate = data.revert_date;
     // tracerTest.warpWeftBlend = data.warp_weft_blend;
+    tracerTest.totalBlendCompositionCarpetRugs = data.total_blend_composition_carpet_rugs;
+    tracerTest.carpetBottomGround = data.carpet_bottom_ground;
+    tracerTest.warpWeftBottomGround = data.warp_weft_bottom_ground;
     if(data.claimed_composition_text1 === null ){
       data.claimed_composition_text1= ''
     }
