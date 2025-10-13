@@ -4880,6 +4880,8 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId, isDumm
                   });
               }              
                 // TO CHECK WHETHER THE ATTACHED LOT IS PERMISSIBLE OR NOT
+                // console.log("shipmentProduct?.product_type_id", shipmentProduct?.product_type_id)
+                // console.log("consumedProduct?.product_type_id", consumedProduct?.product_type_id)
                 if (consumedProduct?.product_type_id < shipmentProduct?.product_type_id || shipmentProduct?.product_type_id === 1 || companyTypeId === 7 || companyTypeId === 8) {
                   const stockLot = await shipmentDAO.getStockLotId({
                     receivedShipmentId: receivedShipmentId,
@@ -4897,6 +4899,10 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId, isDumm
                   } else {
                     let minBlendPercentage = shipmentProductMap?.blend_percentage === 100 ? 100 : shipmentProductMap?.blend_percentage - 2;
                     let maxBlendPercentage = shipmentProductMap?.blend_percentage === 100 ? 100 : shipmentProductMap?.blend_percentage + 2;
+                    // If consumed product is Yarn, permitting all the stock lots with blend ranging from -2% of blend % of the selected product to 100%.
+                    if (consumedProduct?.product_type_id === 2){
+                      maxBlendPercentage = 100;
+                    }
                     let shipmentProductLot = {};
                     let stockError = 0;
 
@@ -4943,7 +4949,7 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId, isDumm
                           stockError++;
                         } else if (shipmentProductMap?.product_classification !== consumedProduct?.product_classification && (consumedProduct?.product_classification === 4 || consumedProduct?.product_classification === 3)) { // IF BLOCK EXECUTES WHEN PRODUCT CLASSIFICATION DOESN'T MATCH.
                           // console.log(consumedProduct, "INSIDE 222 IF - ELSE", shipmentProductMap);
-                          err_message = `Row no # ${rowCount} Consumed Product does not fulfills the required specifications. Product classification of shipped product must match with the product classification of consumed product.`; // APPLICABLE ONLY IF CONSUMED PRODUCT IS EITHER FINISHED AND GREIGE.
+                          err_message = `Row no # ${rowCount} Consumed Product does not fulfill the required specifications. Product classification of shipped product must match with the product classification of consumed product.`; // APPLICABLE ONLY IF CONSUMED PRODUCT IS EITHER FINISHED AND GREIGE.
                           errors.push({ err_message });
                           stockError++;
                         } else {
@@ -4982,7 +4988,7 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId, isDumm
                               const isSubset = checkSubset(consumedProduct?.count_value, shippedProductCountValue, ',')
                               if (!isSubset) {
                                 // console.log("INSIDE 3 IF - ELSE IF KA IF");
-                                err_message = `Row no # ${rowCount} Consumed Product does not fulfills the required specifications in terms of count value.`;
+                                err_message = `Row no # ${rowCount} Consumed Product does not fulfill the required specifications in terms of count value.`;
                                 errors.push({ err_message });
                                 stockError++;
                               }
@@ -5022,17 +5028,22 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId, isDumm
                           shipmentProductLot = shipmentProductLots.find((product) => product.shipment_product_id === shipmentProductMap?.shipment_product_id);
                           // console.log("shipmentProductLot ISS", shipmentProductLot)
                           // console.log(stockLot[0], "consumedProduct ISS", consumedProduct)
+                          if(shipmentProductLot  !== undefined && consumedProduct?.product_type_id === 2){ // TO ALLOW USER TO ATTACH STOCK LOTS BETWEEN +/-2 BLEND% OF FIRST CONSUMED PRODUCT IN CASES WHERE CONSUMED PRODUCT IS YARN.
+                            minBlendPercentage = shipmentProductMap?.blend_percentage === 100 ? 100 : ((shipmentProductMap?.blend_percentage - 2) === shipmentProductLot?.consumed_blend_percentage ? shipmentProductMap?.blend_percentage - 2 : shipmentProductLot?.consumed_blend_percentage - 2);
+                            maxBlendPercentage = shipmentProductLot?.consumed_blend_percentage + 2;
+                          }
                           if (shipmentProductLot !== undefined && shipmentProductLot?.consumed_product_type_id !== consumedProduct?.product_type_id) {
                             err_message = `Row no # ${rowCount} Please ensure that the consumed product type is same for all stock lots attached to a single product in a shipment.`;
                             errors.push({ err_message });
                             stockError++;
                           } else if (consumedProduct?.product_type_id !== 1) { // SINCE BLEND PERCENTAGE OF FIBER PRODUCT IS ALWAYS 100.
-                            if (shipmentProductLot !== undefined && shipmentProductLot?.consumed_blend_percentage === 100 && stockLot[0]?.blend_percentage !== 100) {
-                              err_message = `Row no # ${rowCount} Consumed Product does not fulfills the required specifications. Please ensure that the consumed product is present at 100 blend % in inventory.`;
+                            if (shipmentProductMap?.blend_percentage === 100 && stockLot[0]?.blend_percentage !== 100) {
+                              err_message = `Row no # ${rowCount} Consumed Product does not fulfill the required specifications. Please ensure that the consumed product is present at 100 blend % in inventory.`;
                               errors.push({ err_message });
                               stockError++;
-                            } else if (shipmentProductLot !== undefined && shipmentProductLot?.consumed_blend_percentage !== 100 && (stockLot[0]?.blend_percentage > maxBlendPercentage || stockLot[0]?.blend_percentage < minBlendPercentage)) {
-                              err_message = `Row no # ${rowCount} Consumed Product does not fulfills the required specifications. Please ensure that consumed product blend % is in the range of +2 or -2 of blend % of shipped product.`;
+                            } else if (shipmentProductLot !== undefined && (stockLot[0]?.blend_percentage > maxBlendPercentage || stockLot[0]?.blend_percentage < minBlendPercentage)) {
+                              err_message = consumedProduct?.product_type_id !== 2 ? `Row no # ${rowCount} Consumed Product does not fulfill the required specifications. Stock lots with only blend percentage between +/-2% of the shipped product will be allowed`
+                              : `Row no # ${rowCount} Consumed Product does not fulfill the required specifications. After selecting the first stock lot, additional stock lot with only blend percentage between +/-2% of the first stock lot will be allowed.`;
                               errors.push({ err_message });
                               stockError++;
                             }
@@ -5041,16 +5052,16 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId, isDumm
                       }
                     }
 
-                    if (consumedProduct?.product_type_id === 2 && ((stockLot[0]?.blend_percentage > maxBlendPercentage && stockLot[0]?.blend_percentage !== 100) || stockLot[0]?.blend_percentage < minBlendPercentage)) {
+                    if (shipmentProductLot === undefined && consumedProduct?.product_type_id === 2 && ((stockLot[0]?.blend_percentage > maxBlendPercentage && stockLot[0]?.blend_percentage !== 100) || stockLot[0]?.blend_percentage < minBlendPercentage)) {
                       // console.log("INSIDE 5 IF - ELSE stockLot[0] is", stockLot[0]);
-                      // TO ALLOW USER TO ATTACH STOCK WITH EITHER 100 % OR +,-2 BLEND% OF SHIPPED PRODUCT FOR THE FIRST TIME IN CASE OF GREIGE PRODUCT
-                      err_message = `Row no # ${rowCount} Consumed Product does not fulfills the required specifications. Please ensure that the consumed product blend % is present at either 100% or in the range of +2 or -2 of blend % of shipped product.`;
+                      // TO ALLOW USER TO ATTACH STOCK LOTS BETWEEN BLEND% OF SHIPPED PRODUCT -2 TO 100% FOR THE FIRST TIME IN CASES WHERE CONSUMED PRODUCT IS YARN.
+                      err_message = `Row no # ${rowCount} Consumed Product does not fulfill the required specifications. Stock lots with only blend percentage between -2% of the shipped product to 100% will be allowed.`;
                       errors.push({ err_message });
                       stockError++;
                     } else if ((consumedProduct?.product_type_id === 3 || consumedProduct?.product_type_id === 4) && (stockLot[0]?.blend_percentage > maxBlendPercentage || stockLot[0]?.blend_percentage < minBlendPercentage)) {
                       // TO ALLOW USER TO ATTACH STOCK WITH +,-2 BLEND% OF SHIPPED PRODUCT FOR THE FIRST TIME IN CASE OF FINISHED OR GARMENT PRODUCT
                       // console.log("INSIDE 6 IF - ELSE");
-                      err_message = `Row no # ${rowCount} Consumed Product does not fulfills the required specifications. Consumed product blend % must be in the range of +2 or -2 of blend % of shipped product.`;
+                      err_message = `Row no # ${rowCount} Consumed Product does not fulfill the required specifications. Stock lots with only blend percentage between +/-2% of the shipped product will be allowed`;
                       errors.push({ err_message });
                       stockError++;
                     } else {
@@ -5199,7 +5210,7 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId, isDumm
         if(!isAllBirlafibrePresent){
           err_message = `Row no # ${row_count} Please attach atleast one lot in Consumed Product for each birla fibre present in the shipment Product.`;
           errors.push({ err_message });
-          stockError++;
+          // stockError++;
         }
         
     }
