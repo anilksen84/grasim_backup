@@ -103,7 +103,7 @@ const getSanitizedOtherBrandName = async (values) => {
 
 //DAO to get all Tracer TRF (Marketing and Lab Team)
 const getAllTracerTRF = async (values) => {
-  console.log("hhhhhhhhhhhhhhhhhhhhhhhhhhhhhh", values)
+  // console.log("hhhhhhhhhhhhhhhhhhhhhhhhhhhhhh", values)
   const allTracerTRFData = await sequelize.query(
     `
   SELECT
@@ -144,6 +144,9 @@ const getAllTracerTRF = async (values) => {
     tracer_trf.spinner,
     tracer_trf.other_spinnername,
     tracer_trf.claimed_composition,
+    tracer_trf.carpet_bottom_ground,
+    tracer_trf.warp_weft_bottom_ground,
+    tracer_trf.total_blend_composition_carpet_rugs,
     tracer_trf.warp_weft,
     tracer_trf.fabric_gsm,
     tracer_trf.warp_weft_width,
@@ -329,6 +332,9 @@ const getTracerTRFListForNonBrand = async (values) => {
       tracer_trf.greige_fabric_manufacturer,
       tracer_trf.spinner,
       tracer_trf.claimed_composition,
+      tracer_trf.carpet_bottom_ground,
+      tracer_trf.warp_weft_bottom_ground,
+      tracer_trf.total_blend_composition_carpet_rugs,
       tracer_trf.warp_weft,
       tracer_trf.fabric_gsm,
       tracer_trf.courier_id, 
@@ -803,6 +809,9 @@ const getTrfByTracerId = async (values) => {
   tracer_trf.invoice_number,
   tracer_trf.tested_by,
   tracer_trf.warp_weft_blend,
+  tracer_trf.carpet_bottom_ground,
+  tracer_trf.warp_weft_bottom_ground,
+  tracer_trf.total_blend_composition_carpet_rugs,
   tracer_trf.warp_weft_c, 
   tracer_trf.warp_weft_width, 
   tracer_trf.product_details,
@@ -1203,6 +1212,9 @@ const uspGetDownloadTrfVcp = async (values) => {
         tracer_trf.yarn_type,
         tracer_trf.other_courier_name,
         tracer_trf.waybill_number,
+        tracer_trf.carpet_bottom_ground,
+        tracer_trf.warp_weft_bottom_ground,
+        tracer_trf.total_blend_composition_carpet_rugs,
          (CASE 
             WHEN (tracer_trf.is_submitted = 1 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0) THEN 'Submitted'
             WHEN (tracer_trf.is_submitted = 0 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0) THEN 'Pending'
@@ -1351,6 +1363,9 @@ const getTracerTRFListForBrand = async (values) => {
     tracer_trf.greige_fabric_manufacturer,
     tracer_trf.spinner,
     tracer_trf.claimed_composition,
+    tracer_trf.carpet_bottom_ground,
+    tracer_trf.warp_weft_bottom_ground,
+    tracer_trf.total_blend_composition_carpet_rugs,
     tracer_trf.warp_weft,
     tracer_trf.fabric_gsm,
     tracer_trf.courier_id, 
@@ -1514,6 +1529,9 @@ const downloadBrandTrf = async (values) => {
     tracer_trf.product_classification,
     tracer_trf.comments,
     tracer_trf.finish_fabric_quantity,
+    tracer_trf.carpet_bottom_ground,
+    tracer_trf.warp_weft_bottom_ground,
+    tracer_trf.total_blend_composition_carpet_rugs,
     --tracer_trf.created_date,
     TO_CHAR(tracer_trf.created_date, 'DD-MON-YYYY') as created_date,
     --tracer_trf.shortlist_date,
@@ -1635,7 +1653,7 @@ OR $trfStatus:: varchar = 'Rejected' AND tracer_trf.is_submitted = 1 AND tracer_
 }
 // DAO for Download TRF
 const downloadTrf = async (values) => {
-  console.log("vvvvvvvvvvvvvvvvvvvvv", values)
+  // console.log("vvvvvvvvvvvvvvvvvvvvv", values)
   const resp = await sequelize.query(
     `SELECT
   ROW_NUMBER() OVER (ORDER BY ttf.trf_id DESC) AS sno,
@@ -1703,6 +1721,9 @@ const downloadTrf = async (values) => {
   ttf.other_claimed_composition_text4,
   ttf.product_classification,
   ttf.comments,
+  ttf.carpet_bottom_ground,
+  ttf.warp_weft_bottom_ground,
+  ttf.total_blend_composition_carpet_rugs,
   ttf.finish_fabric_quantity,
   ttf.revert_reason,
   TO_CHAR(ttf.revert_date :: DATE, 'DD-MON-YYYY') as revert_date,
@@ -1907,11 +1928,11 @@ const createTRF = async (values) => {
   (trf_id,invoice_number,company_name,company_address,birla_fibre, product_type_id, fabric_order_number, brand_name,sanitized_brandame,other_brandname, sample_batch_no, garmenter, other_garmentname,finished_fabric_manufacturer,other_ffmname,
     greige_fabric_manufacturer,other_gfmname, spinner,other_spinnername, claimed_composition, warp_weft, fabric_gsm , company_key_id,created_by,tracer_region, production_date, product_details,notify_users_email,reference_no,claimed_composition1,
     claimed_composition2,claimed_composition3,claimed_composition4,claimed_composition_text1,claimed_composition_text2,claimed_composition_text3,claimed_composition_text4,other_claimed_composition_text1,other_claimed_composition_text2,other_claimed_composition_text3,
-    other_claimed_composition_text4,warp_weft_blend,warp_weft_c,warp_weft_width,yarn_type,from_date, save_as_draft, product_classification,finish_fabric_quantity,comments)
+    other_claimed_composition_text4,warp_weft_blend,total_blend_composition_carpet_rugs,carpet_bottom_ground,warp_weft_bottom_ground,warp_weft_c,warp_weft_width,yarn_type,from_date, save_as_draft, product_classification,finish_fabric_quantity,comments)
   VALUES ($trf_id, $invoice_number, $company_name,  COALESCE($company_address,(SELECT company_address from company where company_id = $company_key_id)), $birla_fibre, $product_type_id , $fabric_order_number , $brand_name ,$sanitized_brandame, $other_brandname ,
     $sample_batch_no, $garmenter , $other_garmentname,$finished_fabric_manufacturer,$other_ffmname, $greige_fabric_manufacturer, $other_gfmname, $spinner ,$other_spinnername , $claimed_composition , $warp_weft , $fabric_gsm  , $company_key_id, $created_by,$tracer_region,$production_date,$product_details,$notify_users_email,$reference_no,
     $claimed_composition1,$claimed_composition2,$claimed_composition3,$claimed_composition4,$claimed_composition_text1,$claimed_composition_text2,$claimed_composition_text3,$claimed_composition_text4,
-    $other_claimed_composition_text1,$other_claimed_composition_text2,$other_claimed_composition_text3,$other_claimed_composition_text4,$warp_weft_blend,$warp_weft_c,$warp_weft_width,$yarn_type,$from_date, $save_as_draft, $product_classification,$finish_fabric_quantity,$comments);`,
+    $other_claimed_composition_text1,$other_claimed_composition_text2,$other_claimed_composition_text3,$other_claimed_composition_text4,$warp_weft_blend,$total_blend_composition_carpet_rugs,$carpet_bottom_ground,$warp_weft_bottom_ground,$warp_weft_c,$warp_weft_width,$yarn_type,$from_date, $save_as_draft, $product_classification,$finish_fabric_quantity,$comments);`,
     {
       type: QueryTypes.INSERT,
       bind: values,
@@ -1947,7 +1968,8 @@ const duplicateTrf = async (values) => {
       claimed_composition_text1, claimed_composition_text2, claimed_composition_text3, claimed_composition_text4, 
       other_claimed_composition_text1, other_claimed_composition_text2, other_claimed_composition_text3, 
       other_claimed_composition_text4, warp_weft_blend, warp_weft_width, warp_weft_c, yarn_type, 
-      from_date, save_as_draft, is_save_as_draft_delete, save_as_draft_delete_date, product_classification, finish_fabric_quantity, comments
+      from_date, save_as_draft, is_save_as_draft_delete, save_as_draft_delete_date, product_classification, finish_fabric_quantity, comments,
+      carpet_bottom_ground, warp_weft_bottom_ground, total_blend_composition_carpet_rugs
     )
     SELECT 
       (SELECT MAX(trf_id) FROM tracer_trf) + 1, company_name, company_address, reference_courier_id, 
@@ -1962,7 +1984,7 @@ const duplicateTrf = async (values) => {
       claimed_composition_text1, claimed_composition_text2, claimed_composition_text3, claimed_composition_text4, 
       other_claimed_composition_text1, other_claimed_composition_text2, other_claimed_composition_text3, 
       other_claimed_composition_text4, warp_weft_blend, warp_weft_width, warp_weft_c, yarn_type, 
-      NULL, 1, 0, NULL, product_classification, finish_fabric_quantity, comments
+      NULL, 1, 0, NULL, product_classification, finish_fabric_quantity, comments, carpet_bottom_ground, warp_weft_bottom_ground, total_blend_composition_carpet_rugs
     FROM tracer_trf
     WHERE trf_id = $trf_id;`,
     {
@@ -1972,7 +1994,7 @@ const duplicateTrf = async (values) => {
   );
 };
 
-/*---------------------------DAO'S FOR UDATE---------------------------*/
+/*---------------------------DAO'S FOR UPDATE---------------------------*/
 
 //DAO to UPDATE a TRF details
 const editTRF = async (values) => {
@@ -2025,7 +2047,10 @@ const editTRF = async (values) => {
       is_submitted = 0,
       product_classification = $product_classification,
       comments = $comments,
-      finish_fabric_quantity = $finish_fabric_quantity
+      finish_fabric_quantity = $finish_fabric_quantity,
+      carpet_bottom_ground = $carpet_bottom_ground,
+      warp_weft_bottom_ground = $warp_weft_bottom_ground,
+      total_blend_composition_carpet_rugs = $total_blend_composition_carpet_rugs
     WHERE trf_id = $trf_id;`,
     {
       type: QueryTypes.UPDATE,
