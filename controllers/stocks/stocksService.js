@@ -119,7 +119,9 @@ const getStockLotsByShipmentProductId = async(results)=>{
       results.maxBlend = 100;
     }
   } else if(shipmentProduct?.selected_process.endsWith('SPG')){
-    results.productTypeId = 1
+      results.productTypeId = 1
+      results.minBlend = 100;
+      results.maxBlend = 100;
   } else {
     results.productTypeId = shipmentProduct.product_type_id === 2 || shipmentProduct.product_type_id === 3 || shipmentProduct.product_type_id === 4 || shipmentProduct.product_type_id === 5 ? shipmentProduct.product_type_id - 1 : 0 ;
   }
