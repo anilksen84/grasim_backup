@@ -103,7 +103,7 @@ const uniqueSuppliersCount = async (value) => {
     COUNT(order_status) AS total_orders,
     COUNT(DISTINCT supplier_company_key_id) AS unique_supplier_count
 FROM orders
-WHERE order_company_key_id = $companyId AND is_deleted = 0 
+WHERE order_company_key_id = $companyId AND is_deleted = 0 and order_status != 'Partially Fulfilled'
 AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (orders.order_date >= CAST($fromDate::DATE AS DATE)  
 AND orders.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
@@ -118,7 +118,7 @@ GROUP BY order_status
 UNION ALL
 SELECT 'total_orders',COUNT(order_status),COUNT(DISTINCT supplier_company_key_id)
 FROM orders
-WHERE order_company_key_id = $companyId AND is_deleted = 0 
+WHERE order_company_key_id = $companyId AND is_deleted = 0 and order_status != 'Partially Fulfilled'
 AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (orders.order_date >= CAST($fromDate::DATE AS DATE)  
 AND orders.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))

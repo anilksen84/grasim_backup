@@ -41,6 +41,8 @@ const getSentOrdersRecords = async (results) => {
         return acc;
     }, {});
 
+   
+
     const obj2 = totalKnitsStatus.reduce((acc, curr) => {
         acc[curr.order_status] = curr;
         return acc;
@@ -99,7 +101,8 @@ const getSentOrdersRecords = async (results) => {
     obj1.total_orders.total_woven = (parseInt((obj1.Open && obj1.Open.total_woven)?obj1.Open.total_woven:0)  + parseInt((obj1.Placed && obj1.Placed.total_woven)?obj1.Placed.total_woven:0) + parseInt((obj1.Cancelled && obj1.Cancelled.total_woven)?obj1.Cancelled.total_woven:0) + parseInt((obj1.Fulfilled && obj1.Fulfilled.total_woven)?obj1.Fulfilled.total_woven:0) + parseInt((obj1[keyName] && obj1[keyName].total_woven)?obj1[keyName].total_woven:0));
     obj1.total_orders.woven_volume = (parseInt((obj1.Open && obj1.Open.woven_volume)?obj1.Open.woven_volume:0)  + parseInt((obj1.Placed && obj1.Placed.woven_volume)?obj1.Placed.woven_volume:0) + parseInt((obj1.Cancelled && obj1.Cancelled.woven_volume)?obj1.Cancelled.woven_volume:0) + parseInt((obj1.Fulfilled && obj1.Fulfilled.woven_volume)?obj1.Fulfilled.woven_volume:0) + parseInt((obj1[keyName] && obj1[keyName].woven_volume)?obj1[keyName].woven_volume:0));
     
-    const keys = ["total_orders", "Fulfilled", "Partially Fulfilled", "Placed", "Pending", "Open","Cancelled"];
+ // const keys = ["total_orders", "Fulfilled", "Partially Fulfilled", "Placed", "Pending", "Open","Cancelled"];
+    const keys = ["total_orders", "Fulfilled", "Placed", "Pending", "Open","Cancelled"];
     keys.forEach(key => {
         if (!obj1.hasOwnProperty(key)) {
             obj1[key] = {
@@ -149,7 +152,9 @@ const getSentOrdersRecords = async (results) => {
         }
     });
 
-   // console.log('birla',obj1)
+    console.log('birla111',obj1)
+
+    //delete obj1.keyName;
     
     const orderDTO = Object.values(obj1).map(order => new orderStatusMapper().map(order));
     const topBuyer = Object.values(getTopBuyerNames).map(order => new topBuyerSellerDTOMapper().map(order));
@@ -241,7 +246,8 @@ birlaWiseCountWithKintsWoven.forEach(({ product_classification,total_fibre_count
   };
 });
 
-
+delete orderStatusCount["Partially Fulfilled"];
+delete orderStatusCount["open"];
      
     return {
        

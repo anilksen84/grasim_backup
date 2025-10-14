@@ -16,7 +16,7 @@ class  OrderStatusDTOMapper extends IDTOMapper{
         const mappedObject = {};     
         
         if(orderData.order_status == 'total_orders'){ orderData.order_status = 'totalOrder'}
-        if(orderData.order_status == 'Partially Fulfilled'){ orderData.order_status = 'partiallyFulfilled'}
+      //  if(orderData.order_status == 'Partially Fulfilled'){ orderData.order_status = 'partiallyFulfilled'}
         if(orderData.order_status == 'Cancelled'){ orderData.order_status = 'cancelled'}
         if(orderData.order_status == 'Fulfilled'){ orderData.order_status = 'fulfilled'}
         if(orderData.order_status == 'Open'){ orderData.order_status = 'open'}
