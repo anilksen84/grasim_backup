@@ -70,6 +70,9 @@ class tracerTestEntityMapper extends IEntityMapper {
     tracerTestEntity.other_claimed_composition_text3 = data.otherClaimedCompositionText3;
     tracerTestEntity.other_claimed_composition_text4 = data.otherClaimedCompositionText4;
     tracerTestEntity.warp_weft_blend = data.warpWeftBlend;
+    tracerTestEntity.total_blend_composition_carpet_rugs = data.totalBlendCompositionCarpetRugs;
+    tracerTestEntity.carpet_bottom_ground = data.carpetBottomGround;
+    tracerTestEntity.warp_weft_bottom_ground = data.warpWeftBottomGround;
     tracerTestEntity.warp_weft_width = data.warpWeftWidth;
     tracerTestEntity.warp_weft_c = data.warpWeftConstruction;
     tracerTestEntity.yarn_type = data.yarnType;

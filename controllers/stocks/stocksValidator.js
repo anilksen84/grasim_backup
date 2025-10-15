@@ -31,6 +31,7 @@ const getStockLotsByShipmentProductId = Joi.object().keys({
     searchText: Joi.string().required().allow("").default("").trim(),
     pageSize : Joi.number().required(),
     pageNumber: Joi.number().required(),
+    blendPercentage: Joi.number().required(),
 }).options({abortEarly: false});
 
 export default {

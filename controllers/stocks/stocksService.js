@@ -97,13 +97,11 @@ const getStockLotsByShipmentProductId = async(results)=>{
   results.companyId= companyId;
 
   const shipmentProduct = await stocksDAO.getShipmentProductById(results.shipmentProductId)
-  const consumedBlendPercentage = await stocksDAO.getConsumedBlendPercentage(results.shipmentProductId)
   // console.log("shipmentProduct", shipmentProduct);
   results.minBlend = shipmentProduct?.blend_percentage === 100 ? 100 : shipmentProduct?.blend_percentage - 2;
   results.maxBlend = shipmentProduct?.blend_percentage === 100 ? 100 : shipmentProduct?.blend_percentage + 2;
   results.countValue = shipmentProduct?.count_value;
   results.productClassification = shipmentProduct?.product_classification;
-  results.consumedBlendPercentage = consumedBlendPercentage ? consumedBlendPercentage : null;
   results.shipmentProductTypeId = shipmentProduct?.product_type_id;
   results.birlaFibreName = shipmentProduct?.birla_fibre_name;
  
@@ -113,8 +111,17 @@ const getStockLotsByShipmentProductId = async(results)=>{
     results.productTypeId = 3
   } else if(shipmentProduct?.selected_process.endsWith('GFM')){
     results.productTypeId = 2
+    // If consumed product is Yarn, permitting all the stock lots with blend ranging from -2% of blend % of the selected product to 100%.
+    if(results.blendPercentage){
+      results.minBlend = shipmentProduct?.blend_percentage === 100 ? 100 : ((shipmentProduct?.blend_percentage - 2) === results.blendPercentage ? shipmentProduct?.blend_percentage - 2 : results.blendPercentage - 2);
+      results.maxBlend = results.blendPercentage + 2;
+    } else{
+      results.maxBlend = 100;
+    }
   } else if(shipmentProduct?.selected_process.endsWith('SPG')){
-    results.productTypeId = 1
+      results.productTypeId = 1
+      results.minBlend = 100;
+      results.maxBlend = 100;
   } else {
     results.productTypeId = shipmentProduct.product_type_id === 2 || shipmentProduct.product_type_id === 3 || shipmentProduct.product_type_id === 4 || shipmentProduct.product_type_id === 5 ? shipmentProduct.product_type_id - 1 : 0 ;
   }
