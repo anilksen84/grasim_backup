@@ -686,10 +686,14 @@ const createTRFDocument = async (values) => {
 
 //Service to duplicate TRF based on trf_id
 const duplicateTrf = async (values) => {
+  // Getting a new refernce as it was creating duplicacy while duplicating TRF
+  const referenceNo = await commonFunctions.getNewIdToInsert({ id_column_name: `reference_no`, table_name: `tracer_trf` });
+  values.referenceNo = (referenceNo[0].max) + 1;
+  await tracerTestDAO.duplicateTrf({ trf_id: values.trf_id , referenceNo:values.referenceNo });
   const trfId = await commonFunctions.getNewIdToInsert({ id_column_name: `trf_id`, table_name: `tracer_trf` });
-  await tracerTestDAO.duplicateTrf({ trf_id: values.trf_id });
-  values.trf_id = (trfId[0].max) + 1;
-  return values.trf_id;
+  values.d_trf_id = (trfId[0].max);
+  await tracerTestDAO.captureDuplicateTRF({ trf_id: values.trf_id, d_trf_id: values.d_trf_id })
+  return values.d_trf_id;
 };
 
 /*---------------------------PUT SERVICES---------------------------*/
@@ -864,9 +868,13 @@ const verifyTrf = async (values) => {
 //Service to Verify a TRF
 const trfVerify = async (value) => {
   console.log("HERE IN", value)
-  let nowDate = new Date();
-  let date = nowDate.getDate() + '' + (nowDate.getMonth() + 1) + '' + nowDate.getFullYear();
-  value.date = date
+  // let nowDate = new Date();
+  // let date = nowDate.getDate() + '' + (nowDate.getMonth() + 1) + '' + nowDate.getFullYear();
+  // value.date = date
+  const tracerTRFRegion = await tracerTestDAO.getTracerTRFRegion({ trf_id: value.trfId, company_key_id: value.companyKeyId }); //get tracer Region
+  const referenceNo = await tracerTestDAO.getTRFReferenceNumber({ trf_id: value.trfId, company_key_id: value.companyKeyId }); //get tracer Region
+  let todaysDate = new Date(); //get today's date
+  let todaysDateTemp = todaysDate.toISOString().split('T')
   const courierId = await tracerTestDAO.getCourierIdByTrfId(value);
   value.courierId = courierId[0].courier_id
   await tracerTestDAO.updateVerifiedByTrfId(value)
@@ -876,10 +884,12 @@ const trfVerify = async (value) => {
   value.isShortlisted = isShortlisted[0].count
   const tracerRegion = await tracerTestDAO.getTracerRegion(value)
   value.tracerRegion = tracerRegion[0].tracer_region
-  const referenceNo = await tracerTestDAO.getReferenceNO(value)
-  value.referenceNo = referenceNo[0].reference_no
-  const testReferenceNo = (value.tracerRegion + "/" + value.date + "/" + value.referenceNo);
-  value.testReferenceNo = testReferenceNo
+  // const referenceNo = await tracerTestDAO.getReferenceNO(value)
+  // value.referenceNo = referenceNo[0].reference_no
+  // const testReferenceNo = (value.tracerRegion + "/" + value.date + "/" + value.referenceNo);
+  const testReferenceNumber = `${tracerTRFRegion[0].tracer_region}/${todaysDateTemp[0].substring(8)}${todaysDateTemp[0].substring(5, 7)}${todaysDateTemp[0].substring(2, 4)}/${referenceNo[0].reference_no}`;
+  value.testReferenceNo = testReferenceNumber;
+  // value.testReferenceNo = testReferenceNo
   await tracerTestDAO.updateTestReferenceNo(value)
   if (value.isVerified != value.isShortlisted) {
     await tracerTestDAO.updateShortlistedStatus(value)
