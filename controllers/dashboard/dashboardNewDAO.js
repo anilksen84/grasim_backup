@@ -2,6 +2,7 @@ import sequelize from "../../config/config.js";
 import { QueryTypes } from 'sequelize';
 
 const getVolumeKnitsWovenSentOrders = async (value) => {
+    console.log('valueeeee',value)
     return await sequelize.query(`
         SELECT 
             o.order_status,
