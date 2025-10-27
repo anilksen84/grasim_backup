@@ -322,7 +322,7 @@ GROUP BY o.order_status;
 const uniqueSuppliersCountReceviedOrders = async (value) => {
     return await sequelize.query(`SELECT 
     order_status,
-    COUNT(order_status) AS total_orders,
+    COUNT(order_status) AS total_orders, 
     COUNT(DISTINCT order_company_key_id) AS unique_supplier_count
 FROM orders
 WHERE supplier_company_key_id = $companyId AND is_deleted = 0 
@@ -336,7 +336,7 @@ ${(value?.supplierType && value.supplierType > 0) ? " AND order_company_key_id I
 ${(value?.supplierName && value.supplierName != '') ? " AND order_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
 ${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND order_id IN (select op2.order_id FROM order_product op2  LEFT JOIN product p2 ON p2.product_id = op2.product_id WHERE op2.order_id = orders.order_id  AND op2.is_deleted = 0  AND p2.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,',')))" : ""}
 
-GROUP BY order_status
+GROUP BY order_status order_by order_status desc
 UNION ALL
 SELECT 'total_orders',COUNT(order_status),COUNT(DISTINCT order_company_key_id)
 FROM orders
@@ -350,6 +350,7 @@ ${(value?.blendPercentage && value.blendPercentage > 0) ? " AND order_id IN (sel
 ${(value?.supplierType && value.supplierType > 0) ? " AND order_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
 ${(value?.supplierName && value.supplierName != '') ? " AND order_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
 ${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND order_id IN (select op2.order_id FROM order_product op2  LEFT JOIN product p2 ON p2.product_id = op2.product_id WHERE op2.order_id = orders.order_id  AND op2.is_deleted = 0  AND p2.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,',')))" : ""}
+order_by order_status desc
  `,  {
         type: QueryTypes.SELECT,
         bind: value
