@@ -282,9 +282,9 @@ const transformed = [
         // knitsStatus: obj2,
         // wovenStatus: obj3,
        // birlaWiseCount:birlaStatusCount,
-       birlawiseKnitsCount:birlawiseKnitsCount,
+      // birlawiseKnitsCount:birlawiseKnitsCount,
        // birlawiseKnitsCount:birlaKnitStatusCount,
-        birlaWiseWovenCount:birlaWovenStatusCount,
+       // birlaWiseWovenCount:birlaWovenStatusCount,
        // topBuyers: topBuyer,
        // topSuppliers:topSeller
       };
