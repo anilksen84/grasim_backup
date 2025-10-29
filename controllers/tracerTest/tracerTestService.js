@@ -189,6 +189,7 @@ const downloadTrfVcp = async (values) => {
       reject_reason_text3: (reject_reason_text) ? reject_reason_text[2] : "",
       reject_remark: resp[i].reject_remark != null ? resp[i].reject_remark : "",
       not_verified_reason_text: resp[i].not_verified_reason_text != null ? resp[i].not_verified_reason_text : "",
+      cancelled_trf_reason_text: resp[i].cancelled_trf_reason_text != null ? resp[i].cancelled_trf_reason_text : "",
       sanitized_brandame: resp[i].sanitized_brandame != null ? resp[i].sanitized_brandame : "",
       warp_weft_blend: resp[i].warp_weft_blend != null ? resp[i].warp_weft_blend : "",
       warp_weft_c: resp[i].warp_weft_c != null ? resp[i].warp_weft_c : "",
@@ -301,6 +302,7 @@ const downloadTrf = async (values) => {
       reject_reason_text3: (reject_reason_text) ? reject_reason_text[2] : "",
       reject_remark: resp[i].reject_remark != null ? resp[i].reject_remark : "",
       not_verified_reason_text: resp[i].not_verified_reason_text != null ? resp[i].not_verified_reason_text : "",
+      cancelled_trf_reason_text: resp[i].cancelled_trf_reason_text != null ? resp[i].cancelled_trf_reason_text : "",
       sanitized_brandame: resp[i].sanitized_brandame != null ? resp[i].sanitized_brandame : "",
       warp_weft_blend: resp[i].warp_weft_blend != null ? resp[i].warp_weft_blend : "",
       warp_weft_c: resp[i].warp_weft_c != null ? resp[i].warp_weft_c : "",
@@ -401,6 +403,7 @@ const downloadBrandTrf = async (values) => {
       reject_reason_text3: (reject_reason_text) ? reject_reason_text[2] : "",
       reject_remark: resp[i].reject_remark != null ? resp[i].reject_remark : "",
       not_verified_reason_text: resp[i].not_verified_reason_text != null ? resp[i].not_verified_reason_text : "",
+      cancelled_trf_reason_text: resp[i].cancelled_trf_reason_text != null ? resp[i].cancelled_trf_reason_text : "",
       sanitized_brandame: resp[i].sanitized_brandame != null ? resp[i].sanitized_brandame : "",
       warp_weft_blend: resp[i].warp_weft_blend != null ? resp[i].warp_weft_blend : "",
       warp_weft_c: resp[i].warp_weft_c != null ? resp[i].warp_weft_c : "",
@@ -839,6 +842,13 @@ const notVerifyTracerTRF = async (values) => {
   return trfSubmitEmailData;
 }
 
+//Service for Marking TRF as Cancelled (Done by VCP itself)
+const cancelTRF = async (values) => {
+  await tracerTestDAO.cancelTRF({ cancelled_trf_reason_text: values.cancelled_trf_reason_text, modified_by: values.modified_by, trf_id: values.trf_id, company_key_id: values.company_key_id });
+  const trfSubmitEmailData = await tracerTestDAO.getTrfEmailData({ trf_id: values.trf_id }); //get  Email Data requied after sbmitting of TRF
+  return trfSubmitEmailData;
+}
+
 //Service for Marking TRF as Acknowledged (Done by Lab Team)
 const acknowledgeTracerTRF = async (values) => {
   await tracerTestDAO.acknowledgeTracerTRF({ comments: values.comments, trfId: values.trf_id });
@@ -1088,5 +1098,6 @@ export default {
   downloadFibrePlantMappingList,
   addFibrePlantMapping,
   fibrePlantStatus,
-  revertTracerTRF
+  revertTracerTRF,
+  cancelTRF
 }

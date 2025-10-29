@@ -1026,6 +1026,59 @@ const setTracerTestStatus = async (req, res) => {
       }
       successMessage = tracerTestMessage.success.notVerifiedTRFRecord;
       break;
+    
+    // Cancel TRF
+    case TRCER_TESTS.CANCEL_TRF:
+      console.log('Enter in cancel trf')
+      logger.info("Entering into the Cancel TRF Controller", {
+        errorContext: errorContext,
+      });
+      //append companyKeyID and userID from session
+      reqValues.companyKeyId = req.body.companyKeyId;
+      reqValues.cancelledTrfReasonText = req.body.cancelledTrfReasonText;
+      //Validate Data
+      validatorResult =
+        await tracerTestValidator.validatorForCancelTRF.validateAsync(
+          reqValues
+        );
+      //calling Entity mapper for Tracer Test Entity (to convert the keys from camel case to snake case)
+      requestData = new tracerTestEntityMapper().map(validatorResult);
+      //Service Call 
+      trfIdExistCount = await tracerTestService.checkExistTrf(requestData); //check is TRF doc alreday exists
+      if (trfIdExistCount[0].count != 0) {
+        responseData = await tracerTestService.cancelTRF(requestData); //If TRF exists then the submit TRF Service is called
+        //calling DTO mapper for Tracer Test Response Data (to convert the keys from snake case to camel case)
+        data = responseData.map((tracerTest) =>
+          new tracerTestDTOMapper().map(tracerTest)
+        );
+
+        // GET APPLICANT EMAIL IDS ALONG WITH THE ONES MENTIONED IN THE NOTIFY USER EMAILS
+        const emails = await tracerTestDAO.getApplicantEmailsForTRF({ id: validatorResult.trfId })
+        const emailLists = emails.map((email) => email.email)
+
+        // GET RM EMAILS
+        const rmEmails = await rmService.getRMUsersAndNotifyEmailsFromCompanyId(validatorResult.companyKeyId)
+        const emailData = {
+          cancelTrf: true,
+          subject: EMAIL_SUBJECTS.TRF_CANCELLED,
+          brandName: data[0].brandName,
+          invoiceNumber: data[0].invoiceNumber,
+          companyName: data[0].companyName,
+          courierId: data[0].courierId,
+          email: emailLists,
+          tracer_region: data[0].tracerRegion,
+          ccEmails: rmEmails,
+          cancelledTrfReasonText: data[0].cancelledTrfReasonText
+        }
+        emailController.sendEmail(emailData)
+      } else {
+        throw new apiError.APIError(
+          httpStatus.CONFLICT,
+          tracerTestMessage.error.trfNotExists
+        ); //If TRF does not exists throws error
+      }
+      successMessage = tracerTestMessage.success.cancelledTRFRecord;
+      break;
     case TRCER_TESTS.VERIFY:
       logger.info(`${LoggerMessages.infoMessages.entered}verifyTrf`, {
         errorContext: errorContext,
