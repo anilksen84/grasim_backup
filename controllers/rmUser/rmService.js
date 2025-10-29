@@ -348,7 +348,7 @@ const checkRMExistsWithSameName = async (value) => {
 
 // GET RM USERS EMAIL AND NOTIFY MAILS BY COMPANY ID
 const getRMUsersAndNotifyEmailsFromCompanyId = async (companyId, status, trfId) => {
-    console.log(companyId)
+    // console.log(companyId)
     let cId = companyId
     if (status == "reject" || status == "submit") {
         const idList = await companyDAO.getCompanyIdFromTrfId(trfId)

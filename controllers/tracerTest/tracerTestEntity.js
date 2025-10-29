@@ -48,6 +48,8 @@ class tracerTestEntity {
   reject_reason_text;
   reject_remark;
   not_verified_reason_text;
+  cancelled_trf_reason_text;
+  is_cancelled_trf;
   sanitized_brandame;
   claimed_composition1;
   claimed_composition2;
