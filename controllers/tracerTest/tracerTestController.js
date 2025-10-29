@@ -864,7 +864,7 @@ const setTracerTestStatus = async (req, res) => {
               tracer1 = "India lab :";
               address1 = "Grasim Industries Ltd."
               address2 = "Unit : Pulp & Fibre Innovation Center"
-              address3 = "Mr. Nilesh Waghmare"
+              address3 = "Mr. Ravi Patidar"
               address4 = "Plot No. 1 & 1-A/1, MIDC Taloja,"
               address5 = "Section NC-1 & NC-2,"
               address6 = "Taluka Panvel,"
