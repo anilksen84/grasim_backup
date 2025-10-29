@@ -56,6 +56,8 @@ class tracerTestEntityMapper extends IEntityMapper {
     tracerTestEntity.reject_reason_text = data.rejectReasonText;
     tracerTestEntity.reject_remark = data.rejectRemark;
     tracerTestEntity.not_verified_reason_text = data.notVerifiedReasonText;
+    tracerTestEntity.cancelled_trf_reason_text = data.cancelledTrfReasonText;
+    tracerTestEntity.is_cancelled_trf = data.isCancelledTrf;
     tracerTestEntity.sanitized_brandame = data.sanitizedBrandName;
     tracerTestEntity.claimed_composition1 = data.claimedComposition1;
     tracerTestEntity.claimed_composition2 = data.claimedComposition2;

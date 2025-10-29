@@ -59,6 +59,8 @@ class tracerTestDTOMapper extends IDTOMapper {
     tracerTest.rejectReasonText = data.reject_reason_text;
     tracerTest.rejectRemark = data.reject_remark;
     tracerTest.notVerifiedReasonText = data.not_verified_reason_text;
+    tracerTest.cancelledTrfReasonText = data.cancelled_trf_reason_text;
+    tracerTest.isCancelledTrf = data.is_cancelled_trf;
     tracerTest.sanitizedBrandName = data.sanitized_brandame;
     tracerTest.claimedComposition1 = data.claimed_composition1;
     tracerTest.claimedComposition2 = data.claimed_composition2;

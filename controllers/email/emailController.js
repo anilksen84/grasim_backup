@@ -129,6 +129,43 @@ const sendEmail = async (data) => {
                 };
             }
             break
+        // For Cancelled TRF
+        case EMAIL_SUBJECTS.TRF_CANCELLED:
+            let labEmail = "";
+            if (data.tracer_region === "India") {
+                labEmail = "labindia@marketing.com";
+                mailOptions = {
+                    to: data.email,
+                    from: '"Green Track" <greentrack@adityabirla.com>',
+                    cc: "gt.support@adityabirla.com," + `${labEmail},` + data?.ccEmails,
+                    subject: data.subject + data.courierId,
+                    // html: mustache.render(template, data),
+                    html: mustache.render(template, { ...data, imageSrc }),
+                    // attachments: [{
+                    //     filename: 'logo.png',
+                    //     path: `${__dirname}/../images/logo.png`,
+                    //     cid: 'logo1' //same cid value as in the html img src
+                    // }]
+                };
+            } else {
+                //  for china tracer region
+                labEmail = "labchina@marketing.com";
+                mailOptions = {
+                    to: data.email,
+                    from: '"Green Track" <greentrack@adityabirla.com>',
+                    cc: "gt.support@adityabirla.com," + `${labEmail},` + data?.ccEmails,
+                    subject: data.subject + data.courierId,
+                    // html: mustache.render(template, data),
+                    html: mustache.render(template, { ...data, imageSrc }),
+                    // attachments: [{
+                    //     filename: 'logo.png',
+                    //     path: `${__dirname}/../images/logo.png`,
+                    //     cid: 'logo1' //same cid value as in the html img src
+                    // }]
+                };
+            }
+            break
+        
         case EMAIL_SUBJECTS.TRF_SUBMITTED:
             if (data.tracerRegion === "India") {
                 mailOptions = {

@@ -1035,6 +1035,81 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
 																			
                                                                         </td>
                                                                         {{/rejectTrf}}
+
+                                                                        {{!-- SECTION 8 : FOR Cancelled TRF --}}
+                                                                        {{#cancelTrf}}
+                                                                        <td
+                                                                            style="
+                                                                                -moz-hyphens: auto;
+                                                                                -webkit-hyphens: auto;
+                                                                                border-collapse: collapse !important;
+                                                                                color: #222;
+                                                                                font-family: Helvetica, Arial, sans-serif;
+                                                                                font-size: 14px;
+                                                                                font-weight: 400;
+                                                                                hyphens: auto;
+                                                                                line-height: 19px;
+                                                                                margin: 0;
+                                                                                padding: 0 0 10px;
+                                                                                text-align: left;
+                                                                                vertical-align: top;
+                                                                                word-break: break-word;
+                                                                            "
+                                                                        >
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >
+                                                                                Dear User,
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >
+                                                                                Your Tracer Test application with Item / Article / Style no.: <b>{{invoiceNumber}}</b> | Brand Name: <b>{{brandName}}</b> against reference number <b>{{courierId}}</b> has been cancelled because of: <b>"{{cancelledTrfReasonText}}"</b> as per your request.<br /><br />
+                                                                                Please write to <a href="mailto:gt.support@adityabirla.com">gt.support@adityabirla.com</a> for any assistance.
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >   
+                                                                                Best Regards,<br />
+                                                                                GreenTrack™ team <br />
+                                                                                Birla Cellulose | Aditya Birla Group <br />
+                                                                                {{!-- <img src="cid:logo1" height = "42px" width ="179px"> --}}
+                                                                                <img src={{imageSrc}} height = "42px" width ="179px">
+                                                                                
+                                                                            </p>
+																			
+                                                                        </td>
+                                                                        {{/cancelTrf}}
                                                                         
                                                                         {{!-- SECTION 9 : FOR EMAILING REJECT REASON --}}
                                                                         {{#rejectreason}}
