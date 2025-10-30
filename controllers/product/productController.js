@@ -199,12 +199,15 @@ const deleteProduct = async (req, res) => {
 }
 
 const getProductType = async (req, res) => {
+    // console.log('we checked',req.user)
     logger.info(`${LoggerMessages.infoMessages.entered} getProductType`, { filepath: filePath })
     let result
     // this condition is to get producttypes for fiber-productType dropdown and for all other vcp's
     if (req.user.companyTypeId === 1)
         {
-            result = await productService.getProductTypeForFiberDropdown()
+            // This service will be called when the company type id is 1 i.e. Birla Cellulose.
+            // Also we are disabling the Platform Admin to create product of type - Carpet/ Rugs, even when this product is available for raising the TRF by the VCP.
+            result = await productService.getProductTypeForFiberDropdown(req.user)
         }else{
             result = await productService.getProductType()
         }
