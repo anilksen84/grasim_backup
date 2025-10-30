@@ -278,8 +278,9 @@ const getProductType = async () => {
 //function specifically to get producttype for fiber - producttype dropdown
 const getProductTypeForFiberDropdown = async (value) => {
     const data = await sequelize.query(
-        `SELECT product_type_id, product_type_name FROM product_type where product_type_id<=6 or product_type_id=10 and is_deleted=0 
+        `SELECT product_type_id, product_type_name FROM product_type where (product_type_id<=6 or product_type_id=10) and is_deleted=0
         ${(value?.isAdmin && value.isAdmin == true) ? " AND product_type_id != 10" : ""}
+        ${(value?.email && value.email == 'chen.tingting@adityabirla.com') ? " AND product_type_id not in (1,6) " : ""}
         ORDER BY product_type_name;`,
         {
             bind: value,

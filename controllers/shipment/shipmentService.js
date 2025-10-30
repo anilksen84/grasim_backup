@@ -2399,7 +2399,7 @@ const uploadProductServices = async (value, companyId, userId) => {
           errors.push({ err_message });
         } else {
           await shipmentDAO.insertProduct({
-            productName: data1[i].product_name,
+            productName: data1[i].product_name.trim(),
             product_description: data1[i].product_description,
             product_categorytype_id: getProductCategoryTypeId,
             product_uom: data1[i].product_unit,
