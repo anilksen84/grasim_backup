@@ -29,7 +29,7 @@ const getSentOrdersRecords = async (results) => {
     console.log('totalOrdersStatus',totalOrdersStatus)
     const totalKnitsStatus = (results?.productClassification == 'Woven') ? [] : await dashboardDAO.getSentOrderknitsStatus(results)
     const totalWovenStatus = (results?.productClassification == 'Knit') ? [] : await dashboardDAO.getSentOrderWovenStatus(results)
-    const totalNaStatus =  await dashboardDAO.getSentOrderNaStatus(results)
+    const totalNaStatus =  (results?.productClassification == 'Knit' || results?.productClassification == 'Woven') ? [] :await dashboardDAO.getSentOrderNaStatus(results)
     //const totalSuppliersCount = await dashboardDAO.uniqueSuppliersCount(results)
     const birlaWiseCount = await dashboardDAO.birlaFibreWiseCountSentOrders(results)
     const birlawiseKnitsCount = (results?.productClassification == 'Woven') ? [] : await dashboardDAO.birlaFibreWiseKnitsCountSentOrders(results)
@@ -337,6 +337,7 @@ const getReceivedOrdersRecords = async (results) => {
     console.log('totalOrdersStatus',totalOrdersStatus)
     const totalKnitsStatus = (results?.productClassification == 'Woven') ? [] : await dashboardDAO.getReceivedOrderknitsStatus(results)
     const totalWovenStatus = (results?.productClassification == 'Knit') ? [] : await dashboardDAO.getReceivedOrderWovenStatus(results)
+    const totalNaStatus =  (results?.productClassification == 'Knit' || results?.productClassification == 'Woven') ? [] :await dashboardDAO.getReceivedOrderNaStatus(results)
     //const totalSuppliersCount = await dashboardDAO.uniqueSuppliersCount(results)
     const birlaWiseCount = await dashboardDAO.birlaFibreWiseCountReceivedOrders(results)
     const birlawiseKnitsCount = (results?.productClassification == 'Woven') ? [] : await dashboardDAO.birlaFibreWiseKnitsCountSentOrders(results)
@@ -373,6 +374,11 @@ const getReceivedOrdersRecords = async (results) => {
         acc[curr.birla_fibre_name] = curr;
         return acc;
     }, {});
+
+    const obj71 = totalNaStatus.reduce((acc, curr) => {
+        acc[curr.order_status] = curr;
+        return acc;
+    }, {});
     
     Object.keys(obj2).forEach(key => {
         if (obj1[key]) {
@@ -389,6 +395,14 @@ const getReceivedOrdersRecords = async (results) => {
             obj1[key] = obj3[key];
         }
     });
+
+    Object.keys(obj71).forEach(key => {
+        if (obj1[key]) {
+            obj1[key] = { ...obj1[key], ...obj71[key] };
+        } else {
+            obj1[key] = obj71[key];
+        }
+    });
     const keyName = "Partially Fulfilled";
     obj1["Pending"] = {
         order_status: "Pending",
@@ -399,15 +413,27 @@ const getReceivedOrdersRecords = async (results) => {
         total_woven: (parseInt((obj1.Open && obj1.Open.total_woven)?obj1.Open.total_woven:0)  + parseInt((obj1.Placed && obj1.Placed.total_woven)?obj1.Placed.total_woven:0)),
         woven_volume: (parseInt((obj1.Open && obj1.Open.woven_volume)?obj1.Open.woven_volume:0)  + parseInt((obj1.Placed && obj1.Placed.woven_volume)?obj1.Placed.woven_volume:0)),
     };
+
+    obj1["TotalFulfilled"] = {
+        order_status: "fulfilled & Partially Fulfilled",
+        total_orders: parseInt((obj1.Fulfilled && obj1.Fulfilled.total_orders)?obj1.Fulfilled.total_orders:0) + parseInt((obj1[keyName] && obj1[keyName].total_orders)?obj1[keyName].total_orders:0),
+        unique_supplier_count: (parseInt((obj1.Fulfilled && obj1.Fulfilled.unique_supplier_count)?obj1.Fulfilled.unique_supplier_count:0)  + parseInt((obj1[keyName] && obj1[keyName].unique_supplier_count)?obj1[keyName].unique_supplier_count:0)),
+        total_knits: (parseInt((obj1.Fulfilled && obj1.Fulfilled.total_knits)?obj1.Fulfilled.total_knits:0)  + parseInt((obj1[keyName] && obj1[keyName].total_knits)?obj1[keyName].total_knits:0)),
+        knits_volume: (parseInt((obj1.Fulfilled && obj1.Fulfilled.knits_volume)?obj1.Fulfilled.knits_volume:0)  + parseInt((obj1[keyName] && obj1[keyName].knits_volume)?obj1[keyName].knits_volume:0)),
+        total_woven: (parseInt((obj1[keyName] && obj1[keyName].total_woven)?obj1[keyName].total_woven:0)  + parseInt((obj1.Fulfilled && obj1.Fulfilled.total_woven)?obj1.Fulfilled.total_woven:0)),
+        woven_volume: (parseInt((obj1.Fulfilled && obj1.Fulfilled.woven_volume)?obj1.Fulfilled.woven_volume:0)  + parseInt((obj1[keyName] && obj1[keyName].woven_volume)?obj1[keyName].woven_volume:0)),
+        total_na: (parseInt((obj1[keyName] && obj1[keyName].total_na)?obj1[keyName].total_na:0)  + parseInt((obj1.Fulfilled && obj1.Fulfilled.total_na)?obj1.Fulfilled.total_na:0)),
+        volume_na: (parseInt((obj1.Fulfilled && obj1.Fulfilled.volume_na)?obj1.Fulfilled.volume_na:0)  + parseInt((obj1[keyName] && obj1[keyName].volume_na)?obj1[keyName].volume_na:0)),
+    };
   //  console.log('checking2',obj1)
   //  console.log('checking6',parseInt((obj1.Open && obj1.Open.total_knits) ? obj1.Open.total_knits : 0))
 
-    obj1.total_orders.total_knits = parseInt((obj1.Open && obj1.Open.total_knits) ? obj1.Open.total_knits : 0)  + parseInt((obj1.Placed && obj1.Placed.total_knits)?obj1.Placed.total_knits:0) + parseInt((obj1.Cancelled && obj1.Cancelled.total_knits)?obj1.Cancelled.total_knits:0) + parseInt((obj1.Fulfilled && obj1.Fulfilled.total_knits)?obj1.Fulfilled.total_knits:0) + parseInt((obj1[keyName] && obj1[keyName].total_knits)?obj1[keyName].total_knits:0);
-    obj1.total_orders.knits_volume = parseInt((obj1.Open && obj1.Open.knits_volume)?obj1.Open.knits_volume:0)  + parseInt((obj1.Placed && obj1.Placed.knits_volume)?obj1.Placed.knits_volume:0) + parseInt((obj1.Cancelled && obj1.Cancelled.knits_volume)?obj1.Cancelled.knits_volume:0) + parseInt((obj1.Fulfilled && obj1.Fulfilled.knits_volume)?obj1.Fulfilled.knits_volume:0) + parseInt((obj1[keyName] && obj1[keyName].knits_volume)?obj1[keyName].knits_volume:0);
-    obj1.total_orders.total_woven = (parseInt((obj1.Open && obj1.Open.total_woven)?obj1.Open.total_woven:0)  + parseInt((obj1.Placed && obj1.Placed.total_woven)?obj1.Placed.total_woven:0) + parseInt((obj1.Cancelled && obj1.Cancelled.total_woven)?obj1.Cancelled.total_woven:0) + parseInt((obj1.Fulfilled && obj1.Fulfilled.total_woven)?obj1.Fulfilled.total_woven:0) + parseInt((obj1[keyName] && obj1[keyName].total_woven)?obj1[keyName].total_woven:0));
-    obj1.total_orders.woven_volume = (parseInt((obj1.Open && obj1.Open.woven_volume)?obj1.Open.woven_volume:0)  + parseInt((obj1.Placed && obj1.Placed.woven_volume)?obj1.Placed.woven_volume:0) + parseInt((obj1.Cancelled && obj1.Cancelled.woven_volume)?obj1.Cancelled.woven_volume:0) + parseInt((obj1.Fulfilled && obj1.Fulfilled.woven_volume)?obj1.Fulfilled.woven_volume:0) + parseInt((obj1[keyName] && obj1[keyName].woven_volume)?obj1[keyName].woven_volume:0));
+    // obj1.total_orders.total_knits = parseInt((obj1.Open && obj1.Open.total_knits) ? obj1.Open.total_knits : 0)  + parseInt((obj1.Placed && obj1.Placed.total_knits)?obj1.Placed.total_knits:0) + parseInt((obj1.Cancelled && obj1.Cancelled.total_knits)?obj1.Cancelled.total_knits:0) + parseInt((obj1.Fulfilled && obj1.Fulfilled.total_knits)?obj1.Fulfilled.total_knits:0) + parseInt((obj1[keyName] && obj1[keyName].total_knits)?obj1[keyName].total_knits:0);
+    // obj1.total_orders.knits_volume = parseInt((obj1.Open && obj1.Open.knits_volume)?obj1.Open.knits_volume:0)  + parseInt((obj1.Placed && obj1.Placed.knits_volume)?obj1.Placed.knits_volume:0) + parseInt((obj1.Cancelled && obj1.Cancelled.knits_volume)?obj1.Cancelled.knits_volume:0) + parseInt((obj1.Fulfilled && obj1.Fulfilled.knits_volume)?obj1.Fulfilled.knits_volume:0) + parseInt((obj1[keyName] && obj1[keyName].knits_volume)?obj1[keyName].knits_volume:0);
+    // obj1.total_orders.total_woven = (parseInt((obj1.Open && obj1.Open.total_woven)?obj1.Open.total_woven:0)  + parseInt((obj1.Placed && obj1.Placed.total_woven)?obj1.Placed.total_woven:0) + parseInt((obj1.Cancelled && obj1.Cancelled.total_woven)?obj1.Cancelled.total_woven:0) + parseInt((obj1.Fulfilled && obj1.Fulfilled.total_woven)?obj1.Fulfilled.total_woven:0) + parseInt((obj1[keyName] && obj1[keyName].total_woven)?obj1[keyName].total_woven:0));
+    // obj1.total_orders.woven_volume = (parseInt((obj1.Open && obj1.Open.woven_volume)?obj1.Open.woven_volume:0)  + parseInt((obj1.Placed && obj1.Placed.woven_volume)?obj1.Placed.woven_volume:0) + parseInt((obj1.Cancelled && obj1.Cancelled.woven_volume)?obj1.Cancelled.woven_volume:0) + parseInt((obj1.Fulfilled && obj1.Fulfilled.woven_volume)?obj1.Fulfilled.woven_volume:0) + parseInt((obj1[keyName] && obj1[keyName].woven_volume)?obj1[keyName].woven_volume:0));
     
-    const keys = ["total_orders", "Fulfilled", "Partially Fulfilled", "Placed", "Pending", "Open","Cancelled"];
+    const keys = [ "Fulfilled", "Placed", "Pending", "Open","Cancelled"];
     keys.forEach(key => {
         if (!obj1.hasOwnProperty(key)) {
             obj1[key] = {
@@ -499,6 +525,17 @@ const getReceivedOrdersRecords = async (results) => {
 
      // console.log('TotBuyer',topBuyersList)
 
+     if(results.productClassification) {
+        results.knitProdClass = 'Knit';
+        results.wovenProdClass = 'Woven';
+    } else if(results.productClassification == "Knit") {
+        results.knitProdClass = 'Knit';
+        results.wovenProdClass = '';
+    } else {
+        results.knitProdClass = 'Knit';
+        results.wovenProdClass = 'Woven';
+    }
+
 const orders  = await dashboardNewDAO.getVolumeKnitsWovenReceviedOrders(results)
 
 const groupedData = {};
@@ -519,7 +556,7 @@ orders.forEach(({ order_status,total_count, order_month,total_knits, knits_volum
   };
 });
 
-const birlaWiseCountWithKintsWoven  = await dashboardNewDAO.getBirlaWiseCountReceviedOrders(results)
+const birlaWiseCountWithKintsWoven  = await dashboardNewDAO.getBirlaWiseCountReceivedOrders(results)
 
 const groupedDataBirlaWise = {};
 
@@ -538,15 +575,44 @@ birlaWiseCountWithKintsWoven.forEach(({ product_classification,total_fibre_count
     // unique_supplier_count: unique_supplier_count
   };
 });
+
+delete orderStatusCount["Partially Fulfilled"];
+delete orderStatusCount["open"];
+delete orderStatusCount["totalOrder"];
+
+const orderedKeys = ["placed", "fulfilled & Partially Fulfilled", "pending", "cancelled"];
+
+const reorderedSentOrderCount = {};
+orderedKeys.forEach(key => {
+  reorderedSentOrderCount[key] = orderStatusCount[key];
+});
+
+const transformed = [
+    birlawiseKnitsCount.reduce((acc, item) => {
+      acc[item.birla_fibre_name] = item.knit_fibre_count;
+      return acc;
+    }, {})
+  ];
+
+  const transformed2 = [
+    birlaWiseWovenCount.reduce((acc, item) => {
+      acc[item.birla_fibre_name] = item.woven_fibre_count;
+      return acc;
+    }, {})
+  ];
+
+  groupedData.birlaFibreKnitsVolume = transformed
+  groupedData.birlaFibreWovenVolume = transformed2
     return {
        
         ordersStatus:orderStatusCount,
+        sentOrderGraph:groupedData,
         // knitsStatus: obj2,
         // wovenStatus: obj3,
         birlaWiseCount:birlaStatusCount,
       //  birlawiseKnitsCount:birlaKnitStatusCount,
-      birlawiseKnitsCount:birlawiseKnitsCount,
-        birlaWiseWovenCount:birlaWovenStatusCount,
+     // birlawiseKnitsCount:birlawiseKnitsCount,
+      ///  birlaWiseWovenCount:birlaWovenStatusCount,
         
       };
 }
