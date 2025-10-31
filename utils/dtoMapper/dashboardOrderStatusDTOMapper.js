@@ -18,9 +18,10 @@ class  OrderStatusDTOMapper extends IDTOMapper{
         if(orderData.order_status == 'total_orders'){ orderData.order_status = 'totalOrder'}
       //  if(orderData.order_status == 'Partially Fulfilled'){ orderData.order_status = 'partiallyFulfilled'}
         if(orderData.order_status == 'Cancelled'){ orderData.order_status = 'cancelled'}
-        if(orderData.order_status == 'Fulfilled'){ orderData.order_status = 'fulfilled & Partially Fulfilled'}
+        if(orderData.order_status == 'TotalFulfilled'){ orderData.order_status = 'fulfilled & Partially Fulfilled'}
         if(orderData.order_status == 'Open'){ orderData.order_status = 'open'}
         if(orderData.order_status == 'Pending'){ orderData.order_status = 'pending'}
+        if(orderData.order_status == 'Placed'){ orderData.order_status = 'placed'}
         if(orderData.order_status == 'Placed'){ orderData.order_status = 'placed'}
         
 
@@ -33,7 +34,9 @@ class  OrderStatusDTOMapper extends IDTOMapper{
                                 orderData.total_knits  ? orderData.total_knits : 0,
                                 orderData.knits_volume  ? orderData.knits_volume : 0,
                                 orderData.total_woven  ? orderData.total_woven : 0,
-                                orderData.woven_volume  ? orderData.woven_volume : 0
+                                orderData.woven_volume  ? orderData.woven_volume : 0,
+                                orderData.total_na  ? orderData.total_na : 0,
+                                orderData.volume_na  ? orderData.volume_na : 0
                 )
                     
     

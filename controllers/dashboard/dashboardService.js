@@ -29,6 +29,7 @@ const getSentOrdersRecords = async (results) => {
     console.log('totalOrdersStatus',totalOrdersStatus)
     const totalKnitsStatus = (results?.productClassification == 'Woven') ? [] : await dashboardDAO.getSentOrderknitsStatus(results)
     const totalWovenStatus = (results?.productClassification == 'Knit') ? [] : await dashboardDAO.getSentOrderWovenStatus(results)
+    const totalNaStatus =  await dashboardDAO.getSentOrderNaStatus(results)
     //const totalSuppliersCount = await dashboardDAO.uniqueSuppliersCount(results)
     const birlaWiseCount = await dashboardDAO.birlaFibreWiseCountSentOrders(results)
     const birlawiseKnitsCount = (results?.productClassification == 'Woven') ? [] : await dashboardDAO.birlaFibreWiseKnitsCountSentOrders(results)
@@ -52,6 +53,13 @@ const getSentOrdersRecords = async (results) => {
         acc[curr.order_status] = curr;
         return acc;
     }, {});
+
+    const obj71 = totalNaStatus.reduce((acc, curr) => {
+        acc[curr.order_status] = curr;
+        return acc;
+    }, {});
+
+    console.log('weHere',obj71)
 
     const obj4 = birlaWiseCount.reduce((acc, curr) => {
         acc[curr.birla_fibre_name] = curr;
@@ -83,6 +91,14 @@ const getSentOrdersRecords = async (results) => {
             obj1[key] = obj3[key];
         }
     });
+
+    Object.keys(obj71).forEach(key => {
+        if (obj1[key]) {
+            obj1[key] = { ...obj1[key], ...obj71[key] };
+        } else {
+            obj1[key] = obj71[key];
+        }
+    });
     const keyName = "Partially Fulfilled";
     obj1["Pending"] = {
         order_status: "Pending",
@@ -92,6 +108,22 @@ const getSentOrdersRecords = async (results) => {
         knits_volume: (parseInt((obj1.Open && obj1.Open.knits_volume)?obj1.Open.knits_volume:0)  + parseInt((obj1.Placed && obj1.Placed.knits_volume)?obj1.Placed.knits_volume:0)),
         total_woven: (parseInt((obj1.Open && obj1.Open.total_woven)?obj1.Open.total_woven:0)  + parseInt((obj1.Placed && obj1.Placed.total_woven)?obj1.Placed.total_woven:0)),
         woven_volume: (parseInt((obj1.Open && obj1.Open.woven_volume)?obj1.Open.woven_volume:0)  + parseInt((obj1.Placed && obj1.Placed.woven_volume)?obj1.Placed.woven_volume:0)),
+        total_na: (parseInt((obj1.Open && obj1.Open.total_na)?obj1.Open.total_na:0)  + parseInt((obj1.Placed && obj1.Placed.total_na)?obj1.Placed.total_na:0)),
+        volume_na: (parseInt((obj1.Open && obj1.Open.volume_na)?obj1.Open.volume_na:0)  + parseInt((obj1.Placed && obj1.Placed.volume_na)?obj1.Placed.volume_na:0)),
+    };
+
+    console.log('hhhhhhh',obj1)
+
+    obj1["TotalFulfilled"] = {
+        order_status: "fulfilled & Partially Fulfilled",
+        total_orders: parseInt((obj1.Fulfilled && obj1.Fulfilled.total_orders)?obj1.Fulfilled.total_orders:0) + parseInt((obj1[keyName] && obj1[keyName].total_orders)?obj1[keyName].total_orders:0),
+        unique_supplier_count: (parseInt((obj1.Fulfilled && obj1.Fulfilled.unique_supplier_count)?obj1.Fulfilled.unique_supplier_count:0)  + parseInt((obj1[keyName] && obj1[keyName].unique_supplier_count)?obj1[keyName].unique_supplier_count:0)),
+        total_knits: (parseInt((obj1.Fulfilled && obj1.Fulfilled.total_knits)?obj1.Fulfilled.total_knits:0)  + parseInt((obj1[keyName] && obj1[keyName].total_knits)?obj1[keyName].total_knits:0)),
+        knits_volume: (parseInt((obj1.Fulfilled && obj1.Fulfilled.knits_volume)?obj1.Fulfilled.knits_volume:0)  + parseInt((obj1[keyName] && obj1[keyName].knits_volume)?obj1[keyName].knits_volume:0)),
+        total_woven: (parseInt((obj1[keyName] && obj1[keyName].total_woven)?obj1[keyName].total_woven:0)  + parseInt((obj1.Fulfilled && obj1.Fulfilled.total_woven)?obj1.Fulfilled.total_woven:0)),
+        woven_volume: (parseInt((obj1.Fulfilled && obj1.Fulfilled.woven_volume)?obj1.Fulfilled.woven_volume:0)  + parseInt((obj1[keyName] && obj1[keyName].woven_volume)?obj1[keyName].woven_volume:0)),
+        total_na: (parseInt((obj1[keyName] && obj1[keyName].total_na)?obj1[keyName].total_na:0)  + parseInt((obj1.Fulfilled && obj1.Fulfilled.total_na)?obj1.Fulfilled.total_na:0)),
+        volume_na: (parseInt((obj1.Fulfilled && obj1.Fulfilled.volume_na)?obj1.Fulfilled.volume_na:0)  + parseInt((obj1[keyName] && obj1[keyName].volume_na)?obj1[keyName].volume_na:0)),
     };
   //  console.log('checking2',obj1)
   //  console.log('checking6',parseInt((obj1.Open && obj1.Open.total_knits) ? obj1.Open.total_knits : 0))
