@@ -308,8 +308,8 @@ const transformed = [
      
     return {
        
-        cardData:reorderedSentOrderCount,
-        garphData:groupedData,
+        cardsData:reorderedSentOrderCount,
+        graphsData:groupedData,
         //birlaWiseCount: groupedDataBirlaWise,
         // knitsStatus: obj2,
         // wovenStatus: obj3,
