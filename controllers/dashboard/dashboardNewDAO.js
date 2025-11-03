@@ -72,8 +72,8 @@ const getVolumeKnitsWovenSentOrders = async (value) => {
         LEFT JOIN order_product op ON op.order_id = o.order_id AND op.is_deleted = 0
         LEFT JOIN product p ON p.product_id = op.product_id
         ${value?.productClassification ? "AND p.product_classification = $productClassification" : ""}
-
-        WHERE o.order_company_key_id = 224 
+        
+        WHERE o.order_company_key_id = $companyId
           AND o.is_deleted = 0
           AND o.order_status != 'Cancelled'
           AND o.order_status != 'Open'
@@ -88,7 +88,7 @@ const getVolumeKnitsWovenSentOrders = async (value) => {
           ${value?.supplierType && value.supplierType > 0 ? " AND o.supplier_company_key_id IN (SELECT c.company_id FROM company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id WHERE ct.company_type_id = $supplierType)" : ""}
           ${value?.supplierName && value.supplierName !== '' ? " AND o.supplier_company_key_id = ANY (STRING_TO_ARRAY($supplierName::varchar, ',')::int[])" : ""}
           ${value?.birlaFibreName && value.birlaFibreName !== '' ? " AND o.order_id IN (SELECT op2.order_id FROM order_product op2 LEFT JOIN product p2 ON p2.product_id = op2.product_id WHERE op2.order_id = o.order_id AND op2.is_deleted = 0 AND p2.birla_fibre_name = ANY (STRING_TO_ARRAY($birlaFibreName::varchar, ',')))" : ""}
-
+          ${(value?.productType && value.productType > 0) ? " AND p.product_type_id = $productType" : ""}
         GROUP BY o.order_status,
             CASE 
                 WHEN $granularity = 'year' THEN TO_CHAR(DATE_TRUNC('year', o.order_date), 'YYYY')
