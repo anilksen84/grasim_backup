@@ -308,9 +308,9 @@ const transformed = [
      
     return {
        
-        sentOrderCount:reorderedSentOrderCount,
-        sentOrderGraph:groupedData,
-        birlaWiseCount: groupedDataBirlaWise,
+        cardData:reorderedSentOrderCount,
+        garphData:groupedData,
+        //birlaWiseCount: groupedDataBirlaWise,
         // knitsStatus: obj2,
         // wovenStatus: obj3,
        // birlaWiseCount:birlaStatusCount,
@@ -605,11 +605,11 @@ const transformed = [
   groupedData.birlaFibreWovenVolume = transformed2
     return {
        
-        ordersStatus:orderStatusCount,
-        sentOrderGraph:groupedData,
+        cardData:orderStatusCount,
+        graphData:groupedData,
         // knitsStatus: obj2,
         // wovenStatus: obj3,
-        birlaWiseCount:birlaStatusCount,
+       // birlaWiseCount:birlaStatusCount,
       //  birlawiseKnitsCount:birlaKnitStatusCount,
      // birlawiseKnitsCount:birlawiseKnitsCount,
       ///  birlaWiseWovenCount:birlaWovenStatusCount,
