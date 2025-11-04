@@ -2922,5 +2922,7 @@ export default {
   getMapping,
   revertTracerTRF,
   checkIsBirlaFibreActive,
-  captureDuplicateTRF
+  captureDuplicateTRF,
+  cancelTRF,
+  getApplicantEmailsForTRF
 };
