@@ -102,7 +102,7 @@ const getProductType = async () => {
     const products = await productDAO.getProductType()
     return products.map((product) => new ProductDTOMapper().map(product))
 }
-//function specifically to get producttype for fiber - producttype dropdown
+// function specifically to get producttype for fiber - producttype dropdown
 const getProductTypeForFiberDropdown = async (value) => {
     const products = await productDAO.getProductTypeForFiberDropdown(value)
     return products.map((product) => new ProductDTOMapper().map(product))
