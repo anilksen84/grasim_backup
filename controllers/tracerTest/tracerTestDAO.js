@@ -154,6 +154,8 @@ const getAllTracerTRF = async (values) => {
     tracer_trf.is_verified,
     tracer_trf.is_shortlisted,
     tracer_trf.is_rejected,
+    tracer_trf.is_cancelled_trf,
+    tracer_trf.cancelled_trf_reason_text,
     tracer_trf.is_reject_reason,
     tracer_trf.reject_reason_text,
     tracer_trf.reject_remark,
@@ -187,6 +189,7 @@ const getAllTracerTRF = async (values) => {
       WHEN (is_shortlisted = 1 AND is_verified = 1 AND is_rejected = 0 AND  is_reject_reason = 0) THEN 'Verified'
       WHEN (is_shortlisted = 1 AND is_verified = 0 AND is_rejected = 1 AND  is_reject_reason = 0) THEN 'Not Verified'
       WHEN (is_submitted = 1  AND  is_reject_reason = 1) THEN 'Rejected'
+      WHEN (is_submitted = 1 AND is_cancelled_trf = 1 AND  is_shortlisted = 0 AND  is_verified = 0 AND  is_rejected = 0 AND  is_reject_reason = 0) THEN 'Cancelled'
       ELSE 'Not Shortlisted'
   END) AS status
   FROM tracer_trf 
@@ -215,6 +218,7 @@ const getAllTracerTRF = async (values) => {
                     OR $trfStatus:: varchar = 'Verified' AND tracer_trf.is_verified = 1 AND tracer_trf.is_reject_reason = 0
                     OR $trfStatus:: varchar = 'Not Verified' AND tracer_trf.is_rejected = 1 AND tracer_trf.is_reject_reason = 0
                     OR $trfStatus:: varchar = 'Rejected' AND tracer_trf.is_submitted = 1 AND tracer_trf.is_reject_reason = 1 
+                    OR $trfStatus:: varchar = 'Cancelled' AND tracer_trf.is_submitted = 1 AND tracer_trf.is_cancelled_trf = 1 AND  tracer_trf.is_shortlisted = 0 AND  tracer_trf.is_verified = 0 AND  tracer_trf.is_rejected = 0 AND  tracer_trf.is_reject_reason = 0
             )
             AND (
             $fromDate :: varchar is null OR $toDate :: varchar is null OR $fromDate :: varchar = '' OR $toDate :: varchar = ''
@@ -277,6 +281,7 @@ const getRecordCountAllTracerTRF = async (values) => {
                     OR $trfStatus:: varchar = 'Verified' AND tracer_trf.is_verified = 1 AND tracer_trf.is_reject_reason = 0
                     OR $trfStatus:: varchar = 'Not Verified' AND tracer_trf.is_rejected = 1 AND tracer_trf.is_reject_reason = 0
                     OR $trfStatus:: varchar = 'Rejected' AND tracer_trf.is_submitted = 1 AND tracer_trf.is_reject_reason = 1  
+                    OR $trfStatus:: varchar = 'Cancelled' AND tracer_trf.is_submitted = 1 AND tracer_trf.is_cancelled_trf = 1 AND  tracer_trf.is_shortlisted = 0 AND  tracer_trf.is_verified = 0 AND  tracer_trf.is_rejected = 0 AND  tracer_trf.is_reject_reason = 0
             )
             AND (
             $fromDate :: varchar is null OR $toDate :: varchar is null OR $fromDate :: varchar = '' OR $toDate :: varchar = ''
@@ -351,6 +356,8 @@ const getTracerTRFListForNonBrand = async (values) => {
       tracer_trf.modified_by,
       tracer_trf.test_reference_number,
       tracer_trf.is_rejected,
+      tracer_trf.is_cancelled_trf,
+      tracer_trf.cancelled_trf_reason_text,
       tracer_trf.tracer_region,
       tracer_trf.notify_users_email,
       tracer_trf.fabric_order_number,
@@ -387,6 +394,7 @@ const getTracerTRFListForNonBrand = async (values) => {
       --bf.birla_fibre_id,
       (SELECT birla_fibre_id from birla_fibre_list WHERE fibre_name= tracer_trf.birla_fibre AND is_deleted = 0 limit 1) as birla_fibre_id,
       (CASE 
+        WHEN (tracer_trf.is_submitted = 1 AND tracer_trf.is_cancelled_trf = 1 AND  tracer_trf.is_shortlisted = 0 AND  tracer_trf.is_verified = 0 AND  tracer_trf.is_rejected = 0 AND  tracer_trf.is_reject_reason = 0) THEN 'Cancelled'
         WHEN ( tracer_trf.is_submitted = 1 AND  tracer_trf.is_shortlisted = 0 AND  tracer_trf.is_verified = 0 AND  tracer_trf.is_rejected = 0 AND  tracer_trf.is_reject_reason = 0) THEN 'Submitted'
         WHEN ( tracer_trf.is_submitted = 0 AND  tracer_trf.is_shortlisted = 0 AND  tracer_trf.is_verified = 0 AND  tracer_trf.is_rejected = 0 AND  tracer_trf.is_reject_reason = 0) THEN 'Pending'
         WHEN ( tracer_trf.is_shortlisted = 1 AND  tracer_trf.is_verified = 0 AND  tracer_trf.is_rejected = 0 AND  tracer_trf.is_reject_reason = 0) THEN 'Under Testing'
@@ -417,13 +425,14 @@ const getTracerTRFListForNonBrand = async (values) => {
                 OR tracer_trf.brand_name ILIKE concat('%', $searchText :: varchar, '%') 
                 )
                 AND (    $trfStatus:: varchar is null OR  $trfStatus:: varchar = ''          
-                OR $trfStatus:: varchar = 'Submitted' AND tracer_trf.is_submitted = 1  AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
+                OR $trfStatus:: varchar = 'Submitted' AND tracer_trf.is_submitted = 1  AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_cancelled_trf = 0
                 OR $trfStatus:: varchar = 'Pending' AND tracer_trf.is_submitted = 0 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
                 OR $trfStatus:: varchar = 'Under Testing' AND tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
                 OR $trfStatus:: varchar = 'Verified' AND tracer_trf.is_verified = 1 AND tracer_trf.is_reject_reason = 0
                 OR $trfStatus:: varchar = 'Not Verified' AND tracer_trf.is_rejected = 1 AND tracer_trf.is_reject_reason = 0
                 OR $trfStatus:: varchar = 'Rejected' AND tracer_trf.is_submitted = 1 AND tracer_trf.is_reject_reason = 1
-                                
+                OR $trfStatus:: varchar = 'Cancelled' AND tracer_trf.is_submitted = 1 AND tracer_trf.is_cancelled_trf = 1 AND  tracer_trf.is_shortlisted = 0 AND  tracer_trf.is_verified = 0 AND  tracer_trf.is_rejected = 0 AND  tracer_trf.is_reject_reason = 0
+
               )
           AND (
                 $fromDate :: varchar is null OR $toDate :: varchar is null OR $fromDate :: varchar = '' OR $toDate :: varchar = ''
@@ -470,13 +479,13 @@ const getTracerTRFCountForNonBrand = async (values) => {
                 OR tracer_trf.brand_name ILIKE concat('%', $searchText :: varchar, '%')   
                 )
                 AND (    $trfStatus:: varchar is null OR  $trfStatus:: varchar = ''          
-                  OR $trfStatus:: varchar = 'Submitted' AND tracer_trf.is_submitted = 1  AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
+                  OR $trfStatus:: varchar = 'Submitted' AND tracer_trf.is_submitted = 1  AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_cancelled_trf = 0
                   OR $trfStatus:: varchar = 'Pending' AND tracer_trf.is_submitted = 0 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
                   OR $trfStatus:: varchar = 'Under Testing' AND tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
                   OR $trfStatus:: varchar = 'Verified' AND tracer_trf.is_verified = 1 AND tracer_trf.is_reject_reason = 0
                   OR $trfStatus:: varchar = 'Not Verified' AND tracer_trf.is_rejected = 1 AND tracer_trf.is_reject_reason = 0
                   OR $trfStatus:: varchar = 'Rejected' AND tracer_trf.is_submitted = 1 AND tracer_trf.is_reject_reason = 1
-                                
+                  OR $trfStatus:: varchar = 'Cancelled' AND tracer_trf.is_submitted = 1 AND tracer_trf.is_cancelled_trf = 1 AND  tracer_trf.is_shortlisted = 0 AND  tracer_trf.is_verified = 0 AND  tracer_trf.is_rejected = 0 AND  tracer_trf.is_reject_reason = 0
               )
           AND (
                 $fromDate :: varchar is null OR $toDate :: varchar is null OR $fromDate :: varchar = '' OR $toDate :: varchar = ''
@@ -497,7 +506,7 @@ const getTracerTRFCountForNonBrand = async (values) => {
 //DAO to Fetch details required to send Email when TRF is deleted
 const getTrfEmailData = async (values) => {
   const trfRejectEmailData = await sequelize.query(
-    `SELECT invoice_number,company_name,courier_id,brand_name,tracer_region,company_key_id
+    `SELECT invoice_number,company_name,courier_id,brand_name,tracer_region,company_key_id, cancelled_trf_reason_text
       FROM tracer_trf 
       WHERE trf_id = $trf_id;`,
     {
@@ -619,6 +628,21 @@ const labEmails = async (values) => {
   SELECT email FROM users WHERE is_marketing_tracer=1 and is_deleted=0 and is_active= 1 and email not in ('tracer@marketing.com','shweta.tandyekkal@adityabirla.com','jiang.fang@adityabirla.com')
   UNION 
   SELECT email FROM users WHERE is_marketing_lab=1 and is_deleted=0 and is_active= 1 and email not in ('labindia@marketing.com','labchina@marketing.com','vinaya.ghodake@adityabirla.com','shweta.tandyekkal@adityabirla.com','jiang.fang@adityabirla.com','wan.qiaoyin@adityabirla.com','zhang.qun@adityabirla.com')
+  ;`,
+    {
+      bind: values,
+      type: QueryTypes.SELECT
+    })
+  return resp;
+}
+
+const getApplicantEmailsForTRF = async (values) => {
+  const resp = await sequelize.query(`SELECT (case when notify_users_email is not null then concat(email, ',', notify_users_email) 
+  else email end) as email
+  FROM users WHERE is_deleted=0 and is_active= 1 AND company_key_id IN 
+  (SELECT company_key_id FROM tracer_trf WHERE trf_id=$id)
+  UNION 
+  SELECT notify_users_email as email FROM tracer_trf WHERE trf_id=$id
   ;`,
     {
       bind: values,
@@ -1175,6 +1199,8 @@ const uspGetDownloadTrfVcp = async (values) => {
         tracer_trf.remarks,
         tracer_trf.is_deleted,
         tracer_trf.is_submitted, 
+        tracer_trf.is_cancelled_trf,
+        tracer_trf.cancelled_trf_reason_text,
         tracer_trf.company_key_id,
         TO_CHAR(tracer_trf.created_date, 'DD-MON-YYYY') as created_date,
        -- tracer_trf.created_date,
@@ -1216,6 +1242,7 @@ const uspGetDownloadTrfVcp = async (values) => {
         tracer_trf.warp_weft_bottom_ground,
         tracer_trf.total_blend_composition_carpet_rugs,
          (CASE 
+            WHEN (tracer_trf.is_submitted = 1 AND tracer_trf.is_cancelled_trf = 1 AND  tracer_trf.is_shortlisted = 0 AND  tracer_trf.is_verified = 0 AND  tracer_trf.is_rejected = 0 AND  tracer_trf.is_reject_reason = 0) THEN 'Cancelled'
             WHEN (tracer_trf.is_submitted = 1 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0) THEN 'Submitted'
             WHEN (tracer_trf.is_submitted = 0 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0) THEN 'Pending'
             WHEN (tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0) THEN 'Under Testing'
@@ -1254,7 +1281,7 @@ const uspGetDownloadTrfVcp = async (values) => {
 
                 AND (    $trfStatus:: varchar is null OR  $trfStatus:: varchar = ''          
 
-                OR $trfStatus:: varchar = 'Submitted' AND tracer_trf.is_submitted = 1  AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
+                OR $trfStatus:: varchar = 'Submitted' AND tracer_trf.is_submitted = 1  AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_cancelled_trf = 0
 
                 OR $trfStatus:: varchar = 'Pending' AND tracer_trf.is_submitted = 0 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
 
@@ -1266,7 +1293,7 @@ const uspGetDownloadTrfVcp = async (values) => {
 
                 OR $trfStatus:: varchar = 'Rejected' AND tracer_trf.is_submitted = 1 AND tracer_trf.is_reject_reason = 1
 
-                                
+                OR $trfStatus:: varchar = 'Cancelled' AND tracer_trf.is_submitted = 1 AND tracer_trf.is_cancelled_trf = 1 AND  tracer_trf.is_shortlisted = 0 AND  tracer_trf.is_verified = 0 AND  tracer_trf.is_rejected = 0 AND  tracer_trf.is_reject_reason = 0
 
               )
 
@@ -1372,6 +1399,8 @@ const getTracerTRFListForBrand = async (values) => {
     tracer_trf.is_verified,
     tracer_trf.is_rejected,
     tracer_trf.is_shortlisted,
+    tracer_trf.is_cancelled_trf,
+    tracer_trf.cancelled_trf_reason_text,
     tracer_trf.remarks,
     tracer_trf.is_deleted,
 	  tracer_trf.is_submitted, 
@@ -1407,6 +1436,7 @@ const getTracerTRFListForBrand = async (values) => {
     -- bf.birla_fibre_id,
     (SELECT birla_fibre_id from birla_fibre_list WHERE fibre_name= tracer_trf.birla_fibre AND is_deleted = 0 limit 1) as birla_fibre_id,
     (CASE 
+    WHEN (tracer_trf.is_submitted = 1 AND tracer_trf.is_cancelled_trf = 1 AND  tracer_trf.is_shortlisted = 0 AND  tracer_trf.is_verified = 0 AND  tracer_trf.is_rejected = 0 AND  tracer_trf.is_reject_reason = 0) THEN 'Cancelled'
 		WHEN (tracer_trf.is_submitted = 1 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0) THEN 'Submitted'
     WHEN (tracer_trf.is_submitted = 0 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0) THEN 'Pending'
 		WHEN (tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0) THEN 'Under Testing'
@@ -1439,12 +1469,13 @@ where tracer_trf.brand_name = (SELECT company_name FROM vw_companies WHERE compa
     OR tracer_trf.brand_name ILIKE concat('%', $searchText :: varchar, '%') 
 )
 AND (    $trfStatus:: varchar is null OR  $trfStatus:: varchar = ''          
-OR $trfStatus:: varchar = 'Submitted' AND tracer_trf.is_submitted = 1  AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
+OR $trfStatus:: varchar = 'Submitted' AND tracer_trf.is_submitted = 1  AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_cancelled_trf = 0
 OR $trfStatus:: varchar = 'Pending' AND tracer_trf.is_submitted = 0 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
 OR $trfStatus:: varchar = 'Under Testing' AND tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
 OR $trfStatus:: varchar = 'Verified' AND tracer_trf.is_verified = 1 AND tracer_trf.is_reject_reason = 0
 OR $trfStatus:: varchar = 'Not Verified' AND tracer_trf.is_rejected = 1 AND tracer_trf.is_reject_reason = 0
 OR $trfStatus:: varchar = 'Rejected' AND tracer_trf.is_submitted = 1 AND tracer_trf.is_reject_reason = 1
+OR $trfStatus:: varchar = 'Cancelled' AND tracer_trf.is_submitted = 1 AND tracer_trf.is_cancelled_trf = 1 AND  tracer_trf.is_shortlisted = 0 AND  tracer_trf.is_verified = 0 AND  tracer_trf.is_rejected = 0 AND  tracer_trf.is_reject_reason = 0
               
 )
   AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
@@ -1521,6 +1552,8 @@ const downloadBrandTrf = async (values) => {
     tracer_trf.reject_reason_text,
     tracer_trf.reject_remark,
     tracer_trf.not_verified_reason_text,
+    tracer_trf.is_cancelled_trf,
+    tracer_trf.cancelled_trf_reason_text,
 	  tracer_trf.warp_weft_blend,
 	  tracer_trf.warp_weft_c,  
 	  tracer_trf.warp_weft_width,
@@ -1545,6 +1578,7 @@ const downloadBrandTrf = async (values) => {
     --tracer_trf.production_date,
    -- tracer_trf.from_date,
     (CASE 
+    WHEN (tracer_trf.is_submitted = 1 AND tracer_trf.is_cancelled_trf = 1 AND  tracer_trf.is_shortlisted = 0 AND  tracer_trf.is_verified = 0 AND  tracer_trf.is_rejected = 0 AND  tracer_trf.is_reject_reason = 0) THEN 'Cancelled'
 		WHEN (tracer_trf.is_submitted = 1 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0) THEN 'Submitted'
     WHEN (tracer_trf.is_submitted = 0 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0) THEN 'Pending'
 		WHEN (tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0) THEN 'Under Testing'
@@ -1578,13 +1612,13 @@ where tracer_trf.brand_name = (SELECT company_name FROM vw_companies WHERE compa
     OR tracer_trf.brand_name ILIKE concat('%', $searchText :: varchar, '%') 
 )
 AND (    $trfStatus:: varchar is null OR  $trfStatus:: varchar = ''          
-OR $trfStatus:: varchar = 'Submitted' AND tracer_trf.is_submitted = 1  AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
+OR $trfStatus:: varchar = 'Submitted' AND tracer_trf.is_submitted = 1  AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_cancelled_trf = 0
 OR $trfStatus:: varchar = 'Pending' AND tracer_trf.is_submitted = 0 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
 OR $trfStatus:: varchar = 'Under Testing' AND tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
 OR $trfStatus:: varchar = 'Verified' AND tracer_trf.is_verified = 1 AND tracer_trf.is_reject_reason = 0
 OR $trfStatus:: varchar = 'Not Verified' AND tracer_trf.is_rejected = 1 AND tracer_trf.is_reject_reason = 0
 OR $trfStatus:: varchar = 'Rejected' AND tracer_trf.is_submitted = 1 AND tracer_trf.is_reject_reason = 1
-              
+OR $trfStatus:: varchar = 'Cancelled' AND tracer_trf.is_submitted = 1 AND tracer_trf.is_cancelled_trf = 1 AND  tracer_trf.is_shortlisted = 0 AND  tracer_trf.is_verified = 0 AND  tracer_trf.is_rejected = 0 AND  tracer_trf.is_reject_reason = 0
 )
   AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
     OR (
@@ -1630,12 +1664,13 @@ where tracer_trf.brand_name = (SELECT company_name FROM vw_companies WHERE compa
     OR tracer_trf.brand_name ILIKE concat('%', $searchText :: varchar, '%')    
 )
 AND (    $trfStatus:: varchar is null OR  $trfStatus:: varchar = ''          
-OR $trfStatus:: varchar = 'Submitted' AND tracer_trf.is_submitted = 1  AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
+OR $trfStatus:: varchar = 'Submitted' AND tracer_trf.is_submitted = 1  AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_cancelled_trf = 0
 OR $trfStatus:: varchar = 'Pending' AND tracer_trf.is_submitted = 0 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
 OR $trfStatus:: varchar = 'Under Testing' AND tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
 OR $trfStatus:: varchar = 'Verified' AND tracer_trf.is_verified = 1 AND tracer_trf.is_reject_reason = 0
 OR $trfStatus:: varchar = 'Not Verified' AND tracer_trf.is_rejected = 1 AND tracer_trf.is_reject_reason = 0
 OR $trfStatus:: varchar = 'Rejected' AND tracer_trf.is_submitted = 1 AND tracer_trf.is_reject_reason = 1
+OR $trfStatus:: varchar = 'Cancelled' AND tracer_trf.is_submitted = 1 AND tracer_trf.is_cancelled_trf = 1 AND  tracer_trf.is_shortlisted = 0 AND  tracer_trf.is_verified = 0 AND  tracer_trf.is_rejected = 0 AND  tracer_trf.is_reject_reason = 0
               
 )
   AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
@@ -1687,6 +1722,8 @@ const downloadTrf = async (values) => {
   ttf.remarks,
   ttf.reject_reason_text,
   ttf.not_verified_reason_text,
+  ttf.is_cancelled_trf,
+  ttf.cancelled_trf_reason_text,
   ttf.sanitized_brandame,
   ttf.reject_remark,
   ttf.is_deleted,
@@ -1741,6 +1778,7 @@ const downloadTrf = async (values) => {
   --ttf.from_date,
   TO_CHAR(ttf.from_date, 'DD-MON-YYYY') as from_date,
   (CASE 
+    WHEN (ttf.is_submitted = 1 AND ttf.is_cancelled_trf = 1 AND  ttf.is_shortlisted = 0 AND  ttf.is_verified = 0 AND  ttf.is_rejected = 0 AND  ttf.is_reject_reason = 0) THEN 'Cancelled'
     WHEN (ttf.is_shortlisted = 1 AND ttf.is_verified = 0 AND ttf.is_rejected = 0 AND  ttf.is_reject_reason = 0) THEN 'Shortlisted'
     WHEN (ttf.is_shortlisted = 1 AND ttf.is_verified = 1 AND ttf.is_rejected = 0 AND  ttf.is_reject_reason = 0) THEN 'Verified'
     WHEN (ttf.is_shortlisted = 1 AND ttf.is_verified = 0 AND ttf.is_rejected = 1 AND  ttf.is_reject_reason = 0) THEN 'Not Verified'
@@ -1776,6 +1814,7 @@ WHERE
                     OR $status:: varchar = 'Verified' AND ttf.is_verified = 1 AND ttf.is_reject_reason = 0
                     OR $status:: varchar = 'Not Verified' AND ttf.is_rejected = 1 AND ttf.is_reject_reason = 0
                     OR $status:: varchar = 'Rejected' AND ttf.is_submitted = 1 AND ttf.is_reject_reason = 1               
+                    OR $status:: varchar = 'Cancelled' AND ttf.is_submitted = 1 AND ttf.is_cancelled_trf = 1 AND  ttf.is_shortlisted = 0 AND  ttf.is_verified = 0 AND  ttf.is_rejected = 0 AND  ttf.is_reject_reason = 0
             )
   AND (
       $fromDate :: varchar is null OR $toDate :: varchar is null OR $fromDate :: varchar = '' OR $toDate :: varchar = ''
@@ -1817,7 +1856,7 @@ ORDER BY ttf.trf_id DESC ;`, {
 
 // DAO to get the count of the total Download TRFs
 const fetchRecordCountOfDownloadTrf = async (values) => {
-  console.log("sssssssssssss", values)
+  // console.log("sssssssssssss", values)
   const totalCount = await sequelize.query(`SELECT COUNT(*)
   FROM tracer_trf ttf
   INNER JOIN vw_companies vwc ON vwc.company_key_id = ttf.company_key_id
@@ -1835,6 +1874,7 @@ const fetchRecordCountOfDownloadTrf = async (values) => {
       AND ttf.created_date < DATE_ADD(CAST($toDate::varchar AS DATE), INTERVAL '1 DAY')
   )
     AND (    $status:: varchar is null OR $status:: varchar = ''          
+    OR $status:: varchar = 'Cancelled' AND ttf.is_submitted = 1 AND ttf.is_cancelled_trf = 1 AND  ttf.is_shortlisted = 0 AND  ttf.is_verified = 0 AND  ttf.is_rejected = 0 AND  ttf.is_reject_reason = 0
     OR $status:: varchar = 'Shortlisted' AND ttf.is_shortlisted = 1  AND ttf.is_verified = 0 AND ttf.is_rejected = 0 AND ttf.is_reject_reason = 0
     OR $status:: varchar = 'Not Shortlisted' AND ttf.is_shortlisted = 0 AND ttf.is_verified = 0 AND ttf.is_rejected = 0 AND  ttf.is_reject_reason = 0
     OR $status:: varchar = 'Verified' AND ttf.is_verified = 1 AND ttf.is_reject_reason = 0
@@ -2186,6 +2226,22 @@ const notVerifyTracerTRF = async (values) => {
         shortlist_date = now(),
         modified_by = $modified_by :: integer
 	  WHERE trf_id=$trf_id and company_key_id = $company_key_id;`,
+    {
+      type: QueryTypes.UPDATE,
+      bind: values,
+    }
+  );
+};
+
+//DAO for Marking TRF as Cancelled (Done by VCP itself)
+const cancelTRF = async (values) => {
+  await sequelize.query(
+    `UPDATE tracer_trf
+	  SET is_cancelled_trf = 1,
+        cancelled_trf_reason_text = $cancelled_trf_reason_text,
+        cancelled_trf_date = now(),
+        modified_by = $modified_by :: integer
+	  WHERE trf_id=$trf_id and company_key_id = $company_key_id`,
     {
       type: QueryTypes.UPDATE,
       bind: values,
@@ -2866,5 +2922,7 @@ export default {
   getMapping,
   revertTracerTRF,
   checkIsBirlaFibreActive,
-  captureDuplicateTRF
+  captureDuplicateTRF,
+  cancelTRF,
+  getApplicantEmailsForTRF
 };

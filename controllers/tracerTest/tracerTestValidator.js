@@ -276,6 +276,15 @@ const validateForNotVerifyTRF = Joi.object().keys({
   testedBy: Joi.number().required(),
   userId: Joi.number().required(),
 });
+
+// VALIDATOR FOR setTracerTestStatus CONTROLLER FOR cancelTRF SERVICE
+const validatorForCancelTRF = Joi.object().keys({
+  trfId: Joi.number().required(),
+  companyKeyId:Joi.number().required(),
+  cancelledTrfReasonText: Joi.string().required(),
+  userId: Joi.number().required(),
+});
+
 // VALIDATOR FOR setTracerTestStatus CONTROLLER FOR REVERT TRF SERVICE
 const validateForRevertTRF = Joi.object().keys({
   trfId: Joi.number().required(),
@@ -404,5 +413,6 @@ export default {
   validateForPlantNameStatus,
   validateForAddFIBREPlantName,
   validateForRevertTRF,
-  validateForFibrePlantNameStatus
+  validateForFibrePlantNameStatus,
+  validatorForCancelTRF
 };
