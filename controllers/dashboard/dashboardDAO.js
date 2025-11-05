@@ -1661,6 +1661,27 @@ END AS company_type,
         bind: value
     })
 }
+const getTracerTestRecords = async (value) => {
+    return await sequelize.query(`
+    SELECT 
+    -- o.trf_status,
+    COUNT(DISTINCT t.trf_id) AS totalTRF,
+    (CASE 
+        WHEN (is_shortlisted = 1 AND is_verified = 0 AND is_rejected = 0 AND  is_reject_reason = 0) THEN 'Shortlisted'
+        WHEN (is_shortlisted = 1 AND is_verified = 1 AND is_rejected = 0 AND  is_reject_reason = 0) THEN 'Verified'
+        WHEN (is_shortlisted = 1 AND is_verified = 0 AND is_rejected = 1 AND  is_reject_reason = 0) THEN 'Not Verified'
+        WHEN (is_submitted = 1  AND  is_reject_reason = 1) THEN 'Rejected'
+        ELSE 'Not Shortlisted'
+    END) AS status
+FROM tracer_trf t
+WHERE t.company_key_id = $companyId 
+  AND t.is_deleted = 0
+GROUP BY status
+    `,  {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
 export default {
   
     getSentOrderknitsStatus,
@@ -1698,5 +1719,6 @@ export default {
     getBuyerCompaniesForGeo,
     getSupplierCompaniesForGeo,
     getSentOrderNaStatus,
-    getReceivedOrderNaStatus
+    getReceivedOrderNaStatus,
+    getTracerTestRecords
 }

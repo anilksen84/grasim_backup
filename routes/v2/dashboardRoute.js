@@ -13,7 +13,7 @@ dashboard.get("/dispatchedShipments", dashboardController.getDispatchedShipments
 dashboard.get("/receivedShipments", dashboardController.getReceivedShipmentsRecords)
 dashboard.get("/stocksLotforCompany", dashboardController.getstocksLotforCompany)
 dashboard.get("/geoMapDashboard", dashboardController.getGeoDashboardData)
-
 dashboard.get("/sentOrdersNew", dashboardController.getSentOrdersNewRecords)
+dashboard.get("/tracerTest", dashboardController.getTracerTestRecords)
 
 export default dashboard;

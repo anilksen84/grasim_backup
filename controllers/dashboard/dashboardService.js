@@ -1060,7 +1060,21 @@ orders.forEach(({ order_status,total_count, order_month,total_knits, knits_volum
      return groupedData
 
 }
-
+const getTracerTestRecords = async (results) => {
+    const getTotalRecords = await dashboardDAO.getTracerTestRecords(results);
+    const cardsData = getTotalRecords.reduce((acc, item) => {
+        const status = item.status;
+        // const count = parseInt(item.totaltrf, 10);
+        // if (status === "Not Shortlisted" || status === "Verified") {
+        //   acc[status] = (acc[status] || 0) + count;
+        // }
+        acc[status] = item.totaltrf
+        return acc;
+      }, {});
+    return {
+        cardsData:cardsData
+    }
+}
 
 export default {
     getSentOrdersRecords,
@@ -1070,5 +1084,6 @@ export default {
     getReceivedShipmentsRecords,
     getstocksLotforCompany,
     getCompaniesForGeo,
-    getSentOrdersNewRecords
+    getSentOrdersNewRecords,
+    getTracerTestRecords
 }
