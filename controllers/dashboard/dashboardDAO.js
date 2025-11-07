@@ -1675,13 +1675,14 @@ const getTracerTestRecords = async (value) => {
       WHEN COALESCE(is_shortlisted, 0) = 1 AND COALESCE(is_verified, 0) = 0 AND COALESCE(is_rejected, 0) = 0 AND COALESCE(is_reject_reason, 0) = 0 THEN 'Shortlisted'
       WHEN COALESCE(is_shortlisted, 0) = 1 AND COALESCE(is_verified, 0) = 1 AND COALESCE(is_rejected, 0) = 0 AND COALESCE(is_reject_reason, 0) = 0 THEN 'Verified'
       WHEN COALESCE(is_shortlisted, 0) = 1 AND COALESCE(is_verified, 0) = 0 AND COALESCE(is_rejected, 0) = 1 AND COALESCE(is_reject_reason, 0) = 0 THEN 'Not Verified'
+      WHEN COALESCE(is_shortlisted, 0) = 1 AND COALESCE(is_verified, 0) = 0 AND COALESCE(is_rejected, 0) = 0 AND COALESCE(is_reject_reason, 0) = 0 THEN 'Under Testing'
+      WHEN COALESCE(is_submitted, 0) = 1 AND COALESCE(is_shortlisted, 0) = 0 AND COALESCE(is_verified, 0) = 0 AND COALESCE(is_rejected, 0) = 0 AND COALESCE(is_reject_reason, 0) = 0 THEN 'Submitted'
       WHEN COALESCE(is_submitted, 0) = 1 AND COALESCE(is_reject_reason, 0) = 1 THEN 'Rejected'
       ELSE 'Not Shortlisted'
     END AS status
   FROM tracer_trf
   WHERE company_key_id = 224
     AND is_deleted = 0
-   
   GROUP BY 
     DATE_TRUNC('year', created_date),
     birla_fibre,
@@ -1689,6 +1690,8 @@ const getTracerTestRecords = async (value) => {
       WHEN COALESCE(is_shortlisted, 0) = 1 AND COALESCE(is_verified, 0) = 0 AND COALESCE(is_rejected, 0) = 0 AND COALESCE(is_reject_reason, 0) = 0 THEN 'Shortlisted'
       WHEN COALESCE(is_shortlisted, 0) = 1 AND COALESCE(is_verified, 0) = 1 AND COALESCE(is_rejected, 0) = 0 AND COALESCE(is_reject_reason, 0) = 0 THEN 'Verified'
       WHEN COALESCE(is_shortlisted, 0) = 1 AND COALESCE(is_verified, 0) = 0 AND COALESCE(is_rejected, 0) = 1 AND COALESCE(is_reject_reason, 0) = 0 THEN 'Not Verified'
+      WHEN COALESCE(is_shortlisted, 0) = 1 AND COALESCE(is_verified, 0) = 0 AND COALESCE(is_rejected, 0) = 0 AND COALESCE(is_reject_reason, 0) = 0 THEN 'Under Testing'
+      WHEN COALESCE(is_submitted, 0) = 1 AND COALESCE(is_shortlisted, 0) = 0 AND COALESCE(is_verified, 0) = 0 AND COALESCE(is_rejected, 0) = 0 AND COALESCE(is_reject_reason, 0) = 0 THEN 'Submitted'
       WHEN COALESCE(is_submitted, 0) = 1 AND COALESCE(is_reject_reason, 0) = 1 THEN 'Rejected'
       ELSE 'Not Shortlisted'
     END
@@ -1709,13 +1712,24 @@ const getTracerTestRecordsData = async (value) => {
         WHEN (is_shortlisted = 1 AND is_verified = 0 AND is_rejected = 0 AND  is_reject_reason = 0) THEN 'Shortlisted'
         WHEN (is_shortlisted = 1 AND is_verified = 1 AND is_rejected = 0 AND  is_reject_reason = 0) THEN 'Verified'
         WHEN (is_shortlisted = 1 AND is_verified = 0 AND is_rejected = 1 AND  is_reject_reason = 0) THEN 'Not Verified'
+        WHEN (is_shortlisted = 1 AND is_verified = 0 AND is_rejected = 0 AND is_reject_reason = 0) THEN 'Under Testing'
+        WHEN (is_submitted = 1 AND is_shortlisted = 0 AND is_verified = 0 AND is_rejected = 0 AND is_reject_reason = 0) THEN 'Submitted'
         WHEN (is_submitted = 1  AND  is_reject_reason = 1) THEN 'Rejected'
         ELSE 'Not Shortlisted'
     END) AS status
 FROM tracer_trf t
 WHERE t.company_key_id = $companyId 
   AND t.is_deleted = 0
-GROUP BY status;
+GROUP BY 
+CASE 
+  WHEN t.is_shortlisted = 1 AND t.is_verified = 0 AND t.is_rejected = 0 AND t.is_reject_reason = 0 THEN 'Shortlisted'
+  WHEN t.is_shortlisted = 1 AND t.is_verified = 1 AND t.is_rejected = 0 AND t.is_reject_reason = 0 THEN 'Verified'
+  WHEN t.is_shortlisted = 1 AND t.is_verified = 0 AND t.is_rejected = 1 AND t.is_reject_reason = 0 THEN 'Not Verified'
+  WHEN t.is_shortlisted = 1 AND t.is_verified = 0 AND t.is_rejected = 0 AND t.is_reject_reason = 0 THEN 'Under Testing'
+  WHEN t.is_submitted = 1 AND t.is_shortlisted = 0 AND t.is_verified = 0 AND t.is_rejected = 0 AND t.is_reject_reason = 0 THEN 'Submitted'
+  WHEN t.is_submitted = 1 AND t.is_reject_reason = 1 THEN 'Rejected'
+  ELSE 'Not Shortlisted'
+END;
     `,  {
         type: QueryTypes.SELECT,
         bind: value
