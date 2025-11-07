@@ -1061,7 +1061,8 @@ orders.forEach(({ order_status,total_count, order_month,total_knits, knits_volum
 
 }
 const getTracerTestRecords = async (results) => {
-    const getTotalRecords = await dashboardDAO.getTracerTestRecords(results);
+    const getTotalRecords = await dashboardDAO.getTracerTestRecordsData(results);
+    const graphData = await dashboardDAO.getTracerTestRecords(results)
     const cardsData = getTotalRecords.reduce((acc, item) => {
         const status = item.status;
         // const count = parseInt(item.totaltrf, 10);
@@ -1071,8 +1072,32 @@ const getTracerTestRecords = async (results) => {
         acc[status] = item.totaltrf
         return acc;
       }, {});
+      const groupedData = {};
+
+      graphData.forEach(({ status, totaltrf, trf_period, birla_fibre }) => {
+        if (!groupedData[status]) {
+          groupedData[status] = {};
+        }
+      
+        if (!groupedData[status][trf_period]) {
+          groupedData[status][trf_period] = {
+            birla_fibre: {}
+          };
+        }
+      
+        const fibreMap = groupedData[status][trf_period].birla_fibre;
+      
+        if (!fibreMap[birla_fibre]) {
+          fibreMap[birla_fibre] = 0;
+        }
+      
+        fibreMap[birla_fibre] += Number(totaltrf);
+      });
+      
+      console.log("KHANS", getTotalRecords)
     return {
-        cardsData:cardsData
+        cardsData:cardsData,
+        graphData:groupedData
     }
 }
 

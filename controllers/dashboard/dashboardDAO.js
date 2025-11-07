@@ -1663,7 +1663,44 @@ END AS company_type,
         bind: value
     })
 }
+
 const getTracerTestRecords = async (value) => {
+    console.log("KHNASSSS", value)
+    return await sequelize.query(`
+    SELECT 
+    TO_CHAR(DATE_TRUNC('year', created_date), 'YYYY') AS trf_period,
+    birla_fibre,
+    COUNT(DISTINCT trf_id) AS totalTRF,
+    CASE 
+      WHEN COALESCE(is_shortlisted, 0) = 1 AND COALESCE(is_verified, 0) = 0 AND COALESCE(is_rejected, 0) = 0 AND COALESCE(is_reject_reason, 0) = 0 THEN 'Shortlisted'
+      WHEN COALESCE(is_shortlisted, 0) = 1 AND COALESCE(is_verified, 0) = 1 AND COALESCE(is_rejected, 0) = 0 AND COALESCE(is_reject_reason, 0) = 0 THEN 'Verified'
+      WHEN COALESCE(is_shortlisted, 0) = 1 AND COALESCE(is_verified, 0) = 0 AND COALESCE(is_rejected, 0) = 1 AND COALESCE(is_reject_reason, 0) = 0 THEN 'Not Verified'
+      WHEN COALESCE(is_submitted, 0) = 1 AND COALESCE(is_reject_reason, 0) = 1 THEN 'Rejected'
+      ELSE 'Not Shortlisted'
+    END AS status
+  FROM tracer_trf
+  WHERE company_key_id = 224
+    AND is_deleted = 0
+   
+  GROUP BY 
+    DATE_TRUNC('year', created_date),
+    birla_fibre,
+    CASE 
+      WHEN COALESCE(is_shortlisted, 0) = 1 AND COALESCE(is_verified, 0) = 0 AND COALESCE(is_rejected, 0) = 0 AND COALESCE(is_reject_reason, 0) = 0 THEN 'Shortlisted'
+      WHEN COALESCE(is_shortlisted, 0) = 1 AND COALESCE(is_verified, 0) = 1 AND COALESCE(is_rejected, 0) = 0 AND COALESCE(is_reject_reason, 0) = 0 THEN 'Verified'
+      WHEN COALESCE(is_shortlisted, 0) = 1 AND COALESCE(is_verified, 0) = 0 AND COALESCE(is_rejected, 0) = 1 AND COALESCE(is_reject_reason, 0) = 0 THEN 'Not Verified'
+      WHEN COALESCE(is_submitted, 0) = 1 AND COALESCE(is_reject_reason, 0) = 1 THEN 'Rejected'
+      ELSE 'Not Shortlisted'
+    END
+  ORDER BY trf_period;`,  {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
+
+const getTracerTestRecordsData = async (value) => {
+    console.log("KHNASSSS", value)
     return await sequelize.query(`
     SELECT 
     -- o.trf_status,
@@ -1678,12 +1715,13 @@ const getTracerTestRecords = async (value) => {
 FROM tracer_trf t
 WHERE t.company_key_id = $companyId 
   AND t.is_deleted = 0
-GROUP BY status
+GROUP BY status;
     `,  {
         type: QueryTypes.SELECT,
         bind: value
     })
 }
+
 export default {
   
     getSentOrderknitsStatus,
@@ -1722,5 +1760,6 @@ export default {
     getSupplierCompaniesForGeo,
     getSentOrderNaStatus,
     getReceivedOrderNaStatus,
-    getTracerTestRecords
+    getTracerTestRecords,
+    getTracerTestRecordsData
 }
