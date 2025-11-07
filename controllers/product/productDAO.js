@@ -11,6 +11,7 @@ const getAllProducts = async (searchText, pageSize, recordStartCount,birlaList,p
                                             p.product_classification,
                                             p.count_value,
                                             p.birla_fibre_name,
+                                            p.blend_percentage,
                                             p.is_deleted          
                                             FROM product p
                                             INNER JOIN product_type pt ON pt.product_type_id = p.product_type_id
@@ -46,7 +47,8 @@ const getAllProducts1 = async (searchText,birlaList,productClass) => {
                                             p.product_uom,
                                             p.product_classification,
                                             p.count_value,
-                                            p.birla_fibre_name          
+                                            p.birla_fibre_name,
+                                            p.blend_percentage
                                             FROM product p
                                             INNER JOIN product_type pt ON pt.product_type_id = p.product_type_id
                                             INNER JOIN product_access_map pam ON pam.product_type_id = pt.product_type_id
@@ -160,7 +162,7 @@ const getProductsByCompanyID = async (value) => {
 // GET PRODUCTS BY PASSING A COMPANY ID
 const getProductsForOrderCatalogue = async (value) => {
     return await sequelize.query(
-        `SELECT pd.product_id, pd.product_name,pd.product_uom, pd.birla_fibre_name, pt.product_type_name from product as pd   
+        `SELECT pd.product_id, pd.product_name,pd.product_uom, pd.birla_fibre_name, pd.blend_percentage, pd.count_value, pd.product_classification, pt.product_type_name from product as pd   
         INNER JOIN product_type pt ON pt.product_type_id = pd.product_type_id 
         WHERE pd.product_type_id IN (
                         SELECT product_type_id FROM product_access_map
@@ -230,6 +232,7 @@ const updateProduct = async (product) => {
         birla_fibre_name = $birla_fibre_name,
         product_classification = $product_classification,
         count_value = $count_value,
+        blend_percentage = $blend_percentage,
         modified_date = now(),
         modified_by = $created_by
 
@@ -244,9 +247,9 @@ const updateProduct = async (product) => {
 // INSERT PRODUCT
 const addProduct = async (result) => {
     return await sequelize.query(`INSERT INTO product (product_id, product_name, product_description, product_type_id, 
-                                        product_uom, birla_fibre_name, product_classification, count_value,  created_by)
+                                        product_uom, birla_fibre_name, product_classification, count_value, blend_percentage, created_by)
                                         VALUES ($product_id ,$product_name, $product_description, $product_type_id,
-                                        $product_uom, $birla_fibre_name, $product_classification,$count_value,   $created_by);`, {
+                                        $product_uom, $birla_fibre_name, $product_classification,$count_value, $blend_percentage, $created_by);`, {
         bind: result,
         type: QueryTypes.INSERT
     })
@@ -355,7 +358,7 @@ const getBirlaFibreType = async (value) => {
 
 const getShipmentCatalogueProducts = async (companyId) => {
     return await sequelize.query(
-      `SELECT DISTINCT p.product_name, p.product_uom, p.birla_fibre_name, pt.product_type_name 
+      `SELECT DISTINCT p.product_name, p.product_uom, p.birla_fibre_name, p.blend_percentage, p.count_value, p.product_classification, pt.product_type_name 
 FROM product p , product_type pt
  WHERE p.product_type_id IN (
 										SELECT DISTINCT product_type_id FROM product_access_map 

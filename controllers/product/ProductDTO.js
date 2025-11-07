@@ -27,6 +27,7 @@ class ProductDTO {
     productClassification
     birlaFibreName
     countValue
+    blendPercentage
 }
 
 export default ProductDTO

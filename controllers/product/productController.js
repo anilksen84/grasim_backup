@@ -141,6 +141,7 @@ const updateProduct = async (req, res) => {
         productClassification: req.body.productClassification,
         countValue: req.body.countValue,
         birlaFibreName: req.body.birlaFibreName,
+        blendPercentage: req.body.blendPercentage,
         userId: req.user.userId
     })
     await productService.updateProduct(result)
@@ -165,6 +166,7 @@ const addProduct = async (req, res) => {
         productClassification: req.body.productClassification,
         birlaFibreName: req.body.birlaFibreName,
         countValue: req.body.countValue,
+        blendPercentage: req.body.blendPercentage,
         userId: req.user.userId
     })
     const productId = await productService.addProduct(result);
