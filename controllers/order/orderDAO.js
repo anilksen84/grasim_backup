@@ -1954,9 +1954,9 @@ const deleteProductOrder = async (value) => {
 
 }
 
-const getProductUnit = async (value) => {
+const getProductDetails = async (value) => {
 
-    return await sequelize.query(`SELECT product_uom FROM product 
+    return await sequelize.query(`SELECT * FROM product 
         WHERE product_name = $productName  AND is_deleted = 0`,
 
         {
@@ -2001,5 +2001,5 @@ export default {
     getCountOrderByOrderNumber, updateCsv, deleteIdsByMinId, updateQtyByMinId, getMinId, getQtyOrderUpload, getOrderUploadCountWithProduct,
     getOrderUploadCountWithOrderNumber, getOrderCountWithOrderNumber, getProductUomCount, getCompanyKeyIdFromCompanyName, updateIsCsv, checkOrderPlacedCsv,
     checkSameProduct, insertOrderCSV, checkPOExists, getViewOrderIds, getCountLinkedOrderIds,
-    getTracerResult, deleteProductOrder, checkOrderNumberDuplicateForEdit, getOrderNumberByOrderId, getProductUnit, getCompanyKeyIdFromCompanyNameEliminateDummyAccounts
+    getTracerResult, deleteProductOrder, checkOrderNumberDuplicateForEdit, getOrderNumberByOrderId, getProductDetails, getCompanyKeyIdFromCompanyNameEliminateDummyAccounts
 };

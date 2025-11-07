@@ -946,6 +946,7 @@ const getProductMasterData = async () => {
                                             p.product_classification,
                                             p.count_value,
                                             p.birla_fibre_name,
+                                            p.blend_percentage,
                                             p.is_deleted,
 											(CASE
                                             when p.is_deleted=0 then 'Active'

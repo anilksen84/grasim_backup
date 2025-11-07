@@ -187,30 +187,31 @@ const OrderValidator = Joi.object().keys({
     //     { is: COMPANIES.GARMENT_MANUFACTURER, then: Joi.number().required().min(0.100).max(9.000).precision(3) }
     // ]),
     //'blend_percentage*': Joi.number().integer().required().min(1).max(100),
-    'Blend % of Birla Fibre*': Joi.number().integer().min(1).max(100).required().error(errors => {
-        errors.forEach(err => {
+    // Moving forward, blend Percentage shall be fetched from the Product master.
+    // 'Blend % of Birla Fibre*': Joi.number().integer().min(1).max(100).required().error(errors => {
+    //     errors.forEach(err => {
 
-            switch (err.code) {
+    //         switch (err.code) {
 
 
-                case "string.empty":
-                    err.message = "Blend Percentage is required";
-                    break;
-                case "number.integer":
-                    err.message = "Blend Percentage must be integer number";
-                    break;
-                case "number.base":
-                    err.message = "Blend Percentage must be a number";
-                    break;
-                case "number.min":
-                    err.message = "Blend Percentage must be greater than or equal to 1";
-                    break;
-                default:
-                    break;
-            }
-        });
-        return errors;
-    }),
+    //             case "string.empty":
+    //                 err.message = "Blend Percentage is required";
+    //                 break;
+    //             case "number.integer":
+    //                 err.message = "Blend Percentage must be integer number";
+    //                 break;
+    //             case "number.base":
+    //                 err.message = "Blend Percentage must be a number";
+    //                 break;
+    //             case "number.min":
+    //                 err.message = "Blend Percentage must be greater than or equal to 1";
+    //                 break;
+    //             default:
+    //                 break;
+    //         }
+    //     });
+    //     return errors;
+    // }),
     'Buyer Purchase Order Number': Joi.alternatives().conditional('companyTypeId',
         {
             is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.GARMENT_MANUFACTURER, COMPANIES.TRADER, COMPANIES.BIRLA_CELLULOSE, COMPANIES.INTEGRATED_PLAYER),
@@ -1032,38 +1033,37 @@ const ShipmentValidator = Joi.object().keys({
 
     //'Blend % of Birla Fibre*': Joi.number().integer().min(1).max(100).required(),
 
-    'Blend % of Birla Fibre*': Joi.alternatives().conditional('companyTypeId',
-        {
-            is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.GARMENT_MANUFACTURER, COMPANIES.TRADER, COMPANIES.INTEGRATED_PLAYER),
-            then: Joi.number().integer().min(1).max(100).required().error(errors => {
-                errors.forEach(err => {
+    // Moving forward, blend Percentage shall be fetched from the Product master.
+    // 'Blend % of Birla Fibre*': Joi.alternatives().conditional('companyTypeId',
+    //     {
+    //         is: Joi.valid(COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.BUYING_HOUSE, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.SPINNER, COMPANIES.GARMENT_MANUFACTURER, COMPANIES.TRADER, COMPANIES.INTEGRATED_PLAYER),
+    //         then: Joi.number().integer().min(1).max(100).required().error(errors => {
+    //             errors.forEach(err => {
 
-                    switch (err.code) {
-
-
-                        case "string.empty":
-                            err.message = "Blend % of Birla Fibre is required";
-                            break;
-                        case "number.integer":
-                            err.message = "Blend % of Birla Fibre must be integer number";
-                            break;
-                        case "number.base":
-                            err.message = "Blend % of Birla Fibre must be a number";
-                            break;
-                        case "number.min":
-                            err.message = "Blend % of Birla Fibre must be greater than or equal to 1";
-                            break;
-                        default:
-                            break;
-                    }
-                });
-                return errors;
-            }),
-            otherwise: Joi.forbidden(),
-        }
-    ),
+    //                 switch (err.code) {
 
 
+    //                     case "string.empty":
+    //                         err.message = "Blend % of Birla Fibre is required";
+    //                         break;
+    //                     case "number.integer":
+    //                         err.message = "Blend % of Birla Fibre must be integer number";
+    //                         break;
+    //                     case "number.base":
+    //                         err.message = "Blend % of Birla Fibre must be a number";
+    //                         break;
+    //                     case "number.min":
+    //                         err.message = "Blend % of Birla Fibre must be greater than or equal to 1";
+    //                         break;
+    //                     default:
+    //                         break;
+    //                 }
+    //             });
+    //             return errors;
+    //         }),
+    //         otherwise: Joi.forbidden(),
+    //     }
+    // ),
 
     'Supplier Name*': Joi.alternatives().conditional('companyTypeId',
         {
@@ -1328,6 +1328,8 @@ const ProductValidator = Joi.object().keys({
         });
         return errors;
     }),
+
+     'blend_percentage*': Joi.number().integer().min(1).max(100).required(),
 
 
 
