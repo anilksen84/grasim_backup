@@ -2406,6 +2406,7 @@ const uploadProductServices = async (value, companyId, userId) => {
             product_classification: data1[i].product_classification,
             count_value: data1[i].product_count_value,
             birla_fibre_name: data1[i].product_birla_fibre_name,
+            blend_percentage: data1[i].blend_percentage,
             userId: userId,
           });
         }
@@ -4163,7 +4164,7 @@ const revertStockCancelShipments = async () => {
       console.log('shippedId', shipmentId)
 
       const checkExist = await shipmentDAO.cancelShipment({
-        cancelReason: 'This shipment has not been received in the last 6 months, hence it has been cancelled.',
+        cancelReason: 'Discrepancy in Blend percentage. Write to gt.support@adityabirla.com for assistance.',
         userId: 1,
         shipmentId: shipmentId,
       }, t);
@@ -4543,7 +4544,7 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId, isDumm
     await sequelize.transaction(async (t) => {
       for (const shipment of shipments) {
         // console.log("shipment var contains", shipment)
-        const { invoice_number, invoice_date, buyer_name, buyer_order_number, shipment_description, transport_mode, product, product_quantity, product_description, product_lot_number, mpg, glm, fabric_gsm, fabric_width, epi, ppi, process_loss_garmenter, process_loss_ffm, process_loss_gfm, process_loss_spinner, blend_percentage, supplier_name, received_invoice_number, consumed_product, consumed_quantity, created_by } = shipment;
+        const { invoice_number, invoice_date, buyer_name, buyer_order_number, shipment_description, transport_mode, product, product_quantity, product_description, product_lot_number, mpg, glm, fabric_gsm, fabric_width, epi, ppi, process_loss_garmenter, process_loss_ffm, process_loss_gfm, process_loss_spinner, supplier_name, received_invoice_number, consumed_product, consumed_quantity, created_by } = shipment;
 
         // 1. Check consistency for when 'invoice_number' is the same
         const keyInvoiceNumber = `${invoice_number}`;
@@ -4647,7 +4648,7 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId, isDumm
           } else {
             const rowNumberStr = rowNumbers + ', ' + rowCount.toString();
             // console.log("rowNumberStr rowNumberStr", rowNumberStr)
-            mapInvoiceNumberAndProductName.set(keyInvoiceNumberAndProduct, { row_numbers: rowNumberStr, shipment_id: shipmentId, shipment_product_id: shipmentProductId, invoice_number, product, product_quantity, product_description, product_lot_number, mpg, glm, fabric_gsm, fabric_width, epi, ppi, process_loss_garmenter, process_loss_ffm, process_loss_gfm, process_loss_spinner, blend_percentage, count_value: countValue, product_classification: productClassification, birla_fibre_name: birlaFibreName, product_type_id: productTypeId, total_consumed_quantity: totalConsumedQuantity + consumed_quantity, created_by });
+            mapInvoiceNumberAndProductName.set(keyInvoiceNumberAndProduct, { row_numbers: rowNumberStr, shipment_id: shipmentId, shipment_product_id: shipmentProductId, invoice_number, product, product_quantity, product_description, product_lot_number, mpg, glm, fabric_gsm, fabric_width, epi, ppi, process_loss_garmenter, process_loss_ffm, process_loss_gfm, process_loss_spinner, blend_percentage: blendPercentage, count_value: countValue, product_classification: productClassification, birla_fibre_name: birlaFibreName, product_type_id: productTypeId, total_consumed_quantity: totalConsumedQuantity + consumed_quantity, created_by });
           }
         } else {
           // if(shipmentMap?.invoice_number === invoice_number){
@@ -4789,7 +4790,7 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId, isDumm
                   shipment_product_id: shipment_product_id,
                   shipment_id: shipmentMap?.shipment_id,
                   product_lot_no: product_lot_number,
-                  blend_percentage: blend_percentage ? blend_percentage : 100,
+                  blend_percentage: shipmentProduct?.blend_percentage ? shipmentProduct?.blend_percentage : 100,
                   product_id: shipmentProduct?.product_id,
                   product_description: product_description,
                   product_qty: product_quantity,
@@ -4817,7 +4818,7 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId, isDumm
           }
           // }
           // Store the first occurrence of the combination of 'product, product_description, product_lot_number, mpg, glm, fabric_gsm, fabric_width, epi, ppi, blend_percentage' for this {invoice_number, product}
-          mapInvoiceNumberAndProductName.set(keyInvoiceNumberAndProduct, { row_numbers: rowCount.toString(), shipment_id, shipment_product_id, invoice_number, product, product_quantity, product_description, product_lot_number, mpg, glm, fabric_gsm, fabric_width, epi, ppi, process_loss_garmenter, process_loss_ffm, process_loss_gfm, process_loss_spinner, blend_percentage, count_value: shipmentProduct?.count_value, product_classification: shipmentProduct?.product_classification, birla_fibre_name: shipmentProduct?.birla_fibre_name, product_type_id: shipmentProduct?.product_type_id, total_consumed_quantity: consumed_quantity, created_by });
+          mapInvoiceNumberAndProductName.set(keyInvoiceNumberAndProduct, { row_numbers: rowCount.toString(), shipment_id, shipment_product_id, invoice_number, product, product_quantity, product_description, product_lot_number, mpg, glm, fabric_gsm, fabric_width, epi, ppi, process_loss_garmenter, process_loss_ffm, process_loss_gfm, process_loss_spinner, blend_percentage: shipmentProduct?.blend_percentage, count_value: shipmentProduct?.count_value, product_classification: shipmentProduct?.product_classification, birla_fibre_name: shipmentProduct?.birla_fibre_name, product_type_id: shipmentProduct?.product_type_id, total_consumed_quantity: consumed_quantity, created_by });
         }
 
         shipmentProductMap = mapInvoiceNumberAndProductName.get(keyInvoiceNumberAndProduct); // contains all required data about current shipment product.
@@ -4918,7 +4919,7 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId, isDumm
                         errors.push({ err_message });
                         stockError++;
                       }
-                      if (blend_percentage !== stockLot[0]?.blend_percentage) {
+                      if (shipmentProduct?.blend_percentage !== stockLot[0]?.blend_percentage) {
                         err_message = `Row no # ${rowCount} Blend percentage of shipped and consumed product must match.`;
                         errors.push({ err_message });
                         stockError++;

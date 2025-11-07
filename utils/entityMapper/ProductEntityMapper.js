@@ -16,6 +16,7 @@ class ProductEntityMapper extends ProductEntity {
         product.product_classification = data.productClassification
         product.birla_fibre_name = data.birlaFibreName
         product.count_value = data.countValue
+        product.blend_percentage = data.blendPercentage
         product.is_deleted = data.isDeleted
         product.created_date = data.createdDate
         product.created_by = data.userId
