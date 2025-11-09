@@ -1329,7 +1329,7 @@ const ProductValidator = Joi.object().keys({
         return errors;
     }),
 
-     'blend_percentage*': Joi.number().integer().min(1).max(100).required(),
+     'blend_percentage*': Joi.number().integer().min(1).max(100).required().empty('')
 
 
 

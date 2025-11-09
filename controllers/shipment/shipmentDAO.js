@@ -5401,13 +5401,13 @@ const uploadShipmentQADocument = async (value) => {
 
 const getShippedShipments = async () => {
   const res = await sequelize.query(
-    `SELECT s.shipment_id
+    `SELECT distinct s.shipment_id
         FROM shipment s
         INNER JOIN shipment_product sp ON s.shipment_id = sp.shipment_id
         INNER JOIN product p ON sp.product_id = p.product_id
         WHERE (sp.blend_percentage <> p.blend_percentage or p.blend_percentage is null)
         and s.is_shipped = 1
-        and s.is_deleted = 0 and s.is_cancelled = 0 and is_received = 0 and is_rejected = 0;`,
+        and s.is_deleted = 0 and s.is_cancelled = 0 and is_received = 0 and is_rejected = 0 and p.product_type_id <=5;`,
     {
 
       type: QueryTypes.SELECT,
