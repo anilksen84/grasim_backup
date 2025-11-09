@@ -25,7 +25,7 @@ class UploadShipmentEntityMapper extends IEntityMapper {
         uploadShipmentEntity.consumed_quantity = data['Consumed Quantity*'] !== undefined ? data['Consumed Quantity*'] : data['Consumed Quantity'] !== undefined ? data['Consumed Quantity'] : null
        // uploadShipmentEntity.consumed_unit = data['consumed_unit*']
         //uploadShipmentEntity.consumed_quantity = data['consumed_quantity*']
-        uploadShipmentEntity.blend_percentage = data['Blend % of Birla Fibre*'] != undefined ? data['Blend % of Birla Fibre*'] : null
+        // uploadShipmentEntity.blend_percentage = data['Blend % of Birla Fibre*'] != undefined ? data['Blend % of Birla Fibre*'] : null
        // uploadShipmentEntity.seller_unit = data['seller_unit'] != undefined ? data['seller_unit'] : null
         uploadShipmentEntity.created_by = userId
         uploadShipmentEntity.received_invoice_number = data['Supplier Invoice Number*'] != undefined ? data['Supplier Invoice Number*'] : data['Supplier Invoice Number'] != undefined ? data['Supplier Invoice Number'] : null

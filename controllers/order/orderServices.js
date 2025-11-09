@@ -654,20 +654,18 @@ const uploadOrder = async (value, companyId, userId, isDummy) => {
     entities[i].purchase_order = entities[i].purchase_order.trim()
     entities[i].product = entities[i].product.trim()
 
-    const getProductUom = await orderDAO.getProductUnit({ productName: entities[i].product })
+    const productDetails = await orderDAO.getProductDetails({ productName: entities[i].product })
 
-    if (getProductUom.length < 1) {
+    if (productDetails.length < 1) {
 
       var err_message = 'Row Number # ' + rowcount + ' ' + entities[i].product + ' does not exists ';
       err_message = { rowcount: err_message }
       errors.push(err_message);
     }
 
-
-    entities[i].product_unit = 'kg' // TODO: TO BE FETCHED FROM PRODUCT MASTER
-
-    if (getProductUom.length > 0) {
-      entities[i].product_unit = getProductUom[0].product_uom // TODO: TO BE FETCHED FROM PRODUCT MASTER
+    if (productDetails.length > 0) {
+      entities[i].product_unit = productDetails[0].product_uom 
+      entities[i].blend_percentage = productDetails[0].blend_percentage 
     }
 
     // // CHECK IF COMPANY IS ACTIVE 
@@ -708,22 +706,22 @@ const uploadOrder = async (value, companyId, userId, isDummy) => {
       errors.push(err_message);
 
     }
+    // BELOW CODE NOT REQUIRED AS PRODUCT UNIT IS FETCHED FROM MASTER DIRECTLY AND NOT A USER INPUT ANYMORE.
+    // const checkUom = await orderDAO.getProductUomCount({ productUnit: entities[i].product_unit, companyKeyId: companyId })
 
-    const checkUom = await orderDAO.getProductUomCount({ productUnit: entities[i].product_unit, companyKeyId: companyId })
+    // if (checkUom == 0) {
 
-    if (checkUom == 0) {
+    //   const punit = entities[i].product_unit;
 
-      const punit = entities[i].product_unit;
+    //   if (entities[i].product_unit == '') {
+    //     punit = 'blank';
+    //   }
 
-      if (entities[i].product_unit == '') {
-        punit = 'blank';
-      }
+    //   var err_message = 'Row Number # ' + rowcount + ' Product #' + entities[i].product + 'Unit # ' + punit + ' not valid for # ' + entities[i].purchase_order;
+    //   err_message = { rowcount: err_message }
+    //   errors.push(err_message);
 
-      var err_message = 'Row Number # ' + rowcount + ' Product #' + entities[i].product + 'Unit # ' + punit + ' not valid for # ' + entities[i].purchase_order;
-      err_message = { rowcount: err_message }
-      errors.push(err_message);
-
-    }
+    // }
     // TODO: NEED TO CONFIRM TO ANIL SIR: COMMENTED AS IT WAS THROWING ERROR AND SEEMS TO BE REDUNDANT.
     // const data8 = await sequelize.query(`select validate_date('${entities[i].order_date}') as result`);
     // console.log("data8", data8)
