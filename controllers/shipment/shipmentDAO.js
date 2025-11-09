@@ -335,7 +335,7 @@ const getProductAndLotsDataGroupByConsumedLotProductId = async (
 SELECT shipment_product_id, 
   shipment_id,
 	product_qty as shipped_qty,
-	blend_percentage,
+	p.blend_percentage,
   mpg,
   fabric_gsm,
   fabric_width,
@@ -2306,7 +2306,7 @@ const getProductCountByProductName = async (value) => {
 const getProductIdByProductName = async (value) => {
   const res = await sequelize.query(
 
-    `SELECT product_id,product_uom,product_type_id,count_value, product_classification, birla_fibre_name FROM product 
+    `SELECT product_id,product_uom,product_type_id,count_value, product_classification, birla_fibre_name, blend_percentage FROM product 
        
     WHERE product_name = $productName 
     
@@ -4951,10 +4951,9 @@ const checkProductExists = async (value) => {
 };
 
 const insertProduct = async (value) => {
-  console.log(value);
   const res = await sequelize.query(
-    `INSERT INTO product (product_id,product_name, product_description,  product_type_id,product_uom,product_classification,count_value,birla_fibre_name,created_by)
-    VALUES ((select MAX(product_id) from product) + 1, $productName, $product_description, $product_categorytype_id, $product_uom,$product_classification,$count_value,$birla_fibre_name,$userId);`,
+    `INSERT INTO product (product_id,product_name, product_description,  product_type_id,product_uom,product_classification,count_value,birla_fibre_name, blend_percentage, created_by)
+    VALUES ((select MAX(product_id) from product) + 1, $productName, $product_description, $product_categorytype_id, $product_uom,$product_classification,$count_value,$birla_fibre_name, $blend_percentage, $userId);`,
     {
       bind: value,
       type: QueryTypes.INSERT,
@@ -5402,15 +5401,13 @@ const uploadShipmentQADocument = async (value) => {
 
 const getShippedShipments = async () => {
   const res = await sequelize.query(
-    `SELECT 	shipment_id                      
-                                FROM shipment     
-                               
-                                WHERE 
-                                   
-								                is_deleted = 0 and is_rejected=0 and is_received = 0
-                                and is_cancelled =0 and is_shipped = 1  
-                                and created_date < '2024-06-22'
-                                ORDER BY created_date DESC;`,
+    `SELECT distinct s.shipment_id
+        FROM shipment s
+        INNER JOIN shipment_product sp ON s.shipment_id = sp.shipment_id
+        INNER JOIN product p ON sp.product_id = p.product_id
+        WHERE (sp.blend_percentage <> p.blend_percentage or p.blend_percentage is null)
+        and s.is_shipped = 1
+        and s.is_deleted = 0 and s.is_cancelled = 0 and is_received = 0 and is_rejected = 0 and p.product_type_id <=5;`,
     {
 
       type: QueryTypes.SELECT,
