@@ -850,6 +850,7 @@ const getTrfByTracerId = async (values) => {
   crm.company_role_id,
   bf.birla_fibre_id,
    (CASE 
+    WHEN (tracer_trf.is_submitted = 1 AND tracer_trf.is_cancelled_trf = 1 AND  tracer_trf.is_shortlisted = 0 AND  tracer_trf.is_verified = 0 AND  tracer_trf.is_rejected = 0 AND  tracer_trf.is_reject_reason = 0) THEN 'Cancelled'
     WHEN (tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND  tracer_trf.is_reject_reason = 0) THEN 'Shortlisted'
     WHEN (tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 1 AND tracer_trf.is_rejected = 0 AND  tracer_trf.is_reject_reason = 0) THEN 'Verified'
     WHEN (tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 1 AND  tracer_trf.is_reject_reason = 0) THEN 'Not Verified'
