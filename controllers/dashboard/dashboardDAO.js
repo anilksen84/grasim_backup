@@ -1667,8 +1667,14 @@ END AS company_type,
 const getTracerTestRecords = async (value) => {
     console.log("KHNASSSS", value)
     return await sequelize.query(`
-    SELECT 
-    TO_CHAR(DATE_TRUNC('year', created_date), 'YYYY') AS trf_period,
+    SELECT
+    CASE
+                WHEN $granularity = 'year' THEN TO_CHAR(DATE_TRUNC('year', created_date), 'YYYY')
+                WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', created_date), 'YYYY-Mon')
+                WHEN $granularity = 'week' THEN TO_CHAR(DATE_TRUNC('week', created_date), 'YYYY-MM-DD')
+                WHEN $granularity = 'day' THEN TO_CHAR(DATE_TRUNC('day', created_date), 'YYYY-MM-DD')
+                ELSE TO_CHAR(DATE_TRUNC($granularity, created_date), 'YYYY-MM-DD')
+            END AS trf_period,
     birla_fibre,
     COUNT(DISTINCT trf_id) AS totalTRF,
     CASE 
@@ -1684,7 +1690,13 @@ const getTracerTestRecords = async (value) => {
   WHERE company_key_id = $companyId
     AND is_deleted = 0
   GROUP BY 
-    DATE_TRUNC('year', created_date),
+  CASE
+  WHEN $granularity = 'year' THEN TO_CHAR(DATE_TRUNC('year', created_date), 'YYYY')
+  WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', created_date), 'YYYY-Mon')
+  WHEN $granularity = 'week' THEN TO_CHAR(DATE_TRUNC('week', created_date), 'YYYY-MM-DD')
+  WHEN $granularity = 'day' THEN TO_CHAR(DATE_TRUNC('day', created_date), 'YYYY-MM-DD')
+  ELSE TO_CHAR(DATE_TRUNC($granularity, created_date), 'YYYY-MM-DD')
+END,
     birla_fibre,
     CASE 
       WHEN COALESCE(is_shortlisted, 0) = 1 AND COALESCE(is_verified, 0) = 0 AND COALESCE(is_rejected, 0) = 0 AND COALESCE(is_reject_reason, 0) = 0 THEN 'Shortlisted'

@@ -1099,10 +1099,10 @@ const reOrderStatus = {};
 orderedKeys.forEach(key => {
     reOrderStatus[key] = cardsData[key];
 });
-      console.log("KHANS", getTotalRecords)
+    
     return {
         cardsData:reOrderStatus,
-        // graphData:groupedData
+        graphData:groupedData
     }
 }
 
