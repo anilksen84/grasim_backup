@@ -1093,11 +1093,16 @@ const getTracerTestRecords = async (results) => {
       
         fibreMap[birla_fibre] += Number(totaltrf);
       });
-      
+      const orderedKeys = ["Submitted", "Verified", "Not Verified", "Rejected", "Cancelled" , "Under Testing"];
+ 
+const reOrderStatus = {};
+orderedKeys.forEach(key => {
+    reOrderStatus[key] = cardsData[key];
+});
       console.log("KHANS", getTotalRecords)
     return {
-        cardsData:cardsData,
-        graphData:groupedData
+        cardsData:reOrderStatus,
+        // graphData:groupedData
     }
 }
 

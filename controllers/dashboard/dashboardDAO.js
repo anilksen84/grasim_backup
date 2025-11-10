@@ -1676,12 +1676,12 @@ const getTracerTestRecords = async (value) => {
       WHEN COALESCE(is_shortlisted, 0) = 1 AND COALESCE(is_verified, 0) = 1 AND COALESCE(is_rejected, 0) = 0 AND COALESCE(is_reject_reason, 0) = 0 THEN 'Verified'
       WHEN COALESCE(is_shortlisted, 0) = 1 AND COALESCE(is_verified, 0) = 0 AND COALESCE(is_rejected, 0) = 1 AND COALESCE(is_reject_reason, 0) = 0 THEN 'Not Verified'
       WHEN COALESCE(is_shortlisted, 0) = 1 AND COALESCE(is_verified, 0) = 0 AND COALESCE(is_rejected, 0) = 0 AND COALESCE(is_reject_reason, 0) = 0 THEN 'Under Testing'
-      WHEN COALESCE(is_submitted, 0) = 1 AND COALESCE(is_shortlisted, 0) = 0 AND COALESCE(is_verified, 0) = 0 AND COALESCE(is_rejected, 0) = 0 AND COALESCE(is_reject_reason, 0) = 0 THEN 'Submitted'
+      WHEN COALESCE(is_submitted, 0) = 1  AND COALESCE(is_deleted, 0) = 0 THEN 'Submitted'
       WHEN COALESCE(is_submitted, 0) = 1 AND COALESCE(is_reject_reason, 0) = 1 THEN 'Rejected'
       ELSE 'Not Shortlisted'
     END AS status
   FROM tracer_trf
-  WHERE company_key_id = 224
+  WHERE company_key_id = $companyId
     AND is_deleted = 0
   GROUP BY 
     DATE_TRUNC('year', created_date),
@@ -1691,7 +1691,7 @@ const getTracerTestRecords = async (value) => {
       WHEN COALESCE(is_shortlisted, 0) = 1 AND COALESCE(is_verified, 0) = 1 AND COALESCE(is_rejected, 0) = 0 AND COALESCE(is_reject_reason, 0) = 0 THEN 'Verified'
       WHEN COALESCE(is_shortlisted, 0) = 1 AND COALESCE(is_verified, 0) = 0 AND COALESCE(is_rejected, 0) = 1 AND COALESCE(is_reject_reason, 0) = 0 THEN 'Not Verified'
       WHEN COALESCE(is_shortlisted, 0) = 1 AND COALESCE(is_verified, 0) = 0 AND COALESCE(is_rejected, 0) = 0 AND COALESCE(is_reject_reason, 0) = 0 THEN 'Under Testing'
-      WHEN COALESCE(is_submitted, 0) = 1 AND COALESCE(is_shortlisted, 0) = 0 AND COALESCE(is_verified, 0) = 0 AND COALESCE(is_rejected, 0) = 0 AND COALESCE(is_reject_reason, 0) = 0 THEN 'Submitted'
+      WHEN COALESCE(is_submitted, 0) = 1  AND COALESCE(is_deleted, 0) = 0 THEN 'Submitted'
       WHEN COALESCE(is_submitted, 0) = 1 AND COALESCE(is_reject_reason, 0) = 1 THEN 'Rejected'
       ELSE 'Not Shortlisted'
     END
@@ -1705,32 +1705,39 @@ const getTracerTestRecords = async (value) => {
 const getTracerTestRecordsData = async (value) => {
     console.log("KHNASSSS", value)
     return await sequelize.query(`
-    SELECT 
-    -- o.trf_status,
-    COUNT(DISTINCT t.trf_id) AS totalTRF,
-    (CASE 
-        WHEN (is_shortlisted = 1 AND is_verified = 0 AND is_rejected = 0 AND  is_reject_reason = 0) THEN 'Shortlisted'
-        WHEN (is_shortlisted = 1 AND is_verified = 1 AND is_rejected = 0 AND  is_reject_reason = 0) THEN 'Verified'
-        WHEN (is_shortlisted = 1 AND is_verified = 0 AND is_rejected = 1 AND  is_reject_reason = 0) THEN 'Not Verified'
-        WHEN (is_shortlisted = 1 AND is_verified = 0 AND is_rejected = 0 AND is_reject_reason = 0) THEN 'Under Testing'
-        WHEN (is_submitted = 1 AND is_shortlisted = 0 AND is_verified = 0 AND is_rejected = 0 AND is_reject_reason = 0) THEN 'Submitted'
-        WHEN (is_submitted = 1  AND  is_reject_reason = 1) THEN 'Rejected'
-        ELSE 'Not Shortlisted'
-    END) AS status
-FROM tracer_trf t
-WHERE t.company_key_id = $companyId 
-  AND t.is_deleted = 0
-GROUP BY 
-CASE 
-  WHEN t.is_shortlisted = 1 AND t.is_verified = 0 AND t.is_rejected = 0 AND t.is_reject_reason = 0 THEN 'Shortlisted'
-  WHEN t.is_shortlisted = 1 AND t.is_verified = 1 AND t.is_rejected = 0 AND t.is_reject_reason = 0 THEN 'Verified'
-  WHEN t.is_shortlisted = 1 AND t.is_verified = 0 AND t.is_rejected = 1 AND t.is_reject_reason = 0 THEN 'Not Verified'
-  WHEN t.is_shortlisted = 1 AND t.is_verified = 0 AND t.is_rejected = 0 AND t.is_reject_reason = 0 THEN 'Under Testing'
-  WHEN t.is_submitted = 1 AND t.is_shortlisted = 0 AND t.is_verified = 0 AND t.is_rejected = 0 AND t.is_reject_reason = 0 THEN 'Submitted'
-  WHEN t.is_submitted = 1 AND t.is_reject_reason = 1 THEN 'Rejected'
-  ELSE 'Not Shortlisted'
-END;
-    `,  {
+    WITH StatusCounts AS (
+        SELECT 
+          status,
+          COUNT(DISTINCT trf_id) AS totalTRF
+        FROM (
+          SELECT 
+            t.trf_id,
+            CASE 
+              WHEN t.is_submitted = 1 AND t.is_cancelled_trf = 1 THEN 'Cancelled'
+              WHEN t.is_submitted = 1 AND t.is_reject_reason = 1 THEN 'Rejected'
+              WHEN t.is_shortlisted = 1 AND t.is_verified = 1 AND t.is_rejected = 0 AND t.is_reject_reason = 0 THEN 'Verified'
+              WHEN t.is_shortlisted = 1 AND t.is_verified = 0 AND t.is_rejected = 1 AND t.is_reject_reason = 0 THEN 'Not Verified'
+             -- WHEN t.is_shortlisted = 1 AND t.is_verified = 0 AND t.is_rejected = 0 AND t.is_reject_reason = 0 THEN 'Shortlisted'
+              WHEN t.is_submitted = 1 AND (t.is_shortlisted = 1 OR t.is_shortlisted = 0) AND t.is_verified = 0 
+              AND t.is_rejected = 0 AND t.is_reject_reason = 0 THEN 'Under Testing'
+              ELSE 'Pending'
+            END AS status
+          FROM tracer_trf t
+          WHERE t.company_key_id = 224
+            AND t.is_deleted = 0
+        ) sub
+        GROUP BY status
+      )
+      
+      SELECT status, totalTRF
+      FROM StatusCounts
+      
+      UNION ALL
+      
+      SELECT 'Submitted', 
+             SUM(totalTRF)
+      FROM StatusCounts
+      WHERE status IN ('Rejected', 'Verified', 'Not Verified', 'Under Testing','Cancelled') `,  {
         type: QueryTypes.SELECT,
         bind: value
     })
