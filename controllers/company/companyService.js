@@ -671,6 +671,10 @@ const createCompany = async (value) => {
         await companyDAO.pulpConversionFactor(value, t);
       }
 
+      if (value.companyTypeId == 6) {
+        await companyDAO.insertAuditTrail(value, t);
+      }
+
       var rolesIds = value.companyRolesIds + ",";
       var array = new Array();
 
@@ -971,6 +975,12 @@ const approveCompany = async (value) => {
     }
 
     await companyDAO.approveCompany(value);
+
+    const companyTypeId = await companyDAO.getCompanyTypeIdFromCompanyId(value.companyId)
+console.log('companyTypeId',companyTypeId)
+    if(companyTypeId == 6){
+      await companyDAO.insertAuditTrail(value)
+    }
 
     return user;
   }
