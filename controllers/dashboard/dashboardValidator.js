@@ -60,7 +60,9 @@ const tracerTestValidator = Joi.object().keys({
     fromDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default(""),
     toDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default(""),
     granularity : Joi.string().required().trim(),
-    // birlaFibreName: Joi.string().allow("").trim(),
+    supplierType: Joi.number().allow(""),
+    supplierName: Joi.string().allow("").trim(),
+    birlaFibreName: Joi.string().allow("").trim(),
 }).options({ abortEarly: false })
 
 export default {

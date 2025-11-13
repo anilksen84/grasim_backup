@@ -60,10 +60,7 @@ ${(value?.supplierType && value.supplierType > 0) ? " AND co.supplier_company_ke
 ${(value?.supplierName && value.supplierName != '') ? " AND co.supplier_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
 ${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
 ${(value?.productType && value.productType > 0) ? " AND p.product_type_id = $productType" : ""}
-
-GROUP BY co.order_status;    
-    
- `,  {
+GROUP BY co.order_status;`,  {
         type: QueryTypes.SELECT,
         bind: value
     })
@@ -1684,9 +1681,19 @@ const getTracerTestRecords = async (value) => {
             WHEN COALESCE(is_shortlisted, 0) = 1 AND COALESCE(is_verified, 0) = 0 AND COALESCE(is_rejected, 0) = 1 AND COALESCE(is_reject_reason, 0) = 0 THEN 'Not Verified'
             ELSE 'Other'
           END AS status
-        FROM tracer_trf
+            FROM tracer_trf
         WHERE company_key_id = $companyId
           AND is_deleted = 0
+
+          AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+          OR (created_date >= CAST($fromDate::DATE AS DATE)  
+          AND created_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+          )
+          
+          ${(value?.supplierType && value.supplierType > 0) ? " AND company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
+          ${(value?.supplierName && value.supplierName != '') ? " AND company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
+          ${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND birla_fibre = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
+          
         GROUP BY 
           CASE
             WHEN $granularity = 'year' THEN TO_CHAR(DATE_TRUNC('year', created_date), 'YYYY')
