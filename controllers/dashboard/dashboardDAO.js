@@ -1667,24 +1667,26 @@ const getTracerTestRecords = async (value) => {
     WITH filtered_trfs AS (
         SELECT
           CASE
-            WHEN $granularity = 'year' THEN TO_CHAR(DATE_TRUNC('year', created_date), 'YYYY')
+            WHEN $granularity = 'year'  THEN TO_CHAR(DATE_TRUNC('year', created_date), 'YYYY')
             WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', created_date), 'YYYY-Mon')
-            WHEN $granularity = 'week' THEN TO_CHAR(DATE_TRUNC('week', created_date), 'YYYY-MM-DD')
-            WHEN $granularity = 'day' THEN TO_CHAR(DATE_TRUNC('day', created_date), 'YYYY-MM-DD')
+            WHEN $granularity = 'week'  THEN TO_CHAR(DATE_TRUNC('week', created_date), 'YYYY-MM-DD')
+            WHEN $granularity = 'day'   THEN TO_CHAR(DATE_TRUNC('day', created_date), 'YYYY-MM-DD')
             ELSE TO_CHAR(DATE_TRUNC($granularity, created_date), 'YYYY-MM-DD')
           END AS trf_period,
           birla_fibre,
-          COUNT(DISTINCT trf_id) AS totalTRF,
           CASE 
           WHEN is_submitted = 1 AND is_reject_reason = 1 THEN 'Rejected'
-            WHEN COALESCE(is_shortlisted, 0) = 1 AND COALESCE(is_verified, 0) = 1 AND COALESCE(is_rejected, 0) = 0 AND COALESCE(is_reject_reason, 0) = 0 THEN 'Verified'
-            WHEN COALESCE(is_shortlisted, 0) = 1 AND COALESCE(is_verified, 0) = 0 AND COALESCE(is_rejected, 0) = 1 AND COALESCE(is_reject_reason, 0) = 0 THEN 'Not Verified'
+          WHEN is_submitted = 1 AND is_cancelled_trf = 1 THEN 'Cancelled'
+            WHEN COALESCE(is_shortlisted,0)=1 AND COALESCE(is_verified,0)=1 AND COALESCE(is_rejected,0)=0 AND COALESCE(is_reject_reason,0)=0 THEN 'Verified'
+            WHEN COALESCE(is_shortlisted,0)=1 AND COALESCE(is_verified,0)=0 AND COALESCE(is_rejected,0)=1 AND COALESCE(is_reject_reason,0)=0 THEN 'Not Verified'
+            WHEN is_submitted=1 AND COALESCE(is_verified,0)=0 AND COALESCE(is_rejected,0)=0 AND COALESCE(is_reject_reason,0)=0 THEN 'Under Testing'
             ELSE 'Other'
-          END AS status
-            FROM tracer_trf
+          END AS status,
+          COUNT(DISTINCT trf_id) AS totalTRF
+        FROM tracer_trf
         WHERE company_key_id = $companyId
           AND is_deleted = 0
-
+          
           AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
           OR (created_date >= CAST($fromDate::DATE AS DATE)  
           AND created_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
@@ -1694,26 +1696,26 @@ const getTracerTestRecords = async (value) => {
           ${(value?.supplierName && value.supplierName != '') ? " AND company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
           ${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND birla_fibre = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
           
-        GROUP BY 
-          CASE
-            WHEN $granularity = 'year' THEN TO_CHAR(DATE_TRUNC('year', created_date), 'YYYY')
-            WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', created_date), 'YYYY-Mon')
-            WHEN $granularity = 'week' THEN TO_CHAR(DATE_TRUNC('week', created_date), 'YYYY-MM-DD')
-            WHEN $granularity = 'day' THEN TO_CHAR(DATE_TRUNC('day', created_date), 'YYYY-MM-DD')
-            ELSE TO_CHAR(DATE_TRUNC($granularity, created_date), 'YYYY-MM-DD')
-          END,
-          birla_fibre,
-          CASE 
-          WHEN is_submitted = 1 AND is_reject_reason= 1 THEN 'Rejected'
-            WHEN COALESCE(is_shortlisted, 0) = 1 AND COALESCE(is_verified, 0) = 1 AND COALESCE(is_rejected, 0) = 0 AND COALESCE(is_reject_reason, 0) = 0 THEN 'Verified'
-            WHEN COALESCE(is_shortlisted, 0) = 1 AND COALESCE(is_verified, 0) = 0 AND COALESCE(is_rejected, 0) = 1 AND COALESCE(is_reject_reason, 0) = 0 THEN 'Not Verified' 
-            ELSE 'Other'
-          END
-      )  
-      SELECT *
+          -- your date and supplier filters here
+        GROUP BY trf_period, birla_fibre, status
+      )
+      
+      -- return the individual statuses
+      SELECT trf_period, birla_fibre, status, totalTRF
       FROM filtered_trfs
-      WHERE status IN ('Submitted', 'Verified', 'Not Verified', 'Rejected')
-      ORDER BY trf_period;`,  {
+      WHERE status IN ('Rejected','Verified','Not Verified','Under Testing')
+      
+      UNION ALL
+      
+      -- roll them up into a Submitted bucket
+      SELECT trf_period, birla_fibre, 'Submitted' AS status, SUM(totalTRF) AS totalTRF
+      FROM filtered_trfs
+      WHERE status IN ('Rejected','Verified','Not Verified','Under Testing') AND status NOT IN ('Cancelled')
+      GROUP BY trf_period, birla_fibre
+      
+      ORDER BY trf_period, status;      
+    
+    `,  {
         type: QueryTypes.SELECT,
         bind: value
     })
@@ -1735,24 +1737,38 @@ const getTracerTestRecordsData = async (value) => {
               WHEN t.is_submitted = 1 AND t.is_reject_reason = 1 THEN 'Rejected'
               WHEN t.is_shortlisted = 1 AND t.is_verified = 1 AND t.is_rejected = 0 AND t.is_reject_reason = 0 THEN 'Verified'
               WHEN t.is_shortlisted = 1 AND t.is_verified = 0 AND t.is_rejected = 1 AND t.is_reject_reason = 0 THEN 'Not Verified'
-             -- WHEN t.is_shortlisted = 1 AND t.is_verified = 0 AND t.is_rejected = 0 AND t.is_reject_reason = 0 THEN 'Shortlisted'
               WHEN t.is_submitted = 1 AND (t.is_shortlisted = 1 OR t.is_shortlisted = 0) AND t.is_verified = 0 
-              AND t.is_rejected = 0 AND t.is_reject_reason = 0 THEN 'Under Testing'
+                   AND t.is_rejected = 0 AND t.is_reject_reason = 0 THEN 'Under Testing'
               ELSE 'Pending'
             END AS status
           FROM tracer_trf t
           WHERE t.company_key_id = 224
             AND t.is_deleted = 0
+            AND ($fromDate::VARCHAR = '' OR $toDate::VARCHAR = '' 
+                 OR (t.created_date >= CAST($fromDate::DATE AS DATE)  
+                     AND t.created_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY')))
+            ${(value?.supplierType && value.supplierType > 0) ? 
+              " AND t.company_key_id IN (SELECT c.company_id FROM company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id WHERE ct.company_type_id = $supplierType)" : ""}
+            ${(value?.supplierName && value.supplierName != '') ? 
+              " AND t.company_key_id = ANY (STRING_TO_ARRAY($supplierName::VARCHAR, ',')::INT[])" : ""}
+            ${(value?.birlaFibreName && value.birlaFibreName != '') ? 
+              " AND t.birla_fibre = ANY (STRING_TO_ARRAY($birlaFibreName::VARCHAR, ','))" : ""}
         ) sub
         GROUP BY status
-      )    
+      )
+      
       SELECT status, totalTRF
       FROM StatusCounts
+      
       UNION ALL
+      
       SELECT 'Submitted', 
              SUM(totalTRF)
       FROM StatusCounts
-      WHERE status IN ('Rejected', 'Verified', 'Not Verified', 'Under Testing') `,  
+      WHERE status IN ('Rejected', 'Verified', 'Not Verified', 'Under Testing');
+      
+      
+      `,  
       {
         type: QueryTypes.SELECT,
         bind: value

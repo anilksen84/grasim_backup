@@ -1093,12 +1093,16 @@ const getTracerTestRecords = async (results) => {
       
         fibreMap[birla_fibre] += Number(totaltrf);
       });
-      const orderedKeys = ["Submitted", "Verified", "Not Verified", "Rejected", "Cancelled" , "Under Testing"];
- 
-const reOrderStatus = {};
-orderedKeys.forEach(key => {
-    reOrderStatus[key] = cardsData[key];
-});
+      const orderedKeys = ["Submitted", "Verified", "Not Verified", "Rejected", "Cancelled", "Under Testing"];
+
+      const reOrderStatus = {};
+      orderedKeys.forEach(key => {
+        // If cardsData[key] is undefined or falsy, default to 0
+        reOrderStatus[key] = cardsData[key] ?? 0;
+      });
+      
+      console.log(reOrderStatus);
+      
     
     return {
         cardsData:reOrderStatus,
