@@ -195,7 +195,7 @@ VALUES ((Select MAX(audit_display_preference_id) from audit_display_preference)+
        $tierSellerStateCol,$tierSellerCityCol,$tierBuyerCountryCol,
        $tierBuyerStateCol,$tierBuyerCityCol,$tierShipmentDateCol, 
        $tierReceivedDateCol, $tierProductCol, $tierQuantityCol, $tierUnitCol, 
-        $tierDescriptionCol, $tierBuyerPOCol $tierBuyerCol,
+        $tierDescriptionCol, $tierBuyerPOCol, $tierBuyerCol,
        $userId, now()
        );`,
 
