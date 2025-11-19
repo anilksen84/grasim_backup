@@ -2182,13 +2182,14 @@ const getUserIdDetails = async (value) => {
     }
 }
 
-const approveCompany = async (value) => {
+const approveCompany = async (value,transaction) => {
     console.log('here', value)
     const res = await sequelize.query(`UPDATE users 
     SET is_active = $status, password= $hash
     where user_id = $userId;`, {
         type: QueryTypes.UPDATE,
-        bind: value
+        bind: value,
+        transaction: transaction
     })
 
     const res2 = await sequelize.query(`UPDATE company
@@ -2673,28 +2674,41 @@ const getUserLastLoginDetails = async (value) => {
     return res;
 }
 
-const insertAuditTrail = async (value) => {
-    await sequelize.query(`INSERT INTO  audit_display_preference  ( audit_display_preference_id,company_key_id ,  sd_seller_col ,  sd_buyer_col , 
+const insertAuditTrail = async (value,transaction) => {
+    await sequelize.query(`INSERT INTO  audit_display_preference  ( audit_display_preference_id,company_key_id ,
+        sd_seller_col ,  sd_buyer_col , 
         sd_invoice_number_col ,  sd_MoT_col , sd_country_col ,
         sd_state_col , sd_city_col , sd_buyer_country_col ,
         sd_buyer_state_col , sd_buyer_city_col , sd_shipment_date_col , 
         sd_received_date_col , sd_buyer_po_col , pd_product_col ,  pd_quantity_col , pd_unit_col ,
-         pd_description_col ,  tier_brand , tier_garmentor , tier_ffm , tier_gfm , tier_pulp , tier_forest , tier_birla , tier_spinner , tier_trader , tier_integrated_player , tier_buying_house , tier_yarn_dyer ,
+         pd_description_col ,  tier_brand , tier_garmentor , tier_ffm , tier_gfm , tier_pulp , tier_forest ,
+          tier_birla , tier_spinner , tier_trader , tier_integrated_player , tier_buying_house , tier_yarn_dyer ,
         tier_invoice_number_col ,  tier_MoT_col , tier_seller_country_col ,
         tier_seller_state_col , tier_seller_city_col , tier_buyer_country_col ,
         tier_buyer_state_col , tier_buyer_city_col , tier_shipment_date_col , 
         tier_received_date_col ,  tier_product_col ,  tier_quantity_col , tier_unit_col ,
           tier_description_col , tier_buyer_po_col , tier_buyer_col ,
         modified_by ,  modified_date )
-VALUES ((Select MAX(audit_display_preference_id) from audit_display_preference)+1, $companyId, 0, 0, 
-       0, 0,0,0,0,0,
-       0,0,0, 0, 0, 0, 0, 0, 0, 0,0,0,0,0,0,0,0,0,0,0,0, 0, 0,0, 0,0,0, 0,0,0,  0, 0, 0, 0, 0, 0, 0,
+VALUES ((Select MAX(audit_display_preference_id) from audit_display_preference)+1, $companyId,
+ 0, 0, 
+       0, 0, 1,
+       0,1,1,
+       0,1,0,
+       0, 0, 1, 0, 0,
+       0, 1,0,0,0,0,0,
+       1,0,0,0,0,0,
+       0, 0,1,
+       0,1,1,
+       0,1,0,
+       0, 1, 0, 0,
+       0, 0, 0,
        1, now()
        );`,
 
         {
             bind: value,
-            type: QueryTypes.INSERT
+            type: QueryTypes.INSERT,
+            transaction: transaction
         }
     );
 }

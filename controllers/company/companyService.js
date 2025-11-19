@@ -671,6 +671,8 @@ const createCompany = async (value) => {
         await companyDAO.pulpConversionFactor(value, t);
       }
 
+      //insert audit_display_preference Entry when company created
+
       if (value.companyTypeId == 6) {
         await companyDAO.insertAuditTrail(value, t);
       }
@@ -963,6 +965,7 @@ const updatePendingCompanyAdmin = async (value) => {
   }
 };
 
+//insert audit_display_preference Entry when company approved
 const approveCompany = async (value) => {
   const user = await companyDAO.getUserCompanyDetails(value);
   if (user == 0) {
@@ -977,7 +980,7 @@ const approveCompany = async (value) => {
     await companyDAO.approveCompany(value);
 
     const companyTypeId = await companyDAO.getCompanyTypeIdFromCompanyId(value.companyId)
-console.log('companyTypeId',companyTypeId)
+
     if(companyTypeId == 6){
       await companyDAO.insertAuditTrail(value)
     }
