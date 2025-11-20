@@ -967,11 +967,12 @@ const updatePendingCompanyAdmin = async (value) => {
 
 //insert audit_display_preference Entry when company approved
 const approveCompany = async (value) => {
-  await sequelize.transaction(async (t) => {
+  
   const user = await companyDAO.getUserCompanyDetails(value);
   if (user == 0) {
     throw new APIError(httpStatus.CONFLICT, "No User Found");
   } else {
+    await sequelize.transaction(async (t) => {
     value.userId = user.user_id;
 
     if (value.rejectReason == "") {
@@ -986,9 +987,11 @@ const approveCompany = async (value) => {
       await companyDAO.insertAuditTrail(value,t)
     }
 
-    return user;
-  }
+   
+  
 });
+return user;
+}
 };
 
 const getCertList = async () => {
