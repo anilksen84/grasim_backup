@@ -222,7 +222,7 @@ const patchCompany = async (req, res) => {
             var hash = bcrypt.hashSync(pass, salt);
             validationData.hash = hash
             const result2 = await companyService.approveCompany(validationData);
-            console.log('request.body.status', req.body.status)
+            console.log('request.body.status', result2)
             if (req.body.status == 1) {
                 // SENDING EMAIL AFTER USER APPROVED
                 const emailData = {}
