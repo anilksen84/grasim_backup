@@ -11,7 +11,8 @@ const getSentOrderknitsStatus = async (value) => {
     SELECT 
      co.order_status,
    -- COUNT(DISTINCT co.order_id) AS total_orders,
-    COUNT(DISTINCT co.order_id) FILTER (WHERE co.classification = 'Knit') AS total_knits,
+   -- COUNT(DISTINCT co.order_id) FILTER (WHERE co.classification = 'Knit') AS total_knits,
+     COUNT(*) FILTER (WHERE p.product_classification = 'Knit' AND op.is_deleted = 0) AS total_knits,
    -- COUNT(DISTINCT co.order_id) FILTER (WHERE co.classification = 'Woven') AS total_woven,
    -- COUNT(DISTINCT co.order_id) FILTER (WHERE co.classification = 'NA') AS total_na,
     SUM(
@@ -73,7 +74,8 @@ const getSentOrderNaStatus = async (value) => {
    -- COUNT(DISTINCT co.order_id) AS total_orders,
    -- COUNT(DISTINCT co.order_id) FILTER (WHERE co.classification = 'Knit') AS total_knits,
    -- COUNT(DISTINCT co.order_id) FILTER (WHERE co.classification = 'Woven') AS total_woven,
-    COUNT(DISTINCT co.order_id) FILTER (WHERE co.classification = 'NA') AS total_na,
+    -- COUNT(DISTINCT co.order_id) FILTER (WHERE co.classification = 'NA') AS total_na,
+    COUNT(*) FILTER (WHERE p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A') AND op.is_deleted = 0) AS total_na,
     SUM(
         CASE 
             WHEN (
@@ -138,6 +140,7 @@ const getSentOrderWovenStatus = async (value) => {
    -- COUNT(DISTINCT co.order_id) AS total_orders,
    -- COUNT(DISTINCT co.order_id) FILTER (WHERE co.classification = 'Knit') AS total_knits,
     COUNT(DISTINCT co.order_id) FILTER (WHERE co.classification = 'Woven') AS total_woven,
+    COUNT(*) FILTER (WHERE p.product_classification = 'Woven' AND op.is_deleted = 0) AS total_woven,
    -- COUNT(DISTINCT co.order_id) FILTER (WHERE co.classification = 'NA') AS total_na,
     SUM(
         CASE 

@@ -7,28 +7,22 @@ const getVolumeKnitsWovenSentOrders = async (value) => {
         SELECT 
             o.order_status,
             CASE 
-                WHEN $granularity = 'year' THEN TO_CHAR(DATE_TRUNC('year', o.order_date), 'YYYY')
-                WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', o.order_date), 'YYYY-Mon')
-                WHEN $granularity = 'week' THEN TO_CHAR(DATE_TRUNC('week', o.order_date), 'YYYY-MM-DD')
-                WHEN $granularity = 'day' THEN TO_CHAR(DATE_TRUNC('day', o.order_date), 'YYYY-MM-DD')
-                ELSE TO_CHAR(DATE_TRUNC($granularity, o.order_date), 'YYYY-MM-DD')
+                WHEN $granularity = 'year' THEN TO_CHAR(DATE_TRUNC('year', o.created_date), 'YYYY')
+                WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', o.created_date), 'YYYY-Mon')
+                WHEN $granularity = 'week' THEN TO_CHAR(DATE_TRUNC('week', o.created_date), 'YYYY-MM-DD')
+                WHEN $granularity = 'day' THEN TO_CHAR(DATE_TRUNC('day', o.created_date), 'YYYY-MM-DD')
+                ELSE TO_CHAR(DATE_TRUNC($granularity, o.created_date), 'YYYY-MM-DD')
             END AS order_month,
 
-            COUNT(o.order_status) AS total_count,
+            COUNT(DISTINCT o.order_id) AS total_count,
 
-            COUNT(DISTINCT o.order_id) FILTER (
-                WHERE EXISTS (
-                    SELECT 1
-                    FROM order_product op2
-                    LEFT JOIN product p2 ON p2.product_id = op2.product_id
-                    WHERE op2.order_id = o.order_id 
-                      AND op2.is_deleted = 0
-                      AND p2.product_classification = $knitProdClass
-                      ${value?.productClassification ? "AND p2.product_classification = $productClassification" : ""}
-                )
+            COUNT(*) FILTER (
+                WHERE p.product_classification = $knitProdClass AND op.is_deleted = 0
+                ${value?.productClassification ? "AND p.product_classification = $productClassification" : ""}
             ) AS total_knits,
+        
 
-            SUM(
+             SUM(
                 CASE 
                     WHEN op.is_deleted = 0 
                          AND p.product_classification = $knitProdClass
@@ -38,17 +32,10 @@ const getVolumeKnitsWovenSentOrders = async (value) => {
                 END
             ) AS knits_volume,
 
-            COUNT(DISTINCT o.order_id) FILTER (
-                WHERE EXISTS (
-                    SELECT 1
-                    FROM order_product op2
-                    LEFT JOIN product p2 ON p2.product_id = op2.product_id
-                    WHERE op2.order_id = o.order_id 
-                      AND op2.is_deleted = 0
-                      AND p2.product_classification = $wovenProdClass
-                      ${value?.productClassification ? "AND p2.product_classification = $productClassification" : ""}
-                )
-            ) AS total_woven,
+            COUNT(*) FILTER (
+                WHERE p.product_classification = $wovenProdClass AND op.is_deleted = 0
+                ${value?.productClassification ? "AND p.product_classification = $productClassification" : ""}
+            ) AS total_woven,           
 
             SUM(
                 CASE 
@@ -59,6 +46,20 @@ const getVolumeKnitsWovenSentOrders = async (value) => {
                     ELSE 0
                 END
             ) AS woven_volume,
+        COUNT(*) FILTER (
+                WHERE p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A') AND op.is_deleted = 0
+               
+            ) AS total_na,           
+
+            SUM(
+                CASE 
+                    WHEN op.is_deleted = 0 
+                         AND p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
+                         
+                    THEN op.product_qty
+                    ELSE 0
+                END
+            ) AS volume_na,
             SUM(
                 CASE 
                     WHEN op.is_deleted = 0 
@@ -80,8 +81,8 @@ const getVolumeKnitsWovenSentOrders = async (value) => {
           AND (
               $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
               OR (
-                  o.order_date >= CAST($fromDate::DATE AS DATE)  
-                  AND o.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY')
+                  o.created_date >= CAST($fromDate::DATE AS DATE)  
+                  AND o.created_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY')
               )
           )
           ${value?.blendPercentage && value.blendPercentage > 0 ? " AND o.order_id IN (SELECT order_id FROM order_product WHERE blend_percentage = $blendPercentage)" : ""}
@@ -91,11 +92,11 @@ const getVolumeKnitsWovenSentOrders = async (value) => {
           ${(value?.productType && value.productType > 0) ? " AND p.product_type_id = $productType" : ""}
         GROUP BY o.order_status,
             CASE 
-                WHEN $granularity = 'year' THEN TO_CHAR(DATE_TRUNC('year', o.order_date), 'YYYY')
-                WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', o.order_date), 'YYYY-Mon')
-                WHEN $granularity = 'week' THEN TO_CHAR(DATE_TRUNC('week', o.order_date), 'YYYY-MM-DD')
-                WHEN $granularity = 'day' THEN TO_CHAR(DATE_TRUNC('day', o.order_date), 'YYYY-MM-DD')
-                ELSE TO_CHAR(DATE_TRUNC($granularity, o.order_date), 'YYYY-MM-DD')
+                WHEN $granularity = 'year' THEN TO_CHAR(DATE_TRUNC('year', o.created_date), 'YYYY')
+                WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', o.created_date), 'YYYY-Mon')
+                WHEN $granularity = 'week' THEN TO_CHAR(DATE_TRUNC('week', o.created_date), 'YYYY-MM-DD')
+                WHEN $granularity = 'day' THEN TO_CHAR(DATE_TRUNC('day', o.created_date), 'YYYY-MM-DD')
+                ELSE TO_CHAR(DATE_TRUNC($granularity, o.created_date), 'YYYY-MM-DD')
             END;
     `, {
         type: QueryTypes.SELECT,

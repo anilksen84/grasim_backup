@@ -102,14 +102,21 @@ const getSentOrdersRecords = async (results) => {
     const keyName = "Partially Fulfilled";
     obj1["Pending"] = {
         order_status: "Pending",
-        total_orders: obj1.total_orders.total_orders - (parseInt((obj1.Cancelled && obj1.Cancelled.total_orders)?obj1.Cancelled.total_orders : 0) + parseInt((obj1.Fulfilled && obj1.Fulfilled.total_orders)?obj1.Fulfilled.total_orders:0) + parseInt((obj1[keyName] && obj1[keyName].total_orders)?obj1[keyName].total_orders:0)),
-        unique_supplier_count: (parseInt((obj1.Open && obj1.Open.unique_supplier_count)?obj1.Open.unique_supplier_count:0)  + parseInt((obj1.Placed && obj1.Placed.unique_supplier_count)?obj1.Placed.unique_supplier_count:0)),
-        total_knits: (parseInt((obj1.Open && obj1.Open.total_knits)?obj1.Open.total_knits:0)  + parseInt((obj1.Placed && obj1.Placed.total_knits)?obj1.Placed.total_knits:0)),
-        knits_volume: (parseInt((obj1.Open && obj1.Open.knits_volume)?obj1.Open.knits_volume:0)  + parseInt((obj1.Placed && obj1.Placed.knits_volume)?obj1.Placed.knits_volume:0)),
-        total_woven: (parseInt((obj1.Open && obj1.Open.total_woven)?obj1.Open.total_woven:0)  + parseInt((obj1.Placed && obj1.Placed.total_woven)?obj1.Placed.total_woven:0)),
-        woven_volume: (parseInt((obj1.Open && obj1.Open.woven_volume)?obj1.Open.woven_volume:0)  + parseInt((obj1.Placed && obj1.Placed.woven_volume)?obj1.Placed.woven_volume:0)),
-        total_na: (parseInt((obj1.Open && obj1.Open.total_na)?obj1.Open.total_na:0)  + parseInt((obj1.Placed && obj1.Placed.total_na)?obj1.Placed.total_na:0)),
-        volume_na: (parseInt((obj1.Open && obj1.Open.volume_na)?obj1.Open.volume_na:0)  + parseInt((obj1.Placed && obj1.Placed.volume_na)?obj1.Placed.volume_na:0)),
+        total_orders: parseInt((obj1[keyName] && obj1[keyName].total_orders)?obj1[keyName].total_orders:0) + parseInt((obj1.Placed && obj1.Placed.total_orders)?obj1.Placed.total_orders:0),
+
+        unique_supplier_count: (parseInt((obj1[keyName] && obj1[keyName].unique_supplier_count)?obj1[keyName].unique_supplier_count:0) + parseInt((obj1.Placed && obj1.Placed.unique_supplier_count)?obj1.Placed.unique_supplier_count:0)),
+
+        total_knits: (parseInt((obj1[keyName] && obj1[keyName].total_knits)?obj1[keyName].total_knits:0) + parseInt((obj1.Placed && obj1.Placed.total_knits)?obj1.Placed.total_knits:0)),
+
+        knits_volume: (parseInt((obj1[keyName] && obj1[keyName].knits_volume)?obj1[keyName].knits_volume:0) + parseInt((obj1.Placed && obj1.Placed.knits_volume)?obj1.Placed.knits_volume:0)),
+
+        total_woven: (parseInt((obj1[keyName] && obj1[keyName].total_woven)?obj1[keyName].total_woven:0) + parseInt((obj1.Placed && obj1.Placed.total_woven)?obj1.Placed.total_woven:0)),
+
+        woven_volume: (parseInt((obj1[keyName] && obj1[keyName].woven_volume)?obj1[keyName].woven_volume:0) + parseInt((obj1.Placed && obj1.Placed.woven_volume)?obj1.Placed.woven_volume:0) ),
+
+        total_na: (parseInt((obj1[keyName] && obj1[keyName].total_na)?obj1[keyName].total_na:0)  +  parseInt((obj1.Placed && obj1.Placed.total_na)?obj1.Placed.total_na:0)),
+
+        volume_na: (parseInt((obj1[keyName] && obj1[keyName].volume_na)?obj1[keyName].volume_na:0) + parseInt((obj1.Placed && obj1.Placed.volume_na)?obj1.Placed.volume_na:0)),
     };
 
     console.log('hhhhhhh',obj1)
@@ -124,6 +131,25 @@ const getSentOrdersRecords = async (results) => {
         woven_volume: (parseInt((obj1.Fulfilled && obj1.Fulfilled.woven_volume)?obj1.Fulfilled.woven_volume:0)  + parseInt((obj1[keyName] && obj1[keyName].woven_volume)?obj1[keyName].woven_volume:0)),
         total_na: (parseInt((obj1[keyName] && obj1[keyName].total_na)?obj1[keyName].total_na:0)  + parseInt((obj1.Fulfilled && obj1.Fulfilled.total_na)?obj1.Fulfilled.total_na:0)),
         volume_na: (parseInt((obj1.Fulfilled && obj1.Fulfilled.volume_na)?obj1.Fulfilled.volume_na:0)  + parseInt((obj1[keyName] && obj1[keyName].volume_na)?obj1[keyName].volume_na:0)),
+    };
+
+    obj1["TotalPlaced"] = {
+        order_status: "Placed",
+        total_orders: parseInt((obj1.Fulfilled && obj1.Fulfilled.total_orders)?obj1.Fulfilled.total_orders:0) + parseInt((obj1[keyName] && obj1[keyName].total_orders)?obj1[keyName].total_orders:0) + parseInt((obj1.Placed && obj1.Placed.total_orders)?obj1.Placed.total_orders:0),
+
+        unique_supplier_count: (parseInt((obj1.Fulfilled && obj1.Fulfilled.unique_supplier_count)?obj1.Fulfilled.unique_supplier_count:0)  + parseInt((obj1[keyName] && obj1[keyName].unique_supplier_count)?obj1[keyName].unique_supplier_count:0) + parseInt((obj1.Placed && obj1.Placed.unique_supplier_count)?obj1.Placed.unique_supplier_count:0)),
+
+        total_knits: (parseInt((obj1.Fulfilled && obj1.Fulfilled.total_knits)?obj1.Fulfilled.total_knits:0)  + parseInt((obj1[keyName] && obj1[keyName].total_knits)?obj1[keyName].total_knits:0) + parseInt((obj1.Placed && obj1.Placed.total_knits)?obj1.Placed.total_knits:0)),
+
+        knits_volume: (parseInt((obj1.Fulfilled && obj1.Fulfilled.knits_volume)?obj1.Fulfilled.knits_volume:0)  + parseInt((obj1[keyName] && obj1[keyName].knits_volume)?obj1[keyName].knits_volume:0) + parseInt((obj1.Placed && obj1.Placed.knits_volume)?obj1.Placed.knits_volume:0)),
+
+        total_woven: (parseInt((obj1[keyName] && obj1[keyName].total_woven)?obj1[keyName].total_woven:0)  + parseInt((obj1.Fulfilled && obj1.Fulfilled.total_woven)?obj1.Fulfilled.total_woven:0) + parseInt((obj1.Placed && obj1.Placed.total_woven)?obj1.Placed.total_woven:0)),
+
+        woven_volume: (parseInt((obj1.Fulfilled && obj1.Fulfilled.woven_volume)?obj1.Fulfilled.woven_volume:0)  + parseInt((obj1[keyName] && obj1[keyName].woven_volume)?obj1[keyName].woven_volume:0) + parseInt((obj1.Placed && obj1.Placed.woven_volume)?obj1.Placed.woven_volume:0) ),
+
+        total_na: (parseInt((obj1[keyName] && obj1[keyName].total_na)?obj1[keyName].total_na:0)  + parseInt((obj1.Fulfilled && obj1.Fulfilled.total_na)?obj1.Fulfilled.total_na:0) +  parseInt((obj1.Placed && obj1.Placed.total_na)?obj1.Placed.total_na:0)),
+
+        volume_na: (parseInt((obj1.Fulfilled && obj1.Fulfilled.volume_na)?obj1.Fulfilled.volume_na:0)  + parseInt((obj1[keyName] && obj1[keyName].volume_na)?obj1[keyName].volume_na:0) + parseInt((obj1.Placed && obj1.Placed.volume_na)?obj1.Placed.volume_na:0)),
     };
   //  console.log('checking2',obj1)
   //  console.log('checking6',parseInt((obj1.Open && obj1.Open.total_knits) ? obj1.Open.total_knits : 0))
@@ -242,7 +268,7 @@ const orders  = await dashboardNewDAO.getVolumeKnitsWovenSentOrders(results)
 
 const groupedData = {};
 
-orders.forEach(({ order_status,total_count, order_month,total_knits, knits_volume, total_woven, woven_volume }) => {
+orders.forEach(({ order_status,total_count, order_month,total_knits, knits_volume, total_woven, woven_volume,total_na,volume_na }) => {
   if (!groupedData[order_status]) {
     groupedData[order_status] = {};
   }
@@ -253,6 +279,8 @@ orders.forEach(({ order_status,total_count, order_month,total_knits, knits_volum
     knits_volume: Number(knits_volume),
     total_woven: Number(total_woven),
     woven_volume: Number(woven_volume),
+    total_na: Number(total_na),
+    volume_na: Number(volume_na),
 
     // unique_supplier_count: unique_supplier_count
   };
@@ -278,9 +306,12 @@ birlaWiseCountWithKintsWoven.forEach(({ product_classification,total_fibre_count
   };
 });
 
+console.log('weHrer', orderStatusCount)
+
 delete orderStatusCount["Partially Fulfilled"];
 delete orderStatusCount["open"];
 delete orderStatusCount["totalOrder"];
+//delete orderStatusCount["placed"];
 
 const orderedKeys = ["placed", "fulfilled & Partially Fulfilled", "pending", "cancelled"];
 

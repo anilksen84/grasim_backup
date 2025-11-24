@@ -18,10 +18,10 @@ class  OrderStatusDTOMapper extends IDTOMapper{
         if(orderData.order_status == 'total_orders'){ orderData.order_status = 'totalOrder'}
       //  if(orderData.order_status == 'Partially Fulfilled'){ orderData.order_status = 'partiallyFulfilled'}
         if(orderData.order_status == 'Cancelled'){ orderData.order_status = 'cancelled'}
-        if(orderData.order_status == 'TotalFulfilled'){ orderData.order_status = 'fulfilled & Partially Fulfilled'}
+        if(orderData.order_status == 'TotalFulfilled'){ orderData.order_status = 'fulfilled & Partially Fulfilled11'}
         if(orderData.order_status == 'Open'){ orderData.order_status = 'open'}
         if(orderData.order_status == 'Pending'){ orderData.order_status = 'pending'}
-        if(orderData.order_status == 'Placed'){ orderData.order_status = 'placed'}
+        //if(orderData.order_status == 'TotalPlaced'){ orderData.order_status = 'placed21'}
         if(orderData.order_status == 'Placed'){ orderData.order_status = 'placed'}
         
 
