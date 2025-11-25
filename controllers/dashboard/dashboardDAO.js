@@ -280,6 +280,7 @@ LEFT JOIN order_product op
     ON p.product_id = op.product_id AND op.is_deleted = 0
 Inner JOIN orders o
     ON o.order_id = op.order_id AND o.is_deleted = 0
+    JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
     WHERE o.order_company_key_id = $companyId AND p.product_classification = 'Knit'
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (o.order_date >= CAST($fromDate::DATE AS DATE)  
@@ -306,6 +307,7 @@ LEFT JOIN order_product op
     ON p.product_id = op.product_id AND op.is_deleted = 0
 Inner JOIN orders o
     ON o.order_id = op.order_id AND o.is_deleted = 0
+    JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
     WHERE o.order_company_key_id = $companyId AND p.product_classification = 'Woven'
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (o.order_date >= CAST($fromDate::DATE AS DATE)  
