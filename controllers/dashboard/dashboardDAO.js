@@ -67,6 +67,45 @@ GROUP BY co.order_status;`,  {
     })
 }
 
+
+const getSentOrderknitsPPStatus = async (value) => {
+    //console.log('weHere',value)
+    return await sequelize.query(`
+    
+    SELECT  
+    CASE 
+    WHEN o.order_status = 'Partially Fulfilled' THEN 'pp_status'
+    ELSE o.order_status
+END AS order_status,
+    
+    
+    SUM(op.product_qty) AS total_order_qty,
+    SUM(sp.product_qty) AS total_shipment_qty,
+    SUM(sp.product_qty_received) AS total_received_qty,
+    (SUM(op.product_qty) - SUM(sp.product_qty_received)) AS pending_qty
+FROM orders o
+LEFT JOIN order_product op ON op.order_id = o.order_id
+JOIN order_shipments os ON os.order_id = o.order_id
+JOIN shipment_product sp ON sp.shipment_id = os.shipment_id
+Join product p ON p.product_id = op.product_id
+WHERE o.order_company_key_id = $companyId  and  p.product_classification = 'Knit'
+  AND o.order_status = 'Partially Fulfilled'
+and op.is_deleted = 0
+AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+OR (o.order_date >= CAST($fromDate::DATE AS DATE)  
+AND o.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+)
+AND (CAST($blendPercentage AS INTEGER) = 0 OR op.blend_percentage = CAST($blendPercentage AS INTEGER))
+${(value?.supplierType && value.supplierType > 0) ? " AND o.supplier_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
+${(value?.supplierName && value.supplierName != '') ? " AND o.supplier_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
+${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
+${(value?.productType && value.productType > 0) ? " AND p.product_type_id = $productType" : ""}
+group by o.order_status`,  {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
 const getSentOrderNaStatus = async (value) => {
     //console.log('weHere',value)
     return await sequelize.query(`SELECT 
@@ -134,6 +173,43 @@ GROUP BY co.order_status;
     })
 }
 
+const getSentOrderNaPPStatus = async (value) => {
+    //console.log('weHere',value)
+    return await sequelize.query(`
+    
+    SELECT  
+    CASE 
+    WHEN o.order_status = 'Partially Fulfilled' THEN 'pp_status'
+    ELSE o.order_status
+END AS order_status,
+    
+    SUM(op.product_qty) AS total_order_qty,
+    SUM(sp.product_qty) AS total_shipment_qty,
+    SUM(sp.product_qty_received) AS total_received_qty,
+    (SUM(op.product_qty) - SUM(sp.product_qty_received)) AS pending_qty
+FROM orders o
+LEFT JOIN order_product op ON op.order_id = o.order_id
+JOIN order_shipments os ON os.order_id = o.order_id
+JOIN shipment_product sp ON sp.shipment_id = os.shipment_id
+Join product p ON p.product_id = op.product_id
+WHERE o.order_company_key_id = $companyId  and  p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
+  AND o.order_status = 'Partially Fulfilled'
+and op.is_deleted = 0
+AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+OR (o.order_date >= CAST($fromDate::DATE AS DATE)  
+AND o.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+)
+AND (CAST($blendPercentage AS INTEGER) = 0 OR op.blend_percentage = CAST($blendPercentage AS INTEGER))
+${(value?.supplierType && value.supplierType > 0) ? " AND o.supplier_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
+${(value?.supplierName && value.supplierName != '') ? " AND o.supplier_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
+${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
+${(value?.productType && value.productType > 0) ? " AND p.product_type_id = $productType" : ""}
+group by o.order_status`,  {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
 const getSentOrderWovenStatus = async (value) => {
     return await sequelize.query(`SELECT 
      co.order_status,
@@ -190,6 +266,44 @@ ${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_na
 ${(value?.productType && value.productType > 0) ? " AND p.product_type_id = $productType" : ""}
 GROUP BY co.order_status;
     `,  {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
+
+const getSentOrderWovenPPStatus = async (value) => {
+    //console.log('weHere',value)
+    return await sequelize.query(`
+    
+    SELECT  
+    CASE 
+    WHEN o.order_status = 'Partially Fulfilled' THEN 'pp_status'
+    ELSE o.order_status
+END AS order_status,
+    
+    SUM(op.product_qty) AS total_order_qty,
+    SUM(sp.product_qty) AS total_shipment_qty,
+    SUM(sp.product_qty_received) AS total_received_qty,
+    (SUM(op.product_qty) - SUM(sp.product_qty_received)) AS pending_qty
+FROM orders o
+LEFT JOIN order_product op ON op.order_id = o.order_id
+JOIN order_shipments os ON os.order_id = o.order_id
+JOIN shipment_product sp ON sp.shipment_id = os.shipment_id
+Join product p ON p.product_id = op.product_id
+WHERE o.order_company_key_id = $companyId  and  p.product_classification = 'Woven'
+  AND o.order_status = 'Partially Fulfilled'
+and op.is_deleted = 0
+AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+OR (o.order_date >= CAST($fromDate::DATE AS DATE)  
+AND o.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+)
+AND (CAST($blendPercentage AS INTEGER) = 0 OR op.blend_percentage = CAST($blendPercentage AS INTEGER))
+${(value?.supplierType && value.supplierType > 0) ? " AND o.supplier_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
+${(value?.supplierName && value.supplierName != '') ? " AND o.supplier_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
+${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
+${(value?.productType && value.productType > 0) ? " AND p.product_type_id = $productType" : ""}
+group by o.order_status`,  {
         type: QueryTypes.SELECT,
         bind: value
     })
@@ -274,7 +388,7 @@ GROUP BY p.birla_fibre_name;
 
 const birlaFibreWiseKnitsCountSentOrders = async (value) => {
     return await sequelize.query(`SELECT 
-    COALESCE(SUM(op.product_qty), 0) as knit_fibre_count,birla_fibre_name
+    COALESCE(SUM(op.product_qty), 0) as knit_fibre_count,p.birla_fibre_name
 FROM product p
 LEFT JOIN order_product op 
     ON p.product_id = op.product_id AND op.is_deleted = 0
@@ -301,7 +415,7 @@ GROUP BY p.birla_fibre_name;
 const birlaFibreWiseWovenCountSentOrders = async (value) => {
     return await sequelize.query(`SELECT 
     COALESCE(SUM(op.product_qty), 0) as woven_fibre_count,
-    birla_fibre_name
+    p.birla_fibre_name
 FROM product p
 LEFT JOIN order_product op 
     ON p.product_id = op.product_id AND op.is_deleted = 0
@@ -1819,5 +1933,9 @@ export default {
     getSentOrderNaStatus,
     getReceivedOrderNaStatus,
     getTracerTestRecords,
-    getTracerTestRecordsData
+    getTracerTestRecordsData,
+    getSentOrderNaPPStatus,
+    getSentOrderknitsPPStatus,
+    getSentOrderWovenPPStatus
+
 }
