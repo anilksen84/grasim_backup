@@ -121,7 +121,7 @@ const getSentOrdersRecords = async (results) => {
     console.log('obj72', obj72)
     console.log('obj73', obj73)
     console.log('obj74', obj74)
-    console.log('obj74', obj73.pp_status.pending_qty)
+    // console.log('obj74', obj73.pp_status.pending_qty)
     const keyName = "Partially Fulfilled";
     obj1["Pending"] = {
         order_status: "Pending",
@@ -131,15 +131,15 @@ const getSentOrdersRecords = async (results) => {
 
         total_knits: (parseInt((obj1[keyName] && obj1[keyName].total_knits)?obj1[keyName].total_knits:0) + parseInt((obj1.Placed && obj1.Placed.total_knits)?obj1.Placed.total_knits:0)),
 
-        knits_volume: (parseInt((obj72.pp_status && obj72.pp_status.pending_qty)?obj72.pp_status.pending_qty:0) + parseInt((obj1.Placed && obj1.Placed.knits_volume)?obj1.Placed.knits_volume:0)),
+        knits_volume: (parseInt((obj72.pp_status && obj72.pp_status.pending_qty)?obj72.pp_status.pending_qty:0)),
 
         total_woven: (parseInt((obj1[keyName] && obj1[keyName].total_woven)?obj1[keyName].total_woven:0) + parseInt((obj1.Placed && obj1.Placed.total_woven)?obj1.Placed.total_woven:0)),
 
-        woven_volume: (parseInt((obj73.pp_status && obj73.pp_status.pending_qty)?obj73.pp_status.pending_qty:0) + parseInt((obj1.Placed && obj1.Placed.woven_volume)?obj1.Placed.woven_volume:0) ),
+        woven_volume: (parseInt((obj73.pp_status && obj73.pp_status.pending_qty)?obj73.pp_status.pending_qty:0)),
 
         total_na: (parseInt((obj1[keyName] && obj1[keyName].total_na)?obj1[keyName].total_na:0)  +  parseInt((obj1.Placed && obj1.Placed.total_na)?obj1.Placed.total_na:0)),
 
-        volume_na: (parseInt((obj74.pp_status && obj74.pp_status.pending_qty)?obj74.pp_status.pending_qty:0) + parseInt((obj1.Placed && obj1.Placed.volume_na)?obj1.Placed.volume_na:0)),
+        volume_na: (parseInt((obj74.pp_status && obj74.pp_status.pending_qty)?obj74.pp_status.pending_qty:0)),
     };
 
     console.log('hhhhhhh',obj1)
@@ -157,7 +157,7 @@ const getSentOrdersRecords = async (results) => {
     };
 
     obj1["TotalPlaced"] = {
-        order_status: "Placed",
+        order_status: "TotalPlaced",
         total_orders: parseInt((obj1.Fulfilled && obj1.Fulfilled.total_orders)?obj1.Fulfilled.total_orders:0) + parseInt((obj1[keyName] && obj1[keyName].total_orders)?obj1[keyName].total_orders:0) + parseInt((obj1.Placed && obj1.Placed.total_orders)?obj1.Placed.total_orders:0),
 
         unique_supplier_count: (parseInt((obj1.Fulfilled && obj1.Fulfilled.unique_supplier_count)?obj1.Fulfilled.unique_supplier_count:0)  + parseInt((obj1[keyName] && obj1[keyName].unique_supplier_count)?obj1[keyName].unique_supplier_count:0) + parseInt((obj1.Placed && obj1.Placed.unique_supplier_count)?obj1.Placed.unique_supplier_count:0)),
@@ -174,7 +174,7 @@ const getSentOrdersRecords = async (results) => {
 
         volume_na: (parseInt((obj1.Fulfilled && obj1.Fulfilled.volume_na)?obj1.Fulfilled.volume_na:0)  + parseInt((obj1[keyName] && obj1[keyName].volume_na)?obj1[keyName].volume_na:0) + parseInt((obj1.Placed && obj1.Placed.volume_na)?obj1.Placed.volume_na:0)),
     };
-  //  console.log('checking2',obj1)
+//    console.log('checking2',obj1)
   //  console.log('checking6',parseInt((obj1.Open && obj1.Open.total_knits) ? obj1.Open.total_knits : 0))
 
    // obj1.total_orders.total_knits = parseInt((obj1.Open && obj1.Open.total_knits) ? obj1.Open.total_knits : 0)  + parseInt((obj1.Placed && obj1.Placed.total_knits)?obj1.Placed.total_knits:0) + parseInt((obj1.Cancelled && obj1.Cancelled.total_knits)?obj1.Cancelled.total_knits:0) + parseInt((obj1.Fulfilled && obj1.Fulfilled.total_knits)?obj1.Fulfilled.total_knits:0) + parseInt((obj1[keyName] && obj1[keyName].total_knits)?obj1[keyName].total_knits:0);
@@ -243,6 +243,7 @@ const getSentOrdersRecords = async (results) => {
     const birlaCountDTO = Object.values(obj4).map(birla => new birlaWiseCountMapper().map(birla));
     const birlaKnitCountDTO = Object.values(obj5).map(birla => new birlaWiseCountMapper().map(birla));
     const birlaWovenCountDTO = Object.values(obj6).map(birla => new birlaWiseCountMapper().map(birla));
+    // console.log('orderDto is', orderDTO)
     const orderStatusCount = orderDTO.reduce((acc, item) => {
         const [key, value] = Object.entries(item)[0];
         acc[key] = value;
