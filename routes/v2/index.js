@@ -18,6 +18,9 @@ import auditTrailRoute from './auditTrailRoute.js';
 import reportsRoute from './reportsRoute.js';
 import videosRoute from './videosRoute.js';
 import rmUser from './rmUserRoute.js'
+import forestRoute from './forestRoute.js';
+import PulpRoute from './pulpRoute.js';
+import birlaFibreRoute from './birlaFibreRoute.js';
 
 const router = express.Router();
 router.use('/companies', companyRoute);
@@ -38,4 +41,8 @@ router.use('/tracer-tests', tracerTestRoute);
 router.use('/reports', reportsRoute);
 router.use('/video', videosRoute);
 router.use('/relationship-manager', rmUser);
+router.use('/forests', forestRoute);
+router.use('/pulps', PulpRoute);
+router.use('/birla-fibres', birlaFibreRoute)
+
 export default router;

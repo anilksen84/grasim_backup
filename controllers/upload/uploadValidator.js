@@ -1093,33 +1093,34 @@ const ShipmentValidator = Joi.object().keys({
         }
     ),
 
-    'Supplier Name': Joi.alternatives().conditional('companyTypeId',
-        {
-            is: Joi.valid(COMPANIES.BIRLA_CELLULOSE),
-            then: Joi.string().regex(/[a-zA-Z0-9@,.:;{}\/&%()'"#*<>!$?+-_]$/, { invert: false }).max(300).allow("").trim().required().error(errors => {
-                errors.forEach(err => {
-                    switch (err.code) {
-                        case "string.pattern.invert.base":
-                            err.message = "Supplier Name - Only A-Z, a-z, 0-9, _@,.:;{}()\/&%'#*<>!$?- are allowed";
-                            break;
-                        case "string.pattern.base":
-                            err.message = "Supplier Name - Only A-Z, a-z, 0-9, _@,.:;{}()\/&%'#*<>!$?- are allowed";
-                            break;
-                        case "string.empty":
-                            err.message = "Supplier Name is required";
-                            break;
-                        case "string.max":
-                            err.message = "Supplier Name must be at most 300 characters";
-                            break;
-                        default:
-                            break;
-                    }
-                });
-                return errors;
-            }),
-            otherwise: Joi.forbidden(),
-        }
-    ),
+    // COMMENTED THE SUPPLIER NAME, SUPPLIER INVOICE NUMBER, CONSUMED PRODUCT NAME AND CONSUMED QUANTITY FOR BIRLA CELLULOSE ENTITIES AS PART OF PULP-FOREST MAPPING REQUIREMENT.
+    // 'Supplier Name': Joi.alternatives().conditional('companyTypeId',
+    //     {
+    //         is: Joi.valid(COMPANIES.BIRLA_CELLULOSE),
+    //         then: Joi.string().regex(/[a-zA-Z0-9@,.:;{}\/&%()'"#*<>!$?+-_]$/, { invert: false }).max(300).allow("").trim().required().error(errors => {
+    //             errors.forEach(err => {
+    //                 switch (err.code) {
+    //                     case "string.pattern.invert.base":
+    //                         err.message = "Supplier Name - Only A-Z, a-z, 0-9, _@,.:;{}()\/&%'#*<>!$?- are allowed";
+    //                         break;
+    //                     case "string.pattern.base":
+    //                         err.message = "Supplier Name - Only A-Z, a-z, 0-9, _@,.:;{}()\/&%'#*<>!$?- are allowed";
+    //                         break;
+    //                     case "string.empty":
+    //                         err.message = "Supplier Name is required";
+    //                         break;
+    //                     case "string.max":
+    //                         err.message = "Supplier Name must be at most 300 characters";
+    //                         break;
+    //                     default:
+    //                         break;
+    //                 }
+    //             });
+    //             return errors;
+    //         }),
+    //         otherwise: Joi.forbidden(),
+    //     }
+    // ),
 
     'Supplier Invoice Number*': Joi.alternatives().conditional('companyTypeId',
         {
@@ -1151,35 +1152,35 @@ const ShipmentValidator = Joi.object().keys({
         }
     ),
 
-    'Supplier Invoice Number': Joi.alternatives().conditional('companyTypeId',
-        {
-            is: Joi.valid(COMPANIES.BIRLA_CELLULOSE),
-            then: Joi.string().regex(/[a-zA-Z0-9@,.:;{}\/&%()'"#*<>!$?+-_]$/, { invert: false }).max(300).allow("").trim().required().error(errors => {
-                errors.forEach(err => {
+    // 'Supplier Invoice Number': Joi.alternatives().conditional('companyTypeId',
+    //     {
+    //         is: Joi.valid(COMPANIES.BIRLA_CELLULOSE),
+    //         then: Joi.string().regex(/[a-zA-Z0-9@,.:;{}\/&%()'"#*<>!$?+-_]$/, { invert: false }).max(300).allow("").trim().required().error(errors => {
+    //             errors.forEach(err => {
 
-                    switch (err.code) {
-                        case "string.pattern.invert.base":
-                            err.message = "Supplier Invoice Number - Only A-Z, a-z, 0-9, _@,.:;{}()\/&%'#*<>!$?- are allowed";
-                            break;
-                        case "string.pattern.base":
-                            err.message = "Supplier Invoice Number - Only A-Z, a-z, 0-9, _@,.:;{}()\/&%'#*<>!$?- are allowed";
-                            break;
-                        case "string.empty":
-                            err.message = "Supplier Invoice Number is required";
-                            break;
-                        case "string.max":
-                            err.message = "Supplier Invoice Number must be at most 300 characters";
-                            break;
-                        default:
-                            break;
-                    }
-                })
-                return errors;
+    //                 switch (err.code) {
+    //                     case "string.pattern.invert.base":
+    //                         err.message = "Supplier Invoice Number - Only A-Z, a-z, 0-9, _@,.:;{}()\/&%'#*<>!$?- are allowed";
+    //                         break;
+    //                     case "string.pattern.base":
+    //                         err.message = "Supplier Invoice Number - Only A-Z, a-z, 0-9, _@,.:;{}()\/&%'#*<>!$?- are allowed";
+    //                         break;
+    //                     case "string.empty":
+    //                         err.message = "Supplier Invoice Number is required";
+    //                         break;
+    //                     case "string.max":
+    //                         err.message = "Supplier Invoice Number must be at most 300 characters";
+    //                         break;
+    //                     default:
+    //                         break;
+    //                 }
+    //             })
+    //             return errors;
 
-            }),
-            otherwise: Joi.forbidden(),
-        }
-    ),
+    //         }),
+    //         otherwise: Joi.forbidden(),
+    //     }
+    // ),
 
 
     'Consumed Product Name*': Joi.alternatives().conditional('companyTypeId',
@@ -1210,33 +1211,33 @@ const ShipmentValidator = Joi.object().keys({
         }
     ),
 
-    'Consumed Product Name': Joi.alternatives().conditional('companyTypeId',
-        {
-            is: Joi.valid(COMPANIES.BIRLA_CELLULOSE),
-            then: Joi.string().regex(/[a-zA-Z0-9@,.:;{}\/&%()'"#*<>!$?+-_]$/, { invert: false }).max(300).allow("").trim().required().error(errors => {
-                errors.forEach(err => {
-                    switch (err.code) {
-                        case "string.pattern.invert.base":
-                            err.message = "Consumed Product Name - Only A-Z, a-z, 0-9, _@,.:;{}()\/&%'#*<>!$?- are allowed";
-                            break;
-                        case "string.pattern.base":
-                            err.message = "Consumed Product Name - Only A-Z, a-z, 0-9, _@,.:;{}()\/&%'#*<>!$?- are allowed";
-                            break;
-                        case "string.empty":
-                            err.message = "Consumed Product Name is required";
-                            break;
-                        case "string.max":
-                            err.message = "Consumed Product Name must be at most 300 characters";
-                            break;
-                        default:
-                            break;
-                    }
-                });
-                return errors;
-            }),
-            otherwise: Joi.forbidden(),
-        }
-    ),
+    // 'Consumed Product Name': Joi.alternatives().conditional('companyTypeId',
+    //     {
+    //         is: Joi.valid(COMPANIES.BIRLA_CELLULOSE),
+    //         then: Joi.string().regex(/[a-zA-Z0-9@,.:;{}\/&%()'"#*<>!$?+-_]$/, { invert: false }).max(300).allow("").trim().required().error(errors => {
+    //             errors.forEach(err => {
+    //                 switch (err.code) {
+    //                     case "string.pattern.invert.base":
+    //                         err.message = "Consumed Product Name - Only A-Z, a-z, 0-9, _@,.:;{}()\/&%'#*<>!$?- are allowed";
+    //                         break;
+    //                     case "string.pattern.base":
+    //                         err.message = "Consumed Product Name - Only A-Z, a-z, 0-9, _@,.:;{}()\/&%'#*<>!$?- are allowed";
+    //                         break;
+    //                     case "string.empty":
+    //                         err.message = "Consumed Product Name is required";
+    //                         break;
+    //                     case "string.max":
+    //                         err.message = "Consumed Product Name must be at most 300 characters";
+    //                         break;
+    //                     default:
+    //                         break;
+    //                 }
+    //             });
+    //             return errors;
+    //         }),
+    //         otherwise: Joi.forbidden(),
+    //     }
+    // ),
 
 
     'Consumed Quantity*': Joi.alternatives().conditional('companyTypeId',
@@ -1247,13 +1248,13 @@ const ShipmentValidator = Joi.object().keys({
         }
     ),
 
-    'Consumed Quantity': Joi.alternatives().conditional('companyTypeId',
-        {
-            is: Joi.valid(COMPANIES.BIRLA_CELLULOSE),
-            then: Joi.number().positive().allow("").precision(2).required(),
-            otherwise: Joi.forbidden(),
-        }
-    ),
+    // 'Consumed Quantity': Joi.alternatives().conditional('companyTypeId',
+    //     {
+    //         is: Joi.valid(COMPANIES.BIRLA_CELLULOSE),
+    //         then: Joi.number().positive().allow("").precision(2).required(),
+    //         otherwise: Joi.forbidden(),
+    //     }
+    // ),
 
 
 
