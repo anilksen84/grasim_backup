@@ -209,3 +209,13 @@ export const checkEqualSet = (consumedParam, shippedParam, separator = ',') => {
     }
   return true;
   }
+
+  export const checkDuplicate = async (table_name, column_name1, column_name2, value1, value2) => {
+    const data = await sequelize.query(`SELECT COUNT(*) AS count FROM ${table_name} 
+                                        WHERE ${column_name1} = $value1 AND ${column_name2} = $value2
+                                        AND is_deleted = 0;`, {
+        type: sequelize.QueryTypes.SELECT,
+        bind: { value1, value2 }
+    });
+    return data[0].count != '0';
+}
