@@ -5837,6 +5837,60 @@ VALUES ($productId, $orderId, 0);
   );
 };
 
+const getBirlaFibreIdsByProductNames = async (productNames) => {
+  console.log("productNames", productNames)
+  const results = await sequelize.query(
+    `SELECT bfn.id
+  FROM product p
+  INNER JOIN birla_fibre_names bfn
+  ON p.birla_fibre_name = bfn.birla_fibre_name
+  WHERE p.product_name IN (:productNames)`,
+    {
+      replacements: { productNames },
+      type: QueryTypes.SELECT,
+    }
+  );
+  const birlaFibreIds = results.map((result) => result.id);
+  return birlaFibreIds;
+}
+
+const getPulpsByBirlaFibreIds = async (birlaFibreIds, shipmentDate) => {
+  return await sequelize.query(
+    `SELECT p.pulp_id, p.pulp_name, p.country, p.state, p.city, p.latitude, p.longitude, p.entity_type
+  FROM pulp p
+  INNER JOIN pulp_fibre_mapping pfm
+  ON p.pulp_id = pfm.pulp_id 
+  WHERE fibre_id IN (:birlaFibreIds) AND (
+  (:shipmentDate BETWEEN pfm.start_date AND pfm.end_date)
+  OR (pfm.end_date IS NULL AND :shipmentDate >= pfm.start_date)
+)
+`,
+    {
+      replacements: { birlaFibreIds, shipmentDate },
+      type: QueryTypes.SELECT,
+    }
+  );
+}
+
+const getForestsByPulpId = async (pulpId, shipmentDate) => {
+  return await sequelize.query(
+    `SELECT f.forest_id, f.forest_name, f.country, f.state, f.city, f.latitude, f.longitude
+  FROM forest f
+  INNER JOIN forest_pulp_mapping fpm
+  ON f.forest_id = fpm.forest_id 
+  WHERE pulp_id = :pulpId AND (
+  (:shipmentDate BETWEEN fpm.start_date AND fpm.end_date)
+  OR (fpm.end_date IS NULL AND :shipmentDate >= fpm.start_date)
+)
+`,
+    {
+      replacements: { pulpId, shipmentDate },
+      type: QueryTypes.SELECT,
+    }
+  );
+}
+
+
 export default {
   viewExtShipmentProduct,
   updateShipmentDocument,
@@ -6104,5 +6158,8 @@ export default {
   getCompanyTypeWithShipmentId,
   getFibreProductName,
   getProductName,
-  getBuyerCompanyIdEliminateDummyAccounts
+  getBuyerCompanyIdEliminateDummyAccounts,
+  getBirlaFibreIdsByProductNames,
+  getPulpsByBirlaFibreIds,
+  getForestsByPulpId,
 };
