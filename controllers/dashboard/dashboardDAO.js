@@ -85,8 +85,8 @@ END AS order_status,
     (SUM(op.product_qty) - SUM(sp.product_qty_received)) AS pending_qty
 FROM orders o
 LEFT JOIN order_product op ON op.order_id = o.order_id
-JOIN order_shipments os ON os.order_id = o.order_id
-JOIN shipment_product sp ON sp.shipment_id = os.shipment_id
+JOIN order_shipments os ON os.order_id = o.order_id and os.is_deleted = 0
+JOIN shipment_product sp ON sp.shipment_id = os.shipment_id and sp.is_deleted = 0
 Join product p ON p.product_id = op.product_id
 WHERE o.order_company_key_id = $companyId  and  p.product_classification = 'Knit'
   AND o.order_status = 'Partially Fulfilled'
@@ -189,8 +189,8 @@ END AS order_status,
     (SUM(op.product_qty) - SUM(sp.product_qty_received)) AS pending_qty
 FROM orders o
 LEFT JOIN order_product op ON op.order_id = o.order_id
-JOIN order_shipments os ON os.order_id = o.order_id
-JOIN shipment_product sp ON sp.shipment_id = os.shipment_id
+JOIN order_shipments os ON os.order_id = o.order_id and os.is_deleted = 0
+JOIN shipment_product sp ON sp.shipment_id = os.shipment_id and sp.is_deleted = 0
 Join product p ON p.product_id = op.product_id
 WHERE o.order_company_key_id = $companyId  and  p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
   AND o.order_status = 'Partially Fulfilled'
@@ -288,8 +288,8 @@ END AS order_status,
     (SUM(op.product_qty) - SUM(sp.product_qty_received)) AS pending_qty
 FROM orders o
 LEFT JOIN order_product op ON op.order_id = o.order_id
-JOIN order_shipments os ON os.order_id = o.order_id
-JOIN shipment_product sp ON sp.shipment_id = os.shipment_id
+JOIN order_shipments os ON os.order_id = o.order_id and os.is_deleted = 0
+JOIN shipment_product sp ON sp.shipment_id = os.shipment_id and sp.is_deleted = 0
 Join product p ON p.product_id = op.product_id
 WHERE o.order_company_key_id = $companyId  and  p.product_classification = 'Woven'
   AND o.order_status = 'Partially Fulfilled'

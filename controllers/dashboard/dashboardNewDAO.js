@@ -4,7 +4,94 @@ import { QueryTypes } from 'sequelize';
 const getVolumeKnitsWovenSentOrders = async (value) => {
     console.log('valueeeee',value)
     return await sequelize.query(`
-        SELECT 
+    SELECT 
+    'Placed' AS order_status,
+    CASE 
+                WHEN $granularity = 'year' THEN TO_CHAR(DATE_TRUNC('year', o.created_date), 'YYYY')
+                WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', o.created_date), 'YYYY-Mon')
+                WHEN $granularity = 'week' THEN TO_CHAR(DATE_TRUNC('week', o.created_date), 'YYYY-MM-DD')
+                WHEN $granularity = 'day' THEN TO_CHAR(DATE_TRUNC('day', o.created_date), 'YYYY-MM-DD')
+                ELSE TO_CHAR(DATE_TRUNC($granularity, o.created_date), 'YYYY-MM-DD')
+            END AS order_month,
+
+
+    COUNT(DISTINCT o.order_id) AS total_count,
+
+    COUNT(*) FILTER (
+        WHERE p.product_classification = 'Knit' AND op.is_deleted = 0
+        ${value?.productClassification ? "AND p.product_classification = $productClassification" : ""}
+    ) AS total_knits,
+
+    SUM(
+        CASE 
+            WHEN op.is_deleted = 0 AND p.product_classification = 'Knit'
+            ${value?.productClassification ? "AND p.product_classification = $productClassification" : ""}
+            THEN op.product_qty ELSE 0
+        END
+    ) AS knits_volume,
+
+    COUNT(*) FILTER (
+        WHERE p.product_classification = 'Woven' AND op.is_deleted = 0
+        ${value?.productClassification ? "AND p.product_classification = $productClassification" : ""}
+    ) AS total_woven,
+
+    SUM(
+        CASE 
+            WHEN op.is_deleted = 0 AND p.product_classification = 'Woven'
+            ${value?.productClassification ? "AND p.product_classification = $productClassification" : ""}
+            THEN op.product_qty ELSE 0
+        END
+    ) AS woven_volume,
+
+    COUNT(*) FILTER (
+        WHERE p.product_classification IN ('Unknown','cannot be determined','NA','#N/A') 
+              AND op.is_deleted = 0
+    ) AS total_na,
+
+    SUM(
+        CASE 
+            WHEN op.is_deleted = 0 
+                 AND p.product_classification IN ('Unknown','cannot be determined','NA','#N/A')
+            THEN op.product_qty ELSE 0
+        END
+    ) AS volume_na,
+
+    SUM(
+        CASE WHEN op.is_deleted = 0 THEN op.product_qty ELSE 0 END
+    ) AS total_volume
+
+FROM orders o
+LEFT JOIN order_product op ON op.order_id = o.order_id AND op.is_deleted = 0
+LEFT JOIN product p        ON p.product_id = op.product_id
+
+WHERE o.order_company_key_id = $companyId
+  AND o.is_deleted = 0
+  AND o.order_status IN ('Fulfilled','Partially Fulfilled','Placed')
+  AND (
+    $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+    OR (
+        o.created_date >= CAST($fromDate::DATE AS DATE)  
+        AND o.created_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY')
+    )
+)
+${value?.blendPercentage && value.blendPercentage > 0 ? " AND o.order_id IN (SELECT order_id FROM order_product WHERE blend_percentage = $blendPercentage)" : ""}
+${value?.supplierType && value.supplierType > 0 ? " AND o.supplier_company_key_id IN (SELECT c.company_id FROM company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id WHERE ct.company_type_id = $supplierType)" : ""}
+${value?.supplierName && value.supplierName !== '' ? " AND o.supplier_company_key_id = ANY (STRING_TO_ARRAY($supplierName::varchar, ',')::int[])" : ""}
+${value?.birlaFibreName && value.birlaFibreName !== '' ? " AND o.order_id IN (SELECT op2.order_id FROM order_product op2 LEFT JOIN product p2 ON p2.product_id = op2.product_id WHERE op2.order_id = o.order_id AND op2.is_deleted = 0 AND p2.birla_fibre_name = ANY (STRING_TO_ARRAY($birlaFibreName::varchar, ',')))" : ""}
+${(value?.productType && value.productType > 0) ? " AND p.product_type_id = $productType" : ""}
+
+GROUP BY 
+    CASE 
+                WHEN $granularity = 'year' THEN TO_CHAR(DATE_TRUNC('year', o.created_date), 'YYYY')
+                WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', o.created_date), 'YYYY-Mon')
+                WHEN $granularity = 'week' THEN TO_CHAR(DATE_TRUNC('week', o.created_date), 'YYYY-MM-DD')
+                WHEN $granularity = 'day' THEN TO_CHAR(DATE_TRUNC('day', o.created_date), 'YYYY-MM-DD')
+                ELSE TO_CHAR(DATE_TRUNC($granularity, o.created_date), 'YYYY-MM-DD')
+            END 
+
+	
+	UNION ALL 
+	SELECT 
             o.order_status,
             CASE 
                 WHEN $granularity = 'year' THEN TO_CHAR(DATE_TRUNC('year', o.created_date), 'YYYY')
@@ -15,34 +102,49 @@ const getVolumeKnitsWovenSentOrders = async (value) => {
             END AS order_month,
 
             COUNT(DISTINCT o.order_id) AS total_count,
+         
 
-            COUNT(*) FILTER (
-                WHERE p.product_classification = $knitProdClass AND op.is_deleted = 0
-                ${value?.productClassification ? "AND p.product_classification = $productClassification" : ""}
-            ) AS total_knits,
+    COUNT(DISTINCT CASE
+        WHEN op.is_deleted = 0 AND p.product_classification = 'Knit'
+        ${value?.productClassification ? "AND p.product_classification = $productClassification" : ""}
+        THEN op.order_product_id 
+      END) AS total_knits,
         
 
              SUM(
                 CASE 
                     WHEN op.is_deleted = 0 
-                         AND p.product_classification = $knitProdClass
+                         AND p.product_classification = 'Knit' and o.order_status = 'Fulfilled'
                          ${value?.productClassification ? "AND p.product_classification = $productClassification" : ""}
+                         
                     THEN op.product_qty
+                    WHEN op.is_deleted = 0 
+                    AND p.product_classification = 'Knit' and o.order_status = 'Partially Fulfilled'
+                    ${value?.productClassification ? "AND p.product_classification = $productClassification" : ""}
+                        THEN COALESCE(sp.product_qty_received,0)
+
                     ELSE 0
                 END
             ) AS knits_volume,
 
-            COUNT(*) FILTER (
-                WHERE p.product_classification = $wovenProdClass AND op.is_deleted = 0
+           
+            
+            COUNT(DISTINCT CASE
+                WHEN op.is_deleted = 0 AND p.product_classification = 'Woven'
                 ${value?.productClassification ? "AND p.product_classification = $productClassification" : ""}
-            ) AS total_woven,           
+                THEN op.order_product_id  
+              END) AS total_woven,
 
             SUM(
                 CASE 
                     WHEN op.is_deleted = 0 
-                         AND p.product_classification = $wovenProdClass
+                         AND p.product_classification = 'Woven' and o.order_status = 'Fulfilled'
                          ${value?.productClassification ? "AND p.product_classification = $productClassification" : ""}
                     THEN op.product_qty
+                    WHEN op.is_deleted = 0 
+                    AND p.product_classification = 'Woven' and o.order_status = 'Partially Fulfilled'
+                    ${value?.productClassification ? "AND p.product_classification = $productClassification" : ""}
+                        THEN COALESCE(sp.product_qty_received,0)
                     ELSE 0
                 END
             ) AS woven_volume,
@@ -72,25 +174,28 @@ const getVolumeKnitsWovenSentOrders = async (value) => {
         FROM orders o
         LEFT JOIN order_product op ON op.order_id = o.order_id AND op.is_deleted = 0
         LEFT JOIN product p ON p.product_id = op.product_id
-        ${value?.productClassification ? "AND p.product_classification = $productClassification" : ""}
+        LEFT JOIN order_shipments os ON os.order_id = o.order_id and os.is_deleted = 0
+		LEFT JOIN shipment_product sp ON sp.shipment_id = os.shipment_id and sp.is_deleted = 0
         
         WHERE o.order_company_key_id = $companyId
           AND o.is_deleted = 0
           AND o.order_status != 'Cancelled'
           AND o.order_status != 'Open'
+		  AND o.order_status != 'Placed'
           AND (
-              $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
-              OR (
-                  o.created_date >= CAST($fromDate::DATE AS DATE)  
-                  AND o.created_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY')
-              )
-          )
-          ${value?.blendPercentage && value.blendPercentage > 0 ? " AND o.order_id IN (SELECT order_id FROM order_product WHERE blend_percentage = $blendPercentage)" : ""}
-          ${value?.supplierType && value.supplierType > 0 ? " AND o.supplier_company_key_id IN (SELECT c.company_id FROM company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id WHERE ct.company_type_id = $supplierType)" : ""}
-          ${value?.supplierName && value.supplierName !== '' ? " AND o.supplier_company_key_id = ANY (STRING_TO_ARRAY($supplierName::varchar, ',')::int[])" : ""}
-          ${value?.birlaFibreName && value.birlaFibreName !== '' ? " AND o.order_id IN (SELECT op2.order_id FROM order_product op2 LEFT JOIN product p2 ON p2.product_id = op2.product_id WHERE op2.order_id = o.order_id AND op2.is_deleted = 0 AND p2.birla_fibre_name = ANY (STRING_TO_ARRAY($birlaFibreName::varchar, ',')))" : ""}
-          ${(value?.productType && value.productType > 0) ? " AND p.product_type_id = $productType" : ""}
-        GROUP BY o.order_status,
+            $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+            OR (
+                o.created_date >= CAST($fromDate::DATE AS DATE)  
+                AND o.created_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY')
+            )
+        )
+        ${value?.blendPercentage && value.blendPercentage > 0 ? " AND o.order_id IN (SELECT order_id FROM order_product WHERE blend_percentage = $blendPercentage)" : ""}
+        ${value?.supplierType && value.supplierType > 0 ? " AND o.supplier_company_key_id IN (SELECT c.company_id FROM company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id WHERE ct.company_type_id = $supplierType)" : ""}
+        ${value?.supplierName && value.supplierName !== '' ? " AND o.supplier_company_key_id = ANY (STRING_TO_ARRAY($supplierName::varchar, ',')::int[])" : ""}
+        ${value?.birlaFibreName && value.birlaFibreName !== '' ? " AND o.order_id IN (SELECT op2.order_id FROM order_product op2 LEFT JOIN product p2 ON p2.product_id = op2.product_id WHERE op2.order_id = o.order_id AND op2.is_deleted = 0 AND p2.birla_fibre_name = ANY (STRING_TO_ARRAY($birlaFibreName::varchar, ',')))" : ""}
+        ${(value?.productType && value.productType > 0) ? " AND p.product_type_id = $productType" : ""}
+         
+         GROUP BY o.order_status,
             CASE 
                 WHEN $granularity = 'year' THEN TO_CHAR(DATE_TRUNC('year', o.created_date), 'YYYY')
                 WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', o.created_date), 'YYYY-Mon')
