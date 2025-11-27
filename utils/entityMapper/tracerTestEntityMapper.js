@@ -56,6 +56,8 @@ class tracerTestEntityMapper extends IEntityMapper {
     tracerTestEntity.reject_reason_text = data.rejectReasonText;
     tracerTestEntity.reject_remark = data.rejectRemark;
     tracerTestEntity.not_verified_reason_text = data.notVerifiedReasonText;
+    tracerTestEntity.cancelled_trf_reason_text = data.cancelledTrfReasonText;
+    tracerTestEntity.is_cancelled_trf = data.isCancelledTrf;
     tracerTestEntity.sanitized_brandame = data.sanitizedBrandName;
     tracerTestEntity.claimed_composition1 = data.claimedComposition1;
     tracerTestEntity.claimed_composition2 = data.claimedComposition2;
@@ -70,11 +72,25 @@ class tracerTestEntityMapper extends IEntityMapper {
     tracerTestEntity.other_claimed_composition_text3 = data.otherClaimedCompositionText3;
     tracerTestEntity.other_claimed_composition_text4 = data.otherClaimedCompositionText4;
     tracerTestEntity.warp_weft_blend = data.warpWeftBlend;
+    tracerTestEntity.total_blend_composition_carpet_rugs = data.totalBlendCompositionCarpetRugs;
+    tracerTestEntity.carpet_bottom_ground = data.carpetBottomGround;
+    tracerTestEntity.warp_weft_bottom_ground = data.warpWeftBottomGround;
     tracerTestEntity.warp_weft_width = data.warpWeftWidth;
     tracerTestEntity.warp_weft_c = data.warpWeftConstruction;
     tracerTestEntity.yarn_type = data.yarnType;
     tracerTestEntity.from_date = data.fromDate;
     tracerTestEntity.save_as_draft = data.saveAsDraft;
+    tracerTestEntity.product_classification = data.productClassification;
+    tracerTestEntity.finish_fabric_quantity = data.finishFabricQuantity;
+    tracerTestEntity.other_courier_name = data.otherCourierName;
+    tracerTestEntity.waybill_number = data.waybillNumber;
+    tracerTestEntity.is_in_transit = data.isInTransit;
+    tracerTestEntity.is_acknowledged = data.isAcknowledged;
+    tracerTestEntity.comments = data.comments;
+    tracerTestEntity.is_revert = data.isRevert;
+    tracerTestEntity.revert_date = data.revert_date;
+    tracerTestEntity.revert_reason = data.revertReason;
+    tracerTestEntity.previous_status = data.previousStatus;
     return tracerTestEntity;
   }
 }

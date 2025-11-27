@@ -54,7 +54,7 @@ const getAuditListing = async (req, res) => {
     else {
         companyId = req.user.companyId
     }
-    const results = await auditTrailValidator.auditListing.validateAsync({ companyKeyid: companyId, searchText: action.searchText, fromDate: action.fromDate, toDate: action.toDate, pageSize: action.pageSize, pageNumber: action.pageNumber })
+    const results = await auditTrailValidator.auditListing.validateAsync({ companyKeyid: companyId, searchText: action.searchText, fromDate: action.fromDate, toDate: action.toDate, pageSize: action.pageSize, pageNumber: action.pageNumber,auditStatus: action.auditStatus })
 
     const [data, totalRecords] = await AuditTrailService.getAuditListing(results);
     const respData = data.map((result) => new orderDTOMapper().map(result))

@@ -1035,6 +1035,81 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
 																			
                                                                         </td>
                                                                         {{/rejectTrf}}
+
+                                                                        {{!-- SECTION 8 : FOR Cancelled TRF --}}
+                                                                        {{#cancelTrf}}
+                                                                        <td
+                                                                            style="
+                                                                                -moz-hyphens: auto;
+                                                                                -webkit-hyphens: auto;
+                                                                                border-collapse: collapse !important;
+                                                                                color: #222;
+                                                                                font-family: Helvetica, Arial, sans-serif;
+                                                                                font-size: 14px;
+                                                                                font-weight: 400;
+                                                                                hyphens: auto;
+                                                                                line-height: 19px;
+                                                                                margin: 0;
+                                                                                padding: 0 0 10px;
+                                                                                text-align: left;
+                                                                                vertical-align: top;
+                                                                                word-break: break-word;
+                                                                            "
+                                                                        >
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >
+                                                                                Dear User,
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >
+                                                                                Your Tracer Test application with Item / Article / Style no.: <b>{{invoiceNumber}}</b> | Brand Name: <b>{{brandName}}</b> against reference number <b>{{courierId}}</b> has been cancelled because of: <b>"{{cancelledTrfReasonText}}"</b> as per your request.<br /><br />
+                                                                                Please write to <a href="mailto:gt.support@adityabirla.com">gt.support@adityabirla.com</a> for any assistance.
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >   
+                                                                                Best Regards,<br />
+                                                                                GreenTrack™ team <br />
+                                                                                Birla Cellulose | Aditya Birla Group <br />
+                                                                                {{!-- <img src="cid:logo1" height = "42px" width ="179px"> --}}
+                                                                                <img src={{imageSrc}} height = "42px" width ="179px">
+                                                                                
+                                                                            </p>
+																			
+                                                                        </td>
+                                                                        {{/cancelTrf}}
                                                                         
                                                                         {{!-- SECTION 9 : FOR EMAILING REJECT REASON --}}
                                                                         {{#rejectreason}}
@@ -1655,24 +1730,68 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 <b>Password:</b> {{password}}<br />
                                                                                 
                                                                             </p>
-                                                                            <p
-                                                                                style="
-                                                                                    color: #000000;
-                                                                                    font-family: Helvetica, Arial, sans-serif;
-                                                                                    font-size: 14px;
-                                                                                    font-weight: 400;
-                                                                                    line-height: 19px;
-                                                                                    margin: 0;
-                                                                                    margin-bottom: 10px;
-                                                                                    padding: 0;
-                                                                                    text-align: left;
-                                                                                "
-                                                                            >   
-                                                                                
-                                                                                <b>IMPORTANT:</b> Post login with the temporary password (mentioned above) you will be redirected to the update password screen. Please ensure that you change your password immediately to activate your account. The new password must follow the below mentioned criteria: <br/>  
-                                                                                                1.	Password must be between 8 to 16 characters.<br/> 
-                                                                                                2.	Must contain at least 1 uppercase letter, 1 lowercase letter, 1 number and 1 special character (! @ # $ % ^ & * ( ) - _ = + \ | [ ] { } ; : / ? . > ~).<br/> 
-                                                                                    <br/> 
+                                                                            <p style="
+                                                                                color: #000000;
+                                                                                font-family: Helvetica, Arial, sans-serif;
+                                                                                font-size: 14px;
+                                                                                font-weight: 400;
+                                                                                line-height: 19px;
+                                                                                margin: 0;
+                                                                                margin-bottom: 10px;
+                                                                                padding: 0;
+                                                                                text-align: left;
+                                                                                ">
+                                                                            
+                                                                                <b>IMPORTANT:</b>
+                                                                                {{^isTraderOrManufacturer}}
+                                                                                Post login with the <b>temporary password</b> (mentioned above) you will be redirected to the update password screen.
+                                                                                Please ensure that you change your password immediately to activate your account. The new password must follow the
+                                                                                below mentioned criteria: <br />
+                                                                                1. Password must be between 8 to 16 characters.<br />
+                                                                                2. Must contain at least 1 uppercase letter, 1 lowercase letter, 1 number and 1 special character (! @ # $ % ^ & * (
+                                                                                ) - _ = + \ | [ ] { } ; : / ? . > ~).<br />
+                                                                            
+                                                                                {{/isTraderOrManufacturer}}
+                                                                            
+                                                                                {{#isTraderOrManufacturer}}
+                                                                            <ol>
+                                                                                <li>
+                                                                                    Post login with the <b>temporary password</b> (mentioned above) you will be redirected to the update password
+                                                                                    screen. Please ensure that you change your password immediately to activate your account. The new password must
+                                                                                    follow the below mentioned criteria: <br />
+                                                                                    1. Password must be between 8 to 16 characters.<br />
+                                                                                    2. Must contain at least 1 uppercase letter, 1 lowercase letter, 1 number and 1 special character (! @ # $ % ^ &
+                                                                                    * ( ) - _ = + \ | [ ] { } ; : / ? . > ~).<br />
+                                                                                    <br />
+                                                                                </li>
+                                                                            
+                                                                                {{#isManufacturer}}
+                                                                            
+                                                                                <li >
+                                                                                    Kindly note you have <b>registered as a manufacturer</b> and will be able to only transact as a manufacturer.
+                                                                                    <br />
+                                                                                    <br />
+                                                                                </li>
+                                                                                <li >
+                                                                                    To <b>transact as a TRADER</b>, you will need to register separately as a Trader account.
+                                                                                </li>
+                                                                                {{/isManufacturer}}
+                                                                            
+                                                                                {{#isTrader}}
+                                                                                <li >
+                                                                                    Kindly note you have <b>registered as a TRADER</b> and will be able to only transact as a trader.
+                                                                                    <br />
+                                                                                    <br />
+                                                                                </li>
+                                                                                <li >
+                                                                                    To <b>transact as a MANUFACTURER</b>, you will need to register separately as a manufacturer account.
+                                                                                </li>
+                                                                                {{/isTrader}}
+                                                                            
+                                                                            </ol>
+                                                                            {{/isTraderOrManufacturer}}
+                                                                            <br />
+                                                                            
                                                                             </p>
                                                                             <p
                                                                                 style="
@@ -1715,6 +1834,133 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                             </p>
                                                                         </td>
                                                                         {{/user_approve}}
+                                                                        {{!-- SECTION 13 : AFTER SELF REGISTRATION (REGISTER NEW USER)--}}
+                                                                        {{#company_registered}}
+                                                                        <td
+                                                                            style="
+                                                                                -moz-hyphens: auto;
+                                                                                -webkit-hyphens: auto;
+                                                                                border-collapse: collapse !important;
+                                                                                color: #222;
+                                                                                font-family: Helvetica, Arial, sans-serif;
+                                                                                font-size: 14px;
+                                                                                font-weight: 400;
+                                                                                hyphens: auto;
+                                                                                line-height: 19px;
+                                                                                margin: 0;
+                                                                                padding: 0 0 10px;
+                                                                                text-align: left;
+                                                                                vertical-align: top;
+                                                                                word-break: break-word;
+                                                                            "
+                                                                        >
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >
+                                                                                Dear {{firstName}},
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >
+                                                                                Thank you for registering on GreenTrack™ <br />
+                                                                                <br />
+                                                                                You have registered with the following details:
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #000000;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >   
+                                                                                <b>Company Name:</b> {{companyName}}<br />
+                                                                                <b>Company Type:</b> {{companyTypeName}}<br />
+                                                                                <b>Full Name:</b> {{firstName}} {{lastName}}<br />
+                                                                                <b>Email:</b> {{email}}<br />
+                                                                                
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #000000;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >   
+                                                                                
+                                                                                <b><i>Your request will be reviewed after which you will receive a confirmation with your login credentials within 24-48 working hours.</i></b>
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #000000;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >   
+                                                                                
+                                                                                
+                                                                                For any further assistance you can email us at <a href="mailto:gt.support@adityabirla.com">gt.support@adityabirla.com</a><br />
+                                                                                
+                                                                            </p>
+                                                                            <p
+                                                                                style="
+                                                                                    color: #222;
+                                                                                    font-family: Helvetica, Arial, sans-serif;
+                                                                                    font-size: 14px;
+                                                                                    font-weight: 400;
+                                                                                    line-height: 19px;
+                                                                                    margin: 0;
+                                                                                    margin-bottom: 10px;
+                                                                                    padding: 0;
+                                                                                    text-align: left;
+                                                                                "
+                                                                            >   
+                                                                                Best Regards,<br />
+                                                                                GreenTrack™ team <br />
+                                                                                Birla Cellulose | Aditya Birla Group <br />
+                                                                                {{!-- <img src="cid:logo1" height = "42px" width ="179px"> --}}
+                                                                                <img src={{imageSrc}} height = "42px" width ="179px">
+                                                                                
+                                                                            </p>
+                                                                        </td>
+                                                                        {{/company_registered}}
                                                                         <td
                                                                             class="expander"
                                                                             style="

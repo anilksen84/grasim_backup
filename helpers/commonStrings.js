@@ -12,6 +12,7 @@ const TRCER_TESTS = {
     UNSHORTLIST: "unshortlist",
     SUBMIT: "submit",
     NOT_VERIFY: "not-verify",
+    CANCEL_TRF: "cancel-trf",
     VERIFY: "verify",
     UPDATE_REFERNCE_COURIER: "refernce-courier",
     ALL_TRF: "all-trf",
@@ -27,9 +28,22 @@ const TRCER_TESTS = {
     LAB_MARKET_DOWNLOAD: "lab-market-downloads",
     TRF_ID: "trf-id",
     BRAND_DOWNLOAD: "brand-download",
-    BRAND_COMPANY_TRF:"brand-company"
-
-
+    BRAND_COMPANY_TRF:"brand-company",
+    IS_ACKNOWLEDGED: 'is-acknowledged',
+    PLANT_NAME:'plant-name',
+    FIBRE_PLANT_NAME:'fibre-plant-name',
+    BIRLA_FIBRE_LIST:'birla-fibre-list',
+    ADD_BIRLA_FIBRE: 'add-birla-fibre',
+    ADD_PLANT_NAME: 'add-plant-name',
+    ADD_FIBRE_PLANT_NAME: 'add-fibre-plant-name',
+    DOWNLOAD_BIRLA_FIBRE_LIST: 'download-birla-fibre',
+    DOWNLOAD_PLANT_NAME_LIST: 'download-plant-name',
+    DOWNLOAD_FIBRE_PLANT_LIST: 'download-fibre-plant',
+    BIRLA_FIBRE_ADMIN_STATUS:'birla-fibre-status',
+    PLANT_NAME_ADMIN_STATUS:'plant-name-status',
+    FIBRE_PLANT_NAME_ADMIN_STATUS:'fibre-plant-name-status',
+    FIBRE_PLANT_Mapping_ADMIN_STATUS:'fibre-plant-status',
+    REVERT_TRF: 'revert_trf'
 }
 
 const ORDERS = {
@@ -58,7 +72,7 @@ const USERS = {
 const PRODUCTS = {
     PRODUCT_TYPE_ID: "productTypeId",
     COMPANY: "company",
-    ORDERCATAELOGUE : "orderCatalogue",
+    ORDERCATAELOGUE: "orderCatalogue",
     COMPANY_ROLE: "companyRole",
     FETCHED_SUCCESS_MESSAGE: "FETCHED SUCCESSFULLY!!",
     CREATED_SUCCESS_MESSAGE: "ADDED SUCCESSFULLY!!",
@@ -68,7 +82,7 @@ const PRODUCTS = {
     DELETED_SUCCESS_CODE: 1,
     UPDATED_SUCCESS_CODE: 1,
     SHIPMENT_CATALOGUE: "shipmentCatalogue",
-    PRODUCT_MASTER:"productMaster"
+    PRODUCT_MASTER: "productMaster"
 }
 
 const PROCESS_LOSS = {
@@ -129,7 +143,8 @@ const BANNERS = {
     FETCHED_SUCCESS_MESSAGE: "FETCHED SUCCESSFULLY!!",
     ADDED_SUCCESS_MESSAGE: "ADDED SUCCESSFULLY!!",
     DELETED_SUCCESS_MESSAGE: "DELETED SUCCESSFULLY!!",
-    UPDATED_SUCCESS_MESSAGE: "UPDATED SUCCESSFULLY!!"
+    UPDATED_SUCCESS_MESSAGE: "UPDATED SUCCESSFULLY!!",
+    ALREADY_EXIST: "BANNER WITH THE SAME PRIORITY ALREADY EXISTS"
 }
 
 const AUDIT = {
@@ -239,14 +254,50 @@ const EMAIL_SUBJECTS = {
     TRF_SHORTLISTED: 'TRF shortlisted : TRF number - ',
     TRF_VERIFIED: "TRF Tested & Verified : TRF number - ",
     TRF_NOT_VERIFIED: 'TRF Tested & Not Verified : TRF number - ',
+    TRF_CANCELLED: 'TRF Cancelled : TRF number - ',
     TRF_REJECTED: 'TRF application REJECTED : TRF number - ',
     ORDER_PLACED: 'Order placed : Purchase order no. - ',
     ORDER_CANCELLED: 'Order cancelled : Purchase order no. - ',
     SHIPMENT_PLACED: 'Shipment placed : Invoice number - ',
     SHIPMENT_CANCELLED: 'Shipment cancelled : Invoice number - ',
     SHIPMENT_REJECTED: 'Shipment rejected : Invoice number - ',
+    TRF_IN_TRANSIT: 'TRF Courier Details Updated',
+    TRF_ACKNOWLEDGED: 'TRF Acknowledged | Courier Received',    
+    COMPANY_REGISTERED: "Registration request submitted - Green Track™"
 
 }
 
-export { ORDERS, USERS, PROCESS_LOSS, PRODUCTS, BANNERS, SHIPMENTS, COMPANIES, BUSINESS_UNIT, AUDIT, TRCER_TESTS, TAGS, EMAIL_SUBJECTS }
+const BANNER_PRIORITY = [{
+    name: 'P1',
+    value: 'P1'
+}, {
+    name: 'P2',
+    value: 'P2'
+}, {
+    name: 'P3',
+    value: 'P3'
+}, {
+    name: 'P4',
+    value: 'P4'
+}, {
+    name: 'P5',
+    value: 'P5'
+}, {
+    name: 'P6',
+    value: 'P6'
+}, {
+    name: 'P7',
+    value: 'P7'
+}, {
+    name: 'P8',
+    value: 'P8'
+}, {
+    name: 'P9',
+    value: 'P9'
+}, {
+    name: 'P10',
+    value: 'P10'
+},]
+
+export { ORDERS, USERS, PROCESS_LOSS, PRODUCTS, BANNERS, SHIPMENTS, COMPANIES, BUSINESS_UNIT, AUDIT, TRCER_TESTS, TAGS, EMAIL_SUBJECTS, BANNER_PRIORITY }
 

@@ -22,6 +22,7 @@ class ProductDTOMapper extends IDTOMapper {
         product.birlaFibreName = data.birla_fibre_name
         product.countValue = data.count_value
         product.productClassification = data.product_classification
+        product.blendPercentage = data.blend_percentage
         return product
     }
 }

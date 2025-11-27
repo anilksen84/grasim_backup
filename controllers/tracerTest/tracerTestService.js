@@ -2,6 +2,8 @@ import { QueryTypes } from 'sequelize';
 import sequelize from '../../config/config.js';
 import tracerTestDAO from './tracerTestDAO.js';
 import commonFunctions from '../../utils/commonFunctions.js';
+import { APIError } from '../../utils/api-error.js';
+import httpStatus from 'http-status';
 
 /*---------------------------GET SERVICES---------------------------*/
 
@@ -58,6 +60,8 @@ const downloadTrfInTaggingTeam = async (values) => {
   if (values.toDate == '') {
     values.toDate = null;
   }
+  if (values.birlaList == '')
+    values.birlaList = null;
 
   const data = await tracerTestDAO.getTrfDetailsInTaggingTeam(values);
   const totalRecords = await tracerTestDAO.fetchTotalRecordCountOfTrfInTagging(values);
@@ -80,12 +84,44 @@ const trfByCourierId = async (values) => {
 
 //Service to get TRF by tracer id
 const trfByTracerId = async (values) => {
-  console.log(values)
+  console.log('we here', values)
   const resp = await tracerTestDAO.getTrfByTracerId(values);
   // resp[0].warp_weft_blend = `Birla Fibre is: ${resp[0].claimed_composition}${resp[0]['claimed_composition_text1'] && `, ${resp[0].other_claimed_composition_text1} : ${resp[0].claimed_composition1}`}${resp[0]['claimed_composition_text2'] && `, ${resp[0].other_claimed_composition_text2} : ${resp[0].claimed_composition2}`}${resp[0]['claimed_composition_text3'] && `, ${resp[0].other_claimed_composition_text3} : ${resp[0].claimed_composition3}`}${resp[0]['claimed_composition_text4'] && `, ${resp[0].other_claimed_composition_text4} : ${resp[0].claimed_composition4}`}`;
   const documentData = await tracerTestDAO.getdocumentByTracerId(values);
+ // added the below const to check if the brand is inditex or not
+  const inditex_brands = ['Brand India Ltd', 'Inditex - Zara', 'Inditex - Stradivarius', 'Inditex - Bershka', 'Inditex - Pull & Bear', 'Inditex - Oysho', 'Inditex - Massimo Dutti', 'Inditex - Lefties', 'Inditex - Zara Home', 'Inditex - Tempe'];
+  values.brandType="Non-Inditex"
+  if (inditex_brands.includes(resp[0].brand_name)){
+    values.brandType="Inditex"
+  }
+  const createdDate = new Date(resp[0].created_date);
+  const submittedDateInditexBrand = new Date(resp[0].modified_date);
+  values.birlaFibreId=resp[0].birla_fibre_id
+  values.createdDate= resp[0].created_date
+  values.modifiedDate= resp[0].modified_date
+  const getMappingdata = await tracerTestDAO.getMapping(values)
+  if(getMappingdata.length>0){
+ const getMapping = getMappingdata[0] 
+    if((submittedDateInditexBrand>=new Date (getMapping.start_date)) || createdDate >= new Date (getMapping.start_date)){
+  resp[0].plant_name = getMapping.plant_name
+    }
+}
+
+//Added code for check existing birla fibre name is not active then prevent to update trf 
+if(resp[0].is_submitted === 0) {
+  const isBirlaFibreActive = await tracerTestDAO.checkIsBirlaFibreActive(values)
+
+  //console.log('isBirlaFibreActive',isBirlaFibreActive)
+
+  if(isBirlaFibreActive == 0) {
+
+      resp[0].birla_fibre = '' 
+
+  }
+
+}
+
   return { data: resp, documentData: documentData };
-  //return resp;
 }
 
 //Service to get tracer trf courier
@@ -103,6 +139,8 @@ const downloadTrfVcp = async (values) => {
     values.fromDate = null;
   if (values.toDate == '')
     values.toDate = null;
+  if (values.birlaList == '')
+    values.birlaList = null;
 
   const resp = await tracerTestDAO.uspGetDownloadTrfVcp(values);
 
@@ -112,12 +150,14 @@ const downloadTrfVcp = async (values) => {
     let reject_reason_text = resp[i].reject_reason_text != null ? resp[i].reject_reason_text.split(",") : ""
 
     const objValue = {
-      sno : resp[i].sno != null ? resp[i].sno : '',
+      sno: resp[i].sno != null ? resp[i].sno : '',
       courier_id: resp[i].courier_id != null ? resp[i].courier_id : '',
       invoice_number: resp[i].invoice_number != null ? resp[i].invoice_number : " ",
       company_name: resp[i].company_name != null ? resp[i].company_name : "",
       birla_fibre: resp[i].birla_fibre != null ? resp[i].birla_fibre : "",
       reference_courier_id: resp[i].reference_courier_id != null ? resp[i].reference_courier_id : "",
+      other_courier_name: resp[i].other_courier_name != null ? resp[i].other_courier_name : "",
+      waybill_number: resp[i].waybill_number != null ? resp[i].waybill_number : "",
       applicant_company_name: resp[i].applicant_company_name != null ? resp[i].applicant_company_name : "",
       company_address: resp[i].company_address != null ? resp[i].company_address : "",
       country: resp[i].country != null ? resp[i].country : "",
@@ -130,22 +170,26 @@ const downloadTrfVcp = async (values) => {
       greige_fabric_manufacturer: resp[i].greige_fabric_manufacturer != "Others" ? resp[i].greige_fabric_manufacturer : ((resp[i].other_gfmname != "null") ? resp[i].greige_fabric_manufacturer + " - " + resp[i].other_gfmname : resp[i].greige_fabric_manufacturer + ""),
       spinner: resp[i].spinner != "Others" ? resp[i].spinner : ((resp[i].other_spinnername != "null") ? resp[i].spinner + " - " + resp[i].other_spinnername : resp[i].spinner + ""),
       claimed_composition: resp[i].claimed_composition != null ? resp[i].claimed_composition : "",
-      warp_weft: resp[i].warp_weft != null ? resp[i].warp_weft : "", 
+      // warp_weft: resp[i].warp_weft != null ? resp[i].warp_weft : "",
+      warp_weft: resp[i].product_type_name === "Carpet/ Rugs"
+        ? `Upper Pile: ${resp[i].warp_weft || "N/A"} | Bottom Ground: ${resp[i].warp_weft_bottom_ground || "N/A"}`
+        : resp[i].warp_weft || "",
       fabric_gsm: resp[i].fabric_gsm != null ? resp[i].fabric_gsm : "",
       test_reference_number: resp[i].test_reference_number != null ? resp[i].test_reference_number : "",
       product_type_name: resp[i].product_type_name != null ? resp[i].product_type_name : "",
       tracer_region: resp[i].tracer_region != null ? resp[i].tracer_region : "",
       created_date: resp[i].created_date != null ? resp[i].created_date : "",
       modified_date: resp[i].modified_date != null ? resp[i].modified_date : "",
-      from_date: resp[i].from_date != '' || resp[i].from_date != null ? resp[i] : "",
+      from_date: resp[i].from_date != '' || resp[i].from_date != null ? resp[i].from_date : "",
       production_date: resp[i].production_date != null ? resp[i].production_date : "",
       tested_date: resp[i].tested_date != null ? resp[i].tested_date : "",
       notify_users_email: resp[i].notify_users_email != null ? resp[i].notify_users_email : "",
       reject_reason_text1: (reject_reason_text) ? reject_reason_text[0] : "",
       reject_reason_text2: (reject_reason_text) ? reject_reason_text[1] : "",
       reject_reason_text3: (reject_reason_text) ? reject_reason_text[2] : "",
-      reject_remark: resp[i].reject_remark != null ? resp[i].reject_remark: "",
+      reject_remark: resp[i].reject_remark != null ? resp[i].reject_remark : "",
       not_verified_reason_text: resp[i].not_verified_reason_text != null ? resp[i].not_verified_reason_text : "",
+      cancelled_trf_reason_text: resp[i].cancelled_trf_reason_text != null ? resp[i].cancelled_trf_reason_text : "",
       sanitized_brandame: resp[i].sanitized_brandame != null ? resp[i].sanitized_brandame : "",
       warp_weft_blend: resp[i].warp_weft_blend != null ? resp[i].warp_weft_blend : "",
       warp_weft_c: resp[i].warp_weft_c != null ? resp[i].warp_weft_c : "",
@@ -168,6 +212,14 @@ const downloadTrfVcp = async (values) => {
       other_claimed_composition_text4: resp[i].other_claimed_composition_text4 != null && resp[i].other_claimed_composition_text4 != undefined ? resp[i].other_claimed_composition_text4 : "",
       claimed_composition4: resp[i].claimed_composition4 != null && resp[i].claimed_composition4 != undefined ? resp[i].claimed_composition4 : "",
       claimed_composition_text1: resp[i].claimed_composition_text1 != null && resp[i].claimed_composition_text1 != undefined ? resp[i].claimed_composition_text1 : "",
+      // added the below 3 fields to fetch in excel report 
+      product_classification: resp[i].product_classification != null ? resp[i].product_classification : "",
+      finish_fabric_quantity: resp[i].finish_fabric_quantity != '' || resp[i].finish_fabric_quantity != null ? resp[i].finish_fabric_quantity : "",
+      comments: resp[i].comments != null ? resp[i].comments : "",
+      carpet_bottom_ground: resp[i].carpet_bottom_ground != null ? resp[i].carpet_bottom_ground : "",
+      warp_weft_bottom_ground: resp[i].warp_weft_bottom_ground != null ? resp[i].warp_weft_bottom_ground : "",
+      total_blend_composition_carpet_rugs: resp[i].total_blend_composition_carpet_rugs != null ? resp[i].total_blend_composition_carpet_rugs : "",
+
     }
     resultArray.push(objValue)
   }
@@ -196,19 +248,27 @@ const downloadTrf = async (values) => {
     values.toDate = null;
   if (values.status == '')
     values.status = null;
+  if (values.birlaList == '')
+    values.birlaList = null;
+  if (values.blendPercent == 0)
+    values.blendPercent = '';
+  if (values.labLocation == '')
+    values.labLocation = null;
+
   // Getting Download Data for TRF
   var resp = await tracerTestDAO.downloadTrf(values);
   const resultArray = []
   for (let i = 0; i < resp.length; i++) {
     let reject_reason_text = resp[i].reject_reason_text != null ? resp[i].reject_reason_text.split(",") : ""
-
     const objValue = {
-       sno : resp[i].sno != null ? resp[i].sno : '',
+      sno: resp[i].sno != null ? resp[i].sno : '',
       courier_id: resp[i].courier_id != null ? resp[i].courier_id : '',
       invoice_number: resp[i].invoice_number != null ? resp[i].invoice_number : " ",
       company_name: resp[i].company_name != null ? resp[i].company_name : "",
       birla_fibre: resp[i].birla_fibre != null ? resp[i].birla_fibre : "",
-      reference_courier_id: resp[i].reference_courier_id != null ? resp[i].reference_courier_id : "",
+      reference_courier_id: resp[i].reference_courier_id ? (resp[i].reference_courier_id === "Others" ? `Others - ${resp[i].other_courier_name || ''}` : resp[i].reference_courier_id) + (resp[i].waybill_number ? ` & ${resp[i].waybill_number}` : '') : '',
+      other_courier_name: resp[i].other_courier_name != null ? resp[i].other_courier_name : "",
+      waybill_number: resp[i].waybill_number != null ? resp[i].waybill_number : "",
       applicant_company_name: resp[i].applicant_company_name != null ? resp[i].applicant_company_name : "",
       company_address: resp[i].company_address != null ? resp[i].company_address : "",
       country: resp[i].country != null ? resp[i].country : "",
@@ -222,23 +282,27 @@ const downloadTrf = async (values) => {
       greige_fabric_manufacturer: resp[i].greige_fabric_manufacturer != "Others" ? resp[i].greige_fabric_manufacturer : ((resp[i].other_gfmname != "null") ? resp[i].greige_fabric_manufacturer + " - " + resp[i].other_gfmname : resp[i].greige_fabric_manufacturer + ""),
       spinner: resp[i].spinner != "Others" ? resp[i].spinner : ((resp[i].other_spinnername != "null") ? resp[i].spinner + " - " + resp[i].other_spinnername : resp[i].spinner + ""),
       claimed_composition: resp[i].claimed_composition != null ? resp[i].claimed_composition : "",
-      warp_weft: resp[i].warp_weft != null ? resp[i].warp_weft : "",
+      // warp_weft: resp[i].warp_weft != null ? resp[i].warp_weft : "",
+      warp_weft: resp[i].product_type_name === "Carpet/ Rugs"
+        ? `Upper Pile: ${resp[i].warp_weft || "N/A"} | Bottom Ground: ${resp[i].warp_weft_bottom_ground || "N/A"}`
+        : resp[i].warp_weft || "",
       fabric_gsm: resp[i].fabric_gsm != null ? resp[i].fabric_gsm : "",
       test_reference_number: resp[i].test_reference_number != null ? resp[i].test_reference_number : "",
       product_type_name: resp[i].product_type_name != null ? resp[i].product_type_name : "",
       tracer_region: resp[i].tracer_region != null ? resp[i].tracer_region : "",
       created_date: resp[i].created_date != null ? resp[i].created_date : "",
       modified_date: resp[i].modified_date != null ? resp[i].modified_date : "",
-      from_date: resp[i].from_date != '' || resp[i].from_date != null ? resp[i]?.from_date : "",
+      from_date: resp[i].from_date != '' || resp[i].from_date != null ? resp[i].from_date : "",
       production_date: resp[i].production_date != null ? resp[i].production_date : "",
       tested_date: resp[i].tested_date != null ? resp[i].tested_date : "",
-      tested_by: resp[i].tested_by !=null ? resp[i].tested_by : "",
+      tested_by: resp[i].tested_by != null ? resp[i].tested_by : "",
       notify_users_email: resp[i].notify_users_email != null ? resp[i].notify_users_email : "",
       reject_reason_text1: (reject_reason_text) ? reject_reason_text[0] : "",
       reject_reason_text2: (reject_reason_text) ? reject_reason_text[1] : "",
       reject_reason_text3: (reject_reason_text) ? reject_reason_text[2] : "",
       reject_remark: resp[i].reject_remark != null ? resp[i].reject_remark : "",
       not_verified_reason_text: resp[i].not_verified_reason_text != null ? resp[i].not_verified_reason_text : "",
+      cancelled_trf_reason_text: resp[i].cancelled_trf_reason_text != null ? resp[i].cancelled_trf_reason_text : "",
       sanitized_brandame: resp[i].sanitized_brandame != null ? resp[i].sanitized_brandame : "",
       warp_weft_blend: resp[i].warp_weft_blend != null ? resp[i].warp_weft_blend : "",
       warp_weft_c: resp[i].warp_weft_c != null ? resp[i].warp_weft_c : "",
@@ -261,6 +325,15 @@ const downloadTrf = async (values) => {
       other_claimed_composition_text4: resp[i].other_claimed_composition_text4 != null && resp[i].other_claimed_composition_text4 != undefined ? resp[i].other_claimed_composition_text4 : "",
       claimed_composition4: resp[i].claimed_composition4 != null && resp[i].claimed_composition4 != undefined ? resp[i].claimed_composition4 : "",
       claimed_composition_text1: resp[i].claimed_composition_text1 != null && resp[i].claimed_composition_text1 != undefined ? resp[i].claimed_composition_text1 : "",
+      // added the below 3 fields to fetch in excel report
+      product_classification: resp[i].product_classification != null ? resp[i].product_classification : "",
+      finish_fabric_quantity: resp[i].finish_fabric_quantity != '' || resp[i].finish_fabric_quantity != null ? resp[i].finish_fabric_quantity : "",
+      comments: resp[i].comments != null ? resp[i].comments : "",
+      carpet_bottom_ground: resp[i].carpet_bottom_ground != null ? resp[i].carpet_bottom_ground : "",
+      warp_weft_bottom_ground: resp[i].warp_weft_bottom_ground != null ? resp[i].warp_weft_bottom_ground : "",
+      total_blend_composition_carpet_rugs: resp[i].total_blend_composition_carpet_rugs != null ? resp[i].total_blend_composition_carpet_rugs : "",
+      revert_reason: resp[i].revert_reason != null ? resp[i].revert_reason : "",
+      revert_date: resp[i].revert_date !=null ? resp[i].revert_date : "",
     }
     resultArray.push(objValue)
   }
@@ -281,18 +354,23 @@ const downloadBrandTrf = async (values) => {
     values.toDate = null;
   if (values.trfStatus == '')
     values.trfStatus = null;
+  if (values.birlaList == '')
+    values.birlaList = null;
+
   // var resp = await tracerTestDAO.downloadTrf(values);
   const resultArray = []
   for (let i = 0; i < resp.length; i++) {
     let reject_reason_text = resp[i].reject_reason_text != null ? resp[i].reject_reason_text.split(",") : ""
 
     const objValue = {
-      sno : resp[i].sno != null ? resp[i].sno : '',
+      sno: resp[i].sno != null ? resp[i].sno : '',
       courier_id: resp[i].courier_id != null ? resp[i].courier_id : '',
       invoice_number: resp[i].invoice_number != null ? resp[i].invoice_number : " ",
       company_name: resp[i].company_name != null ? resp[i].company_name : "",
       birla_fibre: resp[i].birla_fibre != null ? resp[i].birla_fibre : "",
       reference_courier_id: resp[i].reference_courier_id != null ? resp[i].reference_courier_id : "",
+      other_courier_name: resp[i].other_courier_name != null ? resp[i].other_courier_name : "",
+      waybill_number: resp[i].waybill_number != null ? resp[i].waybill_number : "",
       applicant_company_name: resp[i].applicant_company_name != null ? resp[i].applicant_company_name : "",
       company_address: resp[i].company_address != null ? resp[i].company_address : "",
       country: resp[i].country != null ? resp[i].country : "",
@@ -305,7 +383,10 @@ const downloadBrandTrf = async (values) => {
       greige_fabric_manufacturer: resp[i].greige_fabric_manufacturer != "Others" ? resp[i].greige_fabric_manufacturer : ((resp[i].other_gfmname != "null") ? resp[i].greige_fabric_manufacturer + " - " + resp[i].other_gfmname : resp[i].greige_fabric_manufacturer + ""),
       spinner: resp[i].spinner != "Others" ? resp[i].spinner : ((resp[i].other_spinnername != "null") ? resp[i].spinner + " - " + resp[i].other_spinnername : resp[i].spinner + ""),
       claimed_composition: resp[i].claimed_composition != null ? resp[i].claimed_composition : "",
-      warp_weft: resp[i].warp_weft != null ? resp[i].warp_weft : "",
+      // warp_weft: resp[i].warp_weft != null ? resp[i].warp_weft : "",
+      warp_weft: resp[i].product_type_name === "Carpet/ Rugs"
+        ? `Upper Pile: ${resp[i].warp_weft || "N/A"} | Bottom Ground: ${resp[i].warp_weft_bottom_ground || "N/A"}`
+        : resp[i].warp_weft || "",
       sanitized_brandame: resp[i].sanitized_brandame != null ? resp[i].sanitized_brandame : '',
       fabric_gsm: resp[i].fabric_gsm != null ? resp[i].fabric_gsm : "",
       test_reference_number: resp[i].test_reference_number != null ? resp[i].test_reference_number : "",
@@ -313,7 +394,7 @@ const downloadBrandTrf = async (values) => {
       tracer_region: resp[i].tracer_region != null ? resp[i].tracer_region : "",
       created_date: resp[i].created_date != null ? resp[i].created_date : "",
       modified_date: resp[i].modified_date != null ? resp[i].modified_date : "",
-      from_date: resp[i].from_date != '' || resp[i].from_date != null ? resp[i] : "",
+      from_date: resp[i].from_date != '' || resp[i].from_date != null ? resp[i].from_date : "",
       production_date: resp[i].production_date != null ? resp[i].production_date : "",
       tested_date: resp[i].tested_date != null ? resp[i].tested_date : "",
       notify_users_email: resp[i].notify_users_email != null ? resp[i].notify_users_email : "",
@@ -322,6 +403,7 @@ const downloadBrandTrf = async (values) => {
       reject_reason_text3: (reject_reason_text) ? reject_reason_text[2] : "",
       reject_remark: resp[i].reject_remark != null ? resp[i].reject_remark : "",
       not_verified_reason_text: resp[i].not_verified_reason_text != null ? resp[i].not_verified_reason_text : "",
+      cancelled_trf_reason_text: resp[i].cancelled_trf_reason_text != null ? resp[i].cancelled_trf_reason_text : "",
       sanitized_brandame: resp[i].sanitized_brandame != null ? resp[i].sanitized_brandame : "",
       warp_weft_blend: resp[i].warp_weft_blend != null ? resp[i].warp_weft_blend : "",
       warp_weft_c: resp[i].warp_weft_c != null ? resp[i].warp_weft_c : "",
@@ -344,6 +426,13 @@ const downloadBrandTrf = async (values) => {
       other_claimed_composition_text4: resp[i].other_claimed_composition_text4 != null && resp[i].other_claimed_composition_text4 != undefined ? resp[i].other_claimed_composition_text4 : "",
       claimed_composition4: resp[i].claimed_composition4 != null && resp[i].claimed_composition4 != undefined ? resp[i].claimed_composition4 : "",
       claimed_composition_text1: resp[i].claimed_composition_text1 != null && resp[i].claimed_composition_text1 != undefined ? resp[i].claimed_composition_text1 : "",
+      // added the below 3 fields to fetch in excel report
+      product_classification: resp[i].product_classification != null ? resp[i].product_classification : "",
+      finish_fabric_quantity: resp[i].finish_fabric_quantity != '' || resp[i].finish_fabric_quantity != null ? resp[i].finish_fabric_quantity : "",
+      comments: resp[i].comments != null ? resp[i].comments : "",
+      carpet_bottom_ground: resp[i].carpet_bottom_ground != null ? resp[i].carpet_bottom_ground : "",
+      warp_weft_bottom_ground: resp[i].warp_weft_bottom_ground != null ? resp[i].warp_weft_bottom_ground : "",
+      total_blend_composition_carpet_rugs: resp[i].total_blend_composition_carpet_rugs != null ? resp[i].total_blend_composition_carpet_rugs : "",
     }
     resultArray.push(objValue)
   }
@@ -356,10 +445,43 @@ const getAllTracerTRF = async (values) => {
   const record_end_count = values.pageNumber * values.pageSize - 1; //to set record end index
   const record_start_count = record_end_count - values.pageSize + 1; //to set record start index
   values.recordStartCount = record_start_count;
+  if (values.blendPercent == 0) {
+    values.blendPercent = ''
+  }
   let docData = []
   const allTracerTRFData = await tracerTestDAO.getAllTracerTRF(values);
-
-  allTracerTRFData.forEach(async object => {
+  const inditex_brands = [
+    'Brand India Ltd', 'Inditex - Zara', 'Inditex - Stradivarius',
+    'Inditex - Bershka', 'Inditex - Pull & Bear', 'Inditex - Oysho',
+    'Inditex - Massimo Dutti', 'Inditex - Lefties', 'Inditex - Zara Home',
+    'Inditex - Tempe'
+  ];
+  
+  const updatedRecords = await Promise.all(
+    allTracerTRFData.map(async (record) => {
+      const values = {}; 
+      values.brandType = inditex_brands.includes(record.brand_name) ? "Inditex" : "Non-Inditex";
+      values.birlaFibreId = record.birla_fibre_id;
+      values.createdDate = record.created_date;
+      values.modifiedDate = record.modified_date;
+      const createdDate = new Date(record.created_date);
+      const submittedDateInditexBrand = new Date(record.modified_date);
+      const getMappingdata = await tracerTestDAO.getMapping(values);
+      let plant_name = null;
+      if (getMappingdata.length > 0) {
+        const getMapping = getMappingdata[0];
+        const startDate = new Date(getMapping.start_date);
+        if (submittedDateInditexBrand >= startDate || createdDate >= startDate) {
+          plant_name = getMapping.plant_name;
+        }
+      }
+      return {
+        ...record,
+        plant_name
+      };
+    })
+  );
+  updatedRecords.forEach(async object => {
     var documentData1 = await tracerTestDAO.getdocumentByTracerId({ id: object.trf_id })
     // console.log("documentData1", documentData1, "object", object)
     object.documentData = documentData1[0];
@@ -368,7 +490,7 @@ const getAllTracerTRF = async (values) => {
   });
   //console.log('DATA11',docData)
   const allTracerTRFCount = await tracerTestDAO.getRecordCountAllTracerTRF(values);
-  return [allTracerTRFData, allTracerTRFCount];
+  return [updatedRecords, allTracerTRFCount];
 };
 
 //Service to get List of TRF and details by a company key Id (VCP Other than Brand)
@@ -377,9 +499,44 @@ const getTracerTRFListForNonBrand = async (values) => {
   const record_start_count = record_end_count - values.pageSize + 1; //to set record start index
   values.recordStartCount = record_start_count;
   const trfListForNonBrand = await tracerTestDAO.getTracerTRFListForNonBrand(values);
+  // added the below const to check if the brand is inditex or not
+  const inditex_brands = [
+    'Brand India Ltd', 'Inditex - Zara', 'Inditex - Stradivarius',
+    'Inditex - Bershka', 'Inditex - Pull & Bear', 'Inditex - Oysho',
+    'Inditex - Massimo Dutti', 'Inditex - Lefties', 'Inditex - Zara Home',
+    'Inditex - Tempe'
+  ];
+  
+  const updatedRecords = await Promise.all(
+    trfListForNonBrand.map(async (record) => {
+      const values = {}; 
+      values.brandType = inditex_brands.includes(record.brand_name) ? "Inditex" : "Non-Inditex";
+      values.birlaFibreId = record.birla_fibre_id;
+      values.createdDate = record.created_date;
+      values.modifiedDate = record.modified_date;
+  
+      const createdDate = new Date(record.created_date);
+      const submittedDateInditexBrand = new Date(record.modified_date);
+  
+      const getMappingdata = await tracerTestDAO.getMapping(values);
+      let plant_name = null;
+      if (getMappingdata.length > 0) {
+        const getMapping = getMappingdata[0];
+        const startDate = new Date(getMapping.start_date);
+        if (submittedDateInditexBrand >= startDate || createdDate >= startDate) {
+          plant_name = getMapping.plant_name;
+        }
+      }
+  
+      return {
+        ...record,
+        plant_name
+      };
+    })
+  );
   let docData = []
 
-  trfListForNonBrand.forEach(async object => {
+  updatedRecords.forEach(async object => {
     var documentData1 = await tracerTestDAO.getdocumentByTracerId({ id: object.trf_id })
     // console.log("documentData1", documentData1, "object", object)
     object.documentData = documentData1[0];
@@ -387,7 +544,7 @@ const getTracerTRFListForNonBrand = async (values) => {
 
   });
   const trfCountForNonBrand = await tracerTestDAO.getTracerTRFCountForNonBrand(values);
-  return [trfListForNonBrand, trfCountForNonBrand];
+  return [updatedRecords, trfCountForNonBrand];
 }
 
 const getTracerTRFListForBrand = async (values) => {
@@ -395,9 +552,44 @@ const getTracerTRFListForBrand = async (values) => {
   const record_start_count = record_end_count - values.pageSize + 1; //to set record start index
   values.recordStartCount = record_start_count;
   const trfListForNonBrand = await tracerTestDAO.getTracerTRFListForBrand(values);
+  const inditex_brands = [
+    'Brand India Ltd', 'Inditex - Zara', 'Inditex - Stradivarius',
+    'Inditex - Bershka', 'Inditex - Pull & Bear', 'Inditex - Oysho',
+    'Inditex - Massimo Dutti', 'Inditex - Lefties', 'Inditex - Zara Home',
+    'Inditex - Tempe'
+  ];
+  
+  const updatedRecords = await Promise.all(
+    trfListForNonBrand.map(async (record) => {
+      const values = {};
+      values.brandType = inditex_brands.includes(record.brand_name) ? "Inditex" : "Non-Inditex";
+      values.birlaFibreId = record.birla_fibre_id;
+      values.createdDate = record.created_date;
+      values.modifiedDate = record.modified_date;
+  
+      const createdDate = new Date(record.created_date);
+      const submittedDateInditexBrand = new Date(record.modified_date);
+  
+      const getMappingdata = await tracerTestDAO.getMapping(values);
+      let plant_name = null;
+      if (getMappingdata.length > 0) {
+        const getMapping = getMappingdata[0];
+        const startDate = new Date(getMapping.start_date);
+        if (submittedDateInditexBrand >= startDate || createdDate >= startDate) {
+          plant_name = getMapping.plant_name;
+        }
+      }
+  
+      return {
+        ...record,
+        plant_name
+      };
+    })
+  );
+
   let docData = []
 
-  trfListForNonBrand.forEach(async object => {
+  updatedRecords.forEach(async object => {
     var documentData1 = await tracerTestDAO.getdocumentByTracerId({ id: object.trf_id })
     // console.log("documentData1", documentData1, "object", object)
     object.documentData = documentData1[0];
@@ -405,7 +597,7 @@ const getTracerTRFListForBrand = async (values) => {
 
   });
   const trfCountForNonBrand = await tracerTestDAO.downloadBrandTrfCount(values);
-  return [trfListForNonBrand, trfCountForNonBrand];
+  return [updatedRecords, trfCountForNonBrand];
 }
 
 /*---------------------------POST SERVICES---------------------------*/
@@ -476,10 +668,10 @@ const createTRF = async (values) => {
     if (!values.notify_users_email) {
       values.notify_users_email = 'ajay.kushwah@adityabirla.com';
     } else {
-     // values.notify_users_email = values.notify_users_email + ', ajay.kushwah@adityabirla.com';
-     if(!values.notify_users_email.includes("ajay.kushwah@adityabirla.com")){
-      values.notify_users_email = values.notify_users_email + ', ajay.kushwah@adityabirla.com';
-    }
+      // values.notify_users_email = values.notify_users_email + ', ajay.kushwah@adityabirla.com';
+      if (!values.notify_users_email.includes("ajay.kushwah@adityabirla.com")) {
+        values.notify_users_email = values.notify_users_email + ', ajay.kushwah@adityabirla.com';
+      }
     }
   }
 
@@ -493,6 +685,18 @@ const createTRF = async (values) => {
 const createTRFDocument = async (values) => {
   console.log("values: ", values)
   await tracerTestDAO.createTRFDocument(values);
+};
+
+//Service to duplicate TRF based on trf_id
+const duplicateTrf = async (values) => {
+  // Getting a new refernce as it was creating duplicacy while duplicating TRF
+  const referenceNo = await commonFunctions.getNewIdToInsert({ id_column_name: `reference_no`, table_name: `tracer_trf` });
+  values.referenceNo = (referenceNo[0].max) + 1;
+  await tracerTestDAO.duplicateTrf({ trf_id: values.trf_id , referenceNo:values.referenceNo });
+  const trfId = await commonFunctions.getNewIdToInsert({ id_column_name: `trf_id`, table_name: `tracer_trf` });
+  values.d_trf_id = (trfId[0].max);
+  await tracerTestDAO.captureDuplicateTRF({ trf_id: values.trf_id, d_trf_id: values.d_trf_id })
+  return values.d_trf_id;
 };
 
 /*---------------------------PUT SERVICES---------------------------*/
@@ -558,11 +762,11 @@ const editTRF = async (values) => {
     if (!values.notify_users_email) {
       values.notify_users_email = 'ajay.kushwah@adityabirla.com';
     } else {
-      if(!values.notify_users_email.includes("ajay.kushwah@adityabirla.com")){
+      if (!values.notify_users_email.includes("ajay.kushwah@adityabirla.com")) {
         values.notify_users_email = values.notify_users_email + ', ajay.kushwah@adityabirla.com';
       }
     }
-    
+
   }
 
   //call DAO to edit TRF
@@ -598,14 +802,31 @@ const unshortlistTracerTRF = async (values) => {
 
 //Service for Submitting TRF (Done by VCP)
 const submitTracerTRF = async (values) => {
+ 
+  values.id = values.trf_id
+  const resp = await tracerTestDAO.getTrfByTracerId(values);
+  console.log('we here',values)
+  values.birlaFibreId=resp[0].birla_fibre_id
+  if(resp[0].is_submitted === 0) {
+    const isBirlaFibreActive = await tracerTestDAO.checkIsBirlaFibreActive(values)
+  
+    if(isBirlaFibreActive == 0) {
+  
+      throw new APIError(httpStatus.CONFLICT, "The selected Birla Fibre name is currently inactive or deleted. Please update it with an active fibre name and resubmit the form.");
+  
+    }
+  
+  }
+
   await tracerTestDAO.submitTracerTRF({ trf_id: values.trf_id, courier_id: values.courier_id, modified_by: values.modified_by }); //calling submit TRF DAO
+  
   const trfSubmitEmailData = await tracerTestDAO.getTrfEmailData({ trf_id: values.trf_id }); //get  Email Data requied after sbmitting of TRF
   return trfSubmitEmailData;
 };
 
 //Service for udating the reference courier Id of TRF (Done by VCP)
 const upadteReferenceCourierId = async (values) => {
-  await tracerTestDAO.upadteReferenceCourierId({ reference_courier_id: values.reference_courier_id, modified_by: values.modified_by, trf_id: values.trf_id });
+  return await tracerTestDAO.upadteReferenceCourierId({ reference_courier_id: values.reference_courier_id, other_courier_name: values.other_courier_name, waybill_number: values.waybill_number, modified_by: values.modified_by, trf_id: values.trf_id });
 };
 
 //Service for Marking TRF as Not Verified (Done by Lab Team)
@@ -617,6 +838,20 @@ const notVerifyTracerTRF = async (values) => {
   const testReferenceNumber = `${tracerTRFRegion[0].tracer_region}/${todaysDateTemp[0].substring(8)}${todaysDateTemp[0].substring(5, 7)}${todaysDateTemp[0].substring(2, 4)}/${referenceNo[0].reference_no}`;
   values.test_reference_number = testReferenceNumber;
   await tracerTestDAO.notVerifyTracerTRF({ not_verified_reason_text: values.not_verified_reason_text, test_reference_number: values.test_reference_number, tested_by: values.tested_by, modified_by: values.modified_by, trf_id: values.trf_id, company_key_id: values.company_key_id });
+  const trfSubmitEmailData = await tracerTestDAO.getTrfEmailData({ trf_id: values.trf_id }); //get  Email Data requied after sbmitting of TRF
+  return trfSubmitEmailData;
+}
+
+//Service for Marking TRF as Cancelled (Done by VCP itself)
+const cancelTRF = async (values) => {
+  await tracerTestDAO.cancelTRF({ cancelled_trf_reason_text: values.cancelled_trf_reason_text, modified_by: values.modified_by, trf_id: values.trf_id, company_key_id: values.company_key_id });
+  const trfSubmitEmailData = await tracerTestDAO.getTrfEmailData({ trf_id: values.trf_id }); //get  Email Data requied after sbmitting of TRF
+  return trfSubmitEmailData;
+}
+
+//Service for Marking TRF as Acknowledged (Done by Lab Team)
+const acknowledgeTracerTRF = async (values) => {
+  await tracerTestDAO.acknowledgeTracerTRF({ comments: values.comments, trfId: values.trf_id });
   const trfSubmitEmailData = await tracerTestDAO.getTrfEmailData({ trf_id: values.trf_id }); //get  Email Data requied after sbmitting of TRF
   return trfSubmitEmailData;
 }
@@ -643,9 +878,13 @@ const verifyTrf = async (values) => {
 //Service to Verify a TRF
 const trfVerify = async (value) => {
   console.log("HERE IN", value)
-  let nowDate = new Date();
-  let date = nowDate.getDate() + '' + (nowDate.getMonth() + 1) + '' + nowDate.getFullYear();
-  value.date = date
+  // let nowDate = new Date();
+  // let date = nowDate.getDate() + '' + (nowDate.getMonth() + 1) + '' + nowDate.getFullYear();
+  // value.date = date
+  const tracerTRFRegion = await tracerTestDAO.getTracerTRFRegion({ trf_id: value.trfId, company_key_id: value.companyKeyId }); //get tracer Region
+  const referenceNo = await tracerTestDAO.getTRFReferenceNumber({ trf_id: value.trfId, company_key_id: value.companyKeyId }); //get tracer Region
+  let todaysDate = new Date(); //get today's date
+  let todaysDateTemp = todaysDate.toISOString().split('T')
   const courierId = await tracerTestDAO.getCourierIdByTrfId(value);
   value.courierId = courierId[0].courier_id
   await tracerTestDAO.updateVerifiedByTrfId(value)
@@ -655,17 +894,162 @@ const trfVerify = async (value) => {
   value.isShortlisted = isShortlisted[0].count
   const tracerRegion = await tracerTestDAO.getTracerRegion(value)
   value.tracerRegion = tracerRegion[0].tracer_region
-  const referenceNo = await tracerTestDAO.getReferenceNO(value)
-  value.referenceNo = referenceNo[0].reference_no
-  const testReferenceNo = (value.tracerRegion + "/" + value.date + "/" + value.referenceNo);
-  value.testReferenceNo = testReferenceNo
+  // const referenceNo = await tracerTestDAO.getReferenceNO(value)
+  // value.referenceNo = referenceNo[0].reference_no
+  // const testReferenceNo = (value.tracerRegion + "/" + value.date + "/" + value.referenceNo);
+  const testReferenceNumber = `${tracerTRFRegion[0].tracer_region}/${todaysDateTemp[0].substring(8)}${todaysDateTemp[0].substring(5, 7)}${todaysDateTemp[0].substring(2, 4)}/${referenceNo[0].reference_no}`;
+  value.testReferenceNo = testReferenceNumber;
+  // value.testReferenceNo = testReferenceNo
   await tracerTestDAO.updateTestReferenceNo(value)
   if (value.isVerified != value.isShortlisted) {
     await tracerTestDAO.updateShortlistedStatus(value)
   }
   console.log("courierId :", courierId, "isShortlisted : ", isShortlisted, "tracerRegion :", tracerRegion, "referenceNo", referenceNo)
 };
+//Service for Reverting the TRF
+const revertTracerTRF = async (values) => {
+   let todaysDate = new Date(); //get today's date
+  let todaysDateTemp = todaysDate.toISOString().split('T')
+  console.log("KHANS In service", values)
+  await tracerTestDAO.revertTracerTRF({ revert_reason: values.revert_reason,previous_status:values.previous_status ,trf_id: values.trf_id, company_key_id: values.company_key_id });
+  //const trfSubmitEmailData = await tracerTestDAO.getTrfEmailData({ trf_id: values.trf_id }); //get  Email Data requied after sbmitting of TRF
+ // return trfSubmitEmailData;
+ return true;
+}
 
+const getRmEmailByCompanyId = async (values) => {
+  const resp = tracerTestDAO.getRmEmailByCompanyId(values);
+  return resp;
+}
+
+
+// Service to the call the plant name
+const getBirlaFibreList = async (values) => {
+  const record_end_count = values.pageNumber * values.pageSize - 1; //to set record end index
+  const record_start_count = record_end_count - values.pageSize + 1; //to set record start index
+  values.recordStartCount = record_start_count;
+  if (values.search == '')
+    values.search = null;
+  const birlaFibre = await tracerTestDAO.getBirlaFibreList(values);
+  const countbirlaFibre = await tracerTestDAO.getRecordCountBirlaFibreList(values)
+  return [birlaFibre, countbirlaFibre];
+}
+
+// Service to the call the plant name
+const getPlantName = async (values) => {
+  const record_end_count = values.pageNumber * values.pageSize - 1; //to set record end index
+  const record_start_count = record_end_count - values.pageSize + 1; //to set record start index
+  values.recordStartCount = record_start_count;
+  if (values.search == '')
+    values.search = null;
+  const plantName = await tracerTestDAO.getPlantName(values);
+  // const countplantName = await tracerTestDAO.getRecordCountPlantName(values)
+  // console.log("IN SERVICE countplantName", countplantName)
+   return plantName;
+  //return plantName
+}
+// Service to the call the plant name
+const getPlantNameCount = async (values) => {
+  const record_end_count = values.pageNumber * values.pageSize - 1; //to set record end index
+  const record_start_count = record_end_count - values.pageSize + 1; //to set record start index
+  values.recordStartCount = record_start_count;
+  if (values.search == '')
+    values.search = null;
+  const countplantName = await tracerTestDAO.getRecordCountPlantName(values)
+   return countplantName;
+  //return plantName
+}
+// Service to the call the fibre plant name
+const getFibrePlantName = async (values) => {
+  const record_end_count = values.pageNumber * values.pageSize - 1; //to set record end index
+  const record_start_count = record_end_count - values.pageSize + 1; //to set record start index
+  values.recordStartCount = record_start_count;
+  if (values.search == '')
+    values.search = null;
+    if (values.fromDate == '')
+    values.fromDate = null;
+  const fibrePlantName = await tracerTestDAO.getFibrePlantMapping(values);
+  const countFibrePlantName = await tracerTestDAO.getRecordCountFibrePlantMapping(values)
+  return [fibrePlantName, countFibrePlantName];
+}
+
+// Service to download the birla fibre list
+const downloadBirlaFibreList = async (values) => {
+
+  if (values.search == '')
+    values.search = null;
+    if (values.status == '')
+    values.status = null;
+  const fibrePlantName = await tracerTestDAO.downloadBirlaFibreList(values);
+  const countFibrePlantName = await tracerTestDAO.downloadRecordCountBirlaFibreList(values)
+  return [fibrePlantName, countFibrePlantName];
+}
+// Service to download the plant name list
+const downloadPlantNameList = async (values) => {
+
+  if (values.search == '')
+    values.search = null;
+    if (values.status == '')
+    values.status = null;
+  const plantName = await tracerTestDAO.downloadPlantName(values);
+  const plantNameCount = await tracerTestDAO.downloadRecordCountBirlaFibreList(values)
+  return [plantName, plantNameCount];
+}
+// Service to download the fibre plant mapping list
+const downloadFibrePlantMappingList = async (values) => {
+
+  if (values.search == '')
+    values.search = null;
+    if (values.status == '')
+    values.status = null;
+    if (values.fromDate == '')
+    values.fromDate = null;
+  const plantName = await tracerTestDAO.getFibrePlantMappingDownload(values);
+  const plantNameCount = await tracerTestDAO.getFibrePlantMappingRecordCountDownload(values)
+  return [plantName, plantNameCount];
+}
+// Service to add the birla fibre
+const addBirlaFibre = async (values)=>{
+  const checkDuplicateBirlaFibre = await tracerTestDAO.checkBirlaFibreName(values)
+  if(checkDuplicateBirlaFibre){
+    throw new APIError(httpStatus.CONFLICT, "Birla Fibre name already Exists");
+  }
+  const addBirlaFibre = await tracerTestDAO.addBirlaFibre(values);
+  return addBirlaFibre
+}
+// Service to add the plant name
+const addPlantName = async (values)=>{
+  const checkDuplicateBirlaFibre = await tracerTestDAO.checkPlanteName(values)
+  if(checkDuplicateBirlaFibre){
+    throw new APIError(httpStatus.CONFLICT, "Plant name already Exists");
+  }
+  const addPlantName =await tracerTestDAO.addPlantName(values);
+  return addPlantName
+}
+// service to add the fibre plant mapping
+const addFibrePlantMapping = async (values)=>{
+  const checkDuplicateFibrePlant = await tracerTestDAO.checkFibrePlantMappingExists(values)
+  if(checkDuplicateFibrePlant[0].count>0){
+    throw new APIError(httpStatus.CONFLICT, "Mapping Already Exists");
+  }
+  const addPlantName = await tracerTestDAO.addFibrePlantMapping(values);
+  return addPlantName
+}
+// service to revert the birla Fibre status
+const birlaFibreStatus = async (values)=>{
+  const birlaFibre = await tracerTestDAO.birlaFibreStatus(values);
+  return birlaFibre
+}
+// service to revert the plant name status
+const plantNameStatus = async (values)=>{
+  const birlaFibre = await tracerTestDAO.plantNameStatus(values);
+  return birlaFibre
+}
+// service to revert the fibre plant status
+const fibrePlantStatus = async (values)=>{
+  const birlaFibre = await tracerTestDAO.plantFibreStatus(values);
+  return birlaFibre
+}
 export default {
   checkExistTrf,
   checkTrfSubmitted,
@@ -698,5 +1082,22 @@ export default {
   downloadTrf,
   trfVerify,
   downloadBrandTrf,
-  getTracerTRFListForBrand
+  getTracerTRFListForBrand,
+  duplicateTrf,
+  acknowledgeTracerTRF,
+  getPlantName,
+  getFibrePlantName,
+  getBirlaFibreList,
+  addBirlaFibre,
+  downloadBirlaFibreList,
+  getPlantNameCount,
+  downloadPlantNameList,
+  addPlantName,
+  birlaFibreStatus,
+  plantNameStatus,
+  downloadFibrePlantMappingList,
+  addFibrePlantMapping,
+  fibrePlantStatus,
+  revertTracerTRF,
+  cancelTRF
 }

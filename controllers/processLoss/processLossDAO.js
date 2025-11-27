@@ -548,8 +548,8 @@ WHERE    (
 }
 
 const getDefinedProcessLoss = async () => {
-    return await sequelize.query(`SELECT process_loss_id, process_name, process_loss, process_loss_knits
-		                                        FROM process_loss;`, {
+    return await sequelize.query(`SELECT process_loss_id, process_name, min_process_loss_woven, max_process_loss_woven, min_process_loss_knits, max_process_loss_knits
+		                                        FROM process_loss order by process_loss_id;`, {
         type: QueryTypes.SELECT
     })
 }
@@ -559,7 +559,10 @@ const updateDefinedProcessLoss = async (results) => {
         try {
             const result = await sequelize.transaction(async (t) => {
                 await sequelize.query(`UPDATE process_loss
-                            SET process_loss = $process_loss
+                            SET min_process_loss_woven = $min_process_loss_woven,
+                                max_process_loss_woven = $max_process_loss_woven,
+                                min_process_loss_knits = $min_process_loss_knits,
+                                max_process_loss_knits = $max_process_loss_knits
                             WHERE process_loss_id = $process_loss_id;`, {
                     bind: results[i],
                     type: QueryTypes.UPDATE

@@ -79,6 +79,17 @@ class tracerTestDTO {
   rejectReason3;
   tracerDocument ;
   birlaFibreId;
+  productClassification;
+  finishFabricQuantity;
+  otherCourierName;
+  waybillNumber;
+  isInTransit;
+  isAcknowledged;
+  comments;
+ plantName;
+  revertReason;
+  isRevert;
+  revertDate;
   tracerDocumentFileName;
   tracerDocument = new tracerTestDocumentDTO();
 }

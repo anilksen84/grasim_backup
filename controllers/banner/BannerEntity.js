@@ -4,6 +4,7 @@ class BannerEntity {
     banner_text
     banner_image_path
     company_type_id
+    banner_priority // ADDED A FIELD OF PRIORITY
     start_time
     end_time
     is_visible_to_all

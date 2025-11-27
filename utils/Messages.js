@@ -131,7 +131,12 @@ const tracerTestMessage = {
         deletedTRF: "Deleted the TRF Successfully!",
         deleteSaveAsDraft: "Draft TRF Deleted Successfully!",
         notVerifiedTRFRecord: "Marked TRF as Not Verified!",
-        verifiedTRF: "TRF Verified Successfully"
+        cancelledTRFRecord: "Marked TRF as Cancelled!",
+        verifiedTRF: "TRF Verified Successfully",
+        duplicatedTRF: "TRF Duplicated Successfully!",
+        trfAcknowledged: "TRF Acknowledged Successfully",
+        AddBirlaFibre: "Birla Fibre Added Successfully",
+        FetchedRecords: "Records Fetched Successfully"
     },
     error: {
         trfNotExists: "TRF Does Not Exist",

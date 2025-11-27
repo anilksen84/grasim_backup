@@ -59,6 +59,8 @@ class tracerTestDTOMapper extends IDTOMapper {
     tracerTest.rejectReasonText = data.reject_reason_text;
     tracerTest.rejectRemark = data.reject_remark;
     tracerTest.notVerifiedReasonText = data.not_verified_reason_text;
+    tracerTest.cancelledTrfReasonText = data.cancelled_trf_reason_text;
+    tracerTest.isCancelledTrf = data.is_cancelled_trf;
     tracerTest.sanitizedBrandName = data.sanitized_brandame;
     tracerTest.claimedComposition1 = data.claimed_composition1;
     tracerTest.claimedComposition2 = data.claimed_composition2;
@@ -72,7 +74,16 @@ class tracerTestDTOMapper extends IDTOMapper {
     tracerTest.otherClaimedCompositionText2 = data.other_claimed_composition_text2;
     tracerTest.otherClaimedCompositionText3 = data.other_claimed_composition_text3;
     tracerTest.otherClaimedCompositionText4 = data.other_claimed_composition_text4;
+    tracerTest.productClassification = data.product_classification;
+    tracerTest.finishFabricQuantity = data.finish_fabric_quantity;
+    tracerTest.comments = data.comments;
+    tracerTest.revertReason = data.revert_reason;
+    tracerTest.isRevert = data.is_revert;
+    tracerTest.revertDate = data.revert_date;
     // tracerTest.warpWeftBlend = data.warp_weft_blend;
+    tracerTest.totalBlendCompositionCarpetRugs = data.total_blend_composition_carpet_rugs;
+    tracerTest.carpetBottomGround = data.carpet_bottom_ground;
+    tracerTest.warpWeftBottomGround = data.warp_weft_bottom_ground;
     if(data.claimed_composition_text1 === null ){
       data.claimed_composition_text1= ''
     }
@@ -98,8 +109,14 @@ class tracerTestDTOMapper extends IDTOMapper {
     tracerTest.country=data.country;
     tracerTest.productTypeName = data.product_type_name;
     tracerTest.saveAsDraft = data.save_as_draft;
+    tracerTest.otherCourierName = data.other_courier_name ? data.other_courier_name : '';
+    tracerTest.waybillNumber = data.waybill_number ? data.waybill_number : '';
+    tracerTest.isInTransit = data.is_in_transit;
+    tracerTest.isAcknowledged = data.is_acknowledged;
+    tracerTest.comments = data.comments ? data.comments : '';
     tracerTest.birlaFibreId = data.birla_fibre_id;
     tracerTest.productTypeId = data.product_type_id!=undefined?data.product_type_id:'';
+    tracerTest.plantName = data.plant_name;
     if(documentData != undefined){ // this condition is executed in the case of view Shipment
       tracerTest.tracerDocument = new tracerTestDocumentDTOMapper().map(documentData)
 

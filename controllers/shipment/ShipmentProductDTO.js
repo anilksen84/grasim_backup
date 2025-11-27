@@ -21,6 +21,10 @@ class ShipmentProductDTO {
     epi
     ppi
     selectedProcess
+    processLossGarmenter
+    processLossFfm
+    processLossGfm
+    processLossSpinner
     productDescription
     productQty
     productUom

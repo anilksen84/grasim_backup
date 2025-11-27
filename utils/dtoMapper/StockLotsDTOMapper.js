@@ -22,6 +22,9 @@ class StockLotsDTOMapper extends IDTOMapper {
         stock.buyerCompany.companyId = data.company_key_id != undefined ? data.company_key_id : null
         stock.product.productId = data.product_id != undefined ? data.product_id : null
         stock.product.productName = data.product_name != undefined ? data.product_name : null
+        stock.product.birlaFibreName = data.birla_fibre_name != undefined ? data.birla_fibre_name : null
+        stock.product.countValue = data.count_value != undefined ? data.count_value : null
+        stock.product.productClassification = data.product_classification != undefined ? data.product_classification : null
         stock.productUOM = data.product_uom
         stock.blendPercentage = data.blend_percentage
         stock.productQty = qtyCheck(data.product_qty)

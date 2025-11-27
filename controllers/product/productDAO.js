@@ -2,7 +2,7 @@ import sequelize from "../../config/config.js";
 import { QueryTypes } from 'sequelize'
 
 // GET PRODUCTS BY PASSING IN SEARCH_TEXT , PAGE_SIZE AND RECORD_START_COUNT
-const getAllProducts = async (searchText, pageSize, recordStartCount) => {
+const getAllProducts = async (searchText, pageSize, recordStartCount,birlaList,productClass) => {
     return await sequelize.query(`SELECT
         p.product_id, p.product_name, p.product_description,pt.product_type_id,
                                             pt.product_type_name, 
@@ -11,6 +11,7 @@ const getAllProducts = async (searchText, pageSize, recordStartCount) => {
                                             p.product_classification,
                                             p.count_value,
                                             p.birla_fibre_name,
+                                            p.blend_percentage,
                                             p.is_deleted          
                                             FROM product p
                                             INNER JOIN product_type pt ON pt.product_type_id = p.product_type_id
@@ -23,15 +24,22 @@ const getAllProducts = async (searchText, pageSize, recordStartCount) => {
                                                 OR pt.product_type_name ILIKE concat('%', $1::varchar, '%')
                                                 OR ct.company_type_name ILIKE concat('%', $1::varchar, '%')
                                             )
+
+                                              AND ( $4 :: VARCHAR = '' OR  $4 :: VARCHAR IS NULL
+                                            OR p.birla_fibre_name ILIKE  concat('%', $4::varchar, '%'))
+
+                                              AND ( $5 :: VARCHAR = '' OR  $5 :: VARCHAR IS NULL
+                                            OR p.product_classification ILIKE  concat('%', $5::varchar, '%'))
+
                                             GROUP BY p.product_id, p.product_name, p.product_description,pt.product_type_name,pt.product_type_id
                                             ORDER BY p.product_id desc 
                                             LIMIT $2 OFFSET $3;`, {
         type: QueryTypes.SELECT,
-        bind: [searchText, pageSize, recordStartCount]
+        bind: [searchText, pageSize, recordStartCount,birlaList,productClass]
     })
 }
 // GET PRODUCTS BY PASSING IN SEARCH_TEXT , PAGE_SIZE AND RECORD_START_COUNT
-const getAllProducts1 = async (searchText) => {
+const getAllProducts1 = async (searchText,birlaList,productClass) => {
     console.log('test');
     return await sequelize.query(`SELECT ROW_NUMBER() OVER (ORDER BY 0) AS sno,	p.product_id, p.product_name, p.product_description,
                                             pt.product_type_name, 
@@ -39,7 +47,8 @@ const getAllProducts1 = async (searchText) => {
                                             p.product_uom,
                                             p.product_classification,
                                             p.count_value,
-                                            p.birla_fibre_name          
+                                            p.birla_fibre_name,
+                                            p.blend_percentage
                                             FROM product p
                                             INNER JOIN product_type pt ON pt.product_type_id = p.product_type_id
                                             INNER JOIN product_access_map pam ON pam.product_type_id = pt.product_type_id
@@ -51,16 +60,22 @@ const getAllProducts1 = async (searchText) => {
                                                 OR pt.product_type_name ILIKE concat('%', $1::varchar, '%')
                                                 OR ct.company_type_name ILIKE concat('%', $1::varchar, '%')
                                             )
+                                                AND ( $2 :: VARCHAR = '' OR  $2 :: VARCHAR IS NULL
+                                            OR p.birla_fibre_name ILIKE  concat('%', $2::varchar, '%'))
+
+                                              AND ( $3 :: VARCHAR = '' OR  $3 :: VARCHAR IS NULL
+                                            OR p.product_classification ILIKE  concat('%', $3::varchar, '%'))
+                                            
                                             GROUP BY p.product_id, p.product_name, p.product_description,pt.product_type_name
                                             ORDER BY p.product_id desc 
                                            ;`, {
         type: QueryTypes.SELECT,
-        bind: [searchText]
+        bind: [searchText,birlaList,productClass]
     })
 }
 
 // GET TOTAL PRODUCT COUNT
-const getTotalProductCount = async (searchText) => {
+const getTotalProductCount = async (searchText,birlaList,productClass) => {
     return await sequelize.query(`SELECT COUNT(*)
                                                 FROM product p
                                                 INNER JOIN product_type pt ON pt.product_type_id = p.product_type_id
@@ -73,9 +88,15 @@ const getTotalProductCount = async (searchText) => {
                                                     OR pt.product_type_name ILIKE concat('%', $1::varchar, '%')
                                                     OR ct.company_type_name ILIKE concat('%', $1::varchar, '%')
                                                     )
+                                                    
+                                                    AND ( $2 :: VARCHAR = '' OR  $2 :: VARCHAR IS NULL
+                                                    OR p.birla_fibre_name ILIKE  concat('%', $2::varchar, '%'))
+
+                                                    AND ( $3 :: VARCHAR = '' OR  $3 :: VARCHAR IS NULL
+                                                    OR p.product_classification ILIKE  concat('%', $3::varchar, '%'))
                                                 GROUP BY p.product_id, p.product_name, p.product_description,pt.product_type_name; `, {
         type: QueryTypes.SELECT,
-        bind: [searchText]
+        bind: [searchText,birlaList,productClass]
     })
 }
 
@@ -141,7 +162,7 @@ const getProductsByCompanyID = async (value) => {
 // GET PRODUCTS BY PASSING A COMPANY ID
 const getProductsForOrderCatalogue = async (value) => {
     return await sequelize.query(
-        `SELECT pd.product_id, pd.product_name,pd.product_uom, pd.birla_fibre_name, pt.product_type_name from product as pd   
+        `SELECT pd.product_id, pd.product_name,pd.product_uom, pd.birla_fibre_name, pd.blend_percentage, pd.count_value, pd.product_classification, pt.product_type_name from product as pd   
         INNER JOIN product_type pt ON pt.product_type_id = pd.product_type_id 
         WHERE pd.product_type_id IN (
                         SELECT product_type_id FROM product_access_map
@@ -211,6 +232,7 @@ const updateProduct = async (product) => {
         birla_fibre_name = $birla_fibre_name,
         product_classification = $product_classification,
         count_value = $count_value,
+        blend_percentage = $blend_percentage,
         modified_date = now(),
         modified_by = $created_by
 
@@ -225,9 +247,9 @@ const updateProduct = async (product) => {
 // INSERT PRODUCT
 const addProduct = async (result) => {
     return await sequelize.query(`INSERT INTO product (product_id, product_name, product_description, product_type_id, 
-                                        product_uom, birla_fibre_name, product_classification, count_value,  created_by)
+                                        product_uom, birla_fibre_name, product_classification, count_value, blend_percentage, created_by)
                                         VALUES ($product_id ,$product_name, $product_description, $product_type_id,
-                                        $product_uom, $birla_fibre_name, $product_classification,$count_value,   $created_by);`, {
+                                        $product_uom, $birla_fibre_name, $product_classification,$count_value, $blend_percentage, $created_by);`, {
         bind: result,
         type: QueryTypes.INSERT
     })
@@ -247,8 +269,24 @@ const deleteProduct = (result) => {
 
 const getProductType = async () => {
     const data = await sequelize.query(
-        `SELECT product_type_id, product_type_name FROM product_type where product_type_id<=5 and is_deleted=0 ORDER BY product_type_name;`,
+        `SELECT product_type_id, product_type_name FROM product_type where product_type_id<=5 or product_type_id=10 and is_deleted=0 
+        ORDER BY product_type_name;`,
         {
+            type: QueryTypes.SELECT
+        }
+    );
+    return data;
+};
+
+//function specifically to get producttype for fiber - producttype dropdown
+const getProductTypeForFiberDropdown = async (value) => {
+    const data = await sequelize.query(
+        `SELECT product_type_id, product_type_name FROM product_type where (product_type_id<=6 or product_type_id=10) and is_deleted=0
+        ${(value?.isAdmin && value.isAdmin == true) ? " AND product_type_id != 10" : ""}
+        ${(value?.email && value.email == 'chen.tingting@adityabirla.com') ? " AND product_type_id not in (1,6,10) " : ""}
+        ORDER BY product_type_name;`,
+        {
+            bind: value,
             type: QueryTypes.SELECT
         }
     );
@@ -320,7 +358,7 @@ const getBirlaFibreType = async (value) => {
 
 const getShipmentCatalogueProducts = async (companyId) => {
     return await sequelize.query(
-      `SELECT DISTINCT p.product_name, p.product_uom, p.birla_fibre_name, pt.product_type_name 
+      `SELECT DISTINCT p.product_name, p.product_uom, p.birla_fibre_name, p.blend_percentage, p.count_value, p.product_classification, pt.product_type_name 
 FROM product p , product_type pt
  WHERE p.product_type_id IN (
 										SELECT DISTINCT product_type_id FROM product_access_map 
@@ -354,6 +392,7 @@ export default {
     getBirlaFibreType,
     deleteProduct,
     getProductType,
+    getProductTypeForFiberDropdown,
     getProductUom,
     getProductTypeId,
     getProductAllUom,

@@ -1,6 +1,8 @@
 import sequelize from "../../config/config.js";
 import { QueryTypes } from "sequelize";
 
+
+// MODIFIED FUNCTION TO GET RM_DETAILS FOR PENDING COMPANY
 const getPendingCompanies = async (companyId) => {
     return await sequelize.query(`SELECT 	c.company_id,  
                                             c.company_name,
@@ -47,8 +49,14 @@ const getPendingCompanies = async (companyId) => {
                                             c.additional_email,
                                             cb.company_bu_name,
                                             cb.company_bu_id,
-                                            u.is_active as user_is_active
-
+                                            u.is_active as user_is_active,
+                                            rm.rm_id,
+                                            rm.rm_name,
+                                            rm.rm_prefix,
+                                            rm.rm_isd,
+                                            rm.rm_email,
+                                            rm.rm_phone_number,
+                                            rm.rm_notify_mail
                                         FROM company c
                                         INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
                                         INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
@@ -56,8 +64,9 @@ const getPendingCompanies = async (companyId) => {
                                         INNER JOIN users u ON u.company_key_id = c.company_id
                                         LEFT JOIN user_prefix up ON up.prefix_id::char =  u.prefix
                                         LEFT JOIN company_bu cb ON cb.company_id = c.company_id
-
-                                        WHERE 	c.company_id = $1 AND u.company_key_id = $1
+                                        LEFT JOIN company_rm_mapping crm ON $1 = crm.company_id AND crm.is_deleted = 0
+                                        LEFT JOIN rm_users rm ON crm.rm_id = rm.rm_id
+                                        WHERE c.company_id = $1 AND u.company_key_id = $1
                                                 AND c.email_address != '' AND c.is_deleted=0 order by c.company_id DESC;`, {
         type: QueryTypes.SELECT,
         bind: [companyId]
@@ -128,9 +137,15 @@ const getCompanyTypeNameFromCompanyTypeId = async (companyTypeId) => {
     })
     return companyName.length > 0 ? companyName[0].company_type_name : null
 }
-
-const updateCompanyHistoryService = async (arr) => {
-    console.log(arr)
+// added RM details in company history
+const updateCompanyHistoryService = async (arr, transaction) => {
+    const value = {
+        bind: arr,
+        type: QueryTypes.UPDATE
+    }
+    if (transaction) {
+        value.transaction = transaction
+    }
     return await sequelize.query(`INSERT INTO company_history 
                     (   company_id, 
                         company_name, 
@@ -164,9 +179,11 @@ const updateCompanyHistoryService = async (arr) => {
                         modified_date, 
                         created_by, 
                         modified_by,
-                        version, 
+                        version,
+                        
                         company_type_id, 
-                        company_type_name,
+                        company_type_name, 
+                                                                        
                         cert_1_yn, cert_1_created_date, cert_1_modified_date, 
                         cert_2_yn, cert_2_created_date, cert_2_modified_date, 
                         cert_3_yn, cert_3_created_date, cert_3_modified_date,
@@ -180,7 +197,13 @@ const updateCompanyHistoryService = async (arr) => {
                         cert_11_yn, cert_11_created_date, cert_11_modified_date, 
                         cert_12_yn, cert_12_created_date, cert_12_modified_date, 
                         cert_13_yn, cert_13_created_date, cert_13_modified_date,
-                        company_history_id
+                        company_history_id,
+                        rm_prefix,
+                        rm_name,
+                        rm_email,
+                        rm_isd,
+                        rm_phone_number,
+                        rm_notify_mail
                         ) 
                         
                         SELECT
@@ -216,6 +239,7 @@ const updateCompanyHistoryService = async (arr) => {
                             c.modified_date,
                             c.created_by,
                             c.modified_by,
+                           
                             $1,
                             $2,
                             $3,
@@ -232,14 +256,20 @@ const updateCompanyHistoryService = async (arr) => {
                             $34,$35,$36,
                             $37,$38,$39,
                             $40,$41,$42,
-                            $44
+                            $44, 
+                            up.prefix_name,
+                            rm.rm_name,
+                            rm.rm_email,
+                            rm.rm_isd,
+                            rm.rm_phone_number,
+                            rm.rm_notify_mail
                         FROM
                            company c
+                           LEFT JOIN company_rm_mapping crm ON c.company_id = crm.company_id and crm.is_deleted = 0
+                           LEFT JOIN rm_users rm ON rm.rm_id = crm.rm_id
+                           LEFT JOIN user_prefix up ON up.prefix_id::text = rm.rm_prefix
                         WHERE 
-                                company_id = $43;`, {
-        bind: arr,
-        type: QueryTypes.UPDATE
-    })
+                                c.company_id = $43;`, value)
 }
 
 const checkCertExists = async (companyKeyId, certificateId) => {
@@ -576,8 +606,14 @@ const getCompanyDetailsById = async (values) => {
         c.referred_company_name,
         c.referred_email,
         c.referred_phone,
-        cb.company_bu_name
-        
+        cb.company_bu_name,
+        rm.rm_id,
+        rm.rm_name,
+        rm.rm_prefix,
+        rm.rm_isd,
+        rm.rm_phone_number,
+        rm.rm_notify_mail,
+        rm.rm_email
     FROM company c
         INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
         INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
@@ -595,6 +631,8 @@ const getCompanyDetailsById = async (values) => {
         )
         LEFT JOIN pulp_conversion_factor conversionfactor ON conversionfactor.company_key_id = $companyId AND conversionfactor.is_deleted = 0
         
+        LEFT JOIN company_rm_mapping crm ON $companyId = crm.company_id AND crm.is_deleted = 0
+        LEFT JOIN rm_users rm ON crm.rm_id = rm.rm_id 
     WHERE   
         ctm.company_key_id = $companyId
         AND c.is_active = 1 
@@ -603,6 +641,138 @@ const getCompanyDetailsById = async (values) => {
         bind: values,
         type: sequelize.QueryTypes.SELECT,
     });
+}
+
+// Fetching the child company details of the current company which we are viewing, on behalf of company id.
+const getChildCompany = async (values) => {
+    return await sequelize.query(`
+    SELECT  
+        ctm.company_key_id,
+        c.company_name,
+        CASE 
+        WHEN ct.company_type_id = 9 THEN 
+            CONCAT(
+                'Integrated Player (',
+                (
+                    SELECT STRING_AGG(mapped.label, ', ' ORDER BY mapped.sort_order)
+                    FROM (
+                        SELECT DISTINCT
+                            CASE 
+                                WHEN cr.company_role_shortname = 'GM' THEN 'Garment'
+                                WHEN cr.company_role_shortname = 'SPG' THEN 'Spinner'
+                                WHEN cr.company_role_shortname = 'FFM' THEN 'FFM'
+                                WHEN cr.company_role_shortname = 'GFM' THEN 'GFM'
+                                ELSE cr.company_role_shortname
+                            END AS label,
+                            CASE 
+                                WHEN cr.company_role_shortname = 'SPG' THEN 1
+                                WHEN cr.company_role_shortname = 'GFM' THEN 2
+                                WHEN cr.company_role_shortname = 'FFM' THEN 3
+                                WHEN cr.company_role_shortname = 'Garment' THEN 4
+                                ELSE 5
+                            END AS sort_order
+                        FROM company_roles_mapping crm
+                        JOIN company_roles cr ON cr.company_role_id = crm.company_role_id
+                        WHERE crm.company_key_id = c.company_id
+                    ) AS mapped
+                ),
+                ')'
+            )
+        ELSE ct.company_type_name
+    END AS company_type_name,
+        c.company_logo,
+        c.is_active,
+        c.rejected_reason,
+        ct.company_type_id,
+       -- ct.company_type_name,    
+        c.company_address,
+        c.parent_company_id,
+        c.company_gst,
+        c.company_url,
+        c.country,
+        c.email_address,
+        c.isd_code, 
+        c.additional_isd_code, 
+        c.phone_number,
+        c.latitude,
+        c.longitude,
+        c.created_date,
+        c.modified_date,
+        c.is_external,
+        c.is_export,
+        rm_users.rm_name,
+        rm_users.rm_email,
+        rm_users.rm_phone_number
+     
+        
+    FROM company c
+        INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
+        INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
+        LEFT JOIN company parentcompany ON parentcompany.company_id = c.parent_company_id
+        LEFT JOIN company_bu cb ON cb.company_bu_id = c.company_id
+        LEFT JOIN company_rm_mapping ON company_rm_mapping.company_id = c.company_id AND company_rm_mapping.is_deleted = 0
+        LEFT JOIN rm_users ON rm_users.rm_id = company_rm_mapping.rm_id 
+        
+    WHERE   
+        c.parent_company_id = $companyId
+        AND c.is_active = 1 
+        AND c.is_deleted = 0;
+    `, {
+        bind: values,
+        type: sequelize.QueryTypes.SELECT,
+    });
+}
+
+// Fetching the users associated with the company, on behalf of company id.
+const getCompanyUsers = async (value) => {
+    const res = await sequelize.query(`SELECT u.user_id, u.email, u.first_name, u.last_name ,u.notify_users_email,
+    CASE 
+    WHEN ct.company_type_id = 9 THEN 
+        CONCAT(
+            'Integrated Player (',
+            (
+                SELECT STRING_AGG(mapped.label, ', ' ORDER BY mapped.sort_order)
+                FROM (
+                    SELECT DISTINCT
+                        CASE 
+                            WHEN cr.company_role_shortname = 'GM' THEN 'Garment'
+                            WHEN cr.company_role_shortname = 'SPG' THEN 'Spinner'
+                            WHEN cr.company_role_shortname = 'FFM' THEN 'FFM'
+                            WHEN cr.company_role_shortname = 'GFM' THEN 'GFM'
+                            ELSE cr.company_role_shortname
+                        END AS label,
+                        CASE 
+                            WHEN cr.company_role_shortname = 'SPG' THEN 1
+                            WHEN cr.company_role_shortname = 'GFM' THEN 2
+                            WHEN cr.company_role_shortname = 'FFM' THEN 3
+                            WHEN cr.company_role_shortname = 'Garment' THEN 4
+                            ELSE 5
+                        END AS sort_order
+                    FROM company_roles_mapping crm
+                    JOIN company_roles cr ON cr.company_role_id = crm.company_role_id
+                    WHERE crm.company_key_id = c.company_id
+                ) AS mapped
+            ),
+            ')'
+        )
+    ELSE ct.company_type_name
+END AS company_type_name, 
+    
+     u.user_type, u.is_active,u.user_type
+    FROM users u
+    INNER JOIN company c ON c.company_id = u.company_key_id
+    INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
+    INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
+    WHERE u.company_key_id = $companyId AND u.is_deleted = 0`, {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+
+    if (res.length > 0) {
+        return res
+    } else {
+        return null
+    }
 }
 
 // Function to get company ID from the view companies based on company key ID
@@ -659,7 +829,8 @@ const companyHistory = async () => {
     u1.email AS created_by_email, u2.email AS modified_by_email
     FROM company_history ch
     LEFT JOIN users u1 ON u1.user_id = ch.created_by
-    LEFT JOIN users u2 ON u2.user_id = ch.modified_by;
+    LEFT JOIN users u2 ON u2.user_id = ch.modified_by
+    order by ch.company_history_id ASC;
 `, {
         type: sequelize.QueryTypes.SELECT,
         bind: {}
@@ -1337,6 +1508,7 @@ const getAllActiveCompanies = async (values) => {
 			c.longitude,
 			c.created_date,
 			c.modified_date,
+            rm_users.rm_name,
       c.is_active,
       ARRAY_AGG(crm.company_role_id) AS company_role_id
 	FROM company c
@@ -1344,6 +1516,8 @@ const getAllActiveCompanies = async (values) => {
         INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
         LEFT JOIN company pc ON pc.company_id = c.parent_company_id
         LEFT JOIN company_roles_mapping crm ON crm.company_key_id = c.company_id AND crm.is_deleted = 0
+        LEFT JOIN company_rm_mapping ON company_rm_mapping.company_id = c.company_id AND company_rm_mapping.is_deleted = 0
+        LEFT JOIN rm_users ON rm_users.rm_id = company_rm_mapping.rm_id 
         WHERE c.is_active = 1 AND c.is_deleted=0
     AND (   $searchText :: varchar is null
             OR c.company_name ILIKE concat('%',  $searchText :: varchar, '%')
@@ -1351,17 +1525,17 @@ const getAllActiveCompanies = async (values) => {
             OR c.state ILIKE concat('%', $searchText :: varchar, '%')
             OR c.city ILIKE concat('%', $searchText :: varchar, '%')
             OR c.email_address ILIKE concat('%', $searchText :: varchar, '%')
-            OR c.country ILIKE concat('%', $searchText :: varchar, '%') )
+            OR c.email_address ILIKE concat('%', $searchText :: varchar, '%')
+            OR rm_users.rm_name ILIKE concat('%', $searchText :: varchar, '%') )
     AND ( $companyTypeName :: varchar is null or $companyTypeName :: varchar = '' or company_type_name = ANY (String_to_array($companyTypeName :: varchar,',')))
     AND ($country :: varchar is null or $country :: varchar ='' or c.country = ANY (String_to_array($country :: varchar,',')))
-      GROUP BY ctm.company_key_id, c.company_id, ct.company_type_id, pc.company_name
-    ORDER BY c.company_id DESC LIMIT $pageSize OFFSET $recordStartCount`,
+      GROUP BY ctm.company_key_id, c.company_id, ct.company_type_id, rm_users.rm_name, pc.company_name ORDER BY c.company_id DESC LIMIT $pageSize OFFSET $recordStartCount`,
         {
             type: QueryTypes.SELECT,
             bind: values,
         }
     );
-
+    console.log("ACTIVE COMPANY ", activecompaniesdata)
     return activecompaniesdata;
 };
 
@@ -1401,7 +1575,8 @@ const getAllActiveCompaniesDownload = async (values) => {
             OR c.state ILIKE concat('%', $searchText :: varchar, '%')
             OR c.city ILIKE concat('%', $searchText :: varchar, '%')
             OR c.email_address ILIKE concat('%', $searchText :: varchar, '%')
-            OR c.country ILIKE concat('%', $searchText :: varchar, '%') )
+            OR c.country ILIKE concat('%', $searchText :: varchar, '%')
+             )
     AND ( $companyTypeName :: varchar is null or $companyTypeName :: varchar = '' or company_type_name = ANY (String_to_array($companyTypeName :: varchar,',')))
     AND ($country :: varchar is null or $country :: varchar ='' or c.country = ANY (String_to_array($country :: varchar,',')))
     ORDER BY c.company_id DESC`,
@@ -1416,26 +1591,41 @@ const getAllActiveCompaniesDownload = async (values) => {
 
 const getAllActiveCompaniesCount = async (values) => {
     const activecompaniesdata = await sequelize.query(
-        `SELECT 
-            COUNT(c.company_id)			
-	FROM company c
-		INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
-        INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
-        LEFT JOIN company pc ON pc.company_id = c.parent_company_id
-        WHERE c.is_active = 1 AND c.is_deleted=0
-    AND (   $searchText :: varchar is null
-            OR c.company_name ILIKE concat('%', $searchText :: varchar, '%')
-            OR pc.company_name ILIKE concat('%', $searchText :: varchar, '%')
-            OR c.state ILIKE concat('%', $searchText :: varchar, '%')
-            OR c.city ILIKE concat('%', $searchText :: varchar, '%')
-            OR c.email_address ILIKE concat('%', $searchText :: varchar, '%')
-            OR c.country ILIKE concat('%', $searchText :: varchar, '%') )
-    AND ( $companyTypeName :: varchar is null or $companyTypeName :: varchar = '' or company_type_name = ANY (String_to_array($companyTypeName :: varchar,',')))
-    AND ($country :: varchar is null or $country :: varchar ='' or c.country = ANY (String_to_array($country :: varchar,',')))`,
-        {
-            type: QueryTypes.SELECT,
-            bind: values,
-        }
+        `SELECT COUNT(*) FROM (
+  SELECT
+    ctm.company_key_id
+  FROM company c
+    INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
+    INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
+    LEFT JOIN company pc ON pc.company_id = c.parent_company_id
+    LEFT JOIN company_roles_mapping crm ON crm.company_key_id = c.company_id AND crm.is_deleted = 0
+    LEFT JOIN company_rm_mapping ON company_rm_mapping.company_id = c.company_id AND company_rm_mapping.is_deleted = 0
+    LEFT JOIN rm_users ON rm_users.rm_id = company_rm_mapping.rm_id
+  WHERE c.is_active = 1 AND c.is_deleted = 0
+    AND (
+      $searchText::varchar IS NULL
+      OR c.company_name ILIKE CONCAT('%', $searchText::varchar, '%')
+      OR pc.company_name ILIKE CONCAT('%', $searchText::varchar, '%')
+      OR c.state ILIKE CONCAT('%', $searchText::varchar, '%')
+      OR c.city ILIKE CONCAT('%', $searchText::varchar, '%')
+      OR c.email_address ILIKE CONCAT('%', $searchText::varchar, '%')
+      OR rm_users.rm_name ILIKE CONCAT('%', $searchText::varchar, '%')
+    )
+    AND (
+      $companyTypeName::varchar IS NULL
+      OR $companyTypeName::varchar = ''
+      OR company_type_name = ANY (STRING_TO_ARRAY($companyTypeName::varchar, ','))
+    )
+    AND (
+      $country::varchar IS NULL
+      OR $country::varchar = ''
+      OR c.country = ANY (STRING_TO_ARRAY($country::varchar, ','))
+    )
+  GROUP BY ctm.company_key_id, c.company_id, ct.company_type_id, rm_users.rm_name, pc.company_name
+) AS filtered_companies;`, {
+        type: QueryTypes.SELECT,
+        bind: values,
+    }
     );
 
     return activecompaniesdata[0].count;
@@ -1475,12 +1665,15 @@ const getAllPendingCompanies = async (values) => {
             c.is_active,
             c.awards,
             c.additional_email,
+            rm_users.rm_name,
             ARRAY_AGG(crm.company_role_id) AS company_role_id
         FROM company c
         INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
         INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
         LEFT JOIN company pc ON pc.company_id = c.parent_company_id
         LEFT JOIN company_roles_mapping crm ON crm.company_key_id = c.company_id AND crm.is_deleted = 0
+        LEFT JOIN company_rm_mapping ON company_rm_mapping.company_id = c.company_id AND company_rm_mapping.is_deleted = 0
+        LEFT JOIN rm_users ON rm_users.rm_id = company_rm_mapping.rm_id
         WHERE c.is_deleted = 0 
         AND ($searchText :: varchar IS NULL 
             OR c.company_name ILIKE concat('%', $searchText :: varchar, '%')
@@ -1489,11 +1682,12 @@ const getAllPendingCompanies = async (values) => {
             OR c.city ILIKE concat('%', $searchText :: varchar, '%')   
             OR c.email_address ILIKE concat('%', $searchText :: varchar, '%') 
             OR c.country ILIKE concat('%', $searchText :: varchar, '%') 
+            OR rm_users.rm_name ILIKE concat('%', $searchText :: varchar, '%')
             OR ct.company_type_name ILIKE concat('%', $searchText :: varchar, '%'))
         AND ($companyTypeName :: varchar IS NULL OR $companyTypeName :: varchar = '' OR company_type_name = ANY (String_to_array($companyTypeName :: varchar, ',')))
         AND ($country :: varchar IS NULL OR $country :: varchar = '' OR c.country = ANY (String_to_array($country :: varchar, ',')))
         AND ($approvalStatus :: integer IS NULL OR $approvalStatus :: integer IS NULL OR c.is_active IN (SELECT is_active FROM company AS c WHERE ${query}))         
-        GROUP BY ctm.company_key_id, c.company_id, ct.company_type_id, pc.company_name
+        GROUP BY ctm.company_key_id, c.company_id, ct.company_type_id, pc.company_name, rm_users.rm_id
         ORDER BY c.company_id DESC LIMIT $pageSize OFFSET $recordStartCount`,
         {
             type: QueryTypes.SELECT,
@@ -1518,7 +1712,10 @@ const getAllPendingCompaniesCount = async (values) => {
 		INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
         INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
         LEFT JOIN company pc ON pc.company_id = c.parent_company_id
-        WHERE c.is_deleted=0 
+        LEFT JOIN company_roles_mapping crm ON crm.company_key_id = c.company_id AND crm.is_deleted = 0
+        LEFT JOIN company_rm_mapping ON company_rm_mapping.company_id = c.company_id AND company_rm_mapping.is_deleted = 0
+        LEFT JOIN rm_users ON rm_users.rm_id = company_rm_mapping.rm_id
+        WHERE c.is_deleted = 0
         AND ($searchText :: varchar is null 
             OR c.company_name ILIKE concat('%', $searchText :: varchar, '%')
             OR pc.company_name ILIKE concat('%', $searchText :: varchar, '%')
@@ -1526,6 +1723,7 @@ const getAllPendingCompaniesCount = async (values) => {
             OR c.city ILIKE concat('%', $searchText :: varchar, '%')   
             OR c.email_address ILIKE concat('%', $searchText :: varchar, '%') 
             OR c.country ILIKE concat('%', $searchText :: varchar, '%') 
+            OR rm_users.rm_name ILIKE concat('%', $searchText :: varchar, '%')
             OR ct.company_type_name ILIKE concat('%', $searchText :: varchar, '%'))
         AND ( $companyTypeName :: varchar is null or $companyTypeName :: varchar = '' or company_type_name = ANY (String_to_array($companyTypeName :: varchar,',')))
         AND ($country :: varchar is null or $country :: varchar ='' or c.country = ANY (String_to_array($country :: varchar,',')))
@@ -1984,13 +2182,14 @@ const getUserIdDetails = async (value) => {
     }
 }
 
-const approveCompany = async (value) => {
+const approveCompany = async (value,transaction) => {
     console.log('here', value)
     const res = await sequelize.query(`UPDATE users 
     SET is_active = $status, password= $hash
     where user_id = $userId;`, {
         type: QueryTypes.UPDATE,
-        bind: value
+        bind: value,
+        transaction: transaction
     })
 
     const res2 = await sequelize.query(`UPDATE company
@@ -2116,9 +2315,41 @@ const getCompaniesListingBasedOnVcp = async (values) => {
         c.company_logo,
         c.is_active,
         c.rejected_reason,
-		ct.company_type_id,
-		ct.company_type_name,    
-		c.parent_company_id,
+        ct.company_type_id,
+
+        -- Added the company roles where the company type is Integrated Player, for others fetching the company type name directly.
+        CASE 
+            WHEN ct.company_type_id = 9 THEN 
+                CONCAT(
+                    'Integrated Player (',
+                    (
+                        SELECT STRING_AGG(mapped.label, ', ' ORDER BY mapped.sort_order)
+                        FROM (
+                            SELECT DISTINCT
+                                CASE 
+                                    WHEN cr.company_role_shortname = 'Garment' THEN 'GM'
+                                    WHEN cr.company_role_shortname = 'SPG' THEN 'Spn'
+                                    WHEN cr.company_role_shortname = 'FFM' THEN 'FFM'
+                                    WHEN cr.company_role_shortname = 'GFM' THEN 'GFM'
+                                    ELSE cr.company_role_shortname
+                                END AS label,
+                                CASE 
+                                    WHEN cr.company_role_shortname = 'SPG' THEN 1
+                                    WHEN cr.company_role_shortname = 'GFM' THEN 2
+                                    WHEN cr.company_role_shortname = 'FFM' THEN 3
+                                    WHEN cr.company_role_shortname = 'Garment' THEN 4
+                                    ELSE 5
+                                END AS sort_order
+                            FROM company_roles_mapping crm
+                            JOIN company_roles cr ON cr.company_role_id = crm.company_role_id
+                            WHERE crm.company_key_id = c.company_id
+                        ) AS mapped
+                    ),
+                    ')'
+                )
+            ELSE ct.company_type_name
+        END AS company_type_name,
+        c.parent_company_id,
         pc.company_name as parent_company_name,
         c.company_address,            
 		c.country,
@@ -2162,7 +2393,7 @@ const getCompaniesListingBasedOnVcp = async (values) => {
 
 // Excluding dummy users for real users login only - Changes made on: 02.05.25
 const getCompaniesListingBasedOnBc = async (values) => {
-    console.log("getting inside")
+   // console.log("getting inside")
     // Added limit 1 to avoid multiple listing of the same records for IP
     const pendingcompaniesdata = await sequelize.query(
         `SELECT distinct
@@ -2174,7 +2405,39 @@ const getCompaniesListingBasedOnBc = async (values) => {
         c.is_active,
         c.rejected_reason,
 		ct.company_type_id,
-		ct.company_type_name,    
+		--ct.company_type_name,    
+        -- Added the company roles where the company type is Integrated Player, for others fetching the company type name directly.
+        CASE 
+            WHEN ct.company_type_id = 9 THEN 
+                CONCAT(
+                    'Integrated Player (',
+                    (
+                        SELECT STRING_AGG(mapped.label, ', ' ORDER BY mapped.sort_order)
+                        FROM (
+                            SELECT DISTINCT
+                                CASE 
+                                    WHEN cr.company_role_shortname = 'Garment' THEN 'GM'
+                                    WHEN cr.company_role_shortname = 'SPG' THEN 'Spn'
+                                    WHEN cr.company_role_shortname = 'FFM' THEN 'FFM'
+                                    WHEN cr.company_role_shortname = 'GFM' THEN 'GFM'
+                                    ELSE cr.company_role_shortname
+                                END AS label,
+                                CASE 
+                                    WHEN cr.company_role_shortname = 'SPG' THEN 1
+                                    WHEN cr.company_role_shortname = 'GFM' THEN 2
+                                    WHEN cr.company_role_shortname = 'FFM' THEN 3
+                                    WHEN cr.company_role_shortname = 'Garment' THEN 4
+                                    ELSE 5
+                                END AS sort_order
+                            FROM company_roles_mapping crm
+                            JOIN company_roles cr ON cr.company_role_id = crm.company_role_id
+                            WHERE crm.company_key_id = c.company_id
+                        ) AS mapped
+                    ),
+                    ')'
+                )
+            ELSE ct.company_type_name
+        END AS company_type_name,
 		c.parent_company_id,
         pc.company_name as parent_company_name,
         c.company_address,            
@@ -2380,6 +2643,75 @@ VALUES ((select max(company_bu_id) from company_bu) + 1, $companyId, $companyNam
     return true
 }
 
+// GET COMPANY STATUS AND ID FROM COMPANY NAME  
+const getCompanyStatusAndCompanyIdfromCompanyName = async (companyName) => {
+    const res = await sequelize.query(`SELECT company_id, is_active FROM company WHERE company_name = $1 and is_deleted = 0;`,
+        {
+            bind: [companyName],
+            type: QueryTypes.SELECT
+        })
+    return res
+}
+
+// GET COMPANY ID FROM TRF ID
+const getCompanyIdFromTrfId = async (trfId) => {
+    const res = await sequelize.query(`SELECT company_key_id FROM tracer_trf WHERE trf_id=$1`,
+        {
+            bind: [trfId],
+            type: QueryTypes.SELECT
+        }
+    )
+    return res
+}
+
+// Function to get the last login details from user table
+const getUserLastLoginDetails = async (value) => {
+    const res = await sequelize.query(`SELECT last_login from users where user_id = $userId`, {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+
+    return res;
+}
+
+const insertAuditTrail = async (value,transaction) => {
+    await sequelize.query(`INSERT INTO  audit_display_preference  ( audit_display_preference_id,company_key_id ,
+        sd_seller_col ,  sd_buyer_col , 
+        sd_invoice_number_col ,  sd_MoT_col , sd_country_col ,
+        sd_state_col , sd_city_col , sd_buyer_country_col ,
+        sd_buyer_state_col , sd_buyer_city_col , sd_shipment_date_col , 
+        sd_received_date_col , sd_buyer_po_col , pd_product_col ,  pd_quantity_col , pd_unit_col ,
+         pd_description_col ,  tier_brand , tier_garmentor , tier_ffm , tier_gfm , tier_pulp , tier_forest ,
+          tier_birla , tier_spinner , tier_trader , tier_integrated_player , tier_buying_house , tier_yarn_dyer ,
+        tier_invoice_number_col ,  tier_MoT_col , tier_seller_country_col ,
+        tier_seller_state_col , tier_seller_city_col , tier_buyer_country_col ,
+        tier_buyer_state_col , tier_buyer_city_col , tier_shipment_date_col , 
+        tier_received_date_col ,  tier_product_col ,  tier_quantity_col , tier_unit_col ,
+          tier_description_col , tier_buyer_po_col , tier_buyer_col ,
+        modified_by ,  modified_date )
+VALUES ((Select MAX(audit_display_preference_id) from audit_display_preference)+1, $companyId,
+ 0, 0, 
+       0, 0, 1,
+       0,1,1,
+       0,1,0,
+       0, 0, 1, 0, 0,
+       0, 1,0,0,0,0,0,
+       1,0,0,0,0,0,
+       0, 0,1,
+       0,1,1,
+       0,1,0,
+       0, 1, 0, 0,
+       0, 0, 0,
+       1, now()
+       );`,
+
+        {
+            bind: value,
+            type: QueryTypes.INSERT,
+            transaction: transaction
+        }
+    );
+}
 
 
 export default {
@@ -2390,9 +2722,11 @@ export default {
     certificateExists,
     getCertBodyList,
     deleteCertificate,
+    getCompanyStatusAndCompanyIdfromCompanyName,
     getCertList,
     getUserCompanyDetails,
     approveCompany,
+    getCompanyIdFromTrfId,
     getpulpConversionFactorId,
     updateForestProductMap,
     getForestProductMapId,
@@ -2479,6 +2813,10 @@ export default {
     checkBuCompanyExists,
     createBuCompanyForCompany,
     getCertificateListId,
+    getUserLastLoginDetails,
     getCompaniesListingBasedOnBc,
-    getCompaniesListingBasedOnBcCount
+    getCompaniesListingBasedOnBcCount,
+    getCompanyUsers,
+    getChildCompany,
+    insertAuditTrail
 }

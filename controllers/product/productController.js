@@ -141,6 +141,7 @@ const updateProduct = async (req, res) => {
         productClassification: req.body.productClassification,
         countValue: req.body.countValue,
         birlaFibreName: req.body.birlaFibreName,
+        blendPercentage: req.body.blendPercentage,
         userId: req.user.userId
     })
     await productService.updateProduct(result)
@@ -165,6 +166,7 @@ const addProduct = async (req, res) => {
         productClassification: req.body.productClassification,
         birlaFibreName: req.body.birlaFibreName,
         countValue: req.body.countValue,
+        blendPercentage: req.body.blendPercentage,
         userId: req.user.userId
     })
     const productId = await productService.addProduct(result);
@@ -199,8 +201,18 @@ const deleteProduct = async (req, res) => {
 }
 
 const getProductType = async (req, res) => {
+    // console.log('we checked',req.user)
     logger.info(`${LoggerMessages.infoMessages.entered} getProductType`, { filepath: filePath })
-    const result = await productService.getProductType()
+    let result
+    // this condition is to get producttypes for fiber-productType dropdown and for all other vcp's
+    if (req.user.companyTypeId === 1)
+        {
+            // This service will be called when the company type id is 1 i.e. Birla Cellulose.
+            // Also we are disabling the Platform Admin to create product of type - Carpet/ Rugs, even when this product is available for raising the TRF by the VCP.
+            result = await productService.getProductTypeForFiberDropdown(req.user)
+        }else{
+            result = await productService.getProductType()
+        }
     res.send(
         {
             success: true,
@@ -208,7 +220,7 @@ const getProductType = async (req, res) => {
             data: result,
         }
     )
-   // logger.info("Product deleted with id : " + result.id)
+    // logger.info("Product deleted with id : " + result.id)
     logger.info(`${LoggerMessages.infoMessages.exited} getProductType`, { filepath: filePath })
 }
 const getProductUom = async (req, res) => {

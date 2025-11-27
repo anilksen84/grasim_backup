@@ -18,6 +18,9 @@ const getStocklotsValidator = Joi.object().keys({
     searchText: Joi.string().required().allow("").default("").trim(),
     pageSize : Joi.number().required(),
     pageNumber: Joi.number().required(),
+    birlaProduct: Joi.string().allow(""),
+    productType: Joi.string().allow(""),
+    blendPercent: Joi.number().allow(""),
 }).options({abortEarly: false});
 
 const getStockLotsByShipmentProductId = Joi.object().keys({
@@ -28,6 +31,7 @@ const getStockLotsByShipmentProductId = Joi.object().keys({
     searchText: Joi.string().required().allow("").default("").trim(),
     pageSize : Joi.number().required(),
     pageNumber: Joi.number().required(),
+    blendPercentage: Joi.number().required(),
 }).options({abortEarly: false});
 
 export default {

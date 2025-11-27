@@ -38,6 +38,10 @@ const addShipmentProduct = Joi.object().keys({
     epi: Joi.number().default(0).allow(null),
     ppi: Joi.number().default(0).allow(null),
     selectedProcess: Joi.string().allow(''),
+    processLossGarmenter: Joi.number().default(0).allow(null),
+    processLossFfm: Joi.number().default(0).allow(null),
+    processLossGfm: Joi.number().default(0).allow(null),
+    processLossSpinner: Joi.number().default(0).allow(null),
 });
 const deleteShipmentProduct = Joi.object().keys({
     shipmentId: Joi.number().required(),
@@ -92,6 +96,8 @@ const downloadShipmentsValidator = Joi.object().keys({
     companyId: Joi.number().required(), // TODO : TO REMOVE THIS VALIDATION AND GET COMPANY ID FROM LOGIN INFO 
     searchText: Joi.string().allow("").required().trim(),
     shipmentStatus: Joi.string().allow(""),
+    birlaProduct: Joi.string().allow(""),
+    blendPercent: Joi.number().allow(""),
     fromDate: Joi.date().format('YYYY-MM-DD').raw().allow(""),
     toDate: Joi.date().format('YYYY-MM-DD').raw().allow(""),
 }).options({ abortEarly: false });
@@ -104,7 +110,9 @@ const getShipmentsValidator = Joi.object().keys({
     searchText: Joi.string().required().allow("").default("").trim(),
     fromDate: Joi.date().format('YYYY-MM-DD').raw().allow(""),
     toDate: Joi.date().format('YYYY-MM-DD').raw().allow(""),
-    shipmentStatus: Joi.string().allow("")
+    shipmentStatus: Joi.string().allow(""),
+    birlaProduct: Joi.string().allow(""),
+    blendPercent: Joi.number().allow(""),
 }).options({ abortEarly: false });
 
 const addExternalShipmentProductValidator = Joi.object().keys({
@@ -169,6 +177,10 @@ const updateShipmentProduct = Joi.object().keys({
     epi: Joi.number().default(0).allow(null),
     ppi: Joi.number().default(0).allow(null),
     selectedProcess: Joi.string().allow(''),
+    processLossGarmenter: Joi.number().default(0).allow(null),
+    processLossFfm: Joi.number().default(0).allow(null),
+    processLossGfm: Joi.number().default(0).allow(null),
+    processLossSpinner: Joi.number().default(0).allow(null),
 });
 
 const updateShipment = Joi.object().keys({

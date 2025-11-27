@@ -9,6 +9,7 @@ class ProductEntity {
     birla_fibre_name
     count_value
     product_classification
+    blend_percentage
     created_date
     created_by
     modified_date

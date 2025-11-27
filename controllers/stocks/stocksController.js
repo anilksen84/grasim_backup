@@ -50,7 +50,7 @@ const getStocklots = async (req, res) => {
     const companyId = req.user.companyId
     const action = req.query;
 
-    const results = await stocksValidator.getStocklotsValidator.validateAsync({ companyKeyid: companyId, searchText: action.searchText, fromDate: action.fromDate, toDate: action.toDate, pageSize: action.pageSize, pageNumber: action.pageNumber })
+    const results = await stocksValidator.getStocklotsValidator.validateAsync({ companyKeyid: companyId, searchText: action.searchText, fromDate: action.fromDate, toDate: action.toDate, pageSize: action.pageSize, pageNumber: action.pageNumber,birlaProduct:action.birlaProduct,productType:action.productType,blendPercent:action.blendPercent })
 
     const data = await stocksService.getStocklots(results);
     console.log("data data data data", data)
@@ -82,7 +82,7 @@ const getStockLotsByShipmentProductId = async (req, res) => {
     const shipmentProductId = req.params.shipmentProductId;
     let data, totalCount;
 
-    const results = await stocksValidator.getStockLotsByShipmentProductId.validateAsync({ companyKeyid: companyId, shipmentProductId, searchText: action.searchText, fromDate: action.fromDate, toDate: action.toDate, pageSize: action.pageSize, pageNumber: action.pageNumber })
+    const results = await stocksValidator.getStockLotsByShipmentProductId.validateAsync({ companyKeyid: companyId, shipmentProductId, searchText: action.searchText, fromDate: action.fromDate, toDate: action.toDate, pageSize: action.pageSize, pageNumber: action.pageNumber, blendPercentage: action.blendPercentage })
 
     // IF BLOCK WILL BE EXECUTED WHEN THE SELLER IS TRADER OR BH. IN THIS CASE NEED TO FETCH THE STOCK OF SAME PRODUCT TYPE AS OF SHIPPED PRODUCT.
     if (companyTypeId === 7 || companyTypeId === 8) {

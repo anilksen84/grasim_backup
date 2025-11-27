@@ -22,13 +22,16 @@ const updateProductValidator = Joi.object().keys({
     countValue: Joi.string().required().trim(),
     birlaFibreName: Joi.string().required(),
     productClassification: Joi.string().required().trim(),
+    blendPercentage: Joi.number().required(),
     userId: Joi.number().required(),
 }).options({ abortEarly: false })
 
 const getAllProductsValidator = Joi.object().keys({
     pageSize: Joi.number().required(),
     pageNumber: Joi.number().required(),
-    searchText: Joi.string().default("").allow('').trim()
+    searchText: Joi.string().default("").allow('').trim(),
+    birlaList: Joi.string().allow(""),
+    productClass: Joi.string().allow(""),
 })
 
 const getProductsByCompanyRoleIdValidator = Joi.object().keys({
@@ -50,6 +53,7 @@ const addProductValidator = Joi.object().keys({
     birlaFibreName: Joi.string().required(),
     productClassification: Joi.string().required().trim(),
     productUom: Joi.string().required(),
+    blendPercentage: Joi.number().required(),
 }).options({ abortEarly: false })
 
 const checkProduct = Joi.object().keys({

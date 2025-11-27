@@ -23,17 +23,17 @@ const getProductByID = async (results) => {
 
 // SERVICE TO GET PRODUCT LISTING
 const getAllProducts = async (result) => {
-
+    console.log("remmmmmmmmm",result)
     if (result.pageSize != 0) {
         const recordEndCount = result.pageNumber * result.pageSize; // SETTING END COUNT
         const recordStartCount = recordEndCount - result.pageSize; // GETTING START COUNT FROM START COUNT
-        const data = await productDAO.getAllProducts(result.searchText, result.pageSize, recordStartCount)
+        const data = await productDAO.getAllProducts(result.searchText, result.pageSize, recordStartCount,result.birlaList,result.productClass)
         const products = data.map((p) => new ProductDTOMapper().map(p))
-        const totalRecords = await productDAO.getTotalProductCount(result.searchText)
+        const totalRecords = await productDAO.getTotalProductCount(result.searchText,result.birlaList,result.productClass)
         return [products, totalRecords.length]
     } else {
         console.log("HERE IN ELSE OF DOWNLOAD WITH PARTH")
-        const data = await productDAO.getAllProducts1(result.searchText)
+        const data = await productDAO.getAllProducts1(result.searchText,result.birlaList,result.productClass)
         const products = data.map((p) => new ProductDTOMapper().map(p))
         return [products, products.length]
 
@@ -102,6 +102,11 @@ const getProductType = async () => {
     const products = await productDAO.getProductType()
     return products.map((product) => new ProductDTOMapper().map(product))
 }
+// function specifically to get producttype for fiber - producttype dropdown
+const getProductTypeForFiberDropdown = async (value) => {
+    const products = await productDAO.getProductTypeForFiberDropdown(value)
+    return products.map((product) => new ProductDTOMapper().map(product))
+}
 
 
 const getProductUom = async (result) => {
@@ -166,6 +171,7 @@ export default {
     addProduct,
     deleteProduct,
     getProductType,
+    getProductTypeForFiberDropdown,
     getProductUom,
     checkOrderProductExists,
     checkDuplicateProduct,

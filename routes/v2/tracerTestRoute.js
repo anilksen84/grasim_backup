@@ -15,6 +15,9 @@ tracerTests.get("/:id", tracerTestController.getAllTracerTRFById);
 // API ENDPOINT TO CREATE TRF AND TRF DOCUMENTS
 tracerTests.post("/", tracerTestController.createTracerTest);
 
+// API ENDPOINT TO DUPLICATE TRF
+tracerTests.post("/duplicate-trf/:id", tracerTestController.duplicateTracerTest);
+
 /*---------------------------PUT EndPoints---------------------------*/
 
 // API ENDPOINT TO EDIT TRF
@@ -36,6 +39,9 @@ tracerTests.delete("/:id", tracerTestController.deleteTracerTest);
 
 // API ENDPOINT TO DELETE THE SAVE AS DRAFT TRF
 tracerTests.delete("/deleteDraft/:id", tracerTestController.deleteSaveAsDraftTRF);
+
+// to add the birlaFibre
+tracerTests.post("/add-tracertrf-config",tracerTestController.addBirlaFibre)
 
 
 export default tracerTests;

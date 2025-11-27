@@ -5,14 +5,13 @@ import companyDAO from "./companyDAO.js";
 import { APIError } from "../../utils/api-error.js";
 import httpStatus from "http-status";
 import sequelize from "../../config/config.js";
+import rmDAO from "../rmUser/rmDAO.js";
+import rmService from "../rmUser/rmService.js";
 
 // GET LIST OF PENDING COMPANIES WITH USER INFORMATION
 const getPendingCompanies = async (result) => {
-  console.log("yok", result);
   const company = await companyDAO.getPendingCompanies(result.companyId);
-
-  return company.map((company) => new CompanyDTOMapper().map(company));
-  //return company
+  return company
 };
 
 const getCompanyRolesIdArray = async (result) => {
@@ -42,7 +41,7 @@ const getCompaniesByCompanyTypeId = async (result) => {
   return companyDAO.getCompaniesByCompanyTypeId(result.companyTypeId);
 };
 
-const createCompanyHistory = async (companyId) => {
+const createCompanyHistory = async (companyId, transaction) => {
   let arr = [];
   let version;
 
@@ -88,7 +87,7 @@ const createCompanyHistory = async (companyId) => {
   arr1.push(id);
 
   // UPDATE THE HISTORY TABLE
-  await companyDAO.updateCompanyHistoryService(arr1);
+  await companyDAO.updateCompanyHistoryService(arr1, transaction);
   return;
 };
 
@@ -121,15 +120,16 @@ const deleteCompany = async (results) => {
 };
 
 // UPDATE COMPANY
+// Service to track the changes in the company history table when changes were made in the active company module.
 const updateCompany = async (results) => {
-   
+
   if (results.companyLogo == "") {
     // ASSIGNING LOGO AS NULL IF NOT PASSED
     results.companyLogo = null;
   }
   await companyDAO.updateCompany(results);
   return await createCompanyHistory(results.companyId);
-  
+
 };
 
 // Service to update external company to normal
@@ -251,7 +251,24 @@ const getCompanyListingBasedOnVCPForAdminService = async (values) => {
 // Service to get company details by company key ID
 const getCompanyDetailService = async (values) => {
   // Calling the DAO function to get company details by company key ID
-  return await companyDAO.getCompanyDetailsById(values);
+  //const lastLoginResponse = await companyDAO.getUserLastLoginDetails(values);
+  const companyDetailsResponse = await companyDAO.getCompanyDetailsById(values);
+  return companyDetailsResponse
+};
+
+// Calling the DAO function to get the details of the users of a company, by company key ID
+const getCompanyUsers = async (values) => {
+  return await companyDAO.getCompanyUsers(values);
+};
+
+// Calling the DAO function to get child company details of a company, by company key ID
+const getChildCompany = async (values) => {
+ // return await companyDAO.getChildCompany(values);
+
+  const res =  await companyDAO.getChildCompany(values);
+   return res
+
+
 };
 
 // Service to get VCP partner company types
@@ -654,6 +671,12 @@ const createCompany = async (value) => {
         await companyDAO.pulpConversionFactor(value, t);
       }
 
+      //insert audit_display_preference Entry when company created
+
+      if (value.companyTypeId == 6) {
+        await companyDAO.insertAuditTrail(value, t);
+      }
+
       var rolesIds = value.companyRolesIds + ",";
       var array = new Array();
 
@@ -700,7 +723,7 @@ const updateCompanyAdmin = async (value) => {
         "Please select atleast 2 VCPs for IP"
       );
     }
-  }else{
+  } else {
     var singleVal = value.companyTypeId;
     var rolesIds = [singleVal];
   }
@@ -727,18 +750,17 @@ const updateCompanyAdmin = async (value) => {
   //await sequelize.query(`BEGIN`);
   try {
     const data = await companyDAO.getCompanyId(value);
-
     if (data.length > 0) {
       //console.log('data',data)
 
       const companyId = data[0].company_id;
 
-      console.log("companyKeyId", companyId);
+      // console.log("companyKeyId", companyId);
 
       value.companyKeyId = value.companyId;
 
       value.companyId = companyId;
-     
+
       await sequelize.transaction(async (t) => {
         await companyDAO.updateCompanyAdmin(value, t);
 
@@ -760,16 +782,20 @@ const updateCompanyAdmin = async (value) => {
 
         //     await companyDAO.pulpConversionFactor(value);
 
+
         // }
 
-        await companyDAO.deleteCompanyRoles(value); 
+        // UPDATE THE RM DETAILS IN THE MAPPER TABLE
+        await rmService.updateCompanyRmMapperTable(value, t)
+
+        await companyDAO.deleteCompanyRoles(value);
 
         // var rolesIds = value.companyRolesIds
         // var array = new Array();
 
         // array = rolesIds.split(',');
 
-        console.log("dfdgfdgg", rolesIds.length);
+        // console.log("dfdgfdgg", rolesIds.length);
 
         if (rolesIds.length > 0) {
           for (var i = 0; i < rolesIds.length; i++) {
@@ -781,8 +807,9 @@ const updateCompanyAdmin = async (value) => {
           }
         }
 
-        // await createCompanyHistory(value.companyId);
+       
       });
+      await createCompanyHistory(value.companyId);
     } else {
       throw new APIError(httpStatus.CONFLICT, "Company Id not Exists");
     }
@@ -847,7 +874,7 @@ const updatePendingCompanyAdmin = async (value) => {
         "Please select atleast 2 VCPs for IP"
       );
     }
-  }else{
+  } else {
     var singleVal = value.companyTypeId;
     var rolesIds = [singleVal];
   }
@@ -869,6 +896,7 @@ const updatePendingCompanyAdmin = async (value) => {
 
     const result = await sequelize.transaction(async (t) => {
       await companyDAO.updateCompanyAdmin(value, t);
+
       //console.log('here')
 
       await companyDAO.updateCompanyTypeMap(value, t);
@@ -883,6 +911,9 @@ const updatePendingCompanyAdmin = async (value) => {
           await companyDAO.updateForestProductMap(value, t);
         }
       }
+
+      // UPDATE THE RM DETAILS IN THE MAPPER TABLE
+      await rmService.updateCompanyRmMapperTable(value, t)
 
       const pulpConversionFactorId = await companyDAO.getpulpConversionFactorId(
         value
@@ -927,7 +958,6 @@ const updatePendingCompanyAdmin = async (value) => {
       }
     });
 
-    // console.log(companyKeyId)
     // await sequelize.query(`COMMIT`);
   } catch (error) {
     // await sequelize.query(`ROLLBACK`);
@@ -935,21 +965,33 @@ const updatePendingCompanyAdmin = async (value) => {
   }
 };
 
+//insert audit_display_preference Entry when company approved
 const approveCompany = async (value) => {
+  
   const user = await companyDAO.getUserCompanyDetails(value);
   if (user == 0) {
     throw new APIError(httpStatus.CONFLICT, "No User Found");
   } else {
+    await sequelize.transaction(async (t) => {
     value.userId = user.user_id;
 
     if (value.rejectReason == "") {
       value.rejectReason = null;
     }
 
-    await companyDAO.approveCompany(value);
+    await companyDAO.approveCompany(value,t);
 
-    return user;
-  }
+    const companyTypeId = await companyDAO.getCompanyTypeIdFromCompanyId(value.companyId)
+
+    if(companyTypeId == 6){
+      await companyDAO.insertAuditTrail(value,t)
+    }
+
+   
+  
+});
+return user;
+}
 };
 
 const getCertList = async () => {
@@ -973,7 +1015,7 @@ const uploadCertificate = async (values) => {
     if (values.dateOfExpiry === "") {
       values.dateOfExpiry = null;
     }
-    if(values.certificateDoesNotExpireYn == "1") {
+    if (values.certificateDoesNotExpireYn == "1") {
       values.dateOfExpiry = null;
     }
     await companyDAO.addCertificate(values);
@@ -984,7 +1026,7 @@ const updateCertificate = async (values) => {
   let checkExist = 0;
   const certificateIdFetching = await companyDAO.getCertificateListId(values);
   console.log('112', certificateIdFetching)
-  if(certificateIdFetching != values.certificateListId) {
+  if (certificateIdFetching != values.certificateListId) {
     checkExist = await companyDAO.certificateExists(values);
   }
   console.log('11', checkExist)
@@ -995,7 +1037,7 @@ const updateCertificate = async (values) => {
     if (values.dateOfExpiry == "") {
       values.dateOfExpiry = null;
     }
-    if(values.certificateDoesNotExpireYn == "1") {
+    if (values.certificateDoesNotExpireYn == "1") {
       values.dateOfExpiry = null;
     }
     await companyDAO.updateCertificate(values);
@@ -1023,21 +1065,21 @@ const getCompaniesListingBasedOnVcp = async (values) => {
       values.country = temp_restOfWorld;
     }
   }
-//   if (values.companyTypeId === 1 || [728, 3635, 734, 733, 732, 1625, 1631, 1626, 1632, 1616].includes(values.userId)) {
-//     // Your logic here
-// }
+  //   if (values.companyTypeId === 1 || [728, 3635, 734, 733, 732, 1625, 1631, 1626, 1632, 1616].includes(values.userId)) {
+  //     // Your logic here
+  // }
 
-  if(values.companyTypeId === 1 || [728, 3635, 734, 733, 732, 1625, 1631, 1626, 1632, 1616].includes(values.userId)){
+  if (values.companyTypeId === 1 || [728, 3635, 734, 733, 732, 1625, 1631, 1626, 1632, 1616].includes(values.userId)) {
     var pendingCompaniesData = await companyDAO.getCompaniesListingBasedOnBc(
       values
     );
-  }else{
+  } else {
     var pendingCompaniesData = await companyDAO.getCompaniesListingBasedOnVcp(
       values
     );
   }
-  
-  
+
+
   return pendingCompaniesData;
 };
 
@@ -1066,14 +1108,14 @@ const getCompaniesListingBasedOnVcpCount = async (values) => {
   // console.log("Type of values.companyTypeId:", typeof values.companyTypeId);
   // [728, 3635, 734, 733, 732, 1625, 1631, 1626, 1632, 1616].includes(values.userId)
 
-  if(values.companyTypeId === 1 || [728, 3635, 734, 733, 732, 1625, 1631, 1626, 1632, 1616].includes(values.userId)){
+  if (values.companyTypeId === 1 || [728, 3635, 734, 733, 732, 1625, 1631, 1626, 1632, 1616].includes(values.userId)) {
     var pendingCompaniesData =
-    await companyDAO.getCompaniesListingBasedOnBcCount(values);
-  }else{
+      await companyDAO.getCompaniesListingBasedOnBcCount(values);
+  } else {
     var pendingCompaniesData =
-    await companyDAO.getCompaniesListingBasedOnVcpCount(values);
+      await companyDAO.getCompaniesListingBasedOnVcpCount(values);
   }
- 
+
   return pendingCompaniesData;
 };
 
@@ -1135,4 +1177,6 @@ export default {
   getCompaniesListingBasedOnVcpCount,
   getCompanyRolesIdArray,
   checkBucompany,
+  getChildCompany,
+  getCompanyUsers
 };

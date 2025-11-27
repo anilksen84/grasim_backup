@@ -8,10 +8,13 @@ import bcrypt from 'bcryptjs';
 
 const listUsers = async (results) => {
     const recordEndCount = results.pageNumber * results.pageSize; // SETTING END COUNT
-    const recordStartCount = recordEndCount - results.pageSize; // GETTING START COUNT FROM START COUNT
-    const users = await userDAO.getAllUsers(results.searchText, results.pageSize, recordStartCount)
+    const recordStartCount = recordEndCount - results.pageSize;
+    if(results.userStatus === 2){
+        results.userStatus = 0 
+    } // GETTING START COUNT FROM START COUNT
+    const users = await userDAO.getAllUsers(results.searchText, results.pageSize, recordStartCount,results.userStatus)
     const usersDTO = users.map((user) => new UserDTOMapper().map(user))
-    const totalRecords = await userDAO.getTotalUsersCount(results.searchText)
+    const totalRecords = await userDAO.getTotalUsersCount(results.searchText,results.userStatus)
     return [usersDTO, totalRecords[0].count]
 }
 
@@ -146,7 +149,14 @@ const checkUser = async (values) => {
 
 
 };
+// SERVICE TO UPDATE THE LOGIN TIME
+const updateLoginTime = async (results) => {
+   // console.log('current_login1',results)
+    await userDAO.updateLoggedInTime({userId:results.userId,lastLogin:results.lastLogin})
+    
+    return true;
+}
 
 
 
-export default { listUsers, getUserById, addUser, deleteUser, updateUser, getUserByEmail, updateUserDetails, listUsersforCompany, updateUserManagementDetails, changePassword, checkUser , getUserList }
+export default { listUsers, getUserById, addUser, deleteUser, updateUser, getUserByEmail, updateUserDetails, listUsersforCompany, updateUserManagementDetails, changePassword, checkUser , getUserList , updateLoginTime}

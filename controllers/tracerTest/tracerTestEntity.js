@@ -48,6 +48,8 @@ class tracerTestEntity {
   reject_reason_text;
   reject_remark;
   not_verified_reason_text;
+  cancelled_trf_reason_text;
+  is_cancelled_trf;
   sanitized_brandame;
   claimed_composition1;
   claimed_composition2;
@@ -67,6 +69,13 @@ class tracerTestEntity {
   yarn_type;
   from_date;
   save_as_draft;
+  product_classification;
+  finish_fabric_quantity;
+  other_courier_name;
+  waybill_number;
+  is_in_transit;
+  is_acknowledged;
+  comments;
 }
 
 export default tracerTestEntity;

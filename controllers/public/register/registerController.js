@@ -7,6 +7,8 @@ import registerServices from "./registerServices.js"
 import registerValidator from "./registerValidator.js" 
 import {COMPANIES} from "../../../helpers/commonStrings.js"
 import { fileURLToPath } from "url";
+import { EMAIL_SUBJECTS } from "../../../helpers/commonStrings.js";
+import emailController from "../../email/emailController.js";
 // import create
 
 /**
@@ -29,7 +31,21 @@ var filePath = fileURLToPath(import.meta.url);
             msg: COMPANIES.CREATED_SUCCESS_MESSAGE,
             data:  result,
           });
-  
+          if(result){
+          let emailData = {
+            prefix: validationData.uPrefix == 1 ? 'Ms.' : validationData.uPrefix == 2 ? 'Mr.' : 'Mrs.',
+            firstName: validationData.uFirstName,
+            lastName: validationData.uLastName,
+            phoneNumber: validationData.phoneNumber,
+            companyName: validationData.companyName,
+            companyTypeName: validationData.companyTypeName,
+            companyAddress: validationData.companyAddress,
+            email: validationData.emailAddress,
+            subject: EMAIL_SUBJECTS.COMPANY_REGISTERED,
+            company_registered: true,
+        };
+        emailController.sendEmail(emailData);
+      }
    logger.info(`${LoggerMessages.infoMessages.exited} register`,{filepath: filePath})
   };
 

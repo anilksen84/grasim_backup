@@ -1,7 +1,8 @@
 import sequelize from "../../config/config.js"
 import { QueryTypes } from 'sequelize'
 
-const getAllUsers = async (search_text, page_size, recordStartCount) => {
+const getAllUsers = async (search_text, page_size, recordStartCount,userStatus) => {
+    //console.log("hhhhhhhhhhhhhhh",userStatus)
     const users = await sequelize.query(`SELECT
                                             u.user_id,
                                             u.first_name,
@@ -12,7 +13,22 @@ const getAllUsers = async (search_text, page_size, recordStartCount) => {
                                             vwc.company_name,
                                             vwc.company_type_name,
                                             u.is_super_user,
-                                            u.is_active         
+                                            u.is_active,
+                                            
+                                             -- Fetching company roles breakdown for the roles associated with the company when the company type is Integrated Player
+                                             (
+                                                SELECT 
+                                                    ARRAY_AGG(DISTINCT crm.company_role_id) 
+                                                FROM company_roles_mapping crm
+                                                WHERE crm.company_key_id = u.company_key_id
+                                                AND (
+                                                    9 IN (
+                                                        SELECT company_role_id FROM company_roles_mapping 
+                                                        WHERE company_key_id = u.company_key_id
+                                                    ) OR crm.company_role_id <> 9
+                                                )
+                                            ) AS company_roles
+
                                             FROM users u
                                             INNER JOIN vw_companies vwc ON vwc.company_key_id = u.company_key_id
                                             WHERE 	u.is_deleted=0 
@@ -23,9 +39,13 @@ const getAllUsers = async (search_text, page_size, recordStartCount) => {
                                                 OR u.email ILIKE concat('%', $3::varchar, '%')
                                                 OR (concat(COALESCE(u.first_name, ''), ' ', COALESCE(u.last_name, '')) ILIKE concat('%', $3::varchar, '%'))
                                                 )
+
+                                           
+                                           AND (NULLIF($4, '') IS NULL OR u.is_active = CAST($4 AS INTEGER))
+
                                             ORDER BY u.user_id desc
                                              LIMIT $1 OFFSET $2`, {
-        bind: [page_size, recordStartCount, search_text],
+        bind: [page_size, recordStartCount, search_text,userStatus],
         type: QueryTypes.SELECT
     })
     return users
@@ -83,7 +103,7 @@ const getAllUsersListingCount = async (search_text, companyId) => {
     return users
 }
 
-const getTotalUsersCount = async (search_text) => {
+const getTotalUsersCount = async (search_text,userStatus) => {
     return await sequelize.query(`SELECT
                                             COUNT(*)         
                                             FROM users u
@@ -95,8 +115,10 @@ const getTotalUsersCount = async (search_text) => {
                                                 OR u.last_name ILIKE concat('%',$1::varchar, '%')
                                                 OR u.email ILIKE concat('%',$1::varchar, '%')
                                                 OR (concat(COALESCE(u.first_name, ''), ' ', COALESCE(u.last_name, '')) ILIKE concat('%', $1::varchar, '%'))
-                                                );`, {
-        bind: [search_text],
+                                                )
+                                                 AND (NULLIF($2, '') IS NULL OR u.is_active = CAST($2 AS INTEGER))
+                                                ;`, {
+        bind: [search_text,userStatus],
         type: QueryTypes.SELECT
     })
 }
@@ -105,10 +127,24 @@ const getUserById = async (userId) => {
     return await sequelize.query(`SELECT u.prefix,up.prefix_name,u.first_name, u.last_name, u.email, u.isd_code,u.phone_number, u.is_super_user, 
                                             u.company_key_id, c.company_name,u.created_date,
                                             u.is_marketing_tracer,u.is_active,
-                                            u.user_type,u.view_access,u.edit_access,u.delete_access,
+                                            u.user_type,u.view_access,u.edit_access,u.delete_access,u.login_time, u.last_login,
                                             u.is_marketing_lab,u.is_accounts,u.is_tagging_team,c.is_export,
                                             ct.company_type_id, ct.company_type_name, u.notify_users_email,u.is_dummy, 
-                                            string_agg(company_role_shortname,',') as company_roles
+                                            string_agg(company_role_shortname,',') as company_roles,
+
+                                             -- Fetching company roles breakdown for the roles associated with the company when the company type is Integrated Player
+                                            (
+                                                SELECT ARRAY_AGG(DISTINCT crm2.company_role_id)
+                                                FROM company_roles_mapping crm2
+                                                WHERE crm2.company_key_id = u.company_key_id
+                                                AND (
+                                                    9 IN (
+                                                        SELECT company_role_id 
+                                                        FROM company_roles_mapping 
+                                                        WHERE company_key_id = u.company_key_id
+                                                    ) OR crm2.company_role_id <> 9
+                                                )
+                                            ) AS company_role_ids
                                             FROM company c
                                             INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
                                             INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
@@ -122,7 +158,7 @@ const getUserById = async (userId) => {
                                             u.is_marketing_tracer,u.is_active,
                                             u.user_type,u.view_access,u.edit_access,u.delete_access,
                                             u.is_marketing_lab,u.is_accounts,u.is_tagging_team,c.is_export,
-                                            ct.company_type_id, ct.company_type_name, u.notify_users_email,u.is_dummy,u.created_date;`, {
+                                            ct.company_type_id, ct.company_type_name, u.notify_users_email,u.is_dummy,u.created_date,u.login_time, u.last_login;`, {
         type: QueryTypes.SELECT,
         bind: [userId]
     })
@@ -264,6 +300,20 @@ const getUserList = async (value) => {
         bind: value
     })
 }
+// TO UPDATE THE LOGIN TIME OF USER IN DB
+const updateLoggedInTime = async (userEntity) => {
+   // console.log('vvvvvvv',userEntity)
+   return await sequelize.query(`UPDATE users
+     SET
+         last_login= $lastLogin, 
+         login_time = now()
+         WHERE user_id =$userId;`,
+       {
+           bind: userEntity,
+           type: QueryTypes.UPDATE
+       })
+}
+
 
 export default {
     getAllUsers,
@@ -280,5 +330,6 @@ export default {
     getPassword,
     getUserByEmail,
     checkUser,
-    getUserList
+    getUserList,
+    updateLoggedInTime
 }

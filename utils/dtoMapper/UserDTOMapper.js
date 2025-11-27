@@ -28,6 +28,7 @@ class UserDTOMapper extends IDTOMapper {
             user.company.companyTypeId = data.company_type_id          
             user.additionalPhone = data.additional_phone
             user.company.companyRoles = data.company_roles
+            user.company.companyRolesIds = data.company_role_ids
             user.notifyUsersEmail = data.notify_users_email
             user.isDeleted = data.is_deleted
             user.isAccounts = data.is_accounts
@@ -42,6 +43,8 @@ class UserDTOMapper extends IDTOMapper {
             user.userType = data.user_type
             user.viewAccess = data.view_access
             user.deleteAccess = data.delete_access
+            user.lastLogin = data.last_login
+            user.currentLogin = data.login_time
             return user
         }
 

@@ -90,7 +90,7 @@ const getOrderData = async(req,res)=>{
     logger.info(`${LoggerMessages.infoMessages.entered} getOrderData`, { filepath: filePath }); 
   
     const data = await adminReportService.getOrderData();   
-    console.log('Data from orders is', data)
+   
      res.send({
         error: 0,
         msg: 'Reports Fetched',
@@ -104,7 +104,7 @@ const getProductMasterData = async(req,res)=>{
     logger.info(`${LoggerMessages.infoMessages.entered} getProductMasterData`, { filepath: filePath }); 
   
     const data = await adminReportService.getProductMasterData();   
-    console.log('Data from orders is', data)
+   
      res.send({
         error: 0,
         msg: 'Reports Fetched',
