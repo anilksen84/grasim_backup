@@ -123,23 +123,23 @@ const getSentOrdersRecords = async (results) => {
     console.log('obj74', obj74)
     // console.log('obj74', obj73.pp_status.pending_qty)
     const keyName = "Partially Fulfilled";
-    obj1["Pending"] = {
+     obj1["Pending"] = {
         order_status: "Pending",
         total_orders: parseInt((obj1[keyName] && obj1[keyName].total_orders)?obj1[keyName].total_orders:0) + parseInt((obj1.Placed && obj1.Placed.total_orders)?obj1.Placed.total_orders:0),
-
+ 
         unique_supplier_count: (parseInt((obj1[keyName] && obj1[keyName].unique_supplier_count)?obj1[keyName].unique_supplier_count:0) + parseInt((obj1.Placed && obj1.Placed.unique_supplier_count)?obj1.Placed.unique_supplier_count:0)),
-
+ 
         total_knits: (parseInt((obj1[keyName] && obj1[keyName].total_knits)?obj1[keyName].total_knits:0) + parseInt((obj1.Placed && obj1.Placed.total_knits)?obj1.Placed.total_knits:0)),
-
-        knits_volume: (parseInt((obj72.pp_status && obj72.pp_status.pending_qty)?obj72.pp_status.pending_qty:0)),
-
+ 
+        knits_volume: (parseInt((obj72.pp_status && obj72.pp_status.pending_qty)?obj72.pp_status.pending_qty:0) + parseInt((obj1.Placed && obj1.Placed.knits_volume)?obj1.Placed.knits_volume:0)),
+ 
         total_woven: (parseInt((obj1[keyName] && obj1[keyName].total_woven)?obj1[keyName].total_woven:0) + parseInt((obj1.Placed && obj1.Placed.total_woven)?obj1.Placed.total_woven:0)),
-
-        woven_volume: (parseInt((obj73.pp_status && obj73.pp_status.pending_qty)?obj73.pp_status.pending_qty:0)),
-
+ 
+        woven_volume: (parseInt((obj73.pp_status && obj73.pp_status.pending_qty)?obj73.pp_status.pending_qty:0) + parseInt((obj1.Placed && obj1.Placed.woven_volume)?obj1.Placed.woven_volume:0) ),
+ 
         total_na: (parseInt((obj1[keyName] && obj1[keyName].total_na)?obj1[keyName].total_na:0)  +  parseInt((obj1.Placed && obj1.Placed.total_na)?obj1.Placed.total_na:0)),
-
-        volume_na: (parseInt((obj74.pp_status && obj74.pp_status.pending_qty)?obj74.pp_status.pending_qty:0)),
+ 
+        volume_na: (parseInt((obj74.pp_status && obj74.pp_status.pending_qty)?obj74.pp_status.pending_qty:0) + parseInt((obj1.Placed && obj1.Placed.volume_na)?obj1.Placed.volume_na:0)),
     };
 
     console.log('hhhhhhh',obj1)
