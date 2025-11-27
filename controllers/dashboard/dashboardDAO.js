@@ -51,6 +51,7 @@ FROM (
 ) co
 JOIN order_product op ON op.order_id = co.order_id AND op.is_deleted = 0
 JOIN product p ON p.product_id = op.product_id
+JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
 where op.is_deleted = 0
 AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (co.order_date >= CAST($fromDate::DATE AS DATE)  
@@ -88,6 +89,7 @@ LEFT JOIN order_product op ON op.order_id = o.order_id
 JOIN order_shipments os ON os.order_id = o.order_id and os.is_deleted = 0
 JOIN shipment_product sp ON sp.shipment_id = os.shipment_id and sp.is_deleted = 0
 Join product p ON p.product_id = op.product_id
+JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
 WHERE o.order_company_key_id = $companyId  and  p.product_classification = 'Knit'
   AND o.order_status = 'Partially Fulfilled'
 and op.is_deleted = 0
@@ -154,6 +156,7 @@ FROM (
 ) co
 JOIN order_product op ON op.order_id = co.order_id AND op.is_deleted = 0
 JOIN product p ON p.product_id = op.product_id
+JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
 where op.is_deleted = 0
 AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (co.order_date >= CAST($fromDate::DATE AS DATE)  
@@ -192,6 +195,7 @@ LEFT JOIN order_product op ON op.order_id = o.order_id
 JOIN order_shipments os ON os.order_id = o.order_id and os.is_deleted = 0
 JOIN shipment_product sp ON sp.shipment_id = os.shipment_id and sp.is_deleted = 0
 Join product p ON p.product_id = op.product_id
+JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
 WHERE o.order_company_key_id = $companyId  and  p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
   AND o.order_status = 'Partially Fulfilled'
 and op.is_deleted = 0
@@ -254,6 +258,7 @@ FROM (
 ) co
 JOIN order_product op ON op.order_id = co.order_id AND op.is_deleted = 0
 JOIN product p ON p.product_id = op.product_id
+JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
 where op.is_deleted = 0
 AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (co.order_date >= CAST($fromDate::DATE AS DATE)  
@@ -291,6 +296,7 @@ LEFT JOIN order_product op ON op.order_id = o.order_id and op.is_deleted = 0
 JOIN order_shipments os ON os.order_id = o.order_id and os.is_deleted = 0
 JOIN shipment_product sp ON sp.shipment_id = os.shipment_id and sp.is_deleted = 0
 Join product p ON p.product_id = op.product_id and p.is_deleted = 0
+JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
 WHERE o.order_company_key_id = $companyId  and  p.product_classification = 'Woven'
   AND o.order_status = 'Partially Fulfilled'
 and op.is_deleted = 0
@@ -360,10 +366,11 @@ ${(value?.productType && value.productType !== '') ? "AND o.order_id IN (select 
 
 const birlaFibreWiseCountSentOrders = async (value) => {
     return await sequelize.query(`SELECT 
-    count(birla_fibre_name) as total_fibre_count,birla_fibre_name
+    count(p.birla_fibre_name) as total_fibre_count,p.birla_fibre_name
 FROM product p
 LEFT JOIN order_product op 
     ON p.product_id = op.product_id AND op.is_deleted = 0
+    JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
 Inner JOIN orders o
     ON o.order_id = op.order_id AND o.is_deleted = 0
     WHERE o.order_company_key_id = $companyId

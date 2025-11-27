@@ -63,6 +63,7 @@ const getVolumeKnitsWovenSentOrders = async (value) => {
 FROM orders o
 LEFT JOIN order_product op ON op.order_id = o.order_id AND op.is_deleted = 0
 LEFT JOIN product p        ON p.product_id = op.product_id
+JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
 
 WHERE o.order_company_key_id = $companyId
   AND o.is_deleted = 0
@@ -174,6 +175,7 @@ GROUP BY
         FROM orders o
         LEFT JOIN order_product op ON op.order_id = o.order_id AND op.is_deleted = 0
         LEFT JOIN product p ON p.product_id = op.product_id
+        JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
         LEFT JOIN order_shipments os ON os.order_id = o.order_id and os.is_deleted = 0
 		LEFT JOIN shipment_product sp ON sp.shipment_id = os.shipment_id and sp.is_deleted = 0
         
@@ -224,9 +226,10 @@ const getBirlaWiseCountSentOrders = async (value) => {
 FROM product p
 LEFT JOIN order_product op 
     ON p.product_id = op.product_id AND op.is_deleted = 0
+    JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
 INNER JOIN orders o 
     ON o.order_id = op.order_id AND o.is_deleted = 0
-WHERE o.order_company_key_id = $companyId
+WHERE o.order_company_key_id = $companyId and o.order_status IN ('Fulfilled','Partially Fulfilled','Placed')
   AND (
       $fromDate::VARCHAR = '' OR $toDate::VARCHAR = '' 
       OR (
