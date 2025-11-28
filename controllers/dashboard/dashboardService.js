@@ -316,6 +316,70 @@ const getSentOrdersRecords = async (results) => {
         // Assign fibre counts keyed by fibre name
         groupedDataBirlaWise[order_status][time_bucket][birla_fibre_name] = Number(total_fibre_count);
       });
+
+      const birlaWiseCountFulfilledWithKintsWoven  = await dashboardNewDAO.getBirlaWiseCountFulfilledSentOrders(results)
+
+        const groupedDataBirlaWiseFulfilled = {};
+        
+        birlaWiseCountFulfilledWithKintsWoven.forEach(item => {
+            const { order_status, time_bucket, birla_fibre_name, total_fibre_count } = item;
+            
+            // Ensure status object exists
+            if (!groupedDataBirlaWiseFulfilled[order_status]) {
+                groupedDataBirlaWiseFulfilled[order_status] = {};
+            }
+            
+            // Ensure time bucket object exists
+            if (!groupedDataBirlaWiseFulfilled[order_status][time_bucket]) {
+                groupedDataBirlaWiseFulfilled[order_status][time_bucket] = {};
+            }
+            
+            // Assign fibre counts keyed by fibre name
+            groupedDataBirlaWiseFulfilled[order_status][time_bucket][birla_fibre_name] = Number(total_fibre_count);
+            });
+
+        const birlaWiseCountPartFulfilledWithKintsWoven  = await dashboardNewDAO.getBirlaWiseCountPartFulfilledSentOrders(results)
+
+            const groupedDataBirlaWisePartFulfilled = {};
+            
+            birlaWiseCountPartFulfilledWithKintsWoven.forEach(item => {
+                const { order_status, time_bucket, birla_fibre_name, total_fibre_count } = item;
+            
+                // Ensure status object exists
+                if (!groupedDataBirlaWisePartFulfilled[order_status]) {
+                    groupedDataBirlaWisePartFulfilled[order_status] = {};
+                }
+            
+                // Ensure time bucket object exists
+                if (!groupedDataBirlaWisePartFulfilled[order_status][time_bucket]) {
+                    groupedDataBirlaWisePartFulfilled[order_status][time_bucket] = {};
+                }
+            
+                // Assign fibre counts keyed by fibre name
+                groupedDataBirlaWisePartFulfilled[order_status][time_bucket][birla_fibre_name] = Number(total_fibre_count);
+            });
+
+        const birlaWiseCountCancelledWithKintsWoven  = await dashboardNewDAO.getBirlaWiseCountPartFulfilledSentOrders(results)
+
+            const groupedDataBirlaWisePartCancelled = {};
+            
+            birlaWiseCountCancelledWithKintsWoven.forEach(item => {
+                const { order_status, time_bucket, birla_fibre_name, total_fibre_count } = item;
+            
+                // Ensure status object exists
+                if (!groupedDataBirlaWisePartCancelled[order_status]) {
+                    groupedDataBirlaWisePartCancelled[order_status] = {};
+                }
+            
+                // Ensure time bucket object exists
+                if (!groupedDataBirlaWisePartCancelled[order_status][time_bucket]) {
+                    groupedDataBirlaWisePartCancelled[order_status][time_bucket] = {};
+                }
+            
+                // Assign fibre counts keyed by fibre name
+                groupedDataBirlaWisePartCancelled[order_status][time_bucket][birla_fibre_name] = Number(total_fibre_count);
+            });
+
     const transformed = [
         birlawiseKnitsCount.reduce((acc, item) => {
           acc[item.birla_fibre_name] = item.knit_fibre_count;
@@ -420,23 +484,24 @@ orders.forEach(
 
     if (order_status === "Placed") {
               groupedData[order_status].birlaFibreKnitsVolume = transformed;
-              groupedData[order_status].birlaFibrWovenVolume = transformed2
+              groupedData[order_status].birlaFibreWovenVolume = transformed2
             } 
             if (order_status === "Fulfilled") {
                 groupedData[order_status].birlaFibreKnitsVolume = transformedFulfilled;
-                groupedData[order_status].birlaFibrWovenVolume = transformed2Fulfilled
+                groupedData[order_status].birlaFibreWovenVolume = transformed2Fulfilled
             }
             if (order_status === "Partially Fulfilled") {
                 groupedData[order_status].birlaFibreKnitsVolume = transformedPartFulfilled;
-                groupedData[order_status].birlaFibrWovenVolume = transformed2PartFulfilled
+                groupedData[order_status].birlaFibreWovenVolume = transformed2PartFulfilled
             }
             if (order_status === "Cancelled") {
                 groupedData[order_status].birlaFibreKnitsVolume = transformedCancelled;
-                groupedData[order_status].birlaFibrWovenVolume = transformed2Cancelled
+                groupedData[order_status].birlaFibreWovenVolume = transformed2Cancelled
             }
   }
 );
 
+//if (order_status === "Placed") {
 // Merge birlaWiseCount into groupedData
 Object.keys(groupedDataBirlaWise).forEach(order_status => {
   // skip if birlaWiseCount[order_status] is undefined
@@ -458,6 +523,83 @@ Object.keys(groupedDataBirlaWise).forEach(order_status => {
     groupedDataBirlaWise[order_status][year];
   });
 });
+
+//}
+
+////if (order_status === "Fulfilled") {
+
+    Object.keys(groupedDataBirlaWiseFulfilled).forEach(order_status => {
+        // skip if birlaWiseCount[order_status] is undefined
+        if (!groupedDataBirlaWiseFulfilled[order_status]) return;
+      
+        // ensure status exists in groupedData
+        if (!groupedData[order_status]) {
+          groupedData[order_status] = { years: {} };
+        }
+      
+        Object.keys(groupedDataBirlaWiseFulfilled[order_status]).forEach(year => {
+          // ensure year exists in groupedData
+          if (!groupedData[order_status].years[year]) {
+            groupedData[order_status].years[year] = {};
+          }
+      
+          // attach fibre counts
+          groupedData[order_status].years[year].birlaFibreCounts =
+          groupedDataBirlaWiseFulfilled[order_status][year];
+        });
+      });
+
+//}
+
+//if (order_status === "Partially Fulfilled") {
+
+    Object.keys(groupedDataBirlaWisePartFulfilled).forEach(order_status => {
+        // skip if birlaWiseCount[order_status] is undefined
+        if (!groupedDataBirlaWisePartFulfilled[order_status]) return;
+      
+        // ensure status exists in groupedData
+        if (!groupedData[order_status]) {
+          groupedData[order_status] = { years: {} };
+        }
+      
+        Object.keys(groupedDataBirlaWisePartFulfilled[order_status]).forEach(year => {
+          // ensure year exists in groupedData
+          if (!groupedData[order_status].years[year]) {
+            groupedData[order_status].years[year] = {};
+          }
+      
+          // attach fibre counts
+          groupedData[order_status].years[year].birlaFibreCounts =
+          groupedDataBirlaWisePartFulfilled[order_status][year];
+        });
+      });
+
+//}
+
+//if (order_status === "Cancelled") {
+
+    Object.keys(groupedDataBirlaWisePartCancelled).forEach(order_status => {
+        // skip if birlaWiseCount[order_status] is undefined
+        if (!groupedDataBirlaWisePartCancelled[order_status]) return;
+      
+        // ensure status exists in groupedData
+        if (!groupedData[order_status]) {
+          groupedData[order_status] = { years: {} };
+        }
+      
+        Object.keys(groupedDataBirlaWisePartCancelled[order_status]).forEach(year => {
+          // ensure year exists in groupedData
+          if (!groupedData[order_status].years[year]) {
+            groupedData[order_status].years[year] = {};
+          }
+      
+          // attach fibre counts
+          groupedData[order_status].years[year].birlaFibreCounts =
+          groupedDataBirlaWisePartCancelled[order_status][year];
+        });
+      });
+
+//}
 
 // orders.forEach(
 //   ({

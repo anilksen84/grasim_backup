@@ -271,6 +271,159 @@ ORDER BY time_bucket, p.product_classification, p.birla_fibre_name;
     });
 };
 
+const getBirlaWiseCountFulfilledSentOrders = async (value) => {
+    console.log('test12',value)
+    return await sequelize.query(`
+    SELECT 
+    'Fulfilled' as order_status,
+    COUNT(p.birla_fibre_name) AS total_fibre_count,
+    p.birla_fibre_name,
+    p.product_classification,
+    CASE 
+        WHEN $granularity = 'year' THEN TO_CHAR(DATE_TRUNC('year', o.order_date), 'YYYY')
+        WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', o.order_date), 'YYYY-Mon')
+        WHEN $granularity = 'day' THEN TO_CHAR(DATE_TRUNC('day', o.order_date), 'YYYY-MM-DD')
+        ELSE TO_CHAR(DATE_TRUNC($granularity, o.order_date), 'YYYY-MM-DD')
+    END AS time_bucket
+FROM product p
+LEFT JOIN order_product op 
+    ON p.product_id = op.product_id AND op.is_deleted = 0
+    JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
+INNER JOIN orders o 
+    ON o.order_id = op.order_id AND o.is_deleted = 0
+WHERE o.order_company_key_id = $companyId and o.order_status IN ('Fulfilled')
+  AND (
+      $fromDate::VARCHAR = '' OR $toDate::VARCHAR = '' 
+      OR (
+          o.order_date >= CAST($fromDate::DATE AS DATE)  
+          AND o.order_date < CAST($toDate::DATE AS DATE) + INTERVAL '1 DAY'
+      )
+  )
+  AND (
+      $productClassification::VARCHAR IS NULL 
+      OR p.product_classification ILIKE CONCAT('%', $productClassification::VARCHAR, '%')
+  )
+  AND (
+      CAST($blendPercentage AS INTEGER) = 0 
+      OR op.blend_percentage = CAST($blendPercentage AS INTEGER)
+  )
+  ${value?.supplierType && value.supplierType > 0 ? 
+     "AND o.order_company_key_id IN (SELECT c.company_id FROM company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id WHERE ct.company_type_id = $supplierType)" : ""}
+  ${value?.supplierName && value.supplierName != '' ? 
+     "AND o.order_company_key_id = ANY (STRING_TO_ARRAY($supplierName::VARCHAR, ',')::INT[])" : ""}
+  ${value?.birlaFibreName && value.birlaFibreName != '' ? 
+     "AND p.birla_fibre_name = ANY (STRING_TO_ARRAY($birlaFibreName::VARCHAR, ','))" : ""}
+GROUP BY p.birla_fibre_name, p.product_classification, time_bucket
+ORDER BY time_bucket, p.product_classification, p.birla_fibre_name;
+
+    `, {
+        type: QueryTypes.SELECT,
+        bind: value
+    });
+};
+
+const getBirlaWiseCountPartFulfilledSentOrders = async (value) => {
+    console.log('test12',value)
+    return await sequelize.query(`
+    SELECT 
+    'Partially Fulfilled' as order_status,
+    COUNT(p.birla_fibre_name) AS total_fibre_count,
+    p.birla_fibre_name,
+    p.product_classification,
+    CASE 
+        WHEN $granularity = 'year' THEN TO_CHAR(DATE_TRUNC('year', o.order_date), 'YYYY')
+        WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', o.order_date), 'YYYY-Mon')
+        WHEN $granularity = 'day' THEN TO_CHAR(DATE_TRUNC('day', o.order_date), 'YYYY-MM-DD')
+        ELSE TO_CHAR(DATE_TRUNC($granularity, o.order_date), 'YYYY-MM-DD')
+    END AS time_bucket
+FROM product p
+LEFT JOIN order_product op 
+    ON p.product_id = op.product_id AND op.is_deleted = 0
+    JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
+INNER JOIN orders o 
+    ON o.order_id = op.order_id AND o.is_deleted = 0
+WHERE o.order_company_key_id = $companyId and o.order_status IN ('Partially Fulfilled')
+  AND (
+      $fromDate::VARCHAR = '' OR $toDate::VARCHAR = '' 
+      OR (
+          o.order_date >= CAST($fromDate::DATE AS DATE)  
+          AND o.order_date < CAST($toDate::DATE AS DATE) + INTERVAL '1 DAY'
+      )
+  )
+  AND (
+      $productClassification::VARCHAR IS NULL 
+      OR p.product_classification ILIKE CONCAT('%', $productClassification::VARCHAR, '%')
+  )
+  AND (
+      CAST($blendPercentage AS INTEGER) = 0 
+      OR op.blend_percentage = CAST($blendPercentage AS INTEGER)
+  )
+  ${value?.supplierType && value.supplierType > 0 ? 
+     "AND o.order_company_key_id IN (SELECT c.company_id FROM company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id WHERE ct.company_type_id = $supplierType)" : ""}
+  ${value?.supplierName && value.supplierName != '' ? 
+     "AND o.order_company_key_id = ANY (STRING_TO_ARRAY($supplierName::VARCHAR, ',')::INT[])" : ""}
+  ${value?.birlaFibreName && value.birlaFibreName != '' ? 
+     "AND p.birla_fibre_name = ANY (STRING_TO_ARRAY($birlaFibreName::VARCHAR, ','))" : ""}
+GROUP BY p.birla_fibre_name, p.product_classification, time_bucket
+ORDER BY time_bucket, p.product_classification, p.birla_fibre_name;
+
+    `, {
+        type: QueryTypes.SELECT,
+        bind: value
+    });
+};
+
+const getBirlaWiseCountCancelledSentOrders = async (value) => {
+    console.log('test12',value)
+    return await sequelize.query(`
+    SELECT 
+    'Cancelled' as order_status,
+    COUNT(p.birla_fibre_name) AS total_fibre_count,
+    p.birla_fibre_name,
+    p.product_classification,
+    CASE 
+        WHEN $granularity = 'year' THEN TO_CHAR(DATE_TRUNC('year', o.order_date), 'YYYY')
+        WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', o.order_date), 'YYYY-Mon')
+        WHEN $granularity = 'day' THEN TO_CHAR(DATE_TRUNC('day', o.order_date), 'YYYY-MM-DD')
+        ELSE TO_CHAR(DATE_TRUNC($granularity, o.order_date), 'YYYY-MM-DD')
+    END AS time_bucket
+FROM product p
+LEFT JOIN order_product op 
+    ON p.product_id = op.product_id AND op.is_deleted = 0
+    JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
+INNER JOIN orders o 
+    ON o.order_id = op.order_id AND o.is_deleted = 0
+WHERE o.order_company_key_id = $companyId and o.order_status IN ('Cancelled')
+  AND (
+      $fromDate::VARCHAR = '' OR $toDate::VARCHAR = '' 
+      OR (
+          o.order_date >= CAST($fromDate::DATE AS DATE)  
+          AND o.order_date < CAST($toDate::DATE AS DATE) + INTERVAL '1 DAY'
+      )
+  )
+  AND (
+      $productClassification::VARCHAR IS NULL 
+      OR p.product_classification ILIKE CONCAT('%', $productClassification::VARCHAR, '%')
+  )
+  AND (
+      CAST($blendPercentage AS INTEGER) = 0 
+      OR op.blend_percentage = CAST($blendPercentage AS INTEGER)
+  )
+  ${value?.supplierType && value.supplierType > 0 ? 
+     "AND o.order_company_key_id IN (SELECT c.company_id FROM company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id WHERE ct.company_type_id = $supplierType)" : ""}
+  ${value?.supplierName && value.supplierName != '' ? 
+     "AND o.order_company_key_id = ANY (STRING_TO_ARRAY($supplierName::VARCHAR, ',')::INT[])" : ""}
+  ${value?.birlaFibreName && value.birlaFibreName != '' ? 
+     "AND p.birla_fibre_name = ANY (STRING_TO_ARRAY($birlaFibreName::VARCHAR, ','))" : ""}
+GROUP BY p.birla_fibre_name, p.product_classification, time_bucket
+ORDER BY time_bucket, p.product_classification, p.birla_fibre_name;
+
+    `, {
+        type: QueryTypes.SELECT,
+        bind: value
+    });
+};
+
 const getVolumeKnitsWovenReceviedOrders = async (value) => {
     return await sequelize.query(`
         SELECT 
@@ -424,5 +577,8 @@ export default {
     getVolumeKnitsWovenSentOrders,
     getBirlaWiseCountSentOrders,
     getBirlaWiseCountReceivedOrders,
-    getVolumeKnitsWovenReceviedOrders
+    getVolumeKnitsWovenReceviedOrders,
+    getBirlaWiseCountCancelledSentOrders,
+    getBirlaWiseCountPartFulfilledSentOrders,
+    getBirlaWiseCountFulfilledSentOrders    
 };
