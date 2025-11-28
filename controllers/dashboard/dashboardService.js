@@ -36,7 +36,13 @@ const getSentOrdersRecords = async (results) => {
     //const totalSuppliersCount = await dashboardDAO.uniqueSuppliersCount(results)
     const birlaWiseCount = await dashboardDAO.birlaFibreWiseCountSentOrders(results)
     const birlawiseKnitsCount = (results?.productClassification == 'Woven') ? [] : await dashboardDAO.birlaFibreWiseKnitsCountSentOrders(results)
+    const birlawiseFulfilledKnitsCount = (results?.productClassification == 'Woven') ? [] : await dashboardDAO.birlaFibreWiseKnitsFulfilledCountSentOrders(results)
+    const birlawisePPKnitsCount = (results?.productClassification == 'Woven') ? [] : await dashboardDAO.birlaFibreWiseKnitsppCountSentOrders(results)
+    const birlawiseCancelledKnitsCount = (results?.productClassification == 'Woven') ? [] : await dashboardDAO.birlaFibreWiseKnitsCancelledCountSentOrders(results)
     const birlaWiseWovenCount = (results?.productClassification == 'Knit') ? [] : await dashboardDAO.birlaFibreWiseWovenCountSentOrders(results)
+    const birlaWiseFullfilledWovenCount = (results?.productClassification == 'Knit') ? [] : await dashboardDAO.birlaFibreWiseWovenFulfilledCountSentOrders(results)
+    const birlaWisePPWovenCount = (results?.productClassification == 'Knit') ? [] : await dashboardDAO.birlaFibreWiseWovenppCountSentOrders(results)
+    const birlaWiseCancelledWovenCount = (results?.productClassification == 'Knit') ? [] : await dashboardDAO.birlaFibreWiseWovenCancelledCountSentOrders(results)
     const getTopBuyerNames = await dashboardDAO.getTopBuyerNames(results)
     const getTopSupplierNames = await dashboardDAO.getTopSupplierNames(results)
 
@@ -288,47 +294,151 @@ const getSentOrdersRecords = async (results) => {
         results.knitProdClass = 'Knit';
         results.wovenProdClass = 'Woven';
     }
+
+
+    const birlaWiseCountWithKintsWoven  = await dashboardNewDAO.getBirlaWiseCountSentOrders(results)
+
+    const groupedDataBirlaWise = {};
+    
+    birlaWiseCountWithKintsWoven.forEach(({ product_classification,total_fibre_count, time_bucket,birla_fibre_name }) => {
+      if (!groupedDataBirlaWise[product_classification]) {
+        groupedDataBirlaWise[product_classification] = {};
+      }
+    
+      groupedDataBirlaWise[product_classification][time_bucket] = {
+        total_fibre_count: Number(total_fibre_count),
+        birla_fibre_name: birla_fibre_name,
+    
+      };
+    });
+
+    const transformed = [
+        birlawiseKnitsCount.reduce((acc, item) => {
+          acc[item.birla_fibre_name] = item.knit_fibre_count;
+          return acc;
+        }, {})
+      ];
+    
+      const transformed2 = [
+        birlaWiseWovenCount.reduce((acc, item) => {
+          acc[item.birla_fibre_name] = item.woven_fibre_count;
+          return acc;
+        }, {})
+      ];
+
+      // for fulfilled
+
+      const transformedFulfilled = [
+        birlawiseFulfilledKnitsCount.reduce((acc, item) => {
+          acc[item.birla_fibre_name] = item.knit_fibre_count;
+          return acc;
+        }, {})
+      ];
+    
+      const transformed2Fulfilled = [
+        birlaWiseFullfilledWovenCount.reduce((acc, item) => {
+          acc[item.birla_fibre_name] = item.woven_fibre_count;
+          return acc;
+        }, {})
+      ];
+
+       // for Partially fulfilled
+
+       const transformedPartFulfilled = [
+        birlawisePPKnitsCount.reduce((acc, item) => {
+          acc[item.birla_fibre_name] = item.knit_fibre_count;
+          return acc;
+        }, {})
+      ];
+    
+      const transformed2PartFulfilled = [
+        birlaWisePPWovenCount.reduce((acc, item) => {
+          acc[item.birla_fibre_name] = item.woven_fibre_count;
+          return acc;
+        }, {})
+      ];
+
+    
+       // for Cancelled
+
+       const transformedCancelled = [
+        birlawiseCancelledKnitsCount.reduce((acc, item) => {
+          acc[item.birla_fibre_name] = item.knit_fibre_count;
+          return acc;
+        }, {})
+      ];
+    
+      const transformed2Cancelled = [
+        birlaWiseCancelledWovenCount.reduce((acc, item) => {
+          acc[item.birla_fibre_name] = item.woven_fibre_count;
+          return acc;
+        }, {})
+      ];
+
+
+    
+    
+    //  groupedData.birlaFibreKnitsVolume = transformed
+    //  groupedData.birlaFibreWovenVolume = transformed2
+
+
+
+
 const orders  = await dashboardNewDAO.getVolumeKnitsWovenSentOrders(results)
 
 const groupedData = {};
 
-orders.forEach(({ order_status,total_count, order_month,total_knits, knits_volume, total_woven, woven_volume,total_na,volume_na }) => {
-  if (!groupedData[order_status]) {
-    groupedData[order_status] = {};
+orders.forEach(
+  ({
+    order_status,
+    order_month,
+    total_count,
+    total_knits,
+    knits_volume,
+    total_woven,
+    woven_volume,
+    total_na,
+    volume_na,
+    birlaFibreKnitsVolume,
+    birlaFibreWovenVolume
+  }) => {
+    // Ensure status object exists
+    if (!groupedData[order_status]) {
+      groupedData[order_status] = { years: {} };
+    }
+
+    // Add the year/month entry under "years"
+    groupedData[order_status].years[order_month] = {
+      total_count: Number(total_count),
+      total_knits: Number(total_knits),
+      knits_volume: Number(knits_volume),
+      total_woven: Number(total_woven),
+      woven_volume: Number(woven_volume),
+      total_na: Number(total_na),
+      volume_na: Number(volume_na)
+    };
+
+    // Check if status is "Placed" and assign to a special property
+    if (order_status === "Placed") {
+      groupedData[order_status].birlaFibreKnitsVolume = transformed;
+      groupedData[order_status].birlaFibrWovenVolume = transformed2
+    } 
+    if (order_status === "Fulfilled") {
+        groupedData[order_status].birlaFibreKnitsVolume = transformedFulfilled;
+        groupedData[order_status].birlaFibrWovenVolume = transformed2Fulfilled
+    }
+    if (order_status === "Partially Fulfilled") {
+        groupedData[order_status].birlaFibreKnitsVolume = transformedPartFulfilled;
+        groupedData[order_status].birlaFibrWovenVolume = transformed2PartFulfilled
+    }
+    if (order_status === "Cancelled") {
+        groupedData[order_status].birlaFibreKnitsVolume = transformedCancelled;
+        groupedData[order_status].birlaFibrWovenVolume = transformed2Cancelled
+    }
   }
+);
 
-  groupedData[order_status][order_month] = {
-    total_count: Number(total_count),
-    total_knits: Number(total_knits),
-    knits_volume: Number(knits_volume),
-    total_woven: Number(total_woven),
-    woven_volume: Number(woven_volume),
-    total_na: Number(total_na),
-    volume_na: Number(volume_na),
 
-    // unique_supplier_count: unique_supplier_count
-  };
-});
-
-const birlaWiseCountWithKintsWoven  = await dashboardNewDAO.getBirlaWiseCountSentOrders(results)
-
-const groupedDataBirlaWise = {};
-
-birlaWiseCountWithKintsWoven.forEach(({ product_classification,total_fibre_count, time_bucket,birla_fibre_name }) => {
-  if (!groupedDataBirlaWise[product_classification]) {
-    groupedDataBirlaWise[product_classification] = {};
-  }
-
-  groupedDataBirlaWise[product_classification][time_bucket] = {
-    total_fibre_count: Number(total_fibre_count),
-    birla_fibre_name: birla_fibre_name,
-    //knits_volume: Number(knits_volume),
-   // total_woven: Number(total_woven),
-   // woven_volume: Number(woven_volume),
-
-    // unique_supplier_count: unique_supplier_count
-  };
-});
 
 console.log('weHrer', orderStatusCount)
 
@@ -344,28 +454,13 @@ orderedKeys.forEach(key => {
   reorderedSentOrderCount[key] = orderStatusCount[key];
 });
 
-const transformed = [
-    birlawiseKnitsCount.reduce((acc, item) => {
-      acc[item.birla_fibre_name] = item.knit_fibre_count;
-      return acc;
-    }, {})
-  ];
 
-  const transformed2 = [
-    birlaWiseWovenCount.reduce((acc, item) => {
-      acc[item.birla_fibre_name] = item.woven_fibre_count;
-      return acc;
-    }, {})
-  ];
-
-  groupedData.birlaFibreKnitsVolume = transformed
-  groupedData.birlaFibreWovenVolume = transformed2
      
     return {
        
         cardsData:reorderedSentOrderCount,
         graphsData:groupedData,
-        //birlaWiseCount: groupedDataBirlaWise,
+        birlaWiseCount: groupedDataBirlaWise,
         // knitsStatus: obj2,
         // wovenStatus: obj3,
        // birlaWiseCount:birlaStatusCount,
