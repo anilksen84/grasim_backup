@@ -483,20 +483,20 @@ orders.forEach(
     };
 
     if (order_status === "Placed") {
-              groupedData[order_status].birlaFibreKnitsVolume = transformed;
-              groupedData[order_status].birlaFibreWovenVolume = transformed2
+              groupedData[order_status].birlaFibreKnitsVolume = transformed[0];
+              groupedData[order_status].birlaFibreWovenVolume = transformed2[0]
             } 
             if (order_status === "Fulfilled") {
-                groupedData[order_status].birlaFibreKnitsVolume = transformedFulfilled;
-                groupedData[order_status].birlaFibreWovenVolume = transformed2Fulfilled
+                groupedData[order_status].birlaFibreKnitsVolume = transformedFulfilled[0];
+                groupedData[order_status].birlaFibreWovenVolume = transformed2Fulfilled[0]
             }
             if (order_status === "Partially Fulfilled") {
-                groupedData[order_status].birlaFibreKnitsVolume = transformedPartFulfilled;
-                groupedData[order_status].birlaFibreWovenVolume = transformed2PartFulfilled
+                groupedData[order_status].birlaFibreKnitsVolume = transformedPartFulfilled[0];
+                groupedData[order_status].birlaFibreWovenVolume = transformed2PartFulfilled[0]
             }
             if (order_status === "Cancelled") {
-                groupedData[order_status].birlaFibreKnitsVolume = transformedCancelled;
-                groupedData[order_status].birlaFibreWovenVolume = transformed2Cancelled
+                groupedData[order_status].birlaFibreKnitsVolume = transformedCancelled[0];
+                groupedData[order_status].birlaFibreWovenVolume = transformed2Cancelled[0]
             }
   }
 );
