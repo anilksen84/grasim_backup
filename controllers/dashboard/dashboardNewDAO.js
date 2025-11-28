@@ -224,6 +224,7 @@ const getBirlaWiseCountSentOrders = async (value) => {
     console.log('test12',value)
     return await sequelize.query(`
     SELECT 
+    'Placed' as order_status,
     COUNT(p.birla_fibre_name) AS total_fibre_count,
     p.birla_fibre_name,
     p.product_classification,
