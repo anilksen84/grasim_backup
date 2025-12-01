@@ -1,7 +1,7 @@
 
 
 class OrderStatusDTO {
-  constructor(orderStatus, totalOrders, uniqueSupplierCount, totalKnits, knitsVolume,totalWoven, wovenVolume,totalNa,naVolume) {
+  constructor(orderStatus, totalOrders, uniqueSupplierCount, totalKnits, knitsVolume,totalWoven, wovenVolume,totalNa,naVolume,naKgVolume,naPicsVolume,naMtrVolume,naNullVolume) {
     this.orderStatus = orderStatus;
     this.totalOrders = totalOrders;
     this.uniqueSupplierCount = uniqueSupplierCount;
@@ -12,6 +12,10 @@ class OrderStatusDTO {
     this.wovenVolume = wovenVolume;
     this.totalNa = totalNa;
     this.naVolume = naVolume;
+    this.naKgVolume = naKgVolume;
+    this.naMtrVolume = naMtrVolume;
+    this.naPicsVolume = naPicsVolume;
+    this.naNullVolume = naNullVolume;
      
   } 
 }

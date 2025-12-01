@@ -36,7 +36,11 @@ class  OrderStatusDTOMapper extends IDTOMapper{
                                 orderData.total_woven  ? orderData.total_woven : 0,
                                 orderData.woven_volume  ? orderData.woven_volume : 0,
                                 orderData.total_na  ? orderData.total_na : 0,
-                                orderData.volume_na  ? orderData.volume_na : 0
+                                orderData.volume_na  ? orderData.volume_na : 0,
+                                orderData.volume_na_kg  ? orderData.volume_na_kg : 0,
+                                orderData.volume_na_meter  ? orderData.volume_na_meter : 0,
+                                orderData.volume_na_pieces  ? orderData.volume_na_pieces : 0,
+                                orderData.volume_na_null  ? orderData.volume_na_null : 0
                 )
                     
     

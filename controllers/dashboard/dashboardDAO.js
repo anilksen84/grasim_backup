@@ -111,12 +111,15 @@ group by o.order_status`,  {
 const getSentOrderNaStatus = async (value) => {
     //console.log('weHere',value)
     return await sequelize.query(`SELECT 
-     co.order_status,
-   -- COUNT(DISTINCT co.order_id) AS total_orders,
-   -- COUNT(DISTINCT co.order_id) FILTER (WHERE co.classification = 'Knit') AS total_knits,
-   -- COUNT(DISTINCT co.order_id) FILTER (WHERE co.classification = 'Woven') AS total_woven,
-    -- COUNT(DISTINCT co.order_id) FILTER (WHERE co.classification = 'NA') AS total_na,
-    COUNT(*) FILTER (WHERE p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A') AND op.is_deleted = 0) AS total_na,
+    co.order_status,
+
+    -- total NA count (all UOMs together)
+    COUNT(*) FILTER (
+        WHERE p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A') 
+          AND op.is_deleted = 0
+    ) AS total_na,
+
+    -- overall NA volume
     SUM(
         CASE 
             WHEN (
@@ -126,11 +129,72 @@ const getSentOrderNaStatus = async (value) => {
             THEN op.product_qty
             ELSE 0
         END
-    ) AS volume_na
+    ) AS volume_na,
+
+    -- NA volume for KG
+    SUM(
+        CASE 
+            WHEN (
+                p.product_classification IS NULL OR 
+                p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
+            ) AND op.is_deleted = 0
+              AND op.product_uom = 'kg'
+            THEN op.product_qty
+		
+		WHEN (
+                p.product_classification IS NULL OR 
+                p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
+            ) AND op.is_deleted = 0
+              AND op.product_uom = 'Metric Ton'
+            THEN op.product_qty * 1000
+            ELSE 0
+        END
+    ) AS volume_na_KG,
+
+    -- NA volume for Meter
+    SUM(
+        CASE 
+            WHEN (
+                p.product_classification IS NULL OR 
+                p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
+            ) AND op.is_deleted = 0
+              AND op.product_uom = 'Meter'
+            THEN op.product_qty
+            ELSE 0
+        END
+    ) AS volume_na_Meter,
+	
+	  -- NA volume for Meter
+    SUM(
+        CASE 
+            WHEN (
+                p.product_classification IS NULL OR 
+                p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
+            ) AND op.is_deleted = 0
+              AND op.product_uom = 'Pieces'
+            THEN op.product_qty
+            ELSE 0
+        END
+    ) AS volume_na_Pieces,
+	
+	
+	SUM(
+        CASE 
+            WHEN (
+                p.product_classification IS NULL OR 
+                p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
+            ) AND op.is_deleted = 0
+              AND op.product_uom is null
+            THEN op.product_qty
+            ELSE 0
+        END
+    ) AS volume_na_Null
+
 FROM (
     SELECT 
         o.order_id,
-        o.order_status,o.order_date,
+        o.order_status,
+        o.order_date,
         o.supplier_company_key_id,
         CASE
             WHEN EXISTS (
@@ -150,14 +214,15 @@ FROM (
             ELSE 'NA'
         END AS classification
     FROM orders o
-    WHERE o.order_company_key_id = $companyId
+    WHERE o.order_company_key_id = 224
       AND o.is_deleted = 0
       AND o.order_status != 'Open'
 ) co
 JOIN order_product op ON op.order_id = co.order_id AND op.is_deleted = 0
 JOIN product p ON p.product_id = op.product_id
-JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
-where op.is_deleted = 0
+JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name AND bfn.is_deleted = 0
+WHERE op.is_deleted = 0
+
 AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (co.order_date >= CAST($fromDate::DATE AS DATE)  
 AND co.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
@@ -167,7 +232,8 @@ ${(value?.supplierType && value.supplierType > 0) ? " AND co.supplier_company_ke
 ${(value?.supplierName && value.supplierName != '') ? " AND co.supplier_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
 ${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
 ${(value?.productType && value.productType > 0) ? " AND p.product_type_id = $productType" : ""}
-GROUP BY co.order_status;
+GROUP BY co.order_status
+ORDER BY co.order_status;
 
 
     `,  {
