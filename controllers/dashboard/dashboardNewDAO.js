@@ -119,11 +119,7 @@ GROUP BY
                          ${value?.productClassification ? "AND p.product_classification = $productClassification" : ""}
                          
                     THEN op.product_qty
-                    WHEN op.is_deleted = 0 
-                         AND p.product_classification = 'Knit' and o.order_status = 'Cancelled'
-                         ${value?.productClassification ? "AND p.product_classification = $productClassification" : ""}
-                         
-                    THEN op.product_qty
+                    
                     WHEN op.is_deleted = 0 
                     AND p.product_classification = 'Knit' and o.order_status = 'Partially Fulfilled'
                     ${value?.productClassification ? "AND p.product_classification = $productClassification" : ""}
@@ -147,10 +143,7 @@ GROUP BY
                          AND p.product_classification = 'Woven' and o.order_status = 'Fulfilled'
                          ${value?.productClassification ? "AND p.product_classification = $productClassification" : ""}
                     THEN op.product_qty
-                    WHEN op.is_deleted = 0 
-                    AND p.product_classification = 'Woven' and o.order_status = 'Cancelled'
-                    ${value?.productClassification ? "AND p.product_classification = $productClassification" : ""}
-               THEN op.product_qty
+                   
                     WHEN op.is_deleted = 0 
                     AND p.product_classification = 'Woven' and o.order_status = 'Partially Fulfilled'
                     ${value?.productClassification ? "AND p.product_classification = $productClassification" : ""}
@@ -190,7 +183,7 @@ GROUP BY
         
         WHERE o.order_company_key_id = $companyId
           AND o.is_deleted = 0
-         -- AND o.order_status != 'Cancelled'
+          AND o.order_status != 'Cancelled'
           AND o.order_status != 'Open'
 		  AND o.order_status != 'Placed'
           AND (

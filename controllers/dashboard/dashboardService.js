@@ -453,7 +453,7 @@ const getSentOrdersRecords = async (results) => {
 
 
 const orders  = await dashboardNewDAO.getVolumeKnitsWovenSentOrders(results)
-
+console.log('wechecking',orders)
 const groupedData = {};
 
 orders.forEach(
@@ -494,10 +494,10 @@ orders.forEach(
                 groupedData[order_status].birlaFibreKnitsVolume = transformedPartFulfilled[0];
                 groupedData[order_status].birlaFibreWovenVolume = transformed2PartFulfilled[0]
             }
-            if (order_status === "Cancelled") {
-                groupedData[order_status].birlaFibreKnitsVolume = transformedCancelled[0];
-                groupedData[order_status].birlaFibreWovenVolume = transformed2Cancelled[0]
-            }
+           // if (order_status === "Cancelled") {
+               // groupedData[order_status].birlaFibreKnitsVolume = transformedCancelled[0];
+               // groupedData[order_status].birlaFibreWovenVolume = transformed2Cancelled[0]
+           // }
   }
 );
 
@@ -578,26 +578,26 @@ Object.keys(groupedDataBirlaWise).forEach(order_status => {
 
 //if (order_status === "Cancelled") {
 
-    Object.keys(groupedDataBirlaWisePartCancelled).forEach(order_status => {
-        // skip if birlaWiseCount[order_status] is undefined
-        if (!groupedDataBirlaWisePartCancelled[order_status]) return;
+    // Object.keys(groupedDataBirlaWisePartCancelled).forEach(order_status => {
+    //     // skip if birlaWiseCount[order_status] is undefined
+    //     if (!groupedDataBirlaWisePartCancelled[order_status]) return;
       
-        // ensure status exists in groupedData
-        if (!groupedData[order_status]) {
-          groupedData[order_status] = { years: {} };
-        }
+    //     // ensure status exists in groupedData
+    //     if (!groupedData[order_status]) {
+    //       groupedData[order_status] = { years: {} };
+    //     }
       
-        Object.keys(groupedDataBirlaWisePartCancelled[order_status]).forEach(year => {
-          // ensure year exists in groupedData
-          if (!groupedData[order_status].years[year]) {
-            groupedData[order_status].years[year] = {};
-          }
+    //     Object.keys(groupedDataBirlaWisePartCancelled[order_status]).forEach(year => {
+    //       // ensure year exists in groupedData
+    //       if (!groupedData[order_status].years[year]) {
+    //         groupedData[order_status].years[year] = {};
+    //       }
       
-          // attach fibre counts
-          groupedData[order_status].years[year].birlaFibreCounts =
-          groupedDataBirlaWisePartCancelled[order_status][year];
-        });
-      });
+    //       // attach fibre counts
+    //       groupedData[order_status].years[year].birlaFibreCounts =
+    //       groupedDataBirlaWisePartCancelled[order_status][year];
+    //     });
+    //   });
 
 //}
 
