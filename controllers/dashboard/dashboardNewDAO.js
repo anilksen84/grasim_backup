@@ -167,6 +167,8 @@ GROUP BY
                     ELSE 0
                 END
             ) AS volume_na,
+
+            
             SUM(
                 CASE 
                     WHEN op.is_deleted = 0 
