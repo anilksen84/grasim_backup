@@ -1914,7 +1914,7 @@ const birlaFibreWiseKnitsppCountSentOrders = async (value) => {
 END AS order_status,
 p.birla_fibre_name,   
     
-    (SUM(op.product_qty) - SUM(sp.product_qty_received)) AS knit_fibre_count
+    SUM(sp.product_qty_received) AS knit_fibre_count
 FROM orders o
 LEFT JOIN order_product op ON op.order_id = o.order_id
 JOIN order_shipments os ON os.order_id = o.order_id and os.is_deleted = 0
@@ -1976,7 +1976,7 @@ const birlaFibreWiseWovenppCountSentOrders = async (value) => {
 END AS order_status,
 p.birla_fibre_name,   
     
-    (SUM(op.product_qty) - SUM(sp.product_qty_received)) AS woven_fibre_count
+     SUM(sp.product_qty_received) AS woven_fibre_count
 FROM orders o
 LEFT JOIN order_product op ON op.order_id = o.order_id
 JOIN order_shipments os ON os.order_id = o.order_id and os.is_deleted = 0

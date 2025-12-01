@@ -693,7 +693,7 @@ orderedKeys.forEach(key => {
        
         cardsData:reorderedSentOrderCount,
         graphsData:groupedData,
-        birlaWiseCount: groupedDataBirlaWise,
+       // birlaWiseCount: groupedDataBirlaWise,
         // knitsStatus: obj2,
         // wovenStatus: obj3,
        // birlaWiseCount:birlaStatusCount,
