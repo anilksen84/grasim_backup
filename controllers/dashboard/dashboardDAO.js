@@ -214,7 +214,7 @@ FROM (
             ELSE 'NA'
         END AS classification
     FROM orders o
-    WHERE o.order_company_key_id = 224
+    WHERE o.order_company_key_id = $companyId
       AND o.is_deleted = 0
       AND o.order_status != 'Open'
 ) co
@@ -1936,7 +1936,7 @@ const getTracerTestRecordsData = async (value) => {
               ELSE 'Pending'
             END AS status
           FROM tracer_trf t
-          WHERE t.company_key_id = 224
+          WHERE t.company_key_id = $companyId
             AND t.is_deleted = 0
             AND ($fromDate::VARCHAR = '' OR $toDate::VARCHAR = '' 
                  OR (t.created_date >= CAST($fromDate::DATE AS DATE)  
