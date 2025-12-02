@@ -43,8 +43,8 @@ const getSentOrdersRecords = async (results) => {
     const birlaWiseFullfilledWovenCount = (results?.productClassification == 'Knit') ? [] : await dashboardDAO.birlaFibreWiseWovenFulfilledCountSentOrders(results)
     const birlaWisePPWovenCount = (results?.productClassification == 'Knit') ? [] : await dashboardDAO.birlaFibreWiseWovenppCountSentOrders(results)
    // const birlaWiseCancelledWovenCount = (results?.productClassification == 'Knit') ? [] : await dashboardDAO.birlaFibreWiseWovenCancelledCountSentOrders(results)
-    const getTopBuyerNames = await dashboardDAO.getTopBuyerNames(results)
-    const getTopSupplierNames = await dashboardDAO.getTopSupplierNames(results)
+   // const getTopBuyerNames = await dashboardDAO.getTopBuyerNames(results)
+   // const getTopSupplierNames = await dashboardDAO.getTopSupplierNames(results)
 
     const obj1 = totalOrdersStatus.reduce((acc, curr) => {
         acc[curr.order_status] = curr;
@@ -124,10 +124,10 @@ const getSentOrdersRecords = async (results) => {
         }
     });
 
-    //console.log('obj72', obj72)
+    console.log('obj72', obj1)
    // console.log('obj73', obj73)
-    console.log('obj71', obj71)
-    // console.log('obj74', obj73.pp_status.pending_qty)
+    console.log('obj74-73', obj73)
+     console.log('obj74-2', obj73.pp_status.pending_qty)
     const keyName = "Partially Fulfilled";
      obj1["Pending"] = {
         order_status: "Pending",
@@ -137,11 +137,15 @@ const getSentOrdersRecords = async (results) => {
  
         total_knits: (parseInt((obj1[keyName] && obj1[keyName].total_knits)?obj1[keyName].total_knits:0) + parseInt((obj1.Placed && obj1.Placed.total_knits)?obj1.Placed.total_knits:0)),
  
-        knits_volume: (parseInt((obj72.pp_status && obj72.pp_status.pending_qty)?obj72.pp_status.pending_qty:0) + parseInt((obj1.Placed && obj1.Placed.knits_volume)?obj1.Placed.knits_volume:0)),
+       // knits_volume: (parseInt((obj72.pp_status && obj72.pp_status.pending_qty)?obj72.pp_status.pending_qty:0) + parseInt((obj1.Placed && obj1.Placed.knits_volume)?obj1.Placed.knits_volume:0)),
+
+        knits_volume: (parseInt((obj1.Fulfilled && obj1.Fulfilled.knits_volume)?obj1.Fulfilled.knits_volume:0)  + parseInt((obj1[keyName] && obj1[keyName].knits_volume)?obj1[keyName].knits_volume:0) + parseInt((obj1.Placed && obj1.Placed.knits_volume)?obj1.Placed.knits_volume:0)) - (parseInt((obj1.Fulfilled && obj1.Fulfilled.knits_volume)?obj1.Fulfilled.knits_volume:0)  + parseInt((obj72.pp_status && obj72.pp_status.total_received_qty)?obj72.pp_status.total_received_qty:0)),
  
         total_woven: (parseInt((obj1[keyName] && obj1[keyName].total_woven)?obj1[keyName].total_woven:0) + parseInt((obj1.Placed && obj1.Placed.total_woven)?obj1.Placed.total_woven:0)),
  
-        woven_volume: (parseInt((obj73.pp_status && obj73.pp_status.pending_qty)?obj73.pp_status.pending_qty:0) + parseInt((obj1.Placed && obj1.Placed.woven_volume)?obj1.Placed.woven_volume:0) ),
+       // woven_volume: (parseInt((obj73.pp_status && obj73.pp_status.pending_qty)?obj73.pp_status.pending_qty:0) + parseInt((obj1.Placed && obj1.Placed.woven_volume)?obj1.Placed.woven_volume:0) ),
+
+       woven_volume:  (parseInt((obj1.Fulfilled && obj1.Fulfilled.woven_volume)?obj1.Fulfilled.woven_volume:0)  + parseInt((obj1[keyName] && obj1[keyName].woven_volume)?obj1[keyName].woven_volume:0) + parseInt((obj1.Placed && obj1.Placed.woven_volume)?obj1.Placed.woven_volume:0) ) - (parseInt((obj1.Fulfilled && obj1.Fulfilled.woven_volume)?obj1.Fulfilled.woven_volume:0)  + parseInt((obj73.pp_status && obj73.pp_status.total_received_qty)?obj73.pp_status.total_received_qty:0) ),
  
         total_na: (parseInt((obj1[keyName] && obj1[keyName].total_na)?obj1[keyName].total_na:0)  +  parseInt((obj1.Placed && obj1.Placed.total_na)?obj1.Placed.total_na:0)),
  
@@ -268,8 +272,8 @@ const getSentOrdersRecords = async (results) => {
     //delete obj1.keyName;
     
     const orderDTO = Object.values(obj1).map(order => new orderStatusMapper().map(order));
-    const topBuyer = Object.values(getTopBuyerNames).map(order => new topBuyerSellerDTOMapper().map(order));
-    const topSeller = Object.values(getTopSupplierNames).map(order => new topBuyerSellerDTOMapper().map(order));
+   // const topBuyer = Object.values(getTopBuyerNames).map(order => new topBuyerSellerDTOMapper().map(order));
+  //  const topSeller = Object.values(getTopSupplierNames).map(order => new topBuyerSellerDTOMapper().map(order));
     const birlaCountDTO = Object.values(obj4).map(birla => new birlaWiseCountMapper().map(birla));
     const birlaKnitCountDTO = Object.values(obj5).map(birla => new birlaWiseCountMapper().map(birla));
     const birlaWovenCountDTO = Object.values(obj6).map(birla => new birlaWiseCountMapper().map(birla));

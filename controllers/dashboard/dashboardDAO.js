@@ -26,24 +26,8 @@ FROM (
     SELECT 
         o.order_id,
         o.order_status,o.order_date,
-        o.supplier_company_key_id,
-        CASE
-            WHEN EXISTS (
-                SELECT 1 FROM order_product op2
-                JOIN product p2 ON p2.product_id = op2.product_id
-                WHERE op2.order_id = o.order_id 
-                  AND op2.is_deleted = 0 
-                  AND p2.product_classification = 'Knit'
-            ) THEN 'Knit'
-            WHEN EXISTS (
-                SELECT 1 FROM order_product op2
-                JOIN product p2 ON p2.product_id = op2.product_id
-                WHERE op2.order_id = o.order_id 
-                  AND op2.is_deleted = 0 
-                  AND p2.product_classification = 'Woven'
-            ) THEN 'Woven'
-            ELSE 'NA'
-        END AS classification
+        o.supplier_company_key_id
+        
     FROM orders o
     WHERE o.order_company_key_id = $companyId
       AND o.is_deleted = 0
@@ -52,6 +36,7 @@ FROM (
 JOIN order_product op ON op.order_id = co.order_id AND op.is_deleted = 0
 JOIN product p ON p.product_id = op.product_id
 JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
+JOIN order_shipments os ON os.order_id = co.order_id and os.is_deleted = 0
 where op.is_deleted = 0
 AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (co.order_date >= CAST($fromDate::DATE AS DATE)  
@@ -195,24 +180,8 @@ FROM (
         o.order_id,
         o.order_status,
         o.order_date,
-        o.supplier_company_key_id,
-        CASE
-            WHEN EXISTS (
-                SELECT 1 FROM order_product op2
-                JOIN product p2 ON p2.product_id = op2.product_id
-                WHERE op2.order_id = o.order_id 
-                  AND op2.is_deleted = 0 
-                  AND p2.product_classification = 'Knit'
-            ) THEN 'Knit'
-            WHEN EXISTS (
-                SELECT 1 FROM order_product op2
-                JOIN product p2 ON p2.product_id = op2.product_id
-                WHERE op2.order_id = o.order_id 
-                  AND op2.is_deleted = 0 
-                  AND p2.product_classification = 'Woven'
-            ) THEN 'Woven'
-            ELSE 'NA'
-        END AS classification
+        o.supplier_company_key_id
+        
     FROM orders o
     WHERE o.order_company_key_id = $companyId
       AND o.is_deleted = 0
@@ -285,12 +254,14 @@ const getSentOrderWovenStatus = async (value) => {
      co.order_status,
    -- COUNT(DISTINCT co.order_id) AS total_orders,
    -- COUNT(DISTINCT co.order_id) FILTER (WHERE co.classification = 'Knit') AS total_knits,
-    COUNT(DISTINCT co.order_id) FILTER (WHERE co.classification = 'Woven') AS total_woven,
+   -- COUNT(DISTINCT co.order_id) FILTER (WHERE co.classification = 'Woven') AS total_woven,
     COUNT(*) FILTER (WHERE p.product_classification = 'Woven' AND op.is_deleted = 0) AS total_woven,
    -- COUNT(DISTINCT co.order_id) FILTER (WHERE co.classification = 'NA') AS total_na,
     SUM(
         CASE 
-            WHEN p.product_classification = 'Woven' AND op.is_deleted = 0
+        WHEN p.product_classification = 'Woven' and co.order_status = 'Partially Fulfilled'
+                   
+           
             THEN op.product_qty
             ELSE 0
         END
@@ -299,24 +270,8 @@ FROM (
     SELECT 
         o.order_id,
         o.order_status,o.order_date,
-        o.supplier_company_key_id,
-        CASE
-            WHEN EXISTS (
-                SELECT 1 FROM order_product op2
-                JOIN product p2 ON p2.product_id = op2.product_id
-                WHERE op2.order_id = o.order_id 
-                  AND op2.is_deleted = 0 
-                  AND p2.product_classification = 'Knit'
-            ) THEN 'Knit'
-            WHEN EXISTS (
-                SELECT 1 FROM order_product op2
-                JOIN product p2 ON p2.product_id = op2.product_id
-                WHERE op2.order_id = o.order_id 
-                  AND op2.is_deleted = 0 
-                  AND p2.product_classification = 'Woven'
-            ) THEN 'Woven'
-            ELSE 'NA'
-        END AS classification
+        o.supplier_company_key_id
+       
     FROM orders o
     WHERE o.order_company_key_id = $companyId
       AND o.is_deleted = 0
@@ -325,6 +280,7 @@ FROM (
 JOIN order_product op ON op.order_id = co.order_id AND op.is_deleted = 0
 JOIN product p ON p.product_id = op.product_id
 JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
+JOIN order_shipments os ON os.order_id = co.order_id and os.is_deleted = 0
 where op.is_deleted = 0
 AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (co.order_date >= CAST($fromDate::DATE AS DATE)  
