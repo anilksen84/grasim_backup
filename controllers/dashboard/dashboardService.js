@@ -745,7 +745,7 @@ const getReceivedOrdersRecords = async (results) => {
      // if(results?.supplierName == ''){
      //     results.supplierName = 0
      // }
-     const totalOrdersStatus = await dashboardOrdersDAO.uniqueSuppliersCount(results)
+     const totalOrdersStatus = await dashboardOrdersDAO.uniqueSuppliersCountReceviedOrders(results)
      //console.log('totalOrdersStatus',totalOrdersStatus)
      const totalKnitsStatus = (results?.productClassification == 'Woven') ? [] : await dashboardOrdersDAO.getReceivedOrderknitsStatus(results)
      const getSentOrderknitsPPStatus = (results?.productClassification == 'Woven') ? [] : await dashboardOrdersDAO.getReceivedOrderknitsPPStatus(results)
@@ -1429,13 +1429,18 @@ const getReceivedOrdersRecords = async (results) => {
    reorderedSentOrderCount[key] = orderStatusCount[key];
  });
  
- groupedData.Received = groupedData.Placed;
-delete groupedData.Placed;
+
+const sortedReceivedOrders = {
+    Received: groupedData.Placed,
+    ...groupedData
+    
+  };
+  delete sortedReceivedOrders.Placed;
       
      return {
         
          cardsData:reorderedSentOrderCount,
-         graphsData:groupedData,
+         graphsData:sortedReceivedOrders,
         // birlaWiseCount: groupedDataBirlaWise,
          // knitsStatus: obj2,
          // wovenStatus: obj3,
