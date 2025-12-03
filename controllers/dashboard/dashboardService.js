@@ -1429,7 +1429,8 @@ const getReceivedOrdersRecords = async (results) => {
    reorderedSentOrderCount[key] = orderStatusCount[key];
  });
  
- 
+ groupedData.Received = groupedData.Placed;
+delete groupedData.Placed;
       
      return {
         
