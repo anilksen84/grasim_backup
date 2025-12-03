@@ -31,6 +31,7 @@ const receviedOrdersValidator = Joi.object().keys({
     supplierType: Joi.number().allow(""),
     supplierName: Joi.string().allow("").trim(),
     birlaFibreName: Joi.string().allow("").trim(),
+    productType: Joi.number().allow(""),
 }).options({ abortEarly: false })
 
 const dispatchedShipmentsValidator = Joi.object().keys({

@@ -23,6 +23,8 @@ class  OrderStatusDTOMapper extends IDTOMapper{
         if(orderData.order_status == 'Pending'){ orderData.order_status = 'pending'}
         //if(orderData.order_status == 'TotalPlaced'){ orderData.order_status = 'placed21'}
         if(orderData.order_status == 'TotalPlaced'){ orderData.order_status = 'placed'}
+
+        if(orderData.order_status == 'TotalReceived'){ orderData.order_status = 'received'}
         
 
 
