@@ -11,8 +11,8 @@ const filePath = fileURLToPath(import.meta.url);
 const getPulps = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} getPulps`, { filepath: filePath })
     const { action, search, status, pageSize, pageNumber, entityType } = req.query;
-    await pulpValidator.getPulps.validateAsync({ search, pageSize, pageNumber });
-    const [data, totalRecords] = await pulpService.getPulps(action, search, status, pageSize, pageNumber, entityType);
+    const validationData = await pulpValidator.getPulps.validateAsync({ search, pageSize, pageNumber });
+    const [data, totalRecords] = await pulpService.getPulps(action, validationData?.search, status, pageSize, pageNumber, entityType);
     res.send({
         success: true,
         msg: "sucess",
@@ -48,8 +48,8 @@ const updatePulpStatus = async (req, res) => {
 // TO GET PULP FOREST MAPPING LIST IN ADMIN.
 const getPulpFibreMappings = async (req, res) => {
     const { action, search, pageSize, pageNumber, status } = req.query;
-    await pulpValidator.getPulps.validateAsync({ search, pageSize, pageNumber });
-    const [data, totalRecords] = await pulpService.getPulpFibreMappings(action, search, status, pageSize, pageNumber);
+    const validationData = await pulpValidator.getPulps.validateAsync({ search, pageSize, pageNumber });
+    const [data, totalRecords] = await pulpService.getPulpFibreMappings(action, validationData?.search, status, pageSize, pageNumber);
     res.send({
         success: true,
         msg: "sucess",

@@ -10,8 +10,8 @@ const filePath = fileURLToPath(import.meta.url);
 const getBirlaFibres = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} getBirlaFibres`, { filepath: filePath })
     const { action, search, pageSize, pageNumber, status } = req.query;
-    await birlaFibreValidator.getBirlaFibres.validateAsync({ search, pageSize, pageNumber });
-    const [data, totalRecords] = await birlaFibreService.getBirlaFibres(action, search, status, pageSize, pageNumber);
+    const validationData = await birlaFibreValidator.getBirlaFibres.validateAsync({ search, pageSize, pageNumber });
+    const [data, totalRecords] = await birlaFibreService.getBirlaFibres(action, validationData?.search, status, pageSize, pageNumber);
     res.send({
         success: true,
         msg: "sucess",
@@ -44,23 +44,8 @@ const updateBirlaFibreStatus = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.exited} updateBirlaFibreStatus`, { filepath: filePath })
 }
 
-// TO GET FIBRE PULP MAPPING LIST IN ADMIN.
-const getFibrePulpMappings = async (req, res) => {
-    const { action, search, pageSize, pageNumber, status } = req.query;
-    await birlaFibreValidator.getBirlaFibres.validateAsync({ search, pageSize, pageNumber });
-    const [data, totalRecords] = await birlaFibreService.getFibrePulpMappings(action, search, status, pageSize, pageNumber);
-    res.send({
-        success: true,
-        msg: "sucess",
-        data: data,
-        totalRecords: totalRecords
-    })
-    logger.info(`${LoggerMessages.infoMessages.exited} getFibrePulpMappings`, { filepath: filePath })
-}
-
 export default {
     getBirlaFibres,
     createBirlaFibre,
-    updateBirlaFibreStatus,
-    getFibrePulpMappings,
+    updateBirlaFibreStatus
 }

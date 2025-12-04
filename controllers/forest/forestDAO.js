@@ -153,7 +153,6 @@ const createForestPulpMapping = async (value) => {
 }
 
 const deleteForestPulpMapping = async (value) => {
-    console.log("value ois", value)
     return await sequelize.query(`UPDATE forest_pulp_mapping SET is_deleted = 1, end_date=NOW() WHERE forest_id = $forestId and pulp_id = $pulpId;`,
         {
             type: QueryTypes.UPDATE,

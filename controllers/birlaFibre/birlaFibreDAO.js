@@ -69,67 +69,9 @@ const updateBirlaFibreStatus = async (value) => {
     )
 }
 
-
-const getFibrePulpMappings = async (value) => {
-    return await sequelize.query(`SELECT fpm.fibre_id, f.birla_fibre_name, fpm.pulp_id, p.pulp_name, fpm.start_date, fpm.end_date, fpm.is_deleted 
-    FROM fibre_pulp_mapping fpm
-    INNER JOIN birla_fibre_names f ON f.id = fpm.fibre_id
-    INNER JOIN pulp p ON p.pulp_id = fpm.pulp_id 
-    WHERE (	$search :: varchar = '' 
-        OR p.pulp_name ILIKE concat('%', $search, '%') 
-        OR f.birla_fibre_name ILIKE concat('%', $search, '%')  )
-        AND (
-        $status::varchar = '' 
-        OR (
-        CASE 
-            WHEN fpm.is_deleted = 0 THEN 'Active'
-            WHEN fpm.is_deleted = 1 THEN 'Inactive'
-            ELSE ''
-            END
-            ILIKE $status
-        ) ) AND
-        fpm.is_deleted = 0 ORDER BY fpm.fibre_pulp_mapping_id desc
-        LIMIT $pageSize OFFSET $recordStartCount;`,
-        {
-            bind: value,
-            type: QueryTypes.SELECT,
-        })
-}
-
-const getTotalFibrePulpMappings = async (value) => {
-    const totalrecords = await sequelize.query(`SELECT count(*) 
-                            FROM fibre_pulp_mapping fpm
-                            INNER JOIN birla_fibre_names f ON f.id = fpm.fibre_id
-                            INNER JOIN pulp p ON p.pulp_id = fpm.pulp_id 
-                            WHERE 
-                            (
-                                $search::varchar = '' 
-                                OR p.pulp_name ILIKE CONCAT('%', $search, '%')
-                                OR f.birla_fibre_name ILIKE CONCAT('%', $search, '%')
-                            )
-                            AND (
-                                $status::varchar = '' 
-                                OR (
-                                CASE 
-                                    WHEN fpm.is_deleted = 0 THEN 'Active'
-                                    WHEN fpm.is_deleted = 1 THEN 'Inactive'
-                                    ELSE ''
-                                END ILIKE $status
-                                )
-                            );
-`,
-        {
-            bind: value,
-            type: QueryTypes.SELECT
-        })
-    return totalrecords[0].count;
-}
-
 export default {
     getBirlaFibres,
     getTotalBirlaFibres,
     createBirlaFibre,
     updateBirlaFibreStatus,
-    getFibrePulpMappings,
-    getTotalFibrePulpMappings,
 }
