@@ -11,8 +11,8 @@ const filePath = fileURLToPath(import.meta.url);
 const getForests = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} getForests`, { filepath: filePath })
     const { action, search, status, pageSize, pageNumber } = req.query;
-    await forestValidator.getForests.validateAsync({ search, pageSize, pageNumber });
-    const [data, totalRecords] = await forestService.getForests(action, search, status, pageSize, pageNumber);
+    const validationData = await forestValidator.getForests.validateAsync({ search, pageSize, pageNumber });
+    const [data, totalRecords] = await forestService.getForests(action, validationData?.search, status, pageSize, pageNumber);
     res.send({
         success: true,
         msg: "sucess",
@@ -47,11 +47,11 @@ const updateForestStatus = async (req, res) => {
 
 const getForestPulpMappings = async (req, res) => {
     const { action, search, pageSize, pageNumber, status } = req.query;
-    await forestValidator.getForests.validateAsync({ search, pageSize, pageNumber });
-    const [data, totalRecords] = await forestService.getForestPulpMappings(action, search, status, pageSize, pageNumber);
+    const validationData = await forestValidator.getForests.validateAsync({ search, pageSize, pageNumber });
+    const [data, totalRecords] = await forestService.getForestPulpMappings(action, validationData?.search, status, pageSize, pageNumber);
     res.send({
         success: true,
-        msg: "sucess",
+        msg: "success",
         data: data,
         totalRecords: totalRecords
     })
@@ -77,7 +77,7 @@ const deleteForestPulpMapping = async (req, res) => {
     await forestService.deleteForestPulpMapping(validationData);
     res.send({
         success: true,
-        msg: "sucess",
+        msg: "success",
     })
     logger.info(`${LoggerMessages.infoMessages.exited} deleteForestPulpMapping`, { filepath: filePath })
 }
