@@ -4,6 +4,8 @@ import BirlaFibreDTOMapper from "../../utils/dtoMapper/BirlaFibreDTOMapper.js";
 import BirlaFibreEntityMapper from "../../utils/entityMapper/BirlaFibreEntityMapper.js";
 import { getNextIdToInsert } from "../../helpers/commonFunctions.js";
 import { checkIfSomethingExists2 } from "../../helpers/commonFunctions.js";
+import { APIError } from "../../utils/api-error.js";
+import httpStatus from "http-status";
 
 const getBirlaFibres = async (action, search, status, pageSize, pageNumber) => {
     if (action === COMMON.DOWNLOAD) {
@@ -37,23 +39,8 @@ const updateBirlaFibreStatus = async (value) => {
     return await birlaFibreDAO.updateBirlaFibreStatus(birlaFibreEntity);
 }
 
-const getFibrePulpMappings = async (action, search, status, pageSize, pageNumber) => {
-    if (action === COMMON.DOWNLOAD) {
-        const totalRecords = await birlaFibreDAO.getTotalFibrePulpMappings({ search, status });
-        const result = await birlaFibreDAO.getFibrePulpMappings({ search, status, "pageSize": totalRecords, "recordStartCount": 0 });
-        return [result, totalRecords]
-    } else {
-        const recordEndCount = pageNumber * pageSize; // SETTING END COUNT
-        const recordStartCount = recordEndCount - pageSize; // GETTING START COUNT FROM END COUNT
-        const totalRecords = await birlaFibreDAO.getTotalFibrePulpMappings({ search, status });
-        const result = await birlaFibreDAO.getFibrePulpMappings({ search, status, pageSize, recordStartCount });
-        return [result, totalRecords]
-    }
-}
-
 export default {
     getBirlaFibres,
     createBirlaFibre,
-    updateBirlaFibreStatus,
-    getFibrePulpMappings,
+    updateBirlaFibreStatus
 }
