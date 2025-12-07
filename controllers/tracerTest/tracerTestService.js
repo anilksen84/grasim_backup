@@ -835,7 +835,7 @@ const notVerifyTracerTRF = async (values) => {
   const referenceNo = await tracerTestDAO.getTRFReferenceNumber({ trf_id: values.trf_id, company_key_id: values.company_key_id }); //get tracer Region
   let todaysDate = new Date(); //get today's date
   let todaysDateTemp = todaysDate.toISOString().split('T')
-  const testReferenceNumber = `${tracerTRFRegion[0].tracer_region}/${todaysDateTemp[0].substring(8)}${todaysDateTemp[0].substring(5, 7)}${todaysDateTemp[0].substring(2, 4)}/${referenceNo[0].reference_no}`;
+  const testReferenceNumber = `${tracerTRFRegion[0].tracer_region}/${todaysDateTemp[0].substring(8)}${todaysDateTemp[0].substring(5, 7)}${todaysDateTemp[0].substring(0, 4)}/${referenceNo[0].reference_no}`;
   values.test_reference_number = testReferenceNumber;
   await tracerTestDAO.notVerifyTracerTRF({ not_verified_reason_text: values.not_verified_reason_text, test_reference_number: values.test_reference_number, tested_by: values.tested_by, modified_by: values.modified_by, trf_id: values.trf_id, company_key_id: values.company_key_id });
   const trfSubmitEmailData = await tracerTestDAO.getTrfEmailData({ trf_id: values.trf_id }); //get  Email Data requied after sbmitting of TRF
@@ -897,7 +897,7 @@ const trfVerify = async (value) => {
   // const referenceNo = await tracerTestDAO.getReferenceNO(value)
   // value.referenceNo = referenceNo[0].reference_no
   // const testReferenceNo = (value.tracerRegion + "/" + value.date + "/" + value.referenceNo);
-  const testReferenceNumber = `${tracerTRFRegion[0].tracer_region}/${todaysDateTemp[0].substring(8)}${todaysDateTemp[0].substring(5, 7)}${todaysDateTemp[0].substring(2, 4)}/${referenceNo[0].reference_no}`;
+  const testReferenceNumber = `${tracerTRFRegion[0].tracer_region}/${todaysDateTemp[0].substring(8)}${todaysDateTemp[0].substring(5, 7)}${todaysDateTemp[0].substring(0, 4)}/${referenceNo[0].reference_no}`;
   value.testReferenceNo = testReferenceNumber;
   // value.testReferenceNo = testReferenceNo
   await tracerTestDAO.updateTestReferenceNo(value)
