@@ -1997,7 +1997,7 @@ const getTracerTestRecords = async (value) => {
         SELECT
           CASE
             WHEN $granularity = 'year'  THEN TO_CHAR(DATE_TRUNC('year', t.created_date), 'YYYY')
-            WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', t.created_date), 'YYYY-Mon')
+            WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', t.created_date), 'YYYY-MM')
             WHEN $granularity = 'week'  THEN TO_CHAR(DATE_TRUNC('week', t.created_date), 'YYYY-MM-DD')
             WHEN $granularity = 'day'   THEN TO_CHAR(DATE_TRUNC('day', t.created_date), 'YYYY-MM-DD')
             ELSE TO_CHAR(DATE_TRUNC($granularity, t.created_date), 'YYYY-MM-DD')
@@ -2047,7 +2047,7 @@ const getTracerTestRecords = async (value) => {
     SELECT 
       CASE
         WHEN $granularity = 'year'  THEN TO_CHAR(DATE_TRUNC('year', t.created_date), 'YYYY')
-        WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', t.created_date), 'YYYY-Mon')
+        WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', t.created_date), 'YYYY-MM')
         WHEN $granularity = 'week'  THEN TO_CHAR(DATE_TRUNC('week', t.created_date), 'YYYY-MM-DD')
         WHEN $granularity = 'day'   THEN TO_CHAR(DATE_TRUNC('day', t.created_date), 'YYYY-MM-DD')
         ELSE TO_CHAR(DATE_TRUNC($granularity, t.created_date), 'YYYY-MM-DD')
