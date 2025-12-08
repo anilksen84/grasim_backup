@@ -128,7 +128,7 @@ const getSentOrdersRecords = async (results) => {
     console.log('obj72', obj1)
    // console.log('obj73', obj73)
     console.log('obj74-73', obj73)
-     console.log('obj74-2', obj73.pp_status.pending_qty)
+    //  console.log('obj74-2', obj73.pp_status.pending_qty)
     const keyName = "Partially Fulfilled";
      obj1["Pending"] = {
         order_status: "Pending",
