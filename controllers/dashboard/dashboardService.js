@@ -2224,7 +2224,7 @@ const getTracerTestRecords = async (results) => {
       
         fibreMap[birla_fibre] += Number(totaltrf);
       });
-      const orderedKeys = ["Submitted", "Verified", "Not Verified", "Rejected", "Cancelled", "Under Testing"];
+      const orderedKeys = ["Total TRF","Submitted", "Verified", "Not Verified", "Rejected", "Cancelled", "Under Testing"];
 
       const reOrderStatus = {};
       orderedKeys.forEach(key => {
@@ -2233,7 +2233,8 @@ const getTracerTestRecords = async (results) => {
       });
       
       console.log(reOrderStatus);
-      
+      delete reOrderStatus["Under Testing"]
+      delete groupedData["Under Testing"]
     
     return {
         cardsData:reOrderStatus,

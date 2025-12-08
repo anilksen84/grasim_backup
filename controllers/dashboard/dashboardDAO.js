@@ -1811,120 +1811,6 @@ END AS company_type,
     })
 }
 
-const getTracerTestRecords = async (value) => {
-    console.log("KHNASSSS", value)
-    return await sequelize.query(`
-    WITH filtered_trfs AS (
-        SELECT
-          CASE
-            WHEN $granularity = 'year'  THEN TO_CHAR(DATE_TRUNC('year', created_date), 'YYYY')
-            WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', created_date), 'YYYY-Mon')
-            WHEN $granularity = 'week'  THEN TO_CHAR(DATE_TRUNC('week', created_date), 'YYYY-MM-DD')
-            WHEN $granularity = 'day'   THEN TO_CHAR(DATE_TRUNC('day', created_date), 'YYYY-MM-DD')
-            ELSE TO_CHAR(DATE_TRUNC($granularity, created_date), 'YYYY-MM-DD')
-          END AS trf_period,
-          birla_fibre,
-          CASE 
-          WHEN is_submitted = 1 AND is_reject_reason = 1 THEN 'Rejected'
-          WHEN is_submitted = 1 AND is_cancelled_trf = 1 THEN 'Cancelled'
-            WHEN COALESCE(is_shortlisted,0)=1 AND COALESCE(is_verified,0)=1 AND COALESCE(is_rejected,0)=0 AND COALESCE(is_reject_reason,0)=0 THEN 'Verified'
-            WHEN COALESCE(is_shortlisted,0)=1 AND COALESCE(is_verified,0)=0 AND COALESCE(is_rejected,0)=1 AND COALESCE(is_reject_reason,0)=0 THEN 'Not Verified'
-            WHEN is_submitted=1 AND COALESCE(is_verified,0)=0 AND COALESCE(is_rejected,0)=0 AND COALESCE(is_reject_reason,0)=0 THEN 'Under Testing'
-            ELSE 'Other'
-          END AS status,
-          COUNT(DISTINCT trf_id) AS totalTRF
-        FROM tracer_trf
-        WHERE company_key_id = $companyId
-          AND is_deleted = 0
-          
-          AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
-          OR (created_date >= CAST($fromDate::DATE AS DATE)  
-          AND created_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
-          )
-          
-          ${(value?.supplierType && value.supplierType > 0) ? " AND company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
-          ${(value?.supplierName && value.supplierName != '') ? " AND company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
-          ${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND birla_fibre = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
-          
-          -- your date and supplier filters here
-        GROUP BY trf_period, birla_fibre, status
-      )
-      
-      -- return the individual statuses
-      SELECT trf_period, birla_fibre, status, totalTRF
-      FROM filtered_trfs
-      WHERE status IN ('Rejected','Verified','Not Verified','Under Testing')
-      
-      UNION ALL
-      
-      -- roll them up into a Submitted bucket
-      SELECT trf_period, birla_fibre, 'Submitted' AS status, SUM(totalTRF) AS totalTRF
-      FROM filtered_trfs
-      WHERE status IN ('Rejected','Verified','Not Verified','Under Testing') AND status NOT IN ('Cancelled')
-      GROUP BY trf_period, birla_fibre
-      
-      ORDER BY trf_period, status;      
-    
-    `,  {
-        type: QueryTypes.SELECT,
-        bind: value
-    })
-}
-
-
-const getTracerTestRecordsData = async (value) => {
-    console.log("KHNASSSS", value)
-    return await sequelize.query(`
-    WITH StatusCounts AS (
-        SELECT 
-          status,
-          COUNT(DISTINCT trf_id) AS totalTRF
-        FROM (
-          SELECT 
-            t.trf_id,
-            CASE 
-              WHEN t.is_submitted = 1 AND t.is_cancelled_trf = 1 THEN 'Cancelled'
-              WHEN t.is_submitted = 1 AND t.is_reject_reason = 1 THEN 'Rejected'
-              WHEN t.is_shortlisted = 1 AND t.is_verified = 1 AND t.is_rejected = 0 AND t.is_reject_reason = 0 THEN 'Verified'
-              WHEN t.is_shortlisted = 1 AND t.is_verified = 0 AND t.is_rejected = 1 AND t.is_reject_reason = 0 THEN 'Not Verified'
-              WHEN t.is_submitted = 1 AND (t.is_shortlisted = 1 OR t.is_shortlisted = 0) AND t.is_verified = 0 
-                   AND t.is_rejected = 0 AND t.is_reject_reason = 0 THEN 'Under Testing'
-              ELSE 'Pending'
-            END AS status
-          FROM tracer_trf t
-          WHERE t.company_key_id = $companyId
-            AND t.is_deleted = 0
-            AND ($fromDate::VARCHAR = '' OR $toDate::VARCHAR = '' 
-                 OR (t.created_date >= CAST($fromDate::DATE AS DATE)  
-                     AND t.created_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY')))
-            ${(value?.supplierType && value.supplierType > 0) ? 
-              " AND t.company_key_id IN (SELECT c.company_id FROM company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id WHERE ct.company_type_id = $supplierType)" : ""}
-            ${(value?.supplierName && value.supplierName != '') ? 
-              " AND t.company_key_id = ANY (STRING_TO_ARRAY($supplierName::VARCHAR, ',')::INT[])" : ""}
-            ${(value?.birlaFibreName && value.birlaFibreName != '') ? 
-              " AND t.birla_fibre = ANY (STRING_TO_ARRAY($birlaFibreName::VARCHAR, ','))" : ""}
-        ) sub
-        GROUP BY status
-      )
-      
-      SELECT status, totalTRF
-      FROM StatusCounts
-      
-      UNION ALL
-      
-      SELECT 'Submitted', 
-             SUM(totalTRF)
-      FROM StatusCounts
-      WHERE status IN ('Rejected', 'Verified', 'Not Verified', 'Under Testing');
-      
-      
-      `,  
-      {
-        type: QueryTypes.SELECT,
-        bind: value
-    })
-}
-
 const birlaFibreWiseKnitsppCountSentOrders = async (value) => {
     //console.log('weHere',value)
     return await sequelize.query(`
@@ -2096,6 +1982,231 @@ ${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_na
 GROUP BY p.birla_fibre_name;
 
     `,  {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
+
+
+
+const getTracerTestRecords = async (value) => {
+    console.log("KHNASSSS", value)
+    return await sequelize.query(`
+    WITH filtered_trfs AS (
+        SELECT
+          CASE
+            WHEN $granularity = 'year'  THEN TO_CHAR(DATE_TRUNC('year', t.created_date), 'YYYY')
+            WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', t.created_date), 'YYYY-Mon')
+            WHEN $granularity = 'week'  THEN TO_CHAR(DATE_TRUNC('week', t.created_date), 'YYYY-MM-DD')
+            WHEN $granularity = 'day'   THEN TO_CHAR(DATE_TRUNC('day', t.created_date), 'YYYY-MM-DD')
+            ELSE TO_CHAR(DATE_TRUNC($granularity, t.created_date), 'YYYY-MM-DD')
+          END AS trf_period,
+          t.birla_fibre,
+          CASE 
+            WHEN t.is_submitted = 1 AND t.is_reject_reason = 1 THEN 'Rejected'
+            WHEN t.is_submitted = 1 AND t.is_cancelled_trf = 1 THEN 'Cancelled'
+            WHEN COALESCE(t.is_shortlisted,0)=1 AND COALESCE(t.is_verified,0)=1 
+                 AND COALESCE(t.is_rejected,0)=0 AND COALESCE(t.is_reject_reason,0)=0 THEN 'Verified'
+            WHEN COALESCE(t.is_shortlisted,0)=1 AND COALESCE(t.is_verified,0)=0 
+                 AND COALESCE(t.is_rejected,0)=1 AND COALESCE(t.is_reject_reason,0)=0 THEN 'Not Verified'
+            WHEN t.is_submitted=1 AND COALESCE(t.is_verified,0)=0 
+                 AND COALESCE(t.is_rejected,0)=0 AND COALESCE(t.is_reject_reason,0)=0 THEN 'Under Testing'
+            ELSE 'Other'
+          END AS status,
+          COUNT(DISTINCT t.trf_id) AS totalTRF
+        FROM tracer_trf t
+        INNER JOIN birla_fibre_list bf 
+          ON bf.fibre_name = t.birla_fibre 
+         AND bf.is_active = 1 
+         AND bf.is_deleted = 0
+        WHERE t.company_key_id = $companyId
+          AND t.is_deleted = 0
+          AND ( $fromDate::VARCHAR = '' OR $toDate::VARCHAR = '' 
+                OR (t.created_date >= CAST($fromDate::DATE AS DATE)  
+                    AND t.created_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY')))
+          ${(value?.supplierType && value.supplierType > 0) ? 
+            " AND company_key_id IN (SELECT c.company_id FROM company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id WHERE ct.company_type_id = $supplierType)" : ""}
+          ${(value?.supplierName && value.supplierName != '') ? 
+            " AND company_key_id = ANY (STRING_TO_ARRAY($supplierName::VARCHAR, ',')::INT[])" : ""}
+          ${(value?.birlaFibreName && value.birlaFibreName != '') ? 
+            " AND birla_fibre = ANY (STRING_TO_ARRAY($birlaFibreName::VARCHAR, ','))" : ""}
+        GROUP BY trf_period, t.birla_fibre, status
+    )
+    
+    -- return the individual statuses
+    SELECT trf_period, birla_fibre, status, totalTRF
+    FROM filtered_trfs
+    WHERE status IN ('Rejected','Verified','Not Verified','Under Testing','Cancelled')
+    ${(value?.status && value.status != '') ? 
+            " AND status = ANY (STRING_TO_ARRAY($status::VARCHAR, ','))" : ""}
+
+    UNION ALL
+    
+    -- total TRF (submitted, not cancelled, not deleted) grouped by period + fibre
+    SELECT 
+      CASE
+        WHEN $granularity = 'year'  THEN TO_CHAR(DATE_TRUNC('year', t.created_date), 'YYYY')
+        WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', t.created_date), 'YYYY-Mon')
+        WHEN $granularity = 'week'  THEN TO_CHAR(DATE_TRUNC('week', t.created_date), 'YYYY-MM-DD')
+        WHEN $granularity = 'day'   THEN TO_CHAR(DATE_TRUNC('day', t.created_date), 'YYYY-MM-DD')
+        ELSE TO_CHAR(DATE_TRUNC($granularity, t.created_date), 'YYYY-MM-DD')
+      END AS trf_period,
+      t.birla_fibre,
+      'Total TRF' AS status,
+      COUNT(DISTINCT t.trf_id) AS totalTRF
+    FROM tracer_trf t
+    INNER JOIN birla_fibre_list bf 
+      ON bf.fibre_name = t.birla_fibre 
+     AND bf.is_active = 1 
+     AND bf.is_deleted = 0
+    WHERE t.company_key_id = $companyId
+      AND t.is_deleted = 0
+     -- AND t.is_submitted = 1
+     -- AND t.is_cancelled_trf = 0
+      AND ($fromDate::VARCHAR = '' OR $toDate::VARCHAR = '' 
+           OR (t.created_date >= CAST($fromDate::DATE AS DATE)  
+               AND t.created_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY')))
+      ${(value?.supplierType && value.supplierType > 0) ? 
+        " AND t.company_key_id IN (SELECT c.company_id FROM company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id WHERE ct.company_type_id = $supplierType)" : ""}
+      ${(value?.supplierName && value.supplierName != '') ? 
+        " AND t.company_key_id = ANY (STRING_TO_ARRAY($supplierName::VARCHAR, ',')::INT[])" : ""}
+      ${(value?.birlaFibreName && value.birlaFibreName != '') ? 
+        " AND t.birla_fibre = ANY (STRING_TO_ARRAY($birlaFibreName::VARCHAR, ','))" : ""}
+        ${((value?.status == 'Submitted')) 
+        ?   "AND t.is_submitted = 1 AND t.is_verified = 0 AND t.is_rejected = 0 AND t.is_reject_reason = 0"  :" AND t.is_submitted = 1"}
+        ${((value?.status == 'Verified')) 
+  ?   "AND t.is_shortlisted = 1 AND t.is_verified = 1 AND t.is_rejected = 0 AND t.is_reject_reason = 0"  :" "}
+  ${((value?.status == 'Not Verified')) 
+  ?   "AND t.is_shortlisted = 1 AND t.is_verified = 0 AND t.is_rejected = 1 AND t.is_reject_reason = 0 AND t.is_reject_reason = 0"  :" "}
+  ${((value?.status == 'Rejected')) 
+  ?   "AND t.is_submitted = 1 AND t.is_reject_reason = 1"  :" "}
+  ${((value?.status == 'Cancelled')) 
+  ?   "AND t.is_submitted = 1 AND t.is_cancelled_trf = 1"  :" AND t.is_cancelled_trf = 0"}
+    GROUP BY trf_period, t.birla_fibre
+    
+    -- UNION ALL 
+    -- roll them up into a Submitted bucket
+    -- SELECT trf_period, birla_fibre, 'Submitted' AS status, SUM(totalTRF) AS totalTRF
+    -- FROM filtered_trfs
+    -- WHERE status IN ('Under Testing')
+    -- GROUP BY trf_period, birla_fibre
+    -- ORDER BY trf_period, status;
+
+    UNION ALL
+    ${((value?.status == 'Submitted') || (value?.status === '')) 
+  ? `SELECT trf_period, birla_fibre, 'Submitted' AS status, SUM(totalTRF) AS totalTRF
+  FROM filtered_trfs
+  WHERE status IN ('Under Testing')` 
+  : `SELECT trf_period, birla_fibre, 'Submitted' AS status, SUM(totalTRF) AS totalTRF
+  FROM filtered_trfs
+  WHERE status IN ('Under Testing1')`}
+  GROUP BY trf_period, birla_fibre
+   ORDER BY trf_period, status
+    
+    
+    `,  {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
+
+const getTracerTestRecordsData = async (value) => {
+    console.log("KHNASSSS", value)
+    return await sequelize.query(`
+    WITH StatusCounts AS (
+        SELECT 
+          status,
+          COUNT(DISTINCT trf_id) AS totalTRF
+        FROM (
+          SELECT 
+            t.trf_id,
+            CASE 
+              WHEN t.is_submitted = 1 AND t.is_cancelled_trf = 1 THEN 'Cancelled'
+              WHEN t.is_submitted = 1 AND t.is_reject_reason = 1 THEN 'Rejected'
+              WHEN t.is_shortlisted = 1 AND t.is_verified = 1 
+                   AND t.is_rejected = 0 AND t.is_reject_reason = 0 THEN 'Verified'
+              WHEN t.is_shortlisted = 1 AND t.is_verified = 0 
+                   AND t.is_rejected = 1 AND t.is_reject_reason = 0 THEN 'Not Verified'
+              WHEN t.is_submitted = 1 
+                   AND t.is_verified = 0 AND t.is_rejected = 0 AND t.is_reject_reason = 0 THEN 'Under Testing'
+              ELSE 'Pending'
+            END AS status
+          FROM tracer_trf t
+          INNER JOIN birla_fibre_list bf 
+            ON bf.fibre_name = t.birla_fibre 
+           AND bf.is_active = 1 
+           AND bf.is_deleted = 0
+          WHERE t.company_key_id = $companyId
+            AND t.is_deleted = 0
+            AND ($fromDate::VARCHAR = '' OR $toDate::VARCHAR = '' 
+                 OR (t.created_date >= CAST($fromDate::DATE AS DATE)  
+                     AND t.created_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY')))
+            ${(value?.supplierType && value.supplierType > 0) ? 
+              " AND t.company_key_id IN (SELECT c.company_id FROM company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id WHERE ct.company_type_id = $supplierType)" : ""}
+            ${(value?.supplierName && value.supplierName != '') ? 
+              " AND t.company_key_id = ANY (STRING_TO_ARRAY($supplierName::VARCHAR, ',')::INT[])" : ""}
+            ${(value?.birlaFibreName && value.birlaFibreName != '') ? 
+              " AND t.birla_fibre = ANY (STRING_TO_ARRAY($birlaFibreName::VARCHAR, ','))" : ""}
+        ) sub
+        GROUP BY status
+    )
+    
+    -- apply status filter only here
+    SELECT status, totalTRF
+    FROM StatusCounts
+    ${(value?.status && value.status != '') ? 
+      " WHERE status = ANY (STRING_TO_ARRAY($status::VARCHAR, ','))" : ""}
+    
+    UNION ALL
+    ${((value?.status == 'Submitted') || (value?.status === '')) 
+  ? `SELECT 'Submitted' AS status, SUM(totalTRF) AS totalTRF
+     FROM StatusCounts
+     WHERE status = 'Under Testing'` 
+  : `SELECT 'Submitted' AS status, SUM(totalTRF) AS totalTRF 
+     FROM StatusCounts
+     WHERE status = 'Under Testing1'`}
+
+    UNION ALL
+    
+    -- Total TRF (submitted, not cancelled, not deleted)
+    SELECT 'Total TRF' AS status,
+           COUNT(DISTINCT t.trf_id) AS totalTRF
+    FROM tracer_trf t
+    INNER JOIN birla_fibre_list bf 
+      ON bf.fibre_name = t.birla_fibre 
+     AND bf.is_active = 1 
+     AND bf.is_deleted = 0
+    WHERE t.company_key_id = $companyId
+      AND t.is_deleted = 0
+   -- AND t.is_submitted = 1
+   -- AND t.is_cancelled_trf = 0
+      AND ($fromDate::VARCHAR = '' OR $toDate::VARCHAR = '' 
+           OR (t.created_date >= CAST($fromDate::DATE AS DATE)  
+               AND t.created_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY')))
+      ${(value?.supplierType && value.supplierType > 0) ? 
+        " AND t.company_key_id IN (SELECT c.company_id FROM company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id WHERE ct.company_type_id = $supplierType)" : ""}
+      ${(value?.supplierName && value.supplierName != '') ? 
+        " AND t.company_key_id = ANY (STRING_TO_ARRAY($supplierName::VARCHAR, ',')::INT[])" : ""}
+      ${(value?.birlaFibreName && value.birlaFibreName != '') ? 
+        " AND t.birla_fibre = ANY (STRING_TO_ARRAY($birlaFibreName::VARCHAR, ','))" : ""}  
+        
+        ${((value?.status == 'Submitted')) 
+  ?   "AND t.is_submitted = 1 AND t.is_verified = 0 AND t.is_rejected = 0 AND t.is_reject_reason = 0"  :" AND t.is_submitted = 1"}
+  ${((value?.status == 'Verified')) 
+  ?   "AND t.is_shortlisted = 1 AND t.is_verified = 1 AND t.is_rejected = 0 AND t.is_reject_reason = 0"  :" "}
+  ${((value?.status == 'Not Verified')) 
+  ?   "AND t.is_shortlisted = 1 AND t.is_verified = 0 AND t.is_rejected = 1 AND t.is_reject_reason = 0 AND t.is_reject_reason = 0"  :" "}
+  ${((value?.status == 'Rejected')) 
+  ?   "AND t.is_submitted = 1 AND t.is_reject_reason = 1"  :" "}
+  ${((value?.status == 'Cancelled')) 
+  ?   "AND t.is_submitted = 1 AND t.is_cancelled_trf = 1"  :"AND t.is_cancelled_trf = 0 "}
+
+  ;`, 
+
+        
+      {
         type: QueryTypes.SELECT,
         bind: value
     })
