@@ -8,7 +8,7 @@ const getVolumeKnitsWovenSentOrders = async (value) => {
     'Placed' AS order_status,
     CASE 
                 WHEN $granularity = 'year' THEN TO_CHAR(DATE_TRUNC('year', o.created_date), 'YYYY')
-                WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', o.created_date), 'YYYY-Mon')
+                WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', o.created_date), 'YYYY-MM')
                 WHEN $granularity = 'week' THEN TO_CHAR(DATE_TRUNC('week', o.created_date), 'YYYY-MM-DD')
                 WHEN $granularity = 'day' THEN TO_CHAR(DATE_TRUNC('day', o.created_date), 'YYYY-MM-DD')
                 ELSE TO_CHAR(DATE_TRUNC($granularity, o.created_date), 'YYYY-MM-DD')
@@ -84,7 +84,7 @@ ${(value?.productType && value.productType > 0) ? " AND p.product_type_id = $pro
 GROUP BY 
     CASE 
                 WHEN $granularity = 'year' THEN TO_CHAR(DATE_TRUNC('year', o.created_date), 'YYYY')
-                WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', o.created_date), 'YYYY-Mon')
+                WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', o.created_date), 'YYYY-MM')
                 WHEN $granularity = 'week' THEN TO_CHAR(DATE_TRUNC('week', o.created_date), 'YYYY-MM-DD')
                 WHEN $granularity = 'day' THEN TO_CHAR(DATE_TRUNC('day', o.created_date), 'YYYY-MM-DD')
                 ELSE TO_CHAR(DATE_TRUNC($granularity, o.created_date), 'YYYY-MM-DD')
@@ -96,7 +96,7 @@ GROUP BY
             o.order_status,
             CASE 
                 WHEN $granularity = 'year' THEN TO_CHAR(DATE_TRUNC('year', o.created_date), 'YYYY')
-                WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', o.created_date), 'YYYY-Mon')
+                WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', o.created_date), 'YYYY-MM')
                 WHEN $granularity = 'week' THEN TO_CHAR(DATE_TRUNC('week', o.created_date), 'YYYY-MM-DD')
                 WHEN $granularity = 'day' THEN TO_CHAR(DATE_TRUNC('day', o.created_date), 'YYYY-MM-DD')
                 ELSE TO_CHAR(DATE_TRUNC($granularity, o.created_date), 'YYYY-MM-DD')
@@ -206,7 +206,7 @@ GROUP BY
          GROUP BY o.order_status,
             CASE 
                 WHEN $granularity = 'year' THEN TO_CHAR(DATE_TRUNC('year', o.created_date), 'YYYY')
-                WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', o.created_date), 'YYYY-Mon')
+                WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', o.created_date), 'YYYY-MM')
                 WHEN $granularity = 'week' THEN TO_CHAR(DATE_TRUNC('week', o.created_date), 'YYYY-MM-DD')
                 WHEN $granularity = 'day' THEN TO_CHAR(DATE_TRUNC('day', o.created_date), 'YYYY-MM-DD')
                 ELSE TO_CHAR(DATE_TRUNC($granularity, o.created_date), 'YYYY-MM-DD')
@@ -227,7 +227,7 @@ const getBirlaWiseCountSentOrders = async (value) => {
     p.product_classification,
     CASE 
         WHEN $granularity = 'year' THEN TO_CHAR(DATE_TRUNC('year', o.order_date), 'YYYY')
-        WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', o.order_date), 'YYYY-Mon')
+        WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', o.order_date), 'YYYY-MM')
         WHEN $granularity = 'day' THEN TO_CHAR(DATE_TRUNC('day', o.order_date), 'YYYY-MM-DD')
         ELSE TO_CHAR(DATE_TRUNC($granularity, o.order_date), 'YYYY-MM-DD')
     END AS time_bucket
@@ -278,7 +278,7 @@ const getBirlaWiseCountFulfilledSentOrders = async (value) => {
     p.product_classification,
     CASE 
         WHEN $granularity = 'year' THEN TO_CHAR(DATE_TRUNC('year', o.order_date), 'YYYY')
-        WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', o.order_date), 'YYYY-Mon')
+        WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', o.order_date), 'YYYY-MM')
         WHEN $granularity = 'day' THEN TO_CHAR(DATE_TRUNC('day', o.order_date), 'YYYY-MM-DD')
         ELSE TO_CHAR(DATE_TRUNC($granularity, o.order_date), 'YYYY-MM-DD')
     END AS time_bucket
@@ -329,7 +329,7 @@ const getBirlaWiseCountPartFulfilledSentOrders = async (value) => {
     p.product_classification,
     CASE 
         WHEN $granularity = 'year' THEN TO_CHAR(DATE_TRUNC('year', o.order_date), 'YYYY')
-        WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', o.order_date), 'YYYY-Mon')
+        WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', o.order_date), 'YYYY-MM')
         WHEN $granularity = 'day' THEN TO_CHAR(DATE_TRUNC('day', o.order_date), 'YYYY-MM-DD')
         ELSE TO_CHAR(DATE_TRUNC($granularity, o.order_date), 'YYYY-MM-DD')
     END AS time_bucket
@@ -380,7 +380,7 @@ const getBirlaWiseCountCancelledSentOrders = async (value) => {
     p.product_classification,
     CASE 
         WHEN $granularity = 'year' THEN TO_CHAR(DATE_TRUNC('year', o.order_date), 'YYYY')
-        WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', o.order_date), 'YYYY-Mon')
+        WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', o.order_date), 'YYYY-MM')
         WHEN $granularity = 'day' THEN TO_CHAR(DATE_TRUNC('day', o.order_date), 'YYYY-MM-DD')
         ELSE TO_CHAR(DATE_TRUNC($granularity, o.order_date), 'YYYY-MM-DD')
     END AS time_bucket
@@ -427,7 +427,7 @@ const getVolumeKnitsWovenReceviedOrders = async (value) => {
             o.order_status,
             CASE 
                 WHEN $granularity = 'year' THEN TO_CHAR(DATE_TRUNC('year', o.order_date), 'YYYY')
-                WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', o.order_date), 'YYYY-Mon')
+                WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', o.order_date), 'YYYY-MM')
                 WHEN $granularity = 'week' THEN TO_CHAR(DATE_TRUNC('week', o.order_date), 'YYYY-MM-DD')
                 WHEN $granularity = 'day' THEN TO_CHAR(DATE_TRUNC('day', o.order_date), 'YYYY-MM-DD')
                 ELSE TO_CHAR(DATE_TRUNC($granularity, o.order_date), 'YYYY-MM-DD')
@@ -510,7 +510,7 @@ const getVolumeKnitsWovenReceviedOrders = async (value) => {
         GROUP BY o.order_status,
             CASE 
                 WHEN $granularity = 'year' THEN TO_CHAR(DATE_TRUNC('year', o.order_date), 'YYYY')
-                WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', o.order_date), 'YYYY-Mon')
+                WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', o.order_date), 'YYYY-MM')
                 WHEN $granularity = 'week' THEN TO_CHAR(DATE_TRUNC('week', o.order_date), 'YYYY-MM-DD')
                 WHEN $granularity = 'day' THEN TO_CHAR(DATE_TRUNC('day', o.order_date), 'YYYY-MM-DD')
                 ELSE TO_CHAR(DATE_TRUNC($granularity, o.order_date), 'YYYY-MM-DD')
@@ -529,7 +529,7 @@ const getBirlaWiseCountReceivedOrders = async (value) => {
     p.product_classification,
     CASE 
         WHEN $granularity = 'year' THEN TO_CHAR(DATE_TRUNC('year', o.order_date), 'YYYY')
-        WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', o.order_date), 'YYYY-Mon')
+        WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', o.order_date), 'YYYY-MM')
         WHEN $granularity = 'day' THEN TO_CHAR(DATE_TRUNC('day', o.order_date), 'YYYY-MM-DD')
         ELSE TO_CHAR(DATE_TRUNC($granularity, o.order_date), 'YYYY-MM-DD')
     END AS time_bucket
