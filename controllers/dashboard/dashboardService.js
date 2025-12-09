@@ -125,10 +125,10 @@ const getSentOrdersRecords = async (results) => {
         }
     });
 
-    console.log('obj72', obj1)
+   // console.log('obj72', obj1)
    // console.log('obj73', obj73)
-    console.log('obj74-73', obj73)
-     console.log('obj74-2', obj73.pp_status.pending_qty)
+   // console.log('obj74-73', obj73)
+    // console.log('obj74-2', obj73.pp_status.pending_qty)
     const keyName = "Partially Fulfilled";
      obj1["Pending"] = {
         order_status: "Pending",
@@ -159,6 +159,7 @@ const getSentOrdersRecords = async (results) => {
         volume_na_pieces: (parseInt((obj74.pp_status && obj74.pp_status.pending_qty)?obj74.pp_status.pending_qty:0) + parseInt((obj1.Placed && obj1.Placed.volume_na_pieces)?obj1.Placed.volume_na_pieces:0)),
 
         volume_na_null: (parseInt((obj74.pp_status && obj74.pp_status.pending_qty)?obj74.pp_status.pending_qty:0) + parseInt((obj1.Placed && obj1.Placed.volume_na_null)?obj1.Placed.volume_na_null:0)),
+        description:'Pending Orders'
     };
 
     console.log('hhhhhhh',obj1)
@@ -181,6 +182,7 @@ const getSentOrdersRecords = async (results) => {
         volume_na_pieces: (parseInt((obj1.Fulfilled && obj1.Fulfilled.volume_na_pieces)?obj1.Fulfilled.volume_na_pieces:0)  + parseInt((obj74.pp_status && obj74.pp_status.total_received_qty)?obj74.pp_status.total_received_qty:0)),
 
         volume_na_null: (parseInt((obj1.Fulfilled && obj1.Fulfilled.volume_na_null)?obj1.Fulfilled.volume_na_null:0)  + parseInt((obj74.pp_status && obj74.pp_status.total_received_qty)?obj74.pp_status.total_received_qty:0)),
+        description:'fulfilled & Partially Fulfilled'
     };
 
     obj1["TotalPlaced"] = {
@@ -208,6 +210,7 @@ const getSentOrdersRecords = async (results) => {
         volume_na_pieces: (parseInt((obj1.Fulfilled && obj1.Fulfilled.volume_na_pieces)?obj1.Fulfilled.volume_na_pieces:0)  + parseInt((obj1[keyName] && obj1[keyName].volume_na_pieces)?obj1[keyName].volume_na_pieces:0) + parseInt((obj1.Placed && obj1.Placed.volume_na_pieces)?obj1.Placed.volume_na_pieces:0)),
 
         volume_na_null: (parseInt((obj1.Fulfilled && obj1.Fulfilled.volume_na_null)?obj1.Fulfilled.volume_na_null:0)  + parseInt((obj1[keyName] && obj1[keyName].volume_na_null)?obj1[keyName].volume_na_null:0) + parseInt((obj1.Placed && obj1.Placed.volume_na_null)?obj1.Placed.volume_na_null:0)),
+        description:'Placed Orders'
     };
 //    console.log('checking2',obj1)
   //  console.log('checking6',parseInt((obj1.Open && obj1.Open.total_knits) ? obj1.Open.total_knits : 0))
@@ -504,11 +507,11 @@ orders.forEach(
     groupedData[order_status].years[order_month] = {
       total_count: Number(total_count),
       total_knits: Number(total_knits),
-      knits_volume: Number(knits_volume),
+      knits_volume: knits_volume,
       total_woven: Number(total_woven),
-      woven_volume: Number(woven_volume),
+      woven_volume: woven_volume,
       total_na: Number(total_na),
-      volume_na: Number(volume_na)
+      volume_na: volume_na
     };
 
     if (order_status === "Placed") {
@@ -707,6 +710,7 @@ Object.keys(groupedDataBirlaWise).forEach(order_status => {
 delete orderStatusCount["Partially Fulfilled"];
 delete orderStatusCount["open"];
 delete orderStatusCount["totalOrder"];
+orderStatusCount["cancelled"]['description'] = 'Cancelled Orders'
 //delete orderStatusCount["placed"];
 
 const orderedKeys = ["placed", "fulfilled & Partially Fulfilled", "pending", "cancelled"];
@@ -878,6 +882,7 @@ const getReceivedOrdersRecords = async (results) => {
          volume_na_pieces: (parseInt((obj74.pp_status && obj74.pp_status.pending_qty)?obj74.pp_status.pending_qty:0) + parseInt((obj1.Placed && obj1.Placed.volume_na_pieces)?obj1.Placed.volume_na_pieces:0)),
  
          volume_na_null: (parseInt((obj74.pp_status && obj74.pp_status.pending_qty)?obj74.pp_status.pending_qty:0) + parseInt((obj1.Placed && obj1.Placed.volume_na_null)?obj1.Placed.volume_na_null:0)),
+         description: 'Pending Orders'
      };
  
      console.log('hhhhhhh',obj1)
@@ -900,6 +905,7 @@ const getReceivedOrdersRecords = async (results) => {
          volume_na_pieces: (parseInt((obj1.Fulfilled && obj1.Fulfilled.volume_na_pieces)?obj1.Fulfilled.volume_na_pieces:0)  + parseInt((obj74.pp_status && obj74.pp_status.total_received_qty)?obj74.pp_status.total_received_qty:0)),
  
          volume_na_null: (parseInt((obj1.Fulfilled && obj1.Fulfilled.volume_na_null)?obj1.Fulfilled.volume_na_null:0)  + parseInt((obj74.pp_status && obj74.pp_status.total_received_qty)?obj74.pp_status.total_received_qty:0)),
+         description: 'fulfilled & Partially Fulfilled'
      };
  
      obj1["TotalReceived"] = {
@@ -927,6 +933,7 @@ const getReceivedOrdersRecords = async (results) => {
          volume_na_pieces: (parseInt((obj1.Fulfilled && obj1.Fulfilled.volume_na_pieces)?obj1.Fulfilled.volume_na_pieces:0)  + parseInt((obj1[keyName] && obj1[keyName].volume_na_pieces)?obj1[keyName].volume_na_pieces:0) + parseInt((obj1.Placed && obj1.Placed.volume_na_pieces)?obj1.Placed.volume_na_pieces:0)),
  
          volume_na_null: (parseInt((obj1.Fulfilled && obj1.Fulfilled.volume_na_null)?obj1.Fulfilled.volume_na_null:0)  + parseInt((obj1[keyName] && obj1[keyName].volume_na_null)?obj1[keyName].volume_na_null:0) + parseInt((obj1.Placed && obj1.Placed.volume_na_null)?obj1.Placed.volume_na_null:0)),
+         description: 'TotalReceived'
      };
  
      
@@ -1420,6 +1427,7 @@ const getReceivedOrdersRecords = async (results) => {
  delete orderStatusCount["Partially Fulfilled"];
  delete orderStatusCount["open"];
  delete orderStatusCount["totalOrder"];
+ orderStatusCount["cancelled"]['description'] = 'Cancelled Orders'
  //delete orderStatusCount["placed"];
  
  const orderedKeys = ["received", "fulfilled & Partially Fulfilled", "pending", "cancelled"];

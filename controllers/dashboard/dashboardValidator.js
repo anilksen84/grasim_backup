@@ -10,28 +10,29 @@ const productIdValidator = Joi.object().keys({
 
 const sendOrdersValidator = Joi.object().keys({
     companyId: Joi.number().required(),
-    granularity: Joi.string().allow("", null),
-    fromDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default(""),
-    toDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default(""),
-    productClassification: Joi.string().allow('').trim(),
-    blendPercentage: Joi.number().allow(""),
-    supplierType: Joi.number().allow(""),
-    supplierName: Joi.string().allow("").trim(),
-    birlaFibreName: Joi.string().allow("").trim(),
-    productType: Joi.number().allow(""),
+    granularity: Joi.string().allow("", null).required(),
+    fromDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default("").required(),
+    toDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default("").required(),
+    productClassification: Joi.string().allow('').trim().required(),
+    blendPercentage: Joi.number().allow("").required(),
+    supplierType: Joi.number().allow("").required(),
+    supplierName: Joi.string().allow("").trim().required(),
+    birlaFibreName: Joi.string().allow("").trim().required(),
+    productType: Joi.number().allow("").required(),
 }).options({ abortEarly: false })
 
 const receviedOrdersValidator = Joi.object().keys({
     companyId: Joi.number().required(),
-    granularity: Joi.string().allow("", null),
-    fromDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default(""),
-    toDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default(""),
-    productClassification: Joi.string().allow('').trim(),
-    blendPercentage: Joi.number().allow(""),
-    supplierType: Joi.number().allow(""),
-    supplierName: Joi.string().allow("").trim(),
-    birlaFibreName: Joi.string().allow("").trim(),
-    productType: Joi.number().allow(""),
+    companyTypeId: Joi.number().required(),
+    granularity: Joi.string().allow("", null).required(),
+    fromDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default("").required(),
+    toDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default("").required(),
+    productClassification: Joi.string().allow('').trim().required(),
+    blendPercentage: Joi.number().allow("").required(),
+    supplierType: Joi.number().allow("").required(),
+    supplierName: Joi.string().allow("").trim().required(),
+    birlaFibreName: Joi.string().allow("").trim().required(),
+    productType: Joi.number().allow("").required(),
 }).options({ abortEarly: false })
 
 const dispatchedShipmentsValidator = Joi.object().keys({

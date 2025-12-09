@@ -18,15 +18,15 @@ const getVolumeKnitsWovenSentOrders = async (value) => {
     COUNT(DISTINCT o.order_id) AS total_count,
 
     COUNT(*) FILTER (
-        WHERE p.product_classification = 'Knit' AND op.is_deleted = 0
+        WHERE p.product_classification = 'Knit' AND op.is_deleted = 0 
         ${value?.productClassification ? "AND p.product_classification = $productClassification" : ""}
     ) AS total_knits,
 
     SUM(
         CASE 
-            WHEN op.is_deleted = 0 AND p.product_classification = 'Knit'
+            WHEN op.is_deleted = 0 AND p.product_classification = 'Knit' and op.product_uom = 'kg'
             ${value?.productClassification ? "AND p.product_classification = $productClassification" : ""}
-            THEN op.product_qty ELSE 0
+            THEN op.product_qty/1000 ELSE 0
         END
     ) AS knits_volume,
 
@@ -37,7 +37,7 @@ const getVolumeKnitsWovenSentOrders = async (value) => {
 
     SUM(
         CASE 
-            WHEN op.is_deleted = 0 AND p.product_classification = 'Woven'
+            WHEN op.is_deleted = 0 AND p.product_classification = 'Woven' and op.product_uom = 'Meter'
             ${value?.productClassification ? "AND p.product_classification = $productClassification" : ""}
             THEN op.product_qty ELSE 0
         END
@@ -115,10 +115,10 @@ GROUP BY
              SUM(
                 CASE 
                     WHEN op.is_deleted = 0 
-                         AND p.product_classification = 'Knit' and o.order_status = 'Fulfilled'
+                         AND p.product_classification = 'Knit' and o.order_status = 'Fulfilled' and op.product_uom = 'kg'
                          ${value?.productClassification ? "AND p.product_classification = $productClassification" : ""}
                          
-                    THEN op.product_qty
+                    THEN op.product_qty/1000
                     
                     WHEN op.is_deleted = 0 
                     AND p.product_classification = 'Knit' and o.order_status = 'Partially Fulfilled'
@@ -141,12 +141,12 @@ GROUP BY
             SUM(
                 CASE 
                     WHEN op.is_deleted = 0 
-                         AND p.product_classification = 'Woven' and o.order_status = 'Fulfilled'
+                         AND p.product_classification = 'Woven' and o.order_status = 'Fulfilled' and op.product_uom = 'Meter'
                          ${value?.productClassification ? "AND p.product_classification = $productClassification" : ""}
                     THEN op.product_qty
                    
                     WHEN op.is_deleted = 0 
-                    AND p.product_classification = 'Woven' and o.order_status = 'Partially Fulfilled'
+                    AND p.product_classification = 'Woven' and o.order_status = 'Partially Fulfilled' and op.product_uom = 'Meter'
                     ${value?.productClassification ? "AND p.product_classification = $productClassification" : ""}
                         THEN (select SUM(sp.product_qty_received)from shipment_product sp JOIN order_shipments os
                         ON os.shipment_id = sp.shipment_id where os.order_id = o.order_id and sp.is_deleted = 0)

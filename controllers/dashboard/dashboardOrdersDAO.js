@@ -17,8 +17,15 @@ const getReceivedOrderknitsStatus = async (value) => {
    -- COUNT(DISTINCT co.order_id) FILTER (WHERE co.classification = 'NA') AS total_na,
     SUM(
         CASE 
-            WHEN p.product_classification = 'Knit' AND op.is_deleted = 0
-            THEN op.product_qty
+        WHEN p.product_classification = 'Knit' 
+        AND op.is_deleted = 0 
+        AND $companyTypeId = 5
+        THEN op.product_qty
+
+        WHEN p.product_classification = 'Knit' 
+                AND op.is_deleted = 0 
+                AND $companyTypeId != 5
+        THEN op.product_qty / 1000
             ELSE 0
         END
     ) AS knits_volume
@@ -259,10 +266,15 @@ const getReceivedOrderWovenStatus = async (value) => {
    -- COUNT(DISTINCT co.order_id) FILTER (WHERE co.classification = 'NA') AS total_na,
     SUM(
         CASE 
-        WHEN p.product_classification = 'Woven' and co.order_status = 'Partially Fulfilled'
-                   
-           
-            THEN op.product_qty
+        WHEN p.product_classification = 'Knit' 
+            AND op.is_deleted = 0 
+            AND $companyTypeId = 5
+        THEN op.product_qty
+
+        WHEN p.product_classification = 'Knit' 
+                AND op.is_deleted = 0 
+                AND $companyTypeId != 5
+        THEN op.product_qty / 1000
             ELSE 0
         END
     ) AS woven_volume
