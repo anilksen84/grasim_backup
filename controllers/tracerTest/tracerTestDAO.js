@@ -2816,7 +2816,7 @@ const checkPlanteName = async (value) => {
   return await sequelize.query(`Select fpm.birla_fibre_id,fpm.plant_id,p.plant_name,fpm.start_date,fpm.end_date from fibre_plant_mapping fpm
   join plant_name p on fpm.plant_id=p.plant_id
   where fpm.birla_fibre_id = $birlaFibreId and fpm.visible_to = $brandType and (fpm.start_date <= $createdDate OR fpm.start_date <= $modifiedDate) AND (fpm.is_active = 1 OR fpm.end_date >= $createdDate OR fpm.end_date >= $modifiedDate) 
-  ORDER BY fpm.start_date desc limit 1`,
+  AND fpm.is_deleted = 0 ORDER BY fpm.start_date desc limit 1`,
 {
   bind: value,
   type: QueryTypes.SELECT
