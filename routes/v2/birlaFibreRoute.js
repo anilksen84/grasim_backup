@@ -8,6 +8,6 @@ birlaFibre.use(authHandler.checkTokenValidation)
 birlaFibre.get("/", birlaFibreController.getBirlaFibres)
 birlaFibre.post("/", authHandler.checkAdmin, birlaFibreController.createBirlaFibre)
 birlaFibre.patch("/:id", authHandler.checkAdmin, birlaFibreController.updateBirlaFibreStatus)
-birlaFibre.get('/mapping', authHandler.checkAdmin, birlaFibreController.getFibrePulpMappings) //to get the fibre pulp mapping list for admin
+//birlaFibre.get('/mapping', authHandler.checkAdmin, birlaFibreController.getFibrePulpMappings) //to get the fibre pulp mapping list for admin
 
 export default birlaFibre
