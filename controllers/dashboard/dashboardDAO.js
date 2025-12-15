@@ -2078,7 +2078,7 @@ ${((value?.status === ''))
       ` AND t.company_key_id = ANY (STRING_TO_ARRAY($supplierName::VARCHAR, ',')::INT[])` : ""}
     ${(value?.birlaFibreName && value.birlaFibreName !== '') ? 
       ` AND t.birla_fibre = ANY (STRING_TO_ARRAY($birlaFibreName::VARCHAR, ','))` : ""}
-    AND t.is_submitted = 1 AND t.is_verified = 0 AND t.is_rejected = 0 AND t.is_reject_reason = 0
+    AND t.is_submitted = 1 
   GROUP BY trf_period, t.birla_fibre
 `
 : " "}
