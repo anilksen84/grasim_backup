@@ -59,13 +59,13 @@ const geoValidator = Joi.object().keys({
 
 const tracerTestValidator = Joi.object().keys({
     companyId: Joi.number().required(),
-    fromDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default(""),
-    toDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default(""),
+    fromDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default("").required(),
+    toDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default("").required(),
     granularity : Joi.string().required().trim(),
-    supplierType: Joi.number().allow(""),
-    supplierName: Joi.string().allow("").trim(),
-    birlaFibreName: Joi.string().allow("").trim(),
-    status: Joi.string().allow("").trim(),
+    supplierType: Joi.number().allow("").required(),
+    supplierName: Joi.string().allow("").trim().required(),
+    birlaFibreName: Joi.string().allow("").trim().required(),
+    status: Joi.string().allow("").trim().required(),
 }).options({ abortEarly: false })
 
 export default {
