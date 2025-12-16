@@ -10,6 +10,7 @@ const productIdValidator = Joi.object().keys({
 
 const sendOrdersValidator = Joi.object().keys({
     companyId: Joi.number().required(),
+    companyTypeId: Joi.number().required(),
     granularity: Joi.string().allow("", null).required(),
     fromDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default("").required(),
     toDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default("").required(),
@@ -44,6 +45,8 @@ const dispatchedShipmentsValidator = Joi.object().keys({
     supplierType: Joi.number().allow(""),
     supplierName: Joi.string().allow("").trim(),
     birlaFibreName: Joi.string().allow("").trim(),
+    granularity: Joi.string().allow("", null).required(),
+    productType: Joi.number().allow("").required(),
 }).options({ abortEarly: false })
 
 const geoValidator = Joi.object().keys({

@@ -16,7 +16,7 @@ import GeoDashboardDTOMapper from "../../utils/dtoMapper/GeoDashoardDTOMapper.js
 
 
 const getSentOrdersRecords = async (results) => {
-   // console.log('results',results)
+    console.log('results',results)
     if(results?.blendPercentage == ''){
         results.blendPercentage = 0
     }
@@ -43,6 +43,9 @@ const getSentOrdersRecords = async (results) => {
     const birlaWiseWovenCount = (results?.productClassification == 'Knit') ? [] : await dashboardDAO.birlaFibreWiseWovenCountSentOrders(results)
     const birlaWiseFullfilledWovenCount = (results?.productClassification == 'Knit') ? [] : await dashboardDAO.birlaFibreWiseWovenFulfilledCountSentOrders(results)
     const birlaWisePPWovenCount = (results?.productClassification == 'Knit') ? [] : await dashboardDAO.birlaFibreWiseWovenppCountSentOrders(results)
+
+    const spnrKgMtrCount = (results?.companyTypeId == 2) ? await dashboardOrdersDAO.spinnerKgMeterCountSentOrders(results) : []
+    const spnrKgMtrPPCount = (results?.companyTypeId == 2) ? await dashboardOrdersDAO.spinnerKgMeterVolumnPPSentOrders(results) : []
    // const birlaWiseCancelledWovenCount = (results?.productClassification == 'Knit') ? [] : await dashboardDAO.birlaFibreWiseWovenCancelledCountSentOrders(results)
    // const getTopBuyerNames = await dashboardDAO.getTopBuyerNames(results)
    // const getTopSupplierNames = await dashboardDAO.getTopSupplierNames(results)
@@ -83,6 +86,18 @@ const getSentOrdersRecords = async (results) => {
         acc[curr.order_status] = curr;
         return acc;
     }, {});
+
+    const obj75 = spnrKgMtrCount.reduce((acc, curr) => {
+        acc[curr.order_status] = curr;
+        return acc;
+    }, {});
+
+    const obj76 = spnrKgMtrPPCount.reduce((acc, curr) => {
+        acc[curr.order_status] = curr;
+        return acc;
+    }, {});
+
+
 
     console.log('weHere',obj71)
 
@@ -125,7 +140,7 @@ const getSentOrdersRecords = async (results) => {
         }
     });
 
-   // console.log('obj72', obj1)
+    console.log('obj75', obj75)
    // console.log('obj73', obj73)
    // console.log('obj74-73', obj73)
     // console.log('obj74-2', obj73.pp_status.pending_qty)
@@ -159,10 +174,23 @@ const getSentOrdersRecords = async (results) => {
         volume_na_pieces: (parseInt((obj74.pp_status && obj74.pp_status.pending_qty)?obj74.pp_status.pending_qty:0) + parseInt((obj1.Placed && obj1.Placed.volume_na_pieces)?obj1.Placed.volume_na_pieces:0)),
 
         volume_na_null: (parseInt((obj74.pp_status && obj74.pp_status.pending_qty)?obj74.pp_status.pending_qty:0) + parseInt((obj1.Placed && obj1.Placed.volume_na_null)?obj1.Placed.volume_na_null:0)),
+
+        total_kg_spg: (parseInt((obj76[keyName] && obj76[keyName].kg_count)?obj76[keyName].kg_count:0) + parseInt((obj75.Placed && obj75.Placed.kg_count)?obj75.Placed.kg_count:0)),
+
+        total_mtr_spg: (parseInt((obj76[keyName] && obj76[keyName].mtr_count)?obj76[keyName].mtr_count:0) + parseInt((obj75.Placed && obj75.Placed.mtr_count)?obj75.Placed.mtr_count:0)),
+        
+        total_pcs_spg: (parseInt((obj76[keyName] && obj76[keyName].pcs_count)?obj76[keyName].pcs_count:0) + parseInt((obj75.Placed && obj75.Placed.pcs_count)?obj75.Placed.pcs_count:0)),
+
+        total_kg_volume_spg: (parseInt((obj75[keyName] && obj75[keyName].kg_volume)?obj75[keyName].kg_volume:0) + parseInt((obj75.Placed && obj75.Placed.kg_volume)?obj75.Placed.kg_volume:0) + parseInt((obj75.Fulfilled && obj75.Fulfilled.kg_volume)?obj75.Fulfilled.kg_volume:0)) - (parseInt((obj75.Fulfilled && obj75.Fulfilled.kg_volume)?obj75.Fulfilled.kg_volume:0) + parseInt((obj76[keyName] && obj76[keyName].received_qty_kg)?obj76[keyName].received_qty_kg:0)),
+
+        total_mtr_volume_spg:(parseInt((obj75[keyName] && obj75[keyName].mtr_volume)?obj75[keyName].mtr_volume:0) + parseInt((obj75.Placed && obj75.Placed.mtr_volume)?obj75.Placed.mtr_volume:0) + parseInt((obj75.Fulfilled && obj75.Fulfilled.mtr_volume)?obj75.Fulfilled.mtr_volume:0)) - (parseInt((obj75.Fulfilled && obj75.Fulfilled.mtr_volume)?obj75.Fulfilled.mtr_volume:0) + parseInt((obj76[keyName] && obj76[keyName].received_qty_mtr)?obj76[keyName].received_qty_mtr:0)),
+
+        total_mtr_volume_spg: (parseInt((obj75[keyName] && obj75[keyName].pcs_volume)?obj75[keyName].pcs_volume:0) + parseInt((obj75.Placed && obj75.Placed.pcs_volume)?obj75.Placed.pcs_volume:0) + parseInt((obj75.Fulfilled && obj75.Fulfilled.pcs_volume)?obj75.Fulfilled.pcs_volume:0)) - (parseInt((obj75.Fulfilled && obj75.Fulfilled.pcs_volume)?obj75.Fulfilled.pcs_volume:0) + parseInt((obj76[keyName] && obj76[keyName].received_qty_pcs)?obj76[keyName].received_qty_pcs:0)),
+
         description:'Pending Orders'
     };
 
-    console.log('hhhhhhh',obj1)
+    //console.log('hhhhhhh',obj1)
 
     obj1["TotalFulfilled"] = {
         order_status: "fulfilled & Partially Fulfilled",
@@ -182,7 +210,21 @@ const getSentOrdersRecords = async (results) => {
         volume_na_pieces: (parseInt((obj1.Fulfilled && obj1.Fulfilled.volume_na_pieces)?obj1.Fulfilled.volume_na_pieces:0)  + parseInt((obj74.pp_status && obj74.pp_status.total_received_qty)?obj74.pp_status.total_received_qty:0)),
 
         volume_na_null: (parseInt((obj1.Fulfilled && obj1.Fulfilled.volume_na_null)?obj1.Fulfilled.volume_na_null:0)  + parseInt((obj74.pp_status && obj74.pp_status.total_received_qty)?obj74.pp_status.total_received_qty:0)),
-        description:'fulfilled & Partially Fulfilled'
+       // kg_count_spg:(parseInt((obj1.Fulfilled && obj1.Fulfilled.woven_volume)?obj1.Fulfilled.woven_volume:0)  + parseInt((obj73.pp_status && obj73.pp_status.total_received_qty)?obj73.pp_status.total_received_qty:0) )
+       
+       total_kg_spg: (parseInt((obj75.Fulfilled && obj75.Fulfilled.kg_count)?obj75.Fulfilled.kg_count:0)  + parseInt((obj75[keyName] && obj75[keyName].kg_count)?obj75[keyName].kg_count:0) + parseInt((obj75.Placed && obj75.Placed.kg_count)?obj75.Placed.kg_count:0)),
+
+       total_mtr_spg: (parseInt((obj75.Fulfilled && obj75.Fulfilled.mtr_count)?obj75.Fulfilled.mtr_count:0)  + parseInt((obj75[keyName] && obj75[keyName].mtr_count)?obj75[keyName].mtr_count:0) + parseInt((obj75.Placed && obj75.Placed.mtr_count)?obj75.Placed.mtr_count:0)),
+       
+       total_pcs_spg: (parseInt((obj75.Fulfilled && obj75.Fulfilled.pcs_count)?obj75.Fulfilled.pcs_count:0)  + parseInt((obj75[keyName] && obj75[keyName].pcs_count)?obj75[keyName].pcs_count:0) + parseInt((obj75.Placed && obj75.Placed.pcs_count)?obj75.Placed.pcs_count:0)),
+
+       total_kg_volume_spg: (parseInt((obj75.Fulfilled && obj75.Fulfilled.kg_volume)?obj75.Fulfilled.kg_volume:0)  + parseInt((obj75[keyName] && obj75[keyName].kg_volume)?obj75[keyName].kg_volume:0) + parseInt((obj75.Placed && obj75.Placed.kg_volume)?obj75.Placed.kg_volume:0)),
+
+       total_mtr_volume_spg: (parseInt((obj75.Fulfilled && obj75.Fulfilled.mtr_volume)?obj75.Fulfilled.mtr_volume:0)  + parseInt((obj75[keyName] && obj75[keyName].mtr_volume)?obj75[keyName].mtr_volume:0) + parseInt((obj75.Placed && obj75.Placed.mtr_volume)?obj75.Placed.mtr_volume:0)),
+
+       total_mtr_volume_spg: (parseInt((obj75.Fulfilled && obj75.Fulfilled.pcs_volume)?obj75.Fulfilled.pcs_volume:0)  + parseInt((obj75[keyName] && obj75[keyName].pcs_volume)?obj75[keyName].pcs_volume:0) + parseInt((obj75.Placed && obj75.Placed.pcs_volume)?obj75.Placed.pcs_volume:0)),
+
+       description:'fulfilled & Partially Fulfilled'
     };
 
     obj1["TotalPlaced"] = {
@@ -210,6 +252,20 @@ const getSentOrdersRecords = async (results) => {
         volume_na_pieces: (parseInt((obj1.Fulfilled && obj1.Fulfilled.volume_na_pieces)?obj1.Fulfilled.volume_na_pieces:0)  + parseInt((obj1[keyName] && obj1[keyName].volume_na_pieces)?obj1[keyName].volume_na_pieces:0) + parseInt((obj1.Placed && obj1.Placed.volume_na_pieces)?obj1.Placed.volume_na_pieces:0)),
 
         volume_na_null: (parseInt((obj1.Fulfilled && obj1.Fulfilled.volume_na_null)?obj1.Fulfilled.volume_na_null:0)  + parseInt((obj1[keyName] && obj1[keyName].volume_na_null)?obj1[keyName].volume_na_null:0) + parseInt((obj1.Placed && obj1.Placed.volume_na_null)?obj1.Placed.volume_na_null:0)),
+
+        total_kg_spg: (parseInt((obj75.Fulfilled && obj75.Fulfilled.kg_count)?obj75.Fulfilled.kg_count:0)  + parseInt((obj75[keyName] && obj75[keyName].kg_count)?obj75[keyName].kg_count:0) + parseInt((obj75.Placed && obj75.Placed.kg_count)?obj75.Placed.kg_count:0)),
+
+        total_mtr_spg: (parseInt((obj75.Fulfilled && obj75.Fulfilled.mtr_count)?obj75.Fulfilled.mtr_count:0)  + parseInt((obj75[keyName] && obj75[keyName].mtr_count)?obj75[keyName].mtr_count:0) + parseInt((obj75.Placed && obj75.Placed.mtr_count)?obj75.Placed.mtr_count:0)),
+        
+        total_pcs_spg: (parseInt((obj75.Fulfilled && obj75.Fulfilled.pcs_count)?obj75.Fulfilled.pcs_count:0)  + parseInt((obj75[keyName] && obj75[keyName].pcs_count)?obj75[keyName].pcs_count:0) + parseInt((obj75.Placed && obj75.Placed.pcs_count)?obj75.Placed.pcs_count:0)),
+
+        total_kg_volume_spg: (parseInt((obj75.Fulfilled && obj75.Fulfilled.kg_volume)?obj75.Fulfilled.kg_volume:0)  + parseInt((obj75[keyName] && obj75[keyName].kg_volume)?obj75[keyName].kg_volume:0) + parseInt((obj75.Placed && obj75.Placed.kg_volume)?obj75.Placed.kg_volume:0)),
+
+        total_mtr_volume_spg: (parseInt((obj75.Fulfilled && obj75.Fulfilled.mtr_volume)?obj75.Fulfilled.mtr_volume:0)  + parseInt((obj75[keyName] && obj75[keyName].mtr_volume)?obj75[keyName].mtr_volume:0) + parseInt((obj75.Placed && obj75.Placed.mtr_volume)?obj75.Placed.mtr_volume:0)),
+
+        total_mtr_volume_spg: (parseInt((obj75.Fulfilled && obj75.Fulfilled.pcs_volume)?obj75.Fulfilled.pcs_volume:0)  + parseInt((obj75[keyName] && obj75[keyName].pcs_volume)?obj75[keyName].pcs_volume:0) + parseInt((obj75.Placed && obj75.Placed.pcs_volume)?obj75.Placed.pcs_volume:0)),
+
+       
         description:'Placed Orders'
     };
 //    console.log('checking2',obj1)
@@ -710,9 +766,16 @@ Object.keys(groupedDataBirlaWise).forEach(order_status => {
 delete orderStatusCount["Partially Fulfilled"];
 delete orderStatusCount["open"];
 delete orderStatusCount["totalOrder"];
-orderStatusCount["cancelled"]['description'] = 'Cancelled Orders'
-//delete orderStatusCount["placed"];
 
+
+orderStatusCount["cancelled"]['total_kg_spg'] = (parseInt((obj75.Cancelled && obj75.Cancelled.kg_count)?obj75.Cancelled.kg_count:0));
+orderStatusCount["cancelled"]['total_mtr_spg'] = (parseInt((obj75.Cancelled && obj75.Cancelled.mtr_count)?obj75.Cancelled.mtr_count:0));       
+orderStatusCount["cancelled"]['total_pcs_spg'] = (parseInt((obj75.Cancelled && obj75.Cancelled.pcs_count)?obj75.Cancelled.pcs_count:0));
+orderStatusCount["cancelled"]['total_kg_volume_spg'] = (parseInt((obj75.Cancelled && obj75.Cancelled.kg_volume)?obj75.Cancelled.kg_volume:0));
+orderStatusCount["cancelled"]['total_mtr_volume_spg'] = (parseInt((obj75.Cancelled && obj75.Cancelled.mtr_volume)?obj75.Cancelled.mtr_volume:0));
+orderStatusCount["cancelled"]['total_pcs_volume_spg'] = (parseInt((obj75.Cancelled && obj75.Cancelled.pcs_volume)?obj75.Fulfilled.pcs_volume:0));
+//delete orderStatusCount["placed"];
+orderStatusCount["cancelled"]['description'] = 'Cancelled Orders'
 const orderedKeys = ["placed", "fulfilled & Partially Fulfilled", "pending", "cancelled"];
 
 const reorderedSentOrderCount = {};
@@ -1775,6 +1838,10 @@ const getDispatchedShipmentsRecords = async (results) => {
     const birlaWiseCount = await dashboardDAO.birlaFibreWiseCountDispatchedShipments(results)
     const birlaWiseWovenCount = (results?.productClassification == 'Knit') ? [] : await dashboardDAO.birlaFibreWiseWovenCountDispatchedShipments(results)
     const birlawiseKnitsCount = (results?.productClassification == 'Woven') ? [] : await dashboardDAO.birlaFibreWiseKnitCountDispatchedShipments(results)
+    const totalNaStatus = await dashboardDAO.getDispatchShipmentsNaStatus(results)
+
+    //console.log('getTotalDispatchedShipments',getTotalDispatchedShipments)
+    //console.log('totalKnitsStatus',totalKnitsStatus)
     const obj7 = getTotalDispatchedShipments.reduce((acc, curr) => {
         acc[curr.status] = curr;
         return acc;
@@ -1810,6 +1877,11 @@ const getDispatchedShipmentsRecords = async (results) => {
         return acc;
     }, {});
 
+    const obj11 = totalNaStatus.reduce((acc, curr) => {
+        acc[curr.status] = curr;
+        return acc;
+    }, {});
+
     Object.keys(obj1).forEach(key => {
         if (obj7[key]) {
             obj7[key] = { ...obj7[key], ...obj1[key] };
@@ -1831,6 +1903,14 @@ const getDispatchedShipmentsRecords = async (results) => {
             obj7[key] = { ...obj7[key], ...obj3[key] };
         } else {
             obj7[key] = obj3[key];
+        }
+    });
+
+    Object.keys(obj11).forEach(key => {
+        if (obj7[key]) {
+            obj7[key] = { ...obj7[key], ...obj11[key] };
+        } else {
+            obj7[key] = obj11[key];
         }
     });
 
@@ -1889,7 +1969,7 @@ const getDispatchedShipmentsRecords = async (results) => {
         }
     });
 
-
+//console.log('obj7',obj7)
     const shipmentDTO = Object.values(obj7).map(ship => new shipmentStatusMapper().map(ship));
     const birlaCountDTO = Object.values(obj4).map(birla => new birlaWiseCountMapper().map(birla));
     const birlaKnitCountDTO = Object.values(obj5).map(birla => new birlaWiseCountMapper().map(birla));
@@ -1918,8 +1998,14 @@ const getDispatchedShipmentsRecords = async (results) => {
         return acc;
       }, {});
 
+      shipmentStatusCount['totalDispatchedShipments']['description'] = 'totalDispatchedShipments';
+      shipmentStatusCount['acceptedShipments']['description'] = 'acceptedShipments';
+      shipmentStatusCount['shippedShipments']['description'] = 'shippedShipments';
+      shipmentStatusCount['cancelled']['description'] = 'cancelled';
+      shipmentStatusCount['rejected']['description'] = 'rejected';
+
     return {
-        totalShipments:shipmentStatusCount,
+        cardData:shipmentStatusCount,
         birlaWiseCount:birlaStatusCount,
         birlawiseKnitsCount:birlaKnitStatusCount,
         birlaWiseWovenCount:birlaWovenStatusCount,

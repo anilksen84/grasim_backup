@@ -22,31 +22,31 @@ const imageSrc = `data:image/png;base64,${imageAsBase64}`;
 // console.log(logoPath, "chchchch")
 
 // For local
-// const emailHost = process.env.EMAIL_HOST || 'localhost'
-// const emailPort = process.env.EMAIL_PORT || 1025
+const emailHost = process.env.EMAIL_HOST || 'localhost'
+const emailPort = process.env.EMAIL_PORT || 1025
 
 // Fo prod and UAT
-const emailHost = process.env.EMAIL_HOST
-const emailPort = process.env.EMAIL_PORT
+// const emailHost = process.env.EMAIL_HOST
+// const emailPort = process.env.EMAIL_PORT
 
 // For local
-// CREATING A TRANSPORT USING NODE MAILER AND ADDING CREDENTIALS
-// const transport = nodemailer.createTransport({
+//CREATING A TRANSPORT USING NODE MAILER AND ADDING CREDENTIALS
+const transport = nodemailer.createTransport({
 
-//     host: emailHost,
-//     port: emailPort,
+    host: emailHost,
+    port: emailPort,
 
-// });
+});
 
 //For prod
-const transport = nodemailer.createTransport({
-    host: process.env.EMAIL_HOST,
-    port: process.env.EMAIL_PORT,
-    auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASSWORD
-    }
-});
+// const transport = nodemailer.createTransport({
+//     host: process.env.EMAIL_HOST,
+//     port: process.env.EMAIL_PORT,
+//     auth: {
+//         user: process.env.EMAIL_USER,
+//         pass: process.env.EMAIL_PASSWORD
+//     }
+// });
 
 // FUNCTION TO SEND EMAIL
 const sendEmail = async (data) => {

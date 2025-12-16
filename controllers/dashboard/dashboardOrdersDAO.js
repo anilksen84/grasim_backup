@@ -22,7 +22,7 @@ const getReceivedOrderknitsStatus = async (value) => {
         AND $companyTypeId = 5
         THEN op.product_qty
 
-        WHEN p.product_classification = 'Knit' 
+        WHEN p.product_classification = 'Knit' and op.product_uom = 'kg'
                 AND op.is_deleted = 0 
                 AND $companyTypeId != 5
         THEN op.product_qty / 1000
@@ -131,14 +131,14 @@ const getReceivedOrderNaStatus = async (value) => {
                 p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
             ) AND op.is_deleted = 0
               AND op.product_uom = 'kg'
-            THEN op.product_qty
+            THEN op.product_qty/1000
 		
 		WHEN (
                 p.product_classification IS NULL OR 
                 p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
             ) AND op.is_deleted = 0
               AND op.product_uom = 'Metric Ton'
-            THEN op.product_qty * 1000
+            THEN op.product_qty 
             ELSE 0
         END
     ) AS volume_na_KG,
@@ -264,20 +264,15 @@ const getReceivedOrderWovenStatus = async (value) => {
    -- COUNT(DISTINCT co.order_id) FILTER (WHERE co.classification = 'Woven') AS total_woven,
     COUNT(*) FILTER (WHERE p.product_classification = 'Woven' AND op.is_deleted = 0) AS total_woven,
    -- COUNT(DISTINCT co.order_id) FILTER (WHERE co.classification = 'NA') AS total_na,
-    SUM(
-        CASE 
-        WHEN p.product_classification = 'Knit' 
-            AND op.is_deleted = 0 
-            AND $companyTypeId = 5
+   SUM(
+    CASE 
+    WHEN p.product_classification = 'Woven' 
+               
+       
         THEN op.product_qty
-
-        WHEN p.product_classification = 'Knit' 
-                AND op.is_deleted = 0 
-                AND $companyTypeId != 5
-        THEN op.product_qty / 1000
-            ELSE 0
-        END
-    ) AS woven_volume
+        ELSE 0
+    END
+) AS woven_volume
 FROM (
     SELECT 
         o.order_id,
@@ -2228,6 +2223,398 @@ GROUP BY p.birla_fibre_name;
     })
 }
 
+
+const spinnerKgMeterCountSentOrders = async (value) => {
+    return await sequelize.query(`SELECT 
+    co.order_status,
+	SUM(
+    CASE 
+        WHEN LOWER(p.product_uom) = 'kg' THEN 1
+		WHEN LOWER(p.product_uom) = 'Metric ton' THEN 1
+        ELSE 0
+    END
+) AS kg_count,
+SUM(
+    CASE 
+        WHEN LOWER(p.product_uom) = 'meter' THEN 1		
+		
+        ELSE 0
+    END
+) AS mtr_count,
+SUM(
+    CASE 
+     
+		WHEN LOWER(p.product_uom) = 'pieces' THEN 1
+		
+        ELSE 0
+    END
+) AS pcs_count,
+
+SUM(
+    CASE 
+        WHEN LOWER(p.product_uom) = 'kg' THEN op.product_qty/1000
+		
+		WHEN LOWER(p.product_uom) = 'Metric ton' THEN op.product_qty
+        ELSE 0
+    END
+) AS kg_volume,
+
+SUM(
+    CASE 
+       
+		WHEN LOWER(p.product_uom) = 'meter' THEN op.product_qty
+		
+        ELSE 0
+    END
+) AS mtr_volume,
+
+SUM(
+    CASE 
+      
+		WHEN LOWER(p.product_uom) = 'pieces' THEN op.product_qty
+		
+        ELSE 0
+    END
+) AS pcs_volume
+
+
+ 
+
+FROM (
+    SELECT 
+        o.order_id,
+        o.order_status,
+        o.order_date,
+        o.order_company_key_id,created_date
+    FROM orders o
+    WHERE o.order_company_key_id = $companyId
+      AND o.is_deleted = 0
+      AND o.order_status != 'Open'
+) co
+JOIN order_product op ON op.order_id = co.order_id AND op.is_deleted = 0
+JOIN product p ON p.product_id = op.product_id
+JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name AND bfn.is_deleted = 0
+--JOIN order_shipments os ON os.order_id = co.order_id AND os.is_deleted = 0
+WHERE op.is_deleted = 0
+
+    AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+OR (co.created_date >= CAST($fromDate::DATE AS DATE)  
+AND co.created_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+)
+AND (CAST($blendPercentage AS INTEGER) = 0 OR op.blend_percentage = CAST($blendPercentage AS INTEGER))
+${(value?.supplierType && value.supplierType > 0) ? " AND co.supplier_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
+${(value?.supplierName && value.supplierName != '') ? " AND co.supplier_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
+${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
+GROUP BY co.order_status;
+
+    `,  {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
+const spinnerKgMeterCountReceivedOrders = async (value) => {
+    return await sequelize.query(`SELECT 
+    co.order_status,
+	SUM(
+    CASE 
+        WHEN LOWER(p.product_uom) = 'kg' THEN 1
+		
+		WHEN LOWER(p.product_uom) = 'Metric ton' THEN 1
+        ELSE 0
+    END
+) AS kg_count,
+SUM(
+    CASE 
+        WHEN LOWER(p.product_uom) = 'meter' THEN 1
+		
+		
+        ELSE 0
+    END
+) AS mtr_count,
+SUM(
+    CASE 
+       
+		WHEN LOWER(p.product_uom) = 'pieces' THEN 1
+		
+        ELSE 0
+    END
+) AS pcs_count,
+
+SUM(
+    CASE 
+        WHEN LOWER(p.product_uom) = 'kg' THEN op.product_qty/1000
+	
+		WHEN LOWER(p.product_uom) = 'Metric ton' THEN op.product_qty
+        ELSE 0
+    END
+) AS kg_volume,
+
+SUM(
+    CASE 
+       
+		WHEN LOWER(p.product_uom) = 'meter' THEN op.product_qty
+		
+        ELSE 0
+    END
+) AS mtr_volume,
+
+SUM(
+    CASE 
+      
+		WHEN LOWER(p.product_uom) = 'pieces' THEN op.product_qty
+		
+        ELSE 0
+    END
+) AS pcs_volume
+
+
+ 
+
+FROM (
+    SELECT 
+        o.order_id,
+        o.order_status,
+        o.order_date,
+        o.order_company_key_id
+    FROM orders o
+    WHERE o.supplier_company_key_id = $companyId
+      AND o.is_deleted = 0
+      AND o.order_status != 'Open'
+) co
+JOIN order_product op ON op.order_id = co.order_id AND op.is_deleted = 0
+JOIN product p ON p.product_id = op.product_id
+JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name AND bfn.is_deleted = 0
+--JOIN order_shipments os ON os.order_id = co.order_id AND os.is_deleted = 0
+WHERE op.is_deleted = 0
+
+    AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+OR (co.created_date >= CAST($fromDate::DATE AS DATE)  
+AND co.created_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+)
+AND (CAST($blendPercentage AS INTEGER) = 0 OR op.blend_percentage = CAST($blendPercentage AS INTEGER))
+${(value?.supplierType && value.supplierType > 0) ? " AND co.supplier_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
+${(value?.supplierName && value.supplierName != '') ? " AND co.supplier_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
+${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
+GROUP BY co.order_status;
+
+    `,  {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
+const spinnerKgMeterVolumnPPReceivedOrders = async (value) => {
+    return await sequelize.query(`SELECT  
+    CASE 
+    WHEN o.order_status = 'Partially Fulfilled' THEN 'pp_status'
+    ELSE o.order_status
+END AS order_status,
+
+    
+SUM(
+    CASE 
+        WHEN LOWER(p.product_uom) = 'kg' THEN 1
+		
+		WHEN LOWER(p.product_uom) = 'Metric ton' THEN 1
+        ELSE 0
+    END
+) AS kg_count,
+SUM(
+    CASE 
+        WHEN LOWER(p.product_uom) = 'meter' THEN 1
+	
+		
+        ELSE 0
+    END
+) AS mtr_count,
+SUM(
+    CASE 
+        
+		WHEN LOWER(p.product_uom) = 'pieces' THEN 1
+		
+        ELSE 0
+    END
+) AS pcs_count,
+	SUM(
+    CASE 
+        WHEN LOWER(p.product_uom) = 'kg' and LOWER(sp.product_uom) = 'kg' THEN (op.product_qty -sp.product_qty_received) /1000
+		
+		WHEN LOWER(p.product_uom) = 'Metric ton' and LOWER(p.product_uom) = 'Metric ton' THEN (op.product_qty -sp.product_qty_received) 
+        ELSE 0
+    END
+) AS pending_qty_kg,
+SUM(
+    CASE 
+        WHEN LOWER(p.product_uom) = 'meter' and LOWER(sp.product_uom) = 'meter' THEN (op.product_qty -sp.product_qty_received) 
+		
+		
+        ELSE 0
+    END
+) AS pending_qty_mtr,
+SUM(
+    CASE 
+        WHEN LOWER(p.product_uom) = 'pieces' and LOWER(sp.product_uom) = 'pieces' THEN (op.product_qty -sp.product_qty_received) 
+		
+		
+        ELSE 0
+    END
+) AS pending_qty_pcs,
+SUM(
+    CASE 
+        WHEN  LOWER(sp.product_uom) = 'kg' THEN (sp.product_qty_received) /1000
+		
+		WHEN  LOWER(p.product_uom) = 'Metric ton' THEN (sp.product_qty_received) 
+        ELSE 0
+    END
+) AS received_qty_kg,
+	SUM(
+    CASE 
+        WHEN  LOWER(sp.product_uom) = 'meter' THEN (sp.product_qty_received) 
+		
+		
+        ELSE 0
+    END
+) AS received_qty_mtr,
+	SUM(
+    CASE 
+        WHEN  LOWER(sp.product_uom) = 'pieces' THEN (sp.product_qty_received)
+		
+        ELSE 0
+    END
+) AS received_qty_pcs
+FROM orders o
+LEFT JOIN order_product op ON op.order_id = o.order_id
+JOIN order_shipments os ON os.order_id = o.order_id and os.is_deleted = 0
+JOIN shipment_product sp ON sp.shipment_id = os.shipment_id and sp.is_deleted = 0
+Join product p ON p.product_id = op.product_id
+JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
+WHERE o.supplier_company_key_id = $companyId  and  p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
+  AND o.order_status = 'Partially Fulfilled'
+and op.is_deleted = 0
+
+
+    AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+OR (o.created_date >= CAST($fromDate::DATE AS DATE)  
+AND o.created_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+)
+AND (CAST($blendPercentage AS INTEGER) = 0 OR op.blend_percentage = CAST($blendPercentage AS INTEGER))
+${(value?.supplierType && value.supplierType > 0) ? " AND o.supplier_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
+${(value?.supplierName && value.supplierName != '') ? " AND o.supplier_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
+${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
+GROUP BY o.order_status;
+
+    `,  {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
+const spinnerKgMeterVolumnPPSentOrders = async (value) => {
+    return await sequelize.query(`SELECT  
+    CASE 
+    WHEN o.order_status = 'Partially Fulfilled' THEN 'pp_status'
+    ELSE o.order_status
+END AS order_status,
+
+    
+SUM(
+    CASE 
+        WHEN LOWER(p.product_uom) = 'kg' THEN 1
+		
+		WHEN LOWER(p.product_uom) = 'Metric ton' THEN 1
+        ELSE 0
+    END
+) AS kg_count,
+SUM(
+    CASE 
+        WHEN LOWER(p.product_uom) = 'meter' THEN 1
+	
+		
+        ELSE 0
+    END
+) AS mtr_count,
+SUM(
+    CASE 
+        
+		WHEN LOWER(p.product_uom) = 'pieces' THEN 1
+		
+        ELSE 0
+    END
+) AS pcs_count,
+	SUM(
+    CASE 
+        WHEN LOWER(p.product_uom) = 'kg' and LOWER(sp.product_uom) = 'kg' THEN (op.product_qty -sp.product_qty_received) /1000
+		
+		WHEN LOWER(p.product_uom) = 'Metric ton' and LOWER(p.product_uom) = 'Metric ton' THEN (op.product_qty -sp.product_qty_received) 
+        ELSE 0
+    END
+) AS pending_qty_kg,
+SUM(
+    CASE 
+        WHEN LOWER(p.product_uom) = 'meter' and LOWER(sp.product_uom) = 'meter' THEN (op.product_qty -sp.product_qty_received) 
+		
+		
+        ELSE 0
+    END
+) AS pending_qty_mtr,
+SUM(
+    CASE 
+        WHEN LOWER(p.product_uom) = 'pieces' and LOWER(sp.product_uom) = 'pieces' THEN (op.product_qty -sp.product_qty_received) 
+		
+		
+        ELSE 0
+    END
+) AS pending_qty_pcs,
+SUM(
+    CASE 
+        WHEN  LOWER(sp.product_uom) = 'kg' THEN (sp.product_qty_received) /1000
+		
+		WHEN  LOWER(p.product_uom) = 'Metric ton' THEN (sp.product_qty_received) 
+        ELSE 0
+    END
+) AS received_qty_kg,
+	SUM(
+    CASE 
+        WHEN  LOWER(sp.product_uom) = 'meter' THEN (sp.product_qty_received) 
+		
+		
+        ELSE 0
+    END
+) AS received_qty_mtr,
+	SUM(
+    CASE 
+        WHEN  LOWER(sp.product_uom) = 'pieces' THEN (sp.product_qty_received)
+		
+        ELSE 0
+    END
+) AS received_qty_pcs
+FROM orders o
+LEFT JOIN order_product op ON op.order_id = o.order_id
+JOIN order_shipments os ON os.order_id = o.order_id and os.is_deleted = 0
+JOIN shipment_product sp ON sp.shipment_id = os.shipment_id and sp.is_deleted = 0
+Join product p ON p.product_id = op.product_id
+JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
+WHERE o.order_company_key_id = $companyId  and  p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
+  AND o.order_status = 'Partially Fulfilled'
+and op.is_deleted = 0
+
+    AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+OR (o.created_date >= CAST($fromDate::DATE AS DATE)  
+AND o.created_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+)
+AND (CAST($blendPercentage AS INTEGER) = 0 OR op.blend_percentage = CAST($blendPercentage AS INTEGER))
+${(value?.supplierType && value.supplierType > 0) ? " AND o.order_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
+${(value?.supplierName && value.supplierName != '') ? " AND o.order_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
+${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
+GROUP BY o.order_status;
+
+    `,  {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
 export default {
   
     getReceivedOrderknitsPPStatus,
@@ -2274,6 +2661,10 @@ export default {
     getTracerTestRecords,
     getTracerTestRecordsData,
     birlaFibreWiseKnitsCancelledCountSentOrders,
-    birlaFibreWiseWovenCancelledCountSentOrders
+    birlaFibreWiseWovenCancelledCountSentOrders,
+    spinnerKgMeterCountSentOrders,
+    spinnerKgMeterCountReceivedOrders,
+    spinnerKgMeterVolumnPPReceivedOrders,
+    spinnerKgMeterVolumnPPSentOrders
 
 }

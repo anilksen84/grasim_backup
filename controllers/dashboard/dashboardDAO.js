@@ -5,7 +5,7 @@ import { QueryTypes } from 'sequelize'
 
 
 const getSentOrderknitsStatus = async (value) => {
-    //console.log('weHere',value)
+    console.log('weHere',value)
     return await sequelize.query(`
     
     SELECT 
@@ -15,13 +15,16 @@ const getSentOrderknitsStatus = async (value) => {
      COUNT(*) FILTER (WHERE p.product_classification = 'Knit' AND op.is_deleted = 0) AS total_knits,
    -- COUNT(DISTINCT co.order_id) FILTER (WHERE co.classification = 'Woven') AS total_woven,
    -- COUNT(DISTINCT co.order_id) FILTER (WHERE co.classification = 'NA') AS total_na,
-    SUM(
-        CASE 
-            WHEN p.product_classification = 'Knit' AND op.is_deleted = 0 and op.product_uom = 'kg'
-            THEN op.product_qty/1000
-            ELSE 0
-        END
-    ) AS knits_volume
+   SUM(
+    CASE 
+    WHEN p.product_classification = 'Knit' AND op.is_deleted = 0  AND LOWER(op.product_uom) = 'pieces'
+    THEN op.product_qty
+
+    WHEN p.product_classification = 'Knit' and LOWER(op.product_uom) = 'kg' AND op.is_deleted = 0 
+    THEN op.product_qty / 1000
+        ELSE 0
+    END
+) AS knits_volume
 FROM (
     SELECT 
         o.order_id,
@@ -36,7 +39,7 @@ FROM (
 JOIN order_product op ON op.order_id = co.order_id AND op.is_deleted = 0
 JOIN product p ON p.product_id = op.product_id
 JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
-JOIN order_shipments os ON os.order_id = co.order_id and os.is_deleted = 0
+-- JOIN order_shipments os ON os.order_id = co.order_id and os.is_deleted = 0
 where op.is_deleted = 0
 AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (co.order_date >= CAST($fromDate::DATE AS DATE)  
@@ -56,14 +59,12 @@ GROUP BY co.order_status;`,  {
 
 const getSentOrderknitsPPStatus = async (value) => {
     //console.log('weHere',value)
-    return await sequelize.query(`
-    
+    return await sequelize.query(`    
     SELECT  
     CASE 
     WHEN o.order_status = 'Partially Fulfilled' THEN 'pp_status'
     ELSE o.order_status
-END AS order_status,
-    
+END AS order_status, 
     
     SUM(op.product_qty) AS total_order_qty,
     SUM(sp.product_qty) AS total_shipment_qty,
@@ -124,14 +125,14 @@ const getSentOrderNaStatus = async (value) => {
                 p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
             ) AND op.is_deleted = 0
               AND op.product_uom = 'kg'
-            THEN op.product_qty
+            THEN op.product_qty/1000
 		
 		WHEN (
                 p.product_classification IS NULL OR 
                 p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
             ) AND op.is_deleted = 0
               AND op.product_uom = 'Metric Ton'
-            THEN op.product_qty * 1000
+            THEN op.product_qty 
             ELSE 0
         END
     ) AS volume_na_KG,
@@ -156,7 +157,7 @@ const getSentOrderNaStatus = async (value) => {
                 p.product_classification IS NULL OR 
                 p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
             ) AND op.is_deleted = 0
-              AND op.product_uom = 'Pieces'
+              AND LOWER(op.product_uom) = 'pieces'
             THEN op.product_qty
             ELSE 0
         END
@@ -259,7 +260,7 @@ const getSentOrderWovenStatus = async (value) => {
    -- COUNT(DISTINCT co.order_id) FILTER (WHERE co.classification = 'NA') AS total_na,
     SUM(
         CASE 
-        WHEN p.product_classification = 'Woven' and co.order_status = 'Partially Fulfilled' and op.product_uom = 'Meter'
+        WHEN p.product_classification = 'Woven' 
                    
            
             THEN op.product_qty
@@ -825,34 +826,28 @@ const getTopBuyerNames = async (value) => {
 
 const getDispatchShipmentsknitsStatus = async (value) => {
     return await sequelize.query(`
-    SELECT 'ShipmentReceived' AS Status,
+    SELECT 'TotalDispatchedShipments' AS Status,
            COUNT(DISTINCT s.shipment_id) AS total_knits,
-           COALESCE(SUM(sp.product_qty), 0) AS knits_volume 
+	SUM(
+        CASE 
+        WHEN p.product_classification = 'Knit' 
+        AND sp.is_deleted = 0 
+        AND LOWER(sp.product_uom) = 'pieces'
+        THEN sp.product_qty
+
+        WHEN p.product_classification = 'Knit' and LOWER(sp.product_uom) = 'kg'
+                AND sp.is_deleted = 0 
+                
+        THEN sp.product_qty / 1000
+            ELSE 0
+        END
+    ) AS knits_volume
+           --COALESCE(SUM(sp.product_qty), 0) AS knits_volume 
     FROM shipment s
     JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
     JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Knit'
-    WHERE s.is_received = 1 AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId
+    WHERE (s.is_received = 1 OR s.is_shipped = 1) AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
-    OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
-    AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
-    )
-    AND (CAST($blendPercentage AS INTEGER) = 0 OR sp.blend_percentage = CAST($blendPercentage AS INTEGER))
-${(value?.supplierType && value.supplierType > 0) ? " AND s.buyer_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
-${(value?.supplierName && value.supplierName != '') ? " AND s.buyer_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
-${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
-    
-    UNION ALL
-    
-    
-    SELECT 'Pending' AS Status,
-           COUNT(DISTINCT s.shipment_id) AS total_knits,
-           COALESCE(SUM(sp.product_qty), 0) AS knits_volume 
-    FROM shipment s
-    JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
-    JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Knit'
-    WHERE s.is_shipped = 0 AND s.is_received = 0 AND s.is_cancelled = 0 AND s.is_rejected = 0 
-          AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId
-          AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
           OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
           AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
           )
@@ -861,44 +856,478 @@ ${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_na
           ${(value?.supplierName && value.supplierName != '') ? " AND s.buyer_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
           ${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
     
+
     UNION ALL
+	
+	SELECT 'AcceptedShipments' AS Status,
+           COUNT(DISTINCT s.shipment_id) AS total_knits,
+           SUM(
+        CASE 
+        WHEN p.product_classification = 'Knit' 
+        AND sp.is_deleted = 0 
+        AND LOWER(sp.product_uom) = 'pieces'
+        THEN sp.product_qty
+
+        WHEN p.product_classification = 'Knit' and LOWER(sp.product_uom) = 'kg'
+                AND sp.is_deleted = 0 
+                
+        THEN sp.product_qty / 1000
+            ELSE 0
+        END
+    ) AS knits_volume
+    FROM shipment s
+    JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
+    JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Knit'
+    WHERE s.is_received = 1  AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId
+    AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+          OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
+          AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+          )
+          AND (CAST($blendPercentage AS INTEGER) = 0 OR sp.blend_percentage = CAST($blendPercentage AS INTEGER))
+          ${(value?.supplierType && value.supplierType > 0) ? " AND s.buyer_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
+          ${(value?.supplierName && value.supplierName != '') ? " AND s.buyer_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
+          ${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
+    
+
+    UNION ALL
+	
+	SELECT 'ShippedShipments' AS Status,
+           COUNT(DISTINCT s.shipment_id) AS total_knits,
+           SUM(
+        CASE 
+        WHEN p.product_classification = 'Knit' 
+        AND sp.is_deleted = 0 
+        AND LOWER(sp.product_uom) = 'pieces'
+        THEN sp.product_qty
+
+        WHEN p.product_classification = 'Knit' and LOWER(sp.product_uom) = 'kg'
+                AND sp.is_deleted = 0 
+                
+        THEN sp.product_qty / 1000
+            ELSE 0
+        END
+    ) AS knits_volume 
+    FROM shipment s
+    JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
+    JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Knit'
+    WHERE s.is_shipped = 1 and  s.is_received = 0  AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId
+    AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+          OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
+          AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+          )
+          AND (CAST($blendPercentage AS INTEGER) = 0 OR sp.blend_percentage = CAST($blendPercentage AS INTEGER))
+          ${(value?.supplierType && value.supplierType > 0) ? " AND s.buyer_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
+          ${(value?.supplierName && value.supplierName != '') ? " AND s.buyer_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
+          ${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
+    
+
+    UNION ALL
+  
     
     
     SELECT 'Cancelled' AS Status,
            COUNT(DISTINCT s.shipment_id) AS total_knits,
-           COALESCE(SUM(sp.product_qty), 0) AS knits_volume 
+          SUM(
+        CASE 
+        WHEN p.product_classification = 'Knit' 
+        AND sp.is_deleted = 0 
+        AND LOWER(sp.product_uom) = 'pieces'
+        THEN sp.product_qty
+
+        WHEN p.product_classification = 'Knit' and LOWER(sp.product_uom) = 'kg'
+                AND sp.is_deleted = 0 
+                
+        THEN sp.product_qty / 1000
+            ELSE 0
+        END
+    ) AS knits_volume
     FROM shipment s
     JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
     JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Knit'
     WHERE s.is_cancelled = 1 AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
-    OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
-    AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
-    )
-    AND (CAST($blendPercentage AS INTEGER) = 0 OR sp.blend_percentage = CAST($blendPercentage AS INTEGER))
-    ${(value?.supplierType && value.supplierType > 0) ? " AND s.buyer_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
-    ${(value?.supplierName && value.supplierName != '') ? " AND s.buyer_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
-    ${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
-    
-    UNION ALL
-    
-   
-    SELECT 'Rejected' AS Status,
-           COUNT(DISTINCT s.shipment_id) AS total_knits,
-           COALESCE(SUM(sp.product_qty), 0) AS knits_volume  
+          OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
+          AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+          )
+          AND (CAST($blendPercentage AS INTEGER) = 0 OR sp.blend_percentage = CAST($blendPercentage AS INTEGER))
+          ${(value?.supplierType && value.supplierType > 0) ? " AND s.buyer_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
+          ${(value?.supplierName && value.supplierName != '') ? " AND s.buyer_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
+          ${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
+    `,  {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
+const getDispatchShipmentsNaStatus = async (value) => {
+    return await sequelize.query(`
+    SELECT 'TotalDispatchedShipments' AS Status,
+    COUNT(*) FILTER (
+        WHERE p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A') 
+          AND sp.is_deleted = 0
+    ) AS total_na,
+
+    -- overall NA volume
+    SUM(
+        CASE 
+            WHEN (
+                p.product_classification IS NULL OR 
+                p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
+            ) AND sp.is_deleted = 0
+            THEN sp.product_qty
+            ELSE 0
+        END
+    ) AS volume_na,
+
+    -- NA volume for KG
+    SUM(
+        CASE 
+            WHEN (
+                p.product_classification IS NULL OR 
+                p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
+            ) AND sp.is_deleted = 0
+              AND LOWER(sp.product_uom) = 'kg'
+            THEN sp.product_qty/1000
+		
+		WHEN (
+                p.product_classification IS NULL OR 
+                p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
+            ) AND sp.is_deleted = 0
+              AND sp.product_uom = 'Metric Ton'
+            THEN sp.product_qty 
+            ELSE 0
+        END
+    ) AS volume_na_KG,
+
+    -- NA volume for Meter
+    SUM(
+        CASE 
+            WHEN (
+                p.product_classification IS NULL OR 
+                p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
+            ) AND sp.is_deleted = 0
+              AND LOWER(sp.product_uom) = 'meter'
+            THEN sp.product_qty
+            ELSE 0
+        END
+    ) AS volume_na_Meter,
+	
+	  -- NA volume for Meter
+    SUM(
+        CASE 
+            WHEN (
+                p.product_classification IS NULL OR 
+                p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
+            ) AND sp.is_deleted = 0
+              AND LOWER(sp.product_uom) = 'pieces'
+            THEN sp.product_qty
+            ELSE 0
+        END
+    ) AS volume_na_Pieces,
+	
+	
+	SUM(
+        CASE 
+            WHEN (
+                p.product_classification IS NULL OR 
+                p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
+            ) AND sp.is_deleted = 0
+              AND sp.product_uom is null
+            THEN sp.product_qty
+            ELSE 0
+        END
+    ) AS volume_na_Null
+           --COALESCE(SUM(sp.product_qty), 0) AS knits_volume 
     FROM shipment s
     JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
-    JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Knit'
-    WHERE s.is_rejected = 1 AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId
-AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
-OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
-AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
-)
-AND (CAST($blendPercentage AS INTEGER) = 0 OR sp.blend_percentage = CAST($blendPercentage AS INTEGER))
-${(value?.supplierType && value.supplierType > 0) ? " AND s.buyer_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
-${(value?.supplierName && value.supplierName != '') ? " AND s.buyer_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
-${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
+    JOIN product p ON p.product_id = sp.product_id  
+    WHERE (s.is_received = 1 OR s.is_shipped = 1) AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId
+    AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+          OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
+          AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+          )
+          AND (CAST($blendPercentage AS INTEGER) = 0 OR sp.blend_percentage = CAST($blendPercentage AS INTEGER))
+          ${(value?.supplierType && value.supplierType > 0) ? " AND s.buyer_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
+          ${(value?.supplierName && value.supplierName != '') ? " AND s.buyer_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
+          ${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
+    
 
+    UNION ALL
+	
+	SELECT 'AcceptedShipments' AS Status,
+    COUNT(*) FILTER (
+        WHERE p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A') 
+          AND sp.is_deleted = 0
+    ) AS total_na,
+
+    -- overall NA volume
+    SUM(
+        CASE 
+            WHEN (
+                p.product_classification IS NULL OR 
+                p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
+            ) AND sp.is_deleted = 0
+            THEN sp.product_qty
+            ELSE 0
+        END
+    ) AS volume_na,
+
+    -- NA volume for KG
+    SUM(
+        CASE 
+            WHEN (
+                p.product_classification IS NULL OR 
+                p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
+            ) AND sp.is_deleted = 0
+              AND LOWER(sp.product_uom) = 'kg'
+            THEN sp.product_qty/1000
+		
+		WHEN (
+                p.product_classification IS NULL OR 
+                p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
+            ) AND sp.is_deleted = 0
+              AND sp.product_uom = 'Metric Ton'
+            THEN sp.product_qty 
+            ELSE 0
+        END
+    ) AS volume_na_KG,
+
+    -- NA volume for Meter
+    SUM(
+        CASE 
+            WHEN (
+                p.product_classification IS NULL OR 
+                p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
+            ) AND sp.is_deleted = 0
+              AND LOWER(sp.product_uom) = 'meter'
+            THEN sp.product_qty
+            ELSE 0
+        END
+    ) AS volume_na_Meter,
+	
+	  -- NA volume for Meter
+    SUM(
+        CASE 
+            WHEN (
+                p.product_classification IS NULL OR 
+                p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
+            ) AND sp.is_deleted = 0
+              AND LOWER(sp.product_uom) = 'pieces'
+            THEN sp.product_qty
+            ELSE 0
+        END
+    ) AS volume_na_Pieces,
+	
+	
+	SUM(
+        CASE 
+            WHEN (
+                p.product_classification IS NULL OR 
+                p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
+            ) AND sp.is_deleted = 0
+              AND sp.product_uom is null
+            THEN sp.product_qty
+            ELSE 0
+        END
+    ) AS volume_na_Null
+    FROM shipment s
+    JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
+    JOIN product p ON p.product_id = sp.product_id  
+    WHERE s.is_received = 1  AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId
+    AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+          OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
+          AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+          )
+          AND (CAST($blendPercentage AS INTEGER) = 0 OR sp.blend_percentage = CAST($blendPercentage AS INTEGER))
+          ${(value?.supplierType && value.supplierType > 0) ? " AND s.buyer_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
+          ${(value?.supplierName && value.supplierName != '') ? " AND s.buyer_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
+          ${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
+    
+
+    UNION ALL
+	
+	SELECT 'ShippedShipments' AS Status,
+    COUNT(*) FILTER (
+        WHERE p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A') 
+          AND sp.is_deleted = 0
+    ) AS total_na,
+
+    -- overall NA volume
+    SUM(
+        CASE 
+            WHEN (
+                p.product_classification IS NULL OR 
+                p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
+            ) AND sp.is_deleted = 0
+            THEN sp.product_qty
+            ELSE 0
+        END
+    ) AS volume_na,
+
+    -- NA volume for KG
+    SUM(
+        CASE 
+            WHEN (
+                p.product_classification IS NULL OR 
+                p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
+            ) AND sp.is_deleted = 0
+              AND LOWER(sp.product_uom) = 'kg'
+            THEN sp.product_qty/1000
+		
+		WHEN (
+                p.product_classification IS NULL OR 
+                p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
+            ) AND sp.is_deleted = 0
+              AND sp.product_uom = 'Metric Ton'
+            THEN sp.product_qty 
+            ELSE 0
+        END
+    ) AS volume_na_KG,
+
+    -- NA volume for Meter
+    SUM(
+        CASE 
+            WHEN (
+                p.product_classification IS NULL OR 
+                p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
+            ) AND sp.is_deleted = 0
+              AND LOWER(sp.product_uom) = 'meter'
+            THEN sp.product_qty
+            ELSE 0
+        END
+    ) AS volume_na_Meter,
+	
+	  -- NA volume for Meter
+    SUM(
+        CASE 
+            WHEN (
+                p.product_classification IS NULL OR 
+                p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
+            ) AND sp.is_deleted = 0
+              AND LOWER(sp.product_uom) = 'pieces'
+            THEN sp.product_qty
+            ELSE 0
+        END
+    ) AS volume_na_Pieces,
+	
+	
+	SUM(
+        CASE 
+            WHEN (
+                p.product_classification IS NULL OR 
+                p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
+            ) AND sp.is_deleted = 0
+              AND sp.product_uom is null
+            THEN sp.product_qty
+            ELSE 0
+        END
+    ) AS volume_na_Null
+    FROM shipment s
+    JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
+    JOIN product p ON p.product_id = sp.product_id  
+    WHERE s.is_shipped = 1 and  s.is_received = 0  AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId
+    AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+          OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
+          AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+          )
+          AND (CAST($blendPercentage AS INTEGER) = 0 OR sp.blend_percentage = CAST($blendPercentage AS INTEGER))
+          ${(value?.supplierType && value.supplierType > 0) ? " AND s.buyer_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
+          ${(value?.supplierName && value.supplierName != '') ? " AND s.buyer_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
+          ${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
+    
+
+    UNION ALL
+  
+    
+    
+    SELECT 'Cancelled' AS Status,
+    COUNT(*) FILTER (
+        WHERE p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A') 
+          AND sp.is_deleted = 0
+    ) AS total_na,
+
+    -- overall NA volume
+    SUM(
+        CASE 
+            WHEN (
+                p.product_classification IS NULL OR 
+                p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
+            ) AND sp.is_deleted = 0
+            THEN sp.product_qty
+            ELSE 0
+        END
+    ) AS volume_na,
+
+    -- NA volume for KG
+    SUM(
+        CASE 
+            WHEN (
+                p.product_classification IS NULL OR 
+                p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
+            ) AND sp.is_deleted = 0
+              AND LOWER(sp.product_uom) = 'kg'
+            THEN sp.product_qty/1000
+		
+		WHEN (
+                p.product_classification IS NULL OR 
+                p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
+            ) AND sp.is_deleted = 0
+              AND sp.product_uom = 'Metric Ton'
+            THEN sp.product_qty 
+            ELSE 0
+        END
+    ) AS volume_na_KG,
+
+    -- NA volume for Meter
+    SUM(
+        CASE 
+            WHEN (
+                p.product_classification IS NULL OR 
+                p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
+            ) AND sp.is_deleted = 0
+              AND LOWER(sp.product_uom) = 'meter'
+            THEN sp.product_qty
+            ELSE 0
+        END
+    ) AS volume_na_Meter,
+	
+	  -- NA volume for Meter
+    SUM(
+        CASE 
+            WHEN (
+                p.product_classification IS NULL OR 
+                p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
+            ) AND sp.is_deleted = 0
+              AND LOWER(sp.product_uom) = 'pieces'
+            THEN sp.product_qty
+            ELSE 0
+        END
+    ) AS volume_na_Pieces,
+	
+	
+	SUM(
+        CASE 
+            WHEN (
+                p.product_classification IS NULL OR 
+                p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
+            ) AND sp.is_deleted = 0
+              AND sp.product_uom is null
+            THEN sp.product_qty
+            ELSE 0
+        END
+    ) AS volume_na_Null
+    FROM shipment s
+    JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
+    JOIN product p ON p.product_id = sp.product_id 
+    WHERE s.is_cancelled = 1 AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId
+    AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+          OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
+          AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+          )
+          AND (CAST($blendPercentage AS INTEGER) = 0 OR sp.blend_percentage = CAST($blendPercentage AS INTEGER))
+          ${(value?.supplierType && value.supplierType > 0) ? " AND s.buyer_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
+          ${(value?.supplierName && value.supplierName != '') ? " AND s.buyer_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
+          ${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
     `,  {
         type: QueryTypes.SELECT,
         bind: value
@@ -906,34 +1335,24 @@ ${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_na
 }
 
 const getDispatchShipmentsWovenStatus = async (value) => {
-    return await sequelize.query(`SELECT 'ShipmentReceived' AS Status,
+    return await sequelize.query(`   SELECT 'TotalDispatchedShipments' AS Status,
     COUNT(DISTINCT s.shipment_id) AS total_woven,
-    COALESCE(SUM(sp.product_qty), 0) AS woven_volume 
+SUM(
+ CASE 
+
+ WHEN p.product_classification = 'Woven' and LOWER(sp.product_uom) = 'meter'
+         AND sp.is_deleted = 0 
+         
+ THEN sp.product_qty 
+     ELSE 0
+ END
+) AS woven_volume
+    --COALESCE(SUM(sp.product_qty), 0) AS woven_volume 
 FROM shipment s
 JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
 JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Woven'
-WHERE s.is_received = 1 AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId
+WHERE (s.is_received = 1 OR s.is_shipped = 1) AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId
 AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
-OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
-AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
-)
-AND (CAST($blendPercentage AS INTEGER) = 0 OR sp.blend_percentage = CAST($blendPercentage AS INTEGER))
-${(value?.supplierType && value.supplierType > 0) ? " AND s.buyer_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
-${(value?.supplierName && value.supplierName != '') ? " AND s.buyer_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
-${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
-
-UNION ALL
-
-
-SELECT 'Pending' AS Status,
-    COUNT(DISTINCT s.shipment_id) AS total_woven,
-    COALESCE(SUM(sp.product_qty), 0) AS woven_volume 
-FROM shipment s
-JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
-JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Woven'
-WHERE s.is_shipped = 0 AND s.is_received = 0 AND s.is_cancelled = 0 AND s.is_rejected = 0 
-   AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId
-   AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
    OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
    AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
    )
@@ -942,43 +1361,89 @@ WHERE s.is_shipped = 0 AND s.is_received = 0 AND s.is_cancelled = 0 AND s.is_rej
    ${(value?.supplierName && value.supplierName != '') ? " AND s.buyer_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
    ${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
 
+
 UNION ALL
 
-
-SELECT 'Cancelled' AS Status,
+SELECT 'AcceptedShipments' AS Status,
     COUNT(DISTINCT s.shipment_id) AS total_woven,
-    COALESCE(SUM(sp.product_qty), 0) AS woven_volume 
+    SUM(
+ CASE 
+ WHEN p.product_classification = 'Woven' 
+ AND sp.is_deleted = 0 
+ AND LOWER(sp.product_uom) = 'meter'
+ THEN sp.product_qty
+     ELSE 0
+ END
+) AS woven_volume
 FROM shipment s
 JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
 JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Woven'
-WHERE s.is_cancelled = 1 AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId
+WHERE s.is_received = 1  AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId
 AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
-OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
-AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
-)
-AND (CAST($blendPercentage AS INTEGER) = 0 OR sp.blend_percentage = CAST($blendPercentage AS INTEGER))
-${(value?.supplierType && value.supplierType > 0) ? " AND s.buyer_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
-${(value?.supplierName && value.supplierName != '') ? " AND s.buyer_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
-${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
+   OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
+   AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+   )
+   AND (CAST($blendPercentage AS INTEGER) = 0 OR sp.blend_percentage = CAST($blendPercentage AS INTEGER))
+   ${(value?.supplierType && value.supplierType > 0) ? " AND s.buyer_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
+   ${(value?.supplierName && value.supplierName != '') ? " AND s.buyer_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
+   ${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
+
 
 UNION ALL
+
+SELECT 'ShippedShipments' AS Status,
+    COUNT(DISTINCT s.shipment_id) AS total_woven,
+    SUM(
+ CASE 
+ WHEN p.product_classification = 'Woven' 
+ AND sp.is_deleted = 0 
+ AND LOWER(sp.product_uom) = 'meter'
+ THEN sp.product_qty
+     ELSE 0
+ END
+) AS woven_volume 
+FROM shipment s
+JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
+JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Woven'
+WHERE s.is_shipped = 1 and  s.is_received = 0  AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId
+AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+   OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
+   AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+   )
+   AND (CAST($blendPercentage AS INTEGER) = 0 OR sp.blend_percentage = CAST($blendPercentage AS INTEGER))
+   ${(value?.supplierType && value.supplierType > 0) ? " AND s.buyer_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
+   ${(value?.supplierName && value.supplierName != '') ? " AND s.buyer_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
+   ${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
+
+
+UNION ALL
+
 
 
 SELECT 'Rejected' AS Status,
     COUNT(DISTINCT s.shipment_id) AS total_woven,
-    COALESCE(SUM(sp.product_qty), 0) AS woven_volume 
+   SUM(
+ CASE 
+ WHEN p.product_classification = 'Woven' 
+ AND sp.is_deleted = 0 
+ AND LOWER(sp.product_uom) = 'meter'
+ THEN sp.product_qty
+
+     ELSE 0
+ END
+) AS woven_volume
 FROM shipment s
 JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
-JOIN product p ON p.product_id = sp.product_id AND p.product_classification = 'Woven'
+JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Woven'
 WHERE s.is_rejected = 1 AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId
 AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
-OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
-AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
-)
-AND (CAST($blendPercentage AS INTEGER) = 0 OR sp.blend_percentage = CAST($blendPercentage AS INTEGER))
-${(value?.supplierType && value.supplierType > 0) ? " AND s.buyer_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
-${(value?.supplierName && value.supplierName != '') ? " AND s.buyer_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
-${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
+   OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
+   AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+   )
+   AND (CAST($blendPercentage AS INTEGER) = 0 OR sp.blend_percentage = CAST($blendPercentage AS INTEGER))
+   ${(value?.supplierType && value.supplierType > 0) ? " AND s.buyer_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
+   ${(value?.supplierName && value.supplierName != '') ? " AND s.buyer_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
+   ${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
 
     `,  {
         type: QueryTypes.SELECT,
@@ -1063,11 +1528,11 @@ GROUP BY p.birla_fibre_name;
 }
 
 const uniqueSellerCount = async (value) => {
-    return await sequelize.query(`SELECT 'ShipmentReceived' AS Status, count(DISTINCT s.buyer_company_key_id) as unique_seller_count
+    return await sequelize.query(`SELECT 'TotalDispatchedShipments' AS Status, count(DISTINCT s.buyer_company_key_id) as unique_seller_count
 FROM shipment s
 JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
 JOIN product p ON p.product_id = sp.product_id 
-WHERE s.is_received = 1 AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId 
+WHERE (s.is_received = 1 OR s.is_shipped = 1) AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId 
 AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
 )
@@ -1079,11 +1544,28 @@ ${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_na
 ${(value?.productClassification) ? "AND p.product_classification = $productClassification" : ""}
 
 UNION ALL
-SELECT 'Pending' AS Status, count(DISTINCT s.buyer_company_key_id) as unique_seller_count
+SELECT 'AcceptedShipments' AS Status, count(DISTINCT s.buyer_company_key_id) as unique_seller_count
 FROM shipment s
 JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
 JOIN product p ON p.product_id = sp.product_id 
-WHERE s.is_shipped = 0 AND s.is_deleted = 0 AND s.is_received = 0 AND s.is_cancelled = 0 
+WHERE s.is_shipped = 1 AND s.is_deleted = 0 AND s.is_received = 1 AND s.is_cancelled = 0 
+AND s.is_rejected = 0  AND s.seller_company_key_id = $companyId 
+AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
+)
+AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+AND (CAST($blendPercentage AS INTEGER) = 0 OR sp.blend_percentage = CAST($blendPercentage AS INTEGER))
+${(value?.supplierType && value.supplierType > 0) ? " AND s.buyer_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
+${(value?.supplierName && value.supplierName != '') ? " AND s.buyer_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
+${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
+${(value?.productClassification) ? "AND p.product_classification = $productClassification" : ""}
+
+UNION ALL
+SELECT 'ShippedShipments' AS Status, count(DISTINCT s.buyer_company_key_id) as unique_seller_count
+FROM shipment s
+JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
+JOIN product p ON p.product_id = sp.product_id 
+WHERE s.is_shipped = 1 AND s.is_deleted = 0 AND s.is_received = 0 AND s.is_cancelled = 0 
 AND s.is_rejected = 0  AND s.seller_company_key_id = $companyId 
 AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
@@ -1205,11 +1687,11 @@ const uniqueBuyerCount = async (value) => {
     })
 }
 const getTotalDispatchedShipmentsStatus = async (value) => {
-    return await sequelize.query(`SELECT 'ShipmentReceived' AS Status, count(DISTINCT s.shipment_id) as unique_seller_count
+    return await sequelize.query(`SELECT 'TotalDispatchedShipments' AS Status, count(DISTINCT s.shipment_id) as totalShipments
     FROM shipment s
     JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
     JOIN product p ON p.product_id = sp.product_id 
-    WHERE s.is_received = 1 AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId 
+    WHERE (s.is_received = 1 OR s.is_shipped = 0) AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId 
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
     OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
     )
@@ -1219,13 +1701,13 @@ const getTotalDispatchedShipmentsStatus = async (value) => {
     ${(value?.supplierName && value.supplierName != '') ? " AND s.buyer_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
     ${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
     ${(value?.productClassification) ? "AND p.product_classification = $productClassification" : ""}
-    
+
     UNION ALL
-    SELECT 'Pending' AS Status, count(DISTINCT s.shipment_id) as unique_seller_count
+    SELECT 'AcceptedShipments' AS Status, count(DISTINCT s.shipment_id) as totalShipments
     FROM shipment s
     JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
     JOIN product p ON p.product_id = sp.product_id 
-    WHERE s.is_shipped = 0 AND s.is_deleted = 0 AND s.is_received = 0 AND s.is_cancelled = 0 
+    WHERE s.is_shipped = 1 AND s.is_deleted = 0 AND s.is_received = 1 AND s.is_cancelled = 0 
     AND s.is_rejected = 0  AND s.seller_company_key_id = $companyId 
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
     OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
@@ -1238,7 +1720,24 @@ const getTotalDispatchedShipmentsStatus = async (value) => {
     ${(value?.productClassification) ? "AND p.product_classification = $productClassification" : ""}
     
     UNION ALL
-    SELECT 'Cancelled' AS Status, count( DISTINCT s.shipment_id) as unique_seller_count
+    SELECT 'ShippedShipments' AS Status, count(DISTINCT s.shipment_id) as totalShipments
+    FROM shipment s
+    JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
+    JOIN product p ON p.product_id = sp.product_id 
+    WHERE s.is_shipped = 1 AND s.is_deleted = 0 AND s.is_received = 0 AND s.is_cancelled = 0 
+    AND s.is_rejected = 0  AND s.seller_company_key_id = $companyId 
+    AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+    OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
+    )
+    AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+    AND (CAST($blendPercentage AS INTEGER) = 0 OR sp.blend_percentage = CAST($blendPercentage AS INTEGER))
+    ${(value?.supplierType && value.supplierType > 0) ? " AND s.buyer_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
+    ${(value?.supplierName && value.supplierName != '') ? " AND s.buyer_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
+    ${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
+    ${(value?.productClassification) ? "AND p.product_classification = $productClassification" : ""}
+    
+    UNION ALL
+    SELECT 'Cancelled' AS Status, count( DISTINCT s.shipment_id) as totalShipments
     FROM shipment s
     JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
     JOIN product p ON p.product_id = sp.product_id 
@@ -1254,7 +1753,7 @@ const getTotalDispatchedShipmentsStatus = async (value) => {
     ${(value?.productClassification) ? "AND p.product_classification = $productClassification" : ""}
     
     UNION ALL
-    SELECT 'Rejected' AS Status, count(DISTINCT s.shipment_id) as unique_seller_count
+    SELECT 'Rejected' AS Status, count(DISTINCT s.shipment_id) as totalShipments
     FROM shipment s
     JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
     JOIN product p ON p.product_id = sp.product_id 
@@ -2260,6 +2759,7 @@ export default {
     birlaFibreWiseWovenppCountSentOrders,
     birlaFibreWiseWovenFulfilledCountSentOrders,
     birlaFibreWiseKnitsCancelledCountSentOrders,
-    birlaFibreWiseWovenCancelledCountSentOrders
+    birlaFibreWiseWovenCancelledCountSentOrders,
+    getDispatchShipmentsNaStatus
 
 }

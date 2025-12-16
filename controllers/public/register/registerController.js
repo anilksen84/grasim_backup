@@ -31,7 +31,7 @@ var filePath = fileURLToPath(import.meta.url);
             msg: COMPANIES.CREATED_SUCCESS_MESSAGE,
             data:  result,
           });
-          if(result){
+          if(result){    console.log('wwwwwwwwwww')
           let emailData = {
             prefix: validationData.uPrefix == 1 ? 'Ms.' : validationData.uPrefix == 2 ? 'Mr.' : 'Mrs.',
             firstName: validationData.uFirstName,
