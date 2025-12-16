@@ -2325,14 +2325,18 @@ const getTracerTestRecords = async (results) => {
         // If cardsData[key] is undefined or falsy, default to 0
         reOrderStatus[key] = cardsData[key] ?? 0;
       });
-      
+    const graphChart = ["Total TRF","Submitted", "Verified", "Not Verified", "Rejected", "Cancelled", "Under Testing"];
+
+const rearrangedGraphData = Object.fromEntries(
+    graphChart.map(key => [key, groupedData[key]])
+);
       console.log(reOrderStatus);
       delete reOrderStatus["Under Testing"]
-      delete groupedData["Under Testing"]
+      delete rearrangedGraphData["Under Testing"]
     
     return {
         cardsData:reOrderStatus,
-        graphData:groupedData
+        graphData:rearrangedGraphData
     }
 }
 
