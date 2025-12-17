@@ -2254,6 +2254,10 @@ const rearrangedGraphData = Object.fromEntries(
     }
 }
 
+const getAllCompanyTypes = async () => {
+    return await dashboardDAO.getAllCompanyTypes()
+  }
+
 export default {
     getSentOrdersRecords,
     getReceivedOrdersRecords,
@@ -2263,5 +2267,6 @@ export default {
     getstocksLotforCompany,
     getCompaniesForGeo,
     getSentOrdersNewRecords,
-    getTracerTestRecords
+    getTracerTestRecords,
+    getAllCompanyTypes
 }
