@@ -219,3 +219,13 @@ export const checkEqualSet = (consumedParam, shippedParam, separator = ',') => {
     });
     return data[0].count != '0';
 }
+
+export const checkIfExists = async (table_name, column_name, value) => {
+    const data = await sequelize.query(`SELECT COUNT(*) AS count FROM ${table_name} 
+                                        WHERE LOWER(${column_name}) = LOWER($value);`, {
+        type: sequelize.QueryTypes.SELECT,
+        bind: { value }
+    });
+    // console.log(data[0])
+    return data[0].count != '0';
+}

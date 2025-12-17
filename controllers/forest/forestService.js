@@ -2,7 +2,7 @@ import forestDAO from "./forestDAO.js";
 import { COMMON } from "../../helpers/commonStrings.js";
 import ForestDTOMapper from "../../utils/dtoMapper/ForestDTOMapper.js";
 import ForestEntityMapper from "../../utils/entityMapper/ForestEntityMapper.js";
-import { checkDuplicate, checkIfSomethingExists2 } from "../../helpers/commonFunctions.js";
+import { checkDuplicate, checkIfExists } from "../../helpers/commonFunctions.js";
 import { APIError } from "../../utils/api-error.js";
 import httpStatus from "http-status";
 
@@ -24,7 +24,7 @@ const getForests = async (action, search, status, pageSize, pageNumber) => {
 }
 
 const createForest = async (value) => {
-    const isExists = await checkIfSomethingExists2('forest', 'forest_name', value?.forestName)
+    const isExists = await checkIfExists('forest', 'forest_name', value?.forestName)
     if (isExists) {
         throw new APIError(httpStatus.CONFLICT, "Forest already exists.")
     }

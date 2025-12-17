@@ -3,7 +3,7 @@ import { COMMON } from "../../helpers/commonStrings.js";
 import PulpDTOMapper from "../../utils/dtoMapper/PulpDTOMapper.js";
 import PulpEntityMapper from "../../utils/entityMapper/PulpEntityMapper.js";
 import httpStatus from "http-status";
-import { checkDuplicate, checkIfSomethingExists2 } from "../../helpers/commonFunctions.js";
+import { checkDuplicate, checkIfExists } from "../../helpers/commonFunctions.js";
 import { APIError } from "../../utils/api-error.js";
 
 const getPulps = async (action, search, status, pageSize, pageNumber, entityType) => {
@@ -29,7 +29,7 @@ const getPulps = async (action, search, status, pageSize, pageNumber, entityType
 }
 
 const createPulp = async (value) => {
-    const isExists = await checkIfSomethingExists2('pulp', 'pulp_name', value?.pulpName);
+    const isExists = await checkIfExists('pulp', 'pulp_name', value?.pulpName);
     if (isExists) {
         throw new APIError(httpStatus.CONFLICT, "Pulp already exists")
     }
