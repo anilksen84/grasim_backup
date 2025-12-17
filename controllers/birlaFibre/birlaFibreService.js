@@ -3,7 +3,7 @@ import { COMMON } from "../../helpers/commonStrings.js";
 import BirlaFibreDTOMapper from "../../utils/dtoMapper/BirlaFibreDTOMapper.js";
 import BirlaFibreEntityMapper from "../../utils/entityMapper/BirlaFibreEntityMapper.js";
 import { getNextIdToInsert } from "../../helpers/commonFunctions.js";
-import { checkIfSomethingExists2 } from "../../helpers/commonFunctions.js";
+import { checkIfExists } from "../../helpers/commonFunctions.js";
 import { APIError } from "../../utils/api-error.js";
 import httpStatus from "http-status";
 
@@ -25,7 +25,7 @@ const getBirlaFibres = async (action, search, status, pageSize, pageNumber) => {
 }
 
 const createBirlaFibre = async (value) => {
-    const isDuplicate = await checkIfSomethingExists2('birla_fibre_names', 'birla_fibre_name', value?.birlaFibreName)
+    const isDuplicate = await checkIfExists('birla_fibre_names', 'birla_fibre_name', value?.birlaFibreName)
     if (isDuplicate) {
         throw new APIError(httpStatus.CONFLICT, "Birla Fibre Name already exists")
     }
