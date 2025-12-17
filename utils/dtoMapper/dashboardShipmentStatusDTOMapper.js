@@ -13,10 +13,12 @@ class  ShipmentStatusDTOMapper extends IDTOMapper{
        
         const mappedObject = {};     
         
-        if(orderData.status == 'total_orders'){ orderData.status = 'totalOrder'}
-        if(orderData.status == 'ShipmentReceived'){ orderData.status = 'shipmentReceived'}
+        if(orderData.status == 'totalshipments'){ orderData.status = 'totalshipments'}
+        if(orderData.status == 'AcceptedShipments'){ orderData.status = 'acceptedShipments'}
+        if(orderData.status == 'ShippedShipments'){ orderData.status = 'shippedShipments'}
         if(orderData.status == 'Cancelled'){ orderData.status = 'cancelled'}
         if(orderData.status == 'Rejected'){ orderData.status = 'rejected'}
+        if(orderData.status == 'TotalDispatchedShipments'){ orderData.status = 'totalDispatchedShipments'}
         
         
 
@@ -24,12 +26,19 @@ class  ShipmentStatusDTOMapper extends IDTOMapper{
           
                 mappedObject[orderData.status] = new ShipmentStatusDTO(
                                 orderData.status ? orderData.status : null,
-                                orderData.total  ? orderData.total : 0,
+                                orderData.totalshipments  ? orderData.totalshipments : 0,
                                 orderData.unique_seller_count  ? orderData.unique_seller_count : 0,
                                 orderData.total_knits  ? orderData.total_knits : 0,
                                 orderData.knits_volume  ? orderData.knits_volume : 0,
                                 orderData.total_woven  ? orderData.total_woven : 0,
-                                orderData.woven_volume  ? orderData.woven_volume : 0
+                                orderData.woven_volume  ? orderData.woven_volume : 0,
+                                orderData.total_na  ? orderData.total_na : 0,
+                                orderData.volume_na  ? orderData.volume_na : 0,
+                                orderData.volume_na_kg  ? orderData.volume_na_kg : 0,
+                                orderData.volume_na_meter  ? orderData.volume_na_meter : 0,
+                                orderData.volume_na_pieces  ? orderData.volume_na_pieces : 0,
+                                orderData.volume_na_null  ? orderData.volume_na_null : 0,
+                                orderData.description  ? orderData.description : 'Need to add'
                 )
                     
     

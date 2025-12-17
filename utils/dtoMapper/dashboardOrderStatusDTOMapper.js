@@ -43,6 +43,12 @@ class  OrderStatusDTOMapper extends IDTOMapper{
                                 orderData.volume_na_meter  ? orderData.volume_na_meter : 0,
                                 orderData.volume_na_pieces  ? orderData.volume_na_pieces : 0,
                                 orderData.volume_na_null  ? orderData.volume_na_null : 0,
+                                orderData.total_kg_spg  ? orderData.total_kg_spg : 0,
+                                orderData.total_mtr_spg  ? orderData.total_mtr_spg : 0,
+                                orderData.total_pcs_spg  ? orderData.total_pcs_spg : 0,
+                                orderData.total_kg_volume_spg  ? orderData.total_kg_volume_spg : 0,
+                                orderData.total_mtr_volume_spg  ? orderData.total_mtr_volume_spg : 0,
+                                orderData.total_pcs_volume_spg  ? orderData.total_pcs_volume_spg : 0,
                                 orderData.description  ? orderData.description : 'Need to add'
                 )
                     

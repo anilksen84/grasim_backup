@@ -12,7 +12,10 @@ var errorContext = fileURLToPath(import.meta.url);
 const getSentOrdersRecords = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} getSentOrdersRecords`, { filepath: filePath })
     const companyId = req.user.companyId
+    const companyTypeId = req.user.companyTypeId
     req.query.companyId = companyId
+    req.query.companyTypeId = companyTypeId
+    
     const { fromDate, toDate, productClassification, blendPercentage, supplierType,supplierName,birlaFibreName } = req.query;
     const validator = await dashboardValidator.sendOrdersValidator.validateAsync(req.query)
     const result = await dashboardService.getSentOrdersRecords(validator);
