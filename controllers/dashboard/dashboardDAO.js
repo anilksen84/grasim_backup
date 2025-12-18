@@ -3133,6 +3133,13 @@ END
         bind: value
     })
 }
+const getAllCompanyTypes = async () => {
+    return await sequelize.query(`SELECT company_type_id,  company_type_name FROM company_type where company_type_id not in 
+    ('1','7','8','9','10','11','12','13') ORDER BY company_type_name ;`,
+      {
+        type: QueryTypes.SELECT,
+      })
+  }
 
 export default {
   
@@ -3184,6 +3191,8 @@ export default {
     birlaFibreWiseKnitsCancelledCountSentOrders,
     birlaFibreWiseWovenCancelledCountSentOrders,
     getDispatchShipmentsNaStatus,
-    getDispatchShipmentsGraphData
+    getDispatchShipmentsGraphData,
+    getAllCompanyTypes,
+    getDispatchShipmentsNaStatus
 
 }
