@@ -40,7 +40,7 @@ const getReceivedOrdersRecords = async (req, res) => {
     req.query.companyTypeId = companyTypeId
     const { fromDate, toDate, productClassification, blendPercentage, supplierType,supplierName,birlaFibreName } = req.query;
     const validator = await dashboardValidator.receviedOrdersValidator.validateAsync(req.query)
-    const product = await dashboardShipmentService.getReceivedShipmentsRecords(validator);
+    const product = await dashboardService.getReceivedOrdersRecords(validator);
     res.status(httpStatus.OK).
         send(
             {
