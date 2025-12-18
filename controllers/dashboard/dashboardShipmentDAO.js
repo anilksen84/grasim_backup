@@ -638,35 +638,7 @@ AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = ''
    ${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
 
 
-UNION ALL
 
-
-
-SELECT 'Rejected' AS Status,
-COUNT(sp.product_id) AS total_woven,
-   SUM(
- CASE 
- WHEN p.product_classification = 'Woven' 
- AND sp.is_deleted = 0 
- AND LOWER(sp.product_uom) = 'meter'
- THEN sp.product_qty
-
-     ELSE 0
- END
-) AS woven_volume
-FROM shipment s
-JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
-JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Woven'
-JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
-WHERE s.is_rejected = 1 AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId
-AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
-   OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
-   AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
-   )
-   AND (CAST($blendPercentage AS INTEGER) = 0 OR sp.blend_percentage = CAST($blendPercentage AS INTEGER))
-   ${(value?.supplierType && value.supplierType > 0) ? " AND s.buyer_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
-   ${(value?.supplierName && value.supplierName != '') ? " AND s.buyer_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
-   ${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
 
     `,  {
         type: QueryTypes.SELECT,
@@ -884,22 +856,7 @@ ${(value?.supplierName && value.supplierName != '') ? " AND s.buyer_company_key_
 ${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
 ${(value?.productClassification) ? "AND p.product_classification = $productClassification" : ""}
 
-UNION ALL
-SELECT 'Rejected' AS Status, count(DISTINCT s.buyer_company_key_id) as unique_seller_count
-FROM shipment s
-JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
-JOIN product p ON p.product_id = sp.product_id 
-JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
-WHERE s.is_rejected = 1 AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId
-AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
-OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
-)
-AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
-AND (CAST($blendPercentage AS INTEGER) = 0 OR sp.blend_percentage = CAST($blendPercentage AS INTEGER))
-${(value?.supplierType && value.supplierType > 0) ? " AND s.buyer_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
-${(value?.supplierName && value.supplierName != '') ? " AND s.buyer_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
-${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
-${(value?.productClassification) ? "AND p.product_classification = $productClassification" : ""}
+
 
 
 
@@ -979,22 +936,7 @@ const getTotalDispatchedShipmentsStatus = async (value) => {
     ${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
     ${(value?.productClassification) ? "AND p.product_classification = $productClassification" : ""}
     
-    UNION ALL
-    SELECT 'Rejected' AS Status, count(DISTINCT s.shipment_id) as totalShipments
-    FROM shipment s
-    JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
-    JOIN product p ON p.product_id = sp.product_id 
-    JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
-    WHERE s.is_rejected = 1 AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId
-    AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
-    OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
-    )
-    AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
-    AND (CAST($blendPercentage AS INTEGER) = 0 OR sp.blend_percentage = CAST($blendPercentage AS INTEGER))
-    ${(value?.supplierType && value.supplierType > 0) ? " AND s.buyer_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
-    ${(value?.supplierName && value.supplierName != '') ? " AND s.buyer_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
-    ${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
-    ${(value?.productClassification) ? "AND p.product_classification = $productClassification" : ""}
+    
     `,  {
         type: QueryTypes.SELECT,
         bind: value

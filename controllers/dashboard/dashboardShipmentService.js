@@ -141,7 +141,7 @@ const getDispatchedShipmentsRecords = async (results) => {
       shipmentStatusCount['acceptedShipments']['description'] = 'acceptedShipments';
       shipmentStatusCount['shippedShipments']['description'] = 'shippedShipments';
       shipmentStatusCount['cancelled']['description'] = 'cancelled';
-      shipmentStatusCount['rejected']['description'] = 'rejected';
+     // shipmentStatusCount['rejected']['description'] = 'rejected';
 
 
    
@@ -306,8 +306,8 @@ Object.keys(groupedDataBirlaWise).forEach(status => {
 
 
     return {
-        cardData:shipmentStatusCount,
-        graphData:groupedData,
+        cardsData:shipmentStatusCount,
+        graphsData:groupedData,
        // birlaWiseCount:birlaStatusCount,
        // birlawiseKnitsCount:birlaKnitStatusCount,
         //birlaWiseWovenCount:birlaWovenStatusCount,
@@ -586,8 +586,8 @@ Object.keys(groupedDataBirlaWise).forEach(status => {
   });
 
     return {
-        cardData:shipmentStatusCount,
-        graphData:groupedData,
+      cardsData:shipmentStatusCount,
+      graphsData:groupedData,
       };
 }
 
