@@ -137,9 +137,11 @@ const getDispatchedShipmentsRecords = async (results) => {
     //     return acc;
     //   }, {});
 
-      shipmentStatusCount['totalDispatchedShipments']['description'] = 'totalDispatchedShipments';
-      shipmentStatusCount['acceptedShipments']['description'] = 'acceptedShipments';
-      shipmentStatusCount['shippedShipments']['description'] = 'shippedShipments';
+    console.log('shipmentStatusCount',shipmentStatusCount)
+
+      shipmentStatusCount['Total Dispatched Shipments']['description'] = 'totalDispatchedShipments';
+      shipmentStatusCount['Accepted Shipments']['description'] = 'acceptedShipments';
+      shipmentStatusCount['Shipped Shipments']['description'] = 'shippedShipments';
       shipmentStatusCount['cancelled']['description'] = 'cancelled';
      // shipmentStatusCount['rejected']['description'] = 'rejected';
 
