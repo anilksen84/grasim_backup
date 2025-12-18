@@ -38,6 +38,7 @@ const receviedOrdersValidator = Joi.object().keys({
 
 const dispatchedShipmentsValidator = Joi.object().keys({
     companyId: Joi.number().required(),
+    companyTypeId: Joi.number().required(),
     fromDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default(""),
     toDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default(""),
     productClassification: Joi.string().allow('').trim(),

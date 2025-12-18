@@ -5,6 +5,7 @@ import { logger } from "../../config/logger.js";
 import { LoggerMessages } from "../../utils/Messages.js";
 import { fileURLToPath } from "url"; import { PRODUCTS } from "../../helpers/commonStrings.js";
 import BirlaFibreDTOMapper from '../../utils/dtoMapper/BirlaFibreDTOMapper.js';
+import dashboardShipmentService from "./dashboardShipmentService.js";
 //import CompanyDTOMapper from "../../utils/dtoMapper/CompanyDTOMapper.js";
 const filePath = fileURLToPath(import.meta.url);
 
@@ -39,7 +40,7 @@ const getReceivedOrdersRecords = async (req, res) => {
     req.query.companyTypeId = companyTypeId
     const { fromDate, toDate, productClassification, blendPercentage, supplierType,supplierName,birlaFibreName } = req.query;
     const validator = await dashboardValidator.receviedOrdersValidator.validateAsync(req.query)
-    const product = await dashboardService.getReceivedOrdersRecords(validator);
+    const product = await dashboardShipmentService.getReceivedShipmentsRecords(validator);
     res.status(httpStatus.OK).
         send(
             {
@@ -72,10 +73,12 @@ const getBirlaFibreNames = async (req, res) => {
 const getDispatchedShipmentsRecords = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} getDispatchedShipmentsRecords`, { filepath: filePath })
     const companyId = req.user.companyId
+    const companyTypeId = req.user.companyTypeId
     req.query.companyId = companyId
+    req.query.companyTypeId = companyTypeId
     const { fromDate, toDate, productClassification, blendPercentage, supplierType,supplierName,birlaFibreName } = req.query;
     const validator = await dashboardValidator.dispatchedShipmentsValidator.validateAsync(req.query)
-    const result = await dashboardService.getDispatchedShipmentsRecords(validator);
+    const result = await dashboardShipmentService.getDispatchedShipmentsRecords(validator);
     console.log('res',result)
     res.status(httpStatus.OK).
         send(
@@ -85,15 +88,17 @@ const getDispatchedShipmentsRecords = async (req, res) => {
                 data: result,
             }
         );
-    logger.info(`${LoggerMessages.infoMessages.exited} getReceivedShipmentsRecords`, { filepath: filePath })
+    logger.info(`${LoggerMessages.infoMessages.exited} getDispatchedShipmentsRecords`, { filepath: filePath })
 }
 const getReceivedShipmentsRecords = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} getReceivedShipmentsRecords`, { filepath: filePath })
     const companyId = req.user.companyId
+    const companyTypeId = req.user.companyTypeId
     req.query.companyId = companyId
+    req.query.companyTypeId = companyTypeId
     const { fromDate, toDate } = req.query;
     const validator = await dashboardValidator.dispatchedShipmentsValidator.validateAsync(req.query)
-    const result = await dashboardService.getReceivedShipmentsRecords(validator);
+    const result = await dashboardShipmentService.getReceivedShipmentsRecords(validator);
     console.log('res',result)
     res.status(httpStatus.OK).
         send(

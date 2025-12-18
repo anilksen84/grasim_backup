@@ -8,10 +8,10 @@ import orderStatusMapper from "../../utils/dtoMapper/dashboardOrderStatusDTOMapp
 import shipmentStatusMapper from "../../utils/dtoMapper/dashboardShipmentStatusDTOMapper.js"
 import topBuyerSellerDTOMapper from '../../utils/dtoMapper/topBuyerSellerDTOMapper.js';
 import birlaWiseCountMapper from "../../utils/dtoMapper/dashboardBirlaWiseCountDTOMapper.js"
-import stockDTO from './stockDTO.js';
-import stockDTOMapper from '../../utils/dtoMapper/stockDTOMapper.js';
-import CompanyDTOMapper from '../../utils/dtoMapper/CompanyDTOMapper.js';
+
 import GeoDashboardDTOMapper from "../../utils/dtoMapper/GeoDashoardDTOMapper.js";
+
+import dashboardShipmentDAO from "./dashboardShipmentDAO.js";
 
 
 // the below function is used to fetch totalDispatched shipments, 
@@ -22,13 +22,13 @@ const getDispatchedShipmentsRecords = async (results) => {
     if(results?.supplierStatus == ''){
         results.supplierStatus = 0
     }
-    const getTotalDispatchedShipments = await dashboardDAO.getTotalDispatchedShipmentsStatus(results)
-    const totalSellerCount = await dashboardDAO.uniqueSellerCount(results)
-    const totalKnitsStatus = (results?.productClassification == 'Woven') ? [] : await dashboardDAO.getDispatchShipmentsknitsStatus(results)
-    const totalWovenStatus = (results?.productClassification == 'Knit') ? [] : await dashboardDAO.getDispatchShipmentsWovenStatus(results)
+    const getTotalDispatchedShipments = await dashboardShipmentDAO.getTotalDispatchedShipmentsStatus(results)
+    const totalSellerCount = await dashboardShipmentDAO.uniqueSellerCount(results)
+    const totalKnitsStatus = (results?.productClassification == 'Woven') ? [] : await dashboardShipmentDAO.getDispatchShipmentsknitsStatus(results)
+    const totalWovenStatus = (results?.productClassification == 'Knit') ? [] : await dashboardShipmentDAO.getDispatchShipmentsWovenStatus(results)
     //const birlaWiseCount = await dashboardNewDAO.getBirlaWiseCountDispatchShipment(results)
-    const birlaWiseWovenCount = (results?.productClassification == 'Knit') ? [] : await dashboardDAO.birlaFibreWiseWovenCountDispatchedShipments(results)
-    const birlawiseKnitsCount = (results?.productClassification == 'Woven') ? [] : await dashboardDAO.birlaFibreWiseKnitCountDispatchedShipments(results)
+    const birlaWiseWovenCount = (results?.productClassification == 'Knit') ? [] : await dashboardShipmentDAO.birlaFibreWiseWovenCountDispatchedShipments(results)
+    const birlawiseKnitsCount = (results?.productClassification == 'Woven') ? [] : await dashboardShipmentDAO.birlaFibreWiseKnitCountDispatchedShipments(results)
     const totalNaStatus = await dashboardDAO.getDispatchShipmentsNaStatus(results)
 
     
@@ -55,20 +55,20 @@ const getDispatchedShipmentsRecords = async (results) => {
         return acc;
     }, {});
 
-    const obj4 = birlaWiseCount.reduce((acc, curr) => {
-        acc[curr.birla_fibre_name] = curr;
-        return acc;
-    }, {});
+    // const obj4 = birlaWiseCount.reduce((acc, curr) => {
+    //     acc[curr.birla_fibre_name] = curr;
+    //     return acc;
+    // }, {});
 
-    const obj5 = birlawiseKnitsCount.reduce((acc, curr) => {
-        acc[curr.birla_fibre_name] = curr;
-        return acc;
-    }, {});
+    // const obj5 = birlawiseKnitsCount.reduce((acc, curr) => {
+    //     acc[curr.birla_fibre_name] = curr;
+    //     return acc;
+    // }, {});
 
-    const obj6 = birlaWiseWovenCount.reduce((acc, curr) => {
-        acc[curr.birla_fibre_name] = curr;
-        return acc;
-    }, {});
+    // const obj6 = birlaWiseWovenCount.reduce((acc, curr) => {
+    //     acc[curr.birla_fibre_name] = curr;
+    //     return acc;
+    // }, {});
 
     const obj11 = totalNaStatus.reduce((acc, curr) => {
         acc[curr.status] = curr;
@@ -205,7 +205,7 @@ const transformedTotalDispatchedShipments = [
     }, {})
   ];
 
-const graphData = await dashboardDAO.getDispatchShipmentsGraphData(results)
+const graphData = await dashboardShipmentDAO.getDispatchShipmentsGraphData(results)
 console.log('wechecking',birlawiseKnitsCount[0].status)
 const groupedData = {};
 
@@ -254,42 +254,49 @@ graphData.forEach(
   }
 );
 
-const birlaWiseCountWithKintsWoven  = await dashboardNewDAO.getBirlaWiseCountDispatchShipment(results)
+ const birlaWiseCountWithKintsWoven  = await dashboardShipmentDAO.getBirlaWiseCountDispatchShipment(results)
+
+// console.log('birlaWiseCountWithKintsWoven',birlaWiseCountWithKintsWoven)
 
 const groupedDataBirlaWise = {};
-
-birlaWiseCountWithKintsWoven.forEach(({ product_classification,total_fibre_count, time_bucket,birla_fibre_name }) => {
-  if (!groupedDataBirlaWise[product_classification]) {
-    groupedDataBirlaWise[product_classification] = {};
-  }
-
-  groupedDataBirlaWise[product_classification][time_bucket] = {
-    total_fibre_count: Number(total_fibre_count),
-    birla_fibre_name: birla_fibre_name,
-   
-  };
-});
-
-
-// Merge birlaWiseCount into groupedData
-Object.keys(groupedDataBirlaWise).forEach(order_status => {
-    // skip if birlaWiseCount[order_status] is undefined
-    if (!groupedDataBirlaWise[order_status]) return;
+    
+birlaWiseCountWithKintsWoven.forEach(item => {
+    const { status, time_bucket, birla_fibre_name, total_fibre_count } = item;
   
-    // ensure status exists in groupedData
-    if (!groupedData[order_status]) {
-      groupedData[order_status] = { years: {} };
+    // Ensure status object exists
+    if (!groupedDataBirlaWise[status]) {
+      groupedDataBirlaWise[status] = {};
     }
   
-    Object.keys(groupedDataBirlaWise[order_status]).forEach(year => {
+    // Ensure time bucket object exists
+    if (!groupedDataBirlaWise[status][time_bucket]) {
+      groupedDataBirlaWise[status][time_bucket] = {};
+    }
+  
+    // Assign fibre counts keyed by fibre name
+    groupedDataBirlaWise[status][time_bucket][birla_fibre_name] = Number(total_fibre_count);
+  });
+
+
+// // Merge birlaWiseCount into groupedData
+Object.keys(groupedDataBirlaWise).forEach(status => {
+    // skip if birlaWiseCount[order_status] is undefined
+    if (!groupedDataBirlaWise[status]) return;
+  
+    // ensure status exists in groupedData
+    if (!groupedData[status]) {
+      groupedData[status] = { years: {} };
+    }
+  
+    Object.keys(groupedDataBirlaWise[status]).forEach(year => {
       // ensure year exists in groupedData
-      if (!groupedData[order_status].years[year]) {
-        groupedData[order_status].years[year] = {};
+      if (!groupedData[status].years[year]) {
+        groupedData[status].years[year] = {};
       }
   
       // attach fibre counts
-      groupedData[order_status].years[year].birlaFibreCounts =
-      groupedDataBirlaWise[order_status][year];
+      groupedData[status].years[year].birlaFibreCounts =
+      groupedDataBirlaWise[status][year];
     });
   });
 
@@ -315,14 +322,14 @@ const getReceivedShipmentsRecords = async (results) => {
     if(results?.supplierStatus == ''){
         results.supplierStatus = 0
     }
-    const getTotalDispatchedShipments = await dashboardDAO.getTotalDispatchedShipmentsStatus(results)
+    const getTotalDispatchedShipments = await dashboardShipmentDAO.getTotalReceivedShipmentsStatus(results)
     const totalSellerCount = await dashboardDAO.uniqueSellerCount(results)
-    const totalKnitsStatus = (results?.productClassification == 'Woven') ? [] : await dashboardDAO.getDispatchShipmentsknitsStatus(results)
-    const totalWovenStatus = (results?.productClassification == 'Knit') ? [] : await dashboardDAO.getDispatchShipmentsWovenStatus(results)
+    const totalKnitsStatus = (results?.productClassification == 'Woven') ? [] : await dashboardShipmentDAO.getReceivedShipmentsknitsStatus(results)
+    const totalWovenStatus = (results?.productClassification == 'Knit') ? [] : await dashboardShipmentDAO.getReceivedShipmentsWovenStatus(results)
     //const birlaWiseCount = await dashboardNewDAO.getBirlaWiseCountDispatchShipment(results)
-    const birlaWiseWovenCount = (results?.productClassification == 'Knit') ? [] : await dashboardDAO.birlaFibreWiseWovenCountDispatchedShipments(results)
-    const birlawiseKnitsCount = (results?.productClassification == 'Woven') ? [] : await dashboardDAO.birlaFibreWiseKnitCountDispatchedShipments(results)
-    const totalNaStatus = await dashboardDAO.getDispatchShipmentsNaStatus(results)
+    const birlaWiseWovenCount = (results?.productClassification == 'Knit') ? [] : await dashboardShipmentDAO.birlaFibreWiseWovenCountReceivedShipments(results)
+    const birlawiseKnitsCount = (results?.productClassification == 'Woven') ? [] : await dashboardShipmentDAO.birlaFibreWiseKnitCountReceivedShipments(results)
+    const totalNaStatus = await dashboardShipmentDAO.getReceivedShipmentsNaStatus(results)
 
     
 
@@ -348,20 +355,7 @@ const getReceivedShipmentsRecords = async (results) => {
         return acc;
     }, {});
 
-    const obj4 = birlaWiseCount.reduce((acc, curr) => {
-        acc[curr.birla_fibre_name] = curr;
-        return acc;
-    }, {});
-
-    const obj5 = birlawiseKnitsCount.reduce((acc, curr) => {
-        acc[curr.birla_fibre_name] = curr;
-        return acc;
-    }, {});
-
-    const obj6 = birlaWiseWovenCount.reduce((acc, curr) => {
-        acc[curr.birla_fibre_name] = curr;
-        return acc;
-    }, {});
+      
 
     const obj11 = totalNaStatus.reduce((acc, curr) => {
         acc[curr.status] = curr;
@@ -498,8 +492,8 @@ const transformedTotalDispatchedShipments = [
     }, {})
   ];
 
-const graphData = await dashboardDAO.getDispatchShipmentsGraphData(results)
-console.log('wechecking',birlawiseKnitsCount[0].status)
+const graphData = await dashboardShipmentDAO.getReceivedShipmentsGraphData(results)
+//console.log('wechecking',birlawiseKnitsCount[0].status)
 const groupedData = {};
 
 graphData.forEach(
@@ -547,56 +541,53 @@ graphData.forEach(
   }
 );
 
-const birlaWiseCountWithKintsWoven  = await dashboardNewDAO.getBirlaWiseCountDispatchShipment(results)
+const birlaWiseCountWithKintsWoven  = await dashboardShipmentDAO.getBirlaWiseCountReceivedShipment(results)
 
 const groupedDataBirlaWise = {};
-
-birlaWiseCountWithKintsWoven.forEach(({ product_classification,total_fibre_count, time_bucket,birla_fibre_name }) => {
-  if (!groupedDataBirlaWise[product_classification]) {
-    groupedDataBirlaWise[product_classification] = {};
-  }
-
-  groupedDataBirlaWise[product_classification][time_bucket] = {
-    total_fibre_count: Number(total_fibre_count),
-    birla_fibre_name: birla_fibre_name,
-   
-  };
-});
-
-
-// Merge birlaWiseCount into groupedData
-Object.keys(groupedDataBirlaWise).forEach(order_status => {
-    // skip if birlaWiseCount[order_status] is undefined
-    if (!groupedDataBirlaWise[order_status]) return;
+    
+birlaWiseCountWithKintsWoven.forEach(item => {
+    const { status, time_bucket, birla_fibre_name, total_fibre_count } = item;
   
-    // ensure status exists in groupedData
-    if (!groupedData[order_status]) {
-      groupedData[order_status] = { years: {} };
+    // Ensure status object exists
+    if (!groupedDataBirlaWise[status]) {
+      groupedDataBirlaWise[status] = {};
     }
   
-    Object.keys(groupedDataBirlaWise[order_status]).forEach(year => {
-      // ensure year exists in groupedData
-      if (!groupedData[order_status].years[year]) {
-        groupedData[order_status].years[year] = {};
-      }
+    // Ensure time bucket object exists
+    if (!groupedDataBirlaWise[status][time_bucket]) {
+      groupedDataBirlaWise[status][time_bucket] = {};
+    }
   
-      // attach fibre counts
-      groupedData[order_status].years[year].birlaFibreCounts =
-      groupedDataBirlaWise[order_status][year];
-    });
+    // Assign fibre counts keyed by fibre name
+    groupedDataBirlaWise[status][time_bucket][birla_fibre_name] = Number(total_fibre_count);
   });
 
 
-
-
-
+// // Merge birlaWiseCount into groupedData
+Object.keys(groupedDataBirlaWise).forEach(status => {
+    // skip if birlaWiseCount[order_status] is undefined
+    if (!groupedDataBirlaWise[status]) return;
+  
+    // ensure status exists in groupedData
+    if (!groupedData[status]) {
+      groupedData[status] = { years: {} };
+    }
+  
+    Object.keys(groupedDataBirlaWise[status]).forEach(year => {
+      // ensure year exists in groupedData
+      if (!groupedData[status].years[year]) {
+        groupedData[status].years[year] = {};
+      }
+  
+      // attach fibre counts
+      groupedData[status].years[year].birlaFibreCounts =
+      groupedDataBirlaWise[status][year];
+    });
+  });
 
     return {
         cardData:shipmentStatusCount,
         graphData:groupedData,
-       // birlaWiseCount:birlaStatusCount,
-       // birlawiseKnitsCount:birlaKnitStatusCount,
-        //birlaWiseWovenCount:birlaWovenStatusCount,
       };
 }
 
