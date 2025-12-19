@@ -1212,9 +1212,9 @@ END
 
     FROM shipment s
     JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
-    JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Knit'
+    JOIN product p ON p.product_id = sp.product_id  
     JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
-    WHERE s.is_shipped = 1 and  s.is_received = 0  AND s.is_deleted = 0 and is_rejected = 0 AND s.seller_company_key_id = $companyId
+    WHERE s.is_shipped = 1 and  s.is_received = 0  AND s.is_deleted = 0 and is_rejected = 0 and is_cancelled = 0 AND s.seller_company_key_id = $companyId
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
           OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
           AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
