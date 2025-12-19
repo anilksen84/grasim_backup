@@ -237,15 +237,15 @@ graphData.forEach(
       volume_na: na_volume
     };
 
-            if (status === "TotalDispatchedShipments") {
+            if (status === "Total Dispatched") {
               groupedData[status].birlaFibreKnitsVolume = transformedTotalDispatchedShipments[0];
               groupedData[status].birlaFibreWovenVolume = transformed2TotalDispatchedShipments[0]
             } 
-            if (status === "ShippedShipments") {
+            if (status === "Shipped") {
                 groupedData[status].birlaFibreKnitsVolume = transformedShippedShipments[0];
                 groupedData[status].birlaFibreWovenVolume = transformed2ShippedShipments[0]
             }
-            if (status === "AcceptedShipments") {
+            if (status === "Accepted") {
                 groupedData[status].birlaFibreKnitsVolume = transformedAcceptedShipments[0];
                 groupedData[status].birlaFibreWovenVolume = transformed2AcceptedShipments[0]
             }
