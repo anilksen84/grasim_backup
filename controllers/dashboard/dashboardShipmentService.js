@@ -507,7 +507,7 @@ const transformedTotalDispatchedShipments = [
   ];
 
 const graphData = await dashboardShipmentDAO.getReceivedShipmentsGraphData(results)
-console.log('graphData',graphData)
+console.log('graphData34',graphData)
 const groupedData = {};
 
 graphData.forEach(
