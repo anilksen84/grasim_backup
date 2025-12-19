@@ -563,6 +563,11 @@ SUM(
          AND sp.is_deleted = 0 
          
  THEN sp.product_qty 
+
+ WHEN p.product_classification = 'Woven' and LOWER(sp.product_uom) = 'pieces'
+         AND sp.is_deleted = 0 
+         
+ THEN sp.product_qty 
      ELSE 0
  END
 ) AS woven_volume
@@ -592,6 +597,10 @@ COUNT(sp.product_id) AS total_woven,
  AND sp.is_deleted = 0 
  AND LOWER(sp.product_uom) = 'meter'
  THEN sp.product_qty
+ WHEN p.product_classification = 'Woven' and LOWER(sp.product_uom) = 'pieces'
+ AND sp.is_deleted = 0 
+ 
+THEN sp.product_qty 
      ELSE 0
  END
 ) AS woven_volume
@@ -620,6 +629,11 @@ COUNT(sp.product_id) AS total_woven,
  AND sp.is_deleted = 0 
  AND LOWER(sp.product_uom) = 'meter'
  THEN sp.product_qty
+
+ WHEN p.product_classification = 'Woven' and LOWER(sp.product_uom) = 'pieces'
+ AND sp.is_deleted = 0 
+ 
+THEN sp.product_qty 
      ELSE 0
  END
 ) AS woven_volume 
@@ -872,7 +886,7 @@ const getTotalDispatchedShipmentsStatus = async (value) => {
     JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
     JOIN product p ON p.product_id = sp.product_id 
     JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
-    WHERE (s.is_received = 1 OR s.is_shipped = 0) AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId 
+    WHERE (s.is_received = 1 OR s.is_shipped = 1) AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId and s.is_cancelled = 0 AND s.is_rejected = 0
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
     OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
     )
@@ -907,7 +921,7 @@ const getTotalDispatchedShipmentsStatus = async (value) => {
     JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
     JOIN product p ON p.product_id = sp.product_id 
     JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
-    WHERE s.is_shipped = 1 AND s.is_deleted = 0 AND s.is_received = 0 AND s.is_cancelled = 0 
+    WHERE s.is_shipped = 1 AND s.is_deleted = 0 AND s.is_received = 0 AND s.is_cancelled = 0 AND s.is_rejected = 0
     AND s.is_rejected = 0  AND s.seller_company_key_id = $companyId 
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
     OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
