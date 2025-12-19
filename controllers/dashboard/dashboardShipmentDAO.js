@@ -945,7 +945,7 @@ const getTotalDispatchedShipmentsStatus = async (value) => {
 
 const getDispatchShipmentsGraphData = async (value) => {
     return await sequelize.query(`
-    SELECT 'TotalDispatchedShipments' AS Status,
+    SELECT 'Total Dispatched' AS Status,
     CASE 
                 WHEN $granularity = 'year' THEN TO_CHAR(DATE_TRUNC('year', s.created_date), 'YYYY')
                 WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', s.created_date), 'YYYY-MM')
@@ -1041,7 +1041,7 @@ const getDispatchShipmentsGraphData = async (value) => {
 
     UNION ALL
 	
-	SELECT 'AcceptedShipments' AS Status,
+	SELECT 'Accepted' AS Status,
 
     CASE 
                 WHEN $granularity = 'year' THEN TO_CHAR(DATE_TRUNC('year', s.created_date), 'YYYY')
@@ -1138,7 +1138,7 @@ const getDispatchShipmentsGraphData = async (value) => {
 
     UNION ALL
 	
-	SELECT 'ShippedShipments' AS Status,
+	SELECT 'Shipped' AS Status,
     CASE 
     WHEN $granularity = 'year' THEN TO_CHAR(DATE_TRUNC('year', s.created_date), 'YYYY')
     WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', s.created_date), 'YYYY-MM')
@@ -1338,7 +1338,7 @@ END
 const getBirlaWiseCountDispatchShipment = async (value) => {
         return await sequelize.query(`SELECT *
         FROM (
-        SELECT 'TotalDispatchedShipments' AS Status,
+        SELECT 'Total Dispatched' AS Status,
         COUNT(p.birla_fibre_name) AS total_fibre_count,
         p.birla_fibre_name,
         p.product_classification,
@@ -1381,7 +1381,7 @@ const getBirlaWiseCountDispatchShipment = async (value) => {
 
     UNION ALL 
 
-    SELECT 'AcceptedShipments' AS Status,
+    SELECT 'Accepted' AS Status,
         COUNT(p.birla_fibre_name) AS total_fibre_count,
         p.birla_fibre_name,
         p.product_classification,
@@ -1424,7 +1424,7 @@ const getBirlaWiseCountDispatchShipment = async (value) => {
 
     UNION ALL 
 
-    SELECT 'ShippedShipments' AS Status,
+    SELECT 'Shipped' AS Status,
         COUNT(p.birla_fibre_name) AS total_fibre_count,
         p.birla_fibre_name,
         p.product_classification,
