@@ -139,10 +139,10 @@ const getDispatchedShipmentsRecords = async (results) => {
 
     console.log('shipmentStatusCount',shipmentStatusCount)
 
-      shipmentStatusCount['Total Dispatched Shipments']['description'] = 'totalDispatchedShipments';
-      shipmentStatusCount['Accepted Shipments']['description'] = 'acceptedShipments';
-      shipmentStatusCount['Shipped Shipments']['description'] = 'shippedShipments';
-      shipmentStatusCount['cancelled']['description'] = 'cancelled';
+      shipmentStatusCount['Total Dispatched']['description'] = 'totalDispatchedShipments';
+      shipmentStatusCount['Accepted']['description'] = 'acceptedShipments';
+      shipmentStatusCount['Shipped']['description'] = 'shippedShipments';
+      shipmentStatusCount['Cancelled']['description'] = 'cancelled';
      // shipmentStatusCount['rejected']['description'] = 'rejected';
 
 
@@ -208,7 +208,7 @@ const transformedTotalDispatchedShipments = [
   ];
 
 const graphData = await dashboardShipmentDAO.getDispatchShipmentsGraphData(results)
-console.log('wechecking',birlawiseKnitsCount[0].status)
+console.log('wechecking',graphData)
 const groupedData = {};
 
 graphData.forEach(

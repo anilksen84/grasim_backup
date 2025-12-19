@@ -984,6 +984,12 @@ const getDispatchShipmentsGraphData = async (value) => {
                  AND LOWER(sp.product_uom) = 'meter'
                  AND sp.is_deleted = 0
             THEN sp.product_qty
+
+            WHEN p.product_classification = 'Woven'
+            AND LOWER(sp.product_uom) = 'pieces'
+            AND sp.is_deleted = 0
+       THEN sp.product_qty
+
             ELSE 0
         END
     ) AS woven_volume,
@@ -992,7 +998,12 @@ const getDispatchShipmentsGraphData = async (value) => {
             WHEN p.product_classification = 'Knit'
                  AND LOWER(sp.product_uom) = 'kg'
                  AND sp.is_deleted = 0
-            THEN sp.product_qty
+            THEN sp.product_qty/1000
+
+            WHEN p.product_classification = 'Knit'
+            AND LOWER(sp.product_uom) = 'pieces'
+            AND sp.is_deleted = 0
+       THEN sp.product_qty
             ELSE 0
         END
     ) AS knit_volume,
@@ -1071,6 +1082,11 @@ const getDispatchShipmentsGraphData = async (value) => {
                  AND LOWER(sp.product_uom) = 'meter'
                  AND sp.is_deleted = 0
             THEN sp.product_qty
+
+            WHEN p.product_classification = 'Woven'
+            AND LOWER(sp.product_uom) = 'pieces'
+            AND sp.is_deleted = 0
+       THEN sp.product_qty
             ELSE 0
         END
     ) AS woven_volume,
@@ -1079,7 +1095,12 @@ const getDispatchShipmentsGraphData = async (value) => {
             WHEN p.product_classification = 'Knit'
                  AND LOWER(sp.product_uom) = 'kg'
                  AND sp.is_deleted = 0
-            THEN sp.product_qty
+            THEN sp.product_qty/1000
+
+            WHEN p.product_classification = 'Knit'
+            AND LOWER(sp.product_uom) = 'pieces'
+            AND sp.is_deleted = 0
+       THEN sp.product_qty
             ELSE 0
         END
     ) AS knit_volume,
@@ -1157,6 +1178,11 @@ WHEN p.product_classification = 'Woven'
      AND LOWER(sp.product_uom) = 'meter'
      AND sp.is_deleted = 0
 THEN sp.product_qty
+
+WHEN p.product_classification = 'Woven'
+            AND LOWER(sp.product_uom) = 'pieces'
+            AND sp.is_deleted = 0
+       THEN sp.product_qty
 ELSE 0
 END
 ) AS woven_volume,
@@ -1165,7 +1191,12 @@ CASE
 WHEN p.product_classification = 'Knit'
      AND LOWER(sp.product_uom) = 'kg'
      AND sp.is_deleted = 0
-THEN sp.product_qty
+THEN sp.product_qty/1000
+
+WHEN p.product_classification = 'Knit'
+            AND LOWER(sp.product_uom) = 'pieces'
+            AND sp.is_deleted = 0
+       THEN sp.product_qty
 ELSE 0
 END
 ) AS knit_volume,
@@ -1246,6 +1277,11 @@ WHEN p.product_classification = 'Woven'
      AND LOWER(sp.product_uom) = 'meter'
      AND sp.is_deleted = 0
 THEN sp.product_qty
+
+WHEN p.product_classification = 'Woven'
+            AND LOWER(sp.product_uom) = 'pieces'
+            AND sp.is_deleted = 0
+       THEN sp.product_qty
 ELSE 0
 END
 ) AS woven_volume,
@@ -1254,7 +1290,12 @@ CASE
 WHEN p.product_classification = 'Knit'
      AND LOWER(sp.product_uom) = 'kg'
      AND sp.is_deleted = 0
-THEN sp.product_qty
+THEN sp.product_qty/1000
+
+WHEN p.product_classification = 'Knit'
+            AND LOWER(sp.product_uom) = 'pieces'
+            AND sp.is_deleted = 0
+       THEN sp.product_qty
 ELSE 0
 END
 ) AS knit_volume,

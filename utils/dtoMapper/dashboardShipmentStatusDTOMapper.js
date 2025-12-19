@@ -14,11 +14,11 @@ class  ShipmentStatusDTOMapper extends IDTOMapper{
         const mappedObject = {};     
         
         if(orderData.status == 'totalshipments'){ orderData.status = 'totalshipments'}
-        if(orderData.status == 'AcceptedShipments'){ orderData.status = 'Accepted Shipments'}
-        if(orderData.status == 'ShippedShipments'){ orderData.status = 'Shipped Shipments'}
-        if(orderData.status == 'Cancelled'){ orderData.status = 'cancelled'}
+        if(orderData.status == 'AcceptedShipments'){ orderData.status = 'Accepted'}
+        if(orderData.status == 'ShippedShipments'){ orderData.status = 'Shipped'}
+        if(orderData.status == 'Cancelled'){ orderData.status = 'Cancelled'}
         if(orderData.status == 'Rejected'){ orderData.status = 'rejected'}
-        if(orderData.status == 'TotalDispatchedShipments'){ orderData.status = 'Total Dispatched Shipments'}
+        if(orderData.status == 'TotalDispatchedShipments'){ orderData.status = 'Total Dispatched'}
         
         
 
