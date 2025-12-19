@@ -436,11 +436,13 @@ const getReceivedShipmentsRecords = async (results) => {
     //     return acc;
     //   }, {});
 
+    //console.log('shipmentStatusCount',shipmentStatusCount)
+
       shipmentStatusCount['Total Dispatched']['description'] = 'totalDispatchedShipments';
       shipmentStatusCount['Accepted']['description'] = 'acceptedShipments';
       shipmentStatusCount['Shipped']['description'] = 'shippedShipments';
-      shipmentStatusCount['Cancelled']['description'] = 'cancelled';
-      shipmentStatusCount['Rejected']['description'] = 'rejected';
+     // shipmentStatusCount['Cancelled']['description'] = 'cancelled';
+      shipmentStatusCount['rejected']['description'] = 'rejected';
 
 
    
@@ -505,7 +507,7 @@ const transformedTotalDispatchedShipments = [
   ];
 
 const graphData = await dashboardShipmentDAO.getReceivedShipmentsGraphData(results)
-//console.log('wechecking',birlawiseKnitsCount[0].status)
+console.log('graphData',graphData)
 const groupedData = {};
 
 graphData.forEach(
@@ -598,7 +600,7 @@ Object.keys(groupedDataBirlaWise).forEach(status => {
   });
 
 
-  const orderedKeys = ["Total Dispatched", "Accepted", "Shipped", "Cancelled"];
+  const orderedKeys = ["Total Dispatched", "Accepted", "Shipped", "Rejected"];
  
   const reorderedSentOrderCount = {};
   orderedKeys.forEach(key => {
