@@ -303,13 +303,23 @@ Object.keys(groupedDataBirlaWise).forEach(status => {
   });
 
 
+  const orderedKeys = ["Total Dispatched", "Accepted", "Shipped", "Cancelled"];
+ 
+  const reorderedSentOrderCount = {};
+  orderedKeys.forEach(key => {
+    reorderedSentOrderCount[key] = shipmentStatusCount[key];
+  });
 
+  const reorderedSentOrderCount2 = {};
+  orderedKeys.forEach(key => {
+    reorderedSentOrderCount2[key] = groupedData[key];
+  });
 
 
 
     return {
-        cardsData:shipmentStatusCount,
-        graphsData:groupedData,
+        cardsData:reorderedSentOrderCount,
+        graphsData:reorderedSentOrderCount2,
        // birlaWiseCount:birlaStatusCount,
        // birlawiseKnitsCount:birlaKnitStatusCount,
         //birlaWiseWovenCount:birlaWovenStatusCount,
