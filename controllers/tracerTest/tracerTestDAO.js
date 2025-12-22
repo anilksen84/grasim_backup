@@ -545,12 +545,12 @@ const getTRFReferenceNumber = async (values) => {
 const subscriberEmails = async (values) => {
   const resp = await sequelize.query(` SELECT (case when notify_users_email is not null then notify_users_email 
     else email end) as email
-    FROM users WHERE is_deleted=0 and is_active= 1 AND company_key_id IN 
+    FROM users WHERE is_deleted=0 and is_active= 1 and trf_notification = 0 AND company_key_id IN 
     (SELECT company_key_id FROM tracer_trf WHERE trf_id IN ($id))
     UNION 
     SELECT notify_users_email as email FROM tracer_trf WHERE trf_id IN ($id)
     UNION 
-    SELECT email as email FROM users WHERE is_marketing_tracer=1 and is_deleted=0 and is_active= 1 and email not in ('tracer@marketing.com', 'admin@admin.com') ;`,
+    SELECT email as email FROM users WHERE is_marketing_tracer=1 and is_deleted=0 and is_active= 1 and trf_notification = 0 and email not in ('tracer@marketing.com', 'admin@admin.com') ;`,
     {
       type: QueryTypes.SELECT,
       bind: values
@@ -560,9 +560,9 @@ const subscriberEmails = async (values) => {
 
 // DAO to get the emails of the marketing
 const marketingEmails = async (values) => {
-  const resp = await sequelize.query(`SELECT email FROM users WHERE is_marketing_tracer=1 and is_active= 1 and email not in ('tracer@marketing.com')
+  const resp = await sequelize.query(`SELECT email FROM users WHERE is_marketing_tracer=1 and trf_notification = 0 and is_active= 1 and email not in ('tracer@marketing.com')
   UNION 
-  SELECT email FROM users WHERE is_marketing_lab=1 and is_active= 1 and email not in ('labindia@marketing.com','labchina@marketing.com','vinaya.ghodake@adityabirla.com','wan.qiaoyin@adityabirla.com')
+  SELECT email FROM users WHERE is_marketing_lab=1 and trf_notification = 0 and is_active= 1 and email not in ('labindia@marketing.com','labchina@marketing.com','vinaya.ghodake@adityabirla.com','wan.qiaoyin@adityabirla.com')
   ;`,
     {
       type: QueryTypes.SELECT,
@@ -572,9 +572,9 @@ const marketingEmails = async (values) => {
 }
 
 const getMarketingUsersEmail = async () => {
-  return await sequelize.query(`SELECT email FROM users WHERE is_marketing_tracer=1 and is_active= 1 and email not in ('tracer@marketing.com')
+  return await sequelize.query(`SELECT email FROM users WHERE is_marketing_tracer=1 and trf_notification = 0 and is_active= 1 and email not in ('tracer@marketing.com') and trf_notification = 0
     UNION 
-    SELECT email FROM users WHERE is_marketing_lab=1 and is_active= 1 and email not in ('labindia@marketing.com','labchina@marketing.com','vinaya.ghodake@adityabirla.com')`, {
+    SELECT email FROM users WHERE is_marketing_lab=1 and is_active= 1 and trf_notification = 0 and email not in ('labindia@marketing.com','labchina@marketing.com','vinaya.ghodake@adityabirla.com') and trf_notification = 0`, {
     type: QueryTypes.SELECT
   })
 }
@@ -582,14 +582,14 @@ const getMarketingUsersEmail = async () => {
 const getLabUsersEmailForRejectCase = async (values) => {
   return await sequelize.query(`SELECT (case when notify_users_email is not null then concat(email, ',', notify_users_email) 
     else email end) as email
-    FROM users WHERE is_deleted=0 and is_active= 1 AND company_key_id IN 
-    (SELECT company_key_id FROM tracer_trf WHERE trf_id=$trf_id)
+    FROM users WHERE is_deleted=0 and is_active= 1 and trf_notification = 0 AND company_key_id IN 
+    (SELECT company_key_id FROM tracer_trf WHERE trf_id=$trf_id) 
     UNION 
     SELECT notify_users_email as email FROM tracer_trf WHERE trf_id=$trf_id
     UNION 
-    SELECT email FROM users WHERE is_marketing_tracer=1 and is_deleted=0 and is_active= 1 and email not in ('tracer@marketing.com','shweta.tandyekkal@adityabirla.com','jiang.fang@adityabirla.com')
+    SELECT email FROM users WHERE is_marketing_tracer=1 and is_deleted=0 and is_active= 1 and email not in ('tracer@marketing.com','shweta.tandyekkal@adityabirla.com','jiang.fang@adityabirla.com') and trf_notification = 0
     UNION 
-    SELECT email FROM users WHERE is_marketing_lab=1 and is_deleted=0 and is_active= 1 and email not in ('labindia@marketing.com','labchina@marketing.com','vinaya.ghodake@adityabirla.com','shweta.tandyekkal@adityabirla.com','jiang.fang@adityabirla.com', 'wan.qiaoyin@adityabirla.com', 'zhang.qun@adityabirla.com')
+    SELECT email FROM users WHERE is_marketing_lab=1 and is_deleted=0 and is_active= 1 and email not in ('labindia@marketing.com','labchina@marketing.com','vinaya.ghodake@adityabirla.com','shweta.tandyekkal@adityabirla.com','jiang.fang@adityabirla.com', 'wan.qiaoyin@adityabirla.com', 'zhang.qun@adityabirla.com') and trf_notification = 0
     ;`, {
     type: QueryTypes.SELECT,
     bind: values
@@ -600,14 +600,14 @@ const getLabUsersEmailForRejectCase = async (values) => {
 const rejectedLabEmails = async (values) => {
   const resp = await sequelize.query(`SELECT (case when notify_users_email is not null then concat(email, ',', notify_users_email) 
   else email end) as email
-  FROM users WHERE is_deleted=0 and is_active= 1 AND company_key_id IN 
-  (SELECT company_key_id FROM tracer_trf WHERE trf_id=$id)
+  FROM users WHERE is_deleted=0 and is_active= 1 and trf_notification = 0 AND company_key_id IN 
+  (SELECT company_key_id FROM tracer_trf WHERE trf_id=$id) 
   UNION 
   SELECT notify_users_email as email FROM tracer_trf WHERE trf_id=$id
   UNION 
-  SELECT email FROM users WHERE is_marketing_tracer=1 and is_deleted=0 and is_active= 1 and email not in ('tracer@marketing.com','shweta.tandyekkal@adityabirla.com','jiang.fang@adityabirla.com')
+  SELECT email FROM users WHERE is_marketing_tracer=1 and is_deleted=0 and is_active= 1 and email not in ('tracer@marketing.com','shweta.tandyekkal@adityabirla.com','jiang.fang@adityabirla.com') and trf_notification = 0
   UNION 
-  SELECT email FROM users WHERE is_marketing_lab=1 and is_deleted=0 and is_active= 1 and email not in ('labindia@marketing.com','labchina@marketing.com','vinaya.ghodake@adityabirla.com','shweta.tandyekkal@adityabirla.com','jiang.fang@adityabirla.com','wan.qiaoyin@adityabirla.com', 'zhang.qun@adityabirla.com')
+  SELECT email FROM users WHERE is_marketing_lab=1 and is_deleted=0 and is_active= 1 and email not in ('labindia@marketing.com','labchina@marketing.com','vinaya.ghodake@adityabirla.com','shweta.tandyekkal@adityabirla.com','jiang.fang@adityabirla.com','wan.qiaoyin@adityabirla.com', 'zhang.qun@adityabirla.com') and trf_notification = 0
   ;`,
     {
       type: QueryTypes.SELECT,
@@ -620,14 +620,14 @@ const rejectedLabEmails = async (values) => {
 const labEmails = async (values) => {
   const resp = await sequelize.query(`SELECT (case when notify_users_email is not null then concat(email, ',', notify_users_email) 
   else email end) as email
-  FROM users WHERE is_deleted=0 and is_active= 1 AND company_key_id IN 
-  (SELECT company_key_id FROM tracer_trf WHERE trf_id=$id)
+  FROM users WHERE is_deleted=0 and is_active= 1 and trf_notification = 0 AND company_key_id IN 
+  (SELECT company_key_id FROM tracer_trf WHERE trf_id=$id) 
   UNION 
   SELECT notify_users_email as email FROM tracer_trf WHERE trf_id=$id
   UNION 
-  SELECT email FROM users WHERE is_marketing_tracer=1 and is_deleted=0 and is_active= 1 and email not in ('tracer@marketing.com','shweta.tandyekkal@adityabirla.com','jiang.fang@adityabirla.com')
+  SELECT email FROM users WHERE is_marketing_tracer=1 and is_deleted=0 and is_active= 1 and email not in ('tracer@marketing.com','shweta.tandyekkal@adityabirla.com','jiang.fang@adityabirla.com') and trf_notification = 0
   UNION 
-  SELECT email FROM users WHERE is_marketing_lab=1 and is_deleted=0 and is_active= 1 and email not in ('labindia@marketing.com','labchina@marketing.com','vinaya.ghodake@adityabirla.com','shweta.tandyekkal@adityabirla.com','jiang.fang@adityabirla.com','wan.qiaoyin@adityabirla.com','zhang.qun@adityabirla.com')
+  SELECT email FROM users WHERE is_marketing_lab=1 and is_deleted=0 and is_active= 1 and email not in ('labindia@marketing.com','labchina@marketing.com','vinaya.ghodake@adityabirla.com','shweta.tandyekkal@adityabirla.com','jiang.fang@adityabirla.com','wan.qiaoyin@adityabirla.com','zhang.qun@adityabirla.com') and trf_notification = 0
   ;`,
     {
       bind: values,
@@ -639,7 +639,7 @@ const labEmails = async (values) => {
 const getApplicantEmailsForTRF = async (values) => {
   const resp = await sequelize.query(`SELECT (case when notify_users_email is not null then concat(email, ',', notify_users_email) 
   else email end) as email
-  FROM users WHERE is_deleted=0 and is_active= 1 AND company_key_id IN 
+  FROM users WHERE is_deleted=0 and is_active= 1 and trf_notification = 0 AND company_key_id IN 
   (SELECT company_key_id FROM tracer_trf WHERE trf_id=$id)
   UNION 
   SELECT notify_users_email as email FROM tracer_trf WHERE trf_id=$id
