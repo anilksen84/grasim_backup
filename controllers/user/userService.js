@@ -157,6 +157,20 @@ const updateLoginTime = async (results) => {
     return true;
 }
 
+const updateEmailNotification = async (data) => {
+
+    await userDAO.updateEmailNotification(data)
+    return
+
+}
+
+const updateEmailNotificationAdmin = async (data) => {
+
+    await userDAO.updateEmailNotificationAdmin(data)
+    return
+
+}
 
 
-export default { listUsers, getUserById, addUser, deleteUser, updateUser, getUserByEmail, updateUserDetails, listUsersforCompany, updateUserManagementDetails, changePassword, checkUser , getUserList , updateLoginTime}
+
+export default { listUsers, getUserById, addUser, deleteUser, updateUser, getUserByEmail, updateUserDetails, listUsersforCompany, updateUserManagementDetails, changePassword, checkUser , getUserList , updateLoginTime, updateEmailNotification,updateEmailNotificationAdmin}
