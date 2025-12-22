@@ -99,6 +99,26 @@ const changePassword = Joi.object().keys({
     
 }).options({ abortEarly: false })
 
+const updateEmailNotification = Joi.object().keys({
+ 
+    status: Joi.number().valid(0, 1).required(),
+    userId: Joi.number().required(),
+    type: Joi.string().required()
+    
+    
+}).options({ abortEarly: false })
+
+const updateEmailNotificationAdmin = Joi.object().keys({
+ 
+    txnStatus: Joi.number().valid(0, 1).required(),
+    trfStatus: Joi.number().valid(0, 1).required(),
+    userId: Joi.number().required(),
+    
+    
+}).options({ abortEarly: false })
 
 
-export default { checkUser,listUsersValidator, userIDvalidator, addUserValidator ,updateUserValidator,updateUserDetailsValidator,listUsersCompanyValidator,updateUserManagementDetails,changePassword}
+
+
+
+export default { checkUser,listUsersValidator, userIDvalidator, addUserValidator ,updateUserValidator,updateUserDetailsValidator,listUsersCompanyValidator,updateUserManagementDetails,changePassword,updateEmailNotification,updateEmailNotificationAdmin}

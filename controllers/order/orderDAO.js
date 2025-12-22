@@ -6,14 +6,16 @@ const getOrderEmailUsers = async (value) => {
         else email
     end) as email
 FROM users WHERE company_key_id IN 
-    (SELECT order_company_key_id FROM orders WHERE order_id=$orderId)  and is_deleted =0 and is_active= 1  and email not in ('labchina@marketing.com','william.xiao@adityabirla.com','jiang.fang@adityabirla.com','ravi.k.sharma@adityabirla.com','zhang.qun@adityabirla.com')
+    (SELECT order_company_key_id FROM orders WHERE order_id=$orderId)  and is_deleted =0 and is_active= 1  and email not in ('labchina@marketing.com','william.xiao@adityabirla.com','jiang.fang@adityabirla.com','ravi.k.sharma@adityabirla.com','zhang.qun@adityabirla.com') and 
+    txn_notification = 0
 UNION
 SELECT 
     (case when notify_users_email is not null then concat(email, ',', notify_users_email) 
         else email
     end) as email    
 FROM users WHERE company_key_id IN 
-    (SELECT supplier_company_key_id FROM orders WHERE order_id=$orderId)   and is_deleted =0 and is_active= 1 and email not in ('labchina@marketing.com','william.xiao@adityabirla.com','jiang.fang@adityabirla.com','ravi.k.sharma@adityabirla.com','zhang.qun@adityabirla.com');
+    (SELECT supplier_company_key_id FROM orders WHERE order_id=$orderId)   and is_deleted =0 and is_active= 1 and email not in ('labchina@marketing.com','william.xiao@adityabirla.com','jiang.fang@adityabirla.com','ravi.k.sharma@adityabirla.com','zhang.qun@adityabirla.com') and
+    txn_notification = 0 ;
     `, {
         bind: value,
         type: QueryTypes.SELECT

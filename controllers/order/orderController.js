@@ -149,7 +149,10 @@ const patchOrder = async (req, res) => {
       const { cancelReason } = req.body;
       const validationData = await orderValidator.cancelOrder.validateAsync({ orderId, cancelReason, userId });
       const orderNumber = await orderServices.cancelOrder(validationData);
-      const emails = await orderServices.getOrderEmailUsers({orderId});
+      var emails = await orderServices.getOrderEmailUsers({orderId});
+      if(emails.length == 0) {
+        emails = [{email:'greentrack@adityabirla.com'}]
+      }
       const emailLists = emails.map((email) => email.email);
       let emailData = {
         orderShipment: true, // ADDING KEY
@@ -166,7 +169,7 @@ const patchOrder = async (req, res) => {
                         
       console.log("emailData",emailData)
       emailController.sendEmail(emailData)
-      console.log("emails",emails)
+     // console.log("emails",emails)
       //res
         //.status(httpStatus.OK)
         //.send({ error: 0, msg: orderErrorMessage.success.orderCancelled, data: orderNumber });
@@ -182,6 +185,9 @@ const patchOrder = async (req, res) => {
       const validationData = await orderValidator.placeOrder.validateAsync({ orderId, orderCompanyKeyId, userId });
       const orderNumber = await orderServices.placeOrder(validationData);
       const emails = await orderServices.getOrderEmailUsers({orderId});
+      if(emails.length == 0) {
+        emails = [{email:'greentrack@adityabirla.com'}]
+      }
       const emailLists = emails.map((email) => email.email);
                         // data.usrData=req.session.usrData;
                         // data.company_key_id=req.session.usrData.company_key_id;

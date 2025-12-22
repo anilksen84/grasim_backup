@@ -28,4 +28,8 @@ user.patch("/user-managment", userController.updateUserManagementDetails)
 
 user.patch("/change-password", userController.changePassword)
 
+user.patch("/email-notification", userController.updateEmailNotification)
+
+user.patch("/user-notification/:userId", authHandler.checkAdmin, userController.updateNotificationStatusAdmin)
+
 export default user; 
