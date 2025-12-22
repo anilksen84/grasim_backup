@@ -17,8 +17,11 @@ class  ShipmentStatusDTOMapper extends IDTOMapper{
         if(orderData.status == 'AcceptedShipments'){ orderData.status = 'Accepted'}
         if(orderData.status == 'ShippedShipments'){ orderData.status = 'Shipped'}
         if(orderData.status == 'Cancelled'){ orderData.status = 'Cancelled'}
-        if(orderData.status == 'Rejected'){ orderData.status = 'rejected'}
+        if(orderData.status == 'Rejected'){ orderData.status = 'Rejected'}
         if(orderData.status == 'TotalDispatchedShipments'){ orderData.status = 'Total Dispatched'}
+        if(orderData.status == 'TotalIncomingShipments'){ orderData.status = 'Total Incoming'}
+        if(orderData.status == 'ReceivedShipments'){ orderData.status = 'Received'}
+        if(orderData.status == 'TobeReceivedShipments'){ orderData.status = 'To Be Received'}
         
         
 

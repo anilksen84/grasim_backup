@@ -335,7 +335,7 @@ const getReceivedShipmentsRecords = async (results) => {
         results.supplierStatus = 0
     }
     const getTotalDispatchedShipments = await dashboardShipmentDAO.getTotalReceivedShipmentsStatus(results)
-    const totalSellerCount = await dashboardDAO.uniqueSellerCount(results)
+    //const totalSellerCount = await dashboardDAO.uniqueBuyerCount(results)
     const totalKnitsStatus = (results?.productClassification == 'Woven') ? [] : await dashboardShipmentDAO.getReceivedShipmentsknitsStatus(results)
     const totalWovenStatus = (results?.productClassification == 'Knit') ? [] : await dashboardShipmentDAO.getReceivedShipmentsWovenStatus(results)
     //const birlaWiseCount = await dashboardNewDAO.getBirlaWiseCountDispatchShipment(results)
@@ -352,10 +352,10 @@ const getReceivedShipmentsRecords = async (results) => {
         return acc;
     }, {});
 
-    const obj1 = totalSellerCount.reduce((acc, curr) => {
-        acc[curr.status] = curr;
-        return acc;
-    }, {});
+    // const obj1 = totalSellerCount.reduce((acc, curr) => {
+    //     acc[curr.status] = curr;
+    //     return acc;
+    // }, {});
 
     const obj2 = totalKnitsStatus.reduce((acc, curr) => {
         acc[curr.status] = curr;
@@ -374,13 +374,13 @@ const getReceivedShipmentsRecords = async (results) => {
         return acc;
     }, {});
 
-    Object.keys(obj1).forEach(key => {
-        if (obj7[key]) {
-            obj7[key] = { ...obj7[key], ...obj1[key] };
-        } else {
-            obj7[key] = obj1[key];
-        }
-    });
+    // Object.keys(obj1).forEach(key => {
+    //     if (obj7[key]) {
+    //         obj7[key] = { ...obj7[key], ...obj1[key] };
+    //     } else {
+    //         obj7[key] = obj1[key];
+    //     }
+    // });
 
     Object.keys(obj2).forEach(key => {
         if (obj7[key]) {
@@ -407,7 +407,7 @@ const getReceivedShipmentsRecords = async (results) => {
     });
 
   
-//console.log('obj7',obj7)
+console.log('obj7',obj7)
     const shipmentDTO = Object.values(obj7).map(ship => new shipmentStatusMapper().map(ship));
    // const birlaCountDTO = Object.values(obj4).map(birla => new birlaWiseCountMapper().map(birla));
    // const birlaKnitCountDTO = Object.values(obj5).map(birla => new birlaWiseCountMapper().map(birla));
@@ -438,17 +438,17 @@ const getReceivedShipmentsRecords = async (results) => {
 
     //console.log('shipmentStatusCount',shipmentStatusCount)
 
-      shipmentStatusCount['Total Dispatched']['description'] = 'totalDispatchedShipments';
-      shipmentStatusCount['Accepted']['description'] = 'acceptedShipments';
-      shipmentStatusCount['Shipped']['description'] = 'shippedShipments';
+      shipmentStatusCount['Total Incoming']['description'] = 'totalDispatchedShipments';
+      shipmentStatusCount['Received']['description'] = 'acceptedShipments';
+      shipmentStatusCount['To Be Received']['description'] = 'shippedShipments';
      // shipmentStatusCount['Cancelled']['description'] = 'cancelled';
-      shipmentStatusCount['rejected']['description'] = 'rejected';
+      shipmentStatusCount['Rejected']['description'] = 'rejected';
 
 
    
 const transformedTotalDispatchedShipments = [
     birlawiseKnitsCount.reduce((acc, item) => {  
-    if(item.status == 'TotalDispatchedShipments') {
+    if(item.status == 'TotalIncomingShipments') {
       acc[item.birla_fibre_name] = item.total_fibre_count;
       
     }
@@ -458,7 +458,7 @@ const transformedTotalDispatchedShipments = [
 
   const transformedShippedShipments = [
     birlawiseKnitsCount.reduce((acc, item) => {  
-    if(item.status == 'ShippedShipments') {
+    if(item.status == 'TobeReceivedShipments') {
       acc[item.birla_fibre_name] = item.total_fibre_count;
       
     }
@@ -468,7 +468,7 @@ const transformedTotalDispatchedShipments = [
 
   const transformedAcceptedShipments = [
     birlawiseKnitsCount.reduce((acc, item) => {  
-    if(item.status == 'AcceptedShipments') {
+    if(item.status == 'ReceivedShipments') {
       acc[item.birla_fibre_name] = item.total_fibre_count;
      
     }
@@ -478,7 +478,7 @@ const transformedTotalDispatchedShipments = [
 
   const transformed2TotalDispatchedShipments = [
     birlaWiseWovenCount.reduce((acc, item) => {
-    if(item.status == 'TotalDispatchedShipments') {
+    if(item.status == 'TotalIncomingShipments') {
       acc[item.birla_fibre_name] = item.total_fibre_count;
      
     }
@@ -488,7 +488,7 @@ const transformedTotalDispatchedShipments = [
 
   const transformed2AcceptedShipments = [
     birlaWiseWovenCount.reduce((acc, item) => {
-    if(item.status == 'AcceptedShipments') {
+    if(item.status == 'ReceivedShipments') {
       acc[item.birla_fibre_name] = item.total_fibre_count;
      // return acc;
     }
@@ -498,7 +498,7 @@ const transformedTotalDispatchedShipments = [
 
   const transformed2ShippedShipments = [
     birlaWiseWovenCount.reduce((acc, item) => {
-    if(item.status == 'ShippedShipments') {
+    if(item.status == 'TobeReceivedShipments') {
       acc[item.birla_fibre_name] = item.total_fibre_count;
       //return acc;
     }
@@ -536,15 +536,15 @@ graphData.forEach(
       volume_na: na_volume
     };
 
-            if (status === "Total Dispatched") {
+            if (status === "Total Incoming") {
               groupedData[status].birlaFibreKnitsVolume = transformedTotalDispatchedShipments[0];
               groupedData[status].birlaFibreWovenVolume = transformed2TotalDispatchedShipments[0]
             } 
-            if (status === "Shipped") {
+            if (status === "Received") {
                 groupedData[status].birlaFibreKnitsVolume = transformedShippedShipments[0];
                 groupedData[status].birlaFibreWovenVolume = transformed2ShippedShipments[0]
             }
-            if (status === "Accepted") {
+            if (status === "To Be Received") {
                 groupedData[status].birlaFibreKnitsVolume = transformedAcceptedShipments[0];
                 groupedData[status].birlaFibreWovenVolume = transformed2AcceptedShipments[0]
             }
@@ -600,7 +600,7 @@ Object.keys(groupedDataBirlaWise).forEach(status => {
   });
 
 
-  const orderedKeys = ["Total Dispatched", "Accepted", "Shipped", "Rejected"];
+  const orderedKeys = ["Total Incoming", "Received", "To Be Received", "Rejected"];
  
   const reorderedSentOrderCount = {};
   orderedKeys.forEach(key => {
