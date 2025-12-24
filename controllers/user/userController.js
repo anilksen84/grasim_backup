@@ -237,6 +237,52 @@ const getUserList = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.exited} getUserList`, { filepath: filePath })
   };
 
+// Added feature to update email notification ON/OFF from user side
+  const updateEmailNotification = async (req, res) => {
+    logger.info(
+        `${LoggerMessages.infoMessages.entered} updateEmailNotification`,
+        { filepath: filePath }
+    );
+     req.body.userId = req.user.userId
+    const results = await userValidator.updateEmailNotification.validateAsync(
+        req.body
+    );
+    const data = await userService.updateEmailNotification(results);
+    res.send({
+        success: USERS.SUCCESS,
+        msg: USERS.UPDATED,
+        data: true,
+    });
+    logger.info(
+        `${LoggerMessages.infoMessages.exited} updateEmailNotification`,
+        { filepath: filePath }
+    );
+};
+
+// Added feature to update email notification ON/OFF from Admin side
+const updateNotificationStatusAdmin = async (req, res) => {
+    logger.info(
+        `${LoggerMessages.infoMessages.entered} updateNotificationStatus`,
+        { filepath: filePath }
+    );
+    req.params.txnStatus = req.body.txnStatus
+    req.params.trfStatus = req.body.trfStatus
+    
+    const results = await userValidator.updateEmailNotificationAdmin.validateAsync(
+        req.params
+    );
+    const data = await userService.updateEmailNotificationAdmin(results);
+    res.send({
+        success: USERS.SUCCESS,
+        msg: USERS.UPDATED,
+        data: true,
+    });
+    logger.info(
+        `${LoggerMessages.infoMessages.exited} updateNotificationStatus`,
+        { filepath: filePath }
+    );
+};
+
 
 export default {
     getUsers,
@@ -250,5 +296,7 @@ export default {
     updateUserManagementDetails,
     changePassword,
     checkUser,
-    getUserList
+    getUserList,
+    updateEmailNotification,
+    updateNotificationStatusAdmin
 }

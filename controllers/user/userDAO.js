@@ -127,7 +127,7 @@ const getUserById = async (userId) => {
     return await sequelize.query(`SELECT u.prefix,up.prefix_name,u.first_name, u.last_name, u.email, u.isd_code,u.phone_number, u.is_super_user, 
                                             u.company_key_id, c.company_name,u.created_date,
                                             u.is_marketing_tracer,u.is_active,
-                                            u.user_type,u.view_access,u.edit_access,u.delete_access,u.login_time, u.last_login,
+                                            u.user_type,u.view_access,u.edit_access,u.delete_access,u.login_time, u.last_login,u.txn_notification, u.trf_notification,
                                             u.is_marketing_lab,u.is_accounts,u.is_tagging_team,c.is_export,
                                             ct.company_type_id, ct.company_type_name, u.notify_users_email,u.is_dummy, 
                                             string_agg(company_role_shortname,',') as company_roles,
@@ -144,7 +144,8 @@ const getUserById = async (userId) => {
                                                         WHERE company_key_id = u.company_key_id
                                                     ) OR crm2.company_role_id <> 9
                                                 )
-                                            ) AS company_role_ids
+                                            ) AS company_role_ids,
+                                            txn_notification, trf_notification
                                             FROM company c
                                             INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id
                                             INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id
@@ -158,7 +159,7 @@ const getUserById = async (userId) => {
                                             u.is_marketing_tracer,u.is_active,
                                             u.user_type,u.view_access,u.edit_access,u.delete_access,
                                             u.is_marketing_lab,u.is_accounts,u.is_tagging_team,c.is_export,
-                                            ct.company_type_id, ct.company_type_name, u.notify_users_email,u.is_dummy,u.created_date,u.login_time, u.last_login;`, {
+                                            ct.company_type_id, ct.company_type_name, u.notify_users_email,u.is_dummy,u.created_date,u.login_time, u.last_login,u.txn_notification, u.trf_notification;`, {
         type: QueryTypes.SELECT,
         bind: [userId]
     })
@@ -314,6 +315,46 @@ const updateLoggedInTime = async (userEntity) => {
        })
 }
 
+const updateEmailNotification = async (value) => {
+    // console.log('vvvvvvv',userEntity)
+    if(value.type == 'Txn') {
+        return await sequelize.query(`UPDATE users
+        SET
+            txn_notification= $status
+            WHERE user_id =$userId;`,
+            {
+                bind: value,
+                type: QueryTypes.UPDATE
+            })
+    }else{
+
+        return await sequelize.query(`UPDATE users
+        SET
+            trf_notification= $status
+            WHERE user_id =$userId;`,
+            {
+                bind: value,
+                type: QueryTypes.UPDATE
+            })
+
+    }
+ }
+
+ const updateEmailNotificationAdmin = async (value) => {
+    // console.log('vvvvvvv',userEntity)
+   
+        return await sequelize.query(`UPDATE users
+        SET
+            txn_notification= $txnStatus,
+            trf_notification= $trfStatus
+            WHERE user_id =$userId;`,
+            {
+                bind: value,
+                type: QueryTypes.UPDATE
+            })
+    
+ }
+
 
 export default {
     getAllUsers,
@@ -331,5 +372,7 @@ export default {
     getUserByEmail,
     checkUser,
     getUserList,
-    updateLoggedInTime
+    updateLoggedInTime,
+    updateEmailNotification,
+    updateEmailNotificationAdmin
 }

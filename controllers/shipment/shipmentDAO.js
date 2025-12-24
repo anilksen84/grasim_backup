@@ -2132,7 +2132,7 @@ const getShipmentEmailUsers = async (value) => {
         AND email NOT IN (
             'labchina@marketing.com', 'william.xiao@adityabirla.com', 'jiang.fang@adityabirla.com', 
             'ravi.k.sharma@adityabirla.com', 'zhang.qun@adityabirla.com'
-        )
+        ) AND txn_notification = 0
         
         UNION
         
@@ -2149,7 +2149,7 @@ const getShipmentEmailUsers = async (value) => {
         AND email NOT IN (
             'labchina@marketing.com', 'william.xiao@adityabirla.com', 'jiang.fang@adityabirla.com', 
             'ravi.k.sharma@adityabirla.com', 'zhang.qun@adityabirla.com'
-        );
+        ) AND txn_notification = 0;
     `, {
     bind: value,
     type: QueryTypes.SELECT
