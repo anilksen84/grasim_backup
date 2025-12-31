@@ -342,6 +342,7 @@ const getReceivedShipmentsRecords = async (results) => {
     const birlaWiseWovenCount = (results?.productClassification == 'Knit') ? [] : await dashboardShipmentDAO.birlaFibreWiseWovenCountReceivedShipments(results)
     const birlawiseKnitsCount = (results?.productClassification == 'Woven') ? [] : await dashboardShipmentDAO.birlaFibreWiseKnitCountReceivedShipments(results)
     const totalNaStatus = await dashboardShipmentDAO.getReceivedShipmentsNaStatus(results)
+    const spnrKgMtrCount = (results?.companyTypeId == 2) ? await dashboardShipmentDAO.getReceivedShipmentSpinnerKgMeterCount(results) : []
 
     
 
@@ -373,6 +374,11 @@ const getReceivedShipmentsRecords = async (results) => {
         acc[curr.status] = curr;
         return acc;
     }, {});
+
+    const obj75 = spnrKgMtrCount.reduce((acc, curr) => {
+      acc[curr.status] = curr;
+      return acc;
+  }, {});
 
     // Object.keys(obj1).forEach(key => {
     //     if (obj7[key]) {
@@ -406,8 +412,16 @@ const getReceivedShipmentsRecords = async (results) => {
         }
     });
 
-  
-console.log('obj7',obj7)
+    Object.keys(obj75).forEach(key => {
+      if (obj7[key]) {
+          obj7[key] = { ...obj7[key], ...obj75[key] };
+      } else {
+          obj7[key] = obj75[key];
+      }
+  });
+
+  console.log('obj7',obj75)
+console.log('obj75',obj7)
     const shipmentDTO = Object.values(obj7).map(ship => new shipmentStatusMapper().map(ship));
    // const birlaCountDTO = Object.values(obj4).map(birla => new birlaWiseCountMapper().map(birla));
    // const birlaKnitCountDTO = Object.values(obj5).map(birla => new birlaWiseCountMapper().map(birla));
@@ -444,7 +458,16 @@ console.log('obj7',obj7)
      // shipmentStatusCount['Cancelled']['description'] = 'cancelled';
       shipmentStatusCount['Rejected']['description'] = 'rejected';
 
-
+    if(results.productClassification) {
+        results.knitProdClass = 'Knit';
+        results.wovenProdClass = 'Woven';
+    } else if(results.productClassification == "Knit") {
+        results.knitProdClass = 'Knit';
+        results.wovenProdClass = '';
+    } else {
+        results.knitProdClass = 'Knit';
+        results.wovenProdClass = 'Woven';
+    }
    
 const transformedTotalDispatchedShipments = [
     birlawiseKnitsCount.reduce((acc, item) => {  
@@ -554,6 +577,8 @@ graphData.forEach(
            // }
   }
 );
+
+
 
 const birlaWiseCountWithKintsWoven  = await dashboardShipmentDAO.getBirlaWiseCountReceivedShipment(results)
 

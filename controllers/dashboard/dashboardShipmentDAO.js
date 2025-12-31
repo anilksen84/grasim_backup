@@ -2320,9 +2320,11 @@ const getReceivedShipmentsGraphData = async (value) => {
     -- Woven volume in meters
     SUM(
         CASE 
-            WHEN p.product_classification = 'Woven'
+            WHEN p.product_classification = $knitProdClass
                  AND LOWER(sp.product_uom) = 'meter'
                  AND sp.is_deleted = 0
+                 -- AND p2.product_classification = $knitProdClass
+                ${value?.productClassification ? "AND p.product_classification = $productClassification" : ""}
             THEN sp.product_qty
 
             WHEN p.product_classification = 'Woven'
@@ -2796,6 +2798,289 @@ ${(value?.productClassification) ? "AND p.product_classification = $productClass
 }
 
 
+const getReceivedShipmentSpinnerKgMeterCount = async (value) => {
+    return await sequelize.query(`
+    SELECT 'TotalIncomingShipments' AS Status,
+    SUM(
+        CASE 
+            WHEN LOWER(p.product_uom) = 'kg' THEN 1
+            
+            WHEN LOWER(p.product_uom) = 'Metric ton' THEN 1
+            ELSE 0
+        END
+    ) AS kg_count,
+    SUM(
+        CASE 
+            WHEN LOWER(p.product_uom) = 'meter' THEN 1
+            
+            
+            ELSE 0
+        END
+    ) AS mtr_count,
+    SUM(
+        CASE 
+           
+            WHEN LOWER(p.product_uom) = 'pieces' THEN 1
+            
+            ELSE 0
+        END
+    ) AS pcs_count,
+    
+    SUM(
+        CASE 
+            WHEN LOWER(p.product_uom) = 'kg' THEN sp.product_qty/1000
+        
+            WHEN LOWER(p.product_uom) = 'Metric ton' THEN sp.product_qty
+            ELSE 0
+        END
+    ) AS kg_volume,
+    
+    SUM(
+        CASE 
+           
+            WHEN LOWER(p.product_uom) = 'meter' THEN sp.product_qty
+            
+            ELSE 0
+        END
+    ) AS mtr_volume,
+    
+    SUM(
+        CASE 
+          
+            WHEN LOWER(p.product_uom) = 'pieces' THEN sp.product_qty
+            
+            ELSE 0
+        END
+    ) AS pcs_volume
+    FROM shipment s
+    JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
+    JOIN product p ON p.product_id = sp.product_id 
+    JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
+    WHERE (s.is_received = 1 OR s.is_shipped = 1) AND s.is_deleted = 0 AND s.buyer_company_key_id = $companyId and s.is_cancelled= 0 and s.is_rejected = 0
+    AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+          OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
+          AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+          )
+          AND (CAST($blendPercentage AS INTEGER) = 0 OR sp.blend_percentage = CAST($blendPercentage AS INTEGER))
+          ${(value?.supplierType && value.supplierType > 0) ? " AND s.seller_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
+          ${(value?.supplierName && value.supplierName != '') ? " AND s.seller_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
+          ${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
+    
+
+    UNION ALL
+	
+	SELECT 'ReceivedShipments' AS Status,
+    SUM(
+        CASE 
+            WHEN LOWER(p.product_uom) = 'kg' THEN 1
+            
+            WHEN LOWER(p.product_uom) = 'Metric ton' THEN 1
+            ELSE 0
+        END
+    ) AS kg_count,
+    SUM(
+        CASE 
+            WHEN LOWER(p.product_uom) = 'meter' THEN 1
+            
+            
+            ELSE 0
+        END
+    ) AS mtr_count,
+    SUM(
+        CASE 
+           
+            WHEN LOWER(p.product_uom) = 'pieces' THEN 1
+            
+            ELSE 0
+        END
+    ) AS pcs_count,
+    
+    SUM(
+        CASE 
+            WHEN LOWER(p.product_uom) = 'kg' THEN sp.product_qty/1000
+        
+            WHEN LOWER(p.product_uom) = 'Metric ton' THEN sp.product_qty
+            ELSE 0
+        END
+    ) AS kg_volume,
+    
+    SUM(
+        CASE 
+           
+            WHEN LOWER(p.product_uom) = 'meter' THEN sp.product_qty
+            
+            ELSE 0
+        END
+    ) AS mtr_volume,
+    
+    SUM(
+        CASE 
+          
+            WHEN LOWER(p.product_uom) = 'pieces' THEN sp.product_qty
+            
+            ELSE 0
+        END
+    ) AS pcs_volume
+    FROM shipment s
+    JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
+    JOIN product p ON p.product_id = sp.product_id  
+    JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
+    WHERE s.is_received = 1  AND s.is_deleted = 0 AND s.buyer_company_key_id = $companyId and s.is_cancelled= 0 and s.is_rejected = 0
+    AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+          OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
+          AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+          )
+          AND (CAST($blendPercentage AS INTEGER) = 0 OR sp.blend_percentage = CAST($blendPercentage AS INTEGER))
+          ${(value?.supplierType && value.supplierType > 0) ? " AND s.seller_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
+          ${(value?.supplierName && value.supplierName != '') ? " AND s.seller_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
+          ${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
+    
+
+    UNION ALL
+	
+	SELECT 'TobeReceivedShipments' AS Status,
+    SUM(
+        CASE 
+            WHEN LOWER(p.product_uom) = 'kg' THEN 1
+            
+            WHEN LOWER(p.product_uom) = 'Metric ton' THEN 1
+            ELSE 0
+        END
+    ) AS kg_count,
+    SUM(
+        CASE 
+            WHEN LOWER(p.product_uom) = 'meter' THEN 1
+            
+            
+            ELSE 0
+        END
+    ) AS mtr_count,
+    SUM(
+        CASE 
+           
+            WHEN LOWER(p.product_uom) = 'pieces' THEN 1
+            
+            ELSE 0
+        END
+    ) AS pcs_count,
+    
+    SUM(
+        CASE 
+            WHEN LOWER(p.product_uom) = 'kg' THEN sp.product_qty/1000
+        
+            WHEN LOWER(p.product_uom) = 'Metric ton' THEN sp.product_qty
+            ELSE 0
+        END
+    ) AS kg_volume,
+    
+    SUM(
+        CASE 
+           
+            WHEN LOWER(p.product_uom) = 'meter' THEN sp.product_qty
+            
+            ELSE 0
+        END
+    ) AS mtr_volume,
+    
+    SUM(
+        CASE 
+          
+            WHEN LOWER(p.product_uom) = 'pieces' THEN sp.product_qty
+            
+            ELSE 0
+        END
+    ) AS pcs_volume
+    FROM shipment s
+    JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
+    JOIN product p ON p.product_id = sp.product_id 
+    JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
+    WHERE s.is_shipped = 1 and  s.is_received = 0  AND s.is_deleted = 0 AND s.buyer_company_key_id = $companyId and s.is_cancelled= 0 and s.is_rejected = 0
+    AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+          OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
+          AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+          )
+          AND (CAST($blendPercentage AS INTEGER) = 0 OR sp.blend_percentage = CAST($blendPercentage AS INTEGER))
+          ${(value?.supplierType && value.supplierType > 0) ? " AND s.seller_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
+          ${(value?.supplierName && value.supplierName != '') ? " AND s.seller_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
+          ${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
+    
+
+    UNION ALL
+  
+    
+    
+    SELECT 'Rejected' AS Status,
+    SUM(
+        CASE 
+            WHEN LOWER(p.product_uom) = 'kg' THEN 1
+            
+            WHEN LOWER(p.product_uom) = 'Metric ton' THEN 1
+            ELSE 0
+        END
+    ) AS kg_count,
+    SUM(
+        CASE 
+            WHEN LOWER(p.product_uom) = 'meter' THEN 1
+            
+            
+            ELSE 0
+        END
+    ) AS mtr_count,
+    SUM(
+        CASE 
+           
+            WHEN LOWER(p.product_uom) = 'pieces' THEN 1
+            
+            ELSE 0
+        END
+    ) AS pcs_count,
+    
+    SUM(
+        CASE 
+            WHEN LOWER(p.product_uom) = 'kg' THEN sp.product_qty/1000
+        
+            WHEN LOWER(p.product_uom) = 'Metric ton' THEN sp.product_qty
+            ELSE 0
+        END
+    ) AS kg_volume,
+    
+    SUM(
+        CASE 
+           
+            WHEN LOWER(p.product_uom) = 'meter' THEN sp.product_qty
+            
+            ELSE 0
+        END
+    ) AS mtr_volume,
+    
+    SUM(
+        CASE 
+          
+            WHEN LOWER(p.product_uom) = 'pieces' THEN sp.product_qty
+            
+            ELSE 0
+        END
+    ) AS pcs_volume
+    FROM shipment s
+    JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
+    JOIN product p ON p.product_id = sp.product_id 
+    JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
+    WHERE s.is_rejected = 1 AND s.is_deleted = 0 AND s.buyer_company_key_id = $companyId
+    AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
+          OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
+          AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+          )
+          AND (CAST($blendPercentage AS INTEGER) = 0 OR sp.blend_percentage = CAST($blendPercentage AS INTEGER))
+          ${(value?.supplierType && value.supplierType > 0) ? " AND s.seller_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
+          ${(value?.supplierName && value.supplierName != '') ? " AND s.seller_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
+          ${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
+    `,  {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
+
 
 export default {
   
@@ -2819,6 +3104,7 @@ export default {
     getReceivedShipmentsGraphData,
     getBirlaWiseCountDispatchShipment,
     getBirlaWiseCountReceivedShipment,
-    uniqueBuyerCount
+    uniqueBuyerCount,
+    getReceivedShipmentSpinnerKgMeterCount
 
 }
