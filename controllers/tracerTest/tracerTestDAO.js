@@ -1669,7 +1669,7 @@ OR $trfStatus:: varchar = 'Submitted' AND tracer_trf.is_submitted = 1  AND trace
 OR $trfStatus:: varchar = 'Pending' AND tracer_trf.is_submitted = 0 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_cancelled_trf = 0
 OR $trfStatus:: varchar = 'Under Testing' AND tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_cancelled_trf = 0
 OR $trfStatus:: varchar = 'Verified' AND tracer_trf.is_verified = 1 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_rejected = 0
-OR $trfStatus:: varchar = 'Not Verified' AND tracer_trf.is_rejected = 1 AND tracer_trf.is_reject_reason = 0
+OR $trfStatus:: varchar = 'Not Verified' AND tracer_trf.is_rejected = 1 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_verified = 0
 OR $trfStatus:: varchar = 'Rejected' AND tracer_trf.is_submitted = 1 AND tracer_trf.is_reject_reason = 1 AND tracer_trf.is_verified = 0
 OR $trfStatus:: varchar = 'Cancelled' AND tracer_trf.is_submitted = 1 AND tracer_trf.is_cancelled_trf = 1 AND  tracer_trf.is_shortlisted = 0 AND  tracer_trf.is_verified = 0 AND  tracer_trf.is_rejected = 0 AND  tracer_trf.is_reject_reason = 0
               
