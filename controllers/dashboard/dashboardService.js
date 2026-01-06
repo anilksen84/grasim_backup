@@ -1317,7 +1317,7 @@ const getReceivedOrdersRecords = async (results) => {
  
  
  
- const orders  = await dashboardOrdersDAO.getVolumeKnitsWovenReceivedOrders(results)
+ const orders  = (results?.companyTypeId == 2) ? await dashboardOrdersDAO.getVolumeKgMeterReceivedOrders(results) : await dashboardOrdersDAO.getVolumeKnitsWovenReceivedOrders(results)
  console.log('wechecking',orders)
  const groupedData = {};
  
