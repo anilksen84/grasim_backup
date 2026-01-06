@@ -2376,7 +2376,8 @@ FROM (
         o.order_id,
         o.order_status,
         o.order_date,
-        o.order_company_key_id
+        o.order_company_key_id,
+        o.created_date
     FROM orders o
     WHERE o.supplier_company_key_id = $companyId
       AND o.is_deleted = 0
@@ -2614,6 +2615,8 @@ GROUP BY o.order_status;
         bind: value
     })
 }
+
+
 
 export default {
   

@@ -831,7 +831,7 @@ const getReceivedOrdersRecords = async (results) => {
      const birlaWisePPWovenCount = (results?.productClassification == 'Knit') ? [] : await dashboardOrdersDAO.birlaFibreWiseWovenppCountReceivedOrders(results)
 
      const spnrKgMtrCount = (results?.companyTypeId == 2) ? await dashboardOrdersDAO.spinnerKgMeterCountReceivedOrders(results) : []
-     const spnrKgMtrPPCount = (results?.companyTypeId == 2) ? await dashboardOrdersDAO.spinnerKgMeterVolumnPPReceviedOrders(results) : []
+     const spnrKgMtrPPCount = (results?.companyTypeId == 2) ? await dashboardOrdersDAO.spinnerKgMeterVolumnPPReceivedOrders(results) : []
     // const birlaWiseCancelledWovenCount = (results?.productClassification == 'Knit') ? [] : await dashboardDAO.birlaFibreWiseWovenCancelledCountSentOrders(results)
     // const getTopBuyerNames = await dashboardDAO.getTopBuyerNames(results)
     // const getTopSupplierNames = await dashboardDAO.getTopSupplierNames(results)
