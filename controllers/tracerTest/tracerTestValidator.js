@@ -273,7 +273,7 @@ const validateForNotVerifyTRF = Joi.object().keys({
   trfId: Joi.number().required(),
   companyKeyId:Joi.number().required(),
   notVerifiedReasonText: Joi.string().required(),
-  testedBy: Joi.number().required(),
+  testedBy: Joi.string().required().trim() ,
   userId: Joi.number().required(),
 });
 
