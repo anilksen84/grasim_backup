@@ -1933,12 +1933,7 @@ const getReceivedShipmentsNaStatus = async (value) => {
               AND LOWER(sp.product_uom) = 'kg'
             THEN sp.product_qty/1000
 		
-		WHEN (
-                p.product_classification IS NULL OR 
-                p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
-            ) AND sp.is_deleted = 0
-              AND sp.product_uom = 'Metric Ton'
-            THEN sp.product_qty 
+		
             ELSE 0
         END
     ) AS volume_na_KG,
@@ -2027,12 +2022,7 @@ const getReceivedShipmentsNaStatus = async (value) => {
               AND LOWER(sp.product_uom) = 'kg'
             THEN sp.product_qty/1000
 		
-		WHEN (
-                p.product_classification IS NULL OR 
-                p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
-            ) AND sp.is_deleted = 0
-              AND sp.product_uom = 'Metric Ton'
-            THEN sp.product_qty 
+		
             ELSE 0
         END
     ) AS volume_na_KG,
@@ -2120,12 +2110,7 @@ const getReceivedShipmentsNaStatus = async (value) => {
               AND LOWER(sp.product_uom) = 'kg'
             THEN sp.product_qty/1000
 		
-		WHEN (
-                p.product_classification IS NULL OR 
-                p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
-            ) AND sp.is_deleted = 0
-              AND sp.product_uom = 'Metric Ton'
-            THEN sp.product_qty 
+		
             ELSE 0
         END
     ) AS volume_na_KG,
@@ -2215,12 +2200,7 @@ const getReceivedShipmentsNaStatus = async (value) => {
               AND LOWER(sp.product_uom) = 'kg'
             THEN sp.product_qty/1000
 		
-		WHEN (
-                p.product_classification IS NULL OR 
-                p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
-            ) AND sp.is_deleted = 0
-              AND sp.product_uom = 'Metric Ton'
-            THEN sp.product_qty 
+		
             ELSE 0
         END
     ) AS volume_na_KG,
@@ -2830,10 +2810,11 @@ const getReceivedShipmentSpinnerKgMeterCount = async (value) => {
         CASE 
             WHEN LOWER(p.product_uom) = 'kg' THEN sp.product_qty/1000
         
-            WHEN LOWER(p.product_uom) = 'Metric ton' THEN sp.product_qty
+            -- WHEN LOWER(p.product_uom) = 'metric ton' THEN sp.product_qty
             ELSE 0
         END
     ) AS kg_volume,
+    
     
     SUM(
         CASE 
