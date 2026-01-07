@@ -30,7 +30,7 @@ const getDispatchedShipmentsRecords = async (results) => {
     const birlaWiseWovenCount = (results?.productClassification == 'Knit') ? [] : await dashboardShipmentDAO.birlaFibreWiseWovenCountDispatchedShipments(results)
     const birlawiseKnitsCount = (results?.productClassification == 'Woven') ? [] : await dashboardShipmentDAO.birlaFibreWiseKnitCountDispatchedShipments(results)
     const totalNaStatus = await dashboardDAO.getDispatchShipmentsNaStatus(results)
-
+    const spnrKgMtrCount = (results?.companyTypeId == 2) ? await dashboardShipmentDAO.getDispatchShipmentSpinnerKgMeterCount(results) : []
     
 
     //console.log('birlawiseKnitsCount',birlawiseKnitsCount)
@@ -75,6 +75,12 @@ const getDispatchedShipmentsRecords = async (results) => {
         return acc;
     }, {});
 
+    const obj75 = spnrKgMtrCount.reduce((acc, curr) => {
+      acc[curr.status] = curr;
+      return acc;
+  }, {});
+  
+
     Object.keys(obj1).forEach(key => {
         if (obj7[key]) {
             obj7[key] = { ...obj7[key], ...obj1[key] };
@@ -106,6 +112,16 @@ const getDispatchedShipmentsRecords = async (results) => {
             obj7[key] = obj11[key];
         }
     });
+
+
+
+    Object.keys(obj75).forEach(key => {
+      if (obj7[key]) {
+          obj7[key] = { ...obj7[key], ...obj75[key] };
+      } else {
+          obj7[key] = obj75[key];
+      }
+  });
 
   
 //console.log('obj7',obj7)
@@ -207,7 +223,7 @@ const transformedTotalDispatchedShipments = [
     }, {})
   ];
 
-const graphData = await dashboardShipmentDAO.getDispatchShipmentsGraphData(results)
+const graphData = (results?.companyTypeId == 2) ? await dashboardShipmentDAO.getDispatchShipmentsKgMtrGraphData(results) : await dashboardShipmentDAO.getDispatchShipmentsGraphData(results)
 console.log('wechecking',graphData)
 const groupedData = {};
 
@@ -420,8 +436,8 @@ const getReceivedShipmentsRecords = async (results) => {
       }
   });
 
-  console.log('obj7',obj75)
-console.log('obj75',obj7)
+ // console.log('obj7',obj75)
+//console.log('obj75',obj7)
     const shipmentDTO = Object.values(obj7).map(ship => new shipmentStatusMapper().map(ship));
    // const birlaCountDTO = Object.values(obj4).map(birla => new birlaWiseCountMapper().map(birla));
    // const birlaKnitCountDTO = Object.values(obj5).map(birla => new birlaWiseCountMapper().map(birla));
@@ -529,7 +545,7 @@ const transformedTotalDispatchedShipments = [
     }, {})
   ];
 
-const graphData = await dashboardShipmentDAO.getReceivedShipmentsGraphData(results)
+const graphData =  (results?.companyTypeId == 2) ? await dashboardShipmentDAO.getReceivedShipmentsKgMtrGraphData(results) : await dashboardShipmentDAO.getReceivedShipmentsGraphData(results)
 console.log('graphData34',graphData)
 const groupedData = {};
 
