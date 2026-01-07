@@ -424,14 +424,16 @@ GROUP BY p.birla_fibre_name;
 
 const birlaFibreWiseKnitsCountReceivedOrders = async (value) => {
     return await sequelize.query(`SELECT 'Placed' AS order_status,
-    COALESCE(SUM(op.product_qty), 0) as knit_fibre_count,p.birla_fibre_name
+    COALESCE(SUM(op.product_qty), 0)/1000 as knit_fibre_count,p.birla_fibre_name
 FROM product p
 LEFT JOIN order_product op 
     ON p.product_id = op.product_id AND op.is_deleted = 0
 Inner JOIN orders o
     ON o.order_id = op.order_id AND o.is_deleted = 0
     JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
-    WHERE o.supplier_company_key_id = $companyId AND p.product_classification = 'Knit' and o.order_status IN ('Fulfilled','Partially Fulfilled','Placed')
+    WHERE o.supplier_company_key_id = $companyId 
+    ${(value?.companyTypeId == 2) ? " AND LOWER(op.product_uom) = 'kg'" : "AND p.product_classification = 'Knit'"} 
+    and o.order_status IN ('Fulfilled','Partially Fulfilled','Placed')
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (o.order_date >= CAST($fromDate::DATE AS DATE)  
 AND o.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
@@ -460,7 +462,9 @@ LEFT JOIN order_product op
 Inner JOIN orders o
     ON o.order_id = op.order_id AND o.is_deleted = 0
     JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
-    WHERE o.supplier_company_key_id = $companyId AND p.product_classification = 'Woven' and o.order_status IN ('Fulfilled','Partially Fulfilled','Placed')
+    WHERE o.supplier_company_key_id = $companyId 
+    ${(value?.companyTypeId == 2) ? " AND LOWER(op.product_uom) = 'meter'" : "AND p.product_classification = 'Woven'"} 
+    and o.order_status IN ('Fulfilled','Partially Fulfilled','Placed')
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (o.order_date >= CAST($fromDate::DATE AS DATE)  
 AND o.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
@@ -2058,14 +2062,15 @@ const birlaFibreWiseKnitsppCountReceivedOrders = async (value) => {
 END AS order_status,
 p.birla_fibre_name,   
     
-    SUM(sp.product_qty_received) AS knit_fibre_count
+    SUM(sp.product_qty_received)/1000 AS knit_fibre_count
 FROM orders o
 LEFT JOIN order_product op ON op.order_id = o.order_id
 JOIN order_shipments os ON os.order_id = o.order_id and os.is_deleted = 0
 JOIN shipment_product sp ON sp.shipment_id = os.shipment_id and sp.is_deleted = 0
 Join product p ON p.product_id = op.product_id
 JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
-WHERE o.order_company_key_id = $companyId   AND p.product_classification = 'Knit'
+WHERE o.order_company_key_id = $companyId   
+${(value?.companyTypeId == 2) ? " AND LOWER(op.product_uom) = 'kg'" : "AND p.product_classification = 'Knit'"} 
   AND o.order_status = 'Partially Fulfilled'
 and op.is_deleted = 0
 AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
@@ -2085,14 +2090,16 @@ group by o.order_status,p.birla_fibre_name`,  {
 
 const birlaFibreWiseKnitsFulfilledCountReceivedOrders = async (value) => {
     return await sequelize.query(`SELECT 
-    COALESCE(SUM(op.product_qty), 0) as woven_fibre_count,p.birla_fibre_name
+    COALESCE(SUM(op.product_qty), 0)/1000 as woven_fibre_count,p.birla_fibre_name
 FROM product p
 LEFT JOIN order_product op 
     ON p.product_id = op.product_id AND op.is_deleted = 0
 Inner JOIN orders o
     ON o.order_id = op.order_id AND o.is_deleted = 0
     JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
-    WHERE o.supplier_company_key_id = $companyId AND p.product_classification = 'Knit' and o.order_status IN ('Fulfilled')
+    WHERE o.supplier_company_key_id = $companyId 
+    ${(value?.companyTypeId == 2) ? " AND LOWER(op.product_uom) = 'kg'" : "AND p.product_classification = 'Knit'"} 
+    and o.order_status IN ('Fulfilled')
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (o.order_date >= CAST($fromDate::DATE AS DATE)  
 AND o.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
@@ -2127,7 +2134,8 @@ JOIN order_shipments os ON os.order_id = o.order_id and os.is_deleted = 0
 JOIN shipment_product sp ON sp.shipment_id = os.shipment_id and sp.is_deleted = 0
 Join product p ON p.product_id = op.product_id
 JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
-WHERE o.supplier_company_key_id = $companyId   AND p.product_classification = 'Woven'
+WHERE o.supplier_company_key_id = $companyId   
+${(value?.companyTypeId == 2) ? " AND LOWER(op.product_uom) = 'meter'" : "AND p.product_classification = 'Woven'"} 
   AND o.order_status = 'Partially Fulfilled'
 and op.is_deleted = 0
 AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
@@ -2154,7 +2162,9 @@ LEFT JOIN order_product op
 Inner JOIN orders o
     ON o.order_id = op.order_id AND o.is_deleted = 0
     JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
-    WHERE o.supplier_company_key_id = $companyId AND p.product_classification = 'Woven' and o.order_status IN ('Fulfilled')
+    WHERE o.supplier_company_key_id = $companyId 
+    ${(value?.companyTypeId == 2) ? " AND LOWER(op.product_uom) = 'meter'" : "AND p.product_classification = 'Woven'"} 
+    and o.order_status IN ('Fulfilled')
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (o.order_date >= CAST($fromDate::DATE AS DATE)  
 AND o.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
