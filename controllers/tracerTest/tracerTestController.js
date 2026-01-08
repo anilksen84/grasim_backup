@@ -985,7 +985,7 @@ const setTracerTestStatus = async (req, res) => {
       //append companyKeyID and userID from session
       reqValues.companyKeyId = req.body.companyKeyId;
       reqValues.notVerifiedReasonText = req.body.notVerifiedReasonText;
-      reqValues.testedBy = req.user.userId;
+      reqValues.testedBy = req.user.email;
       //Validate Data
       validatorResult =
         await tracerTestValidator.validateForNotVerifyTRF.validateAsync(
