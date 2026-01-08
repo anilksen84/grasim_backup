@@ -2090,7 +2090,7 @@ group by o.order_status,p.birla_fibre_name`,  {
 
 const birlaFibreWiseKnitsFulfilledCountReceivedOrders = async (value) => {
     return await sequelize.query(`SELECT 
-    COALESCE(SUM(op.product_qty), 0)/1000 as woven_fibre_count,p.birla_fibre_name
+    COALESCE(SUM(op.product_qty), 0)/1000 as knit_fibre_count,p.birla_fibre_name
 FROM product p
 LEFT JOIN order_product op 
     ON p.product_id = op.product_id AND op.is_deleted = 0

@@ -344,23 +344,23 @@ const getSentOrdersRecords = async (results) => {
         return acc;
       }, {});
 
-    const birlaStatusCount = birlaCountDTO.reduce((acc, item) => {
-        const [key, value] = Object.entries(item)[0];
-        acc[key] = value;
-        return acc;
-      }, {});
+    // const birlaStatusCount = birlaCountDTO.reduce((acc, item) => {
+    //     const [key, value] = Object.entries(item)[0];
+    //     acc[key] = value;
+    //     return acc;
+    //   }, {});
 
-      const birlaKnitStatusCount = birlaKnitCountDTO.reduce((acc, item) => {
-        const [key, value] = Object.entries(item)[0];
-        acc[key] = value;
-        return acc;
-      }, {});
+    //   const birlaKnitStatusCount = birlaKnitCountDTO.reduce((acc, item) => {
+    //     const [key, value] = Object.entries(item)[0];
+    //     acc[key] = value;
+    //     return acc;
+    //   }, {});
 
-      const birlaWovenStatusCount = birlaWovenCountDTO.reduce((acc, item) => {
-        const [key, value] = Object.entries(item)[0];
-        acc[key] = value;
-        return acc;
-      }, {});
+    //   const birlaWovenStatusCount = birlaWovenCountDTO.reduce((acc, item) => {
+    //     const [key, value] = Object.entries(item)[0];
+    //     acc[key] = value;
+    //     return acc;
+    //   }, {});
 
     //   const topBuyersList = topBuyer.reduce((acc, item) => {
     //     const [key, value] = Object.entries(item)[0];
@@ -1276,7 +1276,7 @@ const getReceivedOrdersRecords = async (results) => {
        ];
  
         // for Partially fulfilled
- 
+ console.log('birlawisePPKnitsCount',birlawisePPKnitsCount)
         const transformedPartFulfilled = [
          birlawisePPKnitsCount.reduce((acc, item) => {
            acc[item.birla_fibre_name] = item.knit_fibre_count;
