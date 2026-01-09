@@ -101,7 +101,7 @@ const getSentOrderNaStatus = async (value) => {
 
     -- total NA count (all UOMs together)
     COUNT(*) FILTER (
-        WHERE p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A') 
+        WHERE p.product_classification IS NULL OR  p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A') 
           AND op.is_deleted = 0
     ) AS total_na,
 
@@ -344,11 +344,12 @@ const uniqueSuppliersCount = async (value) => {
     COUNT(DISTINCT o.order_id) AS total_orders,
     COUNT(DISTINCT o.supplier_company_key_id) AS unique_supplier_count
 FROM orders o
+JOIN order_product op ON op.order_id = o.order_id AND op.is_deleted = 0
+JOIN product p ON p.product_id = op.product_id
+JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name AND bfn.is_deleted = 0
 WHERE o.order_company_key_id = $companyId 
-  AND o.is_deleted = 0 and o.order_status != 'Open'
-  AND EXISTS (
-    SELECT 1 FROM order_product op WHERE op.order_id = o.order_id
-  ) 
+  AND o.is_deleted = 0 and o.order_status != 'Open' 
+  
 AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (o.order_date >= CAST($fromDate::DATE AS DATE)  
 AND o.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
@@ -366,11 +367,12 @@ SELECT
     COUNT(DISTINCT o.order_id),
     COUNT(DISTINCT o.supplier_company_key_id)
 FROM orders o
+JOIN order_product op ON op.order_id = o.order_id AND op.is_deleted = 0
+JOIN product p ON p.product_id = op.product_id
+JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name AND bfn.is_deleted = 0
 WHERE o.order_company_key_id = $companyId 
   AND o.is_deleted = 0 and o.order_status != 'Open'
-  AND EXISTS (
-    SELECT 1 FROM order_product op WHERE op.order_id = o.order_id
-  )
+  
 AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (o.order_date >= CAST($fromDate::DATE AS DATE)  
 AND o.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))

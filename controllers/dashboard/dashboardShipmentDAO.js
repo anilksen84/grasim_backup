@@ -178,7 +178,7 @@ const getDispatchShipmentsNaStatus = async (value) => {
     return await sequelize.query(`
     SELECT 'TotalDispatchedShipments' AS Status,
     COUNT(*) FILTER (
-        WHERE p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A') 
+        WHERE p.product_classification IS NULL OR  p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A') 
           AND sp.is_deleted = 0
     ) AS total_na,
 
@@ -272,7 +272,7 @@ const getDispatchShipmentsNaStatus = async (value) => {
 	
 	SELECT 'AcceptedShipments' AS Status,
     COUNT(*) FILTER (
-        WHERE p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A') 
+        WHERE p.product_classification IS NULL OR p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A') 
           AND sp.is_deleted = 0
     ) AS total_na,
 
@@ -365,7 +365,7 @@ const getDispatchShipmentsNaStatus = async (value) => {
 	
 	SELECT 'ShippedShipments' AS Status,
     COUNT(*) FILTER (
-        WHERE p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A') 
+        WHERE p.product_classification IS NULL OR p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A') 
           AND sp.is_deleted = 0
     ) AS total_na,
 
@@ -460,7 +460,7 @@ const getDispatchShipmentsNaStatus = async (value) => {
     
     SELECT 'Cancelled' AS Status,
     COUNT(*) FILTER (
-        WHERE p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A') 
+        WHERE p.product_classification IS NULL OR p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A') 
           AND sp.is_deleted = 0
     ) AS total_na,
 
@@ -2455,7 +2455,7 @@ const getReceivedShipmentsNaStatus = async (value) => {
     return await sequelize.query(`
     SELECT 'TotalIncomingShipments' AS Status,
     COUNT(*) FILTER (
-        WHERE p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A') 
+        WHERE p.product_classification IS NULL OR p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A') 
           AND sp.is_deleted = 0
     ) AS total_na,
 
@@ -2544,7 +2544,7 @@ const getReceivedShipmentsNaStatus = async (value) => {
 	
 	SELECT 'ReceivedShipments' AS Status,
     COUNT(*) FILTER (
-        WHERE p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A') 
+        WHERE p.product_classification IS NULL OR p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A') 
           AND sp.is_deleted = 0
     ) AS total_na,
 
@@ -2632,7 +2632,7 @@ const getReceivedShipmentsNaStatus = async (value) => {
 	
 	SELECT 'TobeReceivedShipments' AS Status,
     COUNT(*) FILTER (
-        WHERE p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A') 
+        WHERE p.product_classification IS NULL OR p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A') 
           AND sp.is_deleted = 0
     ) AS total_na,
 
@@ -2722,7 +2722,7 @@ const getReceivedShipmentsNaStatus = async (value) => {
     
     SELECT 'Rejected' AS Status,
     COUNT(*) FILTER (
-        WHERE p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A') 
+        WHERE p.product_classification IS NULL OR p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A') 
           AND sp.is_deleted = 0
     ) AS total_na,
 
