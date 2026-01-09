@@ -2606,12 +2606,14 @@ const getTracerTestRecords = async (value) => {
          AND bf.is_active = 1 
          AND bf.is_deleted = 0
         -- WHERE t.company_key_id = $companyId
-        WHERE ${(value.companyType===6? `(t.company_key_id in (SELECT distinct(t.company_key_id) as brand_company_id FROM tracer_trf
+        WHERE ${(value.companyType===6? `((t.company_key_id in (SELECT distinct(t.company_key_id) as brand_company_id FROM tracer_trf
         --INNER JOIN vw_companies  where t.brand_name=  vw_companies.company_name
         where t.brand_name = (SELECT company_name FROM vw_companies WHERE company_key_id=$companyId)) and t.is_deleted=0 and t.brand_name = 
         (SELECT company_name FROM vw_companies WHERE company_key_id=$companyId)) 
-        -- OR t.brand_name in (SELECT company_name FROM vw_companies WHERE parent_company_id = $companyId))-- Added this line to fetch tracer test of child brand company in parent brand company
-    ` : ` t.company_key_id = $companyId` )}
+         OR t.brand_name in (SELECT company_name FROM vw_companies WHERE parent_company_id = $companyId))
+    ` : `(t.company_key_id = $companyId and t.is_deleted=0
+        OR t.company_key_id in
+                (SELECT company_id FROM vw_companies WHERE parent_company_id = $companyId))` )}
           AND t.is_deleted = 0
           AND ( $fromDate::VARCHAR = '' OR $toDate::VARCHAR = '' 
                 OR (t.created_date >= CAST($fromDate::DATE AS DATE)  
@@ -2653,12 +2655,14 @@ ${((value?.status === ''))
    AND bf.is_active = 1 
    AND bf.is_deleted = 0
   -- WHERE t.company_key_id = $companyId
-  WHERE ${(value.companyType===6? `(t.company_key_id in (SELECT distinct(t.company_key_id) as brand_company_id FROM tracer_trf
+  WHERE ${(value.companyType===6? `((t.company_key_id in (SELECT distinct(t.company_key_id) as brand_company_id FROM tracer_trf
   --INNER JOIN vw_companies  where t.brand_name=  vw_companies.company_name
   where t.brand_name = (SELECT company_name FROM vw_companies WHERE company_key_id=$companyId)) and t.is_deleted=0 and t.brand_name = 
   (SELECT company_name FROM vw_companies WHERE company_key_id=$companyId)) 
-  -- OR t.brand_name in (SELECT company_name FROM vw_companies WHERE parent_company_id = $companyId))-- Added this line to fetch tracer test of child brand company in parent brand company
-` : ` t.company_key_id = $companyId` )}
+   OR t.brand_name in (SELECT company_name FROM vw_companies WHERE parent_company_id = $companyId))
+` : `(t.company_key_id = $companyId and t.is_deleted=0
+    OR t.company_key_id in
+			(SELECT company_id FROM vw_companies WHERE parent_company_id = $companyId))` )}
     AND t.is_deleted = 0
     AND ($fromDate::VARCHAR = '' OR $toDate::VARCHAR = '' 
          OR (t.created_date >= CAST($fromDate AS DATE)  
@@ -2732,12 +2736,14 @@ const getTracerTestRecordsData = async (value) => {
           AND bf.is_active = 1 
           AND bf.is_deleted = 0
          -- WHERE t.company_key_id = $companyId
-         WHERE ${(value.companyType===6? `(t.company_key_id in (SELECT distinct(t.company_key_id) as brand_company_id FROM tracer_trf
+         WHERE ${(value.companyType===6? `((t.company_key_id in (SELECT distinct(t.company_key_id) as brand_company_id FROM tracer_trf
          --INNER JOIN vw_companies  where t.brand_name=  vw_companies.company_name
          where t.brand_name = (SELECT company_name FROM vw_companies WHERE company_key_id=$companyId)) and t.is_deleted=0 and t.brand_name = 
          (SELECT company_name FROM vw_companies WHERE company_key_id=$companyId)) 
-         -- OR t.brand_name in (SELECT company_name FROM vw_companies WHERE parent_company_id = $companyId))-- Added this line to fetch tracer test of child brand company in parent brand company
-` : ` t.company_key_id = $companyId` )}
+         OR t.brand_name in (SELECT company_name FROM vw_companies WHERE parent_company_id = $companyId))
+` : ` (t.company_key_id = $companyId and t.is_deleted=0
+    OR t.company_key_id in
+			(SELECT company_id FROM vw_companies WHERE parent_company_id = $companyId))`  )}
             AND t.is_deleted = 0
             AND ($fromDate::VARCHAR = '' OR $toDate::VARCHAR = '' 
                  OR (t.created_date >= CAST($fromDate::DATE AS DATE)  
@@ -2778,13 +2784,15 @@ const getTracerTestRecordsData = async (value) => {
     AND bf.is_active = 1 
     AND bf.is_deleted = 0
     -- WHERE t.company_key_id = $companyId
-    WHERE ${(value.companyType===6? `(t.company_key_id in (SELECT distinct(t.company_key_id) as brand_company_id FROM tracer_trf
+    WHERE ${(value.companyType===6? `((t.company_key_id in (SELECT distinct(t.company_key_id) as brand_company_id FROM tracer_trf
     --INNER JOIN vw_companies  where t.brand_name=  vw_companies.company_name
     where t.brand_name = (SELECT company_name FROM vw_companies WHERE company_key_id=$companyId)) and t.is_deleted=0 and t.brand_name = 
     (SELECT company_name FROM vw_companies WHERE company_key_id=$companyId)) 
-    -- OR t.brand_name in (SELECT company_name FROM vw_companies WHERE parent_company_id = $companyId))-- Added this line to fetch tracer test of child brand company in parent brand company
-` : ` t.company_key_id = $companyId` )}
-      AND t.is_deleted = 0
+     OR t.brand_name in (SELECT company_name FROM vw_companies WHERE parent_company_id = $companyId))
+` : `(t.company_key_id = $companyId and t.is_deleted=0
+    OR t.company_key_id in
+			(SELECT company_id FROM vw_companies WHERE parent_company_id = $companyId))` )}
+      -- AND t.is_deleted = 0
    -- AND t.is_submitted = 1
    -- AND t.is_cancelled_trf = 0
       AND ($fromDate::VARCHAR = '' OR $toDate::VARCHAR = '' 
