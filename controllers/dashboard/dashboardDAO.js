@@ -2605,8 +2605,20 @@ const getTracerTestRecords = async (value) => {
           ON bf.fibre_name = t.birla_fibre 
          AND bf.is_active = 1 
          AND bf.is_deleted = 0
-        WHERE t.company_key_id = $companyId
-          AND t.is_deleted = 0
+         WHERE t.is_deleted = 0
+         AND (
+               -- Match company directly
+               t.company_key_id = $companyId
+               -- Match brand name with company 223
+               OR t.brand_name = (SELECT company_name 
+                                  FROM vw_companies 
+                                  WHERE company_key_id = $companyId)
+               -- Match brand names of child companies of 223
+               OR t.brand_name IN (SELECT company_name 
+                                   FROM vw_companies 
+                                   WHERE parent_company_id = $companyId)
+             )
+          
           AND ( $fromDate::VARCHAR = '' OR $toDate::VARCHAR = '' 
                 OR (t.created_date >= CAST($fromDate::DATE AS DATE)  
                     AND t.created_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY')))
@@ -2646,8 +2658,21 @@ ${((value?.status === ''))
     ON bf.fibre_name = t.birla_fibre 
    AND bf.is_active = 1 
    AND bf.is_deleted = 0
-  WHERE t.company_key_id = $companyId
-    AND t.is_deleted = 0
+   WHERE t.is_deleted = 0
+    AND (
+          -- Match company directly
+          t.company_key_id = $companyId
+          -- Match brand name with company 223
+          OR t.brand_name = (SELECT company_name 
+                             FROM vw_companies 
+                             WHERE company_key_id = $companyId)
+          -- Match brand names of child companies of 223
+          OR t.brand_name IN (SELECT company_name 
+                              FROM vw_companies 
+                              WHERE parent_company_id = $companyId)
+        )
+
+
     AND ($fromDate::VARCHAR = '' OR $toDate::VARCHAR = '' 
          OR (t.created_date >= CAST($fromDate AS DATE)  
              AND t.created_date < (CAST($toDate AS DATE) + INTERVAL '1 day')))
@@ -2715,12 +2740,24 @@ const getTracerTestRecordsData = async (value) => {
               ELSE 'Pending'
             END AS status
           FROM tracer_trf t
-           INNER JOIN birla_fibre_list bf 
-             ON bf.fibre_name = t.birla_fibre 
-            AND bf.is_active = 1 
-            AND bf.is_deleted = 0
-          WHERE t.company_key_id = $companyId
-            AND t.is_deleted = 0
+          INNER JOIN birla_fibre_list bf 
+          ON bf.fibre_name = t.birla_fibre 
+          AND bf.is_active = 1 
+          AND bf.is_deleted = 0
+          WHERE t.is_deleted = 0
+    AND (
+          -- Match company directly
+          t.company_key_id = $companyId
+          -- Match brand name with company 223
+          OR t.brand_name = (SELECT company_name 
+                             FROM vw_companies 
+                             WHERE company_key_id = $companyId)
+          -- Match brand names of child companies of 223
+          OR t.brand_name IN (SELECT company_name 
+                              FROM vw_companies 
+                              WHERE parent_company_id = $companyId)
+        )
+            
             AND ($fromDate::VARCHAR = '' OR $toDate::VARCHAR = '' 
                  OR (t.created_date >= CAST($fromDate::DATE AS DATE)  
                      AND t.created_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY')))
@@ -2756,11 +2793,24 @@ const getTracerTestRecordsData = async (value) => {
            COUNT(DISTINCT t.trf_id) AS totalTRF
     FROM tracer_trf t
     INNER JOIN birla_fibre_list bf 
-      ON bf.fibre_name = t.birla_fibre 
-      AND bf.is_active = 1 
-      AND bf.is_deleted = 0
-    WHERE t.company_key_id = $companyId
-      AND t.is_deleted = 0
+    ON bf.fibre_name = t.birla_fibre 
+   AND bf.is_active = 1 
+   AND bf.is_deleted = 0
+    -- WHERE t.company_key_id = $companyId
+    WHERE t.is_deleted = 0
+    AND (
+          -- Match company directly
+          t.company_key_id = $companyId
+          -- Match brand name with company 223
+          OR t.brand_name = (SELECT company_name 
+                             FROM vw_companies 
+                             WHERE company_key_id = $companyId)
+          -- Match brand names of child companies of 223
+          OR t.brand_name IN (SELECT company_name 
+                              FROM vw_companies 
+                              WHERE parent_company_id = $companyId)
+        )
+      
    -- AND t.is_submitted = 1
    -- AND t.is_cancelled_trf = 0
       AND ($fromDate::VARCHAR = '' OR $toDate::VARCHAR = '' 
