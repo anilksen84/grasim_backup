@@ -175,6 +175,8 @@ const getTracerTestRecords = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} getTracerTestRecords`, { filepath: filePath })
     const companyId = req.user.companyId
     req.query.companyId = companyId
+    const companyType = req.user.companyTypeId
+    req.query.companyType = companyType
     // const { fromDate, toDate, productClassification, blendPercentage, supplierType,supplierName,birlaFibreName } = req.query;
     const validator = await dashboardValidator.tracerTestValidator.validateAsync(req.query)
     const result = await dashboardService.getTracerTestRecords(validator);
