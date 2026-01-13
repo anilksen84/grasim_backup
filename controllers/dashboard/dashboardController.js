@@ -6,6 +6,8 @@ import { LoggerMessages } from "../../utils/Messages.js";
 import { fileURLToPath } from "url"; import { PRODUCTS } from "../../helpers/commonStrings.js";
 import BirlaFibreDTOMapper from '../../utils/dtoMapper/BirlaFibreDTOMapper.js';
 import dashboardShipmentService from "./dashboardShipmentService.js";
+import companyService from "../company/companyService.js";
+import CompanyDTOMapper from '../../utils/dtoMapper/CompanyDTOMapper.js';
 //import CompanyDTOMapper from "../../utils/dtoMapper/CompanyDTOMapper.js";
 const filePath = fileURLToPath(import.meta.url);
 
@@ -207,6 +209,24 @@ const getCompanyTypes = async (req, res) => {
     });
   }
 
+  const getChildCompany = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered}getChildCompany`, {
+      errorContext: errorContext,
+    });
+    const companyId = req.user.companyId
+    req.query.companyId = companyId
+    const companyChildData = await companyService.getChildCompany({companyId:companyId})
+    var childCompanyData = companyChildData ? companyChildData.map((company) => new CompanyDTOMapper().map(company)) : null
+   //  const companyTypes = data.map((company) => new CompanyDTOMapper().map(company))
+    res.send({
+      success: true,
+      data: childCompanyData
+    })
+    logger.info(`${LoggerMessages.infoMessages.exited}getChildCompany`, {
+      errorContext: errorContext,
+    });
+  }
+
 
 
 export default {
@@ -219,5 +239,6 @@ export default {
     getGeoDashboardData,
     getSentOrdersNewRecords,
     getTracerTestRecords,
-    getCompanyTypes
+    getCompanyTypes,
+    getChildCompany
 }
