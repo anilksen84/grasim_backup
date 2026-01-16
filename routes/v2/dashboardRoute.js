@@ -16,4 +16,5 @@ dashboard.get("/geoMapDashboard", dashboardController.getGeoDashboardData)
 dashboard.get("/sentOrdersNew", dashboardController.getSentOrdersNewRecords)
 dashboard.get("/tracerTest", dashboardController.getTracerTestRecords)
 dashboard.get('/company-types', dashboardController.getCompanyTypes)
+dashboard.get('/child-company', dashboardController.getChildCompany)
 export default dashboard;
