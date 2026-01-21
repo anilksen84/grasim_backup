@@ -358,7 +358,7 @@ const getReceivedShipmentsRecords = async (results) => {
     const birlaWiseWovenCount = (results?.productClassification == 'Knit') ? [] : await dashboardShipmentDAO.birlaFibreWiseWovenCountReceivedShipments(results)
     const birlawiseKnitsCount = (results?.productClassification == 'Woven') ? [] : await dashboardShipmentDAO.birlaFibreWiseKnitCountReceivedShipments(results)
     const totalNaStatus = await dashboardShipmentDAO.getReceivedShipmentsNaStatus(results)
-    const spnrKgMtrCount = (results?.companyTypeId == 2) ? await dashboardShipmentDAO.getReceivedShipmentSpinnerKgMeterCount(results) : []
+    const spnrKgMtrCount = (results?.companyTypeId == 2 || results?.companyTypeId == 3) ? await dashboardShipmentDAO.getReceivedShipmentSpinnerKgMeterCount(results) : []
 
     
 
@@ -545,8 +545,8 @@ const transformedTotalDispatchedShipments = [
     }, {})
   ];
 
-const graphData =  (results?.companyTypeId == 2) ? await dashboardShipmentDAO.getReceivedShipmentsKgMtrGraphData(results) : await dashboardShipmentDAO.getReceivedShipmentsGraphData(results)
-console.log('graphData34',graphData)
+const graphData =  (results?.companyTypeId == 2 || results?.companyTypeId == 3) ? await dashboardShipmentDAO.getReceivedShipmentsKgMtrGraphData(results) : await dashboardShipmentDAO.getReceivedShipmentsGraphData(results)
+//console.log('graphData34',graphData)
 const groupedData = {};
 
 graphData.forEach(
