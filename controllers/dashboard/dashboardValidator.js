@@ -71,6 +71,7 @@ const tracerTestValidator = Joi.object().keys({
     birlaFibreName: Joi.string().allow("").trim().required(),
     companyType: Joi.number().allow(""),
     status: Joi.string().allow("").trim().required(),
+    childCompany : Joi.number().allow("").required(),
 }).options({ abortEarly: false })
 
 export default {

@@ -2593,9 +2593,9 @@ const getTracerTestRecords = async (value) => {
           CASE 
             WHEN t.is_submitted = 1 AND t.is_reject_reason = 1 THEN 'Rejected'
             WHEN t.is_submitted = 1 AND t.is_cancelled_trf = 1 THEN 'Cancelled'
-            WHEN COALESCE(t.is_shortlisted,0)=1 AND COALESCE(t.is_verified,0)=1 
+            WHEN  COALESCE(t.is_verified,0)=1 
                  AND COALESCE(t.is_rejected,0)=0 AND COALESCE(t.is_reject_reason,0)=0 THEN 'Verified'
-            WHEN COALESCE(t.is_shortlisted,0)=1 AND COALESCE(t.is_verified,0)=0 
+            WHEN  COALESCE(t.is_verified,0)=0 
                  AND COALESCE(t.is_rejected,0)=1 AND COALESCE(t.is_reject_reason,0)=0 THEN 'Not Verified'
             WHEN t.is_submitted=1 AND COALESCE(t.is_verified,0)=0 
                  AND COALESCE(t.is_rejected,0)=0 AND COALESCE(t.is_reject_reason,0)=0 THEN 'Under Testing'
@@ -2608,14 +2608,16 @@ const getTracerTestRecords = async (value) => {
          AND bf.is_active = 1 
          AND bf.is_deleted = 0
         -- WHERE t.company_key_id = $companyId
-        WHERE ${(value.companyType===6? `((t.company_key_id in (SELECT distinct(t.company_key_id) as brand_company_id FROM tracer_trf
+        WHERE ${(value.companyType===6? `(t.company_key_id in (SELECT distinct(t.company_key_id) as brand_company_id FROM tracer_trf
         --INNER JOIN vw_companies  where t.brand_name=  vw_companies.company_name
         where t.brand_name = (SELECT company_name FROM vw_companies WHERE company_key_id=$companyId)) and t.is_deleted=0 and t.brand_name = 
         (SELECT company_name FROM vw_companies WHERE company_key_id=$companyId)) 
-         OR t.brand_name in (SELECT company_name FROM vw_companies WHERE parent_company_id = $companyId))
-    ` : `(t.company_key_id = $companyId and t.is_deleted=0
-        OR t.company_key_id in
-                (SELECT company_id FROM vw_companies WHERE parent_company_id = $companyId))` )}
+         -- OR t.brand_name in (SELECT company_name FROM vw_companies WHERE parent_company_id = $companyId))
+    ` : `t.company_key_id = $companyId 
+    -- and t.is_deleted=0
+        -- OR t.company_key_id in
+              -- (SELECT company_id FROM vw_companies WHERE parent_company_id = $companyId))
+              `)}
           AND t.is_deleted = 0
           AND ( $fromDate::VARCHAR = '' OR $toDate::VARCHAR = '' 
                 OR (t.created_date >= CAST($fromDate::DATE AS DATE)  
@@ -2632,11 +2634,12 @@ const getTracerTestRecords = async (value) => {
     -- return the individual statuses
     SELECT trf_period, birla_fibre, status, totalTRF
     FROM filtered_trfs
-    WHERE status IN ('Rejected','Verified','Not Verified','Under Testing','Cancelled')
     ${(value?.status && value.status != '') ? 
-            " AND status = ANY (STRING_TO_ARRAY($status::VARCHAR, ','))" : ""}
+            " WHERE status = ANY (STRING_TO_ARRAY($status::VARCHAR, ','))" : "WHERE status IN ('Rejected','Verified','Not Verified','Under Testing','Cancelled')"}
 
 -- total TRF (submitted, not cancelled, not deleted) grouped by period + fibre
+-- if applied filter then total object will not ne visible then total object visible in case of if status is null
+     
 ${((value?.status === ''))
 ? `
   UNION ALL
@@ -2657,14 +2660,16 @@ ${((value?.status === ''))
    AND bf.is_active = 1 
    AND bf.is_deleted = 0
   -- WHERE t.company_key_id = $companyId
-  WHERE ${(value.companyType===6? `((t.company_key_id in (SELECT distinct(t.company_key_id) as brand_company_id FROM tracer_trf
+  WHERE ${(value.companyType===6? `(t.company_key_id in (SELECT distinct(t.company_key_id) as brand_company_id FROM tracer_trf
   --INNER JOIN vw_companies  where t.brand_name=  vw_companies.company_name
   where t.brand_name = (SELECT company_name FROM vw_companies WHERE company_key_id=$companyId)) and t.is_deleted=0 and t.brand_name = 
   (SELECT company_name FROM vw_companies WHERE company_key_id=$companyId)) 
-   OR t.brand_name in (SELECT company_name FROM vw_companies WHERE parent_company_id = $companyId))
-` : `(t.company_key_id = $companyId and t.is_deleted=0
-    OR t.company_key_id in
-			(SELECT company_id FROM vw_companies WHERE parent_company_id = $companyId))` )}
+  -- OR t.brand_name in (SELECT company_name FROM vw_companies WHERE parent_company_id = $companyId))
+` : `t.company_key_id = $companyId 
+-- and t.is_deleted=0
+   -- OR t.company_key_id in
+			-- (SELECT company_id FROM vw_companies WHERE parent_company_id = $companyId))
+            ` )}
     AND t.is_deleted = 0
     AND ($fromDate::VARCHAR = '' OR $toDate::VARCHAR = '' 
          OR (t.created_date >= CAST($fromDate AS DATE)  
@@ -2694,6 +2699,7 @@ ${((value?.status === ''))
     -- GROUP BY trf_period, birla_fibre
     -- ORDER BY trf_period, status;
 
+    -- Submiited is that which is just submitted nothing other.
     UNION ALL
     ${((value?.status == 'Submitted' || value?.status === '')) 
   ? `SELECT trf_period, birla_fibre, 'Submitted' AS status, SUM(totalTRF) AS totalTRF
@@ -2738,14 +2744,11 @@ const getTracerTestRecordsData = async (value) => {
           AND bf.is_active = 1 
           AND bf.is_deleted = 0
          -- WHERE t.company_key_id = $companyId
-         WHERE ${(value.companyType===6? `((t.company_key_id in (SELECT distinct(t.company_key_id) as brand_company_id FROM tracer_trf
+         WHERE ${(value.companyType===6? `(t.company_key_id in (SELECT distinct(t.company_key_id) as brand_company_id FROM tracer_trf
          --INNER JOIN vw_companies  where t.brand_name=  vw_companies.company_name
          where t.brand_name = (SELECT company_name FROM vw_companies WHERE company_key_id=$companyId)) and t.is_deleted=0 and t.brand_name = 
          (SELECT company_name FROM vw_companies WHERE company_key_id=$companyId)) 
-         OR t.brand_name in (SELECT company_name FROM vw_companies WHERE parent_company_id = $companyId))
-` : ` (t.company_key_id = $companyId and t.is_deleted=0
-    OR t.company_key_id in
-			(SELECT company_id FROM vw_companies WHERE parent_company_id = $companyId))`  )}
+` : ` t.company_key_id = $companyId`)}
             AND t.is_deleted = 0
             AND ($fromDate::VARCHAR = '' OR $toDate::VARCHAR = '' 
                  OR (t.created_date >= CAST($fromDate::DATE AS DATE)  
@@ -2766,14 +2769,15 @@ const getTracerTestRecordsData = async (value) => {
     ${(value?.status && value.status != '') ? 
       " WHERE status = ANY (STRING_TO_ARRAY($status::VARCHAR, ','))" : ""}
     
+      -- Submiited is that which is just submitted nothing other.
     UNION ALL
-    ${((value?.status == 'Submitted' ||  value?.status === '')) 
+    ${((value?.status == 'Submitted' || value?.status === '')) 
   ? `SELECT 'Submitted' AS status, SUM(totalTRF) AS totalTRF
      FROM StatusCounts
-     WHERE status = 'Under Testing'` 
+    WHERE status = 'Under Testing'` 
   : `SELECT 'Submitted' AS status, SUM(totalTRF) AS totalTRF 
      FROM StatusCounts
-     WHERE status = 'Under Testing1'`}
+  WHERE status = 'Under Testing1'`}
 
     UNION ALL
     
@@ -2786,14 +2790,11 @@ const getTracerTestRecordsData = async (value) => {
     AND bf.is_active = 1 
     AND bf.is_deleted = 0
     -- WHERE t.company_key_id = $companyId
-    WHERE ${(value.companyType===6? `((t.company_key_id in (SELECT distinct(t.company_key_id) as brand_company_id FROM tracer_trf
+    WHERE ${(value.companyType===6? `(t.company_key_id in (SELECT distinct(t.company_key_id) as brand_company_id FROM tracer_trf
     --INNER JOIN vw_companies  where t.brand_name=  vw_companies.company_name
     where t.brand_name = (SELECT company_name FROM vw_companies WHERE company_key_id=$companyId)) and t.is_deleted=0 and t.brand_name = 
     (SELECT company_name FROM vw_companies WHERE company_key_id=$companyId)) 
-     OR t.brand_name in (SELECT company_name FROM vw_companies WHERE parent_company_id = $companyId))
-` : `(t.company_key_id = $companyId and t.is_deleted=0
-    OR t.company_key_id in
-			(SELECT company_id FROM vw_companies WHERE parent_company_id = $companyId))` )}
+` : `t.company_key_id = $companyId ` )}
       -- AND t.is_deleted = 0
    -- AND t.is_submitted = 1
    -- AND t.is_cancelled_trf = 0

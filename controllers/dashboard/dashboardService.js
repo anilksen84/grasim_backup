@@ -2231,6 +2231,9 @@ orders.forEach(({ order_status,total_count, order_month,total_knits, knits_volum
 
 }
 const getTracerTestRecords = async (results) => {
+    if(results.childCompany!= ''){
+      results.companyId = results.childCompany
+    }
     const getTotalRecords = await dashboardDAO.getTracerTestRecordsData(results);
     const graphData = await dashboardDAO.getTracerTestRecords(results)
     const cardsData = getTotalRecords.reduce((acc, item) => {
