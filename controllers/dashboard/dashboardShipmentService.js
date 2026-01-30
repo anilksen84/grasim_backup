@@ -16,6 +16,9 @@ import dashboardShipmentDAO from "./dashboardShipmentDAO.js";
 
 // the below function is used to fetch totalDispatched shipments, 
 const getDispatchedShipmentsRecords = async (results) => {
+  if(results.childCompany!= ''){
+      results.companyId = results.childCompany
+    }
     if(results?.blendPercentage == ''){
         results.blendPercentage = 0
     }
@@ -344,6 +347,9 @@ Object.keys(groupedDataBirlaWise).forEach(status => {
 
 
 const getReceivedShipmentsRecords = async (results) => {
+  if(results.childCompany!= ''){
+      results.companyId = results.childCompany
+    }
     if(results?.blendPercentage == ''){
         results.blendPercentage = 0
     }

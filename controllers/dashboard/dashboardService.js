@@ -17,6 +17,9 @@ import GeoDashboardDTOMapper from "../../utils/dtoMapper/GeoDashoardDTOMapper.js
 
 const getSentOrdersRecords = async (results) => {
     console.log('results',results)
+    if(results.childCompany!= ''){
+      results.companyId = results.childCompany
+    }
     if(results?.blendPercentage == ''){
         results.blendPercentage = 0
     }
@@ -810,6 +813,9 @@ orderedKeys.forEach(key => {
 
 const getReceivedOrdersRecords = async (results) => {
     // console.log('results',results)
+    if(results.childCompany!= ''){
+      results.companyId = results.childCompany
+    }
      if(results?.blendPercentage == ''){
          results.blendPercentage = 0
      }
@@ -1608,6 +1614,9 @@ const getBirlaFibreNames = async () => {
 }
 // the below function is used to fetch totalDispatched shipments, 
 const getDispatchedShipmentsRecords = async (results) => {
+    if(results.childCompany!= ''){
+      results.companyId = results.childCompany
+    }
     if(results?.blendPercentage == ''){
         results.blendPercentage = 0
     }
@@ -1958,6 +1967,9 @@ Object.keys(groupedDataBirlaWise).forEach(order_status => {
 }
 
 const getReceivedShipmentsRecords = async (results) => {
+    if(results.childCompany!= ''){
+      results.companyId = results.childCompany
+    }
     if(results?.blendPercentage == ''){
         results.blendPercentage = 0
     }

@@ -20,6 +20,7 @@ const sendOrdersValidator = Joi.object().keys({
     supplierName: Joi.string().allow("").trim().required(),
     birlaFibreName: Joi.string().allow("").trim().required(),
     productType: Joi.number().allow("").required(),
+    childCompany : Joi.number().allow("").required(),
 }).options({ abortEarly: false })
 
 const receviedOrdersValidator = Joi.object().keys({
@@ -34,6 +35,7 @@ const receviedOrdersValidator = Joi.object().keys({
     supplierName: Joi.string().allow("").trim().required(),
     birlaFibreName: Joi.string().allow("").trim().required(),
     productType: Joi.number().allow("").required(),
+    childCompany : Joi.number().allow("").required(),
 }).options({ abortEarly: false })
 
 const dispatchedShipmentsValidator = Joi.object().keys({
@@ -48,6 +50,7 @@ const dispatchedShipmentsValidator = Joi.object().keys({
     birlaFibreName: Joi.string().allow("").trim(),
     granularity: Joi.string().allow("", null).required(),
     productType: Joi.number().allow("").required(),
+    childCompany : Joi.number().allow("").required(),
 }).options({ abortEarly: false })
 
 const geoValidator = Joi.object().keys({
@@ -59,6 +62,7 @@ const geoValidator = Joi.object().keys({
     companyType: Joi.number().allow(""),
     productType: Joi.number().allow(""),
     birlaFibreName: Joi.string().allow("").trim(),
+    // childCompany : Joi.number().allow("").required(),
 }).options({ abortEarly: false })
 
 const tracerTestValidator = Joi.object().keys({
