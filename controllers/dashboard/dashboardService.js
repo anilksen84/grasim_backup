@@ -1065,7 +1065,26 @@ const getReceivedOrdersRecords = async (results) => {
          description: 'TotalReceived'
      };
 
-    // console.log('test12',obj1)
+     console.log('test12',obj1)
+
+     if (!obj1.hasOwnProperty("Cancelled"))
+         { obj1.TotalFulfilled = 
+            { order_status: 'fulfilled & Partially Fulfilled', 
+                total_orders: 0, unique_supplier_count: 0, 
+                total_knits: 0, knits_volume: 0, 
+                total_woven: 0, woven_volume: 0, 
+                total_na: 0, volume_na: 0, 
+                volume_na_kg: 0, 
+                volume_na_meter: 0, 
+                volume_na_pieces: 0, 
+                volume_na_null: 0, 
+                total_kg_spg: 0, 
+                total_mtr_spg: 0, 
+                total_pcs_spg: 0, 
+                total_kg_volume_spg: 0, 
+                total_mtr_volume_spg: 0, 
+                description: 'fulfilled & Partially Fulfilled' }; 
+            } else{
 
      obj1["Cancelled"]['total_kg_spg'] = (parseInt((obj75.Cancelled && obj75.Cancelled.kg_count)?obj75.Cancelled.kg_count:0));
      obj1["Cancelled"]['total_mtr_spg'] = (parseInt((obj75.Cancelled && obj75.Cancelled.mtr_count)?obj75.Cancelled.mtr_count:0));       
@@ -1074,7 +1093,7 @@ const getReceivedOrdersRecords = async (results) => {
      obj1["Cancelled"]['total_mtr_volume_spg'] = (parseInt((obj75.Cancelled && obj75.Cancelled.mtr_volume)?obj75.Cancelled.mtr_volume:0));
      obj1["Cancelled"]['total_pcs_volume_spg'] = (parseInt((obj75.Cancelled && obj75.Cancelled.pcs_volume)?obj75.Fulfilled.pcs_volume:0));
  
-     
+            }
   // const keys = ["total_orders", "Fulfilled", "Partially Fulfilled", "Placed", "Pending", "Open","Cancelled"];
      const keys = [ "Fulfilled", "Placed", "Pending", "Open","Cancelled"];
      keys.forEach(key => {
