@@ -272,12 +272,12 @@ const getSentOrdersRecords = async (results) => {
         description:'Placed Orders'
     };
 
-    obj1["Cancelled"]['total_kg_spg'] = (parseInt((obj75.Cancelled && obj75.Cancelled.kg_count)?obj75.Cancelled.kg_count:0));
-    obj1["Cancelled"]['total_mtr_spg'] = (parseInt((obj75.Cancelled && obj75.Cancelled.mtr_count)?obj75.Cancelled.mtr_count:0));       
-    obj1["Cancelled"]['total_pcs_spg'] = (parseInt((obj75.Cancelled && obj75.Cancelled.pcs_count)?obj75.Cancelled.pcs_count:0));
-    obj1["Cancelled"]['total_kg_volume_spg'] = (parseInt((obj75.Cancelled && obj75.Cancelled.kg_volume)?obj75.Cancelled.kg_volume:0));
-    obj1["Cancelled"]['total_mtr_volume_spg'] = (parseInt((obj75.Cancelled && obj75.Cancelled.mtr_volume)?obj75.Cancelled.mtr_volume:0));
-    obj1["Cancelled"]['total_pcs_volume_spg'] = (parseInt((obj75.Cancelled && obj75.Cancelled.pcs_volume)?obj75.Fulfilled.pcs_volume:0));
+    obj1["Cancelled"]['total_kg_spg'] = (parseInt((obj75.Cancelled && obj75?.Cancelled.kg_count)?obj75?.Cancelled.kg_count:0));
+    obj1["Cancelled"]['total_mtr_spg'] = (parseInt((obj75.Cancelled && obj75?.Cancelled.mtr_count)?obj75?.Cancelled.mtr_count:0));       
+    obj1["Cancelled"]['total_pcs_spg'] = (parseInt((obj75.Cancelled && obj75?.Cancelled.pcs_count)?obj75?.Cancelled.pcs_count:0));
+    obj1["Cancelled"]['total_kg_volume_spg'] = (parseInt((obj75.Cancelled && obj75.Cancelled?.kg_volume)?obj75?.Cancelled.kg_volume:0));
+    obj1["Cancelled"]['total_mtr_volume_spg'] = (parseInt((obj75.Cancelled && obj75.Cancelled?.mtr_volume)?obj75?.Cancelled.mtr_volume:0));
+    obj1["Cancelled"]['total_pcs_volume_spg'] = (parseInt((obj75.Cancelled && obj75.Cancelled?.pcs_volume)?obj75?.Fulfilled?.pcs_volume:0));
 //    console.log('checking2',obj1)
   //  console.log('checking6',parseInt((obj1.Open && obj1.Open.total_knits) ? obj1.Open.total_knits : 0))
 

@@ -672,7 +672,9 @@ LEFT JOIN shipment_product sp
     JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
 Inner JOIN shipment s
     ON s.shipment_id = sp.shipment_id AND s.is_deleted = 0
-    WHERE s.seller_company_key_id = $companyId AND p.product_classification = 'Woven' and (s.is_received = 1 OR s.is_shipped = 1)
+    WHERE s.seller_company_key_id = $companyId 
+    ${(value?.companyTypeId == 2) ? " AND LOWER(sp.product_uom) = 'meter'" : "AND p.product_classification = 'Woven'"} 
+    and (s.is_received = 1 OR s.is_shipped = 1)
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
 AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
@@ -693,7 +695,9 @@ LEFT JOIN shipment_product sp
     JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
 Inner JOIN shipment s
     ON s.shipment_id = sp.shipment_id AND s.is_deleted = 0
-    WHERE s.seller_company_key_id = $companyId AND p.product_classification = 'Woven' and s.is_received = 1 
+    WHERE s.seller_company_key_id = $companyId 
+   ${(value?.companyTypeId == 2) ? " AND LOWER(sp.product_uom) = 'meter'" : "AND p.product_classification = 'Woven'"} 
+    and s.is_received = 1 
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
 AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
@@ -714,7 +718,9 @@ LEFT JOIN shipment_product sp
     JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
 Inner JOIN shipment s
     ON s.shipment_id = sp.shipment_id AND s.is_deleted = 0
-    WHERE s.seller_company_key_id = $companyId AND p.product_classification = 'Woven' and s.is_received = 0
+    WHERE s.seller_company_key_id = $companyId 
+    ${(value?.companyTypeId == 2) ? " AND LOWER(sp.product_uom) = 'meter'" : "AND p.product_classification = 'Woven'"}  
+    and s.is_received = 0
     and is_cancelled = 0 and is_shipped = 1 and is_rejected = 0
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
@@ -740,7 +746,9 @@ LEFT JOIN shipment_product sp
     JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
 Inner JOIN shipment s
     ON s.shipment_id = sp.shipment_id AND s.is_deleted = 0
-    WHERE s.seller_company_key_id = $companyId AND p.product_classification = 'Knit' and (s.is_received = 1 OR s.is_shipped = 1)
+    WHERE s.seller_company_key_id = $companyId 
+    ${(value?.companyTypeId == 2) ? " AND LOWER(sp.product_uom) = 'kg'" : "AND p.product_classification = 'Knit'"}
+    and (s.is_received = 1 OR s.is_shipped = 1)
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
 AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
@@ -761,7 +769,9 @@ LEFT JOIN shipment_product sp
     JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
 Inner JOIN shipment s
     ON s.shipment_id = sp.shipment_id AND s.is_deleted = 0
-    WHERE s.seller_company_key_id = $companyId AND p.product_classification = 'Knit' and s.is_received = 1 
+    WHERE s.seller_company_key_id = $companyId 
+    ${(value?.companyTypeId == 2) ? " AND LOWER(sp.product_uom) = 'kg'" : "AND p.product_classification = 'Knit'"} 
+    and s.is_received = 1 
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
 AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
@@ -782,7 +792,9 @@ LEFT JOIN shipment_product sp
     JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
 Inner JOIN shipment s
     ON s.shipment_id = sp.shipment_id AND s.is_deleted = 0
-    WHERE s.seller_company_key_id = $companyId AND p.product_classification = 'Knit' and s.is_received = 0
+    WHERE s.seller_company_key_id = $companyId 
+    ${(value?.companyTypeId == 2) ? " AND LOWER(sp.product_uom) = 'kg'" : "AND p.product_classification = 'Knit'"} 
+    and s.is_received = 0
     and is_cancelled = 0 and is_shipped = 1 and is_rejected = 0
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
@@ -2321,7 +2333,9 @@ LEFT JOIN shipment_product sp
     JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
 Inner JOIN shipment s
     ON s.shipment_id = sp.shipment_id AND s.is_deleted = 0
-    WHERE s.buyer_company_key_id = $companyId AND p.product_classification = 'Woven' and (s.is_received = 1 OR s.is_shipped = 1) and s.is_cancelled = 0 and is_rejected = 0
+    WHERE s.buyer_company_key_id = $companyId 
+    ${(value?.companyTypeId == 2) ? " AND LOWER(sp.product_uom) = 'meter'" : "AND p.product_classification = 'Woven'"}  
+    and (s.is_received = 1 OR s.is_shipped = 1) and s.is_cancelled = 0 and is_rejected = 0
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
 AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
@@ -2342,7 +2356,9 @@ LEFT JOIN shipment_product sp
     JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
 Inner JOIN shipment s
     ON s.shipment_id = sp.shipment_id AND s.is_deleted = 0
-    WHERE s.buyer_company_key_id = $companyId AND p.product_classification = 'Woven' and s.is_received = 1  and s.is_cancelled = 0 and is_rejected = 0
+    WHERE s.buyer_company_key_id = $companyId 
+    ${(value?.companyTypeId == 2) ? " AND LOWER(sp.product_uom) = 'meter'" : "AND p.product_classification = 'Woven'"} 
+    and s.is_received = 1  and s.is_cancelled = 0 and is_rejected = 0
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
 AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
@@ -2363,7 +2379,9 @@ LEFT JOIN shipment_product sp
     JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
 Inner JOIN shipment s
     ON s.shipment_id = sp.shipment_id AND s.is_deleted = 0
-    WHERE s.buyer_company_key_id = $companyId AND p.product_classification = 'Woven' and s.is_received = 0 
+    WHERE s.buyer_company_key_id = $companyId 
+    ${(value?.companyTypeId == 2) ? " AND LOWER(sp.product_uom) = 'meter'" : "AND p.product_classification = 'Woven'"} 
+    and s.is_received = 0 
     and is_cancelled = 0 and is_shipped = 1 and is_rejected = 0
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
@@ -2390,7 +2408,9 @@ LEFT JOIN shipment_product sp
     JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
 Inner JOIN shipment s
     ON s.shipment_id = sp.shipment_id AND s.is_deleted = 0 
-    WHERE s.buyer_company_key_id = $companyId AND p.product_classification = 'Knit' and (s.is_received = 1 OR s.is_shipped = 1) and s.is_cancelled = 0 and is_rejected = 0
+    WHERE s.buyer_company_key_id = $companyId 
+    ${(value?.companyTypeId == 2) ? " AND LOWER(sp.product_uom) = 'kg'" : "AND p.product_classification = 'Knit'"}
+    and (s.is_received = 1 OR s.is_shipped = 1) and s.is_cancelled = 0 and is_rejected = 0
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
 AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
@@ -2411,7 +2431,9 @@ LEFT JOIN shipment_product sp
     JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
 Inner JOIN shipment s
     ON s.shipment_id = sp.shipment_id AND s.is_deleted = 0
-    WHERE s.buyer_company_key_id = $companyId AND p.product_classification = 'Knit' and s.is_received = 1  and s.is_cancelled = 0 and is_rejected = 0
+    WHERE s.buyer_company_key_id = $companyId 
+    ${(value?.companyTypeId == 2) ? " AND LOWER(sp.product_uom) = 'kg'" : "AND p.product_classification = 'Knit'"}
+    and s.is_received = 1  and s.is_cancelled = 0 and is_rejected = 0
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
 AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
@@ -2432,7 +2454,9 @@ LEFT JOIN shipment_product sp
     JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
 Inner JOIN shipment s
     ON s.shipment_id = sp.shipment_id AND s.is_deleted = 0
-    WHERE s.buyer_company_key_id = $companyId AND p.product_classification = 'Knit' and s.is_received = 0
+    WHERE s.buyer_company_key_id = $companyId 
+    ${(value?.companyTypeId == 2) ? " AND LOWER(sp.product_uom) = 'kg'" : "AND p.product_classification = 'Knit'"} 
+    and s.is_received = 0
     and is_cancelled = 0 and is_shipped = 1 and is_rejected = 0
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
