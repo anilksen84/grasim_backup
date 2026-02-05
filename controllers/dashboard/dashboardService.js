@@ -272,13 +272,34 @@ const getSentOrdersRecords = async (results) => {
         description:'Placed Orders'
     };
 
+    if (!obj1.hasOwnProperty("Cancelled"))
+         { obj1.TotalFulfilled = 
+            { order_status: 'fulfilled & Partially Fulfilled', 
+                total_orders: 0, unique_supplier_count: 0, 
+                total_knits: 0, knits_volume: 0, 
+                total_woven: 0, woven_volume: 0, 
+                total_na: 0, volume_na: 0, 
+                volume_na_kg: 0, 
+                volume_na_meter: 0, 
+                volume_na_pieces: 0, 
+                volume_na_null: 0, 
+                total_kg_spg: 0, 
+                total_mtr_spg: 0, 
+                total_pcs_spg: 0, 
+                total_kg_volume_spg: 0, 
+                total_mtr_volume_spg: 0, 
+                description: 'fulfilled & Partially Fulfilled' }; 
+            } else{
+
     obj1["Cancelled"]['total_kg_spg'] = (parseInt((obj75.Cancelled && obj75?.Cancelled.kg_count)?obj75?.Cancelled.kg_count:0));
     obj1["Cancelled"]['total_mtr_spg'] = (parseInt((obj75.Cancelled && obj75?.Cancelled.mtr_count)?obj75?.Cancelled.mtr_count:0));       
     obj1["Cancelled"]['total_pcs_spg'] = (parseInt((obj75.Cancelled && obj75?.Cancelled.pcs_count)?obj75?.Cancelled.pcs_count:0));
     obj1["Cancelled"]['total_kg_volume_spg'] = (parseInt((obj75.Cancelled && obj75.Cancelled?.kg_volume)?obj75?.Cancelled.kg_volume:0));
     obj1["Cancelled"]['total_mtr_volume_spg'] = (parseInt((obj75.Cancelled && obj75.Cancelled?.mtr_volume)?obj75?.Cancelled.mtr_volume:0));
     obj1["Cancelled"]['total_pcs_volume_spg'] = (parseInt((obj75.Cancelled && obj75.Cancelled?.pcs_volume)?obj75?.Fulfilled?.pcs_volume:0));
-//    console.log('checking2',obj1)
+    }
+
+    //    console.log('checking2',obj1)
   //  console.log('checking6',parseInt((obj1.Open && obj1.Open.total_knits) ? obj1.Open.total_knits : 0))
 
    // obj1.total_orders.total_knits = parseInt((obj1.Open && obj1.Open.total_knits) ? obj1.Open.total_knits : 0)  + parseInt((obj1.Placed && obj1.Placed.total_knits)?obj1.Placed.total_knits:0) + parseInt((obj1.Cancelled && obj1.Cancelled.total_knits)?obj1.Cancelled.total_knits:0) + parseInt((obj1.Fulfilled && obj1.Fulfilled.total_knits)?obj1.Fulfilled.total_knits:0) + parseInt((obj1[keyName] && obj1[keyName].total_knits)?obj1[keyName].total_knits:0);
