@@ -2827,352 +2827,7 @@ const getTracerTestRecordsData = async (value) => {
 }
 
 
-const getDispatchShipmentsGraphData = async (value) => {
-    return await sequelize.query(`
-    SELECT 'TotalDispatchedShipments' AS Status,
-    CASE 
-                WHEN $granularity = 'year' THEN TO_CHAR(DATE_TRUNC('year', s.created_date), 'YYYY')
-                WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', s.created_date), 'YYYY-MM')
-                WHEN $granularity = 'week' THEN TO_CHAR(DATE_TRUNC('week', s.created_date), 'YYYY-MM-DD')
-                WHEN $granularity = 'day' THEN TO_CHAR(DATE_TRUNC('day', s.created_date), 'YYYY-MM-DD')
-                ELSE TO_CHAR(DATE_TRUNC($granularity, s.created_date), 'YYYY-MM-DD')
-            END AS order_month,
-    COUNT(DISTINCT s.shipment_id) AS total_shipments,
 
-    -- Count woven products
-    SUM(CASE 
-            WHEN p.product_classification = 'Woven' 
-            THEN 1 
-            ELSE 0 
-        END) AS woven_count,
-
-    -- Count knit products
-    SUM(CASE 
-            WHEN p.product_classification = 'Knit' 
-            THEN 1 
-            ELSE 0 
-        END) AS knit_count,
-		
-	SUM(CASE
-	   	WHEN  p.product_classification IS NULL OR 
-                p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
-	   THEN 1 
-            ELSE 0 
-        END) AS na_count,
-		
-
-    -- Woven volume in meters
-    SUM(
-        CASE 
-            WHEN p.product_classification = 'Woven'
-                 AND LOWER(sp.product_uom) = 'meter'
-                 AND sp.is_deleted = 0
-            THEN sp.product_qty
-            ELSE 0
-        END
-    ) AS woven_volume,
-	SUM(
-        CASE 
-            WHEN p.product_classification = 'Knit'
-                 AND LOWER(sp.product_uom) = 'kg'
-                 AND sp.is_deleted = 0
-            THEN sp.product_qty
-            ELSE 0
-        END
-    ) AS knit_volume,
-	SUM(
-        CASE 
-            WHEN p.product_classification IS NULL OR 
-                p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
-                 AND sp.is_deleted = 0
-            THEN sp.product_qty
-            ELSE 0
-        END
-    ) AS na_volume
-    FROM shipment s
-    JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
-    JOIN product p ON p.product_id = sp.product_id 
-    WHERE (s.is_received = 1 OR s.is_shipped = 1) AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId
-    AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
-          OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
-          AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
-          )
-          AND (CAST($blendPercentage AS INTEGER) = 0 OR sp.blend_percentage = CAST($blendPercentage AS INTEGER))
-          ${(value?.supplierType && value.supplierType > 0) ? " AND s.buyer_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
-          ${(value?.supplierName && value.supplierName != '') ? " AND s.buyer_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
-          ${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
-    GROUP BY
-
-    CASE 
-                WHEN $granularity = 'year' THEN TO_CHAR(DATE_TRUNC('year', s.created_date), 'YYYY')
-                WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', s.created_date), 'YYYY-MM')
-                WHEN $granularity = 'week' THEN TO_CHAR(DATE_TRUNC('week', s.created_date), 'YYYY-MM-DD')
-                WHEN $granularity = 'day' THEN TO_CHAR(DATE_TRUNC('day', s.created_date), 'YYYY-MM-DD')
-                ELSE TO_CHAR(DATE_TRUNC($granularity, s.created_date), 'YYYY-MM-DD')
-            END
-
-    UNION ALL
-	
-	SELECT 'AcceptedShipments' AS Status,
-
-    CASE 
-                WHEN $granularity = 'year' THEN TO_CHAR(DATE_TRUNC('year', s.created_date), 'YYYY')
-                WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', s.created_date), 'YYYY-MM')
-                WHEN $granularity = 'week' THEN TO_CHAR(DATE_TRUNC('week', s.created_date), 'YYYY-MM-DD')
-                WHEN $granularity = 'day' THEN TO_CHAR(DATE_TRUNC('day', s.created_date), 'YYYY-MM-DD')
-                ELSE TO_CHAR(DATE_TRUNC($granularity, s.created_date), 'YYYY-MM-DD')
-            END AS order_month,
-
-    COUNT(DISTINCT s.shipment_id) AS total_shipments,
-
-    -- Count woven products
-    SUM(CASE 
-            WHEN p.product_classification = 'Woven' 
-            THEN 1 
-            ELSE 0 
-        END) AS woven_count,
-
-    -- Count knit products
-    SUM(CASE 
-            WHEN p.product_classification = 'Knit' 
-            THEN 1 
-            ELSE 0 
-        END) AS knit_count,
-		
-	SUM(CASE
-	   	WHEN  p.product_classification IS NULL OR 
-                p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
-	   THEN 1 
-            ELSE 0 
-        END) AS na_count,
-		
-
-    -- Woven volume in meters
-    SUM(
-        CASE 
-            WHEN p.product_classification = 'Woven'
-                 AND LOWER(sp.product_uom) = 'meter'
-                 AND sp.is_deleted = 0
-            THEN sp.product_qty
-            ELSE 0
-        END
-    ) AS woven_volume,
-	SUM(
-        CASE 
-            WHEN p.product_classification = 'Knit'
-                 AND LOWER(sp.product_uom) = 'kg'
-                 AND sp.is_deleted = 0
-            THEN sp.product_qty
-            ELSE 0
-        END
-    ) AS knit_volume,
-	SUM(
-        CASE 
-            WHEN p.product_classification IS NULL OR 
-                p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
-                 AND sp.is_deleted = 0
-            THEN sp.product_qty
-            ELSE 0
-        END
-    ) AS na_volume
-    FROM shipment s
-    JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
-    JOIN product p ON p.product_id = sp.product_id  
-    WHERE s.is_received = 1  AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId
-    AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
-          OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
-          AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
-          )
-          AND (CAST($blendPercentage AS INTEGER) = 0 OR sp.blend_percentage = CAST($blendPercentage AS INTEGER))
-          ${(value?.supplierType && value.supplierType > 0) ? " AND s.buyer_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
-          ${(value?.supplierName && value.supplierName != '') ? " AND s.buyer_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
-          ${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
-    GROUP BY
-
-    CASE 
-                WHEN $granularity = 'year' THEN TO_CHAR(DATE_TRUNC('year', s.created_date), 'YYYY')
-                WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', s.created_date), 'YYYY-MM')
-                WHEN $granularity = 'week' THEN TO_CHAR(DATE_TRUNC('week', s.created_date), 'YYYY-MM-DD')
-                WHEN $granularity = 'day' THEN TO_CHAR(DATE_TRUNC('day', s.created_date), 'YYYY-MM-DD')
-                ELSE TO_CHAR(DATE_TRUNC($granularity, s.created_date), 'YYYY-MM-DD')
-            END 
-
-    UNION ALL
-	
-	SELECT 'ShippedShipments' AS Status,
-    CASE 
-    WHEN $granularity = 'year' THEN TO_CHAR(DATE_TRUNC('year', s.created_date), 'YYYY')
-    WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', s.created_date), 'YYYY-MM')
-    WHEN $granularity = 'week' THEN TO_CHAR(DATE_TRUNC('week', s.created_date), 'YYYY-MM-DD')
-    WHEN $granularity = 'day' THEN TO_CHAR(DATE_TRUNC('day', s.created_date), 'YYYY-MM-DD')
-    ELSE TO_CHAR(DATE_TRUNC($granularity, s.created_date), 'YYYY-MM-DD')
-END AS order_month,
-
-COUNT(DISTINCT s.shipment_id) AS total_shipments,
-
--- Count woven products
-SUM(CASE 
-WHEN p.product_classification = 'Woven' 
-THEN 1 
-ELSE 0 
-END) AS woven_count,
-
--- Count knit products
-SUM(CASE 
-WHEN p.product_classification = 'Knit' 
-THEN 1 
-ELSE 0 
-END) AS knit_count,
-
-SUM(CASE
-WHEN  p.product_classification IS NULL OR 
-    p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
-THEN 1 
-ELSE 0 
-END) AS na_count,
-
-
--- Woven volume in meters
-SUM(
-CASE 
-WHEN p.product_classification = 'Woven'
-     AND LOWER(sp.product_uom) = 'meter'
-     AND sp.is_deleted = 0
-THEN sp.product_qty
-ELSE 0
-END
-) AS woven_volume,
-SUM(
-CASE 
-WHEN p.product_classification = 'Knit'
-     AND LOWER(sp.product_uom) = 'kg'
-     AND sp.is_deleted = 0
-THEN sp.product_qty
-ELSE 0
-END
-) AS knit_volume,
-SUM(
-CASE 
-WHEN p.product_classification IS NULL OR 
-    p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
-     AND sp.is_deleted = 0
-THEN sp.product_qty
-ELSE 0
-END
-) AS na_volume
-
-    FROM shipment s
-    JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
-    JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Knit'
-    WHERE s.is_shipped = 1 and  s.is_received = 0  AND s.is_deleted = 0 and is_rejected = 0 AND s.seller_company_key_id = $companyId
-    AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
-          OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
-          AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
-          )
-          AND (CAST($blendPercentage AS INTEGER) = 0 OR sp.blend_percentage = CAST($blendPercentage AS INTEGER))
-          ${(value?.supplierType && value.supplierType > 0) ? " AND s.buyer_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
-          ${(value?.supplierName && value.supplierName != '') ? " AND s.buyer_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
-          ${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
-          GROUP BY
-
-                CASE 
-                      WHEN $granularity = 'year' THEN TO_CHAR(DATE_TRUNC('year', s.created_date), 'YYYY')
-                      WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', s.created_date), 'YYYY-MM')
-                      WHEN $granularity = 'week' THEN TO_CHAR(DATE_TRUNC('week', s.created_date), 'YYYY-MM-DD')
-                      WHEN $granularity = 'day' THEN TO_CHAR(DATE_TRUNC('day', s.created_date), 'YYYY-MM-DD')
-                      ELSE TO_CHAR(DATE_TRUNC($granularity, s.created_date), 'YYYY-MM-DD')
-                  END 
-
-    UNION ALL
-  
-    
-    
-    SELECT 'Cancelled' AS Status,
-    CASE 
-    WHEN $granularity = 'year' THEN TO_CHAR(DATE_TRUNC('year', s.created_date), 'YYYY')
-    WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', s.created_date), 'YYYY-MM')
-    WHEN $granularity = 'week' THEN TO_CHAR(DATE_TRUNC('week', s.created_date), 'YYYY-MM-DD')
-    WHEN $granularity = 'day' THEN TO_CHAR(DATE_TRUNC('day', s.created_date), 'YYYY-MM-DD')
-    ELSE TO_CHAR(DATE_TRUNC($granularity, s.created_date), 'YYYY-MM-DD')
-END AS order_month,
-
-COUNT(DISTINCT s.shipment_id) AS total_shipments,
-
--- Count woven products
-SUM(CASE 
-WHEN p.product_classification = 'Woven' 
-THEN 1 
-ELSE 0 
-END) AS woven_count,
-
--- Count knit products
-SUM(CASE 
-WHEN p.product_classification = 'Knit' 
-THEN 1 
-ELSE 0 
-END) AS knit_count,
-
-SUM(CASE
-WHEN  p.product_classification IS NULL OR 
-    p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
-THEN 1 
-ELSE 0 
-END) AS na_count,
-
-
--- Woven volume in meters
-SUM(
-CASE 
-WHEN p.product_classification = 'Woven'
-     AND LOWER(sp.product_uom) = 'meter'
-     AND sp.is_deleted = 0
-THEN sp.product_qty
-ELSE 0
-END
-) AS woven_volume,
-SUM(
-CASE 
-WHEN p.product_classification = 'Knit'
-     AND LOWER(sp.product_uom) = 'kg'
-     AND sp.is_deleted = 0
-THEN sp.product_qty
-ELSE 0
-END
-) AS knit_volume,
-SUM(
-CASE 
-WHEN p.product_classification IS NULL OR 
-    p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
-     AND sp.is_deleted = 0
-THEN sp.product_qty
-ELSE 0
-END
-) AS na_volume
-    FROM shipment s
-    JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
-    JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Knit'
-    WHERE s.is_cancelled = 1 AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId
-    AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
-          OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
-          AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
-          )
-          AND (CAST($blendPercentage AS INTEGER) = 0 OR sp.blend_percentage = CAST($blendPercentage AS INTEGER))
-          ${(value?.supplierType && value.supplierType > 0) ? " AND s.buyer_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
-          ${(value?.supplierName && value.supplierName != '') ? " AND s.buyer_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
-          ${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND p.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,','))" : ""}
-          GROUP BY
-
-          CASE 
-                WHEN $granularity = 'year' THEN TO_CHAR(DATE_TRUNC('year', s.created_date), 'YYYY')
-                WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', s.created_date), 'YYYY-MM')
-                WHEN $granularity = 'week' THEN TO_CHAR(DATE_TRUNC('week', s.created_date), 'YYYY-MM-DD')
-                WHEN $granularity = 'day' THEN TO_CHAR(DATE_TRUNC('day', s.created_date), 'YYYY-MM-DD')
-                ELSE TO_CHAR(DATE_TRUNC($granularity, s.created_date), 'YYYY-MM-DD')
-            END  `,  {
-        type: QueryTypes.SELECT,
-        bind: value
-    })
-}
 const getAllCompanyTypes = async () => {
     return await sequelize.query(`SELECT company_type_id,  company_type_name FROM company_type where company_type_id not in 
     ('1','7','8','9','10','11','12','13') ORDER BY company_type_name ;`,
@@ -3180,6 +2835,59 @@ const getAllCompanyTypes = async () => {
         type: QueryTypes.SELECT,
       })
   }
+
+  const topFiveVerifiedBrand = async (value) => {
+    //console.log("KHNASSSS", value)
+    return await sequelize.query(`
+    select count(brand_name) as total_trf, brand_name from tracer_trf t
+     INNER JOIN birla_fibre_list bf 
+    ON bf.fibre_name = t.birla_fibre 
+    AND bf.is_active = 1 
+    AND bf.is_deleted = 0
+where t.is_verified = 1 AND  t.is_submitted = 1 and t.company_key_id =$companyId
+            AND t.is_deleted = 0
+            AND ($fromDate::VARCHAR = '' OR $toDate::VARCHAR = '' 
+                 OR (t.created_date >= CAST($fromDate::DATE AS DATE)  
+                     AND t.created_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY')))
+            ${(value?.supplierType && value.supplierType > 0) ? 
+              " AND t.company_key_id IN (SELECT c.company_id FROM company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id WHERE ct.company_type_id = $supplierType)" : ""}
+            ${(value?.supplierName && value.supplierName != '') ? 
+              " AND t.company_key_id = ANY (STRING_TO_ARRAY($supplierName::VARCHAR, ',')::INT[])" : ""}
+            ${(value?.birlaFibreName && value.birlaFibreName != '') ? 
+              " AND t.birla_fibre = ANY (STRING_TO_ARRAY($birlaFibreName::VARCHAR, ','))" : ""}
+              group by brand_name order by total_trf desc limit 5`, 
+
+        
+      {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
+  const topFiveRejectedReason = async (value) => {
+    //console.log("KHNASSSS", value)
+    return await sequelize.query(`
+    SELECT val AS reject_reason, COUNT(*) AS cnt FROM tracer_trf t JOIN birla_fibre_list bf ON bf.fibre_name = t.birla_fibre AND bf.is_active = 1 AND bf.is_deleted = 0 CROSS JOIN LATERAL unnest(string_to_array(t.reject_reason_text, ',')) AS val
+where t.is_reject_reason = 1 and t.company_key_id =$companyId
+            AND t.is_deleted = 0
+            AND ($fromDate::VARCHAR = '' OR $toDate::VARCHAR = '' 
+                 OR (t.created_date >= CAST($fromDate::DATE AS DATE)  
+                     AND t.created_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY')))
+            ${(value?.supplierType && value.supplierType > 0) ? 
+              " AND t.company_key_id IN (SELECT c.company_id FROM company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id WHERE ct.company_type_id = $supplierType)" : ""}
+            ${(value?.supplierName && value.supplierName != '') ? 
+              " AND t.company_key_id = ANY (STRING_TO_ARRAY($supplierName::VARCHAR, ',')::INT[])" : ""}
+            ${(value?.birlaFibreName && value.birlaFibreName != '') ? 
+              " AND t.birla_fibre = ANY (STRING_TO_ARRAY($birlaFibreName::VARCHAR, ','))" : ""}
+              GROUP BY val order by cnt desc limit 5`, 
+
+        
+      {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
 
 export default {
   
@@ -3231,8 +2939,9 @@ export default {
     birlaFibreWiseKnitsCancelledCountSentOrders,
     birlaFibreWiseWovenCancelledCountSentOrders,
     getDispatchShipmentsNaStatus,
-    getDispatchShipmentsGraphData,
     getAllCompanyTypes,
-    getDispatchShipmentsNaStatus
+    getDispatchShipmentsNaStatus,
+    topFiveVerifiedBrand,
+    topFiveRejectedReason
 
 }

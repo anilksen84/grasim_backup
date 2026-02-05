@@ -848,7 +848,7 @@ const getReceivedOrdersRecords = async (results) => {
     // const birlaWiseCancelledWovenCount = (results?.productClassification == 'Knit') ? [] : await dashboardDAO.birlaFibreWiseWovenCancelledCountSentOrders(results)
     // const getTopBuyerNames = await dashboardDAO.getTopBuyerNames(results)
     // const getTopSupplierNames = await dashboardDAO.getTopSupplierNames(results)
- console.log('spnrKgMtrCount',spnrKgMtrCount)
+ //console.log('spnrKgMtrCount',spnrKgMtrCount)
      const obj1 = totalOrdersStatus.reduce((acc, curr) => {
          acc[curr.order_status] = curr;
          return acc;
@@ -2267,6 +2267,8 @@ const getTracerTestRecords = async (results) => {
     }
     const getTotalRecords = await dashboardDAO.getTracerTestRecordsData(results);
     const graphData = await dashboardDAO.getTracerTestRecords(results)
+    const topFiveVerifiedBrand = await dashboardDAO.topFiveVerifiedBrand(results)
+    const topFiveRejectedReason = await dashboardDAO.topFiveRejectedReason(results)
     const cardsData = getTotalRecords.reduce((acc, item) => {
         const status = item.status;
         // const count = parseInt(item.totaltrf, 10);
@@ -2315,7 +2317,9 @@ const rearrangedGraphData = Object.fromEntries(
     
     return {
         cardsData:reOrderStatus,
-        graphData:rearrangedGraphData
+        graphData:rearrangedGraphData,
+        verifiedBrand:topFiveVerifiedBrand,
+        rejectedReason:topFiveRejectedReason
     }
 }
 
