@@ -420,20 +420,22 @@ WITH RankedShipments AS (
         p.birla_fibre_name AS consumed_birla_fibre_name,
         p.product_classification AS consumed_product_classification,
         p.count_value AS consumed_count_value,
+        ptc.product_type_name AS consumed_product_type,
         ROW_NUMBER() OVER (PARTITION BY s.shipment_id ORDER BY s.shipment_id DESC) AS rn
     FROM shipment s
     LEFT JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
     LEFT JOIN shipment_product_lots spl ON sp.shipment_product_id = spl.shipment_product_id AND spl.is_deleted = 0
     LEFT JOIN stock_lots sl ON spl.consume_stock_lot_id = sl.stock_lot_id AND spl.is_deleted = 0
     LEFT JOIN product p ON p.product_id = sl.product_id
+    LEFT JOIN product_type ptc ON ptc.product_type_id = p.product_type_id
   --  WHERE sp.is_deleted = 0 AND spl.is_deleted = 0 AND s.is_deleted = 0
-    GROUP BY s.shipment_id, sl.shipment_id, sp.shipment_id, sl.supplier_company_key_id, sl.product_uom, sp.shipment_product_id, spl.consume_product_qty, p.product_name, p.birla_fibre_name, p.product_classification, p.count_value, sl.blend_percentage
+    GROUP BY s.shipment_id, sl.shipment_id, sp.shipment_id, sl.supplier_company_key_id, sl.product_uom, sp.shipment_product_id, spl.consume_product_qty, p.product_name, p.birla_fibre_name, p.product_classification, p.count_value, sl.blend_percentage, ptc.product_type_name
 )
 INSERT INTO stocktemp2 (
-    shipment_id, Supplier_invoice_number, Supplier_company_name, consume_product_qty, stock_product_uom, consumed_product_name, consumed_product_blend, consumed_birla_fibre_name, consumed_product_classification, consumed_count_value
+    shipment_id, Supplier_invoice_number, Supplier_company_name, consume_product_qty, stock_product_uom, consumed_product_name, consumed_product_blend, consumed_birla_fibre_name, consumed_product_classification, consumed_count_value, consumed_product_type
 )
 SELECT 
-    shipment_id, Supplier_invoice_number, Supplier_company_name, consume_product_qty, stock_product_uom, consumed_product_name, consumed_product_blend, consumed_birla_fibre_name, consumed_product_classification, consumed_count_value
+    shipment_id, Supplier_invoice_number, Supplier_company_name, consume_product_qty, stock_product_uom, consumed_product_name, consumed_product_blend, consumed_birla_fibre_name, consumed_product_classification, consumed_count_value, consumed_product_type
 FROM RankedShipments
 ORDER BY shipment_id DESC;
    select distinct trc_rep.*,  
@@ -449,7 +451,7 @@ ORDER BY shipment_id DESC;
         
 	 ELSE st1.consume_product_qty
     END AS consume_product_qty,
-    st1.stock_product_uom,st1.consumed_product_name,st1.consumed_product_blend,st1.consumed_birla_fibre_name,st1.consumed_product_classification,st1.consumed_count_value
+    st1.stock_product_uom,st1.consumed_product_name,st1.consumed_product_blend,st1.consumed_birla_fibre_name,st1.consumed_product_classification,st1.consumed_count_value, st1.consumed_product_type
     from trc_rep  JOIN stocktemp2 as st1 ON st1.shipment_id = trc_rep.shipment_id where trc_rep.is_deleted = 0 order by trc_rep.shipment_id ASC;
 `,
         {
