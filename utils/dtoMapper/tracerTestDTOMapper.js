@@ -117,6 +117,7 @@ class tracerTestDTOMapper extends IDTOMapper {
     tracerTest.birlaFibreId = data.birla_fibre_id;
     tracerTest.productTypeId = data.product_type_id!=undefined?data.product_type_id:'';
     tracerTest.plantName = data.plant_name;
+    tracerTest.applicantDummyAccount = data.is_dummy_applicant_trf;
     if(documentData != undefined){ // this condition is executed in the case of view Shipment
       tracerTest.tracerDocument = new tracerTestDocumentDTOMapper().map(documentData)
 

@@ -334,6 +334,7 @@ const downloadTrf = async (values) => {
       total_blend_composition_carpet_rugs: resp[i].total_blend_composition_carpet_rugs != null ? resp[i].total_blend_composition_carpet_rugs : "",
       revert_reason: resp[i].revert_reason != null ? resp[i].revert_reason : "",
       revert_date: resp[i].revert_date !=null ? resp[i].revert_date : "",
+      is_dummy_applicant_trf: resp[i].is_dummy_applicant_trf !=null ? resp[i].is_dummy_applicant_trf : "",
     }
     resultArray.push(objValue)
   }

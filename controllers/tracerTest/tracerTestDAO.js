@@ -1778,6 +1778,7 @@ const downloadTrf = async (values) => {
   ttf.reject_reason_text,
   --ttf.from_date,
   TO_CHAR(ttf.from_date, 'DD-MON-YYYY') as from_date,
+  CASE WHEN u.is_dummy = 'Yes' THEN 'Yes' ELSE 'No' END AS is_dummy_applicant_trf,
   (CASE 
     WHEN (ttf.is_submitted = 1 AND ttf.is_cancelled_trf = 1 AND  ttf.is_shortlisted = 0 AND  ttf.is_verified = 0 AND  ttf.is_rejected = 0 AND  ttf.is_reject_reason = 0) THEN 'Cancelled'
     WHEN (ttf.is_shortlisted = 1 AND ttf.is_verified = 0 AND ttf.is_rejected = 0 AND  ttf.is_reject_reason = 0) THEN 'Shortlisted'
@@ -1792,6 +1793,8 @@ INNER JOIN vw_companies vwc ON vwc.company_key_id = ttf.company_key_id
 LEFT JOIN product_type pt ON pt.product_type_id = ttf.product_type_id
 -- LEFT JOIN company cc ON cc.company_id = ttf.company_key_id
 left join birla_fibre_list bf ON bf.fibre_name = ttf.birla_fibre
+
+LEFT JOIN users u ON u.user_id = ttf.created_by
 
 WHERE
   ttf.company_key_id IN (SELECT company_key_id FROM vw_companies WHERE is_deleted = 0) AND ttf.is_deleted=0 AND courier_id is not null
