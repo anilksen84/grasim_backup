@@ -857,7 +857,8 @@ const setTracerTestStatus = async (req, res) => {
               subject: EMAIL_SUBJECTS.TRF_SUBMITTED,
               id: requestData.trf_id,
               companyId: req.user.companyId,
-              ccEmails: rmEmails
+              ccEmails: rmEmails,
+              days: data[0].tracer_region == "Turkey" ? '~3-4' : '~4-5'// added this for turkey condition
             };
 
             if (emailData.tracerRegion === "India") {
@@ -871,7 +872,7 @@ const setTracerTestStatus = async (req, res) => {
               address7 = "Dist. Raigad 410208, Maharashtra, India"
 
             }
-            else {
+            else if (emailData.tracerRegion === "China") {
               tracer1 = "China lab :";
               address1 = "Birla Jingwei Fibres Co., Ltd."
               address2 = "Mr. Ravi Sharma"
@@ -882,6 +883,18 @@ const setTracerTestStatus = async (req, res) => {
               address7 = ""
 
             }
+
+            else {
+              tracer1 = "Turkey lab :";
+              address1 = "İlgili Kişi : Kemal Keskin."
+              address2 = "Aditya Birla Elyaf Sanayi  ve Ticaret A.Ş"
+              address3 = "Esentepe Mah. Büyükdere Caddesi "
+              address4 = "Astoria  AVM -  B Kule Kat : 16 Daire :1602  No : 127 B"
+              address5 = "İç kapı No : 63 Şişli İstanbul"
+              address6 = "Phone No: + 90 533 601 12 80"
+              address7 = ""
+            }
+
             emailData.address1 = address1;
             emailData.address2 = address2;
             emailData.address3 = address3;
