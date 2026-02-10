@@ -894,22 +894,22 @@ ${(value?.productClassification) ? "AND o.order_id IN (select order_id from orde
 ${(value?.blendPercentage && value.blendPercentage > 0) ? " AND o.order_id IN (select order_id from order_product where blend_percentage = $blendPercentage)" : ""}
 ${(value?.supplierType && value.supplierType > 0) ? " AND o.order_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
 ${(value?.supplierName && value.supplierName != '') ? " AND o.order_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
-${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND o.order_id IN (select op2.order_id FROM order_product op2  LEFT JOIN product p2 ON p2.product_id = op2.product_id WHERE op2.order_id = orders.order_id  AND op2.is_deleted = 0  AND p2.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,',')))" : ""}
+${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND o.order_id IN (select op2.order_id FROM order_product op2  LEFT JOIN product p2 ON p2.product_id = op2.product_id WHERE op2.order_id = o.order_id  AND op2.is_deleted = 0  AND p2.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,',')))" : ""}
 
 GROUP BY o.order_status 
 UNION ALL
-SELECT 'total_orders',COUNT(order_status),COUNT(DISTINCT order_company_key_id)
-FROM orders
-WHERE supplier_company_key_id = $companyId AND is_deleted = 0 
+SELECT 'total_orders',COUNT(order_status),COUNT(DISTINCT o.order_company_key_id)
+FROM orders o
+WHERE o.supplier_company_key_id = $companyId AND is_deleted = 0 
 AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
-OR (orders.order_date >= CAST($fromDate::DATE AS DATE)  
-AND orders.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
+OR (o.order_date >= CAST($fromDate::DATE AS DATE)  
+AND o.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
 )
-${(value?.productClassification && value.productClassification !== '') ? "AND orders.order_id IN (select order_id from order_product op LEFT JOIN product p ON op.product_id = p.product_id where p.product_classification = $productClassification)" : ""}
-${(value?.blendPercentage && value.blendPercentage > 0) ? " AND order_id IN (select order_id from order_product where blend_percentage = $blendPercentage)" : ""}
-${(value?.supplierType && value.supplierType > 0) ? " AND order_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
-${(value?.supplierName && value.supplierName != '') ? " AND order_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
-${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND order_id IN (select op2.order_id FROM order_product op2  LEFT JOIN product p2 ON p2.product_id = op2.product_id WHERE op2.order_id = orders.order_id  AND op2.is_deleted = 0  AND p2.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,',')))" : ""}
+${(value?.productClassification && value.productClassification !== '') ? "AND o.order_id IN (select order_id from order_product op LEFT JOIN product p ON op.product_id = p.product_id where p.product_classification = $productClassification)" : ""}
+${(value?.blendPercentage && value.blendPercentage > 0) ? " AND o.order_id IN (select order_id from order_product where blend_percentage = $blendPercentage)" : ""}
+${(value?.supplierType && value.supplierType > 0) ? " AND o.order_company_key_id IN (select c.company_id from company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id where ct.company_type_id = $supplierType )" : ""}
+${(value?.supplierName && value.supplierName != '') ? " AND o.order_company_key_id = ANY (String_to_array($supplierName:: varchar,',')::int[])" : ""}
+${(value?.birlaFibreName && value.birlaFibreName != '') ? " AND o.order_id IN (select op2.order_id FROM order_product op2  LEFT JOIN product p2 ON p2.product_id = op2.product_id WHERE op2.order_id = o.order_id  AND op2.is_deleted = 0  AND p2.birla_fibre_name = ANY (String_to_array($birlaFibreName:: varchar,',')))" : ""}
 
  `,  {
         type: QueryTypes.SELECT,
