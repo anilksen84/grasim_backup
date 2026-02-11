@@ -281,7 +281,7 @@ FROM (
 JOIN order_product op ON op.order_id = co.order_id AND op.is_deleted = 0
 JOIN product p ON p.product_id = op.product_id
 JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
-JOIN order_shipments os ON os.order_id = co.order_id and os.is_deleted = 0
+-- JOIN order_shipments os ON os.order_id = co.order_id and os.is_deleted = 0
 where op.is_deleted = 0
 AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (co.order_date >= CAST($fromDate::DATE AS DATE)  
@@ -339,6 +339,7 @@ group by o.order_status`,  {
 }
 
 const uniqueSuppliersCount = async (value) => {
+    console.log('sentOrders', value)
     return await sequelize.query(`SELECT 
     o.order_status,
     COUNT(DISTINCT o.order_id) AS total_orders,

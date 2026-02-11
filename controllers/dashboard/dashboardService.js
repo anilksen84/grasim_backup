@@ -30,7 +30,7 @@ const getSentOrdersRecords = async (results) => {
     //     results.supplierName = 0
     // }
     const totalOrdersStatus = await dashboardDAO.uniqueSuppliersCount(results)
-    //console.log('totalOrdersStatus',totalOrdersStatus)
+    console.log('totalOrdersStatus',totalOrdersStatus)
     const totalKnitsStatus = (results?.productClassification == 'Woven') ? [] : await dashboardDAO.getSentOrderknitsStatus(results)
     const getSentOrderknitsPPStatus = (results?.productClassification == 'Woven') ? [] : await dashboardDAO.getSentOrderknitsPPStatus(results)
     const totalWovenStatus = (results?.productClassification == 'Knit') ? [] : await dashboardDAO.getSentOrderWovenStatus(results)
@@ -403,7 +403,7 @@ const getSentOrdersRecords = async (results) => {
 
      // console.log('TotBuyer',topBuyersList)
 
-     if(results.productClassification) {
+     if(results.productClassification == '') {
         results.knitProdClass = 'Knit';
         results.wovenProdClass = 'Woven';
     } else if(results.productClassification == "Knit") {

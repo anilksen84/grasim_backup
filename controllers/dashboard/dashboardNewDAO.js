@@ -44,14 +44,17 @@ const getVolumeKnitsWovenSentOrders = async (value) => {
     ) AS woven_volume,
 
     COUNT(*) FILTER (
-        WHERE p.product_classification IN ('Unknown','cannot be determined','NA','#N/A') 
-              AND op.is_deleted = 0
+        WHERE (p.product_classification IS NULL OR p.product_classification IN ('Unknown','cannot be determined','NA','#N/A') 
+     ) AND op.is_deleted = 0
     ) AS total_na,
 
     SUM(
         CASE 
-            WHEN op.is_deleted = 0 
-                 AND p.product_classification IN ('Unknown','cannot be determined','NA','#N/A')
+            WHEN (
+                p.product_classification IS NULL OR 
+                p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
+            ) and op.is_deleted = 0 
+                
             THEN op.product_qty ELSE 0
         END
     ) AS volume_na,
@@ -68,6 +71,7 @@ JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.
 WHERE o.order_company_key_id = $companyId
   AND o.is_deleted = 0
   AND o.order_status IN ('Fulfilled','Partially Fulfilled','Placed')
+  AND ( p.product_classification IS NULL OR p.product_classification = $productClassification )
   AND (
     $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
     OR (
@@ -75,6 +79,7 @@ WHERE o.order_company_key_id = $companyId
         AND o.created_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY')
     )
 )
+     ${value?.productClassification && value.productClassification !== '' ? "  AND ( p.product_classification IS NULL OR p.product_classification = $productClassification )" : ""}
 ${value?.blendPercentage && value.blendPercentage > 0 ? " AND o.order_id IN (SELECT order_id FROM order_product WHERE blend_percentage = $blendPercentage)" : ""}
 ${value?.supplierType && value.supplierType > 0 ? " AND o.supplier_company_key_id IN (SELECT c.company_id FROM company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id WHERE ct.company_type_id = $supplierType)" : ""}
 ${value?.supplierName && value.supplierName !== '' ? " AND o.supplier_company_key_id = ANY (STRING_TO_ARRAY($supplierName::varchar, ',')::int[])" : ""}
@@ -154,14 +159,14 @@ GROUP BY
                 END
             ) AS woven_volume,
         COUNT(*) FILTER (
-                WHERE p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A') AND op.is_deleted = 0
+                WHERE (p.product_classification IS NULL OR p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A') ) AND op.is_deleted = 0
                
             ) AS total_na,           
 
             SUM(
                 CASE 
                     WHEN op.is_deleted = 0 
-                         AND p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
+                         AND (p.product_classification IS NULL OR p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A'))
                          
                     THEN op.product_qty
                     ELSE 0
@@ -190,6 +195,7 @@ GROUP BY
           AND o.order_status != 'Cancelled'
           AND o.order_status != 'Open'
 		  AND o.order_status != 'Placed'
+         
           AND (
             $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
             OR (
@@ -197,6 +203,7 @@ GROUP BY
                 AND o.created_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY')
             )
         )
+        ${value?.productClassification && value.productClassification !== '' ? " AND ( p.product_classification IS NULL OR p.product_classification = $productClassification )" : ""}
         ${value?.blendPercentage && value.blendPercentage > 0 ? " AND o.order_id IN (SELECT order_id FROM order_product WHERE blend_percentage = $blendPercentage)" : ""}
         ${value?.supplierType && value.supplierType > 0 ? " AND o.supplier_company_key_id IN (SELECT c.company_id FROM company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id WHERE ct.company_type_id = $supplierType)" : ""}
         ${value?.supplierName && value.supplierName !== '' ? " AND o.supplier_company_key_id = ANY (STRING_TO_ARRAY($supplierName::varchar, ',')::int[])" : ""}
@@ -502,6 +509,7 @@ const getVolumeKnitsWovenReceviedOrders = async (value) => {
                   AND o.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY')
               )
           )
+          ${value?.productClassification && value.productClassification !== '' ? " AND ( p.product_classification IS NULL OR p.product_classification = $productClassification )" : ""}
           ${value?.blendPercentage && value.blendPercentage > 0 ? " AND o.order_id IN (SELECT order_id FROM order_product WHERE blend_percentage = $blendPercentage)" : ""}
           ${value?.supplierType && value.supplierType > 0 ? " AND o.supplier_company_key_id IN (SELECT c.company_id FROM company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id WHERE ct.company_type_id = $supplierType)" : ""}
           ${value?.supplierName && value.supplierName !== '' ? " AND o.supplier_company_key_id = ANY (STRING_TO_ARRAY($supplierName::varchar, ',')::int[])" : ""}
