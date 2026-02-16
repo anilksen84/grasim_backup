@@ -763,25 +763,25 @@ THE CONTENT WILL RENDER ONLY WHEN THIS IS PRESENT --}}
                                                                                 "
                                                                             >
                                                                                 Your Tracer Test application with Item / Article / Style no.: <b>{{invoiceNumber}}</b> is
-																				submitted by <b>{{companyName}}</b> against reference number <b>{{courierId}}</b>.
-																				<br />Brand Name: <b>{{brandName}}</b>
+                                                                                submitted by <b>{{companyName}}</b> against reference number <b>{{courierId}}</b>.
+                                                                                <br />Brand Name: <b>{{brandName}}</b>
                                                                                 <p><u>Please read the below instructions carefully:</u></p>
-                                                                                <p>Please note that testing takes ~4-5 working days once the courier has been received at the lab.
+                                                                                <p>Please note that testing takes {{days}} working days once the courier has been received at the lab.
                                                                                    You will receive an email alert on your registered/ notification email id once the testing has been completed by lab team. The Test certificate will be issued online and will be available for downloading.</p>
-                                                                            </p> 
+                                                                            </p>
                                                                             <p>a.  Request to send samples to following address:</p>
                                                                             <p>{{tracerRegion}}<br/></p>
-																			<p>{{address1}}<br/>{{address2}}<br/>{{address3}}<br/>{{address4}}<br/>{{address5}}<br/>{{address6}}<br/>{{address7}}
+                                                                            <p>{{address1}}<br/>{{address2}}<br/>{{address3}}<br/>{{address4}}<br/>{{address5}}<br/>{{address6}}<br/>{{address7}}
                                                                             </p>
                                                                             <p>
                                                                             b. Request to put a <u>fair value of consignment rather than 'Nil or Zero',</u> as Custom authorities take an exception to this.
                                                                             </p>
                                                                             <p>
-                                                                                c. Request to send sample in <u>DDP (delivery duty paid) mode,</u> otherwise sample delivery gets delayed <br/>
-                                                                                by 10-15 days due non-payment of custom duty or courier charges.
+                                                                                c. Request to send sample in <u>DDP (delivery duty paid) mode,</u> otherwise sample delivery gets delayed
+                                                                                by 10-15 days due non-payment of custom duty or courier charges. Samples sent by local customers within {{tracerRegion}} must be dispatched on sender-paid basis. Caution: The assigned receiver desk will not accept samples sent on receiver-paid basis.
                                                                             </p>
                                                                             <p>
-                                                                                d. Request to send 1 Meter Fabric or 1 Garment piece or 1 Yarn Cone of 200-225 Gms along with filled TRF at above address for testing.
+                                                                                d. Request to send 1 Meter Fabric (with selvedge) or 1 Garment piece or 1 Yarn Cone of 200-225 Gms along with filled TRF at above address for testing.
                                                                             </p>
                                                                             <p
                                                                                 style="

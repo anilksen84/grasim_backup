@@ -80,7 +80,24 @@ const sendEmail = async (data) => {
                     //     contentType: 'image/png'
                     // }]
                 };
-            } else {
+            } // for turkey region
+            else if (data.tracer_region === "Turkey"){
+                mailOptions = {
+                    to: data.email,
+                    from: '"Green Track" <greentrack@adityabirla.com>',
+                    cc: "livalab.turkey@adityabirla.com,greentrack@adityabirla.com,gt.support@adityabirla.com," + data.ccEmails,
+                    subject: data.subject + data.courierId,
+                    html: mustache.render(template, { ...data, imageSrc }),
+                    // attachments: [{
+                    //     filename: 'ABG logo_pdf.png',
+                    //     // path: `${__dirname}/../images/ABG logo_pdf.png`,
+                    //     path: logoPath,
+                    //     cid: 'logo1', //same cid value as in the html img src
+                    //     contentType: 'image/png'
+                    // }]
+                };
+            }
+            else {
                 //  for china tracer region
                 mailOptions = {
                     to: data.email,
@@ -112,7 +129,23 @@ const sendEmail = async (data) => {
                     //     cid: 'logo1' //same cid value as in the html img src
                     // }]
                 };
-            } else {
+            } // for turkey region
+            else if (data.tracer_region === "Turkey"){
+                mailOptions = {
+                    to: data.email,
+                    from: '"Green Track" <greentrack@adityabirla.com>',
+                    cc: "livalab.turkey@adityabirla.com,greentrack@adityabirla.com,gt.support@adityabirla.com," + data.ccEmails,
+                    subject: data.subject + data.courierId,
+                    // html: mustache.render(template, data),
+                    html: mustache.render(template, { ...data, imageSrc }),
+                    // attachments: [{
+                    //     filename: 'logo.png',
+                    //     path: `${__dirname}/../images/logo.png`,
+                    //     cid: 'logo1' //same cid value as in the html img src
+                    // }]
+                };
+            }
+            else {
                 //  for china tracer region
                 mailOptions = {
                     to: data.email,
@@ -147,7 +180,24 @@ const sendEmail = async (data) => {
                     //     cid: 'logo1' //same cid value as in the html img src
                     // }]
                 };
-            } else {
+            } // for turkey region
+            else if (data.tracer_region === "Turkey"){
+                labEmail = "livalab.turkey@adityabirla.com";
+                mailOptions = {
+                    to: data.email,
+                    from: '"Green Track" <greentrack@adityabirla.com>',
+                    cc: "gt.support@adityabirla.com," + `${labEmail},` + data?.ccEmails,
+                    subject: data.subject + data.courierId,
+                    // html: mustache.render(template, data),
+                    html: mustache.render(template, { ...data, imageSrc }),
+                    // attachments: [{
+                    //     filename: 'logo.png',
+                    //     path: `${__dirname}/../images/logo.png`,
+                    //     cid: 'logo1' //same cid value as in the html img src
+                    // }]
+                };
+            }
+            else {
                 //  for china tracer region
                 labEmail = "labchina@marketing.com";
                 mailOptions = {
@@ -165,7 +215,7 @@ const sendEmail = async (data) => {
                 };
             }
             break
-        
+
         case EMAIL_SUBJECTS.TRF_SUBMITTED:
             if (data.tracerRegion === "India") {
                 mailOptions = {
@@ -181,7 +231,24 @@ const sendEmail = async (data) => {
                     //     cid: 'logo1' //same cid value as in the html img src
                     // }]
                 };
-            } else {
+            } // for turkey region
+            else if (data.tracerRegion === "Turkey"){
+                // console.log("KHANSSSS CHECKKK", data.tra)
+                mailOptions = {
+                    to: data.email,
+                    from: '"Green Track" <greentrack@adityabirla.com>',
+                    cc: "livalab.turkey@adityabirla.com,greentrack@adityabirla.com,gt.support@adityabirla.com," + data?.ccEmails,
+                    subject: data.subject + data.courierId,
+                    // html: mustache.render(template, data),
+                    html: mustache.render(template, { ...data, imageSrc }),
+                    // attachments: [{
+                    //     filename: 'logo.png',
+                    //     path: `${__dirname}/../images/logo.png`,
+                    //     cid: 'logo1' //same cid value as in the html img src
+                    // }]
+                };
+            }
+            else {
                 mailOptions = {
                     to: data.email,
                     from: '"Green Track" <greentrack@adityabirla.com>',
@@ -212,7 +279,23 @@ const sendEmail = async (data) => {
                     //     cid: 'logo1' //same cid value as in the html img src
                     // }]
                 };
-            } else {
+            } // for turkey region
+            else if (data.tracerRegion === "Turkey"){
+                mailOptions = {
+                    to: data.email,
+                    from: '"Green Track" <greentrack@adityabirla.com>',
+                    cc: "livalab.turkey@adityabirla.com,greentrack@adityabirla.com,gt.support@adityabirla.com," + data?.ccEmails,
+                    subject: data.subject + data.courierId,
+                    // html: mustache.render(template, data),
+                    html: mustache.render(template, { ...data, imageSrc }),
+                    // attachments: [{
+                    //     filename: 'logo.png',
+                    //     path: `${__dirname}/../images/logo.png`,
+                    //     cid: 'logo1' //same cid value as in the html img src
+                    // }]
+                };
+            }
+            else {
                 // for china
                 mailOptions = {
                     to: data.email,
