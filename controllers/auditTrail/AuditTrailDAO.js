@@ -53,12 +53,12 @@ const getTotalrecordCount = async (results) => {
                                     INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = orders.order_company_key_id
                                     LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id   
 
-                                    WHERE
+                                     ${results?.isAll == 'Yes' ? 'Where (vwc.company_type_id = 6 OR vwc1.company_type_id = 6)' : `WHERE
                                     order_company_key_id IN (SELECT company_key_id FROM vw_companies WHERE company_key_id=$companyKeyid
                                     
                                     UNION
                                     SELECT company_key_id FROM vw_companies WHERE parent_company_id=$companyKeyid)
-                                    AND orders.is_deleted = 0
+                                    AND orders.is_deleted = 0`}
 
 
                                             AND (
@@ -122,12 +122,13 @@ const getAuditListing = async (results) => {
                                     INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = orders.order_company_key_id
                                     LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id   
 
-                                    WHERE
+
+                                    ${results?.isAll == 'Yes' ? 'Where (vwc.company_type_id = 6 OR vwc1.company_type_id = 6)' : `WHERE
                                     order_company_key_id IN (SELECT company_key_id FROM vw_companies WHERE company_key_id=$companyKeyid
                                     
                                     UNION
                                     SELECT company_key_id FROM vw_companies WHERE parent_company_id=$companyKeyid)
-                                    AND orders.is_deleted = 0
+                                    AND orders.is_deleted = 0`}
 
 
                                             AND (

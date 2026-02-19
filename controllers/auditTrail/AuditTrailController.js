@@ -47,14 +47,20 @@ const getAuditDisplay = async (req, res) => {
 const getAuditListing = async (req, res) => {
     logger.info(`${LoggerMessages.infoMessages.entered} getAuditListing`, { filepath: filePath });
     let companyId
+    let isAll
     const action = req.query;
     if (action?.companyId) {
         companyId = action.companyId
+        if(companyId == 0) {
+                isAll = 'Yes'
+        }
+        
     }
     else {
         companyId = req.user.companyId
+        isAll = 'No'
     }
-    const results = await auditTrailValidator.auditListing.validateAsync({ companyKeyid: companyId, searchText: action.searchText, fromDate: action.fromDate, toDate: action.toDate, pageSize: action.pageSize, pageNumber: action.pageNumber,auditStatus: action.auditStatus })
+    const results = await auditTrailValidator.auditListing.validateAsync({ companyKeyid: companyId, searchText: action.searchText, fromDate: action.fromDate, toDate: action.toDate, pageSize: action.pageSize, pageNumber: action.pageNumber,auditStatus: action.auditStatus, isAll:isAll })
 
     const [data, totalRecords] = await AuditTrailService.getAuditListing(results);
     const respData = data.map((result) => new orderDTOMapper().map(result))
