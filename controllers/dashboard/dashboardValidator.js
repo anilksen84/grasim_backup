@@ -62,7 +62,7 @@ const geoValidator = Joi.object().keys({
     companyType: Joi.number().allow(""),
     productType: Joi.number().allow(""),
     birlaFibreName: Joi.string().allow("").trim(),
-    // childCompany : Joi.number().allow("").required(),
+    childCompany : Joi.number().allow("").required(),
 }).options({ abortEarly: false })
 
 const tracerTestValidator = Joi.object().keys({

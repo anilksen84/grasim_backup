@@ -2222,6 +2222,10 @@ const getstocksLotforCompany = async (results) => {
 };
 
 const getCompaniesForGeo = async (results) => {
+    if(results.childCompany!= ''){
+      results.companyId = results.childCompany
+    }
+    
     if(results?.blendPercentage == ''){
         results.blendPercentage = 0
     }
