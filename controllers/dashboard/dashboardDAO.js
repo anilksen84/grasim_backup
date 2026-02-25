@@ -2719,7 +2719,7 @@ ${((value?.status === ''))
 
 
 const getTracerTestRecordsData = async (value) => {
-    console.log("KHNASSSS", value)
+   // console.log("KHNASSSS", value)
     return await sequelize.query(`
     WITH StatusCounts AS (
         SELECT 
@@ -2796,7 +2796,7 @@ const getTracerTestRecordsData = async (value) => {
     where t.brand_name = (SELECT company_name FROM vw_companies WHERE company_key_id=$companyId)) and t.is_deleted=0 and t.brand_name = 
     (SELECT company_name FROM vw_companies WHERE company_key_id=$companyId)) 
 ` : `t.company_key_id = $companyId ` )}
-      -- AND t.is_deleted = 0
+       AND t.is_deleted = 0
    -- AND t.is_submitted = 1
    -- AND t.is_cancelled_trf = 0
       AND ($fromDate::VARCHAR = '' OR $toDate::VARCHAR = '' 
