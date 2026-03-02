@@ -627,7 +627,7 @@ const labEmails = async (values) => {
   UNION 
   SELECT email FROM users WHERE is_marketing_tracer=1 and is_deleted=0 and is_active= 1 and email not in ('tracer@marketing.com','shweta.tandyekkal@adityabirla.com','jiang.fang@adityabirla.com') and trf_notification = 0
   UNION 
-  SELECT email FROM users WHERE is_marketing_lab=1 and is_deleted=0 and is_active= 1 and email not in ('labindia@marketing.com','labchina@marketing.com', 'livalab.turkey@adityabirla.com', 'vinaya.ghodake@adityabirla.com','shweta.tandyekkal@adityabirla.com','jiang.fang@adityabirla.com','wan.qiaoyin@adityabirla.com','zhang.qun@adityabirla.com') and trf_notification = 0
+  SELECT email FROM users WHERE is_marketing_lab=1 and is_deleted=0 and is_active= 1 and email not in ('labindia@marketing.com','labchina@marketing.com', 'Livalab.Turkey@adityabirla.com', 'vinaya.ghodake@adityabirla.com','shweta.tandyekkal@adityabirla.com','jiang.fang@adityabirla.com','wan.qiaoyin@adityabirla.com','zhang.qun@adityabirla.com') and trf_notification = 0
   ;`,
     {
       bind: values,
