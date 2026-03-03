@@ -2294,6 +2294,7 @@ const getTracerTestRecords = async (results) => {
     const graphData = await dashboardDAO.getTracerTestRecords(results)
     const topFiveVerifiedBrand = await dashboardDAO.topFiveVerifiedBrand(results)
     const topFiveRejectedReason = await dashboardDAO.topFiveRejectedReason(results)
+    const topNotVerifiedReason = await dashboardDAO.topNotVerifiedReason(results)
     const cardsData = getTotalRecords.reduce((acc, item) => {
         const status = item.status;
         // const count = parseInt(item.totaltrf, 10);
@@ -2344,7 +2345,8 @@ const rearrangedGraphData = Object.fromEntries(
         cardsData:reOrderStatus,
         graphData:rearrangedGraphData,
         verifiedBrand:topFiveVerifiedBrand,
-        rejectedReason:topFiveRejectedReason
+        rejectedReason:topFiveRejectedReason,
+        notVerifiedReason:topNotVerifiedReason
     }
 }
 
