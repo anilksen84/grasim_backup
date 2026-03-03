@@ -51,7 +51,7 @@ const checkTokenValidation = async (req, res, next) => {
             // add the token you received to the userinfo request, sent to keycloak
             Authorization: req.headers.authorization,
              'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36'
-           // 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.3029.110 Safari/537.36'
+            //'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.3029.110 Safari/537.36'
           },
           httpsAgent: httpsAgent
         }
