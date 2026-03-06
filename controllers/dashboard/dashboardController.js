@@ -8,6 +8,7 @@ import BirlaFibreDTOMapper from '../../utils/dtoMapper/BirlaFibreDTOMapper.js';
 import dashboardShipmentService from "./dashboardShipmentService.js";
 import companyService from "../company/companyService.js";
 import CompanyDTOMapper from '../../utils/dtoMapper/CompanyDTOMapper.js';
+import dashboardInventoryService from "./dashboardInventoryService.js";
 //import CompanyDTOMapper from "../../utils/dtoMapper/CompanyDTOMapper.js";
 const filePath = fileURLToPath(import.meta.url);
 
@@ -227,6 +228,29 @@ const getCompanyTypes = async (req, res) => {
     });
   }
 
+  const getInventroyRecordsageingWise = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered}getInventroyRecordsageingWise`, {
+      errorContext: errorContext,
+    });
+      const companyId = req.user.companyId
+    req.query.companyId = companyId
+    const companyType = req.user.companyTypeId
+    req.query.companyType = companyType
+    // const { fromDate, toDate, productClassification, blendPercentage, supplierType,supplierName,birlaFibreName } = req.query;
+    const validator = await dashboardValidator.tracerTestValidator.validateAsync(req.query)
+    const companyChildData = await dashboardInventoryService.getInventroyRecordsageingWise(validator)
+    //var childCompanyData = companyChildData ? companyChildData.map((company) => new CompanyDTOMapper().map(company)) : null
+   //  const companyTypes = data.map((company) => new CompanyDTOMapper().map(company))
+    res.send({
+      success: true,
+      data: companyChildData
+    })
+    logger.info(`${LoggerMessages.infoMessages.exited}getInventroyRecordsageingWise`, {
+      errorContext: errorContext,
+    });
+  }
+
+
 
 
 export default {
@@ -240,5 +264,6 @@ export default {
     getSentOrdersNewRecords,
     getTracerTestRecords,
     getCompanyTypes,
-    getChildCompany
+    getChildCompany,
+    getInventroyRecordsageingWise
 }
