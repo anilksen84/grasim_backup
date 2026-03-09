@@ -41,12 +41,12 @@ const getDispatchShipmentsknitsStatus = async (value) => {
     COUNT(sp.product_id) AS total_knits,
 	SUM(
         CASE 
-        WHEN p.product_classification = 'Knit' 
+        WHEN p.product_classification = 'Knits' 
         AND sp.is_deleted = 0 
         AND LOWER(sp.product_uom) = 'pieces'
         THEN sp.product_qty
 
-        WHEN p.product_classification = 'Knit' and LOWER(sp.product_uom) = 'kg'
+        WHEN p.product_classification = 'Knits' and LOWER(sp.product_uom) = 'kg'
                 AND sp.is_deleted = 0 
                 
         THEN sp.product_qty / 1000
@@ -56,7 +56,7 @@ const getDispatchShipmentsknitsStatus = async (value) => {
            --COALESCE(SUM(sp.product_qty), 0) AS knits_volume 
     FROM shipment s
     JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
-    JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Knit'
+    JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Knits'
     JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
     WHERE (s.is_received = 1 OR s.is_shipped = 1) AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
@@ -75,12 +75,12 @@ const getDispatchShipmentsknitsStatus = async (value) => {
     COUNT(sp.product_id) AS total_knits,
            SUM(
         CASE 
-        WHEN p.product_classification = 'Knit' 
+        WHEN p.product_classification = 'Knits' 
         AND sp.is_deleted = 0 
         AND LOWER(sp.product_uom) = 'pieces'
         THEN sp.product_qty
 
-        WHEN p.product_classification = 'Knit' and LOWER(sp.product_uom) = 'kg'
+        WHEN p.product_classification = 'Knits' and LOWER(sp.product_uom) = 'kg'
                 AND sp.is_deleted = 0 
                 
         THEN sp.product_qty / 1000
@@ -89,7 +89,7 @@ const getDispatchShipmentsknitsStatus = async (value) => {
     ) AS knits_volume
     FROM shipment s
     JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
-    JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Knit'
+    JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Knits'
     JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
     WHERE s.is_received = 1  AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
@@ -108,12 +108,12 @@ const getDispatchShipmentsknitsStatus = async (value) => {
     COUNT(sp.product_id) AS total_knits,
            SUM(
         CASE 
-        WHEN p.product_classification = 'Knit' 
+        WHEN p.product_classification = 'Knits' 
         AND sp.is_deleted = 0 
         AND LOWER(sp.product_uom) = 'pieces'
         THEN sp.product_qty
 
-        WHEN p.product_classification = 'Knit' and LOWER(sp.product_uom) = 'kg'
+        WHEN p.product_classification = 'Knits' and LOWER(sp.product_uom) = 'kg'
                 AND sp.is_deleted = 0 
                 
         THEN sp.product_qty / 1000
@@ -122,7 +122,7 @@ const getDispatchShipmentsknitsStatus = async (value) => {
     ) AS knits_volume 
     FROM shipment s
     JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
-    JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Knit'
+    JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Knits'
     JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
     WHERE s.is_shipped = 1 and  s.is_received = 0  AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
@@ -143,12 +143,12 @@ const getDispatchShipmentsknitsStatus = async (value) => {
            COUNT(sp.product_id) AS total_knits,
           SUM(
         CASE 
-        WHEN p.product_classification = 'Knit' 
+        WHEN p.product_classification = 'Knits' 
         AND sp.is_deleted = 0 
         AND LOWER(sp.product_uom) = 'pieces'
         THEN sp.product_qty
 
-        WHEN p.product_classification = 'Knit' and LOWER(sp.product_uom) = 'kg'
+        WHEN p.product_classification = 'Knits' and LOWER(sp.product_uom) = 'kg'
                 AND sp.is_deleted = 0 
                 
         THEN sp.product_qty / 1000
@@ -157,7 +157,7 @@ const getDispatchShipmentsknitsStatus = async (value) => {
     ) AS knits_volume
     FROM shipment s
     JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
-    JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Knit'
+    JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Knits'
     JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
     WHERE s.is_cancelled = 1 AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
@@ -747,7 +747,7 @@ LEFT JOIN shipment_product sp
 Inner JOIN shipment s
     ON s.shipment_id = sp.shipment_id AND s.is_deleted = 0
     WHERE s.seller_company_key_id = $companyId 
-    ${(value?.companyTypeId == 2) ? " AND LOWER(sp.product_uom) = 'kg'" : "AND p.product_classification = 'Knit'"}
+    ${(value?.companyTypeId == 2) ? " AND LOWER(sp.product_uom) = 'kg'" : "AND p.product_classification = 'Knits'"}
     and (s.is_received = 1 OR s.is_shipped = 1)
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
@@ -770,7 +770,7 @@ LEFT JOIN shipment_product sp
 Inner JOIN shipment s
     ON s.shipment_id = sp.shipment_id AND s.is_deleted = 0
     WHERE s.seller_company_key_id = $companyId 
-    ${(value?.companyTypeId == 2) ? " AND LOWER(sp.product_uom) = 'kg'" : "AND p.product_classification = 'Knit'"} 
+    ${(value?.companyTypeId == 2) ? " AND LOWER(sp.product_uom) = 'kg'" : "AND p.product_classification = 'Knits'"} 
     and s.is_received = 1 
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
@@ -793,7 +793,7 @@ LEFT JOIN shipment_product sp
 Inner JOIN shipment s
     ON s.shipment_id = sp.shipment_id AND s.is_deleted = 0
     WHERE s.seller_company_key_id = $companyId 
-    ${(value?.companyTypeId == 2) ? " AND LOWER(sp.product_uom) = 'kg'" : "AND p.product_classification = 'Knit'"} 
+    ${(value?.companyTypeId == 2) ? " AND LOWER(sp.product_uom) = 'kg'" : "AND p.product_classification = 'Knits'"} 
     and s.is_received = 0
     and is_cancelled = 0 and is_shipped = 1 and is_rejected = 0
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
@@ -990,7 +990,7 @@ const getDispatchShipmentsGraphData = async (value) => {
 
     -- Count knit products
     SUM(CASE 
-            WHEN p.product_classification = 'Knit' 
+            WHEN p.product_classification = 'Knits' 
             THEN 1 
             ELSE 0 
         END) AS knit_count,
@@ -1021,12 +1021,12 @@ const getDispatchShipmentsGraphData = async (value) => {
     ) AS woven_volume,
 	SUM(
         CASE 
-            WHEN p.product_classification = 'Knit'
+            WHEN p.product_classification = 'Knits'
                  AND LOWER(sp.product_uom) = 'kg'
                  AND sp.is_deleted = 0
             THEN sp.product_qty/1000
 
-            WHEN p.product_classification = 'Knit'
+            WHEN p.product_classification = 'Knits'
             AND LOWER(sp.product_uom) = 'pieces'
             AND sp.is_deleted = 0
        THEN sp.product_qty
@@ -1088,7 +1088,7 @@ const getDispatchShipmentsGraphData = async (value) => {
 
     -- Count knit products
     SUM(CASE 
-            WHEN p.product_classification = 'Knit' 
+            WHEN p.product_classification = 'Knits' 
             THEN 1 
             ELSE 0 
         END) AS knit_count,
@@ -1118,12 +1118,12 @@ const getDispatchShipmentsGraphData = async (value) => {
     ) AS woven_volume,
 	SUM(
         CASE 
-            WHEN p.product_classification = 'Knit'
+            WHEN p.product_classification = 'Knits'
                  AND LOWER(sp.product_uom) = 'kg'
                  AND sp.is_deleted = 0
             THEN sp.product_qty/1000
 
-            WHEN p.product_classification = 'Knit'
+            WHEN p.product_classification = 'Knits'
             AND LOWER(sp.product_uom) = 'pieces'
             AND sp.is_deleted = 0
        THEN sp.product_qty
@@ -1184,7 +1184,7 @@ END) AS woven_count,
 
 -- Count knit products
 SUM(CASE 
-WHEN p.product_classification = 'Knit' 
+WHEN p.product_classification = 'Knits' 
 THEN 1 
 ELSE 0 
 END) AS knit_count,
@@ -1214,12 +1214,12 @@ END
 ) AS woven_volume,
 SUM(
 CASE 
-WHEN p.product_classification = 'Knit'
+WHEN p.product_classification = 'Knits'
      AND LOWER(sp.product_uom) = 'kg'
      AND sp.is_deleted = 0
 THEN sp.product_qty/1000
 
-WHEN p.product_classification = 'Knit'
+WHEN p.product_classification = 'Knits'
             AND LOWER(sp.product_uom) = 'pieces'
             AND sp.is_deleted = 0
        THEN sp.product_qty
@@ -2055,12 +2055,12 @@ const getReceivedShipmentsknitsStatus = async (value) => {
     COUNT(sp.product_id) AS total_knits,
 	SUM(
         CASE 
-        WHEN p.product_classification = 'Knit' 
+        WHEN p.product_classification = 'Knits' 
         AND sp.is_deleted = 0 
         AND LOWER(sp.product_uom) = 'pieces'
         THEN sp.product_qty
 
-        WHEN p.product_classification = 'Knit' and LOWER(sp.product_uom) = 'kg'
+        WHEN p.product_classification = 'Knits' and LOWER(sp.product_uom) = 'kg'
                 AND sp.is_deleted = 0 
                 
         THEN sp.product_qty / 1000
@@ -2070,7 +2070,7 @@ const getReceivedShipmentsknitsStatus = async (value) => {
            --COALESCE(SUM(sp.product_qty), 0) AS knits_volume 
     FROM shipment s
     JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
-    JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Knit'
+    JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Knits'
     JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
     WHERE (s.is_received = 1 OR s.is_shipped = 1) AND s.is_deleted = 0 AND s.buyer_company_key_id = $companyId and s.is_cancelled= 0 and s.is_rejected = 0
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
@@ -2089,12 +2089,12 @@ const getReceivedShipmentsknitsStatus = async (value) => {
     COUNT(sp.product_id) AS total_knits,
            SUM(
         CASE 
-        WHEN p.product_classification = 'Knit' 
+        WHEN p.product_classification = 'Knits' 
         AND sp.is_deleted = 0 
         AND LOWER(sp.product_uom) = 'pieces'
         THEN sp.product_qty
 
-        WHEN p.product_classification = 'Knit' and LOWER(sp.product_uom) = 'kg'
+        WHEN p.product_classification = 'Knits' and LOWER(sp.product_uom) = 'kg'
                 AND sp.is_deleted = 0 
                 
         THEN sp.product_qty / 1000
@@ -2103,7 +2103,7 @@ const getReceivedShipmentsknitsStatus = async (value) => {
     ) AS knits_volume
     FROM shipment s
     JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
-    JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Knit'
+    JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Knits'
     JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
     WHERE s.is_received = 1  AND s.is_deleted = 0 AND s.buyer_company_key_id = $companyId and s.is_cancelled= 0 and s.is_rejected = 0
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
@@ -2122,12 +2122,12 @@ const getReceivedShipmentsknitsStatus = async (value) => {
     COUNT(sp.product_id) AS total_knits,
            SUM(
         CASE 
-        WHEN p.product_classification = 'Knit' 
+        WHEN p.product_classification = 'Knits' 
         AND sp.is_deleted = 0 
         AND LOWER(sp.product_uom) = 'pieces'
         THEN sp.product_qty
 
-        WHEN p.product_classification = 'Knit' and LOWER(sp.product_uom) = 'kg'
+        WHEN p.product_classification = 'Knits' and LOWER(sp.product_uom) = 'kg'
                 AND sp.is_deleted = 0 
                 
         THEN sp.product_qty / 1000
@@ -2136,7 +2136,7 @@ const getReceivedShipmentsknitsStatus = async (value) => {
     ) AS knits_volume 
     FROM shipment s
     JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
-    JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Knit'
+    JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Knits'
     JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
     WHERE s.is_shipped = 1 and  s.is_received = 0  AND s.is_deleted = 0 AND s.buyer_company_key_id = $companyId and s.is_cancelled= 0 and s.is_rejected = 0
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
@@ -2157,12 +2157,12 @@ const getReceivedShipmentsknitsStatus = async (value) => {
            COUNT(sp.product_id) AS total_knits,
           SUM(
         CASE 
-        WHEN p.product_classification = 'Knit' 
+        WHEN p.product_classification = 'Knits' 
         AND sp.is_deleted = 0 
         AND LOWER(sp.product_uom) = 'pieces'
         THEN sp.product_qty
 
-        WHEN p.product_classification = 'Knit' and LOWER(sp.product_uom) = 'kg'
+        WHEN p.product_classification = 'Knits' and LOWER(sp.product_uom) = 'kg'
                 AND sp.is_deleted = 0 
                 
         THEN sp.product_qty / 1000
@@ -2171,7 +2171,7 @@ const getReceivedShipmentsknitsStatus = async (value) => {
     ) AS knits_volume
     FROM shipment s
     JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
-    JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Knit'
+    JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Knits'
     JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
     WHERE s.is_rejected = 1 AND s.is_deleted = 0 AND s.buyer_company_key_id = $companyId
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
@@ -2409,7 +2409,7 @@ LEFT JOIN shipment_product sp
 Inner JOIN shipment s
     ON s.shipment_id = sp.shipment_id AND s.is_deleted = 0 
     WHERE s.buyer_company_key_id = $companyId 
-    ${(value?.companyTypeId == 2) ? " AND LOWER(sp.product_uom) = 'kg'" : "AND p.product_classification = 'Knit'"}
+    ${(value?.companyTypeId == 2) ? " AND LOWER(sp.product_uom) = 'kg'" : "AND p.product_classification = 'Knits'"}
     and (s.is_received = 1 OR s.is_shipped = 1) and s.is_cancelled = 0 and is_rejected = 0
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
@@ -2432,7 +2432,7 @@ LEFT JOIN shipment_product sp
 Inner JOIN shipment s
     ON s.shipment_id = sp.shipment_id AND s.is_deleted = 0
     WHERE s.buyer_company_key_id = $companyId 
-    ${(value?.companyTypeId == 2) ? " AND LOWER(sp.product_uom) = 'kg'" : "AND p.product_classification = 'Knit'"}
+    ${(value?.companyTypeId == 2) ? " AND LOWER(sp.product_uom) = 'kg'" : "AND p.product_classification = 'Knits'"}
     and s.is_received = 1  and s.is_cancelled = 0 and is_rejected = 0
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
@@ -2455,7 +2455,7 @@ LEFT JOIN shipment_product sp
 Inner JOIN shipment s
     ON s.shipment_id = sp.shipment_id AND s.is_deleted = 0
     WHERE s.buyer_company_key_id = $companyId 
-    ${(value?.companyTypeId == 2) ? " AND LOWER(sp.product_uom) = 'kg'" : "AND p.product_classification = 'Knit'"} 
+    ${(value?.companyTypeId == 2) ? " AND LOWER(sp.product_uom) = 'kg'" : "AND p.product_classification = 'Knits'"} 
     and s.is_received = 0
     and is_cancelled = 0 and is_shipped = 1 and is_rejected = 0
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
@@ -2856,7 +2856,7 @@ const getReceivedShipmentsGraphData = async (value) => {
 
     -- Count knit products
     SUM(CASE 
-            WHEN p.product_classification = 'Knit' 
+            WHEN p.product_classification = 'Knits' 
             THEN 1 
             ELSE 0 
         END) AS knit_count,
@@ -2888,7 +2888,7 @@ const getReceivedShipmentsGraphData = async (value) => {
     ) AS woven_volume,
 	SUM(
         CASE 
-            WHEN p.product_classification = 'Knit'
+            WHEN p.product_classification = 'Knits'
                  AND LOWER(sp.product_uom) = 'kg'
                  AND sp.is_deleted = 0
             THEN sp.product_qty/1000
@@ -2955,7 +2955,7 @@ const getReceivedShipmentsGraphData = async (value) => {
 
     -- Count knit products
     SUM(CASE 
-            WHEN p.product_classification = 'Knit' 
+            WHEN p.product_classification = 'Knits' 
             THEN 1 
             ELSE 0 
         END) AS knit_count,
@@ -2985,12 +2985,12 @@ const getReceivedShipmentsGraphData = async (value) => {
     ) AS woven_volume,
 	SUM(
         CASE 
-            WHEN p.product_classification = 'Knit'
+            WHEN p.product_classification = 'Knits'
                  AND LOWER(sp.product_uom) = 'kg'
                  AND sp.is_deleted = 0
             THEN sp.product_qty/1000
 
-            WHEN p.product_classification = 'Knit'
+            WHEN p.product_classification = 'Knits'
             AND LOWER(sp.product_uom) = 'pieces'
             AND sp.is_deleted = 0
        THEN sp.product_qty
@@ -3051,7 +3051,7 @@ END) AS woven_count,
 
 -- Count knit products
 SUM(CASE 
-WHEN p.product_classification = 'Knit' 
+WHEN p.product_classification = 'Knits' 
 THEN 1 
 ELSE 0 
 END) AS knit_count,
@@ -3081,12 +3081,12 @@ END
 ) AS woven_volume,
 SUM(
 CASE 
-WHEN p.product_classification = 'Knit'
+WHEN p.product_classification = 'Knits'
      AND LOWER(sp.product_uom) = 'kg'
      AND sp.is_deleted = 0
 THEN sp.product_qty/1000
 
-WHEN p.product_classification = 'Knit'
+WHEN p.product_classification = 'Knits'
 AND LOWER(sp.product_uom) = 'pieces'
 AND sp.is_deleted = 0
 THEN sp.product_qty

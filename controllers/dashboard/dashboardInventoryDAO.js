@@ -31,7 +31,7 @@ WHERE sl.company_key_id IN (
     SELECT company_key_id FROM vw_companies WHERE parent_company_id = $companyId
 )
 AND (sl.product_qty - sl.product_consume_qty) > 0 
-AND p.product_classification = 'Knit'
+AND p.product_classification = 'Knits'
 ORDER BY p.birla_fibre_name, sl.created_date DESC
     `, {
         type: QueryTypes.SELECT,

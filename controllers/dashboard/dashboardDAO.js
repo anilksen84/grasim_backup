@@ -11,16 +11,16 @@ const getSentOrderknitsStatus = async (value) => {
     SELECT 
      co.order_status,
    -- COUNT(DISTINCT co.order_id) AS total_orders,
-   -- COUNT(DISTINCT co.order_id) FILTER (WHERE co.classification = 'Knit') AS total_knits,
-     COUNT(*) FILTER (WHERE p.product_classification = 'Knit' AND op.is_deleted = 0) AS total_knits,
+   -- COUNT(DISTINCT co.order_id) FILTER (WHERE co.classification = 'Knits') AS total_knits,
+     COUNT(*) FILTER (WHERE p.product_classification = 'Knits' AND op.is_deleted = 0) AS total_knits,
    -- COUNT(DISTINCT co.order_id) FILTER (WHERE co.classification = 'Woven') AS total_woven,
    -- COUNT(DISTINCT co.order_id) FILTER (WHERE co.classification = 'NA') AS total_na,
    SUM(
     CASE 
-    WHEN p.product_classification = 'Knit' AND op.is_deleted = 0  AND LOWER(op.product_uom) = 'pieces'
+    WHEN p.product_classification = 'Knits' AND op.is_deleted = 0  AND LOWER(op.product_uom) = 'pieces'
     THEN op.product_qty
 
-    WHEN p.product_classification = 'Knit' and LOWER(op.product_uom) = 'kg' AND op.is_deleted = 0 
+    WHEN p.product_classification = 'Knits' and LOWER(op.product_uom) = 'kg' AND op.is_deleted = 0 
     THEN op.product_qty / 1000
         ELSE 0
     END
@@ -76,7 +76,7 @@ JOIN order_shipments os ON os.order_id = o.order_id and os.is_deleted = 0
 JOIN shipment_product sp ON sp.shipment_id = os.shipment_id and sp.is_deleted = 0
 Join product p ON p.product_id = op.product_id
 JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
-WHERE o.order_company_key_id = $companyId  and  p.product_classification = 'Knit'
+WHERE o.order_company_key_id = $companyId  and  p.product_classification = 'Knits'
   AND o.order_status = 'Partially Fulfilled'
 and op.is_deleted = 0
 AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
@@ -254,7 +254,7 @@ const getSentOrderWovenStatus = async (value) => {
     return await sequelize.query(`SELECT 
      co.order_status,
    -- COUNT(DISTINCT co.order_id) AS total_orders,
-   -- COUNT(DISTINCT co.order_id) FILTER (WHERE co.classification = 'Knit') AS total_knits,
+   -- COUNT(DISTINCT co.order_id) FILTER (WHERE co.classification = 'Knits') AS total_knits,
    -- COUNT(DISTINCT co.order_id) FILTER (WHERE co.classification = 'Woven') AS total_woven,
     COUNT(*) FILTER (WHERE p.product_classification = 'Woven' AND op.is_deleted = 0) AS total_woven,
    -- COUNT(DISTINCT co.order_id) FILTER (WHERE co.classification = 'NA') AS total_na,
@@ -429,7 +429,7 @@ Inner JOIN orders o
     ON o.order_id = op.order_id AND o.is_deleted = 0
     JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
     WHERE o.order_company_key_id = $companyId
-    ${(value?.companyTypeId == 2) ? " AND LOWER(op.product_uom) = 'kg'" : "AND p.product_classification = 'Knit'"}
+    ${(value?.companyTypeId == 2) ? " AND LOWER(op.product_uom) = 'kg'" : "AND p.product_classification = 'Knits'"}
      and o.order_status IN ('Fulfilled','Partially Fulfilled','Placed')
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (o.order_date >= CAST($fromDate::DATE AS DATE)  
@@ -496,12 +496,12 @@ const getReceivedOrderknitsStatus = async (value) => {
     return await sequelize.query(`SELECT 
     co.order_status,
   -- COUNT(DISTINCT co.order_id) AS total_orders,
-   COUNT(DISTINCT co.order_id) FILTER (WHERE co.classification = 'Knit') AS total_knits,
+   COUNT(DISTINCT co.order_id) FILTER (WHERE co.classification = 'Knits') AS total_knits,
   -- COUNT(DISTINCT co.order_id) FILTER (WHERE co.classification = 'Woven') AS total_woven,
   -- COUNT(DISTINCT co.order_id) FILTER (WHERE co.classification = 'NA') AS total_na,
    SUM(
        CASE 
-           WHEN p.product_classification = 'Knit' AND op.is_deleted = 0
+           WHEN p.product_classification = 'Knits' AND op.is_deleted = 0
            THEN op.product_qty
            ELSE 0
        END
@@ -517,7 +517,7 @@ FROM (
                JOIN product p2 ON p2.product_id = op2.product_id
                WHERE op2.order_id = o.order_id 
                  AND op2.is_deleted = 0 
-                 AND p2.product_classification = 'Knit'
+                 AND p2.product_classification = 'Knits'
            ) THEN 'Knit'
            WHEN EXISTS (
                SELECT 1 FROM order_product op2
@@ -582,7 +582,7 @@ FROM (
                 JOIN product p2 ON p2.product_id = op2.product_id
                 WHERE op2.order_id = o.order_id 
                   AND op2.is_deleted = 0 
-                  AND p2.product_classification = 'Knit'
+                  AND p2.product_classification = 'Knits'
             ) THEN 'Knit'
             WHEN EXISTS (
                 SELECT 1 FROM order_product op2
@@ -644,7 +644,7 @@ FROM (
                JOIN product p2 ON p2.product_id = op2.product_id
                WHERE op2.order_id = o.order_id 
                  AND op2.is_deleted = 0 
-                 AND p2.product_classification = 'Knit'
+                 AND p2.product_classification = 'Knits'
            ) THEN 'Knit'
            WHEN EXISTS (
                SELECT 1 FROM order_product op2
@@ -751,7 +751,7 @@ LEFT JOIN order_product op
     ON p.product_id = op.product_id AND op.is_deleted = 0
 Inner JOIN orders o
     ON o.order_id = op.order_id AND o.is_deleted = 0
-    WHERE o.supplier_company_key_id = $companyId AND p.product_classification = 'Knit'
+    WHERE o.supplier_company_key_id = $companyId AND p.product_classification = 'Knits'
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (o.order_date >= CAST($fromDate::DATE AS DATE)  
 AND o.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
@@ -835,12 +835,12 @@ const getDispatchShipmentsknitsStatus = async (value) => {
     COUNT(sp.product_id) AS total_knits,
 	SUM(
         CASE 
-        WHEN p.product_classification = 'Knit' 
+        WHEN p.product_classification = 'Knits' 
         AND sp.is_deleted = 0 
         AND LOWER(sp.product_uom) = 'pieces'
         THEN sp.product_qty
 
-        WHEN p.product_classification = 'Knit' and LOWER(sp.product_uom) = 'kg'
+        WHEN p.product_classification = 'Knits' and LOWER(sp.product_uom) = 'kg'
                 AND sp.is_deleted = 0 
                 
         THEN sp.product_qty / 1000
@@ -850,7 +850,7 @@ const getDispatchShipmentsknitsStatus = async (value) => {
            --COALESCE(SUM(sp.product_qty), 0) AS knits_volume 
     FROM shipment s
     JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
-    JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Knit'
+    JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Knits'
     WHERE (s.is_received = 1 OR s.is_shipped = 1) AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
           OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
@@ -868,12 +868,12 @@ const getDispatchShipmentsknitsStatus = async (value) => {
     COUNT(sp.product_id) AS total_knits,
            SUM(
         CASE 
-        WHEN p.product_classification = 'Knit' 
+        WHEN p.product_classification = 'Knits' 
         AND sp.is_deleted = 0 
         AND LOWER(sp.product_uom) = 'pieces'
         THEN sp.product_qty
 
-        WHEN p.product_classification = 'Knit' and LOWER(sp.product_uom) = 'kg'
+        WHEN p.product_classification = 'Knits' and LOWER(sp.product_uom) = 'kg'
                 AND sp.is_deleted = 0 
                 
         THEN sp.product_qty / 1000
@@ -882,7 +882,7 @@ const getDispatchShipmentsknitsStatus = async (value) => {
     ) AS knits_volume
     FROM shipment s
     JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
-    JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Knit'
+    JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Knits'
     WHERE s.is_received = 1  AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
           OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
@@ -900,12 +900,12 @@ const getDispatchShipmentsknitsStatus = async (value) => {
     COUNT(sp.product_id) AS total_knits,
            SUM(
         CASE 
-        WHEN p.product_classification = 'Knit' 
+        WHEN p.product_classification = 'Knits' 
         AND sp.is_deleted = 0 
         AND LOWER(sp.product_uom) = 'pieces'
         THEN sp.product_qty
 
-        WHEN p.product_classification = 'Knit' and LOWER(sp.product_uom) = 'kg'
+        WHEN p.product_classification = 'Knits' and LOWER(sp.product_uom) = 'kg'
                 AND sp.is_deleted = 0 
                 
         THEN sp.product_qty / 1000
@@ -914,7 +914,7 @@ const getDispatchShipmentsknitsStatus = async (value) => {
     ) AS knits_volume 
     FROM shipment s
     JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
-    JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Knit'
+    JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Knits'
     WHERE s.is_shipped = 1 and  s.is_received = 0  AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
           OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
@@ -934,12 +934,12 @@ const getDispatchShipmentsknitsStatus = async (value) => {
            COUNT(sp.product_id) AS total_knits,
           SUM(
         CASE 
-        WHEN p.product_classification = 'Knit' 
+        WHEN p.product_classification = 'Knits' 
         AND sp.is_deleted = 0 
         AND LOWER(sp.product_uom) = 'pieces'
         THEN sp.product_qty
 
-        WHEN p.product_classification = 'Knit' and LOWER(sp.product_uom) = 'kg'
+        WHEN p.product_classification = 'Knits' and LOWER(sp.product_uom) = 'kg'
                 AND sp.is_deleted = 0 
                 
         THEN sp.product_qty / 1000
@@ -948,7 +948,7 @@ const getDispatchShipmentsknitsStatus = async (value) => {
     ) AS knits_volume
     FROM shipment s
     JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
-    JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Knit'
+    JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Knits'
     WHERE s.is_cancelled = 1 AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
           OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
@@ -1555,7 +1555,7 @@ LEFT JOIN shipment_product sp
     ON p.product_id = sp.product_id AND sp.is_deleted = 0
 Inner JOIN shipment s
     ON s.shipment_id = sp.shipment_id AND s.is_deleted = 0
-    WHERE s.seller_company_key_id = $companyId AND p.product_classification = 'Knit' and (s.is_received = 1 OR s.is_shipped = 1)
+    WHERE s.seller_company_key_id = $companyId AND p.product_classification = 'Knits' and (s.is_received = 1 OR s.is_shipped = 1)
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
 AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
@@ -1575,7 +1575,7 @@ LEFT JOIN shipment_product sp
     ON p.product_id = sp.product_id AND sp.is_deleted = 0
 Inner JOIN shipment s
     ON s.shipment_id = sp.shipment_id AND s.is_deleted = 0
-    WHERE s.seller_company_key_id = $companyId AND p.product_classification = 'Knit' and s.is_received = 1 
+    WHERE s.seller_company_key_id = $companyId AND p.product_classification = 'Knits' and s.is_received = 1 
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
 AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
@@ -1595,7 +1595,7 @@ LEFT JOIN shipment_product sp
     ON p.product_id = sp.product_id AND sp.is_deleted = 0
 Inner JOIN shipment s
     ON s.shipment_id = sp.shipment_id AND s.is_deleted = 0
-    WHERE s.seller_company_key_id = $companyId AND p.product_classification = 'Knit' and s.is_received = 0
+    WHERE s.seller_company_key_id = $companyId AND p.product_classification = 'Knits' and s.is_received = 0
     and is_cancelled = 0 and is_shipped = 1 and is_rejected = 0
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
@@ -1936,7 +1936,7 @@ const getReceivedShipmentsknitsStatus = async (value) => {
     COALESCE(SUM(sp.product_qty), 0) AS knits_volume 
 FROM shipment s
 JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
-JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Knit'
+JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Knits'
 WHERE s.is_received = 1 AND s.is_deleted = 0 AND s.buyer_company_key_id = $companyId
 AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
@@ -1955,7 +1955,7 @@ SELECT 'Pending' AS Status,
     COALESCE(SUM(sp.product_qty), 0) AS knits_volume 
 FROM shipment s
 JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
-JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Knit'
+JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Knits'
 WHERE s.is_shipped = 0 AND s.is_received = 0 AND s.is_cancelled = 0 AND s.is_rejected = 0 
    AND s.is_deleted = 0 AND s.buyer_company_key_id = $companyId
    AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
@@ -1975,7 +1975,7 @@ SELECT 'Cancelled' AS Status,
     COALESCE(SUM(sp.product_qty), 0) AS knits_volume 
 FROM shipment s
 JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
-JOIN product p ON p.product_id = sp.product_id AND p.product_classification = 'Knit'
+JOIN product p ON p.product_id = sp.product_id AND p.product_classification = 'Knits'
 WHERE s.is_cancelled = 1 AND s.is_deleted = 0 AND s.buyer_company_key_id = $companyId
 AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
@@ -1994,7 +1994,7 @@ SELECT 'Rejected' AS Status,
     COALESCE(SUM(sp.product_qty), 0) AS knits_volume  
 FROM shipment s
 JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
-JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Knit'
+JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Knits'
 WHERE s.is_rejected = 1 AND s.is_deleted = 0 AND s.buyer_company_key_id = $companyId
 AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
@@ -2148,7 +2148,7 @@ LEFT JOIN shipment_product sp
     ON p.product_id = sp.product_id AND sp.is_deleted = 0
 Inner JOIN shipment s
     ON s.shipment_id = sp.shipment_id AND s.is_deleted = 0
-    WHERE s.buyer_company_key_id = $companyId AND p.product_classification = 'Knit'
+    WHERE s.buyer_company_key_id = $companyId AND p.product_classification = 'Knits'
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
 AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
@@ -2414,7 +2414,7 @@ JOIN order_shipments os ON os.order_id = o.order_id and os.is_deleted = 0
 JOIN shipment_product sp ON sp.shipment_id = os.shipment_id and sp.is_deleted = 0
 Join product p ON p.product_id = op.product_id
 JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
-WHERE o.order_company_key_id = $companyId   AND p.product_classification = 'Knit'
+WHERE o.order_company_key_id = $companyId   AND p.product_classification = 'Knits'
   AND o.order_status = 'Partially Fulfilled'
 and op.is_deleted = 0
 AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
@@ -2443,7 +2443,7 @@ Inner JOIN orders o
     ON o.order_id = op.order_id AND o.is_deleted = 0
     JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
     WHERE o.order_company_key_id = $companyId 
-    ${(value?.companyTypeId == 2) ? " AND LOWER(op.product_uom) = 'kg'" : "AND p.product_classification = 'Knit'"} 
+    ${(value?.companyTypeId == 2) ? " AND LOWER(op.product_uom) = 'kg'" : "AND p.product_classification = 'Knits'"} 
     and o.order_status IN ('Fulfilled')
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (o.order_date >= CAST($fromDate::DATE AS DATE)  
@@ -2532,7 +2532,7 @@ LEFT JOIN order_product op
 Inner JOIN orders o
     ON o.order_id = op.order_id AND o.is_deleted = 0
     JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
-    WHERE o.order_company_key_id = $companyId AND p.product_classification = 'Knit' and o.order_status IN ('Cancelled')
+    WHERE o.order_company_key_id = $companyId AND p.product_classification = 'Knits' and o.order_status IN ('Cancelled')
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (o.order_date >= CAST($fromDate::DATE AS DATE)  
 AND o.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))

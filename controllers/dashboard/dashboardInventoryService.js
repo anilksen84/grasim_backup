@@ -88,7 +88,7 @@ const getInventroyRecordsageingWise = async (results) => {
   const result = { knits: { unit: "Kg", fibres: fibresArray },
                     Woven: { unit: "Meter", fibres: fibresWovenArray } };
 
-  console.log('resultFinal', result)
+  //console.log('resultFinal', result)
 
   return {
     result
