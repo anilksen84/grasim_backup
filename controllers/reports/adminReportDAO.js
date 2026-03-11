@@ -465,7 +465,7 @@ ORDER BY shipment_id DESC;
 
 const getAdminUserData = async () => {
     const res = await sequelize.query(`SELECT ROW_NUMBER() OVER (ORDER BY c.company_id ASC) AS  s_no , vc.company_name, 
-         rm.rm_name, rm.rm_email, rm.rm_isd, rm.rm_phone_number, rm.rm_notify_mail,u.isd_code, u.additional_isd_code,c.company_gst, u.additional_phone, 
+         rm.rm_name, rm.rm_email, rm.rm_isd, rm.rm_phone_number, rm.rm_notify_mail,u.isd_code, u.additional_isd_code,c.company_gst, c.is_dummy_company, u.additional_phone, 
         -- Adding Transaction and Tracer Email Notifications values to the user data sheet - Date 25.11.25
          CASE 
             WHEN u.txn_notification = 0 THEN 'ON'
