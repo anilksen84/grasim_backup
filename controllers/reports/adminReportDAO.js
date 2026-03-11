@@ -659,7 +659,7 @@ const getAllStockProductData = async () => {
                 END AS product_qty,
 
             CASE       
-                when sl.product_uom = 'kg' then 'Metric Ton'   
+                when sl.product_uom = 'kg' then 'Metric Ton'    
                 ELSE sl.product_uom
                 END AS product_uom,
 
@@ -698,13 +698,54 @@ const getAllStockProductData = async () => {
                         ')'
                     )
                 ELSE vwc.company_type_name
-            END AS company_roles
+            END AS company_roles,
+			  CASE 
+                WHEN vwc.company_type_id = 9 THEN 
+                    CONCAT(
+                        'IP (',
+                        (
+                            SELECT STRING_AGG(mapped.label, ', ' ORDER BY mapped.sort_order)
+                            FROM (
+                                SELECT DISTINCT
+                                    CASE 
+                                        WHEN cr.company_role_shortname = 'Garment' THEN 'GM'
+                                        WHEN cr.company_role_shortname = 'SPG' THEN 'Spn'
+                                        WHEN cr.company_role_shortname = 'FFM' THEN 'FFM'
+                                        WHEN cr.company_role_shortname = 'GFM' THEN 'GFM'
+                                        ELSE cr.company_role_shortname
+                                    END AS label,
+                                    CASE 
+                                        WHEN cr.company_role_shortname = 'SPG' THEN 1
+                                        WHEN cr.company_role_shortname = 'GFM' THEN 2
+                                        WHEN cr.company_role_shortname = 'FFM' THEN 3
+                                        WHEN cr.company_role_shortname = 'Garment' THEN 4
+                                        ELSE 5
+                                    END AS sort_order
+                                FROM company_roles_mapping crm
+                                JOIN company_roles cr ON cr.company_role_id = crm.company_role_id
+                                WHERE crm.company_key_id = sl.supplier_company_key_id
+                            ) AS mapped
+                        ),
+                        ')'
+                    )
+                ELSE vwc.company_type_name
+            END AS supplier_company_roles,
+			vwc2.company_name as supplier_Name,
+			sl.product_qty as invoice_qty,
+        sl.product_consume_qty,
+		(sl.product_qty - sl.product_consume_qty) as balance_product_qty,
+		TO_CHAR(s.invoice_date, 'DD-MM-YYYY') as invoice_date,
+		TO_CHAR(s.received_date, 'DD-MM-YYYY') as shipment_received_date,
+		o.order_number as buyers_PO_Number
             
         FROM stock_lots sl
         INNER JOIN product p ON p.product_id = sl.product_id
         INNER JOIN product_type pt ON p.product_type_id = pt.product_type_id
         INNER JOIN vw_companies vwc ON vwc.company_key_id = sl.company_key_id
+		INNER JOIN vw_companies vwc2 ON vwc2.company_key_id = sl.supplier_company_key_id
         INNER JOIN shipment s ON s.shipment_id = sl.shipment_id
+		INNER JOIN order_shipments os ON os.shipment_id = s.shipment_id and os.is_deleted = 0
+	    INNER JOIN orders o ON o.order_id = os.order_id
     
         WHERE  (sl.product_qty - sl.product_consume_qty) >0     
             AND sl.is_deleted=0
