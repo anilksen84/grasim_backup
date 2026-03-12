@@ -46,7 +46,9 @@ const getInventroyRecordsageingWise = async (results) => {
     fibresMap[fibre].aging[bucket].items.push({
       productName: row.product_name,
       // total: row.product_qty, 
-      fibreName: row.fibre_name
+      fibreName: row.fibre_name,
+      qty:qty,
+      receivedDate:row.received_date
     });
   }); // Convert map to array 
 
@@ -80,7 +82,9 @@ const getInventroyRecordsageingWise = async (results) => {
   fibresWovenMap[fibre].aging[bucket].total += product_qty;
   fibresWovenMap[fibre].aging[bucket].items.push({
     productName: row.product_name,
-    fibreName: row.fibre_name
+    fibreName: row.fibre_name,
+    qty:qty,
+    receivedDate:row.received_date
   });
 });
 

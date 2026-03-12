@@ -21,8 +21,9 @@ const getInventroyRecordsageingWiseKnitProduct = async (value) => {
             ELSE 0
         END AS qty_remaining,
    -- (sl.product_qty - sl.product_consume_qty) AS qty_remaining,
-    TO_CHAR(sl.created_date, 'YYYY-MM-DD') AS received_date,
+    TO_CHAR(s.received_date, 'YYYY-MM-DD') AS received_date,
     sl.product_uom AS unit,
+    sl.blend_percentage,
     CASE 
       WHEN EXTRACT(DAY FROM CURRENT_DATE - sl.created_date) <= 30 THEN '0-30'
       WHEN EXTRACT(DAY FROM CURRENT_DATE - sl.created_date) BETWEEN 31 AND 60 THEN '30-60'
@@ -60,8 +61,9 @@ const getInventroyRecordsageingWiseWovenProduct = async (value) => {
     p.product_name,
     sl.product_qty,
     (sl.product_qty - sl.product_consume_qty) AS qty_remaining,
-    TO_CHAR(sl.created_date, 'YYYY-MM-DD') AS received_date,
+    TO_CHAR(s.received_date, 'YYYY-MM-DD') AS received_date,
     sl.product_uom AS unit,
+    sl.blend_percentage,
     CASE 
       WHEN EXTRACT(DAY FROM CURRENT_DATE - sl.created_date) <= 30 THEN '0-30'
       WHEN EXTRACT(DAY FROM CURRENT_DATE - sl.created_date) BETWEEN 31 AND 60 THEN '30-60'
