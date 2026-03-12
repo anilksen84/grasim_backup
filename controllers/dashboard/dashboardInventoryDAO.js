@@ -7,8 +7,20 @@ const getInventroyRecordsageingWiseKnitProduct = async (value) => {
     SELECT 
     p.birla_fibre_name AS fibre_name,
     p.product_name,
-    sl.product_qty,
-    (sl.product_qty - sl.product_consume_qty) AS qty_remaining,
+   -- sl.product_qty,
+     CASE 
+            WHEN LOWER(p.product_uom) = 'kg' THEN  (sl.product_qty)/1000
+        
+             WHEN LOWER(p.product_uom) = 'metric ton' THEN  (sl.product_qty)
+            ELSE 0
+        END AS product_qty,
+    CASE 
+            WHEN LOWER(p.product_uom) = 'kg' THEN  (sl.product_qty - sl.product_consume_qty)/1000
+        
+             WHEN LOWER(p.product_uom) = 'metric ton' THEN  (sl.product_qty - sl.product_consume_qty)
+            ELSE 0
+        END AS qty_remaining,
+   -- (sl.product_qty - sl.product_consume_qty) AS qty_remaining,
     TO_CHAR(sl.created_date, 'YYYY-MM-DD') AS received_date,
     sl.product_uom AS unit,
     CASE 
@@ -25,13 +37,14 @@ LEFT JOIN shipment s ON s.shipment_id = sl.shipment_id
 INNER JOIN vw_companies vwc ON vwc.company_key_id = sl.supplier_company_key_id
 INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = sl.company_key_id
 LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id
+JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
 WHERE sl.company_key_id IN (
     SELECT company_key_id FROM vw_companies WHERE company_key_id = $companyId
     UNION
     SELECT company_key_id FROM vw_companies WHERE parent_company_id = $companyId
 )
 AND (sl.product_qty - sl.product_consume_qty) > 0 
-AND p.product_classification = 'Knits'
+AND p.product_classification = 'Knits' and  (LOWER(sl.product_uom) = 'kg' OR LOWER(sl.product_uom) = 'metric ton')
 ORDER BY p.birla_fibre_name, sl.created_date DESC
     `, {
         type: QueryTypes.SELECT,
@@ -63,13 +76,14 @@ LEFT JOIN shipment s ON s.shipment_id = sl.shipment_id
 INNER JOIN vw_companies vwc ON vwc.company_key_id = sl.supplier_company_key_id
 INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = sl.company_key_id
 LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id
+JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
 WHERE sl.company_key_id IN (
     SELECT company_key_id FROM vw_companies WHERE company_key_id = $companyId
     UNION
     SELECT company_key_id FROM vw_companies WHERE parent_company_id = $companyId
 )
 AND (sl.product_qty - sl.product_consume_qty) > 0 
-AND p.product_classification = 'Woven'
+AND p.product_classification = 'Woven' and  LOWER(sl.product_uom) = 'meter'
 ORDER BY p.birla_fibre_name, sl.created_date DESC
     `, {
         type: QueryTypes.SELECT,
