@@ -46,6 +46,17 @@ WHERE sl.company_key_id IN (
 )
 AND (sl.product_qty - sl.product_consume_qty) > 0 
 AND p.product_classification = 'Knits' and  (LOWER(sl.product_uom) = 'kg' OR LOWER(sl.product_uom) = 'metric ton')
+AND (
+        CAST($blendPercentage AS INTEGER) = 0 
+        OR sl.blend_percentage = CAST($blendPercentage AS INTEGER)
+    )
+    ${value?.supplierType && value.supplierType > 0 ? 
+        "AND sl.supplier_company_key_id IN (SELECT c.company_id FROM company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id WHERE ct.company_type_id = $supplierType)" : ""}
+    ${value?.supplierName && value.supplierName != '' ? 
+        "AND sl.supplier_company_key_id = ANY (STRING_TO_ARRAY($supplierName::VARCHAR, ',')::INT[])" : ""}
+    ${value?.birlaFibreName && value.birlaFibreName != '' ? 
+        "AND p.birla_fibre_name = ANY (STRING_TO_ARRAY($birlaFibreName::VARCHAR, ','))" : ""}
+    ${(value?.productType && value.productType > 0) ? " AND p.product_type_id = $productType" : ""}
 ORDER BY p.birla_fibre_name, sl.created_date DESC
     `, {
         type: QueryTypes.SELECT,
@@ -86,6 +97,17 @@ WHERE sl.company_key_id IN (
 )
 AND (sl.product_qty - sl.product_consume_qty) > 0 
 AND p.product_classification = 'Woven' and  LOWER(sl.product_uom) = 'meter'
+AND (
+        CAST($blendPercentage AS INTEGER) = 0 
+        OR sl.blend_percentage = CAST($blendPercentage AS INTEGER)
+    )
+    ${value?.supplierType && value.supplierType > 0 ? 
+        "AND sl.supplier_company_key_id IN (SELECT c.company_id FROM company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id WHERE ct.company_type_id = $supplierType)" : ""}
+    ${value?.supplierName && value.supplierName != '' ? 
+        "AND sl.supplier_company_key_id = ANY (STRING_TO_ARRAY($supplierName::VARCHAR, ',')::INT[])" : ""}
+    ${value?.birlaFibreName && value.birlaFibreName != '' ? 
+        "AND p.birla_fibre_name = ANY (STRING_TO_ARRAY($birlaFibreName::VARCHAR, ','))" : ""}
+    ${(value?.productType && value.productType > 0) ? " AND p.product_type_id = $productType" : ""}
 ORDER BY p.birla_fibre_name, sl.created_date DESC
     `, {
         type: QueryTypes.SELECT,

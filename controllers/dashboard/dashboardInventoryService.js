@@ -84,7 +84,8 @@ const getInventroyRecordsageingWise = async (results) => {
     productName: row.product_name,
     fibreName: row.fibre_name,
     qty:qty,
-    receivedDate:row.received_date
+    receivedDate:row.received_date,
+    blendPercentage:row.blend_percentage,
   });
 });
 

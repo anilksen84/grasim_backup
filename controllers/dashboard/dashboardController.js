@@ -234,10 +234,10 @@ const getCompanyTypes = async (req, res) => {
     });
       const companyId = req.user.companyId
     req.query.companyId = companyId
-    const companyType = req.user.companyTypeId
-    req.query.companyType = companyType
+   // const companyType = req.user.companyTypeId
+   // req.query.companyType = companyType
     // const { fromDate, toDate, productClassification, blendPercentage, supplierType,supplierName,birlaFibreName } = req.query;
-    const validator = await dashboardValidator.tracerTestValidator.validateAsync(req.query)
+    const validator = await dashboardValidator.inventoryValidator.validateAsync(req.query)
     const companyChildData = await dashboardInventoryService.getInventroyRecordsageingWise(validator)
     //var childCompanyData = companyChildData ? companyChildData.map((company) => new CompanyDTOMapper().map(company)) : null
    //  const companyTypes = data.map((company) => new CompanyDTOMapper().map(company))
