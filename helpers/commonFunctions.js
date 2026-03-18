@@ -228,4 +228,30 @@ export const checkIfExists = async (table_name, column_name, value) => {
     });
     // console.log(data[0])
     return data[0].count != '0';
-}
+};
+
+export const generateUniqueCourierId = async (table_name, column_name) => {
+  let todaysDate = new Date();
+  let courier_id;
+  let data;
+
+  do {
+    let randomValue = Math.floor(10000 * Math.random()).toString().padStart(5, "0");
+
+    courier_id = `${todaysDate.getDate()}${todaysDate.getMonth() + 1}${todaysDate.getFullYear()}/${randomValue}`;
+
+    // check if courier_id already exists
+    data = await sequelize.query(
+      `SELECT COUNT(*) AS count 
+       FROM ${table_name} 
+       WHERE ${column_name} = :courier_id`,
+      {
+        type: sequelize.QueryTypes.SELECT,
+        replacements: { courier_id } 
+      }
+    );
+
+  } while (data[0].count > 0); // keep looping until unique
+
+  return courier_id;
+};
