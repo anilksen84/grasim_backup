@@ -20,6 +20,7 @@ import rmService from "../rmUser/rmService.js";
 import BirlaFibreListDTOMapper from "../../utils/dtoMapper/BirlaFibreListDTOMapper.js";
 import PlantNameListDTOMapper from "../../utils/dtoMapper/PlantNameListDTOMapper.js";
 import fibrePlantMappingListDTOMapper from "../../utils/dtoMapper/FibrePlantListDTOMapper.js";
+import { generateUniqueCourierId } from "../../helpers/commonFunctions.js";
 
 /*------------------------to fetch file path from where the log is logged and pass it to logger ----------------------------*/
 var errorContext = fileURLToPath(import.meta.url);
@@ -821,11 +822,11 @@ const setTracerTestStatus = async (req, res) => {
       //   myArray = trfIds.split(",");
 
       if (myArray.length > 0) {
-        let todaysDate = new Date(); //get today's date
-        let randomValue = (Math.floor(10000 * Math.random())).toString(); //generating random value
+        // let todaysDate = new Date(); //get today's date
+        // let randomValue = (Math.floor(10000 * Math.random())).toString(); //generating random value
 
-        let courier_id = `${todaysDate.getDate()}${todaysDate.getMonth() + 1}${todaysDate.getFullYear()}/${randomValue.padStart(4, "0000")}`; //creating a unique courier id of length 12 characters using current date and randmon numbers generator.
-
+        //let courier_id = `${todaysDate.getDate()}${todaysDate.getMonth() + 1}${todaysDate.getFullYear()}/${randomValue.padStart(4, "0000")}`; //creating a unique courier id of length 12 characters using current date and randmon numbers generator.
+        let courier_id = await generateUniqueCourierId('tracer_trf','courier_id')
         for (let i = 0; i < myArray.length; i++) {
           var reqValues1 = { trfId: parseInt(myArray[i]), userId: req.user.userId };
           validatorResult =
