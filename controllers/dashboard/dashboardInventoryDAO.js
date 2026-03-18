@@ -45,7 +45,7 @@ WHERE sl.company_key_id IN (
     SELECT company_key_id FROM vw_companies WHERE parent_company_id = $companyId
 )
 AND (sl.product_qty - sl.product_consume_qty) > 0 
-AND p.product_classification = 'Knits' and  (LOWER(sl.product_uom) = 'kg' OR LOWER(sl.product_uom) = 'metric ton')
+AND p.product_classification = 'Knit' and  (LOWER(sl.product_uom) = 'kg' OR LOWER(sl.product_uom) = 'metric ton')
 AND (
         CAST($blendPercentage AS INTEGER) = 0 
         OR sl.blend_percentage = CAST($blendPercentage AS INTEGER)
