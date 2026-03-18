@@ -5,6 +5,7 @@ import sequelize from "../../config/config.js";
 
 
 import dashboardInventoryDAO from "./dashboardInventoryDAO.js";
+//import { Console } from "winston/lib/winston/transports/index.js";
 
 
 
@@ -105,6 +106,74 @@ const getInventroyRecordsageingWise = async (results) => {
   };
 }
 
+const getInventroyRecords = async (results) => {
+  if (results.childCompany != '') {
+    results.companyId = results.childCompany
+  }
+  if (results?.blendPercentage == '') {
+    results.blendPercentage = 0
+  }
+  if (results?.supplierStatus == '') {
+    results.supplierStatus = 0
+  }
+  const inventoryTotalRecords = await dashboardInventoryDAO.getInventroyTotalRecordsVspWise(results)
+  const inventoryFibreWiseRecord = await dashboardInventoryDAO.getInventroyRecordsBirlaFibreWise(results)
+
+  console.log('inventoryTotalRecords',inventoryTotalRecords)
+  console.log('inventoryFibreWiseRecord',inventoryFibreWiseRecord) 
+
+  const getUnit = (classification) =>
+  classification.toLowerCase() === "knits" ? "Kg" : "Meter";
+
+// Build cumulative
+const cumulative = inventoryTotalRecords.map(rec => ({
+  fabricType: rec.product_classification,
+  unit: getUnit(rec.product_classification),
+  quantityReceived: parseFloat(rec.quantityreceived),
+  quantityConsumed: parseFloat(rec.quantityconsumed),
+  quantityRemaining: parseFloat(rec.quantityremaining)
+}));
+
+// Build fibreWise
+const fibreWiseMap = {};
+inventoryFibreWiseRecord.forEach(rec => {
+  const fibreName = rec.fibre_name;
+  if (!fibreWiseMap[fibreName]) {
+    fibreWiseMap[fibreName] = [];
+  }
+  fibreWiseMap[fibreName].push({
+    fabricType: rec.product_classification,
+    unit: getUnit(rec.product_classification),
+    quantityReceived: parseFloat(rec.quantityreceived),
+    quantityConsumed: parseFloat(rec.quantityconsumed),
+    quantityRemaining: parseFloat(rec.quantityremaining)
+  });
+});
+
+const fibreWise = Object.entries(fibreWiseMap).map(([fibreName, rows]) => ({
+  fibreName,
+  rows
+}));
+
+// Final structure
+const result = {
+  cumulative,
+  fibreWise
+};
+
+
+  //console.log('resultFinal', result)
+
+  return {
+    result
+    // cardsData:reorderedSentOrderCount,
+    //graphsData:reorderedSentOrderCount2,
+    // birlaWiseCount:birlaStatusCount,
+    // birlawiseKnitsCount:birlaKnitStatusCount,
+    //birlaWiseWovenCount:birlaWovenStatusCount,
+  };
+}
+
 
 
 
@@ -114,6 +183,7 @@ const getInventroyRecordsageingWise = async (results) => {
 export default {
 
   getInventroyRecordsageingWise,
+  getInventroyRecords
 
 
 }

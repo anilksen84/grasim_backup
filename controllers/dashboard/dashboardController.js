@@ -9,6 +9,7 @@ import dashboardShipmentService from "./dashboardShipmentService.js";
 import companyService from "../company/companyService.js";
 import CompanyDTOMapper from '../../utils/dtoMapper/CompanyDTOMapper.js';
 import dashboardInventoryService from "./dashboardInventoryService.js";
+
 //import CompanyDTOMapper from "../../utils/dtoMapper/CompanyDTOMapper.js";
 const filePath = fileURLToPath(import.meta.url);
 
@@ -238,6 +239,7 @@ const getCompanyTypes = async (req, res) => {
    // req.query.companyType = companyType
     // const { fromDate, toDate, productClassification, blendPercentage, supplierType,supplierName,birlaFibreName } = req.query;
     const validator = await dashboardValidator.inventoryValidator.validateAsync(req.query)
+   // const companyChildData = await dashboardInventoryService.getInventroyRecordsageingWise(validator)
     const companyChildData = await dashboardInventoryService.getInventroyRecordsageingWise(validator)
     //var childCompanyData = companyChildData ? companyChildData.map((company) => new CompanyDTOMapper().map(company)) : null
    //  const companyTypes = data.map((company) => new CompanyDTOMapper().map(company))
@@ -246,6 +248,29 @@ const getCompanyTypes = async (req, res) => {
       data: companyChildData
     })
     logger.info(`${LoggerMessages.infoMessages.exited}getInventroyRecordsageingWise`, {
+      errorContext: errorContext,
+    });
+  }
+
+  const getInventroyRecords= async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered}getInventroyRecords`, {
+      errorContext: errorContext,
+    });
+      const companyId = req.user.companyId
+    req.query.companyId = companyId
+   // const companyType = req.user.companyTypeId
+   // req.query.companyType = companyType
+    // const { fromDate, toDate, productClassification, blendPercentage, supplierType,supplierName,birlaFibreName } = req.query;
+    const validator = await dashboardValidator.inventoryValidator.validateAsync(req.query)
+    const companyChildData = await dashboardInventoryService.getInventroyRecords(validator)
+    
+    //var childCompanyData = companyChildData ? companyChildData.map((company) => new CompanyDTOMapper().map(company)) : null
+   //  const companyTypes = data.map((company) => new CompanyDTOMapper().map(company))
+    res.send({
+      success: true,
+      data: companyChildData
+    })
+    logger.info(`${LoggerMessages.infoMessages.exited}getInventroyRecords`, {
       errorContext: errorContext,
     });
   }
@@ -265,5 +290,6 @@ export default {
     getTracerTestRecords,
     getCompanyTypes,
     getChildCompany,
-    getInventroyRecordsageingWise
+    getInventroyRecordsageingWise,
+    getInventroyRecords
 }

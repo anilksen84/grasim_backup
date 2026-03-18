@@ -115,11 +115,135 @@ ORDER BY p.birla_fibre_name, sl.created_date DESC
     });
 };
 
+const getInventroyTotalRecordsVspWise = async (value) => {
+    console.log('valueeeee',value)
+    return await sequelize.query(`
+    SELECT 
+   -- p.birla_fibre_name AS fibre_name,
+    p.product_classification,
+    SUM(
+        CASE 
+            WHEN LOWER(p.product_uom) = 'kg' 
+            THEN sl.product_qty/1000
+            WHEN LOWER(p.product_uom) = 'metric ton' 
+            THEN sl.product_qty
+		WHEN LOWER(p.product_uom) = 'meter' 
+            THEN sl.product_qty
+            ELSE 0
+        END
+    ) AS quantityReceived,
+	
+	SUM(
+        CASE 
+            WHEN LOWER(p.product_uom) = 'kg' 
+            THEN (sl.product_consume_qty)/1000
+            WHEN LOWER(p.product_uom) = 'metric ton' 
+            THEN (sl.product_consume_qty)
+		WHEN LOWER(p.product_uom) = 'meter' 
+            THEN (sl.product_consume_qty)
+            ELSE 0
+        END
+    ) AS quantityConsumed,
+	
+    SUM(
+        CASE 
+            WHEN LOWER(p.product_uom) = 'kg' 
+            THEN (sl.product_qty - sl.product_consume_qty)/1000
+            WHEN LOWER(p.product_uom) = 'metric ton' 
+            THEN (sl.product_qty - sl.product_consume_qty)
+		WHEN LOWER(p.product_uom) = 'meter' 
+            THEN (sl.product_qty - sl.product_consume_qty)
+            ELSE 0
+        END
+    ) AS quantityRemaining
+FROM stock_lots sl
+INNER JOIN product p ON p.product_id = sl.product_id
+INNER JOIN product_type pt ON pt.product_type_id = p.product_type_id
+LEFT JOIN shipment s ON s.shipment_id = sl.shipment_id
+JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name AND bfn.is_deleted = 0
+WHERE sl.company_key_id IN (
+    SELECT company_key_id FROM vw_companies WHERE company_key_id = $companyId
+    UNION
+    SELECT company_key_id FROM vw_companies WHERE parent_company_id = $companyId
+)
+AND (sl.product_qty - sl.product_consume_qty) > 0
+AND LOWER(p.product_classification) IN ('knits','woven')
+GROUP BY  p.product_classification
+ORDER BY  p.product_classification;
+    `, {
+        type: QueryTypes.SELECT,
+        bind: value
+    });
+};
+
+const getInventroyRecordsBirlaFibreWise = async (value) => {
+    console.log('valueeeee',value)
+    return await sequelize.query(`
+   SELECT 
+    p.birla_fibre_name AS fibre_name,
+    p.product_classification,
+    SUM(
+        CASE 
+            WHEN LOWER(p.product_uom) = 'kg' 
+            THEN sl.product_qty/1000
+            WHEN LOWER(p.product_uom) = 'metric ton' 
+            THEN sl.product_qty
+		WHEN LOWER(p.product_uom) = 'meter' 
+            THEN sl.product_qty
+            ELSE 0
+        END
+    ) AS quantityReceived,
+	
+	SUM(
+        CASE 
+            WHEN LOWER(p.product_uom) = 'kg' 
+            THEN (sl.product_consume_qty)/1000
+            WHEN LOWER(p.product_uom) = 'metric ton' 
+            THEN (sl.product_consume_qty)
+		WHEN LOWER(p.product_uom) = 'meter' 
+            THEN (sl.product_consume_qty)
+            ELSE 0
+        END
+    ) AS quantityConsumed,
+	
+    SUM(
+        CASE 
+            WHEN LOWER(p.product_uom) = 'kg' 
+            THEN (sl.product_qty - sl.product_consume_qty)/1000
+            WHEN LOWER(p.product_uom) = 'metric ton' 
+            THEN (sl.product_qty - sl.product_consume_qty)
+		WHEN LOWER(p.product_uom) = 'meter' 
+            THEN (sl.product_qty - sl.product_consume_qty)
+            ELSE 0
+        END
+    ) AS quantityRemaining
+FROM stock_lots sl
+INNER JOIN product p ON p.product_id = sl.product_id
+INNER JOIN product_type pt ON pt.product_type_id = p.product_type_id
+LEFT JOIN shipment s ON s.shipment_id = sl.shipment_id
+JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name AND bfn.is_deleted = 0
+WHERE sl.company_key_id IN (
+    SELECT company_key_id FROM vw_companies WHERE company_key_id = $companyId
+    UNION
+    SELECT company_key_id FROM vw_companies WHERE parent_company_id = $companyId
+)
+AND (sl.product_qty - sl.product_consume_qty) > 0
+AND LOWER(p.product_classification) IN ('knits','woven')
+GROUP BY  p.birla_fibre_name,p.product_classification
+ORDER BY  p.birla_fibre_name,p.product_classification;
+    `, {
+        type: QueryTypes.SELECT,
+        bind: value
+    });
+};
+
 
 
 
 export default {
     getInventroyRecordsageingWiseKnitProduct,
-    getInventroyRecordsageingWiseWovenProduct
+    getInventroyRecordsageingWiseWovenProduct,
+    getInventroyTotalRecordsVspWise,
+    getInventroyRecordsBirlaFibreWise
    
 };
