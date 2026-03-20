@@ -744,13 +744,13 @@ const ShipmentValidator = Joi.object().keys({
     'Ends Per Inch (EPI)': Joi.alternatives().conditional('companyTypeId',
         {
             is: Joi.valid(COMPANIES.GARMENT_MANUFACTURER, COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.INTEGRATED_PLAYER, COMPANIES.TRADER),
-            then: Joi.number().integer().min(1).max(200).allow("").required().error(errors => {
+            then: Joi.number().integer().min(1).max(800).allow("").required().error(errors => {
                 errors.forEach(err => {
 
 
                     switch (err.code) {
                         case "number.max":
-                            err.message = "Ends Per Inch (EPI) max upto 200";
+                            err.message = "Ends Per Inch (EPI) max upto 800";
                             break;
                         case "number.positive":
                             err.message = "Ends Per Inch (EPI) must be positive";
@@ -805,13 +805,13 @@ const ShipmentValidator = Joi.object().keys({
     'Picks Per Inch (PPI)': Joi.alternatives().conditional('companyTypeId',
         {
             is: Joi.valid(COMPANIES.GARMENT_MANUFACTURER, COMPANIES.FINISH_FABRIC_MANUFACTURER, COMPANIES.GREIGE_FABRIC_MANUFACTURER, COMPANIES.INTEGRATED_PLAYER, COMPANIES.TRADER),
-            then: Joi.number().integer().min(1).max(200).allow("").required().error(errors => {
+            then: Joi.number().integer().min(1).max(800).allow("").required().error(errors => {
                 errors.forEach(err => {
 
 
                     switch (err.code) {
                         case "number.max":
-                            err.message = "Picks Per Inch (PPI) max upto 200";
+                            err.message = "Picks Per Inch (PPI) max upto 800";
                             break;
                         case "number.positive":
                             err.message = "Picks Per Inch (PPI) must be positive";
