@@ -89,7 +89,7 @@ const getInventroyRecordsageingWise = async (results) => {
     blendPercentage:row.blend_percentage,
   });
 });
-
+console.log('we here2')
   const fibresWovenArray = Object.values(fibresWovenMap);
   const result = { knits: { unit: "Kg", fibres: fibresArray },
                     Woven: { unit: "Meter", fibres: fibresWovenArray } };
