@@ -159,7 +159,7 @@ WHERE sl.company_key_id IN (
     SELECT company_key_id FROM vw_companies WHERE parent_company_id = $companyId
 )
 AND (sl.product_qty - sl.product_consume_qty) > 0
-AND LOWER(p.product_classification) IN ('knits','woven')
+AND LOWER(p.product_classification) IN ('Knit','Woven')
 GROUP BY  p.product_classification
 ORDER BY  p.product_classification;
     `, {
@@ -220,7 +220,7 @@ WHERE sl.company_key_id IN (
     SELECT company_key_id FROM vw_companies WHERE parent_company_id = $companyId
 )
 AND (sl.product_qty - sl.product_consume_qty) > 0
-AND LOWER(p.product_classification) IN ('knits','woven')
+AND LOWER(p.product_classification) IN ('Knit','Woven')
 GROUP BY  p.birla_fibre_name,p.product_classification
 ORDER BY  p.birla_fibre_name,p.product_classification;
     `, {
