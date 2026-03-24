@@ -119,11 +119,11 @@ const getInventroyRecords = async (results) => {
   const inventoryTotalRecords = await dashboardInventoryDAO.getInventroyTotalRecordsVspWise(results)
   const inventoryFibreWiseRecord = await dashboardInventoryDAO.getInventroyRecordsBirlaFibreWise(results)
 
-  console.log('inventoryTotalRecords',inventoryTotalRecords)
-  console.log('inventoryFibreWiseRecord',inventoryFibreWiseRecord) 
+  //console.log('inventoryTotalRecords',inventoryTotalRecords)
+  //console.log('inventoryFibreWiseRecord',inventoryFibreWiseRecord) 
 
   const getUnit = (classification) =>
-  classification.toLowerCase() === "knits" ? "Kg" : "Meter";
+  classification.toLowerCase() === "knit" ? "Kg" : "Meter";
 
 // Build cumulative
 const cumulative = inventoryTotalRecords.map(rec => ({
