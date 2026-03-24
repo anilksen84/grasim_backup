@@ -123,7 +123,7 @@ const getInventroyRecords = async (results) => {
   //console.log('inventoryFibreWiseRecord',inventoryFibreWiseRecord) 
 
   const getUnit = (classification) =>
-  classification.toLowerCase() === "knit" ? "Kg" : "Meter";
+  classification.toLowerCase() === "knit" ? "Metric Ton" : "Meter";
 
 // Build cumulative
 const cumulative = inventoryTotalRecords.map(rec => ({
