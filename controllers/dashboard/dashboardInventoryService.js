@@ -42,13 +42,13 @@ const getInventroyRecordsageingWise = async (results) => {
     const qty = Number(row.qty_remaining);
     const product_qty = Number(row.product_qty);
 
-    fibresMap[fibre].totalRemaining += qty;
-    fibresMap[fibre].aging[bucket].total += product_qty; // Add item 
+    fibresMap[fibre].totalRemaining += parseFloat(qty.toFixed(3));
+    fibresMap[fibre].aging[bucket].total += parseFloat(product_qty.toFixed(3)); // Add item 
     fibresMap[fibre].aging[bucket].items.push({
       productName: row.product_name,
       // total: row.product_qty, 
       fibreName: row.fibre_name,
-      qty:qty,
+      qty:product_qty,
       receivedDate:row.received_date
     });
   }); // Convert map to array 
@@ -79,12 +79,12 @@ const getInventroyRecordsageingWise = async (results) => {
   const qty = Number(row.qty_remaining);
   const product_qty = Number(row.product_qty);
 
-  fibresWovenMap[fibre].totalRemaining += qty;
-  fibresWovenMap[fibre].aging[bucket].total += product_qty;
+  fibresWovenMap[fibre].totalRemaining += parseFloat(qty.toFixed(3));
+  fibresWovenMap[fibre].aging[bucket].total += parseFloat(product_qty.toFixed(3));
   fibresWovenMap[fibre].aging[bucket].items.push({
     productName: row.product_name,
     fibreName: row.fibre_name,
-    qty:qty,
+    qty:product_qty,
     receivedDate:row.received_date,
     blendPercentage:row.blend_percentage,
   });
