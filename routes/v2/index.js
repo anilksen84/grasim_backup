@@ -20,6 +20,9 @@ import videosRoute from './videosRoute.js';
 import dashboardRoute from './dashboardRoute.js';
 
 import rmUser from './rmUserRoute.js'
+import forestRoute from './forestRoute.js';
+import PulpRoute from './pulpRoute.js';
+import birlaFibreRoute from './birlaFibreRoute.js';
 
 const router = express.Router();
 router.use('/companies', companyRoute);
@@ -42,4 +45,8 @@ router.use('/video', videosRoute);
 router.use('/dashboard', dashboardRoute);
 
 router.use('/relationship-manager', rmUser);
+router.use('/forests', forestRoute);
+router.use('/pulps', PulpRoute);
+router.use('/birla-fibres', birlaFibreRoute)
+
 export default router;

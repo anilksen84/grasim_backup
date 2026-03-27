@@ -20,6 +20,7 @@ import rmService from "../rmUser/rmService.js";
 import BirlaFibreListDTOMapper from "../../utils/dtoMapper/BirlaFibreListDTOMapper.js";
 import PlantNameListDTOMapper from "../../utils/dtoMapper/PlantNameListDTOMapper.js";
 import fibrePlantMappingListDTOMapper from "../../utils/dtoMapper/FibrePlantListDTOMapper.js";
+import { generateUniqueCourierId } from "../../helpers/commonFunctions.js";
 
 /*------------------------to fetch file path from where the log is logged and pass it to logger ----------------------------*/
 var errorContext = fileURLToPath(import.meta.url);
@@ -821,11 +822,11 @@ const setTracerTestStatus = async (req, res) => {
       //   myArray = trfIds.split(",");
 
       if (myArray.length > 0) {
-        let todaysDate = new Date(); //get today's date
-        let randomValue = (Math.floor(10000 * Math.random())).toString(); //generating random value
+        // let todaysDate = new Date(); //get today's date
+        // let randomValue = (Math.floor(10000 * Math.random())).toString(); //generating random value
 
-        let courier_id = `${todaysDate.getDate()}${todaysDate.getMonth() + 1}${todaysDate.getFullYear()}/${randomValue.padStart(4, "0000")}`; //creating a unique courier id of length 12 characters using current date and randmon numbers generator.
-
+        //let courier_id = `${todaysDate.getDate()}${todaysDate.getMonth() + 1}${todaysDate.getFullYear()}/${randomValue.padStart(4, "0000")}`; //creating a unique courier id of length 12 characters using current date and randmon numbers generator.
+        let courier_id = await generateUniqueCourierId('tracer_trf','courier_id')
         for (let i = 0; i < myArray.length; i++) {
           var reqValues1 = { trfId: parseInt(myArray[i]), userId: req.user.userId };
           validatorResult =
@@ -857,7 +858,8 @@ const setTracerTestStatus = async (req, res) => {
               subject: EMAIL_SUBJECTS.TRF_SUBMITTED,
               id: requestData.trf_id,
               companyId: req.user.companyId,
-              ccEmails: rmEmails
+              ccEmails: rmEmails,
+              days: data[0].tracer_region == "Turkey" ? '~3-4' : '~4-5'// added this for turkey condition
             };
 
             if (emailData.tracerRegion === "India") {
@@ -871,7 +873,7 @@ const setTracerTestStatus = async (req, res) => {
               address7 = "Dist. Raigad 410208, Maharashtra, India"
 
             }
-            else {
+            else if (emailData.tracerRegion === "China") {
               tracer1 = "China lab :";
               address1 = "Birla Jingwei Fibres Co., Ltd."
               address2 = "Mr. Ravi Sharma"
@@ -882,6 +884,18 @@ const setTracerTestStatus = async (req, res) => {
               address7 = ""
 
             }
+
+            else {
+              tracer1 = "Turkey lab :";
+              address1 = "İlgili Kişi : Kemal Keskin."
+              address2 = "Aditya Birla Elyaf Sanayi  ve Ticaret A.Ş"
+              address3 = "Esentepe Mah. Büyükdere Caddesi "
+              address4 = "Astoria  AVM -  B Kule Kat : 16 Daire :1602  No : 127 B"
+              address5 = "İç kapı No : 63 Şişli İstanbul"
+              address6 = "Phone No: + 90 533 601 12 80"
+              address7 = ""
+            }
+
             emailData.address1 = address1;
             emailData.address2 = address2;
             emailData.address3 = address3;
@@ -985,7 +999,7 @@ const setTracerTestStatus = async (req, res) => {
       //append companyKeyID and userID from session
       reqValues.companyKeyId = req.body.companyKeyId;
       reqValues.notVerifiedReasonText = req.body.notVerifiedReasonText;
-      reqValues.testedBy = req.user.userId;
+      reqValues.testedBy = req.user.email;
       //Validate Data
       validatorResult =
         await tracerTestValidator.validateForNotVerifyTRF.validateAsync(

@@ -1369,8 +1369,11 @@ const patchShipment = async (req, res) => {
     await shipmentServices.cancelShipmentServices(validationData);
     const invoiceNumber = await shipmentServices.getInvoiceNumberByShipmentId(validationData);
 
-    const emails = await shipmentServices.getShipmentEmailUsersServices({shipmentId});
-    console.log(await shipmentServices.getShipmentEmailUsersServices({shipmentId}),"Mail fetch")
+    var emails = await shipmentServices.getShipmentEmailUsersServices({shipmentId});
+    if(emails.length == 0) {
+      emails = [{email:'greentrack@adityabirla.com'}]
+    }
+    //console.log(await shipmentServices.getShipmentEmailUsersServices({shipmentId}),"Mail fetch")
     //const emailLists = emails.map((email) => email.email);
     const emailLists = Array.isArray(emails) ? emails.map((email) => email.email) : [];
     console.log("emailList",emailLists)
@@ -1392,9 +1395,9 @@ const patchShipment = async (req, res) => {
       email: emailLists
     };
 
-    console.log("emailData",emailData)
+   // console.log("emailData",emailData)
     emailController.sendEmail(emailData)
-    console.log("emails",emails)
+    //console.log("emails",emails)
     res.status(httpStatus.OK).send({
       error: 0,
       msg: SHIPMENTS.UPDATED_SUCCESS_MESSAGE,
@@ -1409,7 +1412,10 @@ const patchShipment = async (req, res) => {
     const invoiceNumber = await shipmentServices.getInvoiceNumberByShipmentId(validationData)
 
     
-    const emails = await shipmentServices.getShipmentEmailUsersServices({shipmentId});
+    var emails = await shipmentServices.getShipmentEmailUsersServices({shipmentId});
+    if(emails.length == 0) {
+      emails = [{email:'greentrack@adityabirla.com'}]
+    }
     console.log(await shipmentServices.getShipmentEmailUsersServices({shipmentId}),"Mail fetch")
     //const emailLists = emails.map((email) => email.email);
     const emailLists = Array.isArray(emails) ? emails.map((email) => email.email) : [];
@@ -1498,7 +1504,10 @@ const patchShipment = async (req, res) => {
       const registerShipment = await shipmentServices.registerShipmentsForblockChain(validationData)
       const invoiceNumber = await shipmentServices.getInvoiceNumberByShipmentId(validationData);
       console.log(invoiceNumber,"Invoice Numberr")
-      const emails = await shipmentServices.getShipmentEmailUsersServices({shipmentId});
+      var emails = await shipmentServices.getShipmentEmailUsersServices({shipmentId});
+      if(emails.length == 0) {
+        emails = [{email:'greentrack@adityabirla.com'}]
+      }
       //const emailLists = emails.map((email) => email.email);
       const emailLists = Array.isArray(emails) ? emails.map((email) => email.email) : [];
       console.log("emailList",emailLists)

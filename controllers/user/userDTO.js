@@ -30,6 +30,8 @@ class UserDTO {
     deleteAccess
     currentLogin
     lastLogin
+    tracerNotify
+    transactionNotify
 }
 
 export default UserDTO

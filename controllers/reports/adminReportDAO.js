@@ -420,20 +420,22 @@ WITH RankedShipments AS (
         p.birla_fibre_name AS consumed_birla_fibre_name,
         p.product_classification AS consumed_product_classification,
         p.count_value AS consumed_count_value,
+        ptc.product_type_name AS consumed_product_type,
         ROW_NUMBER() OVER (PARTITION BY s.shipment_id ORDER BY s.shipment_id DESC) AS rn
     FROM shipment s
     LEFT JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
     LEFT JOIN shipment_product_lots spl ON sp.shipment_product_id = spl.shipment_product_id AND spl.is_deleted = 0
     LEFT JOIN stock_lots sl ON spl.consume_stock_lot_id = sl.stock_lot_id AND spl.is_deleted = 0
     LEFT JOIN product p ON p.product_id = sl.product_id
+    LEFT JOIN product_type ptc ON ptc.product_type_id = p.product_type_id
   --  WHERE sp.is_deleted = 0 AND spl.is_deleted = 0 AND s.is_deleted = 0
-    GROUP BY s.shipment_id, sl.shipment_id, sp.shipment_id, sl.supplier_company_key_id, sl.product_uom, sp.shipment_product_id, spl.consume_product_qty, p.product_name, p.birla_fibre_name, p.product_classification, p.count_value, sl.blend_percentage
+    GROUP BY s.shipment_id, sl.shipment_id, sp.shipment_id, sl.supplier_company_key_id, sl.product_uom, sp.shipment_product_id, spl.consume_product_qty, p.product_name, p.birla_fibre_name, p.product_classification, p.count_value, sl.blend_percentage, ptc.product_type_name
 )
 INSERT INTO stocktemp2 (
-    shipment_id, Supplier_invoice_number, Supplier_company_name, consume_product_qty, stock_product_uom, consumed_product_name, consumed_product_blend, consumed_birla_fibre_name, consumed_product_classification, consumed_count_value
+    shipment_id, Supplier_invoice_number, Supplier_company_name, consume_product_qty, stock_product_uom, consumed_product_name, consumed_product_blend, consumed_birla_fibre_name, consumed_product_classification, consumed_count_value, consumed_product_type
 )
 SELECT 
-    shipment_id, Supplier_invoice_number, Supplier_company_name, consume_product_qty, stock_product_uom, consumed_product_name, consumed_product_blend, consumed_birla_fibre_name, consumed_product_classification, consumed_count_value
+    shipment_id, Supplier_invoice_number, Supplier_company_name, consume_product_qty, stock_product_uom, consumed_product_name, consumed_product_blend, consumed_birla_fibre_name, consumed_product_classification, consumed_count_value, consumed_product_type
 FROM RankedShipments
 ORDER BY shipment_id DESC;
    select distinct trc_rep.*,  
@@ -449,7 +451,7 @@ ORDER BY shipment_id DESC;
         
 	 ELSE st1.consume_product_qty
     END AS consume_product_qty,
-    st1.stock_product_uom,st1.consumed_product_name,st1.consumed_product_blend,st1.consumed_birla_fibre_name,st1.consumed_product_classification,st1.consumed_count_value
+    st1.stock_product_uom,st1.consumed_product_name,st1.consumed_product_blend,st1.consumed_birla_fibre_name,st1.consumed_product_classification,st1.consumed_count_value, st1.consumed_product_type
     from trc_rep  JOIN stocktemp2 as st1 ON st1.shipment_id = trc_rep.shipment_id where trc_rep.is_deleted = 0 order by trc_rep.shipment_id ASC;
 `,
         {
@@ -463,7 +465,20 @@ ORDER BY shipment_id DESC;
 
 const getAdminUserData = async () => {
     const res = await sequelize.query(`SELECT ROW_NUMBER() OVER (ORDER BY c.company_id ASC) AS  s_no , vc.company_name, 
-         rm.rm_name, rm.rm_email, rm.rm_isd, rm.rm_phone_number, rm.rm_notify_mail,u.isd_code, u.additional_isd_code,c.company_gst, u.additional_phone,
+         rm.rm_name, rm.rm_email, rm.rm_isd, rm.rm_phone_number, rm.rm_notify_mail,u.isd_code, u.additional_isd_code,c.company_gst, c.is_dummy_company, u.additional_phone, 
+        -- Adding Transaction and Tracer Email Notifications values to the user data sheet - Date 25.11.25
+         CASE 
+            WHEN u.txn_notification = 0 THEN 'ON'
+            WHEN u.txn_notification = 1 THEN 'OFF'
+            
+            END as txn_notification,
+
+        CASE 
+            WHEN u.trf_notification = 0 THEN 'ON'
+            WHEN u.trf_notification = 1 THEN 'OFF'
+            
+            END as trf_notification,
+
         -- If the company is an Integrated Player mention what combination of Integrated player it is.
 CASE 
         WHEN vc.company_type_id = 9 THEN 
@@ -644,7 +659,7 @@ const getAllStockProductData = async () => {
                 END AS product_qty,
 
             CASE       
-                when sl.product_uom = 'kg' then 'Metric Ton'   
+                when sl.product_uom = 'kg' then 'Metric Ton'    
                 ELSE sl.product_uom
                 END AS product_uom,
 
@@ -683,13 +698,54 @@ const getAllStockProductData = async () => {
                         ')'
                     )
                 ELSE vwc.company_type_name
-            END AS company_roles
+            END AS company_roles,
+			  CASE 
+                WHEN vwc.company_type_id = 9 THEN 
+                    CONCAT(
+                        'IP (',
+                        (
+                            SELECT STRING_AGG(mapped.label, ', ' ORDER BY mapped.sort_order)
+                            FROM (
+                                SELECT DISTINCT
+                                    CASE 
+                                        WHEN cr.company_role_shortname = 'Garment' THEN 'GM'
+                                        WHEN cr.company_role_shortname = 'SPG' THEN 'Spn'
+                                        WHEN cr.company_role_shortname = 'FFM' THEN 'FFM'
+                                        WHEN cr.company_role_shortname = 'GFM' THEN 'GFM'
+                                        ELSE cr.company_role_shortname
+                                    END AS label,
+                                    CASE 
+                                        WHEN cr.company_role_shortname = 'SPG' THEN 1
+                                        WHEN cr.company_role_shortname = 'GFM' THEN 2
+                                        WHEN cr.company_role_shortname = 'FFM' THEN 3
+                                        WHEN cr.company_role_shortname = 'Garment' THEN 4
+                                        ELSE 5
+                                    END AS sort_order
+                                FROM company_roles_mapping crm
+                                JOIN company_roles cr ON cr.company_role_id = crm.company_role_id
+                                WHERE crm.company_key_id = sl.supplier_company_key_id
+                            ) AS mapped
+                        ),
+                        ')'
+                    )
+                ELSE vwc.company_type_name
+            END AS supplier_company_roles,
+			vwc2.company_name as supplier_Name,
+			sl.product_qty as invoice_qty,
+        sl.product_consume_qty,
+		(sl.product_qty - sl.product_consume_qty) as balance_product_qty,
+		TO_CHAR(s.invoice_date, 'DD-MM-YYYY') as invoice_date,
+		TO_CHAR(s.received_date, 'DD-MM-YYYY') as shipment_received_date,
+		o.order_number as buyers_PO_Number
             
         FROM stock_lots sl
         INNER JOIN product p ON p.product_id = sl.product_id
         INNER JOIN product_type pt ON p.product_type_id = pt.product_type_id
         INNER JOIN vw_companies vwc ON vwc.company_key_id = sl.company_key_id
+		INNER JOIN vw_companies vwc2 ON vwc2.company_key_id = sl.supplier_company_key_id
         INNER JOIN shipment s ON s.shipment_id = sl.shipment_id
+		INNER JOIN order_shipments os ON os.shipment_id = s.shipment_id and os.is_deleted = 0
+	    INNER JOIN orders o ON o.order_id = os.order_id
     
         WHERE  (sl.product_qty - sl.product_consume_qty) >0     
             AND sl.is_deleted=0

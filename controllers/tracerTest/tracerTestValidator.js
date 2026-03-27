@@ -143,7 +143,6 @@ const validateForEditTRF = Joi.object().keys({
   productClassification: Joi.string().allow("", null).default("").trim(),
   finishFabricQuantity: Joi.number().allow("", null).default(0),
   comments: Joi.string().allow("", null).default("").trim(),
-  status: Joi.string().allow("", null).default("").trim(),
   carpetBottomGround: Joi.string().allow("", null).default("").trim(),
   warpWeftBottomGround: Joi.string().allow("", null).default("").trim(),
   totalBlendCompositionCarpetRugs: Joi.string().allow("", null).default("").trim(),
@@ -274,7 +273,7 @@ const validateForNotVerifyTRF = Joi.object().keys({
   trfId: Joi.number().required(),
   companyKeyId:Joi.number().required(),
   notVerifiedReasonText: Joi.string().required(),
-  testedBy: Joi.number().required(),
+  testedBy: Joi.string().required().trim() ,
   userId: Joi.number().required(),
 });
 
