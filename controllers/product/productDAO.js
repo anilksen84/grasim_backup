@@ -6,7 +6,13 @@ const getAllProducts = async (searchText, pageSize, recordStartCount,birlaList,p
     return await sequelize.query(`SELECT
         p.product_id, p.product_name, p.product_description,pt.product_type_id,
                                             pt.product_type_name, 
-                                            string_agg(ct.company_type_name ,', ') as company_type_name,
+                                            string_agg(
+                                                CASE 
+                                                    WHEN ct.company_type_id = 5 AND p.product_classification = 'Flatknit' 
+                                                    THEN NULL 
+                                                    ELSE ct.company_type_name 
+                                                END, ', '
+                                            ) AS company_type_name,   -- Removing Garment Manufacturer if product is classified as Flatknit
                                             p.product_uom,
                                             p.product_classification,
                                             p.count_value,
@@ -43,7 +49,13 @@ const getAllProducts1 = async (searchText,birlaList,productClass) => {
     console.log('test');
     return await sequelize.query(`SELECT ROW_NUMBER() OVER (ORDER BY 0) AS sno,	p.product_id, p.product_name, p.product_description,
                                             pt.product_type_name, 
-                                            string_agg(ct.company_type_name ,', ') as company_type_name,
+                                            string_agg(
+                                                CASE 
+                                                    WHEN ct.company_type_id = 5 AND p.product_classification = 'Flatknit' 
+                                                    THEN NULL 
+                                                    ELSE ct.company_type_name 
+                                                END, ', '
+                                            ) AS company_type_name, -- Removing Garment Manufacturer if product is classified as Flatknit
                                             p.product_uom,
                                             p.product_classification,
                                             p.count_value,
@@ -130,28 +142,51 @@ const getCompanyType = async (companyId) => {
 // GET PRODUCTS BY PASSING A COMPANY ID
 const getProductsByCompanyID = async (value) => {
     return await sequelize.query(
-        `SELECT DISTINCT * from product
-                                        WHERE product_type_id IN (
-                                                                    SELECT product_type_id FROM product_access_map 
-                                                                        WHERE company_type_id IN (
-                                                                                SELECT company_role_id FROM company_roles_mapping 
-                                                                                    WHERE company_key_id=$sellerCompanyKeyId
-                                                                        ) 
-                                                                        AND map_type='SHP' AND is_deleted = 0
-                                                                )
-                                                AND is_deleted=0
-          INTERSECT
-          SELECT DISTINCT * from product
-                                        WHERE product_type_id IN (
-                                                                    SELECT product_type_id FROM product_access_map 
-                                                                        WHERE company_type_id IN (
-                                                                                SELECT company_role_id FROM company_roles_mapping 
-                                                                                    WHERE company_key_id=$buyerCompanyKeyId
-                                                                        ) 
-                                                                        AND map_type='ORP' AND is_deleted = 0
-                                                                )
-                                                AND is_deleted=0
-                                                ORDER BY product_name`,
+        `WITH buyer_roles AS (
+          SELECT company_role_id
+          FROM company_roles_mapping
+          WHERE company_key_id = $buyerCompanyKeyId AND is_deleted = 0
+      ),
+      seller_roles AS (
+          SELECT company_role_id
+          FROM company_roles_mapping
+          WHERE company_key_id = $sellerCompanyKeyId AND is_deleted = 0
+      )
+    SELECT DISTINCT * from product
+                                    WHERE product_type_id IN (
+                                                                SELECT product_type_id FROM product_access_map 
+                                                                    WHERE company_type_id IN (
+                                                                            SELECT company_role_id FROM company_roles_mapping 
+                                                                                WHERE company_key_id=$sellerCompanyKeyId AND is_deleted = 0
+                                                                    ) 
+                                                                    AND map_type='SHP' AND is_deleted = 0
+                                                            )
+                                            AND is_deleted=0
+      INTERSECT
+      SELECT DISTINCT * from product
+                                    WHERE product_type_id IN (
+                                                                SELECT product_type_id FROM product_access_map 
+                                                                    WHERE company_type_id IN (
+                                                                            SELECT company_role_id FROM company_roles_mapping 
+                                                                                WHERE company_key_id=$buyerCompanyKeyId AND is_deleted = 0
+                                                                    ) 
+                                                                    AND map_type='ORP' AND is_deleted = 0
+                                                            )
+                                            AND is_deleted=0
+      -- Business rule: if buyer is not Brand/ Buying House and seller missing any component GM, FFM, GFM in case of IP and not a BH → exclude Flatknit
+                AND (
+                        (
+                            EXISTS (SELECT 1 FROM buyer_roles WHERE company_role_id IN (6, 8))
+                            AND (
+                                (SELECT COUNT(DISTINCT company_role_id)
+                                FROM seller_roles
+                                WHERE company_role_id IN (3, 4, 5)) = 3
+                                OR EXISTS (SELECT 1 FROM seller_roles WHERE company_role_id = 8)
+                            )
+                        )
+                        OR product_classification <> 'Flatknit'
+                    )
+                ORDER BY product_name`,
         {
           bind: value,
           type: QueryTypes.SELECT,
@@ -173,7 +208,17 @@ const getProductsForOrderCatalogue = async (value) => {
                                       AND map_type='ORP'  AND is_deleted = 0
                                                )
              
-                                AND pd.is_deleted=0`,
+                                AND pd.is_deleted=0
+                -- Business rule: if buyer is not Brand/ Buying House → exclude Flatknit
+                AND (
+                        EXISTS (
+                            SELECT 1
+                            FROM company_roles_mapping
+                            WHERE company_key_id = $buyerCompanyKeyId
+                            AND company_role_id IN (6, 8) AND is_deleted = 0
+                        )
+                    OR product_classification <> 'Flatknit'
+                )`,
                                 // AND (SELECT company_type_shortname FROM vw_companies WHERE company_key_id= $buyerCompanyKeyId) = 'BH' OR company_key_id is NULL`,
         {
           bind: value,
@@ -358,9 +403,14 @@ const getBirlaFibreType = async (value) => {
 
 const getShipmentCatalogueProducts = async (companyId) => {
     return await sequelize.query(
-      `SELECT DISTINCT p.product_name, p.product_uom, p.birla_fibre_name, p.blend_percentage, p.count_value, p.product_classification, pt.product_type_name 
-FROM product p , product_type pt
- WHERE p.product_type_id IN (
+      `WITH seller_roles AS (
+          SELECT company_role_id
+          FROM company_roles_mapping
+          WHERE company_key_id = $1 AND is_deleted = 0
+      )
+      SELECT DISTINCT p.product_name, p.product_uom, p.birla_fibre_name, p.blend_percentage, p.count_value, p.product_classification, pt.product_type_name 
+                    FROM product p , product_type pt
+                    WHERE p.product_type_id IN (
 										SELECT DISTINCT product_type_id FROM product_access_map 
 											WHERE company_type_id IN (
 													SELECT company_role_id FROM company_roles_mapping 
@@ -371,7 +421,15 @@ FROM product p , product_type pt
                                     
 					AND p.is_deleted=0 
                     
-                    and p.product_type_id = pt.product_type_id order by pt.product_type_name Desc;`,
+                    and p.product_type_id = pt.product_type_id 
+                    -- Business rule: if seller missing any component GM, FFM, GFM in case of IP and not a BH → exclude Flatknit
+                    AND ( (SELECT COUNT(DISTINCT company_role_id)
+                                FROM seller_roles
+                                WHERE company_role_id IN (3, 4, 5)) = 3
+                                OR EXISTS (SELECT 1 FROM seller_roles WHERE company_role_id = 8)
+                        OR product_classification <> 'Flatknit'
+                    )
+                    order by pt.product_type_name Desc;`,
       {
         bind: [companyId],
         type: QueryTypes.SELECT,

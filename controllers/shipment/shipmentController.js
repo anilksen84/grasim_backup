@@ -43,8 +43,8 @@ const patchShipmentProduct = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} patchShipmentProduct`, { filepath: filePath })
   const { userId } = req.user
   const { shipmentId, shipmentProductId } = req.params
-  const { productId, shipmentProductLotNo, productDescription, productQty, productUom, blendPercentage, mpg, glm, fabricGsm, fabricWidth, epi, ppi, selectedProcess, processLossGarmenter, processLossFfm, processLossGfm, processLossSpinner } = req.body
-  const validationData = await shipmentValidator.updateShipmentProduct.validateAsync({ shipmentId, shipmentProductId, productId, shipmentProductLotNo, productDescription, productQty, productUom, blendPercentage, userId, mpg, glm, fabricGsm, fabricWidth, epi, ppi, selectedProcess, processLossGarmenter, processLossFfm, processLossGfm, processLossSpinner });
+  const { productId, shipmentProductLotNo, productDescription, productQty, productUom, blendPercentage, mpg, glm, fabricGsm, fabricWidth, epi, ppi, gpg, gauge, selectedProcess, processLossGarmenter, processLossFfm, processLossGfm, processLossSpinner, processLossFlatknitting } = req.body
+  const validationData = await shipmentValidator.updateShipmentProduct.validateAsync({ shipmentId, shipmentProductId, productId, shipmentProductLotNo, productDescription, productQty, productUom, blendPercentage, userId, mpg, glm, fabricGsm, fabricWidth, epi, ppi, gpg, gauge, selectedProcess, processLossGarmenter, processLossFfm, processLossGfm, processLossSpinner, processLossFlatknitting });
 
   const entityData = new ShipmentProductEntityMapper().map(validationData);
 
@@ -1730,8 +1730,8 @@ const addShipmentProduct = async (req, res) => {
   logger.info(`${LoggerMessages.infoMessages.entered} addShipmentProduct`, { filepath: filePath })
   const shipmentId = req.params.shipmentId
   const { userId } = req.user
-  const { shipmentProductLotNo, productId, productDescription, productQty, productUom, blendPercentage, mpg, glm, fabricGsm, fabricWidth, epi, ppi, selectedProcess, processLossGarmenter, processLossFfm, processLossGfm, processLossSpinner } = req.body
-  const validationData = await shipmentValidator.addShipmentProduct.validateAsync({ shipmentId, shipmentProductLotNo, productId, productDescription, productQty, productUom, blendPercentage, userId, mpg, glm, fabricGsm, fabricWidth, epi, ppi, selectedProcess, processLossGarmenter, processLossFfm, processLossGfm, processLossSpinner });
+  const { shipmentProductLotNo, productId, productDescription, productQty, productUom, blendPercentage, mpg, glm, fabricGsm, fabricWidth, epi, ppi, gpg, gauge, selectedProcess, processLossGarmenter, processLossFfm, processLossGfm, processLossSpinner, processLossFlatknitting } = req.body
+  const validationData = await shipmentValidator.addShipmentProduct.validateAsync({ shipmentId, shipmentProductLotNo, productId, productDescription, productQty, productUom, blendPercentage, userId, mpg, glm, fabricGsm, fabricWidth, epi, ppi, gpg, gauge, selectedProcess, processLossGarmenter, processLossFfm, processLossGfm, processLossSpinner, processLossFlatknitting });
   const result = await shipmentServices.addShipmentProduct(validationData);
   res.status(httpStatus.OK).send({
     error: 0,

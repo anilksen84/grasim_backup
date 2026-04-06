@@ -15,6 +15,7 @@ import orderServices from "../order/orderServices.js";
 import {
   validateProductStockLot,
   validateProductStockLotForKnits,
+  validateProductStockLotForFlatknit
 } from "./MassBalancingFunctions.js";
 import {
   validateProductStockLotCsv,
@@ -1381,6 +1382,10 @@ const placeShipmentServices = async (value) => {
               [minQty, maxQty, formulas] = validateProductStockLot(
                 product
               );
+            } else if (product?.product_classification === 'Flatknit') {
+              [minQty, maxQty, formulas] = validateProductStockLotForFlatknit(
+                product
+              );
             } else {
               [minQty, maxQty, formulas] = validateProductStockLotForKnits(
                 product
@@ -2360,6 +2365,14 @@ const uploadProductServices = async (value, companyId, userId) => {
           errors.push({ err_message });
         }
 
+        if (data1[i]?.product_classification === "Flatknit" && getProductCategoryTypeId !== 5) {
+          const err_message =
+            "Row no # " +
+            rowcount +
+            " Product Classification #" + data1[i].product_unit + " is not correct with product type #" + data1[i].product_type + "Only Grament products can be classified as flatknit.";
+            errors.push({ err_message });
+        }
+
         const checkFibreName =
           await shipmentDAO.checkFibreNameExists({ birlaFibreName: data1[i].product_birla_fibre_name });
 
@@ -2405,6 +2418,7 @@ const uploadProductServices = async (value, companyId, userId) => {
             product_uom: data1[i].product_unit,
             product_classification: data1[i].product_classification,
             count_value: data1[i].product_count_value,
+            blend_percentage: data1[i].blend_percentage,
             birla_fibre_name: data1[i].product_birla_fibre_name,
             userId: userId,
           });

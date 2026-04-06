@@ -20,11 +20,14 @@ class ShipmentProductDTO {
     fabricWidth
     epi
     ppi
+    gpg
+    gauge
     selectedProcess
     processLossGarmenter
     processLossFfm
     processLossGfm
     processLossSpinner
+    processLossFlatknitting
     productDescription
     productQty
     productUom

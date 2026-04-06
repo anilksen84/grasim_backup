@@ -72,10 +72,9 @@ class ShipmentDTOMapper extends IDTOMapper {
                 shipment_product_lot_no: shipmentData.shipment_product_lot_no, fibre_product_names: shipmentData.fibre_product_names, fibre_product_qty_per_unit: shipmentData.fibre_product_qty_per_unit,
                 birla_fibre_names: shipmentData.birla_fibre_names, birla_fibre_qty_per_unit: shipmentData.birla_fibre_qty_per_unit, product_name: shipmentData.product_name, birla_fibre_name: shipmentData.birla_fibre_name,
                 product_classification: shipmentData.product_classification, count_value: shipmentData.count_value, product_qty: qtyCheck(shipmentData.product_qty), product_uom: shipmentData.product_uom, product_description: shipmentData.product_description,
-                process_loss_garmenter: shipmentData.process_loss_garmenter, process_loss_ffm: shipmentData.process_loss_ffm, process_loss_gfm: shipmentData.process_loss_gfm, process_loss_spinner: shipmentData.process_loss_spinner,
+                process_loss_garmenter: shipmentData.process_loss_garmenter, process_loss_ffm: shipmentData.process_loss_ffm, process_loss_gfm: shipmentData.process_loss_gfm, process_loss_spinner: shipmentData.process_loss_spinner, process_loss_flatknitting: shipmentData.process_loss_flatknitting,
                 blend_percentage: shipmentData.blend_percentage, product_qty_received: qtyCheck(shipmentData.product_qty_received), product_received_description: shipmentData.product_received_description,
-
-                glm: shipmentData.glm, mpg: shipmentData.mpg, fabric_gsm: shipmentData.fabric_gsm, fabric_width: shipmentData.fabric_width, epi: shipmentData.epi, ppi: shipmentData.ppi
+                glm: shipmentData.glm, mpg: shipmentData.mpg, fabric_gsm: shipmentData.fabric_gsm, fabric_width: shipmentData.fabric_width, epi: shipmentData.epi, ppi: shipmentData.ppi, gpg: shipmentData.gpg, gauge: shipmentData.gauge
             }]
             shipment.shipmentProducts = productArray.map((product) => new ShipmentProductDTOMapper().map(product))
         } else if (shipmentData.productData != undefined) { // this condition is executed in the case of Incoming Shipment
