@@ -88,11 +88,14 @@ const updateShipmentProduct = async (value) => {
                                     fabric_width = $fabric_width,
                                     epi = $epi,
                                     ppi = $ppi,                                  
+                                    gpg = $gpg,                                  
+                                    gauge = $gauge,                                  
                                     selected_process = $selected_process,                                  
                                     process_loss_garmenter = $process_loss_garmenter,                                  
                                     process_loss_ffm = $process_loss_ffm,                                  
                                     process_loss_gfm = $process_loss_gfm,                                  
-                                    process_loss_spinner = $process_loss_spinner                                  
+                                    process_loss_spinner = $process_loss_spinner,                                  
+                                    process_loss_flatknitting = $process_loss_flatknitting                                  
                                 WHERE shipment_product_id = $shipment_product_id;`,
     {
       bind: value,
@@ -337,6 +340,7 @@ SELECT shipment_product_id,
 	product_qty as shipped_qty,
 	p.blend_percentage,
   mpg,
+  gpg,
   fabric_gsm,
   fabric_width,
   selected_process,
@@ -344,6 +348,7 @@ SELECT shipment_product_id,
   process_loss_ffm,
   process_loss_gfm,
   process_loss_spinner,
+  process_loss_flatknitting,
 	p.product_type_id as shipped_product_type_id,
   p.product_classification,
   p.birla_fibre_name
@@ -362,6 +367,7 @@ SELECT
 	sp.shipped_qty,
 	sp.blend_percentage,
   sp.mpg,
+  sp.gpg,
   sp.fabric_gsm,
   sp.fabric_width,
   sp.selected_process,
@@ -373,7 +379,8 @@ SELECT
   sp.process_loss_garmenter,
   sp.process_loss_ffm,
   sp.process_loss_gfm,
-  sp.process_loss_spinner
+  sp.process_loss_spinner,
+  sp.process_loss_flatknitting
       FROM shipment_product_lots AS spl
 	INNER JOIN shipment_products AS sp
 	  ON sp.shipment_product_id = spl.shipment_product_id
@@ -385,10 +392,11 @@ SELECT
 	)
 
 SELECT sum(consume_product_qty) as total_consumed_qty, max(product_uom) as consumed_product_uom, max(shipment_id) as shipment_id, shipment_product_id, 
-consumed_product_type_id, max(shipped_qty) as shipped_qty, max(blend_percentage) as blend_percentage, max(mpg) as mpg, max(fabric_gsm) as fabric_gsm, 
+consumed_product_type_id, max(shipped_qty) as shipped_qty, max(blend_percentage) as blend_percentage, max(mpg) as mpg, max(gpg) as gpg, max(fabric_gsm) as fabric_gsm, 
 max(fabric_width) as fabric_width, max(selected_process) as selected_process, shipped_product_type_id, max(consumed_blend_percentage) as consumed_blend_percentage,
 max(product_classification) as product_classification, max(process_loss_garmenter) as process_loss_garmenter, max(process_loss_ffm) as process_loss_ffm,
-max(process_loss_gfm) as process_loss_gfm, max(process_loss_spinner) as process_loss_spinner, max(birla_fibre_name) as birla_fibre_name, STRING_AGG(consumed_birla_fibre_name, ', ') AS consumed_birla_fibre_name
+max(process_loss_gfm) as process_loss_gfm, max(process_loss_spinner) as process_loss_spinner, max(process_loss_flatknitting) as process_loss_flatknitting, 
+max(birla_fibre_name) as birla_fibre_name, STRING_AGG(consumed_birla_fibre_name, ', ') AS consumed_birla_fibre_name
 FROM total_stocks_consumed
 group by shipment_product_id, consumed_product_type_id, shipped_product_type_id order by consumed_product_type_id desc;`,
     {
@@ -2820,6 +2828,7 @@ const downloadOutgoingShipments = async (
                                             sp.process_loss_ffm,
                                             sp.process_loss_gfm,
                                             sp.process_loss_spinner,
+                                            sp.process_loss_flatknitting,
                                             s.invoice_number as r_invoice_number,
                                            -- sl.product_uom as consume_product_uom,
                                            -- spl.consume_product_qty,
@@ -2839,7 +2848,9 @@ const downloadOutgoingShipments = async (
                                             sp.fabric_gsm,
                                             sp.fabric_width,
                                             sp.epi,
-                                            sp.ppi
+                                            sp.ppi,
+                                            sp.gpg,
+                                            sp.gauge
                                             
                                     FROM shipment
 
@@ -3521,7 +3532,17 @@ const getSumOfProductQuantityFromOrderProductByShipmentId = async (
 // CHANGED THE LOGIC TO GET THE PRODUCTS BASIS INTERSECTION OF BUYER PERMISSIBLE ORDER PRODUCTS AND SELLER PERMISSIBLE SHIPMENT PRODUCT - (REMOVED THE UNION BASIS COMPANY KEY ID, NEED TO CHECK ONCE).
 const getShipmentProducts = async (value) => {
   return await sequelize.query(
-    `SELECT DISTINCT * from product
+    `WITH buyer_roles AS (
+          SELECT company_role_id
+          FROM company_roles_mapping
+          WHERE company_key_id = $buyerCompanyKeyId AND is_deleted = 0
+      ),
+      seller_roles AS (
+          SELECT company_role_id
+          FROM company_roles_mapping
+          WHERE company_key_id = $sellerCompanyKeyId AND is_deleted = 0
+      )
+    SELECT DISTINCT * from product
                                     WHERE product_type_id IN (
                                                                 SELECT product_type_id FROM product_access_map 
                                                                     WHERE company_type_id IN (
@@ -3541,7 +3562,21 @@ const getShipmentProducts = async (value) => {
                                                                     ) 
                                                                     AND map_type='ORP' AND is_deleted = 0
                                                             )
-                                            AND is_deleted=0 ORDER BY product_name`,
+                                            AND is_deleted=0
+      -- Business rule: if buyer is not Brand/ Buying House and seller missing any component GM, FFM, GFM in case of IP and not a BH → exclude Flatknit
+                AND (
+                        (
+                            EXISTS (SELECT 1 FROM buyer_roles WHERE company_role_id IN (6, 8))
+                            AND (
+                                (SELECT COUNT(DISTINCT company_role_id)
+                                FROM seller_roles
+                                WHERE company_role_id IN (3, 4, 5)) = 3
+                                OR EXISTS (SELECT 1 FROM seller_roles WHERE company_role_id = 8)
+                            )
+                        )
+                        OR product_classification <> 'Flatknit'
+                    )
+                ORDER BY product_name`,
     {
       bind: value,
       type: QueryTypes.SELECT,
@@ -3926,11 +3961,14 @@ const getProductDetailsByOrderShipment = async (value) => {
         sp.fabric_width,
         sp.epi,
         sp.ppi,
+        sp.gpg,
+        sp.gauge,
         sp.selected_process,        
         sp.process_loss_garmenter,        
         sp.process_loss_ffm,        
         sp.process_loss_gfm,        
-        sp.process_loss_spinner        
+        sp.process_loss_spinner,        
+        sp.process_loss_flatknitting        
         -- os.order_id,
         --  (od.product_qty) as product_qty_requested
     FROM shipment_product sp 
@@ -4308,11 +4346,11 @@ const insertIntoShipmentProductShipment = async (value) => {
   // console.log("till", value);
   return await sequelize.query(
     `INSERT INTO shipment_product(shipment_product_id,shipment_id, shipment_product_lot_no, blend_percentage,
-    product_id, product_description, product_qty, product_qty_received, product_uom, created_by, mpg, glm,
-    fabric_gsm, fabric_width, epi, ppi, selected_process, process_loss_garmenter, process_loss_ffm, process_loss_gfm, process_loss_spinner)
+    product_id, product_description, product_qty, product_qty_received, product_uom, created_by, mpg, glm, gpg, gauge,
+    fabric_gsm, fabric_width, epi, ppi, selected_process, process_loss_garmenter, process_loss_ffm, process_loss_gfm, process_loss_spinner, process_loss_flatknitting)
 VALUES ((SELECT MAX(shipment_product_id) from shipment_product)+1,$shipmentId, $shipmentProductLotNo, $blendPercentage,
-    $productId, $productDescription, $productQty, 0, $productUom, $userId, $mpg, $glm, $fabricGsm,
-    $fabricWidth, $epi, $ppi, $selectedProcess, $processLossGarmenter, $processLossFfm, $processLossGfm, $processLossSpinner);`,
+    $productId, $productDescription, $productQty, 0, $productUom, $userId, $mpg, $glm, $gpg, $gauge, $fabricGsm,
+    $fabricWidth, $epi, $ppi, $selectedProcess, $processLossGarmenter, $processLossFfm, $processLossGfm, $processLossSpinner, $processLossFlatknitting);`,
     {
       bind: value,
       type: QueryTypes.INSERT,

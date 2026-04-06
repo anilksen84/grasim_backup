@@ -1315,7 +1315,7 @@ const ProductValidator = Joi.object().keys({
         return errors;
     }),
 
-    'product_classification*': Joi.string().valid("Woven", "Knit", "NA").required(),
+    'product_classification*': Joi.string().valid("Woven", "Knit", "NA", "Flatknit").required(),
 
     'birla_fibre_name*': Joi.string().regex(/^[A-Za-z0-9_@,.:;{}\/&%()'"#*<>!$?\s+\n-]+$/, { invert: false }).allow("").max(100).required().error(errors => {
         errors.forEach(err => {
