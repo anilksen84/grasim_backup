@@ -5040,11 +5040,11 @@ const checkLinkedProduct = async (value) => {
 };
 
 const insertIntoShipmentFormula = async (products, t) => {
-  const placeholders = products.map(() => '(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?)').join(', ');
+  const placeholders = products.map(() => '(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?)').join(', ');
   // Flatten the array of products binding
-  const replacements = products.flatMap(product => [product.shipment_formula_id || null, product.shipment_id || null, product.shipment_product_id || null, product.company_id || null, product.company_type_short_name || null, product.shipped_qty || null, product.min_consumed_qty || null, product.max_consumed_qty || null, product.total_consumed_qty || null, product.blend_percentage || null, product.consumed_blend_percentage || null, product.mpg || null, product.fabric_gsm || null, product.fabric_width || null, product.selected_process || null, product.formula_spinner || null, product.formula_gfm || null, product.formula_ffm || null, product.formula_garmenter || null, product.created_by || null
+  const replacements = products.flatMap(product => [product.shipment_formula_id || null, product.shipment_id || null, product.shipment_product_id || null, product.company_id || null, product.company_type_short_name || null, product.shipped_qty || null, product.min_consumed_qty || null, product.max_consumed_qty || null, product.total_consumed_qty || null, product.blend_percentage || null, product.consumed_blend_percentage || null, product.mpg || null, product.fabric_gsm || null, product.fabric_width || null, product.gpg || null, product.selected_process || null, product.formula_spinner || null, product.formula_gfm || null, product.formula_ffm || null, product.formula_garmenter || null, product.formula_flatknitting || null, product.created_by || null
   ]);
-  await sequelize.query(`INSERT INTO shipment_formula (shipment_formula_id, shipment_id, shipment_product_id, company_id, company_type_short_name, shipped_qty, min_consumed_qty, max_consumed_qty, actual_consumed_qty, blend_percentage, consumed_blend_percentage, mpg, fabric_gsm, fabric_width, selected_process, formula_spinner, formula_gfm, formula_ffm, formula_garmenter, created_date, created_by) VALUES ${placeholders}`, {
+  await sequelize.query(`INSERT INTO shipment_formula (shipment_formula_id, shipment_id, shipment_product_id, company_id, company_type_short_name, shipped_qty, min_consumed_qty, max_consumed_qty, actual_consumed_qty, blend_percentage, consumed_blend_percentage, mpg, fabric_gsm, fabric_width, gpg, selected_process, formula_spinner, formula_gfm, formula_ffm, formula_garmenter, formula_flatknitting, created_date, created_by) VALUES ${placeholders}`, {
     replacements,
     type: QueryTypes.INSERT,
     transaction: t

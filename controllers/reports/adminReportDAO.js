@@ -1000,7 +1000,13 @@ const getProductMasterData = async () => {
     return await sequelize.query(`SELECT ROW_NUMBER() OVER (ORDER BY product_id) AS  s_no,
         p.product_id, p.product_name, p.product_description,pt.product_type_id,
                                             pt.product_type_name, 
-                                            string_agg(ct.company_type_name ,', ') as company_type_name,
+                                            string_agg(
+                                                CASE 
+                                                    WHEN ct.company_type_id = 5 AND p.product_classification = 'Flatknit' 
+                                                    THEN NULL 
+                                                    ELSE ct.company_type_name 
+                                                END, ', '
+                                            ) AS company_type_name, -- Removing Garment Manufacturer if product is classified as Flatknit
                                             p.product_uom,
                                             p.product_classification,
                                             p.count_value,
