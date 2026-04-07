@@ -1,5 +1,4 @@
 import { APIError } from "../../utils/api-error.js"
-import dashboardDAO from './dashboardDAO.js'
 import dashboardNewDAO from "./dashboardNewDAO.js";
 import dashboardOrdersDAO from "./dashboardOrdersDAO.js";
 import httpStatus from 'http-status'
@@ -32,7 +31,7 @@ const getDispatchedShipmentsRecords = async (results) => {
     //const birlaWiseCount = await dashboardNewDAO.getBirlaWiseCountDispatchShipment(results)
     const birlaWiseWovenCount = (results?.productClassification == 'Knit') ? [] : await dashboardShipmentDAO.birlaFibreWiseWovenCountDispatchedShipments(results)
     const birlawiseKnitsCount = (results?.productClassification == 'Woven') ? [] : await dashboardShipmentDAO.birlaFibreWiseKnitCountDispatchedShipments(results)
-    const totalNaStatus = await dashboardDAO.getDispatchShipmentsNaStatus(results)
+    const totalNaStatus = await dashboardShipmentDAO.getDispatchShipmentsNaStatus(results)
     const spnrKgMtrCount = (results?.companyTypeId == 2) ? await dashboardShipmentDAO.getDispatchShipmentSpinnerKgMeterCount(results) : []
     
 

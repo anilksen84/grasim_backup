@@ -617,9 +617,9 @@ WHERE o.supplier_company_key_id = $companyId and o.order_status IN ('Fulfilled',
       OR op.blend_percentage = CAST($blendPercentage AS INTEGER)
   )
   ${value?.supplierType && value.supplierType > 0 ? 
-     "AND o.supplier_company_key_id IN (SELECT c.company_id FROM company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id WHERE ct.company_type_id = $supplierType)" : ""}
+     "AND o.order_company_key_id IN (SELECT c.company_id FROM company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id WHERE ct.company_type_id = $supplierType)" : ""}
   ${value?.supplierName && value.supplierName != '' ? 
-     "AND o.supplier_company_key_id = ANY (STRING_TO_ARRAY($supplierName::VARCHAR, ',')::INT[])" : ""}
+     "AND o.order_company_key_id = ANY (STRING_TO_ARRAY($supplierName::VARCHAR, ',')::INT[])" : ""}
   ${value?.birlaFibreName && value.birlaFibreName != '' ? 
      "AND p.birla_fibre_name = ANY (STRING_TO_ARRAY($birlaFibreName::VARCHAR, ','))" : ""}
 GROUP BY p.birla_fibre_name, p.product_classification, time_bucket,fibre_name
