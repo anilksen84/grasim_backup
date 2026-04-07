@@ -209,3 +209,49 @@ export const checkEqualSet = (consumedParam, shippedParam, separator = ',') => {
     }
   return true;
   }
+
+  export const checkDuplicate = async (table_name, column_name1, column_name2, value1, value2) => {
+    const data = await sequelize.query(`SELECT COUNT(*) AS count FROM ${table_name} 
+                                        WHERE ${column_name1} = $value1 AND ${column_name2} = $value2
+                                        AND is_deleted = 0;`, {
+        type: sequelize.QueryTypes.SELECT,
+        bind: { value1, value2 }
+    });
+    return data[0].count != '0';
+}
+
+export const checkIfExists = async (table_name, column_name, value) => {
+    const data = await sequelize.query(`SELECT COUNT(*) AS count FROM ${table_name} 
+                                        WHERE LOWER(${column_name}) = LOWER($value);`, {
+        type: sequelize.QueryTypes.SELECT,
+        bind: { value }
+    });
+    // console.log(data[0])
+    return data[0].count != '0';
+};
+
+export const generateUniqueCourierId = async (table_name, column_name) => {
+  let todaysDate = new Date();
+  let courier_id;
+  let data;
+
+  do {
+    let randomValue = Math.floor(10000 * Math.random()).toString().padStart(5, "0");
+
+    courier_id = `${todaysDate.getDate()}${todaysDate.getMonth() + 1}${todaysDate.getFullYear()}/${randomValue}`;
+
+    // check if courier_id already exists
+    data = await sequelize.query(
+      `SELECT COUNT(*) AS count 
+       FROM ${table_name} 
+       WHERE ${column_name} = :courier_id`,
+      {
+        type: sequelize.QueryTypes.SELECT,
+        replacements: { courier_id } 
+      }
+    );
+
+  } while (data[0].count > 0); // keep looping until unique
+
+  return courier_id;
+};

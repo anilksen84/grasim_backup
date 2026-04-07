@@ -185,9 +185,9 @@ const getAllTracerTRF = async (values) => {
     --bf.birla_fibre_id,
     (SELECT birla_fibre_id from birla_fibre_list WHERE fibre_name= tracer_trf.birla_fibre AND is_deleted = 0 limit 1) as birla_fibre_id,
     (CASE 
-      WHEN (is_shortlisted = 1 AND is_verified = 0 AND is_rejected = 0 AND  is_reject_reason = 0) THEN 'Shortlisted'
-      WHEN (is_shortlisted = 1 AND is_verified = 1 AND is_rejected = 0 AND  is_reject_reason = 0) THEN 'Verified'
-      WHEN (is_shortlisted = 1 AND is_verified = 0 AND is_rejected = 1 AND  is_reject_reason = 0) THEN 'Not Verified'
+      WHEN (is_shortlisted = 1 AND is_verified = 0 AND is_rejected = 0 AND  is_reject_reason = 0 AND is_cancelled_trf = 0) THEN 'Shortlisted'
+      WHEN (is_verified = 1 AND is_rejected = 0 AND  is_reject_reason = 0) THEN 'Verified'
+      WHEN (is_verified = 0 AND is_rejected = 1 AND  is_reject_reason = 0) THEN 'Not Verified'
       WHEN (is_submitted = 1  AND  is_reject_reason = 1) THEN 'Rejected'
       WHEN (is_submitted = 1 AND is_cancelled_trf = 1 AND  is_shortlisted = 0 AND  is_verified = 0 AND  is_rejected = 0 AND  is_reject_reason = 0) THEN 'Cancelled'
       ELSE 'Not Shortlisted'
@@ -212,11 +212,11 @@ const getAllTracerTRF = async (values) => {
             OR tracer_trf.company_name ILIKE concat('%', $searchText :: varchar, '%')
             )
             AND (    $trfStatus:: varchar is null OR $trfStatus:: varchar = ''          
-                    OR $trfStatus:: varchar = 'Shortlisted' AND tracer_trf.is_shortlisted = 1  AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
-                    OR $trfStatus:: varchar = 'Not Shortlisted' AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND  tracer_trf.is_reject_reason = 0
-                    OR $trfStatus:: varchar = 'Under Testing' AND tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
-                    OR $trfStatus:: varchar = 'Verified' AND tracer_trf.is_verified = 1 AND tracer_trf.is_reject_reason = 0
-                    OR $trfStatus:: varchar = 'Not Verified' AND tracer_trf.is_rejected = 1 AND tracer_trf.is_reject_reason = 0
+                    OR $trfStatus:: varchar = 'Shortlisted' AND tracer_trf.is_shortlisted = 1  AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_cancelled_trf = 0
+                    OR $trfStatus:: varchar = 'Not Shortlisted' AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND  tracer_trf.is_reject_reason = 0 AND tracer_trf.is_cancelled_trf = 0
+                    OR $trfStatus:: varchar = 'Under Testing' AND tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_cancelled_trf = 0
+                    OR $trfStatus:: varchar = 'Verified' AND tracer_trf.is_verified = 1 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_rejected = 0
+                    OR $trfStatus:: varchar = 'Not Verified' AND tracer_trf.is_rejected = 1 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_verified = 0
                     OR $trfStatus:: varchar = 'Rejected' AND tracer_trf.is_submitted = 1 AND tracer_trf.is_reject_reason = 1 
                     OR $trfStatus:: varchar = 'Cancelled' AND tracer_trf.is_submitted = 1 AND tracer_trf.is_cancelled_trf = 1 AND  tracer_trf.is_shortlisted = 0 AND  tracer_trf.is_verified = 0 AND  tracer_trf.is_rejected = 0 AND  tracer_trf.is_reject_reason = 0
             )
@@ -275,11 +275,11 @@ const getRecordCountAllTracerTRF = async (values) => {
             OR tracer_trf.company_name ILIKE concat('%', $searchText :: varchar, '%')
             )
             AND (    $trfStatus:: varchar is null OR $trfStatus:: varchar = ''          
-                    OR $trfStatus:: varchar = 'Shortlisted' AND tracer_trf.is_shortlisted = 1  AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
-                    OR $trfStatus:: varchar = 'Not Shortlisted' AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND  tracer_trf.is_reject_reason = 0
-                    OR $trfStatus:: varchar = 'Under Testing' AND tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
-                    OR $trfStatus:: varchar = 'Verified' AND tracer_trf.is_verified = 1 AND tracer_trf.is_reject_reason = 0
-                    OR $trfStatus:: varchar = 'Not Verified' AND tracer_trf.is_rejected = 1 AND tracer_trf.is_reject_reason = 0
+                    OR $trfStatus:: varchar = 'Shortlisted' AND tracer_trf.is_shortlisted = 1  AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_cancelled_trf = 0
+                    OR $trfStatus:: varchar = 'Not Shortlisted' AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND  tracer_trf.is_reject_reason = 0 AND tracer_trf.is_cancelled_trf = 0
+                    OR $trfStatus:: varchar = 'Under Testing' AND tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_cancelled_trf = 0
+                    OR $trfStatus:: varchar = 'Verified' AND tracer_trf.is_verified = 1 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_rejected = 0
+                    OR $trfStatus:: varchar = 'Not Verified' AND tracer_trf.is_rejected = 1 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_verified = 0
                     OR $trfStatus:: varchar = 'Rejected' AND tracer_trf.is_submitted = 1 AND tracer_trf.is_reject_reason = 1  
                     OR $trfStatus:: varchar = 'Cancelled' AND tracer_trf.is_submitted = 1 AND tracer_trf.is_cancelled_trf = 1 AND  tracer_trf.is_shortlisted = 0 AND  tracer_trf.is_verified = 0 AND  tracer_trf.is_rejected = 0 AND  tracer_trf.is_reject_reason = 0
             )
@@ -398,8 +398,8 @@ const getTracerTRFListForNonBrand = async (values) => {
         WHEN ( tracer_trf.is_submitted = 1 AND  tracer_trf.is_shortlisted = 0 AND  tracer_trf.is_verified = 0 AND  tracer_trf.is_rejected = 0 AND  tracer_trf.is_reject_reason = 0) THEN 'Submitted'
         WHEN ( tracer_trf.is_submitted = 0 AND  tracer_trf.is_shortlisted = 0 AND  tracer_trf.is_verified = 0 AND  tracer_trf.is_rejected = 0 AND  tracer_trf.is_reject_reason = 0) THEN 'Pending'
         WHEN ( tracer_trf.is_shortlisted = 1 AND  tracer_trf.is_verified = 0 AND  tracer_trf.is_rejected = 0 AND  tracer_trf.is_reject_reason = 0) THEN 'Under Testing'
-        WHEN ( tracer_trf.is_verified = 1 AND  tracer_trf.is_reject_reason = 0) THEN 'Verified'
-        WHEN  ( tracer_trf.is_rejected = 1 AND  tracer_trf.is_reject_reason = 0) THEN 'Not Verified'
+        WHEN ( tracer_trf.is_verified = 1 AND  tracer_trf.is_reject_reason = 0 AND tracer_trf.is_rejected = 0) THEN 'Verified'
+        WHEN  ( tracer_trf.is_rejected = 1 AND  tracer_trf.is_reject_reason = 0 AND tracer_trf.is_verified = 0) THEN 'Not Verified'
         WHEN ( tracer_trf.is_submitted = 1 AND   tracer_trf.is_reject_reason = 1) THEN 'Rejected'
     END) as status
     FROM tracer_trf 
@@ -426,10 +426,10 @@ const getTracerTRFListForNonBrand = async (values) => {
                 )
                 AND (    $trfStatus:: varchar is null OR  $trfStatus:: varchar = ''          
                 OR $trfStatus:: varchar = 'Submitted' AND tracer_trf.is_submitted = 1  AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_cancelled_trf = 0
-                OR $trfStatus:: varchar = 'Pending' AND tracer_trf.is_submitted = 0 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
-                OR $trfStatus:: varchar = 'Under Testing' AND tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
-                OR $trfStatus:: varchar = 'Verified' AND tracer_trf.is_verified = 1 AND tracer_trf.is_reject_reason = 0
-                OR $trfStatus:: varchar = 'Not Verified' AND tracer_trf.is_rejected = 1 AND tracer_trf.is_reject_reason = 0
+                OR $trfStatus:: varchar = 'Pending' AND tracer_trf.is_submitted = 0 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_cancelled_trf = 0
+                OR $trfStatus:: varchar = 'Under Testing' AND tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_cancelled_trf = 0
+                OR $trfStatus:: varchar = 'Verified' AND tracer_trf.is_verified = 1 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_rejected = 0
+                OR $trfStatus:: varchar = 'Not Verified' AND tracer_trf.is_rejected = 1 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_verified = 0 
                 OR $trfStatus:: varchar = 'Rejected' AND tracer_trf.is_submitted = 1 AND tracer_trf.is_reject_reason = 1
                 OR $trfStatus:: varchar = 'Cancelled' AND tracer_trf.is_submitted = 1 AND tracer_trf.is_cancelled_trf = 1 AND  tracer_trf.is_shortlisted = 0 AND  tracer_trf.is_verified = 0 AND  tracer_trf.is_rejected = 0 AND  tracer_trf.is_reject_reason = 0
 
@@ -480,10 +480,10 @@ const getTracerTRFCountForNonBrand = async (values) => {
                 )
                 AND (    $trfStatus:: varchar is null OR  $trfStatus:: varchar = ''          
                   OR $trfStatus:: varchar = 'Submitted' AND tracer_trf.is_submitted = 1  AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_cancelled_trf = 0
-                  OR $trfStatus:: varchar = 'Pending' AND tracer_trf.is_submitted = 0 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
-                  OR $trfStatus:: varchar = 'Under Testing' AND tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
-                  OR $trfStatus:: varchar = 'Verified' AND tracer_trf.is_verified = 1 AND tracer_trf.is_reject_reason = 0
-                  OR $trfStatus:: varchar = 'Not Verified' AND tracer_trf.is_rejected = 1 AND tracer_trf.is_reject_reason = 0
+                  OR $trfStatus:: varchar = 'Pending' AND tracer_trf.is_submitted = 0 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_cancelled_trf = 0
+                  OR $trfStatus:: varchar = 'Under Testing' AND tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_cancelled_trf = 0
+                  OR $trfStatus:: varchar = 'Verified' AND tracer_trf.is_verified = 1 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_rejected = 0
+                  OR $trfStatus:: varchar = 'Not Verified' AND tracer_trf.is_rejected = 1 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_verified = 0
                   OR $trfStatus:: varchar = 'Rejected' AND tracer_trf.is_submitted = 1 AND tracer_trf.is_reject_reason = 1
                   OR $trfStatus:: varchar = 'Cancelled' AND tracer_trf.is_submitted = 1 AND tracer_trf.is_cancelled_trf = 1 AND  tracer_trf.is_shortlisted = 0 AND  tracer_trf.is_verified = 0 AND  tracer_trf.is_rejected = 0 AND  tracer_trf.is_reject_reason = 0
               )
@@ -545,12 +545,12 @@ const getTRFReferenceNumber = async (values) => {
 const subscriberEmails = async (values) => {
   const resp = await sequelize.query(` SELECT (case when notify_users_email is not null then notify_users_email 
     else email end) as email
-    FROM users WHERE is_deleted=0 and is_active= 1 AND company_key_id IN 
+    FROM users WHERE is_deleted=0 and is_active= 1 and trf_notification = 0 AND company_key_id IN 
     (SELECT company_key_id FROM tracer_trf WHERE trf_id IN ($id))
     UNION 
     SELECT notify_users_email as email FROM tracer_trf WHERE trf_id IN ($id)
     UNION 
-    SELECT email as email FROM users WHERE is_marketing_tracer=1 and is_deleted=0 and is_active= 1 and email not in ('tracer@marketing.com', 'admin@admin.com') ;`,
+    SELECT email as email FROM users WHERE is_marketing_tracer=1 and is_deleted=0 and is_active= 1 and trf_notification = 0 and email not in ('tracer@marketing.com', 'admin@admin.com') ;`,
     {
       type: QueryTypes.SELECT,
       bind: values
@@ -560,9 +560,9 @@ const subscriberEmails = async (values) => {
 
 // DAO to get the emails of the marketing
 const marketingEmails = async (values) => {
-  const resp = await sequelize.query(`SELECT email FROM users WHERE is_marketing_tracer=1 and is_active= 1 and email not in ('tracer@marketing.com')
+  const resp = await sequelize.query(`SELECT email FROM users WHERE is_marketing_tracer=1 and trf_notification = 0 and is_active= 1 and email not in ('tracer@marketing.com')
   UNION 
-  SELECT email FROM users WHERE is_marketing_lab=1 and is_active= 1 and email not in ('labindia@marketing.com','labchina@marketing.com','vinaya.ghodake@adityabirla.com','wan.qiaoyin@adityabirla.com')
+  SELECT email FROM users WHERE is_marketing_lab=1 and trf_notification = 0 and is_active= 1 and email not in ('labindia@marketing.com','labchina@marketing.com','vinaya.ghodake@adityabirla.com','wan.qiaoyin@adityabirla.com')
   ;`,
     {
       type: QueryTypes.SELECT,
@@ -572,9 +572,9 @@ const marketingEmails = async (values) => {
 }
 
 const getMarketingUsersEmail = async () => {
-  return await sequelize.query(`SELECT email FROM users WHERE is_marketing_tracer=1 and is_active= 1 and email not in ('tracer@marketing.com')
+  return await sequelize.query(`SELECT email FROM users WHERE is_marketing_tracer=1 and trf_notification = 0 and is_active= 1 and email not in ('tracer@marketing.com') and trf_notification = 0
     UNION 
-    SELECT email FROM users WHERE is_marketing_lab=1 and is_active= 1 and email not in ('labindia@marketing.com','labchina@marketing.com','vinaya.ghodake@adityabirla.com')`, {
+    SELECT email FROM users WHERE is_marketing_lab=1 and is_active= 1 and trf_notification = 0 and email not in ('labindia@marketing.com','labchina@marketing.com','vinaya.ghodake@adityabirla.com') and trf_notification = 0`, {
     type: QueryTypes.SELECT
   })
 }
@@ -582,14 +582,14 @@ const getMarketingUsersEmail = async () => {
 const getLabUsersEmailForRejectCase = async (values) => {
   return await sequelize.query(`SELECT (case when notify_users_email is not null then concat(email, ',', notify_users_email) 
     else email end) as email
-    FROM users WHERE is_deleted=0 and is_active= 1 AND company_key_id IN 
-    (SELECT company_key_id FROM tracer_trf WHERE trf_id=$trf_id)
+    FROM users WHERE is_deleted=0 and is_active= 1 and trf_notification = 0 AND company_key_id IN 
+    (SELECT company_key_id FROM tracer_trf WHERE trf_id=$trf_id) 
     UNION 
     SELECT notify_users_email as email FROM tracer_trf WHERE trf_id=$trf_id
     UNION 
-    SELECT email FROM users WHERE is_marketing_tracer=1 and is_deleted=0 and is_active= 1 and email not in ('tracer@marketing.com','shweta.tandyekkal@adityabirla.com','jiang.fang@adityabirla.com')
+    SELECT email FROM users WHERE is_marketing_tracer=1 and is_deleted=0 and is_active= 1 and email not in ('tracer@marketing.com','shweta.tandyekkal@adityabirla.com','jiang.fang@adityabirla.com') and trf_notification = 0
     UNION 
-    SELECT email FROM users WHERE is_marketing_lab=1 and is_deleted=0 and is_active= 1 and email not in ('labindia@marketing.com','labchina@marketing.com','vinaya.ghodake@adityabirla.com','shweta.tandyekkal@adityabirla.com','jiang.fang@adityabirla.com', 'wan.qiaoyin@adityabirla.com', 'zhang.qun@adityabirla.com')
+    SELECT email FROM users WHERE is_marketing_lab=1 and is_deleted=0 and is_active= 1 and email not in ('labindia@marketing.com','labchina@marketing.com','Livalab.Turkey@adityabirla.com','vinaya.ghodake@adityabirla.com','shweta.tandyekkal@adityabirla.com','jiang.fang@adityabirla.com', 'wan.qiaoyin@adityabirla.com', 'zhang.qun@adityabirla.com') and trf_notification = 0
     ;`, {
     type: QueryTypes.SELECT,
     bind: values
@@ -600,14 +600,14 @@ const getLabUsersEmailForRejectCase = async (values) => {
 const rejectedLabEmails = async (values) => {
   const resp = await sequelize.query(`SELECT (case when notify_users_email is not null then concat(email, ',', notify_users_email) 
   else email end) as email
-  FROM users WHERE is_deleted=0 and is_active= 1 AND company_key_id IN 
-  (SELECT company_key_id FROM tracer_trf WHERE trf_id=$id)
+  FROM users WHERE is_deleted=0 and is_active= 1 and trf_notification = 0 AND company_key_id IN 
+  (SELECT company_key_id FROM tracer_trf WHERE trf_id=$id) 
   UNION 
   SELECT notify_users_email as email FROM tracer_trf WHERE trf_id=$id
   UNION 
-  SELECT email FROM users WHERE is_marketing_tracer=1 and is_deleted=0 and is_active= 1 and email not in ('tracer@marketing.com','shweta.tandyekkal@adityabirla.com','jiang.fang@adityabirla.com')
+  SELECT email FROM users WHERE is_marketing_tracer=1 and is_deleted=0 and is_active= 1 and email not in ('tracer@marketing.com','shweta.tandyekkal@adityabirla.com','jiang.fang@adityabirla.com') and trf_notification = 0
   UNION 
-  SELECT email FROM users WHERE is_marketing_lab=1 and is_deleted=0 and is_active= 1 and email not in ('labindia@marketing.com','labchina@marketing.com','vinaya.ghodake@adityabirla.com','shweta.tandyekkal@adityabirla.com','jiang.fang@adityabirla.com','wan.qiaoyin@adityabirla.com', 'zhang.qun@adityabirla.com')
+  SELECT email FROM users WHERE is_marketing_lab=1 and is_deleted=0 and is_active= 1 and email not in ('labindia@marketing.com','labchina@marketing.com','vinaya.ghodake@adityabirla.com','shweta.tandyekkal@adityabirla.com','jiang.fang@adityabirla.com','wan.qiaoyin@adityabirla.com', 'zhang.qun@adityabirla.com') and trf_notification = 0
   ;`,
     {
       type: QueryTypes.SELECT,
@@ -620,14 +620,14 @@ const rejectedLabEmails = async (values) => {
 const labEmails = async (values) => {
   const resp = await sequelize.query(`SELECT (case when notify_users_email is not null then concat(email, ',', notify_users_email) 
   else email end) as email
-  FROM users WHERE is_deleted=0 and is_active= 1 AND company_key_id IN 
-  (SELECT company_key_id FROM tracer_trf WHERE trf_id=$id)
+  FROM users WHERE is_deleted=0 and is_active= 1 and trf_notification = 0 AND company_key_id IN 
+  (SELECT company_key_id FROM tracer_trf WHERE trf_id=$id) 
   UNION 
   SELECT notify_users_email as email FROM tracer_trf WHERE trf_id=$id
   UNION 
-  SELECT email FROM users WHERE is_marketing_tracer=1 and is_deleted=0 and is_active= 1 and email not in ('tracer@marketing.com','shweta.tandyekkal@adityabirla.com','jiang.fang@adityabirla.com')
+  SELECT email FROM users WHERE is_marketing_tracer=1 and is_deleted=0 and is_active= 1 and email not in ('tracer@marketing.com','shweta.tandyekkal@adityabirla.com','jiang.fang@adityabirla.com') and trf_notification = 0
   UNION 
-  SELECT email FROM users WHERE is_marketing_lab=1 and is_deleted=0 and is_active= 1 and email not in ('labindia@marketing.com','labchina@marketing.com','vinaya.ghodake@adityabirla.com','shweta.tandyekkal@adityabirla.com','jiang.fang@adityabirla.com','wan.qiaoyin@adityabirla.com','zhang.qun@adityabirla.com')
+  SELECT email FROM users WHERE is_marketing_lab=1 and is_deleted=0 and is_active= 1 and email not in ('labindia@marketing.com','labchina@marketing.com', 'Livalab.Turkey@adityabirla.com', 'vinaya.ghodake@adityabirla.com','shweta.tandyekkal@adityabirla.com','jiang.fang@adityabirla.com','wan.qiaoyin@adityabirla.com','zhang.qun@adityabirla.com') and trf_notification = 0
   ;`,
     {
       bind: values,
@@ -639,7 +639,7 @@ const labEmails = async (values) => {
 const getApplicantEmailsForTRF = async (values) => {
   const resp = await sequelize.query(`SELECT (case when notify_users_email is not null then concat(email, ',', notify_users_email) 
   else email end) as email
-  FROM users WHERE is_deleted=0 and is_active= 1 AND company_key_id IN 
+  FROM users WHERE is_deleted=0 and is_active= 1 and trf_notification = 0 AND company_key_id IN 
   (SELECT company_key_id FROM tracer_trf WHERE trf_id=$id)
   UNION 
   SELECT notify_users_email as email FROM tracer_trf WHERE trf_id=$id
@@ -852,8 +852,8 @@ const getTrfByTracerId = async (values) => {
    (CASE 
     WHEN (tracer_trf.is_submitted = 1 AND tracer_trf.is_cancelled_trf = 1 AND  tracer_trf.is_shortlisted = 0 AND  tracer_trf.is_verified = 0 AND  tracer_trf.is_rejected = 0 AND  tracer_trf.is_reject_reason = 0) THEN 'Cancelled'
     WHEN (tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND  tracer_trf.is_reject_reason = 0) THEN 'Shortlisted'
-    WHEN (tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 1 AND tracer_trf.is_rejected = 0 AND  tracer_trf.is_reject_reason = 0) THEN 'Verified'
-    WHEN (tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 1 AND  tracer_trf.is_reject_reason = 0) THEN 'Not Verified'
+    WHEN (tracer_trf.is_verified = 1 AND tracer_trf.is_rejected = 0 AND  tracer_trf.is_reject_reason = 0) THEN 'Verified'
+    WHEN (tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 1 AND  tracer_trf.is_reject_reason = 0) THEN 'Not Verified'
     WHEN (tracer_trf.is_submitted = 1  AND  tracer_trf.is_reject_reason = 1) THEN 'Rejected'
     ELSE 'Not Shortlisted'
 END) AS status
@@ -929,8 +929,8 @@ const getTrfDetailsInTaggingTeam = async (values) => {
         to_char(ttf.production_date, 'dd-mm-YYYY') as production_date,
         CASE
             WHEN (ttf.is_shortlisted = 1 AND ttf.is_verified = 0 AND ttf.is_rejected = 0 AND ttf.is_reject_reason = 0) THEN 'Under Testing'
-            WHEN (ttf.is_shortlisted = 1 AND ttf.is_verified = 1 AND ttf.is_rejected = 0 AND ttf.is_reject_reason = 0) THEN 'Verified'
-            WHEN (ttf.is_shortlisted = 1 AND ttf.is_verified = 0 AND ttf.is_rejected = 1 AND ttf.is_reject_reason = 0) THEN 'Not Verified'
+            WHEN (ttf.is_verified = 1 AND ttf.is_rejected = 0 AND ttf.is_reject_reason = 0) THEN 'Verified'
+            WHEN (ttf.is_verified = 0 AND ttf.is_rejected = 1 AND ttf.is_reject_reason = 0) THEN 'Not Verified'
             WHEN (ttf.is_submitted = 1 AND ttf.is_shortlisted = 0 AND ttf.is_verified = 0 AND ttf.is_rejected = 0 AND ttf.is_reject_reason = 0) THEN 'Submitted'
             WHEN (ttf.is_submitted = 1 AND ttf.is_reject_reason = 1) THEN 'Rejected'
         END as common_status
@@ -983,8 +983,8 @@ const getTrfCourier = async (values) => {
   tracer_trf.company_name,
       (CASE 
                   WHEN (tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0) THEN 'Shortlisted'
-                  WHEN (tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 1 AND tracer_trf.is_rejected = 0) THEN 'Verified'
-                  WHEN (tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 1) THEN 'Not Verified'
+                  WHEN (tracer_trf.is_verified = 1 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0) THEN 'Verified'
+                  WHEN (tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 1 AND tracer_trf.is_reject_reason = 0) THEN 'Not Verified'
                   ELSE 'Not Shortlisted'
               END) AS common_status,
               (tracer_trf.created_date) as created_date
@@ -1115,8 +1115,8 @@ const fetchRecordCountOfTrfinTagging = async () => {
   to_char(ttf.production_date, 'dd-mm-YYYY') as production_date,
   CASE
     WHEN (ttf.is_shortlisted = 1 AND ttf.is_verified = 0 AND ttf.is_rejected = 0 AND ttf.is_reject_reason = 0) THEN 'Under Testing'
-    WHEN (ttf.is_shortlisted = 1 AND ttf.is_verified = 1 AND ttf.is_rejected = 0 AND ttf.is_reject_reason = 0) THEN 'Verified'
-    WHEN (ttf.is_shortlisted = 1 AND ttf.is_verified = 0 AND ttf.is_rejected = 1 AND ttf.is_reject_reason = 0) THEN 'Not Verified'
+    WHEN (ttf.is_verified = 1 AND ttf.is_rejected = 0 AND ttf.is_reject_reason = 0) THEN 'Verified'
+    WHEN (ttf.is_verified = 0 AND ttf.is_rejected = 1 AND ttf.is_reject_reason = 0) THEN 'Not Verified'
     WHEN (ttf.is_submitted = 1 AND ttf.is_shortlisted = 0 AND ttf.is_verified = 0 AND ttf.is_rejected = 0 AND ttf.is_reject_reason = 0) THEN 'Submitted'
     WHEN (ttf.is_submitted = 1 AND ttf.is_reject_reason = 1) THEN 'Rejected'
   END as common_status
@@ -1247,8 +1247,8 @@ const uspGetDownloadTrfVcp = async (values) => {
             WHEN (tracer_trf.is_submitted = 1 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0) THEN 'Submitted'
             WHEN (tracer_trf.is_submitted = 0 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0) THEN 'Pending'
             WHEN (tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0) THEN 'Under Testing'
-            WHEN (tracer_trf.is_verified = 1 AND tracer_trf.is_reject_reason = 0) THEN 'Verified'
-            WHEN (tracer_trf.is_rejected = 1 AND tracer_trf.is_reject_reason = 0) THEN 'Not Verified'
+            WHEN (tracer_trf.is_verified = 1 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_rejected = 0) THEN 'Verified'
+            WHEN (tracer_trf.is_rejected = 1 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_verified = 0) THEN 'Not Verified'
             WHEN (tracer_trf.is_submitted = 1 AND  tracer_trf.is_reject_reason = 1) THEN 'Rejected'
         END) as status
     FROM tracer_trf
@@ -1284,13 +1284,13 @@ const uspGetDownloadTrfVcp = async (values) => {
 
                 OR $trfStatus:: varchar = 'Submitted' AND tracer_trf.is_submitted = 1  AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_cancelled_trf = 0
 
-                OR $trfStatus:: varchar = 'Pending' AND tracer_trf.is_submitted = 0 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
+                OR $trfStatus:: varchar = 'Pending' AND tracer_trf.is_submitted = 0 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_cancelled_trf = 0
 
-                OR $trfStatus:: varchar = 'Under Testing' AND tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
+                OR $trfStatus:: varchar = 'Under Testing' AND tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_cancelled_trf = 0
 
-                OR $trfStatus:: varchar = 'Verified' AND tracer_trf.is_verified = 1 AND tracer_trf.is_reject_reason = 0
+                OR $trfStatus:: varchar = 'Verified' AND tracer_trf.is_verified = 1 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_rejected = 0
 
-                OR $trfStatus:: varchar = 'Not Verified' AND tracer_trf.is_rejected = 1 AND tracer_trf.is_reject_reason = 0
+                OR $trfStatus:: varchar = 'Not Verified' AND tracer_trf.is_rejected = 1 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_verified = 0
 
                 OR $trfStatus:: varchar = 'Rejected' AND tracer_trf.is_submitted = 1 AND tracer_trf.is_reject_reason = 1
 
@@ -1441,8 +1441,8 @@ const getTracerTRFListForBrand = async (values) => {
 		WHEN (tracer_trf.is_submitted = 1 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0) THEN 'Submitted'
     WHEN (tracer_trf.is_submitted = 0 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0) THEN 'Pending'
 		WHEN (tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0) THEN 'Under Testing'
-		WHEN (tracer_trf.is_verified = 1 AND tracer_trf.is_reject_reason = 0) THEN 'Verified'
-		WHEN  (tracer_trf.is_rejected = 1 AND tracer_trf.is_reject_reason = 0) THEN 'Not Verified'
+		WHEN (tracer_trf.is_verified = 1 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_rejected = 0) THEN 'Verified'
+		WHEN  (tracer_trf.is_rejected = 1 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_verified = 0) THEN 'Not Verified'
     WHEN (tracer_trf.is_submitted = 1 AND  tracer_trf.is_reject_reason = 1) THEN 'Rejected'
 		END) as status
 
@@ -1471,10 +1471,10 @@ where tracer_trf.brand_name = (SELECT company_name FROM vw_companies WHERE compa
 )
 AND (    $trfStatus:: varchar is null OR  $trfStatus:: varchar = ''          
 OR $trfStatus:: varchar = 'Submitted' AND tracer_trf.is_submitted = 1  AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_cancelled_trf = 0
-OR $trfStatus:: varchar = 'Pending' AND tracer_trf.is_submitted = 0 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
-OR $trfStatus:: varchar = 'Under Testing' AND tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
-OR $trfStatus:: varchar = 'Verified' AND tracer_trf.is_verified = 1 AND tracer_trf.is_reject_reason = 0
-OR $trfStatus:: varchar = 'Not Verified' AND tracer_trf.is_rejected = 1 AND tracer_trf.is_reject_reason = 0
+OR $trfStatus:: varchar = 'Pending' AND tracer_trf.is_submitted = 0 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_cancelled_trf = 0
+OR $trfStatus:: varchar = 'Under Testing' AND tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_cancelled_trf = 0
+OR $trfStatus:: varchar = 'Verified' AND tracer_trf.is_verified = 1 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_rejected = 0
+OR $trfStatus:: varchar = 'Not Verified' AND tracer_trf.is_rejected = 1 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_verified = 0
 OR $trfStatus:: varchar = 'Rejected' AND tracer_trf.is_submitted = 1 AND tracer_trf.is_reject_reason = 1
 OR $trfStatus:: varchar = 'Cancelled' AND tracer_trf.is_submitted = 1 AND tracer_trf.is_cancelled_trf = 1 AND  tracer_trf.is_shortlisted = 0 AND  tracer_trf.is_verified = 0 AND  tracer_trf.is_rejected = 0 AND  tracer_trf.is_reject_reason = 0
               
@@ -1583,8 +1583,8 @@ const downloadBrandTrf = async (values) => {
 		WHEN (tracer_trf.is_submitted = 1 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0) THEN 'Submitted'
     WHEN (tracer_trf.is_submitted = 0 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0) THEN 'Pending'
 		WHEN (tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0) THEN 'Under Testing'
-		WHEN (tracer_trf.is_verified = 1 AND tracer_trf.is_reject_reason = 0) THEN 'Verified'
-		WHEN  (tracer_trf.is_rejected = 1 AND tracer_trf.is_reject_reason = 0) THEN 'Not Verified'
+		WHEN (tracer_trf.is_verified = 1 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_rejected = 0) THEN 'Verified'
+		WHEN  (tracer_trf.is_rejected = 1 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_verified = 0) THEN 'Not Verified'
     WHEN (tracer_trf.is_submitted = 1 AND  tracer_trf.is_reject_reason = 1) THEN 'Rejected'
 		END) as status
 
@@ -1614,10 +1614,10 @@ where tracer_trf.brand_name = (SELECT company_name FROM vw_companies WHERE compa
 )
 AND (    $trfStatus:: varchar is null OR  $trfStatus:: varchar = ''          
 OR $trfStatus:: varchar = 'Submitted' AND tracer_trf.is_submitted = 1  AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_cancelled_trf = 0
-OR $trfStatus:: varchar = 'Pending' AND tracer_trf.is_submitted = 0 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
-OR $trfStatus:: varchar = 'Under Testing' AND tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
-OR $trfStatus:: varchar = 'Verified' AND tracer_trf.is_verified = 1 AND tracer_trf.is_reject_reason = 0
-OR $trfStatus:: varchar = 'Not Verified' AND tracer_trf.is_rejected = 1 AND tracer_trf.is_reject_reason = 0
+OR $trfStatus:: varchar = 'Pending' AND tracer_trf.is_submitted = 0 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_cancelled_trf = 0
+OR $trfStatus:: varchar = 'Under Testing' AND tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_cancelled_trf = 0
+OR $trfStatus:: varchar = 'Verified' AND tracer_trf.is_verified = 1 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_rejected = 0
+OR $trfStatus:: varchar = 'Not Verified' AND tracer_trf.is_rejected = 1 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_verified = 0
 OR $trfStatus:: varchar = 'Rejected' AND tracer_trf.is_submitted = 1 AND tracer_trf.is_reject_reason = 1
 OR $trfStatus:: varchar = 'Cancelled' AND tracer_trf.is_submitted = 1 AND tracer_trf.is_cancelled_trf = 1 AND  tracer_trf.is_shortlisted = 0 AND  tracer_trf.is_verified = 0 AND  tracer_trf.is_rejected = 0 AND  tracer_trf.is_reject_reason = 0
 )
@@ -1666,11 +1666,11 @@ where tracer_trf.brand_name = (SELECT company_name FROM vw_companies WHERE compa
 )
 AND (    $trfStatus:: varchar is null OR  $trfStatus:: varchar = ''          
 OR $trfStatus:: varchar = 'Submitted' AND tracer_trf.is_submitted = 1  AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_cancelled_trf = 0
-OR $trfStatus:: varchar = 'Pending' AND tracer_trf.is_submitted = 0 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
-OR $trfStatus:: varchar = 'Under Testing' AND tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0
-OR $trfStatus:: varchar = 'Verified' AND tracer_trf.is_verified = 1 AND tracer_trf.is_reject_reason = 0
-OR $trfStatus:: varchar = 'Not Verified' AND tracer_trf.is_rejected = 1 AND tracer_trf.is_reject_reason = 0
-OR $trfStatus:: varchar = 'Rejected' AND tracer_trf.is_submitted = 1 AND tracer_trf.is_reject_reason = 1
+OR $trfStatus:: varchar = 'Pending' AND tracer_trf.is_submitted = 0 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_cancelled_trf = 0
+OR $trfStatus:: varchar = 'Under Testing' AND tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_cancelled_trf = 0
+OR $trfStatus:: varchar = 'Verified' AND tracer_trf.is_verified = 1 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_rejected = 0
+OR $trfStatus:: varchar = 'Not Verified' AND tracer_trf.is_rejected = 1 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_verified = 0
+OR $trfStatus:: varchar = 'Rejected' AND tracer_trf.is_submitted = 1 AND tracer_trf.is_reject_reason = 1 AND tracer_trf.is_verified = 0
 OR $trfStatus:: varchar = 'Cancelled' AND tracer_trf.is_submitted = 1 AND tracer_trf.is_cancelled_trf = 1 AND  tracer_trf.is_shortlisted = 0 AND  tracer_trf.is_verified = 0 AND  tracer_trf.is_rejected = 0 AND  tracer_trf.is_reject_reason = 0
               
 )
@@ -1778,11 +1778,12 @@ const downloadTrf = async (values) => {
   ttf.reject_reason_text,
   --ttf.from_date,
   TO_CHAR(ttf.from_date, 'DD-MON-YYYY') as from_date,
+  CASE WHEN u.is_dummy = 'Yes' THEN 'Yes' ELSE 'No' END AS is_dummy_applicant_trf,
   (CASE 
     WHEN (ttf.is_submitted = 1 AND ttf.is_cancelled_trf = 1 AND  ttf.is_shortlisted = 0 AND  ttf.is_verified = 0 AND  ttf.is_rejected = 0 AND  ttf.is_reject_reason = 0) THEN 'Cancelled'
     WHEN (ttf.is_shortlisted = 1 AND ttf.is_verified = 0 AND ttf.is_rejected = 0 AND  ttf.is_reject_reason = 0) THEN 'Shortlisted'
-    WHEN (ttf.is_shortlisted = 1 AND ttf.is_verified = 1 AND ttf.is_rejected = 0 AND  ttf.is_reject_reason = 0) THEN 'Verified'
-    WHEN (ttf.is_shortlisted = 1 AND ttf.is_verified = 0 AND ttf.is_rejected = 1 AND  ttf.is_reject_reason = 0) THEN 'Not Verified'
+    WHEN (ttf.is_verified = 1 AND ttf.is_rejected = 0 AND  ttf.is_reject_reason = 0) THEN 'Verified'
+    WHEN (ttf.is_verified = 0 AND ttf.is_rejected = 1 AND  ttf.is_reject_reason = 0) THEN 'Not Verified'
     WHEN (ttf.is_submitted = 1  AND  ttf.is_reject_reason = 1) THEN 'Rejected'
     ELSE 'Not Shortlisted'
 END) AS status
@@ -1792,6 +1793,8 @@ INNER JOIN vw_companies vwc ON vwc.company_key_id = ttf.company_key_id
 LEFT JOIN product_type pt ON pt.product_type_id = ttf.product_type_id
 -- LEFT JOIN company cc ON cc.company_id = ttf.company_key_id
 left join birla_fibre_list bf ON bf.fibre_name = ttf.birla_fibre
+
+LEFT JOIN users u ON u.user_id = ttf.created_by
 
 WHERE
   ttf.company_key_id IN (SELECT company_key_id FROM vw_companies WHERE is_deleted = 0) AND ttf.is_deleted=0 AND courier_id is not null
@@ -1809,11 +1812,11 @@ WHERE
             OR ttf.brand_name ILIKE concat('%', $searchText :: varchar, '%') 
             )
     AND (    $status:: varchar is null OR $status:: varchar = ''          
-                    OR $status:: varchar = 'Shortlisted' AND ttf.is_shortlisted = 1  AND ttf.is_verified = 0 AND ttf.is_rejected = 0 AND ttf.is_reject_reason = 0
-                    OR $status:: varchar = 'Not Shortlisted' AND ttf.is_shortlisted = 0 AND ttf.is_verified = 0 AND ttf.is_rejected = 0 AND  ttf.is_reject_reason = 0
-                    OR $status:: varchar = 'Under Testing' AND ttf.is_shortlisted = 1 AND ttf.is_verified = 0 AND ttf.is_rejected = 0 AND ttf.is_reject_reason = 0
-                    OR $status:: varchar = 'Verified' AND ttf.is_verified = 1 AND ttf.is_reject_reason = 0
-                    OR $status:: varchar = 'Not Verified' AND ttf.is_rejected = 1 AND ttf.is_reject_reason = 0
+                    OR $status:: varchar = 'Shortlisted' AND ttf.is_shortlisted = 1  AND ttf.is_verified = 0 AND ttf.is_rejected = 0 AND ttf.is_reject_reason = 0 AND ttf.is_cancelled_trf = 0
+                    OR $status:: varchar = 'Not Shortlisted' AND ttf.is_shortlisted = 0 AND ttf.is_verified = 0 AND ttf.is_rejected = 0 AND  ttf.is_reject_reason = 0 AND ttf.is_cancelled_trf = 0
+                    OR $status:: varchar = 'Under Testing' AND ttf.is_shortlisted = 1 AND ttf.is_verified = 0 AND ttf.is_rejected = 0 AND ttf.is_reject_reason = 0 AND ttf.is_cancelled_trf = 0
+                    OR $status:: varchar = 'Verified' AND ttf.is_verified = 1 AND ttf.is_reject_reason = 0 AND ttf.is_rejected = 0
+                    OR $status:: varchar = 'Not Verified' AND ttf.is_rejected = 1 AND ttf.is_reject_reason = 0 AND ttf.is_verified = 0
                     OR $status:: varchar = 'Rejected' AND ttf.is_submitted = 1 AND ttf.is_reject_reason = 1               
                     OR $status:: varchar = 'Cancelled' AND ttf.is_submitted = 1 AND ttf.is_cancelled_trf = 1 AND  ttf.is_shortlisted = 0 AND  ttf.is_verified = 0 AND  ttf.is_rejected = 0 AND  ttf.is_reject_reason = 0
             )
@@ -1878,8 +1881,8 @@ const fetchRecordCountOfDownloadTrf = async (values) => {
     OR $status:: varchar = 'Cancelled' AND ttf.is_submitted = 1 AND ttf.is_cancelled_trf = 1 AND  ttf.is_shortlisted = 0 AND  ttf.is_verified = 0 AND  ttf.is_rejected = 0 AND  ttf.is_reject_reason = 0
     OR $status:: varchar = 'Shortlisted' AND ttf.is_shortlisted = 1  AND ttf.is_verified = 0 AND ttf.is_rejected = 0 AND ttf.is_reject_reason = 0
     OR $status:: varchar = 'Not Shortlisted' AND ttf.is_shortlisted = 0 AND ttf.is_verified = 0 AND ttf.is_rejected = 0 AND  ttf.is_reject_reason = 0
-    OR $status:: varchar = 'Verified' AND ttf.is_verified = 1 AND ttf.is_reject_reason = 0
-    OR $status:: varchar = 'Not Verified' AND ttf.is_rejected = 1 AND ttf.is_reject_reason = 0
+    OR $status:: varchar = 'Verified' AND ttf.is_verified = 1 AND ttf.is_reject_reason = 0 AND ttf.is_rejected = 0
+    OR $status:: varchar = 'Not Verified' AND ttf.is_rejected = 1 AND ttf.is_reject_reason = 0 AND ttf.is_verified = 0
     OR $status:: varchar = 'Rejected' AND ttf.is_submitted = 1 AND ttf.is_reject_reason = 1   
 )
     AND ( $birlaList :: VARCHAR = '' OR  $birlaList :: VARCHAR IS NULL
@@ -2816,7 +2819,7 @@ const checkPlanteName = async (value) => {
   return await sequelize.query(`Select fpm.birla_fibre_id,fpm.plant_id,p.plant_name,fpm.start_date,fpm.end_date from fibre_plant_mapping fpm
   join plant_name p on fpm.plant_id=p.plant_id
   where fpm.birla_fibre_id = $birlaFibreId and fpm.visible_to = $brandType and (fpm.start_date <= $createdDate OR fpm.start_date <= $modifiedDate) AND (fpm.is_active = 1 OR fpm.end_date >= $createdDate OR fpm.end_date >= $modifiedDate) 
-  ORDER BY fpm.start_date desc limit 1`,
+  AND fpm.is_deleted = 0 ORDER BY fpm.start_date desc limit 1`,
 {
   bind: value,
   type: QueryTypes.SELECT

@@ -309,7 +309,7 @@ const downloadIncomingShipments = async (result) => {
   res.push(...temp);
   return res
     .filter((shipment) => getStatus(shipment.status, result.shipmentStatus))
-  
+
     .map((shipment) => new ShipmentDTOMapper().map(shipment));
 };
 
@@ -758,12 +758,12 @@ const receiveShipment = async (results) => {
       if (prod.product_type_id === 1) {
         // IF BLOCK WILL EXECUTE WHEN SPINNER ENTITY WILL RECEIVE THE SHIPMENT - IN THIS CASE SHIPPED PRODUCT IS THE FIBRE NAME .
         const fibreProductIndex = fibreNamesArr.indexOf(prod.product_name);
-          if (fibreProductIndex < 0) {
-            // IF BLOCK WILL RUN IF THE CURRENT FIBRE PRODUCT NAME IS NOT ALREADY PRESENT IN fibreNamesArr, OTHERWISE ELSE WILL RUN
-            // INSERTING FIBRE NAME AND ITS CORRESPONDING TOTAL CONSUMED QUANTITY.
-            fibreNamesArr.push(prod.product_name);
-            fibreQuantitiesArr.push(Number(prod.product_qty));
-          }
+        if (fibreProductIndex < 0) {
+          // IF BLOCK WILL RUN IF THE CURRENT FIBRE PRODUCT NAME IS NOT ALREADY PRESENT IN fibreNamesArr, OTHERWISE ELSE WILL RUN
+          // INSERTING FIBRE NAME AND ITS CORRESPONDING TOTAL CONSUMED QUANTITY.
+          fibreNamesArr.push(prod.product_name);
+          fibreQuantitiesArr.push(Number(prod.product_qty));
+        }
         const fibreIndex = birlaFibreNamesArr.indexOf(prod.birla_fibre_name);
         if (fibreIndex < 0) {
           // IF BLOCK WILL RUN IF THE CURRENT FIBRE PRODUCT NAME IS NOT ALREADY PRESENT IN birlaFibreNamesArr, OTHERWISE ELSE WILL RUN
@@ -913,7 +913,7 @@ const receiveShipment = async (results) => {
         parseInt(_shipmentProductQuantity[i]?.product_qty_received)
       ) {
         orderFulfillStatus = 1;
-         console.log("INSIDE IF", orderFulfillStatus)
+        console.log("INSIDE IF", orderFulfillStatus)
         // console.log("PRODUCT ID IF", _orderProductQuantity[i].product_id)
       } else {
         orderFulfillStatus = 0;
@@ -938,37 +938,37 @@ const receiveShipment = async (results) => {
       const totalReceive = await shipmentDAO.checkTotalReceiveQty({
         orderId: orderId,
       });
-       console.log("totalReceive ",totalReceive )
-       let newStatus = 0
+      // console.log("totalReceive ", totalReceive)
+      let newStatus = 0
       if (totalReceive.length > 0) {
         for (let i = 0; i < _orderProductQuantity.length; i++) {
           // console.log(parseInt(_orderProductQuantity[i].product_qty) <=parseInt(totalReceive[i]?.product_qty_received), "totalReceive2 ",_orderProductQuantity[i].product_qty , totalReceive[i].product_qty_received )
-          
-          console.log('inside loop', _orderProductQuantity.length, i)
+
+          // console.log('inside loop', _orderProductQuantity.length, i)
           if (
             parseInt(_orderProductQuantity[i].product_qty) <=
             parseInt(totalReceive[i]?.product_qty_received)
           ) {
-            console.log('qty1',parseInt(_orderProductQuantity[i].product_qty))
-            console.log('qty2',parseInt(totalReceive[i]?.product_qty_received))
-            await shipmentDAO.updateFulfilledOrderProduct(orderId,_orderProductQuantity[i].product_id, t);
+            // console.log('qty1', parseInt(_orderProductQuantity[i].product_qty))
+            // console.log('qty2', parseInt(totalReceive[i]?.product_qty_received))
+            await shipmentDAO.updateFulfilledOrderProduct(orderId, _orderProductQuantity[i].product_id, t);
             orderFulfillStatus = 1;
           } else {
-           // console.log('qty3',parseInt(_shipmentProductQuantity[i].product_qty))
-          //  console.log('qty4',parseInt(_shipmentProductQuantity[i]?.product_qty_received))
-           // console.log('qty5',parseInt(_shipmentProductQuantity[i]?.product_id))
+            // console.log('qty3',parseInt(_shipmentProductQuantity[i].product_qty))
+            //  console.log('qty4',parseInt(_shipmentProductQuantity[i]?.product_qty_received))
+            // console.log('qty5',parseInt(_shipmentProductQuantity[i]?.product_id))
 
             const PartiallyQtyLeft = parseInt(_shipmentProductQuantity[i]?.product_qty) - parseInt(_shipmentProductQuantity[i]?.product_qty_received)
-            console.log('PartiallyQtyLeft',PartiallyQtyLeft)
-            if(parseInt(_shipmentProductQuantity[i]?.product_qty_received) < parseInt(_shipmentProductQuantity[i]?.product_qty)) {
-            await shipmentDAO.revertConsumedProductQuantitiesForPartillayCase(results.shipmentId,PartiallyQtyLeft,parseInt(_shipmentProductQuantity[i]?.product_qty),_shipmentProductQuantity[i]?.shipment_product_id, t);
+            // console.log('PartiallyQtyLeft', PartiallyQtyLeft)
+            if (parseInt(_shipmentProductQuantity[i]?.product_qty_received) < parseInt(_shipmentProductQuantity[i]?.product_qty)) {
+              await shipmentDAO.revertConsumedProductQuantitiesForPartillayCase(results.shipmentId, PartiallyQtyLeft, parseInt(_shipmentProductQuantity[i]?.product_qty), _shipmentProductQuantity[i]?.shipment_product_id, t);
             }
             orderFulfillStatus = 0;
             newStatus = 1
-           // break;
+            // break;
           }
         }
-        if(newStatus == 1) { orderFulfillStatus = 0 }
+        if (newStatus == 1) { orderFulfillStatus = 0 }
         if (orderFulfillStatus == 1) {
           // console.log("INSIDE UPDATE 604", orderFulfillStatus)
           await shipmentDAO.updateOrderStatusToFulfilledFromOrderId(orderId, t);
@@ -1144,30 +1144,30 @@ const cancelShipmentServices = async (value) => {
   const cancelReason = value.reason;
   const shipmentId = value.shipmentId;
   // cancel shipment from shipment table 
-  try{ 
-  await sequelize.transaction(async (t) => {
-  const checkExist = await shipmentDAO.cancelShipment({
-    cancelReason,
-    userId,
-    shipmentId,
-  }, t);
+  try {
+    await sequelize.transaction(async (t) => {
+      const checkExist = await shipmentDAO.cancelShipment({
+        cancelReason,
+        userId,
+        shipmentId,
+      }, t);
 
-  if (checkExist == 1) {
-    // if shipment is shipped and cancelled then we need to add back stock to supplier raw stock for making further shipment
-    const isShipmentPlaced = await shipmentDAO.getShipmentPlacedVal({
-      shipmentId,
-    }, t);
+      if (checkExist == 1) {
+        // if shipment is shipped and cancelled then we need to add back stock to supplier raw stock for making further shipment
+        const isShipmentPlaced = await shipmentDAO.getShipmentPlacedVal({
+          shipmentId,
+        }, t);
 
-    if (isShipmentPlaced == 1) {
-      await shipmentDAO.revertConsumedProductQuantities(shipmentId, t)
-    }
+        if (isShipmentPlaced == 1) {
+          await shipmentDAO.revertConsumedProductQuantities(shipmentId, t)
+        }
+      }
+    });
   }
-  });
-}
-catch (error) {
-  console.log("Rolling back", error);
-}
-return 1;
+  catch (error) {
+    console.log("Rolling back", error);
+  }
+  return 1;
 };
 
 const rejectShipmentServices = async (value) => {
@@ -1178,21 +1178,21 @@ const rejectShipmentServices = async (value) => {
   // reject shipment from shipment table
   await sequelize.transaction(async (t) => {
     const checkExist = await shipmentDAO.rejectShipment({
-    cancelReason,
-    userId,
-    shipmentId,
-  }, t);
-
-  if (checkExist == 1) {
-    // if shipment is shipped and rejected then we need to add back stock to supplier raw stock for making further shipment
-    const isShipmentPlaced = await shipmentDAO.getShipmentPlacedVal({
+      cancelReason,
+      userId,
       shipmentId,
     }, t);
 
-    if (isShipmentPlaced == 1) {
-      await shipmentDAO.revertConsumedProductQuantities(shipmentId, t)
+    if (checkExist == 1) {
+      // if shipment is shipped and rejected then we need to add back stock to supplier raw stock for making further shipment
+      const isShipmentPlaced = await shipmentDAO.getShipmentPlacedVal({
+        shipmentId,
+      }, t);
+
+      if (isShipmentPlaced == 1) {
+        await shipmentDAO.revertConsumedProductQuantities(shipmentId, t)
+      }
     }
-  }
   });
   return 1;
 };
@@ -1388,22 +1388,22 @@ const placeShipmentServices = async (value) => {
             }
             // To throw an error if lot is not present for all birla fibres present in shipment product
             let isAllBirlafibrePresent = checkFibres(product.birla_fibre_name, product.consumed_birla_fibre_name);
-            if(!isAllBirlafibrePresent){
+            if (!isAllBirlafibrePresent) {
               errorsMap.set(product["shipment_product_id"], {
                 shipmentProductId: product["shipment_product_id"],
                 errorMessage: 'Please attach atleast one lot in Consumed Product for each birla fibre present in the shipment Product.'
-              }); errorCount++;   
+              }); errorCount++;
             }
 
-              // To throw an error if lot is present for a birla fibres which is not present in shipment product. - THIS CAN BE A CASE FOR HISTORIC OPEN SHIPMENTS
+            // To throw an error if lot is present for a birla fibres which is not present in shipment product. - THIS CAN BE A CASE FOR HISTORIC OPEN SHIPMENTS
             let isAllStocksPermissible = verifyFibres(product.birla_fibre_name, product.consumed_birla_fibre_name);
-            if(!isAllStocksPermissible){
+            if (!isAllStocksPermissible) {
               errorsMap.set(product["shipment_product_id"], {
                 shipmentProductId: product["shipment_product_id"],
                 errorMessage: 'One or more stock lots contain a non-permissible Birla Fibre name. Please review and delete the incorrect entries to proceed.'
               });
 
-              errorCount++;   
+              errorCount++;
             }
             // console.log(product.total_consumed_qty < minQty || product.total_consumed_qty > maxQty, "product.total_consumed_qty < minQty || product.total_consumed_qty > maxQty")
             // console.log(product.total_consumed_qty, minQty, maxQty, "max min qty")
@@ -1872,11 +1872,11 @@ const getShipmentTraceForAssetIdService = async (value) => {
         //var shpIds = resultShip[k].shipment_id;
         shpIds.push(resultShip[k].shipment_id);
 
-       
+
       }
     }
 
-    
+
 
     console.log('shpIds', shpIds)
 
@@ -1899,7 +1899,7 @@ const getShipmentTraceForAssetIdService = async (value) => {
       if (data1.length > 0) {
         var oldVal = oldVal.concat(shpIds);
 
-      //  console.log('oldVal', oldVal)
+        //  console.log('oldVal', oldVal)
 
         var shpIds = new Array();
 
@@ -1912,11 +1912,11 @@ const getShipmentTraceForAssetIdService = async (value) => {
 
             let shipIdsCount = oldVal.filter(item => item === data1[i].consume_shipment_id).length;
             console.log('shipIdsCount',shipIdsCount)
-    
+
               if(shipIdsCount > 20 ){
-                bRunLoop = 0;
-              }
-           
+              bRunLoop = 0;
+            }
+
           }
         }
 
@@ -2125,44 +2125,44 @@ const getShipmentIdTraceService = async (value) => {
     if (resultShip.length > 0) {
       for (var k = 0; k < resultShip.length; k++) {
         //var shpIds = resultShip[k].shipment_id;
-       
+
         shpIds.push(resultShip[k].shipment_id);
-   
 
-      let bRunLoop = 1;
 
-      while (bRunLoop === 1) {
+        let bRunLoop = 1;
 
-      console.log(' shpIds[0]', shpIds[0])
+        while (bRunLoop === 1) {
 
-        for(var j=0;j<shpIds.length;j++) {
-        const data1 = await shipmentDAO.getCompanyTypeWithShipmentId({
-          shipmentId: shpIds[j],
-        });
+          console.log(' shpIds[0]', shpIds[0])
 
-      console.log("data1", data1);
-
-         
-      if (data1 === "Birla Cellulose") {
-
-            var fibreProductName = await shipmentDAO.getFibreProductName({
+          for (var j = 0; j < shpIds.length; j++) {
+            const data1 = await shipmentDAO.getCompanyTypeWithShipmentId({
               shipmentId: shpIds[j],
             });
 
-            var productName = await shipmentDAO.getProductName({
-              productId: resultShip[k].product_id,
-            });
+            console.log("data1", data1);
+
+
+            if (data1 === "Birla Cellulose") {
+
+              var fibreProductName = await shipmentDAO.getFibreProductName({
+                shipmentId: shpIds[j],
+              });
+
+              var productName = await shipmentDAO.getProductName({
+                productId: resultShip[k].product_id,
+              });
 
 
 
-            console.log('we here Birla Cellulose')
-            
+              console.log('we here Birla Cellulose')
 
 
 
-          for (var i = 0; i < fibreProductName.length; i++) {
 
-            var obj = {};
+              for (var i = 0; i < fibreProductName.length; i++) {
+
+                var obj = {};
                 obj["shipmentId"] = value.shipmentId;
                 obj["shipmentProductId"] = resultShip[k].shipment_product_id;
                 obj["productName"] = productName;
@@ -2171,78 +2171,78 @@ const getShipmentIdTraceService = async (value) => {
                 obj['invoiceNumberOfFibreProduct'] = fibreProductName[i].invoice_number;
                 oldVal.push(obj)
 
-          }
+              }
 
-      
-        if(j == shpIds.length - 1){
-            bRunLoop = 0;
-            shpIds.length = 0
-        }
 
-      }else{
-        
-        var resultShip1 = await shipmentDAO.getViewShipmentsIdsForNotCompleted({
-          shipmentId: shpIds[j],
-        });
+              if (j == shpIds.length - 1) {
+                bRunLoop = 0;
+                shpIds.length = 0
+              }
+
+            } else {
+
+              var resultShip1 = await shipmentDAO.getViewShipmentsIdsForNotCompleted({
+                shipmentId: shpIds[j],
+              });
 
         console.log('resultShip1',resultShip1)
 
-        shpIds.length = 0
+              shpIds.length = 0
 
-        if (resultShip1.length > 0) {
-          console.log('Anil1', shpIds)      
-  
-            for (var i = 0; i < resultShip1.length; i++) {
-             // console.log(data1[0].consume_shipment_id)
-              if (resultShip1[i].shipment_id != null) {
-                // shpIds = data1[i].consume_shipment_id
-    
-                shpIds.push(resultShip1[i].shipment_id);
+              if (resultShip1.length > 0) {
+                console.log('Anil1', shpIds)
+
+                for (var i = 0; i < resultShip1.length; i++) {
+                  // console.log(data1[0].consume_shipment_id)
+                  if (resultShip1[i].shipment_id != null) {
+                    // shpIds = data1[i].consume_shipment_id
+
+                    shpIds.push(resultShip1[i].shipment_id);
+                  }
+                }
+
+              } else {
+                bRunLoop = 0;
+
               }
+
             }
+          }
 
-        }else{
-          bRunLoop = 0;
-
-         }
+        }
 
       }
-    }
 
     }
-
-  }
-
-}  
 
   }
 
   let groupedData = {};
 
 
-oldVal.forEach(item => {
-    const key = item.shipmentProductId; 
-      if (!groupedData[key]) {
-        groupedData[key] = {
-            shipmentId: item.shipmentId,
-            shipmentProductId: item.shipmentProductId,
-            productName: item.productName,
-            fibre_shipment_id: item.fibre_shipment_id,
-            FibreProductNames: [],
-            invoiceNumberOfFibreProduct: []//item.invoiceNumberOfFibreProduct
-        };
-     }
-   
-          groupedData[key].FibreProductNames.push(item.FibreProductNames);
-          groupedData[key].invoiceNumberOfFibreProduct.push(item.invoiceNumberOfFibreProduct);
-    });
-
-    let finalResult = Object.values(groupedData).map(obj => {
-      return {
-          ...obj,
-          FibreProductNames: [...new Set(obj.FibreProductNames)].join(', '),
-          invoiceNumberOfFibreProduct: [...new Set(obj.invoiceNumberOfFibreProduct)].join(', ')
+  oldVal.forEach(item => {
+    const key = item.shipmentProductId;
+    if (!groupedData[key]) {
+      groupedData[key] = {
+        shipmentId: item.shipmentId,
+        shipmentProductId: item.shipmentProductId,
+        productName: item.productName,
+        fibre_shipment_id: item.fibre_shipment_id,
+        FibreProductNames: [],
+        invoiceNumberOfFibreProduct: []//item.invoiceNumberOfFibreProduct
       };
+    }
+
+    groupedData[key].FibreProductNames.push(item.FibreProductNames);
+    groupedData[key].invoiceNumberOfFibreProduct.push(item.invoiceNumberOfFibreProduct);
+  });
+
+  let finalResult = Object.values(groupedData).map(obj => {
+    return {
+      ...obj,
+      FibreProductNames: [...new Set(obj.FibreProductNames)].join(', '),
+      invoiceNumberOfFibreProduct: [...new Set(obj.invoiceNumberOfFibreProduct)].join(', ')
+    };
   });
 
   return finalResult
@@ -2399,14 +2399,13 @@ const uploadProductServices = async (value, companyId, userId) => {
           errors.push({ err_message });
         } else {
           await shipmentDAO.insertProduct({
-            productName: data1[i].product_name.trim(),
+            productName: data1[i].product_name,
             product_description: data1[i].product_description,
             product_categorytype_id: getProductCategoryTypeId,
             product_uom: data1[i].product_unit,
             product_classification: data1[i].product_classification,
             count_value: data1[i].product_count_value,
             birla_fibre_name: data1[i].product_birla_fibre_name,
-            blend_percentage: data1[i].blend_percentage,
             userId: userId,
           });
         }
@@ -3629,6 +3628,7 @@ const validateShipmentLotExistenceServices = async (value) => {
   }
 };
 
+// SERVICE TO GET AUDIT TRAIL CHAIN
 const getShipmentIdByAssetsIdServices = async (value) => {
   // if (process.env.CORS_DOMAIN == 'https://green-grass-0b66f3e00.5.azurestaticapps.net') {
   //   const result = await shipmentDAO.getShipmentIdByAssetsId(value);
@@ -3779,24 +3779,109 @@ const getShipmentIdByAssetsIdServices = async (value) => {
   //     return ['shipmentTrace', shipments]
   //   }
   // } else {
-    try {
-      // CHECK IF THE DATA EXISTS IS BLOCKCHAIN
+  try {
+    // CHECK IF THE DATA EXISTS IS BLOCKCHAIN
     //  const blockResult = await AuditTrailDAO.getAllAuditTrailDataFromBlockchain(value.assetsId)
     //  console.log("BLOCK RESULT ---> ", blockResult)
 
-      const result = await shipmentDAO.getShipmentIdByAssetsId(value);
+    const result = await shipmentDAO.getShipmentIdByAssetsId(value);
 
-      // CHECK IF THE SHIPMENT IDs ARE SAME IN BOTH CASE 
-      // OPTIONAL
-      if (result.length > 0) {
-        // if (result.length > 0) {
-        const shipmentId = result[0].shipment_id;
+    // CHECK IF THE SHIPMENT IDs ARE SAME IN BOTH CASE 
+    // OPTIONAL
+    if (result.length > 0) {
+      // if (result.length > 0) {
+      const shipmentId = result[0].shipment_id;
 
-        const shipmentTraceData = await getShipmentTraceForAssetIdService({ shipmentId: shipmentId });
+      const shipmentTraceData = await getShipmentTraceForAssetIdService({ shipmentId: shipmentId });
 
-        const shipmentMap = new Map();
-        shipmentTraceData.map((shipment) => {
-          const {
+      let forests = [], pulps = [], birlaFibreProductNames = [];
+      const shipmentMap = new Map();
+      shipmentTraceData.map((shipment) => {
+        const {
+          shipment_id,
+          asset_id,
+          invoice_number,
+          invoice_date,
+          shipment_transport_mode,
+          seller_company_key_id,
+          seller_company_name,
+          seller_company_type_name,
+          buyer_company_key_id,
+          buyer_company_name,
+          buyer_company_type_name,
+          seller_company_bu_id,
+          seller_company_bu_name,
+          buyer_company_bu_id,
+          buyer_company_bu_name,
+          shipment_date,
+          received_date,
+          order_id,
+          order_number,
+          order_created_date,
+          product_id,
+          product_name,
+          product_description,
+          product_qty,
+          product_qty_received,
+          product_uom,
+          blend_percentage,
+          consume_product_name,
+          consume_product_qty,
+          consume_product_uom,
+          fibre_product_names,
+          fibre_product_qty_per_unit,
+          birla_fibre_names,
+          birla_fibre_qty_per_unit,
+          modified_date,
+          owner,
+          seller_lat,
+          seller_lng,
+          buyer_lat,
+          buyer_lng,
+          certificate,
+          seller_state,
+          seller_city,
+          seller_country,
+          buyer_state,
+          buyer_city,
+          buyer_country,
+        } = shipment;
+        if (shipmentMap.has(shipment_id)) {
+          const existingProductIndex = shipmentMap.get(shipment_id).products.findIndex(p => p.product_id === product_id);
+          if (existingProductIndex !== -1) {
+            // Product exists, insert the consumed product details into the stocks array
+            shipmentMap.get(shipment_id).products[existingProductIndex].stocks.push({
+              consume_product_name,
+              consume_product_qty,
+              consume_product_uom,
+            });
+          } else {
+            // Product does not exist, insert the product with lot details
+            shipmentMap.get(shipment_id).products.push({
+              product_id,
+              product_name,
+              product_description,
+              product_qty,
+              product_qty_received,
+              product_uom,
+              blend_percentage,
+              fibre_product_names,
+              fibre_product_qty_per_unit,
+              birla_fibre_names,
+              birla_fibre_qty_per_unit,
+              stocks: [{
+                consume_product_name,
+                consume_product_qty,
+                consume_product_uom,
+              }]
+            });
+            // Insert the Birla Cellulose unit details with Product name in birlaFibreProductNames
+          if (seller_company_type_name === 'Birla Cellulose') {
+            birlaFibreProductNames[birlaFibreProductNames.length - 1].product.push(product_name)
+          }
+        }
+        } else {
+          shipmentMap.set(shipment_id, {
             shipment_id,
             asset_id,
             invoice_number,
@@ -3817,20 +3902,6 @@ const getShipmentIdByAssetsIdServices = async (value) => {
             order_id,
             order_number,
             order_created_date,
-            product_id,
-            product_name,
-            product_description,
-            product_qty,
-            product_qty_received,
-            product_uom,
-            blend_percentage,
-            consume_product_name,
-            consume_product_qty,
-            consume_product_uom,
-            fibre_product_names,
-            fibre_product_qty_per_unit,
-            birla_fibre_names,
-            birla_fibre_qty_per_unit,
             modified_date,
             owner,
             seller_lat,
@@ -3844,110 +3915,132 @@ const getShipmentIdByAssetsIdServices = async (value) => {
             buyer_state,
             buyer_city,
             buyer_country,
-          } = shipment;
-          if (shipmentMap.has(shipment_id)) {
-            const existingProductIndex = shipmentMap.get(shipment_id).products.findIndex(p => p.product_id === product_id);
-            if (existingProductIndex !== -1) {
-              // Product exists, insert the consumed product details into the stocks array
-              shipmentMap.get(shipment_id).products[existingProductIndex].stocks.push({
+            products: [{
+              product_id,
+              product_name,
+              product_description,
+              product_qty,
+              product_qty_received,
+              product_uom,
+              blend_percentage,
+              fibre_product_names,
+              fibre_product_qty_per_unit,
+              birla_fibre_names,
+              birla_fibre_qty_per_unit,
+              stocks: [{
                 consume_product_name,
                 consume_product_qty,
                 consume_product_uom,
-              });
-            } else {
-              // Product does not exist, insert the product with lot details
-              shipmentMap.get(shipment_id).products.push({
-                product_id,
-                product_name,
-                product_description,
-                product_qty,
-                product_qty_received,
-                product_uom,
-                blend_percentage,
-                fibre_product_names,
-                fibre_product_qty_per_unit,
-                birla_fibre_names,
-                birla_fibre_qty_per_unit,
-                stocks: [{
-                  consume_product_name,
-                  consume_product_qty,
-                  consume_product_uom,
-                }]
-              });
-            }
-          } else {
-            shipmentMap.set(shipment_id, {
-              shipment_id,
-              asset_id,
-              invoice_number,
-              invoice_date,
-              shipment_transport_mode,
-              seller_company_key_id,
-              seller_company_name,
-              seller_company_type_name,
-              buyer_company_key_id,
-              buyer_company_name,
-              buyer_company_type_name,
-              seller_company_bu_id,
-              seller_company_bu_name,
-              buyer_company_bu_id,
-              buyer_company_bu_name,
-              shipment_date,
-              received_date,
-              order_id,
-              order_number,
-              order_created_date,
-              modified_date,
-              owner,
-              seller_lat,
-              seller_lng,
-              buyer_lat,
-              buyer_lng,
-              certificate,
-              seller_state,
-              seller_city,
-              seller_country,
-              buyer_state,
-              buyer_city,
-              buyer_country,
-              products: [{
-                product_id,
-                product_name,
-                product_description,
-                product_qty,
-                product_qty_received,
-                product_uom,
-                blend_percentage,
-                fibre_product_names,
-                fibre_product_qty_per_unit,
-                birla_fibre_names,
-                birla_fibre_qty_per_unit,
-                stocks: [{
-                  consume_product_name,
-                  consume_product_qty,
-                  consume_product_uom,
-                }]
               }]
+            }]
+          });
+          if (seller_company_type_name === 'Birla Cellulose') {
+            birlaFibreProductNames.push({
+              buyer_city: seller_city,
+              buyer_state: seller_state,
+              buyer_country: seller_country,
+              buyer_lat: seller_lat,
+              buyer_lng: seller_lng,
+              buyer_company_key_id: seller_company_key_id,
+              buyer_company_type_name: seller_company_type_name,
+              buyer_company_name: seller_company_name,
+              shipment_date,
+              product: [product_name]
             });
           }
-        })
-        const shipments = Array.from(shipmentMap.values())
-        return ['shipmentTrace', shipments]
-      }
-      else {
-        const orders = await orderServices.getOrderTraceService({ orderId: value.orderId });
-        return ['orderTrace', orders]
-      }
+        }
+      })
+      // console.log("birlaFibreProductNames", birlaFibreProductNames);
+      // console.log("shipmentMap", shipmentMap)
+
+const shipments = Array.from(shipmentMap.values());
+
+await Promise.all(
+  birlaFibreProductNames.map(async (item) => {
+    const shipmentDate = item.shipment_date;
+    const birlaFibreIds = await shipmentDAO.getBirlaFibreIdsByProductNames(item.product);
+    if(birlaFibreIds?.length > 0){
+    const pulpDetails = await shipmentDAO.getPulpsByBirlaFibreIds(birlaFibreIds, shipmentDate); // To get all the Pulps mapped against the Birla Fibre Names present in the products.
+    // Loop to append the pulp unit data
+    pulpDetails.forEach(pulp => {
+      pulps.push({
+        buyer_city: item.buyer_city,
+        buyer_state: item.buyer_state,
+        buyer_country: item.buyer_country,
+        buyer_lat: item.buyer_lat,
+        buyer_lng: item.buyer_lng,
+        buyer_company_type_name: item.buyer_company_type_name,
+        buyer_company_key_id: item.buyer_company_key_id,
+        buyer_company_name: item.buyer_company_name,
+        shipment_date: item.shipment_date,
+        seller_city: pulp.city,
+        seller_state: pulp.state,
+        seller_country: pulp.country,
+        seller_lat: pulp.latitude,
+        seller_lng: pulp.longitude,
+        seller_company_name: pulp.pulp_name,
+        seller_company_key_id: pulp.pulp_id,
+        seller_company_type_name: pulp.entity_type
+      });
+    });
+  }
+  })
+);
+
+if(pulps?.length > 0){
+await Promise.all(
+  pulps.map(async (pulp) => {
+    const shipmentDate = pulp.shipment_date;
+    const forestdetails = await shipmentDAO.getForestsByPulpId(pulp.seller_company_key_id, shipmentDate); // To get all the Forests mapped against the Pulp.
+    // Loop to append the forest unit data
+    forestdetails.forEach(forest => {
+      forests.push({
+        buyer_city: pulp.seller_city,
+        buyer_state: pulp.seller_state,
+        buyer_country: pulp.seller_country,
+        buyer_lat: pulp.seller_lat,
+        buyer_lng: pulp.seller_lng,
+        buyer_company_type_name: pulp.seller_company_type_name,
+        buyer_company_key_id: pulp.seller_company_key_id,
+        buyer_company_name: pulp.seller_company_name,
+        shipment_date: pulp.shipment_date,
+        seller_city: forest.city,
+        seller_state: forest.state,
+        seller_country: forest.country,
+        seller_lat: forest.latitude,
+        seller_lng: forest.longitude,
+        seller_company_name: forest.forest_name,
+        seller_company_key_id: forest.forest_id,
+        seller_company_type_name: "Forest"
+      });
+    });
+  })
+);
+}
+
+if(pulps?.length > 0){
+  shipments.push(...pulps);
+}
+if(forests?.length > 0){
+  shipments.push(...forests);
+}
+
+      return ['shipmentTrace', shipments]
     }
-    // else {
-    //   // throw new APIError(httpStatus.NOT_FOUND, "Shipment Id not Found ");
-    //   const orders = await orderServices.getOrderTraceService({ orderId: value.orderId });
-    //   return ['orderTrace', orders]
-    // }
-    catch (err) {
+    else {
       const orders = await orderServices.getOrderTraceService({ orderId: value.orderId });
       return ['orderTrace', orders]
     }
+  }
+  // else {
+  //   // throw new APIError(httpStatus.NOT_FOUND, "Shipment Id not Found ");
+  //   const orders = await orderServices.getOrderTraceService({ orderId: value.orderId });
+  //   return ['orderTrace', orders]
+  // }
+  catch (err) { 
+    const orders = await orderServices.getOrderTraceService({ orderId: value.orderId });
+    return ['orderTrace', orders]
+  }
   // }
 }
 
@@ -4156,26 +4249,26 @@ const uploadShipmentQADocument = async (value) => {
 const revertStockCancelShipments = async () => {
   const shipped = await shipmentDAO.getShippedShipments();
   if (shipped.length > 0) {
- await sequelize.transaction(async (t) => {
-    for (let i = 0; i < shipped.length; i++) {
+    await sequelize.transaction(async (t) => {
+      for (let i = 0; i < shipped.length; i++) {
 
-      const shipmentId = shipped[i].shipment_id;
+        const shipmentId = shipped[i].shipment_id;
 
-      console.log('shippedId', shipmentId)
+        console.log('shippedId', shipmentId)
 
-      const checkExist = await shipmentDAO.cancelShipment({
+        const checkExist = await shipmentDAO.cancelShipment({
         cancelReason: 'Discrepancy in Blend percentage. Write to gt.support@adityabirla.com for assistance.',
-        userId: 1,
-        shipmentId: shipmentId,
-      }, t);
-      if (checkExist == 1) {
-        // if shipment is shipped and cancelled then we need to add back stock to supplier raw stock
-        // for making further shipment
-        await shipmentDAO.revertConsumedProductQuantities(shipmentId, t)
+          userId: 1,
+          shipmentId: shipmentId,
+        }, t);
+        if (checkExist == 1) {
+          // if shipment is shipped and cancelled then we need to add back stock to supplier raw stock
+          // for making further shipment
+          await shipmentDAO.revertConsumedProductQuantities(shipmentId, t)
+        }
       }
-    }
-  })
-}
+    })
+  }
 }
 
 
@@ -4302,10 +4395,10 @@ const registerShipmentsForblockChain = async (value) => {
 
 
   const shipments = Array.from(shipmentMap.values())
-  console.log('shipmentIdVal',shipments ) 
+  // console.log('shipmentIdVal', shipments)
   const shipmentIdVal = shipments[0].shipment_id
   const assetIdVal = shipments[0].asset_id
-   console.log('assetIdVal23',assetIdVal ) 
+  // console.log('assetIdVal23', assetIdVal)
   if (assetIdVal !== '' && assetIdVal != null) {
 
     const obj = { shipment_id: shipmentIdVal, asset_id: assetIdVal, shipment: shipments };
@@ -4318,7 +4411,7 @@ const registerShipmentsForblockChain = async (value) => {
     //console.log('blockchainPayload',obj2 ) 
     const auditResult = await AuditTrailDAO.registerShipmentOnBlockchain(obj2)
     console.log('blockchainPayload', auditResult)
-   // throw new APIError(httpStatus.SERVICE_UNAVAILABLE, `Blockchain Error: Please contact GreenTrack support at "gt.support@adityabirla.com"`);
+    // throw new APIError(httpStatus.SERVICE_UNAVAILABLE, `Blockchain Error: Please contact GreenTrack support at "gt.support@adityabirla.com"`);
     if (auditResult.status != 200) {
       //throw new APIError(httpStatus.SERVICE_UNAVAILABLE, `Blockchain Error: Please contact GreenTrack support at "gt.support@adityabirla.com"`);
     }
@@ -4702,88 +4795,88 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId, isDumm
                     productName: consumed_product,
                   });
                   let consumedproductTypeId = consumedProductData?.product_type_id
-                  if(shipmentProductTypeId === consumedproductTypeId && shipmentProductTypeId === 5){
+                  if (shipmentProductTypeId === consumedproductTypeId && shipmentProductTypeId === 5) {
                     selectedProcess = availableProcess[0];
-                  } else if(shipmentProduct?.product_type_id === consumedproductTypeId){
+                  } else if (shipmentProduct?.product_type_id === consumedproductTypeId) {
                     selectedProcess = availableProcess[1];
-                  } else{
+                  } else {
                     err_message = `Row no # ${rowCount} `;
                     let missingProcesses = [], is_error = false;
                     // console.log("min", minProcessLossWoven, "max", maxProcessLossWoven)
                     // console.log("minKnit", minProcessLossKnits, "max", maxProcessLossKnits)
-                    while (shipmentProductTypeId > consumedproductTypeId) { 
-                      selectedProcess.push(availableProcess[shipmentProductTypeId]); 
+                    while (shipmentProductTypeId > consumedproductTypeId) {
+                      selectedProcess.push(availableProcess[shipmentProductTypeId]);
                       // TO VALIDATE PROCESS LOSS FIELDS AS APPLICABLE.
-                      switch(availableProcess[shipmentProductTypeId]){
+                      switch (availableProcess[shipmentProductTypeId]) {
                         case "GM":
-                          if(process_loss_garmenter === ''){
+                          if (process_loss_garmenter === '') {
                             missingProcesses.push("Process Loss Garment Maker(%)");
                           } else {
-                            if(shipmentProduct?.product_classification === 'Woven'){
-                              if(process_loss_garmenter < minProcessLossWoven['Designing'] || process_loss_garmenter > maxProcessLossWoven['Designing']){
+                            if (shipmentProduct?.product_classification === 'Woven') {
+                              if (process_loss_garmenter < minProcessLossWoven['Designing'] || process_loss_garmenter > maxProcessLossWoven['Designing']) {
                                 err_message = err_message + `Process Loss Garment Maker(%) must be between ${minProcessLossWoven['Designing']} and ${maxProcessLossWoven['Designing']}`;
                                 is_error = true;
                               }
-                            } else{
-                              if(process_loss_garmenter < minProcessLossKnits['Designing'] || process_loss_garmenter > maxProcessLossKnits['Designing']){
+                            } else {
+                              if (process_loss_garmenter < minProcessLossKnits['Designing'] || process_loss_garmenter > maxProcessLossKnits['Designing']) {
                                 err_message = err_message + `Process Loss Garment Maker(%) must be between ${minProcessLossKnits['Designing']} and ${maxProcessLossKnits['Designing']}`
                                 is_error = true;
                               }
-                            }                           
+                            }
                           }
                           break;
                         case "FFM":
-                          if(process_loss_ffm === ''){
+                          if (process_loss_ffm === '') {
                             missingProcesses.push("Process Loss Finished Fabric Manufacturer(%)");
                           } else {
-                            if(shipmentProduct?.product_classification === 'Woven'){
-                              if(process_loss_ffm < minProcessLossWoven['Processing'] || process_loss_ffm > maxProcessLossWoven['Processing']){
-                                err_message = err_message + `, Process Loss Finished Fabric Manufacturer (%) must be between ${minProcessLossWoven['Processing']} and ${maxProcessLossWoven['Processing']}`;  
+                            if (shipmentProduct?.product_classification === 'Woven') {
+                              if (process_loss_ffm < minProcessLossWoven['Processing'] || process_loss_ffm > maxProcessLossWoven['Processing']) {
+                                err_message = err_message + `, Process Loss Finished Fabric Manufacturer (%) must be between ${minProcessLossWoven['Processing']} and ${maxProcessLossWoven['Processing']}`;
                                 is_error = true;
                               }
-                            } else{
-                              if(process_loss_ffm < minProcessLossKnits['Processing'] || process_loss_ffm > maxProcessLossKnits['Processing']){
-                                err_message = err_message + `, Process Loss Finished Fabric Manufacturer (%) must be between ${minProcessLossKnits['Processing']} and ${maxProcessLossKnits['Processing']}` 
+                            } else {
+                              if (process_loss_ffm < minProcessLossKnits['Processing'] || process_loss_ffm > maxProcessLossKnits['Processing']) {
+                                err_message = err_message + `, Process Loss Finished Fabric Manufacturer (%) must be between ${minProcessLossKnits['Processing']} and ${maxProcessLossKnits['Processing']}`
                                 is_error = true;
                               }
-                            }                            
+                            }
                           }
                           break;
                         case "GFM":
-                          if(process_loss_gfm === ''){
+                          if (process_loss_gfm === '') {
                             missingProcesses.push("Process Loss Greige Fabric Manufacturer (%)");
                           } else {
-                            if(shipmentProduct?.product_classification === 'Woven'){
-                              if(process_loss_gfm < minProcessLossWoven['Yarning'] || process_loss_gfm > maxProcessLossWoven['Yarning']){
+                            if (shipmentProduct?.product_classification === 'Woven') {
+                              if (process_loss_gfm < minProcessLossWoven['Yarning'] || process_loss_gfm > maxProcessLossWoven['Yarning']) {
                                 err_message = err_message + `, Process Loss Greige Fabric Manufacturer (%) must be between ${minProcessLossWoven['Yarning']} and ${maxProcessLossWoven['Yarning']}`
                                 is_error = true;
                               }
-                            } else{
-                              if(process_loss_gfm < minProcessLossKnits['Yarning'] || process_loss_gfm > maxProcessLossKnits['Yarning']){
+                            } else {
+                              if (process_loss_gfm < minProcessLossKnits['Yarning'] || process_loss_gfm > maxProcessLossKnits['Yarning']) {
                                 err_message = err_message + `, Process Loss Greige Fabric Manufacturer (%) must be between ${minProcessLossKnits['Yarning']} and ${maxProcessLossKnits['Yarning']}`
                                 is_error = true;
                               }
-                            }                            
+                            }
                           }
                           break;
                         case "SPG":
-                          if(process_loss_spinner === ''){
+                          if (process_loss_spinner === '') {
                             missingProcesses.push("Process Loss Spinning (%)");
                           } else {
-                              if(process_loss_spinner < minProcessLossWoven['Spinning'] || process_loss_spinner > maxProcessLossWoven['Spinning']){
-                                err_message = err_message + `, Process Loss Spinning (%) must be between ${minProcessLossWoven['Spinning']} and ${maxProcessLossWoven['Spinning']}`
-                                is_error = true;
-                              }                            
+                            if (process_loss_spinner < minProcessLossWoven['Spinning'] || process_loss_spinner > maxProcessLossWoven['Spinning']) {
+                              err_message = err_message + `, Process Loss Spinning (%) must be between ${minProcessLossWoven['Spinning']} and ${maxProcessLossWoven['Spinning']}`
+                              is_error = true;
+                            }
                           }
                           break;
                       }
-                      shipmentProductTypeId--; 
+                      shipmentProductTypeId--;
                     }
-                       selectedProcess = selectedProcess.join(", ");
-                       if (missingProcesses.length > 0 || is_error) {
-                        err_message = missingProcesses.length > 0 ? err_message + missingProcesses.join(', ') + ' is required.' : err_message;
-                        errors.push({ err_message });
-                      }
+                    selectedProcess = selectedProcess.join(", ");
+                    if (missingProcesses.length > 0 || is_error) {
+                      err_message = missingProcesses.length > 0 ? err_message + missingProcesses.join(', ') + ' is required.' : err_message;
+                      errors.push({ err_message });
+                    }
                   }
                 }
                 await shipmentDAO.insertShipmentProductCsv({
@@ -4867,22 +4960,20 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId, isDumm
               // PERFORM STOCK VALIDATION IF AND ONLY IF THE CORRESPONDING PRODUCT IS INSERTED INTO THE DB SUCCESSFULLY.
               if (shipmentProductMap?.shipment_product_id !== 0) {
                 if (mapInvoiceProductAndConsumedBirlaFibres.has(shipment_product_id)) {
-                  const existing = mapInvoiceProductAndConsumedBirlaFibres.get(shipment_product_id);            
+                  const existing = mapInvoiceProductAndConsumedBirlaFibres.get(shipment_product_id);
                   // Append with comma separation
                   existing.row_count = `${existing.row_count}, ${rowCount}`;
-                  existing.consumed_birla_fibre_name = `${existing.consumed_birla_fibre_name}, ${consumedProduct?.birla_fibre_name}`;             
+                  existing.consumed_birla_fibre_name = `${existing.consumed_birla_fibre_name}, ${consumedProduct?.birla_fibre_name}`;
                   mapInvoiceProductAndConsumedBirlaFibres.set(shipment_product_id, existing);
-              } else {
+                } else {
                   mapInvoiceProductAndConsumedBirlaFibres.set(shipment_product_id, {
-                      shipment_product_id,
-                      row_count: rowCount,
-                      shipped_birla_fibre_name: shipmentProduct?.birla_fibre_name,
-                      consumed_birla_fibre_name: consumedProduct?.birla_fibre_name
+                    shipment_product_id,
+                    row_count: rowCount,
+                    shipped_birla_fibre_name: shipmentProduct?.birla_fibre_name,
+                    consumed_birla_fibre_name: consumedProduct?.birla_fibre_name
                   });
-              }              
+                }
                 // TO CHECK WHETHER THE ATTACHED LOT IS PERMISSIBLE OR NOT
-                // console.log("shipmentProduct?.product_type_id", shipmentProduct?.product_type_id)
-                // console.log("consumedProduct?.product_type_id", consumedProduct?.product_type_id)
                 if (consumedProduct?.product_type_id < shipmentProduct?.product_type_id || shipmentProduct?.product_type_id === 1 || companyTypeId === 7 || companyTypeId === 8) {
                   const stockLot = await shipmentDAO.getStockLotId({
                     receivedShipmentId: receivedShipmentId,
@@ -4995,33 +5086,33 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId, isDumm
                               }
                             }
                           }
-                          if(shipmentProduct.product_type_id === 5 && consumedProduct.productTypeId === 4 ){
-                              const isEqual = checkEqualSet(consumedProduct?.birla_fibre_name, shipmentProduct?.birla_fibre_name, '&');
-                              if (!isEqual) {
-                                // BIRLA FIBRE NAME - Filtration based on birla Fibre name applicable when the shipped product is either Garment or Finished Fabric, and the consumed product is either Finished or Greige Fabric.
-                                //  CRITERIA - Only those stock lots should be permissible that contains all the Birla Fibre names present in the shipped product.
-                                err_message = `Row no # ${rowCount} Finished fabric consumed stock selected does not match the Birla Fibre content of Shipped Product.`;
-                                errors.push({ err_message });
-                                stockError++;
-                              }
-                            }else if((shipmentProduct.product_type_id === 5 || shipmentProduct.product_type_id === 4) && (consumedProduct.productTypeId === 3)){
-                              const isEqual = checkEqualSet(consumedProduct?.birla_fibre_name, shipmentProduct?.birla_fibre_name, '&');
-                              if (!isEqual) {
-                                // BIRLA FIBRE NAME - Filtration based on birla Fibre name applicable when the shipped product is either Garment or Finished Fabric, and the consumed product is either Finished or Greige Fabric.
-                                //  CRITERIA - Only those stock lots should be permissible that contains all the Birla Fibre names present in the shipped product.
-                                err_message = `Row no # ${rowCount} Greige fabric consumed stock selected does not match the Birla Fibre content of Shipped Product.`;
-                                errors.push({ err_message });
-                                stockError++;
-                              }
-                            } else{
-                              // TO VALIDATE WHETHER ALL BIRLA FIBRES IN CONSUMED PRODUCT IS PRESENT IN SHIPMENT PRODUCT OR NOT.
-                              const isBirlaSubset = checkSubset(consumedProduct?.birla_fibre_name, shipmentProduct?.birla_fibre_name, '&')
-                              if (!isBirlaSubset) {
-                                err_message = `Row no # ${rowCount} Consumed Product does not match the Birla Fibre Name of Shipped Product.`;
-                                errors.push({ err_message });
-                                stockError++;
-                              }
+                          if (shipmentProduct.product_type_id === 5 && consumedProduct.productTypeId === 4) {
+                            const isEqual = checkEqualSet(consumedProduct?.birla_fibre_name, shipmentProduct?.birla_fibre_name, '&');
+                            if (!isEqual) {
+                              // BIRLA FIBRE NAME - Filtration based on birla Fibre name applicable when the shipped product is either Garment or Finished Fabric, and the consumed product is either Finished or Greige Fabric.
+                              //  CRITERIA - Only those stock lots should be permissible that contains all the Birla Fibre names present in the shipped product.
+                              err_message = `Row no # ${rowCount} Finished fabric consumed stock selected does not match the Birla Fibre content of Shipped Product.`;
+                              errors.push({ err_message });
+                              stockError++;
                             }
+                          } else if ((shipmentProduct.product_type_id === 5 || shipmentProduct.product_type_id === 4) && (consumedProduct.productTypeId === 3)) {
+                            const isEqual = checkEqualSet(consumedProduct?.birla_fibre_name, shipmentProduct?.birla_fibre_name, '&');
+                            if (!isEqual) {
+                              // BIRLA FIBRE NAME - Filtration based on birla Fibre name applicable when the shipped product is either Garment or Finished Fabric, and the consumed product is either Finished or Greige Fabric.
+                              //  CRITERIA - Only those stock lots should be permissible that contains all the Birla Fibre names present in the shipped product.
+                              err_message = `Row no # ${rowCount} Greige fabric consumed stock selected does not match the Birla Fibre content of Shipped Product.`;
+                              errors.push({ err_message });
+                              stockError++;
+                            }
+                          } else {
+                            // TO VALIDATE WHETHER ALL BIRLA FIBRES IN CONSUMED PRODUCT IS PRESENT IN SHIPMENT PRODUCT OR NOT.
+                            const isBirlaSubset = checkSubset(consumedProduct?.birla_fibre_name, shipmentProduct?.birla_fibre_name, '&')
+                            if (!isBirlaSubset) {
+                              err_message = `Row no # ${rowCount} Consumed Product does not match the Birla Fibre Name of Shipped Product.`;
+                              errors.push({ err_message });
+                              stockError++;
+                            }
+                          }
                         }
                         if (shipmentProductLots?.length !== 0) {
                           // console.log("INSIDE 4 IF - ELSE shipmentProductLots?.length !== 0");
@@ -5043,8 +5134,8 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId, isDumm
                               errors.push({ err_message });
                               stockError++;
                             } else if (shipmentProductLot !== undefined && (stockLot[0]?.blend_percentage > maxBlendPercentage || stockLot[0]?.blend_percentage < minBlendPercentage)) {
-                              err_message = consumedProduct?.product_type_id !== 2 ? `Row no # ${rowCount} Consumed Product does not fulfill the required specifications. Stock lots with only blend percentage between +/-2% of the shipped product will be allowed`
-                              : `Row no # ${rowCount} Consumed Product does not fulfill the required specifications. After selecting the first stock lot, additional stock lot with only blend percentage between +/-2% of the first stock lot will be allowed.`;
+                              err_message = consumedProduct?.product_type_id !== 2 ? `Row no # ${rowCount} Consumed Product does not fulfill the required specifications. Stock lots with only blend percentage between +/-2% of the shipped product will be allowed`
+                              : `Row no # ${rowCount} Consumed Product does not fulfill the required specifications. After selecting the first stock lot, additional stock lot with only blend percentage between +/-2% of the first stock lot will be allowed.`;
                               errors.push({ err_message });
                               stockError++;
                             }
@@ -5052,17 +5143,16 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId, isDumm
                         }
                       }
                     }
-
                     if (shipmentProductLot === undefined && consumedProduct?.product_type_id === 2 && ((stockLot[0]?.blend_percentage > maxBlendPercentage && stockLot[0]?.blend_percentage !== 100) || stockLot[0]?.blend_percentage < minBlendPercentage)) {
                       // console.log("INSIDE 5 IF - ELSE stockLot[0] is", stockLot[0]);
                       // TO ALLOW USER TO ATTACH STOCK LOTS BETWEEN BLEND% OF SHIPPED PRODUCT -2 TO 100% FOR THE FIRST TIME IN CASES WHERE CONSUMED PRODUCT IS YARN.
-                      err_message = `Row no # ${rowCount} Consumed Product does not fulfill the required specifications. Stock lots with only blend percentage between -2% of the shipped product to 100% will be allowed.`;
+                      err_message = `Row no # ${rowCount} Consumed Product does not fulfill the required specifications. Stock lots with only blend percentage between -2% of the shipped product to 100% will be allowed.`;
                       errors.push({ err_message });
                       stockError++;
                     } else if ((consumedProduct?.product_type_id === 3 || consumedProduct?.product_type_id === 4) && (stockLot[0]?.blend_percentage > maxBlendPercentage || stockLot[0]?.blend_percentage < minBlendPercentage)) {
                       // TO ALLOW USER TO ATTACH STOCK WITH +,-2 BLEND% OF SHIPPED PRODUCT FOR THE FIRST TIME IN CASE OF FINISHED OR GARMENT PRODUCT
                       // console.log("INSIDE 6 IF - ELSE");
-                      err_message = `Row no # ${rowCount} Consumed Product does not fulfill the required specifications. Stock lots with only blend percentage between +/-2% of the shipped product will be allowed`;
+                      err_message = `Row no # ${rowCount} Consumed Product does not fulfill the required specifications. Stock lots with only blend percentage between +/-2% of the shipped product will be allowed`;
                       errors.push({ err_message });
                       stockError++;
                     } else {
@@ -5206,107 +5296,107 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId, isDumm
       // VALIDATING WHETHER ATLEAST ONE STOCK CORRESPONDING TO EACH BIRLA FIBRE PRESENT IN SHIPMENT PRODUCT IS ATTACHED OR NOT.
       for (const [shipment_product_id, data] of mapInvoiceProductAndConsumedBirlaFibres.entries()) {
         const { row_count, shipped_birla_fibre_name, consumed_birla_fibre_name } = data;
-    
+
         const isAllBirlafibrePresent = checkFibres(shipped_birla_fibre_name, consumed_birla_fibre_name);
-        if(!isAllBirlafibrePresent){
+        if (!isAllBirlafibrePresent) {
           err_message = `Row no # ${row_count} Please attach atleast one lot in Consumed Product for each birla fibre present in the shipment Product.`;
           errors.push({ err_message });
           // stockError++;
         }
-        
-    }
-    
+
+      }
+
       // console.log(errors?.length === 0, errors?.length, "errors in upload", errors);
       // HERE WE HAVE TO VALIDATE FOR MIN AND MAX
       if (errors?.length === 0) {
-        
-          let shipment_formula_id = await getNextIdToInsert('shipment_formula_id', 'shipment_formula');
-        let shipment_formula_data = [];
-        if(companyTypeId!==1){
-        for (const shipmentProductWithLot of mapInvoiceNumberAndProductName.values()) {
-          const lotWithMaxBlendPercentage = shipmentProductLots
-            .filter((product) => product.shipment_product_id === shipmentProductWithLot?.shipment_product_id)
-            .reduce((maxBlendProduct, currentProduct) => {
-              // Compare percentages to find the product with the maximum consumed_blend_percentage
-              return currentProduct.consumed_blend_percentage > (maxBlendProduct?.consumed_blend_percentage || 0) ? currentProduct : maxBlendProduct;
-            }, null); // Initial value is null
 
-          // console.log(shipmentProductWithLot, "shipmentProductWithLot lotWithMaxBlendPercentage", lotWithMaxBlendPercentage)
-          // console.log("shipmentProductMap", shipmentProductMap);
-          if (lotWithMaxBlendPercentage !== null) {
-            let minQty, maxQty, formulas;
-            if (shipmentProductWithLot?.product_classification === 'Woven') {
-              [minQty, maxQty, formulas] = validateProductStockLot(
-                {
+        let shipment_formula_id = await getNextIdToInsert('shipment_formula_id', 'shipment_formula');
+        let shipment_formula_data = [];
+        if (companyTypeId !== 1) {
+          for (const shipmentProductWithLot of mapInvoiceNumberAndProductName.values()) {
+            const lotWithMaxBlendPercentage = shipmentProductLots
+              .filter((product) => product.shipment_product_id === shipmentProductWithLot?.shipment_product_id)
+              .reduce((maxBlendProduct, currentProduct) => {
+                // Compare percentages to find the product with the maximum consumed_blend_percentage
+                return currentProduct.consumed_blend_percentage > (maxBlendProduct?.consumed_blend_percentage || 0) ? currentProduct : maxBlendProduct;
+              }, null); // Initial value is null
+
+            // console.log(shipmentProductWithLot, "shipmentProductWithLot lotWithMaxBlendPercentage", lotWithMaxBlendPercentage)
+            // console.log("shipmentProductMap", shipmentProductMap);
+            if (lotWithMaxBlendPercentage !== null) {
+              let minQty, maxQty, formulas;
+              if (shipmentProductWithLot?.product_classification === 'Woven') {
+                [minQty, maxQty, formulas] = validateProductStockLot(
+                  {
+                    shipped_qty: shipmentProductWithLot.product_quantity,
+                    mpg: shipmentProductWithLot.mpg,
+                    glm: shipmentProductWithLot.glm,
+                    fabric_gsm: shipmentProductWithLot.fabric_gsm,
+                    fabric_width: shipmentProductWithLot.fabric_width,
+                    blend_percentage: shipmentProductWithLot.blend_percentage,
+                    consumed_blend_percentage: lotWithMaxBlendPercentage?.consumed_blend_percentage,
+                    shipped_product_type_id: lotWithMaxBlendPercentage?.shipped_product_type_id,
+                    consumed_product_type_id: lotWithMaxBlendPercentage?.consumed_product_type_id,
+                    process_loss_garmenter: shipmentProductWithLot?.process_loss_garmenter,
+                    process_loss_ffm: shipmentProductWithLot?.process_loss_ffm,
+                    process_loss_gfm: shipmentProductWithLot?.process_loss_gfm,
+                    process_loss_spinner: shipmentProductWithLot?.process_loss_spinner
+                  });
+              } else {
+                [minQty, maxQty, formulas] = validateProductStockLotForKnits(
+                  {
+                    shipped_qty: shipmentProductWithLot.product_quantity,
+                    mpg: shipmentProductWithLot.mpg,
+                    glm: shipmentProductWithLot.glm,
+                    fabric_gsm: shipmentProductWithLot.fabric_gsm,
+                    fabric_width: shipmentProductWithLot.fabric_width,
+                    blend_percentage: shipmentProductWithLot.blend_percentage,
+                    consumed_blend_percentage: lotWithMaxBlendPercentage.consumed_blend_percentage,
+                    shipped_product_type_id: lotWithMaxBlendPercentage?.shipped_product_type_id,
+                    consumed_product_type_id: lotWithMaxBlendPercentage?.consumed_product_type_id,
+                    process_loss_garmenter: shipmentProductWithLot?.process_loss_garmenter,
+                    process_loss_ffm: shipmentProductWithLot?.process_loss_ffm,
+                    process_loss_gfm: shipmentProductWithLot?.process_loss_gfm,
+                    process_loss_spinner: shipmentProductWithLot?.process_loss_spinner
+                  }
+                );
+              }
+              // console.log(shipmentProductWithLot, "shipmentProductWithLotlotWithMaxBlendPercentage", lotWithMaxBlendPercentage)
+              // console.log(shipmentProductWithLot?.total_consumed_quantity, minQty, maxQty, "max min qty")
+              // console.log(shipmentProductWithLot?.total_consumed_quantity > maxQty, shipmentProductWithLot?.total_consumed_quantity < minQty, " shipmentProductWithLot?.total_consumed_quantity < minQtymax min qty")
+              // console.log(parseFloat(shipmentProductWithLot?.total_consumed_quantity) < parseFloat(minQty) || parseFloat(shipmentProductWithLot?.total_consumed_quantity) > parseFloat(maxQty), "codition")
+              if (
+                (parseFloat(shipmentProductWithLot?.total_consumed_quantity) < parseFloat(minQty) || parseFloat(shipmentProductWithLot?.total_consumed_quantity) > parseFloat(maxQty))
+              ) {
+                err_message = `Row no # ${shipmentProductWithLot?.row_numbers} Total Consumed Quantity must be between ${minQty} ${lotWithMaxBlendPercentage?.consumed_product_unit} and ${maxQty} ${lotWithMaxBlendPercentage?.consumed_product_unit}.`;
+                errors.push({ err_message });
+              } else {
+                // TO UPDATE THE FORMULA USED IN shipment_formula TABLE.
+                shipment_formula_data.push({
+                  shipment_formula_id: shipment_formula_id++,
+                  shipment_id: shipmentProductWithLot.shipment_id,
+                  shipment_product_id: shipmentProductWithLot.shipment_product_id,
                   shipped_qty: shipmentProductWithLot.product_quantity,
-                  mpg: shipmentProductWithLot.mpg,
-                  glm: shipmentProductWithLot.glm,
-                  fabric_gsm: shipmentProductWithLot.fabric_gsm,
-                  fabric_width: shipmentProductWithLot.fabric_width,
+                  min_consumed_qty: minQty,
+                  max_consumed_qty: maxQty,
+                  total_consumed_qty: shipmentProductWithLot.total_consumed_quantity,
                   blend_percentage: shipmentProductWithLot.blend_percentage,
                   consumed_blend_percentage: lotWithMaxBlendPercentage?.consumed_blend_percentage,
-                  shipped_product_type_id: lotWithMaxBlendPercentage?.shipped_product_type_id,
-                  consumed_product_type_id: lotWithMaxBlendPercentage?.consumed_product_type_id,
-                  process_loss_garmenter: shipmentProductWithLot?.process_loss_garmenter,
-                  process_loss_ffm: shipmentProductWithLot?.process_loss_ffm,
-                  process_loss_gfm: shipmentProductWithLot?.process_loss_gfm,
-                  process_loss_spinner: shipmentProductWithLot?.process_loss_spinner
-                });
-            } else {
-              [minQty, maxQty, formulas] = validateProductStockLotForKnits(
-                {
-                  shipped_qty: shipmentProductWithLot.product_quantity,
                   mpg: shipmentProductWithLot.mpg,
-                  glm: shipmentProductWithLot.glm,
                   fabric_gsm: shipmentProductWithLot.fabric_gsm,
                   fabric_width: shipmentProductWithLot.fabric_width,
-                  blend_percentage: shipmentProductWithLot.blend_percentage,
-                  consumed_blend_percentage: lotWithMaxBlendPercentage.consumed_blend_percentage,
-                  shipped_product_type_id: lotWithMaxBlendPercentage?.shipped_product_type_id,
-                  consumed_product_type_id: lotWithMaxBlendPercentage?.consumed_product_type_id,
-                  process_loss_garmenter: shipmentProductWithLot?.process_loss_garmenter,
-                  process_loss_ffm: shipmentProductWithLot?.process_loss_ffm,
-                  process_loss_gfm: shipmentProductWithLot?.process_loss_gfm,
-                  process_loss_spinner: shipmentProductWithLot?.process_loss_spinner
-                }
-              );
-            }
-            // console.log(shipmentProductWithLot, "shipmentProductWithLotlotWithMaxBlendPercentage", lotWithMaxBlendPercentage)
-            // console.log(shipmentProductWithLot?.total_consumed_quantity, minQty, maxQty, "max min qty")
-            // console.log(shipmentProductWithLot?.total_consumed_quantity > maxQty, shipmentProductWithLot?.total_consumed_quantity < minQty, " shipmentProductWithLot?.total_consumed_quantity < minQtymax min qty")
-            // console.log(parseFloat(shipmentProductWithLot?.total_consumed_quantity) < parseFloat(minQty) || parseFloat(shipmentProductWithLot?.total_consumed_quantity) > parseFloat(maxQty), "codition")
-            if (
-              (parseFloat(shipmentProductWithLot?.total_consumed_quantity) < parseFloat(minQty) || parseFloat(shipmentProductWithLot?.total_consumed_quantity) > parseFloat(maxQty))
-            ) {
-              err_message = `Row no # ${shipmentProductWithLot?.row_numbers} Total Consumed Quantity must be between ${minQty} ${lotWithMaxBlendPercentage?.consumed_product_unit} and ${maxQty} ${lotWithMaxBlendPercentage?.consumed_product_unit}.`;
-              errors.push({ err_message });
-            } else {
-              // TO UPDATE THE FORMULA USED IN shipment_formula TABLE.
-              shipment_formula_data.push({
-                shipment_formula_id: shipment_formula_id++,
-                shipment_id: shipmentProductWithLot.shipment_id,
-                shipment_product_id: shipmentProductWithLot.shipment_product_id,
-                shipped_qty: shipmentProductWithLot.product_quantity,
-                min_consumed_qty: minQty,
-                max_consumed_qty: maxQty,
-                total_consumed_qty: shipmentProductWithLot.total_consumed_quantity,
-                blend_percentage: shipmentProductWithLot.blend_percentage,
-                consumed_blend_percentage: lotWithMaxBlendPercentage?.consumed_blend_percentage,
-                mpg: shipmentProductWithLot.mpg,
-                fabric_gsm: shipmentProductWithLot.fabric_gsm,
-                fabric_width: shipmentProductWithLot.fabric_width,
-                formula_garmenter: formulas['formula_garmenter'],
-                formula_ffm: formulas['formula_ffm'],
-                formula_gfm: formulas['formula_gfm'],
-                formula_spinner: formulas['formula_spinner'],
-                company_id: companyId,
-                company_type_short_name: companyTypeId,
-                created_by: userId,
-              })
+                  formula_garmenter: formulas['formula_garmenter'],
+                  formula_ffm: formulas['formula_ffm'],
+                  formula_gfm: formulas['formula_gfm'],
+                  formula_spinner: formulas['formula_spinner'],
+                  company_id: companyId,
+                  company_type_short_name: companyTypeId,
+                  created_by: userId,
+                })
+              }
             }
           }
         }
-      }
         if (errors?.length === 0) {
           const values = shipmentProductLots.map(() => '(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').join(', ');
           // Flatten the array of products binding
@@ -5326,8 +5416,8 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId, isDumm
           }
           // console.log("shipment_formula_datashipment_formula_data", shipment_formula_data)
 
-          if(shipment_formula_data.length > 0){
-          await shipmentDAO.insertIntoShipmentFormula(shipment_formula_data, t);
+          if (shipment_formula_data.length > 0) {
+            await shipmentDAO.insertIntoShipmentFormula(shipment_formula_data, t);
           }
 
           let orderId = await getNextIdToInsert("order_id", "orders");
@@ -5368,17 +5458,17 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId, isDumm
 
 };
 
-const getShipmentIds = async() => {
+const getShipmentIds = async () => {
   const response = await shipmentDAO.getShipmentIds();
   return response;
 }
 
-const updateIsCsvFlag = async(value) => {
+const updateIsCsvFlag = async (value) => {
   const response = await shipmentDAO.updateIsCsvFlag(value);
   return response;
 }
 
-const updateBulkUploadFlagRevert = async(value) => {
+const updateBulkUploadFlagRevert = async (value) => {
   const response = await shipmentDAO.updateBulkUploadFlagRevert(value);
   return response;
 }

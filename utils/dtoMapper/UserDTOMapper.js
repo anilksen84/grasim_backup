@@ -45,10 +45,13 @@ class UserDTOMapper extends IDTOMapper {
             user.deleteAccess = data.delete_access
             user.lastLogin = data.last_login
             user.currentLogin = data.login_time
+            user.transactionNotify = data.txn_notification
+            user.tracerNotify = data.trf_notification
+            user.company.country = data.country
             return user
         }
-
+ 
     }
 }
-
+ 
 export default UserDTOMapper
