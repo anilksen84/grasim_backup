@@ -1442,6 +1442,7 @@ const placeShipmentServices = async (value) => {
               product['formula_ffm'] = formulas['formula_ffm'];
               product['formula_gfm'] = formulas['formula_gfm'];
               product['formula_spinner'] = formulas['formula_spinner'];
+              product['formula_flatknitting'] = formulas['formula_flatknitting'];
               product['company_id'] = companyId;
               product['company_type_short_name'] = companyTypeId;
               // product['created_date'] = Date.now();
@@ -2369,7 +2370,16 @@ const uploadProductServices = async (value, companyId, userId) => {
           const err_message =
             "Row no # " +
             rowcount +
-            " Product Classification #" + data1[i].product_unit + " is not correct with product type #" + data1[i].product_type + "Only Grament products can be classified as flatknit.";
+            " Product Classification #" + data1[i].product_classification + " is not correct with product type #" + data1[i].product_type + "Only Grament products can be classified as flatknit.";
+            errors.push({ err_message });
+        }
+
+        // VALIDATING COUNT VALUE: FOR GARMENT PRODUCTS IT MUST BE NA.
+        if (data1[i]?.product_count_value != "NA" && getProductCategoryTypeId === 5) {
+          const err_message =
+            "Row no # " +
+            rowcount +
+            " Count Value #" + data1[i].product_count_value + " is not correct with product type #" + data1[i].product_type + "Count value for Grament products must be NA.";
             errors.push({ err_message });
         }
 
@@ -4765,6 +4775,11 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId, isDumm
           console.log(shipmentProduct?.length, "shipmentProduct", shipmentProduct, shipmentProduct?.product_id > 0)
           // TO CHECK WHETHER THE SHIPPED PRODUCT EXISTS OR NOT
           if (shipmentProduct?.product_id > 0) {
+            // TO RESTRICT THE SHIPMENTS FOR FLATKNIT VIA BULK UPLOAD FOR TIME BEING.
+            if(shipmentProduct?.product_classification === "Flatknit"){
+              err_message = `Row no # ${rowCount} Shipment for Flatknit products is not supported via bulk upload. Please place the shipment via UI for Flatknit product ${product}`;
+              errors.push({ err_message });
+            }
             const permissibleProducts = await shipmentDAO.getShipmentProductsForCsv({
               sellerCompanyKeyId: companyId, buyerCompanyKeyId: buyerCompanyId, productId: shipmentProduct?.product_id
             });
