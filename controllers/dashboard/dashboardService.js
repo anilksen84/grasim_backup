@@ -30,7 +30,7 @@ const getSentOrdersRecords = async (results) => {
     //     results.supplierName = 0
     // }
     const totalOrdersStatus = await dashboardDAO.uniqueSuppliersCount(results)
-    console.log('totalOrdersStatus',totalOrdersStatus)
+   // console.log('totalOrdersStatus',totalOrdersStatus)
     const totalKnitsStatus = (results?.productClassification == 'Woven') ? [] : await dashboardDAO.getSentOrderknitsStatus(results)
     const getSentOrderknitsPPStatus = (results?.productClassification == 'Woven') ? [] : await dashboardDAO.getSentOrderknitsPPStatus(results)
     const totalWovenStatus = (results?.productClassification == 'Knit') ? [] : await dashboardDAO.getSentOrderWovenStatus(results)
@@ -143,7 +143,7 @@ const getSentOrdersRecords = async (results) => {
         }
     });
 
-    console.log('obj75', obj75)
+    console.log('obj751111', obj1)
    // console.log('obj73', obj73)
    // console.log('obj74-73', obj73)
     // console.log('obj74-2', obj73.pp_status.pending_qty)
@@ -200,7 +200,7 @@ const getSentOrdersRecords = async (results) => {
         total_orders: parseInt((obj1.Fulfilled && obj1.Fulfilled.total_orders)?obj1.Fulfilled.total_orders:0) + parseInt((obj1[keyName] && obj1[keyName].total_orders)?obj1[keyName].total_orders:0),
         unique_supplier_count: (parseInt((obj1.Fulfilled && obj1.Fulfilled.unique_supplier_count)?obj1.Fulfilled.unique_supplier_count:0)  + parseInt((obj1[keyName] && obj1[keyName].unique_supplier_count)?obj1[keyName].unique_supplier_count:0)),
         total_knits: (parseInt((obj1.Fulfilled && obj1.Fulfilled.total_knits)?obj1.Fulfilled.total_knits:0)  + parseInt((obj1[keyName] && obj1[keyName].total_knits)?obj1[keyName].total_knits:0)),
-        knits_volume: (parseInt((obj1.Fulfilled && obj1.Fulfilled.knits_volume)?obj1.Fulfilled.knits_volume:0)  + parseInt((obj72.pp_status && obj72.pp_status.total_received_qty)?obj72.pp_status.total_received_qty:0)),
+        knits_volume: (parseFloat((obj1.Fulfilled && obj1.Fulfilled.knits_volume)?obj1.Fulfilled.knits_volume:0) + parseFloat((obj72.pp_status && obj72.pp_status.total_received_qty)?obj72.pp_status.total_received_qty:0)),
         total_woven: (parseInt((obj1[keyName] && obj1[keyName].total_woven)?obj1[keyName].total_woven:0)  + parseInt((obj1.Fulfilled && obj1.Fulfilled.total_woven)?obj1.Fulfilled.total_woven:0)),
         woven_volume: (parseInt((obj1.Fulfilled && obj1.Fulfilled.woven_volume)?obj1.Fulfilled.woven_volume:0)  + parseInt((obj73.pp_status && obj73.pp_status.total_received_qty)?obj73.pp_status.total_received_qty:0) ),
         total_na: (parseInt((obj1[keyName] && obj1[keyName].total_na)?obj1[keyName].total_na:0)  + parseInt((obj1.Fulfilled && obj1.Fulfilled.total_na)?obj1.Fulfilled.total_na:0)),
@@ -238,7 +238,7 @@ const getSentOrdersRecords = async (results) => {
 
         total_knits: (parseInt((obj1.Fulfilled && obj1.Fulfilled.total_knits)?obj1.Fulfilled.total_knits:0)  + parseInt((obj1[keyName] && obj1[keyName].total_knits)?obj1[keyName].total_knits:0) + parseInt((obj1.Placed && obj1.Placed.total_knits)?obj1.Placed.total_knits:0)),
 
-        knits_volume: (parseInt((obj1.Fulfilled && obj1.Fulfilled.knits_volume)?obj1.Fulfilled.knits_volume:0)  + parseInt((obj1[keyName] && obj1[keyName].knits_volume)?obj1[keyName].knits_volume:0) + parseInt((obj1.Placed && obj1.Placed.knits_volume)?obj1.Placed.knits_volume:0)),
+        knits_volume: (parseFloat((obj1.Fulfilled && obj1.Fulfilled.knits_volume)?obj1.Fulfilled.knits_volume:0) + parseFloat ((obj1[keyName] && obj1[keyName].knits_volume)?obj1[keyName].knits_volume:0) + parseFloat((obj1.Placed && obj1.Placed.knits_volume)?obj1.Placed.knits_volume:0)),
 
         total_woven: (parseInt((obj1[keyName] && obj1[keyName].total_woven)?obj1[keyName].total_woven:0)  + parseInt((obj1.Fulfilled && obj1.Fulfilled.total_woven)?obj1.Fulfilled.total_woven:0) + parseInt((obj1.Placed && obj1.Placed.total_woven)?obj1.Placed.total_woven:0)),
 
@@ -365,9 +365,9 @@ const getSentOrdersRecords = async (results) => {
     const orderDTO = Object.values(obj1).map(order => new orderStatusMapper().map(order));
    // const topBuyer = Object.values(getTopBuyerNames).map(order => new topBuyerSellerDTOMapper().map(order));
   //  const topSeller = Object.values(getTopSupplierNames).map(order => new topBuyerSellerDTOMapper().map(order));
-    const birlaCountDTO = Object.values(obj4).map(birla => new birlaWiseCountMapper().map(birla));
-    const birlaKnitCountDTO = Object.values(obj5).map(birla => new birlaWiseCountMapper().map(birla));
-    const birlaWovenCountDTO = Object.values(obj6).map(birla => new birlaWiseCountMapper().map(birla));
+  //  const birlaCountDTO = Object.values(obj4).map(birla => new birlaWiseCountMapper().map(birla));
+   // const birlaKnitCountDTO = Object.values(obj5).map(birla => new birlaWiseCountMapper().map(birla));
+  //  const birlaWovenCountDTO = Object.values(obj6).map(birla => new birlaWiseCountMapper().map(birla));
     // console.log('orderDto is', orderDTO)
     const orderStatusCount = orderDTO.reduce((acc, item) => {
         const [key, value] = Object.entries(item)[0];
@@ -833,7 +833,7 @@ orderedKeys.forEach(key => {
 }
 
 const getReceivedOrdersRecords = async (results) => {
-    // console.log('results',results)
+     console.log('results123',results)
     if(results.childCompany!= ''){
       results.companyId = results.childCompany
     }
@@ -857,6 +857,9 @@ const getReceivedOrdersRecords = async (results) => {
      //const totalSuppliersCount = await dashboardDAO.uniqueSuppliersCount(results)
      const birlaWiseCount = await dashboardOrdersDAO.birlaFibreWiseCountReceivedOrders(results)
      const birlawiseKnitsCount = (results?.productClassification == 'Woven') ? [] : await dashboardOrdersDAO.birlaFibreWiseKnitsCountReceivedOrders(results)
+    
+    console.log('birlawiseKnitsCount1',birlawiseKnitsCount)
+    
      const birlawiseFulfilledKnitsCount = (results?.productClassification == 'Woven') ? [] : await dashboardOrdersDAO.birlaFibreWiseKnitsFulfilledCountReceivedOrders(results)
      const birlawisePPKnitsCount = (results?.productClassification == 'Woven') ? [] : await dashboardOrdersDAO.birlaFibreWiseKnitsppCountReceivedOrders(results)
    //  const birlawiseCancelledKnitsCount = (results?.productClassification == 'Woven') ? [] : await dashboardDAO.birlaFibreWiseKnitsCancelledCountSentOrders(results)
@@ -881,6 +884,8 @@ const getReceivedOrdersRecords = async (results) => {
          acc[curr.order_status] = curr;
          return acc;
      }, {});
+
+     console.log('wehhhhhh123', obj2)
  
      const obj3 = totalWovenStatus.reduce((acc, curr) => {
          acc[curr.order_status] = curr;
@@ -1015,7 +1020,7 @@ const getReceivedOrdersRecords = async (results) => {
          total_orders: parseInt((obj1.Fulfilled && obj1.Fulfilled.total_orders)?obj1.Fulfilled.total_orders:0) + parseInt((obj1[keyName] && obj1[keyName].total_orders)?obj1[keyName].total_orders:0),
          unique_supplier_count: (parseInt((obj1.Fulfilled && obj1.Fulfilled.unique_supplier_count)?obj1.Fulfilled.unique_supplier_count:0)  + parseInt((obj1[keyName] && obj1[keyName].unique_supplier_count)?obj1[keyName].unique_supplier_count:0)),
          total_knits: (parseInt((obj1.Fulfilled && obj1.Fulfilled.total_knits)?obj1.Fulfilled.total_knits:0)  + parseInt((obj1[keyName] && obj1[keyName].total_knits)?obj1[keyName].total_knits:0)),
-         knits_volume: (parseInt((obj1.Fulfilled && obj1.Fulfilled.knits_volume)?obj1.Fulfilled.knits_volume:0)  + parseInt((obj72.pp_status && obj72.pp_status.total_received_qty)?obj72.pp_status.total_received_qty:0)),
+         knits_volume: (parseFloat((obj1.Fulfilled && obj1.Fulfilled.knits_volume)?obj1.Fulfilled.knits_volume:0)  + parseFloat((obj72.pp_status && obj72.pp_status.total_received_qty)?obj72.pp_status.total_received_qty:0)),
          total_woven: (parseInt((obj1[keyName] && obj1[keyName].total_woven)?obj1[keyName].total_woven:0)  + parseInt((obj1.Fulfilled && obj1.Fulfilled.total_woven)?obj1.Fulfilled.total_woven:0)),
          woven_volume: (parseInt((obj1.Fulfilled && obj1.Fulfilled.woven_volume)?obj1.Fulfilled.woven_volume:0)  + parseInt((obj73.pp_status && obj73.pp_status.total_received_qty)?obj73.pp_status.total_received_qty:0) ),
          total_na: (parseInt((obj1[keyName] && obj1[keyName].total_na)?obj1[keyName].total_na:0)  + parseInt((obj1.Fulfilled && obj1.Fulfilled.total_na)?obj1.Fulfilled.total_na:0)),
@@ -1052,7 +1057,7 @@ const getReceivedOrdersRecords = async (results) => {
  
          total_knits: (parseInt((obj1.Fulfilled && obj1.Fulfilled.total_knits)?obj1.Fulfilled.total_knits:0)  + parseInt((obj1[keyName] && obj1[keyName].total_knits)?obj1[keyName].total_knits:0) + parseInt((obj1.Placed && obj1.Placed.total_knits)?obj1.Placed.total_knits:0)),
  
-         knits_volume: (parseInt((obj1.Fulfilled && obj1.Fulfilled.knits_volume)?obj1.Fulfilled.knits_volume:0)  + parseInt((obj1[keyName] && obj1[keyName].knits_volume)?obj1[keyName].knits_volume:0) + parseInt((obj1.Placed && obj1.Placed.knits_volume)?obj1.Placed.knits_volume:0)),
+         knits_volume: (parseFloat((obj1.Fulfilled && obj1.Fulfilled.knits_volume)?obj1.Fulfilled.knits_volume:0)  + parseFloat((obj1[keyName] && obj1[keyName].knits_volume)?obj1[keyName].knits_volume:0) + parseFloat((obj1.Placed && obj1.Placed.knits_volume)?obj1.Placed.knits_volume:0)),
  
          total_woven: (parseInt((obj1[keyName] && obj1[keyName].total_woven)?obj1[keyName].total_woven:0)  + parseInt((obj1.Fulfilled && obj1.Fulfilled.total_woven)?obj1.Fulfilled.total_woven:0) + parseInt((obj1.Placed && obj1.Placed.total_woven)?obj1.Placed.total_woven:0)),
  
@@ -1086,7 +1091,7 @@ const getReceivedOrdersRecords = async (results) => {
          description: 'TotalReceived'
      };
 
-     console.log('test12',obj1)
+     console.log('test12TT1234',obj1)
 
      if (!obj1.hasOwnProperty("Cancelled"))
          { obj1.TotalFulfilled = 
@@ -1224,25 +1229,31 @@ const getReceivedOrdersRecords = async (results) => {
  
  
      const birlaWiseCountWithKintsWoven  = await dashboardOrdersDAO.getBirlaWiseCountReceivedOrders(results)
- 
+ console.log('birlaWiseCountWithKintsWoven',birlaWiseCountWithKintsWoven)
      const groupedDataBirlaWise = {};
      
      birlaWiseCountWithKintsWoven.forEach(item => {
-         const { order_status, time_bucket, birla_fibre_name, total_fibre_count } = item;
-       
-         // Ensure status object exists
-         if (!groupedDataBirlaWise[order_status]) {
-           groupedDataBirlaWise[order_status] = {};
-         }
-       
-         // Ensure time bucket object exists
-         if (!groupedDataBirlaWise[order_status][time_bucket]) {
-           groupedDataBirlaWise[order_status][time_bucket] = {};
-         }
-       
-         // Assign fibre counts keyed by fibre name
-         groupedDataBirlaWise[order_status][time_bucket][birla_fibre_name] = Number(total_fibre_count);
-       });
+  const { order_status, time_bucket, birla_fibre_name, total_fibre_count } = item;
+
+  // Ensure status object exists
+  if (!groupedDataBirlaWise[order_status]) {
+    groupedDataBirlaWise[order_status] = {};
+  }
+
+  // Ensure time bucket object exists
+  if (!groupedDataBirlaWise[order_status][time_bucket]) {
+    groupedDataBirlaWise[order_status][time_bucket] = {};
+  }
+
+  // Initialize if not present, then add
+  if (!groupedDataBirlaWise[order_status][time_bucket][birla_fibre_name]) {
+    groupedDataBirlaWise[order_status][time_bucket][birla_fibre_name] = 0;
+  }
+
+  groupedDataBirlaWise[order_status][time_bucket][birla_fibre_name] += Number(total_fibre_count);
+});
+
+       //console.log('wwwwwwwww11',groupedDataBirlaWise)
  
        const birlaWiseCountFulfilledWithKintsWoven  = await dashboardOrdersDAO.getBirlaWiseCountFulfilledReceivedOrders(results)
  
@@ -1260,9 +1271,13 @@ const getReceivedOrdersRecords = async (results) => {
              if (!groupedDataBirlaWiseFulfilled[order_status][time_bucket]) {
                  groupedDataBirlaWiseFulfilled[order_status][time_bucket] = {};
              }
+
+              if (!groupedDataBirlaWiseFulfilled[order_status][time_bucket][birla_fibre_name]) {
+                    groupedDataBirlaWiseFulfilled[order_status][time_bucket][birla_fibre_name] = 0;
+                }
              
              // Assign fibre counts keyed by fibre name
-             groupedDataBirlaWiseFulfilled[order_status][time_bucket][birla_fibre_name] = Number(total_fibre_count);
+             groupedDataBirlaWiseFulfilled[order_status][time_bucket][birla_fibre_name] += Number(total_fibre_count);
              });
  
          const birlaWiseCountPartFulfilledWithKintsWoven  = await dashboardOrdersDAO.getBirlaWiseCountPartFulfilledReceivedOrders(results)
@@ -1281,9 +1296,13 @@ const getReceivedOrdersRecords = async (results) => {
                  if (!groupedDataBirlaWisePartFulfilled[order_status][time_bucket]) {
                      groupedDataBirlaWisePartFulfilled[order_status][time_bucket] = {};
                  }
+
+                  if (!groupedDataBirlaWisePartFulfilled[order_status][time_bucket][birla_fibre_name]) {
+                    groupedDataBirlaWisePartFulfilled[order_status][time_bucket][birla_fibre_name] = 0;
+                }
              
                  // Assign fibre counts keyed by fibre name
-                 groupedDataBirlaWisePartFulfilled[order_status][time_bucket][birla_fibre_name] = Number(total_fibre_count);
+                 groupedDataBirlaWisePartFulfilled[order_status][time_bucket][birla_fibre_name] += Number(total_fibre_count);
              });
  
         //  const birlaWiseCountCancelledWithKintsWoven  = await dashboardNewDAO.getBirlaWiseCountCancelledSentOrders(results)
@@ -1629,6 +1648,8 @@ const sortedReceivedOrders = {
     
   };
   delete sortedReceivedOrders.Placed;
+
+ // console.log('cardsData123',cardsData)
       
      return {
         

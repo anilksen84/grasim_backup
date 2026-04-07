@@ -12,7 +12,7 @@ const getSentOrderknitsStatus = async (value) => {
      co.order_status,
    -- COUNT(DISTINCT co.order_id) AS total_orders,
    -- COUNT(DISTINCT co.order_id) FILTER (WHERE co.classification = 'Knit') AS total_knits,
-     COUNT(*) FILTER (WHERE p.product_classification = 'Knit' AND op.is_deleted = 0) AS total_knits,
+     COUNT(DISTINCT co.order_id) FILTER (WHERE p.product_classification = 'Knit' AND op.is_deleted = 0) AS total_knits,
    -- COUNT(DISTINCT co.order_id) FILTER (WHERE co.classification = 'Woven') AS total_woven,
    -- COUNT(DISTINCT co.order_id) FILTER (WHERE co.classification = 'NA') AS total_na,
    SUM(
@@ -20,8 +20,11 @@ const getSentOrderknitsStatus = async (value) => {
     WHEN p.product_classification = 'Knit' AND op.is_deleted = 0  AND LOWER(op.product_uom) = 'pieces'
     THEN op.product_qty
 
-    WHEN p.product_classification = '' and LOWER(op.product_uom) = 'kg' AND op.is_deleted = 0 
+    WHEN p.product_classification = 'Knit' and LOWER(op.product_uom) = 'kg' AND op.is_deleted = 0 
     THEN op.product_qty / 1000
+
+    WHEN p.product_classification = 'Knit' and LOWER(op.product_uom) = 'metric ton' AND op.is_deleted = 0 
+    THEN op.product_qty
         ELSE 0
     END
 ) AS knits_volume
@@ -38,8 +41,11 @@ FROM (
 ) co
 JOIN order_product op ON op.order_id = co.order_id AND op.is_deleted = 0
 JOIN product p ON p.product_id = op.product_id
-JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
+--JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
 -- JOIN order_shipments os ON os.order_id = co.order_id and os.is_deleted = 0
+JOIN LATERAL regexp_split_to_table(p.birla_fibre_name, '&') AS fibre_name ON TRUE
+JOIN birla_fibre_names bfn 
+    ON TRIM(fibre_name) = bfn.birla_fibre_name and bfn.is_deleted = 0
 where op.is_deleted = 0
 AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (co.order_date >= CAST($fromDate::DATE AS DATE)  
@@ -75,7 +81,10 @@ LEFT JOIN order_product op ON op.order_id = o.order_id
 JOIN order_shipments os ON os.order_id = o.order_id and os.is_deleted = 0
 JOIN shipment_product sp ON sp.shipment_id = os.shipment_id and sp.is_deleted = 0
 Join product p ON p.product_id = op.product_id
-JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
+-- JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
+JOIN LATERAL regexp_split_to_table(p.birla_fibre_name, '&') AS fibre_name ON TRUE
+JOIN birla_fibre_names bfn 
+    ON TRIM(fibre_name) = bfn.birla_fibre_name and bfn.is_deleted = 0
 WHERE o.order_company_key_id = $companyId  and  p.product_classification = 'Knit'
   AND o.order_status = 'Partially Fulfilled'
 and op.is_deleted = 0
@@ -190,7 +199,10 @@ FROM (
 ) co
 JOIN order_product op ON op.order_id = co.order_id AND op.is_deleted = 0
 JOIN product p ON p.product_id = op.product_id
-JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name AND bfn.is_deleted = 0
+--JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name AND bfn.is_deleted = 0
+JOIN LATERAL regexp_split_to_table(p.birla_fibre_name, '&') AS fibre_name ON TRUE
+JOIN birla_fibre_names bfn 
+    ON TRIM(fibre_name) = bfn.birla_fibre_name and bfn.is_deleted = 0
 WHERE op.is_deleted = 0
 
 AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
@@ -231,7 +243,10 @@ LEFT JOIN order_product op ON op.order_id = o.order_id
 JOIN order_shipments os ON os.order_id = o.order_id and os.is_deleted = 0
 JOIN shipment_product sp ON sp.shipment_id = os.shipment_id and sp.is_deleted = 0
 Join product p ON p.product_id = op.product_id
-JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
+--JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
+JOIN LATERAL regexp_split_to_table(p.birla_fibre_name, '&') AS fibre_name ON TRUE
+JOIN birla_fibre_names bfn 
+    ON TRIM(fibre_name) = bfn.birla_fibre_name and bfn.is_deleted = 0
 WHERE o.order_company_key_id = $companyId  and  p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
   AND o.order_status = 'Partially Fulfilled'
 and op.is_deleted = 0
@@ -280,8 +295,11 @@ FROM (
 ) co
 JOIN order_product op ON op.order_id = co.order_id AND op.is_deleted = 0
 JOIN product p ON p.product_id = op.product_id
-JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
+--JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
 -- JOIN order_shipments os ON os.order_id = co.order_id and os.is_deleted = 0
+JOIN LATERAL regexp_split_to_table(p.birla_fibre_name, '&') AS fibre_name ON TRUE
+JOIN birla_fibre_names bfn 
+    ON TRIM(fibre_name) = bfn.birla_fibre_name and bfn.is_deleted = 0
 where op.is_deleted = 0
 AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (co.order_date >= CAST($fromDate::DATE AS DATE)  
@@ -319,7 +337,10 @@ LEFT JOIN order_product op ON op.order_id = o.order_id and op.is_deleted = 0
 JOIN order_shipments os ON os.order_id = o.order_id and os.is_deleted = 0
 JOIN shipment_product sp ON sp.shipment_id = os.shipment_id and sp.is_deleted = 0
 Join product p ON p.product_id = op.product_id and p.is_deleted = 0
-JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
+--JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
+JOIN LATERAL regexp_split_to_table(p.birla_fibre_name, '&') AS fibre_name ON TRUE
+JOIN birla_fibre_names bfn 
+    ON TRIM(fibre_name) = bfn.birla_fibre_name and bfn.is_deleted = 0
 WHERE o.order_company_key_id = $companyId  and  p.product_classification = 'Woven'
   AND o.order_status = 'Partially Fulfilled'
 and op.is_deleted = 0
@@ -347,7 +368,10 @@ const uniqueSuppliersCount = async (value) => {
 FROM orders o
 JOIN order_product op ON op.order_id = o.order_id AND op.is_deleted = 0
 JOIN product p ON p.product_id = op.product_id
-JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name AND bfn.is_deleted = 0
+--JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name AND bfn.is_deleted = 0
+JOIN LATERAL regexp_split_to_table(p.birla_fibre_name, '&') AS fibre_name ON TRUE
+JOIN birla_fibre_names bfn 
+    ON TRIM(fibre_name) = bfn.birla_fibre_name and bfn.is_deleted = 0
 WHERE o.order_company_key_id = $companyId 
   AND o.is_deleted = 0 and o.order_status != 'Open' 
   
@@ -370,7 +394,10 @@ SELECT
 FROM orders o
 JOIN order_product op ON op.order_id = o.order_id AND op.is_deleted = 0
 JOIN product p ON p.product_id = op.product_id
-JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name AND bfn.is_deleted = 0
+--JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name AND bfn.is_deleted = 0
+JOIN LATERAL regexp_split_to_table(p.birla_fibre_name, '&') AS fibre_name ON TRUE
+JOIN birla_fibre_names bfn 
+    ON TRIM(fibre_name) = bfn.birla_fibre_name and bfn.is_deleted = 0
 WHERE o.order_company_key_id = $companyId 
   AND o.is_deleted = 0 and o.order_status != 'Open'
   
@@ -421,7 +448,33 @@ GROUP BY p.birla_fibre_name;
 
 const birlaFibreWiseKnitsCountSentOrders = async (value) => {
     return await sequelize.query(`SELECT 'Placed' AS order_status,
-    COALESCE(SUM(op.product_qty), 0) as knit_fibre_count,p.birla_fibre_name
+        SUM(
+        CASE            
+            
+        WHEN p.product_classification = 'Knit'
+        AND op.is_deleted = 0 
+        AND $companyTypeId = 5
+        
+        THEN op.product_qty 
+
+        WHEN p.product_classification = 'Knit' and LOWER(op.product_uom) = 'metric ton' 
+                AND op.is_deleted = 0 
+                AND $companyTypeId != 5
+                
+        THEN op.product_qty 
+
+        WHEN p.product_classification = 'Knit' and LOWER(op.product_uom) = 'kg' 
+                AND op.is_deleted = 0 
+                AND $companyTypeId != 5
+                
+        THEN op.product_qty/1000          
+            
+            
+            ELSE 0
+        END
+    ) AS knit_fibre_count,
+    --COALESCE(SUM(op.product_qty), 0) as knit_fibre_count,
+    p.birla_fibre_name
 FROM product p
 LEFT JOIN order_product op 
     ON p.product_id = op.product_id AND op.is_deleted = 0
@@ -458,8 +511,11 @@ LEFT JOIN order_product op
     ON p.product_id = op.product_id AND op.is_deleted = 0
 Inner JOIN orders o
     ON o.order_id = op.order_id AND o.is_deleted = 0
-    JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
-    WHERE o.order_company_key_id = $companyId AND p.product_classification = 'Woven' and o.order_status IN ('Fulfilled','Partially Fulfilled','Placed')
+   -- JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
+    JOIN LATERAL regexp_split_to_table(p.birla_fibre_name, '&') AS fibre_name ON TRUE
+JOIN birla_fibre_names bfn 
+    ON TRIM(fibre_name) = bfn.birla_fibre_name and bfn.is_deleted = 0
+where op.is_deleted = 0 and o.order_company_key_id = $companyId AND p.product_classification = 'Woven' and o.order_status IN ('Fulfilled','Partially Fulfilled','Placed')
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (o.order_date >= CAST($fromDate::DATE AS DATE)  
 AND o.order_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
