@@ -5,6 +5,7 @@ import sequelize from "../../config/config.js";
 
 
 import dashboardInventoryDAO from "./dashboardInventoryDAO.js";
+import { roundTo3 } from "../../helpers/commonFunctions.js";
 //import { Console } from "winston/lib/winston/transports/index.js";
 
 
@@ -21,7 +22,9 @@ const getInventroyRecordsageingWise = async (results) => {
     results.supplierStatus = 0
   }
   const getInventroyRecords = await dashboardInventoryDAO.getInventroyRecordsageingWiseKnitProduct(results)
-
+ const getInventroyWovenRecords = await dashboardInventoryDAO.getInventroyRecordsageingWiseWovenProduct(results)
+  console.log('getInventroyRecords',getInventroyRecords)
+console.log('getInventroyRecords22',getInventroyWovenRecords)
   const fibresMap = {};
   getInventroyRecords.forEach(row => {
     const fibre = row.fibre_name;
@@ -48,14 +51,14 @@ const getInventroyRecordsageingWise = async (results) => {
       productName: row.product_name,
       // total: row.product_qty, 
       fibreName: row.fibre_name,
-      qty:product_qty,
+      qty:parseFloat(product_qty.toFixed(3)),
       receivedDate:row.received_date
     });
   }); // Convert map to array 
 
   const fibresArray = Object.values(fibresMap);
 
-  const getInventroyWovenRecords = await dashboardInventoryDAO.getInventroyRecordsageingWiseWovenProduct(results)
+  
 
   const fibresWovenMap = {};
   getInventroyWovenRecords.forEach(row => {
@@ -84,14 +87,14 @@ const getInventroyRecordsageingWise = async (results) => {
   fibresWovenMap[fibre].aging[bucket].items.push({
     productName: row.product_name,
     fibreName: row.fibre_name,
-    qty:product_qty,
+    qty:parseFloat(product_qty.toFixed(3)),
     receivedDate:row.received_date,
     blendPercentage:row.blend_percentage,
   });
 });
 console.log('we here2')
   const fibresWovenArray = Object.values(fibresWovenMap);
-  const result = { knits: { unit: "Kg", fibres: fibresArray },
+  const result = { knits: { unit: "Metric Ton", fibres: fibresArray },
                     Woven: { unit: "Meter", fibres: fibresWovenArray } };
 
   //console.log('resultFinal', result)
@@ -119,8 +122,8 @@ const getInventroyRecords = async (results) => {
   const inventoryTotalRecords = await dashboardInventoryDAO.getInventroyTotalRecordsVspWise(results)
   const inventoryFibreWiseRecord = await dashboardInventoryDAO.getInventroyRecordsBirlaFibreWise(results)
 
-  //console.log('inventoryTotalRecords',inventoryTotalRecords)
-  //console.log('inventoryFibreWiseRecord',inventoryFibreWiseRecord) 
+  console.log('inventoryTotalRecords',inventoryTotalRecords)
+  console.log('inventoryFibreWiseRecord',inventoryFibreWiseRecord) 
 
   const getUnit = (classification) =>
   classification.toLowerCase() === "knit" ? "Metric Ton" : "Meter";
@@ -129,9 +132,9 @@ const getInventroyRecords = async (results) => {
 const cumulative = inventoryTotalRecords.map(rec => ({
   fabricType: rec.product_classification,
   unit: getUnit(rec.product_classification),
-  quantityReceived: parseFloat(rec.quantityreceived),
-  quantityConsumed: parseFloat(rec.quantityconsumed),
-  quantityRemaining: parseFloat(rec.quantityremaining)
+  quantityReceived: roundTo3(rec.quantityreceived),
+  quantityConsumed: roundTo3(rec.quantityconsumed),
+  quantityRemaining: roundTo3(rec.quantityremaining)
 }));
 
 // Build fibreWise
@@ -144,9 +147,9 @@ inventoryFibreWiseRecord.forEach(rec => {
   fibreWiseMap[fibreName].push({
     fabricType: rec.product_classification,
     unit: getUnit(rec.product_classification),
-    quantityReceived: parseFloat(rec.quantityreceived),
-    quantityConsumed: parseFloat(rec.quantityconsumed),
-    quantityRemaining: parseFloat(rec.quantityremaining)
+    quantityReceived: roundTo3(rec.quantityreceived),
+    quantityConsumed: roundTo3(rec.quantityconsumed),
+    quantityRemaining: roundTo3(rec.quantityremaining)
   });
 });
 
@@ -154,6 +157,8 @@ const fibreWise = Object.entries(fibreWiseMap).map(([fibreName, rows]) => ({
   fibreName,
   rows
 }));
+
+
 
 // Final structure
 const result = {

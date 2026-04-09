@@ -87,14 +87,60 @@ END AS order_status,
     
     SUM(op.product_qty) AS total_order_qty,
     SUM(sp.product_qty) AS total_shipment_qty,
-    SUM(sp.product_qty_received) AS total_received_qty,
-    (SUM(op.product_qty) - SUM(sp.product_qty_received)) AS pending_qty
+    ROUND(
+        COALESCE(
+            SUM(
+                CASE               
+                    WHEN  LOWER(op.product_uom) = 'metric ton' 
+                    AND op.is_deleted = 0 
+                
+        THEN (sp.product_qty_received) / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
+
+         WHEN  LOWER(op.product_uom) = 'kg' 
+                AND op.is_deleted = 0 
+                
+        THEN ((sp.product_qty_received)/1000)/ NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
+
+
+				
+				ELSE 0
+                END
+            ), 0
+        ), 3
+    ) AS total_received_qty,
+	
+	 ROUND(
+        COALESCE(
+            SUM(
+                CASE                  
+                    
+		
+
+        WHEN  LOWER(op.product_uom) = 'metric ton' 
+                AND op.is_deleted = 0 
+                
+        THEN (op.product_qty - sp.product_qty_received) / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
+
+         WHEN  LOWER(op.product_uom) = 'kg' 
+                AND op.is_deleted = 0 
+                
+        THEN ((op.product_qty - sp.product_qty_received)/1000)/ NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
+
+
+				
+				ELSE 0
+                END
+            ), 0
+        ), 3
+    ) AS pending_qty
 FROM orders o
 LEFT JOIN order_product op ON op.order_id = o.order_id
 JOIN order_shipments os ON os.order_id = o.order_id and os.is_deleted = 0
 JOIN shipment_product sp ON sp.shipment_id = os.shipment_id and sp.is_deleted = 0
 Join product p ON p.product_id = op.product_id
-JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
+JOIN LATERAL regexp_split_to_table(p.birla_fibre_name, '&') AS fibre_name ON TRUE
+JOIN birla_fibre_names bfn 
+    ON TRIM(fibre_name) = bfn.birla_fibre_name AND bfn.is_deleted = 0
 WHERE o.supplier_company_key_id = $companyId  and  p.product_classification = 'Knit'
   AND o.order_status = 'Partially Fulfilled'
 and op.is_deleted = 0
@@ -2980,13 +3026,7 @@ ${value?.birlaFibreName && value.birlaFibreName !== '' ? " AND o.order_id IN (SE
 ${(value?.productType && value.productType > 0) ? " AND p.product_type_id = $productType" : ""}
 
 GROUP BY 
-    CASE 
-                WHEN $granularity = 'year' THEN TO_CHAR(DATE_TRUNC('year', o.created_date), 'YYYY')
-                WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', o.created_date), 'YYYY-Mon')
-                WHEN $granularity = 'week' THEN TO_CHAR(DATE_TRUNC('week', o.created_date), 'YYYY-MM-DD')
-                WHEN $granularity = 'day' THEN TO_CHAR(DATE_TRUNC('day', o.created_date), 'YYYY-MM-DD')
-                ELSE TO_CHAR(DATE_TRUNC($granularity, o.created_date), 'YYYY-MM-DD')
-            END 
+    order_month
 
 	
 	UNION ALL 
@@ -3102,13 +3142,7 @@ GROUP BY
         ${(value?.productType && value.productType > 0) ? " AND p.product_type_id = $productType" : ""}
          
          GROUP BY o.order_status,
-            CASE 
-                WHEN $granularity = 'year' THEN TO_CHAR(DATE_TRUNC('year', o.created_date), 'YYYY')
-                WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', o.created_date), 'YYYY-Mon')
-                WHEN $granularity = 'week' THEN TO_CHAR(DATE_TRUNC('week', o.created_date), 'YYYY-MM-DD')
-                WHEN $granularity = 'day' THEN TO_CHAR(DATE_TRUNC('day', o.created_date), 'YYYY-MM-DD')
-                ELSE TO_CHAR(DATE_TRUNC($granularity, o.created_date), 'YYYY-MM-DD')
-            END;
+            order_month
     `, {
         type: QueryTypes.SELECT,
         bind: value

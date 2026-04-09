@@ -3,12 +3,16 @@ import dashboardService from './dashboardService.js';
 import httpStatus from 'http-status'
 import { logger } from "../../config/logger.js";
 import { LoggerMessages } from "../../utils/Messages.js";
-import { fileURLToPath } from "url"; import { PRODUCTS } from "../../helpers/commonStrings.js";
+import { fileURLToPath } from "url"; 
+import { PRODUCTS } from "../../helpers/commonStrings.js";
 import BirlaFibreDTOMapper from '../../utils/dtoMapper/BirlaFibreDTOMapper.js';
 import dashboardShipmentService from "./dashboardShipmentService.js";
 import companyService from "../company/companyService.js";
 import CompanyDTOMapper from '../../utils/dtoMapper/CompanyDTOMapper.js';
 import dashboardInventoryService from "./dashboardInventoryService.js";
+
+import NodeCache from 'node-cache';   // default import
+const cache = new NodeCache({ stdTTL: 300 }); // cache entries live for 300 seconds (5 min)
 
 //import CompanyDTOMapper from "../../utils/dtoMapper/CompanyDTOMapper.js";
 const filePath = fileURLToPath(import.meta.url);
@@ -23,7 +27,15 @@ const getSentOrdersRecords = async (req, res) => {
     
     const { fromDate, toDate, productClassification, blendPercentage, supplierType,supplierName,birlaFibreName } = req.query;
     const validator = await dashboardValidator.sendOrdersValidator.validateAsync(req.query)
-    const result = await dashboardService.getSentOrdersRecords(validator);
+
+    const key = "dashboardSentOrderData";
+    let result = cache.get(key);
+        if (!result) {
+            // Fetch fresh data from DB
+            result = await dashboardService.getSentOrdersRecords(validator);
+            cache.set(key, result);
+        }
+    //const result = await dashboardService.getSentOrdersRecords(validator);
    // console.log('res',result)
     res.status(httpStatus.OK).
         send(
@@ -44,15 +56,21 @@ const getReceivedOrdersRecords = async (req, res) => {
     req.query.companyTypeId = companyTypeId
     const { fromDate, toDate, productClassification, blendPercentage, supplierType,supplierName,birlaFibreName } = req.query;
     const validator = await dashboardValidator.receviedOrdersValidator.validateAsync(req.query)
-
-    console.log('from here')
-    const product = await dashboardService.getReceivedOrdersRecords(validator);
+    const key = "dashboardReceivedOrderData";
+    let result = cache.get(key);
+        if (!result) {
+            // Fetch fresh data from DB
+            result = await dashboardService.getReceivedOrdersRecords(validator);
+            cache.set(key, result);
+        }
+   
+    //const product = await dashboardService.getReceivedOrdersRecords(validator);
     res.status(httpStatus.OK).
         send(
             {
                 success: true,
                 msg: PRODUCTS.FETCHED_SUCCESS_MESSAGE,
-                data: product,
+                data: result,
             }
         );
     logger.info(`${LoggerMessages.infoMessages.exited} getReceivedOrdersRecords`, { filepath: filePath })
@@ -84,8 +102,16 @@ const getDispatchedShipmentsRecords = async (req, res) => {
     req.query.companyTypeId = companyTypeId
     const { fromDate, toDate, productClassification, blendPercentage, supplierType,supplierName,birlaFibreName } = req.query;
     const validator = await dashboardValidator.dispatchedShipmentsValidator.validateAsync(req.query)
-    const result = await dashboardShipmentService.getDispatchedShipmentsRecords(validator);
-    console.log('res',result)
+
+    const key = "dashboardShipmentData";
+    let result = cache.get(key);
+        if (!result) {
+            // Fetch fresh data from DB
+            result = await dashboardShipmentService.getDispatchedShipmentsRecords(validator);
+            cache.set(key, result);
+        }
+    //const result = await dashboardShipmentService.getDispatchedShipmentsRecords(validator);
+   
     res.status(httpStatus.OK).
         send(
             {
@@ -104,7 +130,15 @@ const getReceivedShipmentsRecords = async (req, res) => {
     req.query.companyTypeId = companyTypeId
     const { fromDate, toDate } = req.query;
     const validator = await dashboardValidator.dispatchedShipmentsValidator.validateAsync(req.query)
-    const result = await dashboardShipmentService.getReceivedShipmentsRecords(validator);
+
+    const key = "dashboardReceivedShipmentData";
+    let result = cache.get(key);
+        if (!result) {
+            // Fetch fresh data from DB
+            result = await dashboardShipmentService.getReceivedShipmentsRecords(validator);
+            cache.set(key, result);
+        }
+   // const result = await dashboardShipmentService.getReceivedShipmentsRecords(validator);
     console.log('res',result)
     res.status(httpStatus.OK).
         send(
@@ -237,8 +271,8 @@ const getCompanyTypes = async (req, res) => {
     });
       const companyId = req.user.companyId
     req.query.companyId = companyId
-   // const companyType = req.user.companyTypeId
-   // req.query.companyType = companyType
+    const companyType = req.user.companyTypeId
+    req.query.companyType = companyType
     // const { fromDate, toDate, productClassification, blendPercentage, supplierType,supplierName,birlaFibreName } = req.query;
     const validator = await dashboardValidator.inventoryValidator.validateAsync(req.query)
    // const companyChildData = await dashboardInventoryService.getInventroyRecordsageingWise(validator)
@@ -260,8 +294,8 @@ const getCompanyTypes = async (req, res) => {
     });
       const companyId = req.user.companyId
     req.query.companyId = companyId
-   // const companyType = req.user.companyTypeId
-   // req.query.companyType = companyType
+    const companyType = req.user.companyTypeId
+    req.query.companyType = companyType
     // const { fromDate, toDate, productClassification, blendPercentage, supplierType,supplierName,birlaFibreName } = req.query;
     const validator = await dashboardValidator.inventoryValidator.validateAsync(req.query)
     const companyChildData = await dashboardInventoryService.getInventroyRecords(validator)
@@ -273,6 +307,29 @@ const getCompanyTypes = async (req, res) => {
       data: companyChildData
     })
     logger.info(`${LoggerMessages.infoMessages.exited}getInventroyRecords`, {
+      errorContext: errorContext,
+    });
+  }
+
+  const getProductType= async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered}getProductType`, {
+      errorContext: errorContext,
+    });
+     const companyId = req.user.companyId
+    req.query.companyId = companyId
+    const companyType = req.user.companyTypeId
+    req.query.companyType = companyType
+    // const { fromDate, toDate, productClassification, blendPercentage, supplierType,supplierName,birlaFibreName } = req.query;
+    const validator = await dashboardValidator.productTypeValidator.validateAsync(req.query)
+    const companyChildData = await dashboardService.getProductType(validator)
+    
+    //var childCompanyData = companyChildData ? companyChildData.map((company) => new CompanyDTOMapper().map(company)) : null
+   //  const companyTypes = data.map((company) => new CompanyDTOMapper().map(company))
+    res.send({
+      success: true,
+      data: companyChildData
+    })
+    logger.info(`${LoggerMessages.infoMessages.exited}getProductType`, {
       errorContext: errorContext,
     });
   }
@@ -293,5 +350,6 @@ export default {
     getCompanyTypes,
     getChildCompany,
     getInventroyRecordsageingWise,
-    getInventroyRecords
+    getInventroyRecords,
+    getProductType
 }

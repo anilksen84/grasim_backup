@@ -17,7 +17,7 @@ dashboard.get("/sentOrdersNew", dashboardController.getSentOrdersNewRecords)
 dashboard.get("/tracerTest", dashboardController.getTracerTestRecords)
 dashboard.get('/company-types', dashboardController.getCompanyTypes)
 dashboard.get('/child-company', dashboardController.getChildCompany)
-
+dashboard.get('/product-type', dashboardController.getProductType)
 dashboard.get('/inventory', dashboardController.getInventroyRecords)
 dashboard.get('/inventory-ageing', dashboardController.getInventroyRecordsageingWise)
 export default dashboard;

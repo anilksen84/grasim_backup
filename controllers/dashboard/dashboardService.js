@@ -12,11 +12,12 @@ import stockDTO from './stockDTO.js';
 import stockDTOMapper from '../../utils/dtoMapper/stockDTOMapper.js';
 import CompanyDTOMapper from '../../utils/dtoMapper/CompanyDTOMapper.js';
 import GeoDashboardDTOMapper from "../../utils/dtoMapper/GeoDashoardDTOMapper.js";
+import ProductDTOMapper from '../../utils/dtoMapper/ProductDTOMapper.js';
 
 
 
 const getSentOrdersRecords = async (results) => {
-    console.log('results',results)
+   // console.log('results',results)
     if(results.childCompany!= ''){
       results.companyId = results.childCompany
     }
@@ -102,7 +103,7 @@ const getSentOrdersRecords = async (results) => {
 
 
 
-    console.log('weHere',obj71)
+    //console.log('weHere',obj71)
 
     const obj4 = birlaWiseCount.reduce((acc, curr) => {
         acc[curr.birla_fibre_name] = curr;
@@ -2208,6 +2209,11 @@ const getAllCompanyTypes = async () => {
     return await dashboardDAO.getAllCompanyTypes()
   }
 
+  const getProductType = async (value) => {
+      const products = await dashboardDAO.getProductType(value)
+      return products.map((product) => new ProductDTOMapper().map(product))
+  }
+
 export default {
     getSentOrdersRecords,
     getReceivedOrdersRecords,
@@ -2218,5 +2224,6 @@ export default {
     getCompaniesForGeo,
     getSentOrdersNewRecords,
     getTracerTestRecords,
-    getAllCompanyTypes
+    getAllCompanyTypes,
+    getProductType
 }

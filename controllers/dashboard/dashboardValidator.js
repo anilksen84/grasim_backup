@@ -86,9 +86,17 @@ const inventoryValidator = Joi.object().keys({
     birlaFibreName: Joi.string().allow("").trim().required(),
      blendPercentage: Joi.number().allow(""),
      productType: Joi.number().allow(""),
-   // companyType: Joi.number().allow(""),
+     companyType: Joi.number().allow(""),
    // status: Joi.string().allow("").trim().required(),
     childCompany : Joi.number().allow("").required(),
+}).options({ abortEarly: false })
+
+const productTypeValidator = Joi.object().keys({
+    companyId: Joi.number().required(),
+   
+     companyType: Joi.number().allow(""),
+   // status: Joi.string().allow("").trim().required(),
+    crAllow : Joi.string().allow(""),
 }).options({ abortEarly: false })
 
 export default {
@@ -97,6 +105,7 @@ export default {
     dispatchedShipmentsValidator,
     geoValidator,
     tracerTestValidator,
-    inventoryValidator
+    inventoryValidator,
+    productTypeValidator
     
 }

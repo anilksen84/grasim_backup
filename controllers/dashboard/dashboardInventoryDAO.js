@@ -2,7 +2,7 @@ import sequelize from "../../config/config.js";
 import { QueryTypes } from 'sequelize';
 
 const getInventroyRecordsageingWiseKnitProduct = async (value) => {
-   // console.log('valueeeee',value)
+    console.log('valueeeee',value)
     return await sequelize.query(`SELECT 
     p.birla_fibre_name AS fibre_name,
     p.product_name,  
@@ -39,10 +39,12 @@ WHERE sl.company_key_id IN (
     WHERE company_key_id = $companyId OR parent_company_id = $companyId
 )
 AND (sl.product_qty - sl.product_consume_qty) > 0 
-AND p.product_classification = 'Knit' and  (LOWER(sl.product_uom) = 'kg' OR LOWER(sl.product_uom) = 'metric ton')
+${(value?.companyType == 2 || value?.companyType == 3) ? " " : " AND p.product_classification = 'Knit'"}  
+
+and  (LOWER(sl.product_uom) = 'kg' OR LOWER(sl.product_uom) = 'metric ton')
 AND (
         CAST($blendPercentage AS INTEGER) = 0 
-        OR sl.blend_percentage = CAST($blendPercentage AS INTEGER)
+        OR sl.blend_percentage = CAST($blendPercentage AS INTEGER) 
     )
     ${value?.supplierType && value.supplierType > 0 ? 
         "AND sl.supplier_company_key_id IN (SELECT c.company_id FROM company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id WHERE ct.company_type_id = $supplierType)" : ""}
@@ -87,7 +89,8 @@ WHERE sl.company_key_id IN (
     WHERE company_key_id = $companyId OR parent_company_id = $companyId
 )
 AND (sl.product_qty - sl.product_consume_qty) > 0 
-AND p.product_classification = 'Woven' 
+${(value?.companyType == 2 || value?.companyType == 3) ? " " : " AND p.product_classification = 'Woven'"}  
+-- AND p.product_classification = 'Woven' 
 AND LOWER(sl.product_uom) = 'meter'
 AND (
         CAST($blendPercentage AS INTEGER) = 0 
@@ -159,7 +162,21 @@ WHERE sl.company_key_id IN (
     SELECT company_key_id FROM vw_companies WHERE parent_company_id = $companyId
 )
 AND (sl.product_qty - sl.product_consume_qty) > 0
-AND p.product_classification IN ('Knit','Woven')
+-- AND p.product_classification IN ('Knit','Woven')
+${(value?.companyType == 2 || value?.companyType == 3) ? " AND LOWER(p.product_uom) IN ('kg','meter', 'metric ton')  " : "AND p.product_classification IN ('Knit','Woven')"} 
+AND (
+        CAST($blendPercentage AS INTEGER) = 0 
+        OR sl.blend_percentage = CAST($blendPercentage AS INTEGER) 
+    )
+    ${value?.supplierType && value.supplierType > 0 ? 
+        "AND sl.supplier_company_key_id IN (SELECT c.company_id FROM company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id WHERE ct.company_type_id = $supplierType)" : ""}
+    ${value?.supplierName && value.supplierName != '' ? 
+        "AND sl.supplier_company_key_id = ANY (STRING_TO_ARRAY($supplierName::VARCHAR, ',')::INT[])" : ""}
+    ${value?.birlaFibreName && value.birlaFibreName != '' ? 
+        "AND p.birla_fibre_name = ANY (STRING_TO_ARRAY($birlaFibreName::VARCHAR, ','))" : ""}
+    ${(value?.productType && value.productType > 0) ? " AND p.product_type_id = $productType" : ""}
+
+
 GROUP BY  p.product_classification
 ORDER BY  p.product_classification;
     `, {
@@ -220,7 +237,19 @@ WHERE sl.company_key_id IN (
     SELECT company_key_id FROM vw_companies WHERE parent_company_id = $companyId
 )
 AND (sl.product_qty - sl.product_consume_qty) > 0
-AND p.product_classification IN ('Knit','Woven')
+${(value?.companyType == 2 || value?.companyType == 3) ? " AND LOWER(p.product_uom) IN ('kg','meter', 'metric ton') " : "AND p.product_classification IN ('Knit','Woven')"} 
+AND (
+        CAST($blendPercentage AS INTEGER) = 0 
+        OR sl.blend_percentage = CAST($blendPercentage AS INTEGER) 
+    )
+    ${value?.supplierType && value.supplierType > 0 ? 
+        "AND sl.supplier_company_key_id IN (SELECT c.company_id FROM company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id WHERE ct.company_type_id = $supplierType)" : ""}
+    ${value?.supplierName && value.supplierName != '' ? 
+        "AND sl.supplier_company_key_id = ANY (STRING_TO_ARRAY($supplierName::VARCHAR, ',')::INT[])" : ""}
+    ${value?.birlaFibreName && value.birlaFibreName != '' ? 
+        "AND p.birla_fibre_name = ANY (STRING_TO_ARRAY($birlaFibreName::VARCHAR, ','))" : ""}
+    ${(value?.productType && value.productType > 0) ? " AND p.product_type_id = $productType" : ""}
+
 GROUP BY  p.birla_fibre_name,p.product_classification
 ORDER BY  p.birla_fibre_name,p.product_classification;
     `, {
