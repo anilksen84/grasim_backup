@@ -2263,7 +2263,9 @@ LEFT JOIN order_product op
     ON p.product_id = op.product_id AND op.is_deleted = 0
 Inner JOIN orders o
     ON o.order_id = op.order_id AND o.is_deleted = 0
-    JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
+     JOIN LATERAL regexp_split_to_table(p.birla_fibre_name, '&') AS fibre_name ON TRUE
+JOIN birla_fibre_names bfn 
+    ON TRIM(fibre_name) = bfn.birla_fibre_name AND bfn.is_deleted = 0
     WHERE o.supplier_company_key_id = $companyId 
     ${(value?.companyTypeId == 2) ? " AND LOWER(op.product_uom) = 'meter'" : "AND p.product_classification = 'Woven'"} 
     and o.order_status IN ('Fulfilled')
@@ -2291,7 +2293,9 @@ LEFT JOIN order_product op
     ON p.product_id = op.product_id AND op.is_deleted = 0
 Inner JOIN orders o
     ON o.order_id = op.order_id AND o.is_deleted = 0
-    JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
+    JOIN LATERAL regexp_split_to_table(p.birla_fibre_name, '&') AS fibre_name ON TRUE
+JOIN birla_fibre_names bfn 
+    ON TRIM(fibre_name) = bfn.birla_fibre_name AND bfn.is_deleted = 0
     WHERE o.order_company_key_id = $companyId AND p.product_classification = 'Knit' and o.order_status IN ('Cancelled')
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (o.order_date >= CAST($fromDate::DATE AS DATE)  
@@ -2317,7 +2321,9 @@ LEFT JOIN order_product op
     ON p.product_id = op.product_id AND op.is_deleted = 0
 Inner JOIN orders o
     ON o.order_id = op.order_id AND o.is_deleted = 0
-    JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
+     JOIN LATERAL regexp_split_to_table(p.birla_fibre_name, '&') AS fibre_name ON TRUE
+JOIN birla_fibre_names bfn 
+    ON TRIM(fibre_name) = bfn.birla_fibre_name AND bfn.is_deleted = 0
     WHERE o.order_company_key_id = $companyId AND p.product_classification = 'Woven' and o.order_status IN ('Cancelled')
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (o.order_date >= CAST($fromDate::DATE AS DATE)  
@@ -2405,7 +2411,9 @@ FROM (
 ) co
 JOIN order_product op ON op.order_id = co.order_id AND op.is_deleted = 0
 JOIN product p ON p.product_id = op.product_id
-JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name AND bfn.is_deleted = 0
+ JOIN LATERAL regexp_split_to_table(p.birla_fibre_name, '&') AS fibre_name ON TRUE
+JOIN birla_fibre_names bfn 
+    ON TRIM(fibre_name) = bfn.birla_fibre_name AND bfn.is_deleted = 0
 --JOIN order_shipments os ON os.order_id = co.order_id AND os.is_deleted = 0
 WHERE op.is_deleted = 0
 
@@ -2497,7 +2505,9 @@ FROM (
 ) co
 JOIN order_product op ON op.order_id = co.order_id AND op.is_deleted = 0
 JOIN product p ON p.product_id = op.product_id
-JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name AND bfn.is_deleted = 0
+ JOIN LATERAL regexp_split_to_table(p.birla_fibre_name, '&') AS fibre_name ON TRUE
+JOIN birla_fibre_names bfn 
+    ON TRIM(fibre_name) = bfn.birla_fibre_name AND bfn.is_deleted = 0
 --JOIN order_shipments os ON os.order_id = co.order_id AND os.is_deleted = 0
 WHERE op.is_deleted = 0
 
@@ -2601,7 +2611,9 @@ LEFT JOIN order_product op ON op.order_id = o.order_id
 JOIN order_shipments os ON os.order_id = o.order_id and os.is_deleted = 0
 JOIN shipment_product sp ON sp.shipment_id = os.shipment_id and sp.is_deleted = 0
 Join product p ON p.product_id = op.product_id
-JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
+ JOIN LATERAL regexp_split_to_table(p.birla_fibre_name, '&') AS fibre_name ON TRUE
+JOIN birla_fibre_names bfn 
+    ON TRIM(fibre_name) = bfn.birla_fibre_name AND bfn.is_deleted = 0
 WHERE o.supplier_company_key_id = $companyId  and  p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
   AND o.order_status = 'Partially Fulfilled'
 and op.is_deleted = 0
@@ -2707,7 +2719,9 @@ LEFT JOIN order_product op ON op.order_id = o.order_id
 JOIN order_shipments os ON os.order_id = o.order_id and os.is_deleted = 0
 JOIN shipment_product sp ON sp.shipment_id = os.shipment_id and sp.is_deleted = 0
 Join product p ON p.product_id = op.product_id
-JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
+ JOIN LATERAL regexp_split_to_table(p.birla_fibre_name, '&') AS fibre_name ON TRUE
+JOIN birla_fibre_names bfn 
+    ON TRIM(fibre_name) = bfn.birla_fibre_name AND bfn.is_deleted = 0
 WHERE o.order_company_key_id = $companyId  and  p.product_classification IN ('Unknown', 'cannot be determined', 'NA', '#N/A')
   AND o.order_status = 'Partially Fulfilled'
 and op.is_deleted = 0
@@ -2791,7 +2805,9 @@ const getVolumeKgMeterReceivedOrders = async (value) => {
 FROM orders o
 LEFT JOIN order_product op ON op.order_id = o.order_id AND op.is_deleted = 0
 LEFT JOIN product p ON p.product_id = op.product_id
-JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
+ JOIN LATERAL regexp_split_to_table(p.birla_fibre_name, '&') AS fibre_name ON TRUE
+JOIN birla_fibre_names bfn 
+    ON TRIM(fibre_name) = bfn.birla_fibre_name AND bfn.is_deleted = 0
 
 WHERE o.supplier_company_key_id = $companyId
   AND o.is_deleted = 0
@@ -2909,7 +2925,9 @@ GROUP BY
         FROM orders o
         LEFT JOIN order_product op ON op.order_id = o.order_id AND op.is_deleted = 0
         LEFT JOIN product p ON p.product_id = op.product_id
-        JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
+         JOIN LATERAL regexp_split_to_table(p.birla_fibre_name, '&') AS fibre_name ON TRUE
+JOIN birla_fibre_names bfn 
+    ON TRIM(fibre_name) = bfn.birla_fibre_name AND bfn.is_deleted = 0
        -- LEFT JOIN order_shipments os ON os.order_id = o.order_id and os.is_deleted = 0
 		-- LEFT JOIN shipment_product sp ON sp.shipment_id = os.shipment_id and sp.is_deleted = 0
         
@@ -3007,7 +3025,9 @@ const getVolumeKgMeterSentOrders = async (value) => {
 FROM orders o
 LEFT JOIN order_product op ON op.order_id = o.order_id AND op.is_deleted = 0
 LEFT JOIN product p        ON p.product_id = op.product_id
-JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
+ JOIN LATERAL regexp_split_to_table(p.birla_fibre_name, '&') AS fibre_name ON TRUE
+JOIN birla_fibre_names bfn 
+    ON TRIM(fibre_name) = bfn.birla_fibre_name AND bfn.is_deleted = 0
 
 WHERE o.order_company_key_id = $companyId
   AND o.is_deleted = 0
@@ -3119,7 +3139,9 @@ GROUP BY
         FROM orders o
         LEFT JOIN order_product op ON op.order_id = o.order_id AND op.is_deleted = 0
         LEFT JOIN product p ON p.product_id = op.product_id
-        JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
+         JOIN LATERAL regexp_split_to_table(p.birla_fibre_name, '&') AS fibre_name ON TRUE
+JOIN birla_fibre_names bfn 
+    ON TRIM(fibre_name) = bfn.birla_fibre_name AND bfn.is_deleted = 0
        -- LEFT JOIN order_shipments os ON os.order_id = o.order_id and os.is_deleted = 0
 		-- LEFT JOIN shipment_product sp ON sp.shipment_id = os.shipment_id and sp.is_deleted = 0
         

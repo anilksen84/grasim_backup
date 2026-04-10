@@ -45,8 +45,8 @@ console.log('getInventroyRecords22',getInventroyWovenRecords)
     const qty = Number(row.qty_remaining);
     const product_qty = Number(row.product_qty);
 
-    fibresMap[fibre].totalRemaining += parseFloat(qty.toFixed(3));
-    fibresMap[fibre].aging[bucket].total += parseFloat(product_qty.toFixed(3)); // Add item 
+    fibresMap[fibre].totalRemaining += roundTo3(qty);
+    fibresMap[fibre].aging[bucket].total += roundTo3(product_qty); // Add item 
     fibresMap[fibre].aging[bucket].items.push({
       productName: row.product_name,
       // total: row.product_qty, 
@@ -82,8 +82,8 @@ console.log('getInventroyRecords22',getInventroyWovenRecords)
   const qty = Number(row.qty_remaining);
   const product_qty = Number(row.product_qty);
 
-  fibresWovenMap[fibre].totalRemaining += parseFloat(qty.toFixed(3));
-  fibresWovenMap[fibre].aging[bucket].total += parseFloat(product_qty.toFixed(3));
+  fibresWovenMap[fibre].totalRemaining += roundTo3(qty);
+  fibresWovenMap[fibre].aging[bucket].total += roundTo3(product_qty);
   fibresWovenMap[fibre].aging[bucket].items.push({
     productName: row.product_name,
     fibreName: row.fibre_name,
