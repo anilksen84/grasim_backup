@@ -26,6 +26,8 @@ const getInventroyRecordsageingWise = async (results) => {
   console.log('getInventroyRecords',getInventroyRecords)
 console.log('getInventroyRecords22',getInventroyWovenRecords)
   const fibresMap = {};
+  let knitClass = 'knits'
+  let wovenClass = 'Woven'
   getInventroyRecords.forEach(row => {
     const fibre = row.fibre_name;
     const bucket = row.aging_bucket;
@@ -42,21 +44,34 @@ console.log('getInventroyRecords22',getInventroyWovenRecords)
         }
       };
     } // Update totals 
-    const qty = Number(row.qty_remaining);
-    const product_qty = Number(row.product_qty);
+    //const qty = roundTo3(Number(row.qty_remaining));
+    const qty = Math.round(Number(row.qty_remaining) * 1000);
+    //console.log('qty1111',qty)
+    //const product_qty = Number(row.product_qty);
 
-    fibresMap[fibre].totalRemaining += roundTo3(qty);
-    fibresMap[fibre].aging[bucket].total += roundTo3(product_qty); // Add item 
+    if( row.fibre_name != 'Knit') {
+      knitClass = row.product_classification
+    }
+
+    const product_qty =Math.round(Number(row.product_qty) * 1000);
+
+    fibresMap[fibre].totalRemaining += qty/1000;
+    fibresMap[fibre].aging[bucket].total += product_qty/1000; // Add item 
     fibresMap[fibre].aging[bucket].items.push({
       productName: row.product_name,
       // total: row.product_qty, 
       fibreName: row.fibre_name,
-      qty:parseFloat(product_qty.toFixed(3)),
+      qty:parseFloat((product_qty/1000).toFixed(3)),
       receivedDate:row.received_date
     });
+
+    fibresMap[fibre].totalRemaining = roundTo3(fibresMap[fibre].totalRemaining)
+    fibresMap[fibre].aging[bucket].total = roundTo3(fibresMap[fibre].aging[bucket].total)
   }); // Convert map to array 
 
   const fibresArray = Object.values(fibresMap);
+
+  //console.log('fibresArray',fibresArray)
 
   
 
@@ -82,6 +97,10 @@ console.log('getInventroyRecords22',getInventroyWovenRecords)
   const qty = Number(row.qty_remaining);
   const product_qty = Number(row.product_qty);
 
+  if( row.fibre_name != 'Woven') {
+      wovenClass = row.product_classification
+    }
+
   fibresWovenMap[fibre].totalRemaining += roundTo3(qty);
   fibresWovenMap[fibre].aging[bucket].total += roundTo3(product_qty);
   fibresWovenMap[fibre].aging[bucket].items.push({
@@ -94,8 +113,8 @@ console.log('getInventroyRecords22',getInventroyWovenRecords)
 });
 console.log('we here2')
   const fibresWovenArray = Object.values(fibresWovenMap);
-  const result = { knits: { unit: "Metric Ton", fibres: fibresArray },
-                    Woven: { unit: "Meter", fibres: fibresWovenArray } };
+  const result = { [knitClass]: { unit: "Metric Ton", fibres: fibresArray },
+                    [wovenClass]: { unit: "Meter", fibres: fibresWovenArray } };
 
   //console.log('resultFinal', result)
 
@@ -125,8 +144,14 @@ const getInventroyRecords = async (results) => {
   console.log('inventoryTotalRecords',inventoryTotalRecords)
   console.log('inventoryFibreWiseRecord',inventoryFibreWiseRecord) 
 
-  const getUnit = (classification) =>
-  classification.toLowerCase() === "knit" ? "Metric Ton" : "Meter";
+  const getUnit = (classification) => {
+  const value = classification.toLowerCase();
+  return value === "knit"
+    ? "Metric Ton"
+    : value === "na"
+    ? "N/A"
+    : "Meter";
+};
 
 // Build cumulative
 const cumulative = inventoryTotalRecords.map(rec => ({

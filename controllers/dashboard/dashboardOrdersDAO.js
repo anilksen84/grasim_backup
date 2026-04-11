@@ -15,17 +15,20 @@ const getReceivedOrderknitsStatus = async (value) => {
             SUM(
                 CASE                  
                     
-		WHEN p.product_classification = 'Knit'
+		WHEN 
+        p.product_classification = 'Knit'
         AND op.is_deleted = 0 
         AND $companyTypeId = 5
         THEN op.product_qty / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
 
-        WHEN p.product_classification = 'Knit' and LOWER(op.product_uom) = 'metric ton' 
+        WHEN ${(value?.companyTypeId == 2 || value?.companyTypeId == 3) ? " LOWER(op.product_uom) = 'metric ton'" : "p.product_classification = 'Knit' and LOWER(op.product_uom) = 'metric ton'"} 
+         
                 AND op.is_deleted = 0 
                 AND $companyTypeId != 5
         THEN op.product_qty / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
 
-         WHEN p.product_classification = 'Knit' and LOWER(op.product_uom) = 'kg' 
+         WHEN ${(value?.companyTypeId == 2 || value?.companyTypeId == 3) ? " LOWER(op.product_uom) = 'metric ton'" : "p.product_classification = 'Knit' and LOWER(op.product_uom) = 'kg'"} 
+         
                 AND op.is_deleted = 0 
                 AND $companyTypeId != 5
         THEN (op.product_qty/1000)/ NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
@@ -36,7 +39,10 @@ const getReceivedOrderknitsStatus = async (value) => {
         ), 3
     ) AS knits_volume,
     COUNT(DISTINCT CASE 
-        WHEN p.product_classification = 'Knit' AND op.is_deleted = 0 
+        WHEN 
+        ${(value?.companyTypeId == 2 || value?.companyTypeId == 3) ? " (LOWER(op.product_uom) = 'metric ton' OR LOWER(op.product_uom) = 'metric ton')" : "p.product_classification = 'Knit'"} 
+            
+        AND op.is_deleted = 0 
         THEN co.order_id END
     ) AS total_knits
 FROM (
@@ -141,7 +147,9 @@ Join product p ON p.product_id = op.product_id
 JOIN LATERAL regexp_split_to_table(p.birla_fibre_name, '&') AS fibre_name ON TRUE
 JOIN birla_fibre_names bfn 
     ON TRIM(fibre_name) = bfn.birla_fibre_name AND bfn.is_deleted = 0
-WHERE o.supplier_company_key_id = $companyId  and  p.product_classification = 'Knit'
+WHERE o.supplier_company_key_id = $companyId  
+${(value?.companyTypeId == 2 || value?.companyTypeId == 3) ? " AND (LOWER(op.product_uom) = 'metric ton' OR LOWER(op.product_uom) = 'metric ton')" : " AND p.product_classification = 'Knit'"} 
+
   AND o.order_status = 'Partially Fulfilled'
 and op.is_deleted = 0
 AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
@@ -323,7 +331,9 @@ const getReceivedOrderWovenStatus = async (value) => {
             SUM(
                 CASE                  
                     
-		WHEN p.product_classification = 'Woven'
+		WHEN 
+        ${(value?.companyTypeId == 2 || value?.companyTypeId == 3) ? " LOWER(op.product_uom) = 'meter'" : " p.product_classification = 'Woven'"} 
+        
         AND op.is_deleted = 0 
        
         THEN op.product_qty / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
@@ -335,7 +345,9 @@ const getReceivedOrderWovenStatus = async (value) => {
         ), 3
     ) AS woven_volume,
     COUNT(DISTINCT CASE 
-        WHEN p.product_classification = 'Woven' AND op.is_deleted = 0 
+        WHEN 
+        ${(value?.companyTypeId == 2 || value?.companyTypeId == 3) ? " LOWER(op.product_uom) = 'meter'" : " p.product_classification = 'Woven'"} 
+        AND op.is_deleted = 0 
         THEN co.order_id END
     ) AS total_woven
 FROM (
@@ -503,19 +515,24 @@ const birlaFibreWiseKnitsCountReceivedOrders = async (value) => {
         SUM(
         CASE            
             
-        WHEN p.product_classification = 'Knit'
+        WHEN 
+        p.product_classification = 'Knit'
         AND op.is_deleted = 0 
         AND $companyTypeId = 5
         
         THEN op.product_qty / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
 
-        WHEN p.product_classification = 'Knit' and LOWER(op.product_uom) = 'metric ton' 
+        WHEN 
+       -- p.product_classification = 'Knit' 
+        LOWER(op.product_uom) = 'metric ton' 
                 AND op.is_deleted = 0 
                 AND $companyTypeId != 5
                 
         THEN op.product_qty / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
 
-        WHEN p.product_classification = 'Knit' and LOWER(op.product_uom) = 'kg' 
+        WHEN 
+        --p.product_classification = 'Knit' 
+         LOWER(op.product_uom) = 'kg' 
                 AND op.is_deleted = 0 
                 AND $companyTypeId != 5
                 
@@ -541,7 +558,7 @@ Inner JOIN orders o
 JOIN birla_fibre_names bfn 
     ON TRIM(fibre_name) = bfn.birla_fibre_name AND bfn.is_deleted = 0
     WHERE o.supplier_company_key_id = $companyId 
-    ${(value?.companyTypeId == 2) ? " AND LOWER(op.product_uom) = 'kg'" : "AND p.product_classification = 'Knit'"} 
+    ${(value?.companyTypeId == 2 || value?.companyTypeId == 3) ? " AND LOWER(op.product_uom) = 'kg'" : "AND p.product_classification = 'Knit'"} 
     and o.order_status IN ('Fulfilled','Partially Fulfilled','Placed')
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (o.order_date >= CAST($fromDate::DATE AS DATE)  

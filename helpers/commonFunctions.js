@@ -258,5 +258,5 @@ export const generateUniqueCourierId = async (table_name, column_name) => {
 
 export function roundTo3(num) {
   const n = Number(num) || 0; // ensure it's a number
-  return parseFloat(n.toFixed(3));
+ return Math.round(n * 1000) / 1000;
 }

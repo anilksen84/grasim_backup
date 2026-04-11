@@ -6,18 +6,20 @@ const getInventroyRecordsageingWiseKnitProduct = async (value) => {
     return await sequelize.query(`SELECT 
     p.birla_fibre_name AS fibre_name,
     p.product_name,  
-     CASE 
-            WHEN LOWER(p.product_uom) = 'kg' THEN  (sl.product_qty)/1000
+    p.product_classification,
+    ROUND( CASE 
+            WHEN LOWER(sl.product_uom) = 'kg' THEN  (sl.product_qty)/1000
         
-             WHEN LOWER(p.product_uom) = 'metric ton' THEN  (sl.product_qty)
+             WHEN LOWER(sl.product_uom) = 'metric ton' THEN  (sl.product_qty)
             ELSE 0
-        END AS product_qty,
+        END, 3) AS product_qty,
+    ROUND( 
     CASE 
-            WHEN LOWER(p.product_uom) = 'kg' THEN  (sl.product_qty - sl.product_consume_qty)/1000
+            WHEN LOWER(sl.product_uom) = 'kg' THEN  (sl.product_qty - sl.product_consume_qty)/1000
         
-             WHEN LOWER(p.product_uom) = 'metric ton' THEN  (sl.product_qty - sl.product_consume_qty)
+             WHEN LOWER(sl.product_uom) = 'metric ton' THEN  (sl.product_qty - sl.product_consume_qty)
             ELSE 0
-        END AS qty_remaining,
+        END,3) AS qty_remaining,
     TO_CHAR(s.received_date, 'YYYY-MM-DD') AS received_date,
     sl.product_uom AS unit,
     sl.blend_percentage,
@@ -36,7 +38,8 @@ JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name AND bfn.
 WHERE sl.company_key_id IN (
     SELECT company_key_id 
     FROM vw_companies 
-    WHERE company_key_id = $companyId OR parent_company_id = $companyId
+    WHERE company_key_id = $companyId 
+    --OR parent_company_id = $companyId
 )
 AND (sl.product_qty - sl.product_consume_qty) > 0 
 ${(value?.companyType == 2 || value?.companyType == 3) ? " " : " AND p.product_classification = 'Knit'"}  
@@ -67,10 +70,11 @@ const getInventroyRecordsageingWiseWovenProduct = async (value) => {
     p.birla_fibre_name AS fibre_name,
     p.product_name,
     sl.product_qty,
-    (sl.product_qty - sl.product_consume_qty) AS qty_remaining,
+    ROUND((sl.product_qty - sl.product_consume_qty),3) AS qty_remaining,
     TO_CHAR(s.received_date, 'YYYY-MM-DD') AS received_date,
     sl.product_uom AS unit,
     sl.blend_percentage,
+     p.product_classification,
     CASE 
       WHEN sl.created_date >= CURRENT_DATE - INTERVAL '30 days' THEN '0-30'
       WHEN sl.created_date >= CURRENT_DATE - INTERVAL '60 days' THEN '30-60'
@@ -86,7 +90,8 @@ JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name AND bfn.
 WHERE sl.company_key_id IN (
     SELECT company_key_id 
     FROM vw_companies 
-    WHERE company_key_id = $companyId OR parent_company_id = $companyId
+    WHERE company_key_id = $companyId 
+    --OR parent_company_id = $companyId
 )
 AND (sl.product_qty - sl.product_consume_qty) > 0 
 ${(value?.companyType == 2 || value?.companyType == 3) ? " " : " AND p.product_classification = 'Woven'"}  
@@ -116,7 +121,7 @@ const getInventroyTotalRecordsVspWise = async (value) => {
     SELECT 
    -- p.birla_fibre_name AS fibre_name,
     p.product_classification,
-    SUM(
+    ROUND(SUM(
         CASE 
             WHEN LOWER(p.product_uom) = 'kg' 
             THEN sl.product_qty/1000
@@ -126,9 +131,9 @@ const getInventroyTotalRecordsVspWise = async (value) => {
             THEN sl.product_qty
             ELSE 0
         END
-    ) AS quantityReceived,
+    ),3) AS quantityReceived,
 	
-	SUM(
+	ROUND(SUM(
         CASE 
             WHEN LOWER(p.product_uom) = 'kg' 
             THEN (sl.product_consume_qty)/1000
@@ -138,9 +143,9 @@ const getInventroyTotalRecordsVspWise = async (value) => {
             THEN (sl.product_consume_qty)
             ELSE 0
         END
-    ) AS quantityConsumed,
+    ),3) AS quantityConsumed,
 	
-    SUM(
+   ROUND( SUM(
         CASE 
             WHEN LOWER(p.product_uom) = 'kg' 
             THEN (sl.product_qty - sl.product_consume_qty)/1000
@@ -150,7 +155,7 @@ const getInventroyTotalRecordsVspWise = async (value) => {
             THEN (sl.product_qty - sl.product_consume_qty)
             ELSE 0
         END
-    ) AS quantityRemaining
+    ),3) AS quantityRemaining
 FROM stock_lots sl
 INNER JOIN product p ON p.product_id = sl.product_id
 INNER JOIN product_type pt ON pt.product_type_id = p.product_type_id
@@ -191,7 +196,7 @@ const getInventroyRecordsBirlaFibreWise = async (value) => {
    SELECT 
     p.birla_fibre_name AS fibre_name,
     p.product_classification,
-    SUM(
+    ROUND( SUM(
         CASE 
             WHEN LOWER(p.product_uom) = 'kg' 
             THEN sl.product_qty/1000
@@ -201,9 +206,9 @@ const getInventroyRecordsBirlaFibreWise = async (value) => {
             THEN sl.product_qty
             ELSE 0
         END
-    ) AS quantityReceived,
+    ),3) AS quantityReceived,
 	
-	SUM(
+	ROUND( SUM(
         CASE 
             WHEN LOWER(p.product_uom) = 'kg' 
             THEN (sl.product_consume_qty)/1000
@@ -213,9 +218,9 @@ const getInventroyRecordsBirlaFibreWise = async (value) => {
             THEN (sl.product_consume_qty)
             ELSE 0
         END
-    ) AS quantityConsumed,
+    ),3) AS quantityConsumed,
 	
-    SUM(
+    ROUND( SUM(
         CASE 
             WHEN LOWER(p.product_uom) = 'kg' 
             THEN (sl.product_qty - sl.product_consume_qty)/1000
@@ -225,7 +230,7 @@ const getInventroyRecordsBirlaFibreWise = async (value) => {
             THEN (sl.product_qty - sl.product_consume_qty)
             ELSE 0
         END
-    ) AS quantityRemaining
+    ),3) AS quantityRemaining
 FROM stock_lots sl
 INNER JOIN product p ON p.product_id = sl.product_id
 INNER JOIN product_type pt ON pt.product_type_id = p.product_type_id
