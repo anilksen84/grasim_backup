@@ -127,7 +127,7 @@ const getInventroyTotalRecordsVspWise = async (value) => {
             THEN sl.product_qty/1000
             WHEN LOWER(sl.product_uom) = 'metric ton' 
             THEN sl.product_qty
-		WHEN LOWER(sl.product_uom) = 'meter' 
+		WHEN LOWER(sl.product_uom) = 'meter' and ( $companyType != 2 OR $companyType != 3)
             THEN sl.product_qty
             ELSE 0
         END
@@ -139,7 +139,7 @@ const getInventroyTotalRecordsVspWise = async (value) => {
             THEN (sl.product_consume_qty)/1000
             WHEN LOWER(sl.product_uom) = 'metric ton' 
             THEN (sl.product_consume_qty)
-		WHEN LOWER(sl.product_uom) = 'meter' 
+		WHEN LOWER(sl.product_uom) = 'meter' and ( $companyType != 2 OR $companyType != 3)
             THEN (sl.product_consume_qty)
             ELSE 0
         END
@@ -151,7 +151,7 @@ const getInventroyTotalRecordsVspWise = async (value) => {
             THEN (sl.product_qty - sl.product_consume_qty)/1000
             WHEN LOWER(sl.product_uom) = 'metric ton' 
             THEN (sl.product_qty - sl.product_consume_qty)
-		WHEN LOWER(sl.product_uom) = 'meter' 
+		WHEN LOWER(sl.product_uom) = 'meter' and ( $companyType != 2 OR $companyType != 3)
             THEN (sl.product_qty - sl.product_consume_qty)
             ELSE 0
         END
@@ -168,7 +168,7 @@ WHERE sl.company_key_id IN (
 )
 AND (sl.product_qty - sl.product_consume_qty) > 0
 -- AND p.product_classification IN ('Knit','Woven')
-${(value?.companyType == 2 || value?.companyType == 3) ? " AND LOWER(sl.product_uom) IN ('kg','meter', 'metric ton')  " : "AND p.product_classification IN ('Knit','Woven')"} 
+${(value?.companyType == 2 || value?.companyType == 3) ? " AND LOWER(sl.product_uom) IN ('kg','metric ton')  " : "AND p.product_classification IN ('Knit','Woven')"} 
 AND (
         CAST($blendPercentage AS INTEGER) = 0 
         OR sl.blend_percentage = CAST($blendPercentage AS INTEGER) 
