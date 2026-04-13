@@ -123,11 +123,11 @@ const getInventroyTotalRecordsVspWise = async (value) => {
     p.product_classification,
     ROUND(SUM(
         CASE 
-            WHEN LOWER(p.product_uom) = 'kg' 
+            WHEN LOWER(sl.product_uom) = 'kg' 
             THEN sl.product_qty/1000
-            WHEN LOWER(p.product_uom) = 'metric ton' 
+            WHEN LOWER(sl.product_uom) = 'metric ton' 
             THEN sl.product_qty
-		WHEN LOWER(p.product_uom) = 'meter' 
+		WHEN LOWER(sl.product_uom) = 'meter' 
             THEN sl.product_qty
             ELSE 0
         END
@@ -135,11 +135,11 @@ const getInventroyTotalRecordsVspWise = async (value) => {
 	
 	ROUND(SUM(
         CASE 
-            WHEN LOWER(p.product_uom) = 'kg' 
+            WHEN LOWER(sl.product_uom) = 'kg' 
             THEN (sl.product_consume_qty)/1000
-            WHEN LOWER(p.product_uom) = 'metric ton' 
+            WHEN LOWER(sl.product_uom) = 'metric ton' 
             THEN (sl.product_consume_qty)
-		WHEN LOWER(p.product_uom) = 'meter' 
+		WHEN LOWER(sl.product_uom) = 'meter' 
             THEN (sl.product_consume_qty)
             ELSE 0
         END
@@ -147,11 +147,11 @@ const getInventroyTotalRecordsVspWise = async (value) => {
 	
    ROUND( SUM(
         CASE 
-            WHEN LOWER(p.product_uom) = 'kg' 
+            WHEN LOWER(sl.product_uom) = 'kg' 
             THEN (sl.product_qty - sl.product_consume_qty)/1000
-            WHEN LOWER(p.product_uom) = 'metric ton' 
+            WHEN LOWER(sl.product_uom) = 'metric ton' 
             THEN (sl.product_qty - sl.product_consume_qty)
-		WHEN LOWER(p.product_uom) = 'meter' 
+		WHEN LOWER(sl.product_uom) = 'meter' 
             THEN (sl.product_qty - sl.product_consume_qty)
             ELSE 0
         END
@@ -168,7 +168,7 @@ WHERE sl.company_key_id IN (
 )
 AND (sl.product_qty - sl.product_consume_qty) > 0
 -- AND p.product_classification IN ('Knit','Woven')
-${(value?.companyType == 2 || value?.companyType == 3) ? " AND LOWER(p.product_uom) IN ('kg','meter', 'metric ton')  " : "AND p.product_classification IN ('Knit','Woven')"} 
+${(value?.companyType == 2 || value?.companyType == 3) ? " AND LOWER(sl.product_uom) IN ('kg','meter', 'metric ton')  " : "AND p.product_classification IN ('Knit','Woven')"} 
 AND (
         CAST($blendPercentage AS INTEGER) = 0 
         OR sl.blend_percentage = CAST($blendPercentage AS INTEGER) 
@@ -198,11 +198,11 @@ const getInventroyRecordsBirlaFibreWise = async (value) => {
     p.product_classification,
     ROUND( SUM(
         CASE 
-            WHEN LOWER(p.product_uom) = 'kg' 
+            WHEN LOWER(sl.product_uom) = 'kg' 
             THEN sl.product_qty/1000
-            WHEN LOWER(p.product_uom) = 'metric ton' 
+            WHEN LOWER(sl.product_uom) = 'metric ton' 
             THEN sl.product_qty
-		WHEN LOWER(p.product_uom) = 'meter' 
+		WHEN LOWER(sl.product_uom) = 'meter' 
             THEN sl.product_qty
             ELSE 0
         END
@@ -210,11 +210,11 @@ const getInventroyRecordsBirlaFibreWise = async (value) => {
 	
 	ROUND( SUM(
         CASE 
-            WHEN LOWER(p.product_uom) = 'kg' 
+            WHEN LOWER(sl.product_uom) = 'kg' 
             THEN (sl.product_consume_qty)/1000
-            WHEN LOWER(p.product_uom) = 'metric ton' 
+            WHEN LOWER(sl.product_uom) = 'metric ton' 
             THEN (sl.product_consume_qty)
-		WHEN LOWER(p.product_uom) = 'meter' 
+		WHEN LOWER(sl.product_uom) = 'meter' 
             THEN (sl.product_consume_qty)
             ELSE 0
         END
@@ -222,11 +222,11 @@ const getInventroyRecordsBirlaFibreWise = async (value) => {
 	
     ROUND( SUM(
         CASE 
-            WHEN LOWER(p.product_uom) = 'kg' 
+            WHEN LOWER(sl.product_uom) = 'kg' 
             THEN (sl.product_qty - sl.product_consume_qty)/1000
-            WHEN LOWER(p.product_uom) = 'metric ton' 
+            WHEN LOWER(sl.product_uom) = 'metric ton' 
             THEN (sl.product_qty - sl.product_consume_qty)
-		WHEN LOWER(p.product_uom) = 'meter' 
+		WHEN LOWER(sl.product_uom) = 'meter' 
             THEN (sl.product_qty - sl.product_consume_qty)
             ELSE 0
         END
@@ -242,7 +242,7 @@ WHERE sl.company_key_id IN (
     SELECT company_key_id FROM vw_companies WHERE parent_company_id = $companyId
 )
 AND (sl.product_qty - sl.product_consume_qty) > 0
-${(value?.companyType == 2 || value?.companyType == 3) ? " AND LOWER(p.product_uom) IN ('kg','meter', 'metric ton') " : "AND p.product_classification IN ('Knit','Woven')"} 
+${(value?.companyType == 2 || value?.companyType == 3) ? " AND LOWER(sl.product_uom) IN ('kg','meter', 'metric ton') " : "AND p.product_classification IN ('Knit','Woven')"} 
 AND (
         CAST($blendPercentage AS INTEGER) = 0 
         OR sl.blend_percentage = CAST($blendPercentage AS INTEGER) 

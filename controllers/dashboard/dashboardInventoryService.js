@@ -149,7 +149,7 @@ const getInventroyRecords = async (results) => {
   return value === "knit"
     ? "Metric Ton"
     : value === "na"
-    ? "N/A"
+    ? "Metric Ton"
     : "Meter";
 };
 
