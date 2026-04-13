@@ -141,7 +141,7 @@ const getInventroyRecords = async (results) => {
   const inventoryTotalRecords = await dashboardInventoryDAO.getInventroyTotalRecordsVspWise(results)
   const inventoryFibreWiseRecord = await dashboardInventoryDAO.getInventroyRecordsBirlaFibreWise(results)
 
-  console.log('inventoryTotalRecords',inventoryTotalRecords)
+  console.log('inventoryTotalRecords',inventoryTotalRecords.length)
   console.log('inventoryFibreWiseRecord',inventoryFibreWiseRecord) 
 
   const getUnit = (classification) => {
@@ -154,13 +154,26 @@ const getInventroyRecords = async (results) => {
 };
 
 // Build cumulative
-const cumulative = inventoryTotalRecords.map(rec => ({
+let cumulative 
+if(inventoryTotalRecords.length > 0 ){
+ cumulative = inventoryTotalRecords.map(rec => ({
   fabricType: rec.product_classification,
   unit: getUnit(rec.product_classification),
   quantityReceived: roundTo3(rec.quantityreceived),
   quantityConsumed: roundTo3(rec.quantityconsumed),
   quantityRemaining: roundTo3(rec.quantityremaining)
 }));
+
+}else{
+ cumulative = [{
+  fabricType: results.companyType == 2 ? 'NA' : results.companyType == 3 ? 'NA' : 'Knit',
+  unit: 'Metric Ton',
+  quantityReceived: 0,
+  quantityConsumed: 0,
+  quantityRemaining: 0
+}]
+
+}
 
 // Build fibreWise
 const fibreWiseMap = {};
@@ -178,10 +191,28 @@ inventoryFibreWiseRecord.forEach(rec => {
   });
 });
 
-const fibreWise = Object.entries(fibreWiseMap).map(([fibreName, rows]) => ({
+
+
+
+let fibreWise = Object.entries(fibreWiseMap).map(([fibreName, rows]) => ({
   fibreName,
   rows
 }));
+
+if(fibreWise.length == 0){
+ fibreWise =  {
+                    "fibreName": "",
+                    "rows": [
+  {
+    fibre_name: '',
+    product_classification: '',
+    quantityreceived: '0',
+    quantityconsumed: '0',
+    quantityremaining: '0'
+  }
+]
+ }
+}
 
 
 
