@@ -22,12 +22,12 @@ const getSentOrderknitsStatus = async (value) => {
 
         WHEN p.product_classification = 'Knit' and LOWER(op.product_uom) = 'metric ton' 
                 AND op.is_deleted = 0 
-                AND $companyTypeId != 6
+                AND ($companyTypeId != 6 OR $companyTypeId != 3 OR $companyTypeId != 2)
         THEN op.product_qty / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
 
          WHEN p.product_classification = 'Knit' and LOWER(op.product_uom) = 'kg' 
                 AND op.is_deleted = 0 
-                AND $companyTypeId != 6
+                AND ($companyTypeId != 6 OR $companyTypeId != 3 OR $companyTypeId != 2)
         THEN (op.product_qty/1000)/ NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
 
 -- added for GFM and Spinner

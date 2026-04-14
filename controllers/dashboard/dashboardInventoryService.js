@@ -56,12 +56,12 @@ console.log('getInventroyRecords22',getInventroyWovenRecords)
     const product_qty =Math.round(Number(row.product_qty) * 1000);
 
     fibresMap[fibre].totalRemaining += qty/1000;
-    fibresMap[fibre].aging[bucket].total += product_qty/1000; // Add item 
+    fibresMap[fibre].aging[bucket].total +=  qty/1000; // product_qty/1000; // Add item 
     fibresMap[fibre].aging[bucket].items.push({
       productName: row.product_name,
       // total: row.product_qty, 
       fibreName: row.fibre_name,
-      qty:parseFloat((product_qty/1000).toFixed(3)),
+      qty:parseFloat((qty/1000).toFixed(3)),
       receivedDate:row.received_date
     });
 
@@ -102,29 +102,29 @@ console.log('getInventroyRecords22',getInventroyWovenRecords)
     }
 
   fibresWovenMap[fibre].totalRemaining += roundTo3(qty);
-  fibresWovenMap[fibre].aging[bucket].total += roundTo3(product_qty);
+  fibresWovenMap[fibre].aging[bucket].total += qty/1000; //roundTo3(product_qty);
   fibresWovenMap[fibre].aging[bucket].items.push({
     productName: row.product_name,
     fibreName: row.fibre_name,
-    qty:parseFloat(product_qty.toFixed(3)),
+    qty:parseFloat(qty.toFixed(3)),
     receivedDate:row.received_date,
     blendPercentage:row.blend_percentage,
   });
 });
-console.log('we here2')
+
   const fibresWovenArray = Object.values(fibresWovenMap);
-  const result = { [knitClass]: { unit: "Metric Ton", fibres: fibresArray },
+  console.log('we here2',fibresWovenArray)
+console.log('we here3',fibresArray)
+let result = []
+  if(fibresArray.length > 0 || fibresWovenArray.length > 0) {
+   result = { [knitClass]: { unit: "Metric Ton", fibres: fibresArray },
                     [wovenClass]: { unit: "Meter", fibres: fibresWovenArray } };
+  }
 
   //console.log('resultFinal', result)
 
   return {
     result
-    // cardsData:reorderedSentOrderCount,
-    //graphsData:reorderedSentOrderCount2,
-    // birlaWiseCount:birlaStatusCount,
-    // birlawiseKnitsCount:birlaKnitStatusCount,
-    //birlaWiseWovenCount:birlaWovenStatusCount,
   };
 }
 
@@ -141,7 +141,7 @@ const getInventroyRecords = async (results) => {
   const inventoryTotalRecords = await dashboardInventoryDAO.getInventroyTotalRecordsVspWise(results)
   const inventoryFibreWiseRecord = await dashboardInventoryDAO.getInventroyRecordsBirlaFibreWise(results)
 
-  console.log('inventoryTotalRecords',inventoryTotalRecords.length)
+  console.log('inventoryTotalRecords',inventoryTotalRecords)
   console.log('inventoryFibreWiseRecord',inventoryFibreWiseRecord) 
 
   const getUnit = (classification) => {

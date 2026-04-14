@@ -314,6 +314,7 @@ const getDispatchShipmentsNaStatus = async (value) => {
     JOIN product p ON p.product_id = sp.product_id  
     JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
     WHERE (s.is_received = 1 OR s.is_shipped = 1) AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId
+    AND s.is_cancelled = 0 AND s.is_rejected = 0
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
           OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
           AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
@@ -407,6 +408,7 @@ const getDispatchShipmentsNaStatus = async (value) => {
     JOIN product p ON p.product_id = sp.product_id  
     JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
     WHERE s.is_received = 1  AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId
+    AND s.is_cancelled = 0 AND s.is_rejected = 0
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
           OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
           AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
@@ -499,7 +501,9 @@ const getDispatchShipmentsNaStatus = async (value) => {
     JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
     JOIN product p ON p.product_id = sp.product_id  
     JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
+    
     WHERE s.is_shipped = 1 and  s.is_received = 0  AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId
+    AND s.is_cancelled = 0 AND s.is_rejected = 0
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
           OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
           AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
@@ -1898,8 +1902,9 @@ JOIN birla_fibre_names bfn
 
 const getDispatchShipmentSpinnerKgMeterCount = async (value) => {
     return await sequelize.query(`
-    SELECT 'TotalIncomingShipments' AS Status,
-    SUM(
+    SELECT 'TotalDispatchedShipments' AS Status,
+   
+        SUM(
         CASE 
             WHEN LOWER(p.product_uom) = 'kg' THEN 1
             
@@ -1924,13 +1929,17 @@ const getDispatchShipmentSpinnerKgMeterCount = async (value) => {
         END
     ) AS pcs_count,
     
-    SUM(
+    ROUND(
+        COALESCE( SUM(
         CASE 
             WHEN LOWER(p.product_uom) = 'kg' THEN sp.product_qty/1000
         
-            -- WHEN LOWER(p.product_uom) = 'metric ton' THEN sp.product_qty
+            WHEN LOWER(p.product_uom) = 'metric ton' THEN sp.product_qty
             ELSE 0
         END
+      
+            ), 0
+        ), 3
     ) AS kg_volume,
     
     
@@ -1958,6 +1967,7 @@ const getDispatchShipmentSpinnerKgMeterCount = async (value) => {
 JOIN birla_fibre_names bfn 
     ON TRIM(fibre_name) = bfn.birla_fibre_name AND bfn.is_deleted = 0
     WHERE (s.is_received = 1 OR s.is_shipped = 1) AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId and s.is_cancelled= 0 and s.is_rejected = 0
+    AND s.is_cancelled = 0 AND s.is_rejected = 0
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
           OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
           AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
@@ -1970,7 +1980,7 @@ JOIN birla_fibre_names bfn
 
     UNION ALL
 	
-	SELECT 'ReceivedShipments' AS Status,
+	SELECT 'AcceptedShipments' AS Status,
     SUM(
         CASE 
             WHEN LOWER(p.product_uom) = 'kg' THEN 1
@@ -2029,6 +2039,7 @@ JOIN birla_fibre_names bfn
 JOIN birla_fibre_names bfn 
     ON TRIM(fibre_name) = bfn.birla_fibre_name AND bfn.is_deleted = 0
     WHERE s.is_received = 1  AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId and s.is_cancelled= 0 and s.is_rejected = 0
+    AND s.is_cancelled = 0 AND s.is_rejected = 0
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
           OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
           AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
@@ -2041,7 +2052,7 @@ JOIN birla_fibre_names bfn
 
     UNION ALL
 	
-	SELECT 'TobeReceivedShipments' AS Status,
+	SELECT 'ShippedShipments' AS Status,
     SUM(
         CASE 
             WHEN LOWER(p.product_uom) = 'kg' THEN 1
@@ -2100,6 +2111,7 @@ JOIN birla_fibre_names bfn
 JOIN birla_fibre_names bfn 
     ON TRIM(fibre_name) = bfn.birla_fibre_name AND bfn.is_deleted = 0
     WHERE s.is_shipped = 1 and  s.is_received = 0  AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId and s.is_cancelled= 0 and s.is_rejected = 0
+    AND s.is_cancelled = 0 AND s.is_rejected = 0
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
           OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
           AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
@@ -2984,6 +2996,7 @@ const getReceivedShipmentsNaStatus = async (value) => {
     JOIN product p ON p.product_id = sp.product_id 
     JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0 
     WHERE (s.is_received = 1 OR s.is_shipped = 1) AND s.is_deleted = 0 AND s.buyer_company_key_id = $companyId and s.is_cancelled = 0 and is_rejected = 0
+    AND s.is_cancelled = 0 AND s.is_rejected = 0
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
           OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
           AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
@@ -3072,6 +3085,7 @@ const getReceivedShipmentsNaStatus = async (value) => {
     JOIN product p ON p.product_id = sp.product_id  
     JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
     WHERE s.is_received = 1  AND s.is_deleted = 0 AND s.buyer_company_key_id = $companyId and s.is_cancelled = 0 and is_rejected = 0
+    AND s.is_cancelled = 0 AND s.is_rejected = 0
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
           OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
           AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
@@ -3160,6 +3174,7 @@ const getReceivedShipmentsNaStatus = async (value) => {
     JOIN product p ON p.product_id = sp.product_id 
     JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0 
     WHERE s.is_shipped = 1 and  s.is_received = 0  AND s.is_deleted = 0 AND s.buyer_company_key_id = $companyId and s.is_cancelled = 0 and is_rejected = 0
+    AND s.is_cancelled = 0 AND s.is_rejected = 0
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
           OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
           AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
@@ -3892,6 +3907,7 @@ const getReceivedShipmentSpinnerKgMeterCount = async (value) => {
     JOIN product p ON p.product_id = sp.product_id 
     JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
     WHERE (s.is_received = 1 OR s.is_shipped = 1) AND s.is_deleted = 0 AND s.buyer_company_key_id = $companyId and s.is_cancelled= 0 and s.is_rejected = 0
+    AND s.is_cancelled = 0 AND s.is_rejected = 0
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
           OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
           AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
@@ -3961,6 +3977,7 @@ const getReceivedShipmentSpinnerKgMeterCount = async (value) => {
     JOIN product p ON p.product_id = sp.product_id  
     JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
     WHERE s.is_received = 1  AND s.is_deleted = 0 AND s.buyer_company_key_id = $companyId and s.is_cancelled= 0 and s.is_rejected = 0
+    AND s.is_cancelled = 0 AND s.is_rejected = 0
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
           OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
           AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
@@ -4030,6 +4047,7 @@ const getReceivedShipmentSpinnerKgMeterCount = async (value) => {
     JOIN product p ON p.product_id = sp.product_id 
     JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
     WHERE s.is_shipped = 1 and  s.is_received = 0  AND s.is_deleted = 0 AND s.buyer_company_key_id = $companyId and s.is_cancelled= 0 and s.is_rejected = 0
+    AND s.is_cancelled = 0 AND s.is_rejected = 0
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
           OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
           AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
@@ -4101,6 +4119,7 @@ const getReceivedShipmentSpinnerKgMeterCount = async (value) => {
     JOIN product p ON p.product_id = sp.product_id 
     JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
     WHERE s.is_rejected = 1 AND s.is_deleted = 0 AND s.buyer_company_key_id = $companyId
+    AND s.is_cancelled = 0 AND s.is_rejected = 0
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
           OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
           AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
@@ -4182,6 +4201,7 @@ const getReceivedShipmentsKgMtrGraphData = async (value) => {
     JOIN product p ON p.product_id = sp.product_id 
     JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
     WHERE (s.is_received = 1 OR s.is_shipped = 1) AND s.is_deleted = 0 and s.is_cancelled = 0 AND s.buyer_company_key_id = $companyId
+    AND s.is_cancelled = 0 AND s.is_rejected = 0
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
           OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
           AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
@@ -4270,6 +4290,7 @@ const getReceivedShipmentsKgMtrGraphData = async (value) => {
     JOIN product p ON p.product_id = sp.product_id  
     JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
     WHERE s.is_received = 1  AND s.is_deleted = 0 and s.is_cancelled = 0 AND s.buyer_company_key_id = $companyId
+    AND s.is_cancelled = 0 AND s.is_rejected = 0
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
           OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
           AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
@@ -4356,6 +4377,7 @@ END
     JOIN product p ON p.product_id = sp.product_id  
     JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
     WHERE s.is_shipped = 1 and  s.is_received = 0  AND s.is_deleted = 0 and is_rejected = 0 and s.is_cancelled = 0 AND s.buyer_company_key_id = $companyId
+     AND s.is_cancelled = 0 AND s.is_rejected = 0
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
           OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
           AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))

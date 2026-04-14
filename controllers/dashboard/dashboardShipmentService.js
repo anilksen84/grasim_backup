@@ -32,7 +32,7 @@ const getDispatchedShipmentsRecords = async (results) => {
     const birlaWiseWovenCount = (results?.productClassification == 'Knit') ? [] : await dashboardShipmentDAO.birlaFibreWiseWovenCountDispatchedShipments(results)
     const birlawiseKnitsCount = (results?.productClassification == 'Woven') ? [] : await dashboardShipmentDAO.birlaFibreWiseKnitCountDispatchedShipments(results)
     const totalNaStatus = await dashboardShipmentDAO.getDispatchShipmentsNaStatus(results)
-    const spnrKgMtrCount = (results?.companyTypeId == 2) ? await dashboardShipmentDAO.getDispatchShipmentSpinnerKgMeterCount(results) : []
+    const spnrKgMtrCount = (results?.companyTypeId == 2 || results?.companyTypeId == 3) ? await dashboardShipmentDAO.getDispatchShipmentSpinnerKgMeterCount(results) : []
     
 
     //console.log('birlawiseKnitsCount',birlawiseKnitsCount)
@@ -128,6 +128,7 @@ const getDispatchedShipmentsRecords = async (results) => {
   
 //console.log('obj7',obj7)
     const shipmentDTO = Object.values(obj7).map(ship => new shipmentStatusMapper().map(ship));
+    console.log('shipmentDTO',shipmentDTO)
    // const birlaCountDTO = Object.values(obj4).map(birla => new birlaWiseCountMapper().map(birla));
    // const birlaKnitCountDTO = Object.values(obj5).map(birla => new birlaWiseCountMapper().map(birla));
   //  const birlaWovenCountDTO = Object.values(obj6).map(birla => new birlaWiseCountMapper().map(birla));
@@ -137,25 +138,7 @@ const getDispatchedShipmentsRecords = async (results) => {
         return acc;
       }, {});
 
-    // const birlaStatusCount = birlaCountDTO.reduce((acc, item) => {
-    //     const [key, value] = Object.entries(item)[0];
-    //     acc[key] = value;
-    //     return acc;
-    //   }, {});
-
-    //   const birlaKnitStatusCount = birlaKnitCountDTO.reduce((acc, item) => {
-    //     const [key, value] = Object.entries(item)[0];
-    //     acc[key] = value;
-    //     return acc;
-    //   }, {});
-
-    //   const birlaWovenStatusCount = birlaWovenCountDTO.reduce((acc, item) => {
-    //     const [key, value] = Object.entries(item)[0];
-    //     acc[key] = value;
-    //     return acc;
-    //   }, {});
-
-    //console.log('shipmentStatusCount',shipmentStatusCount)
+    console.log('shipmentStatusCount',shipmentStatusCount)
 
       shipmentStatusCount['Total Dispatched']['description'] = 'totalDispatchedShipments';
       shipmentStatusCount['Accepted']['description'] = 'acceptedShipments';
