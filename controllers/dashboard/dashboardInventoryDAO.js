@@ -60,15 +60,14 @@ JOIN product_type pt ON pt.product_type_id = p.product_type_id
 LEFT JOIN shipment s ON s.shipment_id = sl.shipment_id
 JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name AND bfn.is_deleted = 0
 WHERE sl.company_key_id IN (
-    SELECT company_key_id 
-    FROM vw_companies 
-    WHERE company_key_id = $companyId 
-    --OR parent_company_id = $companyId
+    SELECT company_key_id FROM vw_companies WHERE company_key_id = $companyId
+    UNION
+    SELECT company_key_id FROM vw_companies WHERE parent_company_id = $companyId
 )
 AND (sl.product_qty - sl.product_consume_qty) > 0 
 ${(value?.companyType == 2 || value?.companyType == 3) ? " " : " AND p.product_classification = 'Knit'"}  
 
-and  (LOWER(sl.product_uom) = 'kg' OR LOWER(sl.product_uom) = 'metric ton')
+and  LOWER(sl.product_uom) IN ('kg','metric ton')
 AND (
         CAST($blendPercentage AS INTEGER) = 0 
         OR sl.blend_percentage = CAST($blendPercentage AS INTEGER) 
@@ -115,7 +114,7 @@ WHERE sl.company_key_id IN (
     SELECT company_key_id 
     FROM vw_companies 
     WHERE company_key_id = $companyId 
-    --OR parent_company_id = $companyId
+    OR parent_company_id = $companyId
 )
 AND (sl.product_qty - sl.product_consume_qty) > 0 
 ${(value?.companyType == 2 || value?.companyType == 3) ? " " : " AND p.product_classification = 'Woven'"}  
