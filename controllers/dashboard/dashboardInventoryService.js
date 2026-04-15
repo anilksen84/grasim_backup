@@ -106,7 +106,7 @@ console.log('getInventroyRecords22',getInventroyWovenRecords)
   fibresWovenMap[fibre].aging[bucket].items.push({
     productName: row.product_name,
     fibreName: row.fibre_name,
-   qty:parseFloat((qty/1000).toFixed(3)),
+    qty:roundTo3(qty),
     receivedDate:row.received_date,
     blendPercentage:row.blend_percentage,
   });
