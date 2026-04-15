@@ -94,26 +94,22 @@ console.log('getInventroyRecords22',getInventroyWovenRecords)
     };
   }
 
- // const qty = Number(row.qty_remaining);
-  const qty = Math.round(Number(row.qty_remaining) * 1000);
- // const product_qty = Number(row.product_qty);
-  const product_qty =Math.round(Number(row.product_qty) * 1000);
+  const qty = Number(row.qty_remaining);
+  const product_qty = Number(row.product_qty);
 
   if( row.fibre_name != 'Woven') {
       wovenClass = row.product_classification
     }
 
-  fibresWovenMap[fibre].totalRemaining += qty/1000;
-  fibresWovenMap[fibre].aging[bucket].total += qty/1000;//roundTo3(product_qty);
+  fibresWovenMap[fibre].totalRemaining += roundTo3(qty);
+  fibresWovenMap[fibre].aging[bucket].total += qty/1000; //roundTo3(product_qty);
   fibresWovenMap[fibre].aging[bucket].items.push({
     productName: row.product_name,
     fibreName: row.fibre_name,
-    qty:parseFloat((qty/1000).toFixed(3)),
+    qty:parseFloat(qty.toFixed(3)),
     receivedDate:row.received_date,
     blendPercentage:row.blend_percentage,
   });
-  fibresMap[fibre].totalRemaining = roundTo3(fibresMap[fibre].totalRemaining)
-  fibresMap[fibre].aging[bucket].total = roundTo3(fibresMap[fibre].aging[bucket].total)
 });
 
   const fibresWovenArray = Object.values(fibresWovenMap);
