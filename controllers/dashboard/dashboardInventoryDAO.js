@@ -61,8 +61,8 @@ LEFT JOIN shipment s ON s.shipment_id = sl.shipment_id
 JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name AND bfn.is_deleted = 0
 WHERE sl.company_key_id IN (
     SELECT company_key_id FROM vw_companies WHERE company_key_id = $companyId
-    UNION
-    SELECT company_key_id FROM vw_companies WHERE parent_company_id = $companyId
+    --UNION
+    --SELECT company_key_id FROM vw_companies WHERE parent_company_id = $companyId
 )
 AND (sl.product_qty - sl.product_consume_qty) > 0 
 ${(value?.companyType == 2 || value?.companyType == 3) ? " " : " AND p.product_classification = 'Knit'"}  
@@ -79,6 +79,7 @@ AND (
     ${value?.birlaFibreName && value.birlaFibreName != '' ? 
         "AND p.birla_fibre_name = ANY (STRING_TO_ARRAY($birlaFibreName::VARCHAR, ','))" : ""}
     ${(value?.productType && value.productType > 0) ? " AND p.product_type_id = $productType" : ""}
+   ${(value?.productClassification) ? "AND p.product_classification = $productClassification" : ""}
 ORDER BY p.birla_fibre_name, sl.created_date DESC;
     `, {
         type: QueryTypes.SELECT,
@@ -114,7 +115,7 @@ WHERE sl.company_key_id IN (
     SELECT company_key_id 
     FROM vw_companies 
     WHERE company_key_id = $companyId 
-    OR parent_company_id = $companyId
+   -- OR parent_company_id = $companyId
 )
 AND (sl.product_qty - sl.product_consume_qty) > 0 
 ${(value?.companyType == 2 || value?.companyType == 3) ? " " : " AND p.product_classification = 'Woven'"}  
@@ -131,6 +132,7 @@ AND (
     ${value?.birlaFibreName && value.birlaFibreName != '' ? 
         "AND p.birla_fibre_name = ANY (STRING_TO_ARRAY($birlaFibreName::VARCHAR, ','))" : ""}
     ${(value?.productType && value.productType > 0) ? " AND p.product_type_id = $productType" : ""}
+    ${(value?.productClassification) ? "AND p.product_classification = $productClassification" : ""}
 ORDER BY p.birla_fibre_name, sl.created_date DESC;
     `, {
         type: QueryTypes.SELECT,
@@ -217,8 +219,8 @@ INNER JOIN product_type pt ON pt.product_type_id = p.product_type_id
 JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name AND bfn.is_deleted = 0
 WHERE sl.company_key_id IN (
     SELECT company_key_id FROM vw_companies WHERE company_key_id = $companyId
-    UNION
-    SELECT company_key_id FROM vw_companies WHERE parent_company_id = $companyId
+   -- UNION
+   -- SELECT company_key_id FROM vw_companies WHERE parent_company_id = $companyId
 )
 AND (sl.product_qty - sl.product_consume_qty) > 0
 -- AND p.product_classification IN ('Knit','Woven')
@@ -234,6 +236,7 @@ AND (
     ${value?.birlaFibreName && value.birlaFibreName != '' ? 
         "AND p.birla_fibre_name = ANY (STRING_TO_ARRAY($birlaFibreName::VARCHAR, ','))" : ""}
     ${(value?.productType && value.productType > 0) ? " AND p.product_type_id = $productType" : ""}
+    ${(value?.productClassification) ? "AND p.product_classification = $productClassification" : ""}
 
 
 GROUP BY  p.product_classification
@@ -324,8 +327,8 @@ LEFT JOIN shipment s ON s.shipment_id = sl.shipment_id
 JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name AND bfn.is_deleted = 0
 WHERE sl.company_key_id IN (
     SELECT company_key_id FROM vw_companies WHERE company_key_id = $companyId
-    UNION
-    SELECT company_key_id FROM vw_companies WHERE parent_company_id = $companyId
+   -- UNION
+   -- SELECT company_key_id FROM vw_companies WHERE parent_company_id = $companyId
 )
 AND (sl.product_qty - sl.product_consume_qty) > 0
 ${(value?.companyType == 2 || value?.companyType == 3) ? " AND LOWER(sl.product_uom) IN ('kg', 'metric ton') " : "AND p.product_classification IN ('Knit','Woven')"} 
@@ -340,6 +343,7 @@ AND (
     ${value?.birlaFibreName && value.birlaFibreName != '' ? 
         "AND p.birla_fibre_name = ANY (STRING_TO_ARRAY($birlaFibreName::VARCHAR, ','))" : ""}
     ${(value?.productType && value.productType > 0) ? " AND p.product_type_id = $productType" : ""}
+    ${(value?.productClassification) ? "AND p.product_classification = $productClassification" : ""}
 
 GROUP BY  p.birla_fibre_name,p.product_classification
 ORDER BY  p.birla_fibre_name,p.product_classification;

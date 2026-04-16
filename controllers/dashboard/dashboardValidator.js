@@ -80,7 +80,7 @@ const tracerTestValidator = Joi.object().keys({
 
 const inventoryValidator = Joi.object().keys({
     companyId: Joi.number().required(),
-   // granularity : Joi.string().required().trim(),
+   productClassification: Joi.string().allow('').trim(),
     supplierType: Joi.number().allow("").required(),
     supplierName: Joi.string().allow("").trim().required(),
     birlaFibreName: Joi.string().allow("").trim().required(),
