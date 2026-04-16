@@ -1410,10 +1410,10 @@ where t.is_reject_reason = 1 and t.company_key_id =$companyId
 const topNotVerifiedReason = async (value) => {
     //console.log("KHNASSSS", value)
     return await sequelize.query(`
-    SELECT val AS not_verified_reason_text, COUNT(*) AS cnt FROM tracer_trf t JOIN birla_fibre_list bf ON bf.fibre_name = t.birla_fibre AND bf.is_active = 1 AND bf.is_deleted = 0 CROSS JOIN LATERAL unnest(string_to_array(t.not_verified_reason_text, ',')) AS val
+    SELECT val AS reason, COUNT(*) AS count FROM tracer_trf t JOIN birla_fibre_list bf ON bf.fibre_name = t.birla_fibre AND bf.is_active = 1 AND bf.is_deleted = 0 CROSS JOIN LATERAL unnest(string_to_array(t.not_verified_reason_text, ',')) AS val
 where t.is_verified = 0 and t.company_key_id =$companyId and not_verified_reason_text != ''
             AND t.is_deleted = 0
-			AND val NOT ILIKE 'dummy%'
+			-- AND val NOT ILIKE 'dummy%'
             AND ($fromDate::VARCHAR = '' OR $toDate::VARCHAR = '' 
                  OR (t.created_date >= CAST($fromDate::DATE AS DATE)  
                      AND t.created_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY')))
@@ -1423,7 +1423,7 @@ where t.is_verified = 0 and t.company_key_id =$companyId and not_verified_reason
               " AND t.company_key_id = ANY (STRING_TO_ARRAY($supplierName::VARCHAR, ',')::INT[])" : ""}
             ${(value?.birlaFibreName && value.birlaFibreName != '') ? 
               " AND t.birla_fibre = ANY (STRING_TO_ARRAY($birlaFibreName::VARCHAR, ','))" : ""}
-              GROUP BY val order by cnt desc limit 20`, 
+              GROUP BY val order by count desc limit 30`, 
 
         
       {
