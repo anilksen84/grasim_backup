@@ -144,7 +144,7 @@ const getSentOrdersRecords = async (results) => {
         }
     });
 
-    console.log('obj751111', obj1)
+   // console.log('obj751111', obj1)
    // console.log('obj73', obj73)
    // console.log('obj74-73', obj73)
     // console.log('obj74-2', obj73.pp_status.pending_qty)
@@ -316,39 +316,39 @@ const getSentOrdersRecords = async (results) => {
         }
     });
     
-    const birlaNameskeys = ["Livaeco viscose", "Birla viscose", "Birla Viscose FSC", "Liva Reviva", "Livaeco M.Modal","Livaeco M.Modal & Livaeco viscose","Birla Excel","Livaeco Modal","Birla M.Modal","Livaeco Modal & Livaeco viscose","Birla Modal","Birla Anti microbial","Spunshades Eco-enhanced","Liva Spunshade FSC","Birla Spunshades","Liva Reviva x Circulose","Birla Spunshades AM","Liva Sno"];
-    birlaNameskeys.forEach(key => {
-        if (!obj4.hasOwnProperty(key)) {
-            obj4[key] = {
-                birla_fibre_name: key,
-                total_fibre_count: 0,
-                woven_fibre_count: 0,
-                knit_fibre_count: 0
-            };
-        }
-    });
+    // const birlaNameskeys = ["Livaeco viscose", "Birla viscose", "Birla Viscose FSC", "Liva Reviva", "Livaeco M.Modal","Livaeco M.Modal & Livaeco viscose","Birla Excel","Livaeco Modal","Birla M.Modal","Livaeco Modal & Livaeco viscose","Birla Modal","Birla Anti microbial","Spunshades Eco-enhanced","Liva Spunshade FSC","Birla Spunshades","Liva Reviva x Circulose","Birla Spunshades AM","Liva Sno"];
+    // birlaNameskeys.forEach(key => {
+    //     if (!obj4.hasOwnProperty(key)) {
+    //         obj4[key] = {
+    //             birla_fibre_name: key,
+    //             total_fibre_count: 0,
+    //             woven_fibre_count: 0,
+    //             knit_fibre_count: 0
+    //         };
+    //     }
+    // });
 
-    birlaNameskeys.forEach(key => {
-        if (!obj5.hasOwnProperty(key)) {
-            obj5[key] = {
-                birla_fibre_name: key,
-                total_fibre_count: 0,
-                woven_fibre_count: 0,
-                knit_fibre_count: 0
-            };
-        }
-    });
+    // birlaNameskeys.forEach(key => {
+    //     if (!obj5.hasOwnProperty(key)) {
+    //         obj5[key] = {
+    //             birla_fibre_name: key,
+    //             total_fibre_count: 0,
+    //             woven_fibre_count: 0,
+    //             knit_fibre_count: 0
+    //         };
+    //     }
+    // });
 
-    birlaNameskeys.forEach(key => {
-        if (!obj6.hasOwnProperty(key)) {
-            obj6[key] = {
-                birla_fibre_name: key,
-                total_fibre_count: 0,
-                woven_fibre_count: 0,
-                knit_fibre_count: 0
-            };
-        }
-    });
+    // birlaNameskeys.forEach(key => {
+    //     if (!obj6.hasOwnProperty(key)) {
+    //         obj6[key] = {
+    //             birla_fibre_name: key,
+    //             total_fibre_count: 0,
+    //             woven_fibre_count: 0,
+    //             knit_fibre_count: 0
+    //         };
+    //     }
+    // });
 
    // console.log('birla111',obj1)
 

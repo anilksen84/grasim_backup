@@ -63,7 +63,7 @@ FROM (
     FROM orders o
     WHERE o.order_company_key_id = $companyId
       AND o.is_deleted = 0
-      AND o.order_status IN ('Placed','Fulfilled','Partially Fulfilled')
+    --  AND o.order_status IN ('Placed','Fulfilled','Partially Fulfilled')
 ) co
 JOIN order_product op ON op.order_id = co.order_id AND op.is_deleted = 0
 JOIN product p ON p.product_id = op.product_id
@@ -450,7 +450,7 @@ group by o.order_status`,  {
 }
 
 const uniqueSuppliersCount = async (value) => {
-    console.log('sentOrders', value)
+    //console.log('sentOrders', value)
     return await sequelize.query(`SELECT 
     o.order_status,
     COUNT(DISTINCT o.order_id) AS total_orders,
@@ -1560,15 +1560,50 @@ GROUP BY
     COUNT(DISTINCT CASE WHEN op.is_deleted = 0 AND p.product_classification = 'Knit'  THEN op.order_product_id END) AS total_knits,
     SUM(
         CASE 
-            WHEN op.is_deleted = 0 AND p.product_classification = 'Knit' AND o.order_status = 'Fulfilled' 
-                 AND ($companyTypeId = 5 OR LOWER(op.product_uom) = 'metric ton') 
-            THEN op.product_qty
-            WHEN op.is_deleted = 0 AND p.product_classification = 'Knit' AND o.order_status = 'Fulfilled' 
-                 AND LOWER(op.product_uom) = 'kg' AND $companyTypeId != 5
-            THEN op.product_qty/1000
+
+ -- Fulfilled orders, metric ton
+            WHEN op.is_deleted = 0 AND p.product_classification = 'Knit' AND o.order_status = 'Fulfilled'
+                 AND LOWER(op.product_uom) = 'metric ton' and $companyTypeId = 5
+            THEN op.product_qty / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name,'&'),1),0)
+
+            -- Fulfilled orders, kg → metric ton
+            WHEN op.is_deleted = 0 AND p.product_classification = 'Knit' AND o.order_status = 'Fulfilled'
+                 AND LOWER(op.product_uom) = 'kg' and $companyTypeId = 5
+            THEN (op.product_qty/1000) / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name,'&'),1),0)
+
+            -- Partially Fulfilled orders, metric ton
             WHEN op.is_deleted = 0 AND p.product_classification = 'Knit' AND o.order_status = 'Partially Fulfilled'
-            THEN COALESCE(sp.product_qty_received,0) / 
-                 CASE WHEN LOWER(op.product_uom) = 'kg' AND $companyTypeId != 5 THEN 1000 ELSE 1 END
+                 AND LOWER(op.product_uom) = 'metric ton' and $companyTypeId = 5
+            THEN COALESCE(sp.total_received,0) / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name,'&'),1),0)
+
+            -- Partially Fulfilled orders, kg → metric ton
+            WHEN op.is_deleted = 0 AND p.product_classification = 'Knit' AND o.order_status = 'Partially Fulfilled'
+                 AND LOWER(op.product_uom) = 'kg' and $companyTypeId = 5
+            THEN (COALESCE(sp.total_received,0)/1000) / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name,'&'),1),0)
+
+            WHEN op.is_deleted = 0 AND p.product_classification = 'Knit' AND o.order_status = 'Fulfilled'
+                 AND LOWER(op.product_uom) = 'metric ton' and $companyTypeId != 5
+            THEN op.product_qty / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name,'&'),1),0)
+
+            -- Fulfilled orders, kg → metric ton
+            WHEN op.is_deleted = 0 AND p.product_classification = 'Knit' AND o.order_status = 'Fulfilled'
+                 AND LOWER(op.product_uom) = 'kg' and $companyTypeId != 5
+            THEN (op.product_qty/1000) / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name,'&'),1),0)
+
+            -- Partially Fulfilled orders, metric ton
+            WHEN op.is_deleted = 0 AND p.product_classification = 'Knit' AND o.order_status = 'Partially Fulfilled'
+                 AND LOWER(op.product_uom) = 'metric ton' and $companyTypeId != 5
+            THEN COALESCE(sp.total_received,0) / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name,'&'),1),0)
+
+            -- Partially Fulfilled orders, kg → metric ton
+            WHEN op.is_deleted = 0 AND p.product_classification = 'Knit' AND o.order_status = 'Partially Fulfilled'
+                 AND LOWER(op.product_uom) = 'kg' and $companyTypeId != 5
+            THEN (COALESCE(sp.total_received,0)/1000) / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name,'&'),1),0)
+
+
+
+
+            
             ELSE 0
         END
     ) AS knits_volume,
@@ -1579,7 +1614,7 @@ GROUP BY
             WHEN op.is_deleted = 0 AND p.product_classification = 'Woven' AND o.order_status = 'Fulfilled' 
             THEN op.product_qty
             WHEN op.is_deleted = 0 AND p.product_classification = 'Woven' AND o.order_status = 'Partially Fulfilled'
-            THEN COALESCE(sp.product_qty_received,0)
+            THEN COALESCE(sp.total_received,0)
             ELSE 0
         END
     ) AS woven_volume,
@@ -1592,9 +1627,16 @@ GROUP BY
 FROM orders o
 JOIN order_product op ON op.order_id = o.order_id AND op.is_deleted = 0
 JOIN product p ON p.product_id = op.product_id
-JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name AND bfn.is_deleted = 0
-LEFT JOIN order_shipments os ON os.order_id = o.order_id AND os.is_deleted = 0
-LEFT JOIN shipment_product sp ON sp.shipment_id = os.shipment_id AND sp.is_deleted = 0
+JOIN LATERAL regexp_split_to_table(p.birla_fibre_name, '&') AS fibre_name ON TRUE
+JOIN birla_fibre_names bfn 
+    ON TRIM(fibre_name) = bfn.birla_fibre_name AND bfn.is_deleted = 0
+LEFT JOIN (
+    SELECT os.order_id, SUM(sp.product_qty_received) AS total_received
+    FROM order_shipments os
+    JOIN shipment_product sp ON sp.shipment_id = os.shipment_id AND sp.is_deleted = 0
+    WHERE os.is_deleted = 0
+    GROUP BY os.order_id
+) sp ON sp.order_id = o.order_id
 
 WHERE o.order_company_key_id = $companyId
   AND o.is_deleted = 0

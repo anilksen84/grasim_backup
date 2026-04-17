@@ -11,8 +11,8 @@ import companyService from "../company/companyService.js";
 import CompanyDTOMapper from '../../utils/dtoMapper/CompanyDTOMapper.js';
 import dashboardInventoryService from "./dashboardInventoryService.js";
 
-import NodeCache from 'node-cache';   // default import
-const cache = new NodeCache({ stdTTL: 300 }); // cache entries live for 300 seconds (5 min)
+//import NodeCache from 'node-cache';   // default import
+//const cache = new NodeCache({ stdTTL: 300 }); // cache entries live for 300 seconds (5 min)
 
 //import CompanyDTOMapper from "../../utils/dtoMapper/CompanyDTOMapper.js";
 const filePath = fileURLToPath(import.meta.url);
@@ -28,13 +28,13 @@ const getSentOrdersRecords = async (req, res) => {
     const { fromDate, toDate, productClassification, blendPercentage, supplierType,supplierName,birlaFibreName } = req.query;
     const validator = await dashboardValidator.sendOrdersValidator.validateAsync(req.query)
 
-    const key = "dashboardSentOrderData";
-    let result = cache.get(key);
-        if (!result) {
+    //const key = "dashboardSentOrderData";
+    //let result = cache.get(key);
+     //   if (!result) {
             // Fetch fresh data from DB
-            result = await dashboardService.getSentOrdersRecords(validator);
-            cache.set(key, result);
-        }
+            const result = await dashboardService.getSentOrdersRecords(validator);
+           // cache.set(key, result);
+        //}
     //const result = await dashboardService.getSentOrdersRecords(validator);
    // console.log('res',result)
     res.status(httpStatus.OK).
@@ -56,13 +56,13 @@ const getReceivedOrdersRecords = async (req, res) => {
     req.query.companyTypeId = companyTypeId
     const { fromDate, toDate, productClassification, blendPercentage, supplierType,supplierName,birlaFibreName } = req.query;
     const validator = await dashboardValidator.receviedOrdersValidator.validateAsync(req.query)
-    const key = "dashboardReceivedOrderData";
-    let result = cache.get(key);
-        if (!result) {
+    //const key = "dashboardReceivedOrderData";
+   // let result = cache.get(key);
+     //   if (!result) {
             // Fetch fresh data from DB
-            result = await dashboardService.getReceivedOrdersRecords(validator);
-            cache.set(key, result);
-        }
+           const result = await dashboardService.getReceivedOrdersRecords(validator);
+       //     cache.set(key, result);
+      //  }
    
     //const product = await dashboardService.getReceivedOrdersRecords(validator);
     res.status(httpStatus.OK).
@@ -103,13 +103,13 @@ const getDispatchedShipmentsRecords = async (req, res) => {
     const { fromDate, toDate, productClassification, blendPercentage, supplierType,supplierName,birlaFibreName } = req.query;
     const validator = await dashboardValidator.dispatchedShipmentsValidator.validateAsync(req.query)
 
-    const key = "dashboardShipmentData";
-    let result = cache.get(key);
-        if (!result) {
+   // const key = "dashboardShipmentData";
+   // let result = cache.get(key);
+    //    if (!result) {
             // Fetch fresh data from DB
-            result = await dashboardShipmentService.getDispatchedShipmentsRecords(validator);
-            cache.set(key, result);
-        }
+           const result = await dashboardShipmentService.getDispatchedShipmentsRecords(validator);
+      //      cache.set(key, result);
+      //  }
     //const result = await dashboardShipmentService.getDispatchedShipmentsRecords(validator);
    
     res.status(httpStatus.OK).
@@ -131,15 +131,15 @@ const getReceivedShipmentsRecords = async (req, res) => {
     const { fromDate, toDate } = req.query;
     const validator = await dashboardValidator.dispatchedShipmentsValidator.validateAsync(req.query)
 
-    const key = "dashboardReceivedShipmentData";
-    let result = cache.get(key);
-        if (!result) {
+    //const key = "dashboardReceivedShipmentData";
+   // let result = cache.get(key);
+     //   if (!result) {
             // Fetch fresh data from DB
-            result = await dashboardShipmentService.getReceivedShipmentsRecords(validator);
-            cache.set(key, result);
-        }
+         const result = await dashboardShipmentService.getReceivedShipmentsRecords(validator);
+      //      cache.set(key, result);
+       // }
    // const result = await dashboardShipmentService.getReceivedShipmentsRecords(validator);
-    console.log('res',result)
+    //console.log('res',result)
     res.status(httpStatus.OK).
         send(
             {
@@ -158,7 +158,7 @@ const getstocksLotforCompany = async (req, res) => {
     const { fromDate, toDate } = req.query;
     const validator = await dashboardValidator.dispatchedShipmentsValidator.validateAsync(req.query)
     const result = await dashboardService.getstocksLotforCompany(validator);
-    console.log('res',result)
+    //console.log('res',result)
     res.status(httpStatus.OK).
         send(
             {

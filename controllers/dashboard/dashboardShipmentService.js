@@ -600,9 +600,13 @@ birlaWiseCountWithKintsWoven.forEach(item => {
     if (!groupedDataBirlaWise[status][time_bucket]) {
       groupedDataBirlaWise[status][time_bucket] = {};
     }
+
+    if (!groupedDataBirlaWise[status][time_bucket][birla_fibre_name]) {
+          groupedDataBirlaWise[status][time_bucket][birla_fibre_name] = 0;
+    }
   
     // Assign fibre counts keyed by fibre name
-    groupedDataBirlaWise[status][time_bucket][birla_fibre_name] = Number(total_fibre_count);
+    groupedDataBirlaWise[status][time_bucket][birla_fibre_name] += Number(total_fibre_count);
   });
 
 
