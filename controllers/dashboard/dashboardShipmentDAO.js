@@ -3407,11 +3407,11 @@ const getReceivedShipmentsGraphData = async (value) => {
                  ${value?.productClassification ? "AND p.product_classification = $productClassification" : ""}
             THEN (sp.product_qty) / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
             
-           -- WHEN p.product_classification = 'pieces'
-          --  AND LOWER(sp.product_uom) = 'kg'
-           -- AND sp.is_deleted = 0
-           -- ${value?.productClassification ? "AND p.product_classification = $productClassification" : ""}
-      -- THEN sp.product_qty / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
+            WHEN p.product_classification = 'Knit'
+            AND LOWER(sp.product_uom) = 'pieces'
+            AND sp.is_deleted = 0
+            ${value?.productClassification ? "AND p.product_classification = $productClassification" : ""}
+       THEN sp.product_qty / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
             ELSE 0
         END
     ) AS knit_volume,
