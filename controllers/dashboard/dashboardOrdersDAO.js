@@ -27,7 +27,7 @@ const getReceivedOrderknitsStatus = async (value) => {
                 AND $companyTypeId != 5
         THEN op.product_qty / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
 
-         WHEN ${(value?.companyTypeId == 2 || value?.companyTypeId == 3) ? " LOWER(op.product_uom) = 'metric ton'" : "p.product_classification = 'Knit' and LOWER(op.product_uom) = 'kg'"} 
+         WHEN ${(value?.companyTypeId == 2 || value?.companyTypeId == 3) ? " LOWER(op.product_uom) = 'kg'" : "p.product_classification = 'Knit' and LOWER(op.product_uom) = 'kg'"} 
          
                 AND op.is_deleted = 0 
                 AND $companyTypeId != 5
@@ -40,7 +40,7 @@ const getReceivedOrderknitsStatus = async (value) => {
     ) AS knits_volume,
     COUNT(DISTINCT CASE 
         WHEN 
-        ${(value?.companyTypeId == 2 || value?.companyTypeId == 3) ? " (LOWER(op.product_uom) = 'metric ton' OR LOWER(op.product_uom) = 'metric ton')" : "p.product_classification = 'Knit'"} 
+        ${(value?.companyTypeId == 2 || value?.companyTypeId == 3) ? " (LOWER(op.product_uom) = 'kg' OR LOWER(op.product_uom) = 'metric ton')" : "p.product_classification = 'Knit'"} 
             
         AND op.is_deleted = 0 
         THEN co.order_id END
@@ -54,7 +54,7 @@ FROM (
     FROM orders o
     WHERE o.supplier_company_key_id = $companyId
       AND o.is_deleted = 0
-      AND o.order_status IN ('Placed','Fulfilled','Partially Fulfilled')
+     -- AND o.order_status IN ('Placed','Fulfilled','Partially Fulfilled')
 ) co
 JOIN order_product op ON op.order_id = co.order_id AND op.is_deleted = 0
 JOIN product p ON p.product_id = op.product_id
@@ -148,7 +148,7 @@ JOIN LATERAL regexp_split_to_table(p.birla_fibre_name, '&') AS fibre_name ON TRU
 JOIN birla_fibre_names bfn 
     ON TRIM(fibre_name) = bfn.birla_fibre_name AND bfn.is_deleted = 0
 WHERE o.supplier_company_key_id = $companyId  
-${(value?.companyTypeId == 2 || value?.companyTypeId == 3) ? " AND (LOWER(op.product_uom) = 'metric ton' OR LOWER(op.product_uom) = 'metric ton')" : " AND p.product_classification = 'Knit'"} 
+${(value?.companyTypeId == 2 || value?.companyTypeId == 3) ? " AND (LOWER(op.product_uom) = 'metric ton' OR LOWER(op.product_uom) = 'kg')" : " AND p.product_classification = 'Knit'"} 
 
   AND o.order_status = 'Partially Fulfilled'
 and op.is_deleted = 0
@@ -843,7 +843,17 @@ const getVolumeKnitsWovenReceivedOrders = async (value) => {
                 AND op.is_deleted = 0 
                 AND $companyTypeId != 5
                  ${value?.productClassification ? "AND p.product_classification = $productClassification" : ""}
-        THEN (op.product_qty/1000) / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)          
+        THEN (op.product_qty/1000) / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
+        
+         WHEN  LOWER(op.product_uom) = 'kg'
+                AND op.is_deleted = 0  AND ( $companyTypeId = 3 OR $companyTypeId = 2)   
+                ${value?.productClassification ? "AND p.product_classification = $productClassification" : ""}             
+        THEN (op.product_qty / 1000) / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
+
+        WHEN  LOWER(op.product_uom) = 'metric ton'
+                AND op.is_deleted = 0 AND ( $companyTypeId = 3 OR $companyTypeId = 2)    
+                ${value?.productClassification ? "AND p.product_classification = $productClassification" : ""}             
+        THEN op.product_qty / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
             
             
             ELSE 0
@@ -863,7 +873,13 @@ const getVolumeKnitsWovenReceivedOrders = async (value) => {
         CASE 
             WHEN op.is_deleted = 0 AND p.product_classification = 'Woven'
             ${value?.productClassification ? "AND p.product_classification = $productClassification" : ""}
-            THEN op.product_qty / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0) ELSE 0
+            THEN op.product_qty / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0) 
+             WHEN  LOWER(op.product_uom) = 'meter'
+                AND op.is_deleted = 0 AND ( $companyTypeId = 3 OR $companyTypeId = 2)    
+                ${value?.productClassification ? "AND p.product_classification = $productClassification" : ""}             
+        THEN op.product_qty / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
+            
+            ELSE 0
         END
      ), 0
         ), 3

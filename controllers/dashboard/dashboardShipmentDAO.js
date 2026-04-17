@@ -59,6 +59,14 @@ const getDispatchShipmentsknitsStatus = async (value) => {
                 
         THEN sp.product_qty / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
 
+         WHEN  LOWER(sp.product_uom) = 'kg'
+                AND sp.is_deleted = 0  AND ( $companyTypeId = 3 OR $companyTypeId = 2)                
+        THEN (sp.product_qty / 1000) / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
+
+        WHEN  LOWER(sp.product_uom) = 'metric ton'
+                AND sp.is_deleted = 0 AND ( $companyTypeId = 3 OR $companyTypeId = 2)                 
+        THEN sp.product_qty / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
+
             ELSE 0
             
                 END
@@ -68,12 +76,13 @@ const getDispatchShipmentsknitsStatus = async (value) => {
            --COALESCE(SUM(sp.product_qty), 0) AS knits_volume 
     FROM shipment s
     JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
-    JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Knit'
+    JOIN product p ON p.product_id = sp.product_id 
    JOIN LATERAL regexp_split_to_table(p.birla_fibre_name, '&') AS fibre_name ON TRUE
 JOIN birla_fibre_names bfn 
     ON TRIM(fibre_name) = bfn.birla_fibre_name and bfn.is_deleted = 0
     WHERE (s.is_received = 1 OR s.is_shipped = 1) AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId
    and s.is_rejected = 0 and s.is_cancelled = 0
+   ${(value?.companyTypeId == 2 || value?.companyTypeId == 3) ? " AND (LOWER(sp.product_uom) = 'kg' OR LOWER(sp.product_uom) = 'metric ton')" : "AND p.product_classification = 'Knit'"} 
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
           OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
           AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
@@ -107,6 +116,14 @@ JOIN birla_fibre_names bfn
                 
         THEN sp.product_qty / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
 
+         WHEN  LOWER(sp.product_uom) = 'kg'
+                AND sp.is_deleted = 0  AND ( $companyTypeId = 3 OR $companyTypeId = 2)                
+        THEN (sp.product_qty / 1000) / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
+
+        WHEN  LOWER(sp.product_uom) = 'metric ton'
+                AND sp.is_deleted = 0 AND ( $companyTypeId = 3 OR $companyTypeId = 2)                 
+        THEN sp.product_qty / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
+
             ELSE 0
             
                 END
@@ -115,12 +132,13 @@ JOIN birla_fibre_names bfn
     ) AS knits_volume
     FROM shipment s
     JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
-    JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Knit'
+    JOIN product p ON p.product_id = sp.product_id  --AND p.product_classification = 'Knit'
     JOIN LATERAL regexp_split_to_table(p.birla_fibre_name, '&') AS fibre_name ON TRUE
 JOIN birla_fibre_names bfn 
     ON TRIM(fibre_name) = bfn.birla_fibre_name and bfn.is_deleted = 0
     WHERE s.is_received = 1  AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId
     and s.is_rejected = 0 and s.is_cancelled = 0
+    ${(value?.companyTypeId == 2 || value?.companyTypeId == 3) ? " AND (LOWER(sp.product_uom) = 'kg' OR LOWER(sp.product_uom) = 'metric ton')" : "AND p.product_classification = 'Knit'"} 
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
           OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
           AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
@@ -154,6 +172,14 @@ JOIN birla_fibre_names bfn
                 
         THEN sp.product_qty / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
 
+         WHEN  LOWER(sp.product_uom) = 'kg'
+                AND sp.is_deleted = 0  AND ( $companyTypeId = 3 OR $companyTypeId = 2)                
+        THEN (sp.product_qty / 1000) / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
+
+        WHEN  LOWER(sp.product_uom) = 'metric ton'
+                AND sp.is_deleted = 0 AND ( $companyTypeId = 3 OR $companyTypeId = 2)                 
+        THEN sp.product_qty / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
+
             ELSE 0
             
                 END
@@ -162,12 +188,13 @@ JOIN birla_fibre_names bfn
     ) AS knits_volume 
     FROM shipment s
     JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
-    JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Knit'
+    JOIN product p ON p.product_id = sp.product_id  -- AND p.product_classification = 'Knit'
     JOIN LATERAL regexp_split_to_table(p.birla_fibre_name, '&') AS fibre_name ON TRUE
 JOIN birla_fibre_names bfn 
     ON TRIM(fibre_name) = bfn.birla_fibre_name and bfn.is_deleted = 0
     WHERE s.is_shipped = 1 and  s.is_received = 0  AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId
     and s.is_rejected = 0 and s.is_cancelled = 0
+    ${(value?.companyTypeId == 2 || value?.companyTypeId == 3) ? " AND (LOWER(sp.product_uom) = 'kg' OR LOWER(sp.product_uom) = 'metric ton')" : "AND p.product_classification = 'Knit'"} 
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
           OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
           AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
@@ -203,6 +230,14 @@ JOIN birla_fibre_names bfn
                 
         THEN sp.product_qty / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
 
+         WHEN  LOWER(sp.product_uom) = 'kg'
+                AND sp.is_deleted = 0  AND ( $companyTypeId = 3 OR $companyTypeId = 2)                
+        THEN (sp.product_qty / 1000) / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
+
+        WHEN  LOWER(sp.product_uom) = 'metric ton'
+                AND sp.is_deleted = 0 AND ( $companyTypeId = 3 OR $companyTypeId = 2)                 
+        THEN sp.product_qty / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
+
             ELSE 0
             
                 END
@@ -211,11 +246,12 @@ JOIN birla_fibre_names bfn
     ) AS knits_volume
     FROM shipment s
     JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
-    JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Knit'
+    JOIN product p ON p.product_id = sp.product_id  -- AND p.product_classification = 'Knit'
     JOIN LATERAL regexp_split_to_table(p.birla_fibre_name, '&') AS fibre_name ON TRUE
 JOIN birla_fibre_names bfn 
     ON TRIM(fibre_name) = bfn.birla_fibre_name and bfn.is_deleted = 0
     WHERE s.is_cancelled = 1 AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId
+    ${(value?.companyTypeId == 2 || value?.companyTypeId == 3) ? " AND (LOWER(sp.product_uom) = 'kg' OR LOWER(sp.product_uom) = 'metric ton')" : "AND p.product_classification = 'Knit'"} 
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
           OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
           AND s.shipment_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY'))
@@ -909,6 +945,14 @@ const birlaFibreWiseKnitCountDispatchedShipments = async (value) => {
                 
         THEN sp.product_qty / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
 
+        WHEN  LOWER(sp.product_uom) = 'kg'
+                AND sp.is_deleted = 0  AND ( $companyTypeId = 3 OR $companyTypeId = 2)                
+        THEN (sp.product_qty / 1000) / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
+
+        WHEN  LOWER(sp.product_uom) = 'metric ton'
+                AND sp.is_deleted = 0 AND ( $companyTypeId = 3 OR $companyTypeId = 2)                 
+        THEN sp.product_qty / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
+
             ELSE 0
             
                 END
@@ -1118,7 +1162,7 @@ const getTotalDispatchedShipmentsStatus = async (value) => {
 JOIN birla_fibre_names bfn 
     ON TRIM(fibre_name) = bfn.birla_fibre_name and bfn.is_deleted = 0
     WHERE (s.is_received = 1 OR s.is_shipped = 1) AND s.is_deleted = 0 AND s.seller_company_key_id = $companyId and s.is_cancelled = 0 AND s.is_rejected = 0
-    and s.is_rejected = 0 and s.is_cancelled = 0
+  
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
     OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
     )
@@ -2360,6 +2404,14 @@ const getReceivedShipmentsknitsStatus = async (value) => {
                 
         THEN sp.product_qty / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
 
+        WHEN  LOWER(sp.product_uom) = 'kg'
+                AND sp.is_deleted = 0  AND ( $companyTypeId = 3 OR $companyTypeId = 2)                
+        THEN (sp.product_qty / 1000) / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
+
+        WHEN  LOWER(sp.product_uom) = 'metric ton'
+                AND sp.is_deleted = 0 AND ( $companyTypeId = 3 OR $companyTypeId = 2)                 
+        THEN sp.product_qty / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
+
             ELSE 0
             
                 END
@@ -2408,6 +2460,14 @@ JOIN birla_fibre_names bfn
                 
         THEN sp.product_qty / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
 
+        WHEN  LOWER(sp.product_uom) = 'kg'
+                AND sp.is_deleted = 0  AND ( $companyTypeId = 3 OR $companyTypeId = 2)                
+        THEN (sp.product_qty / 1000) / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
+
+        WHEN  LOWER(sp.product_uom) = 'metric ton'
+                AND sp.is_deleted = 0 AND ( $companyTypeId = 3 OR $companyTypeId = 2)                 
+        THEN sp.product_qty / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
+
             ELSE 0
             
                 END
@@ -2453,6 +2513,14 @@ JOIN birla_fibre_names bfn
         WHEN p.product_classification = 'Knit' and LOWER(sp.product_uom) = 'metric ton'
                 AND sp.is_deleted = 0 
                 
+        THEN sp.product_qty / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
+
+        WHEN  LOWER(sp.product_uom) = 'kg'
+                AND sp.is_deleted = 0  AND ( $companyTypeId = 3 OR $companyTypeId = 2)                
+        THEN (sp.product_qty / 1000) / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
+
+        WHEN  LOWER(sp.product_uom) = 'metric ton'
+                AND sp.is_deleted = 0 AND ( $companyTypeId = 3 OR $companyTypeId = 2)                 
         THEN sp.product_qty / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
 
             ELSE 0
@@ -2504,6 +2572,14 @@ JOIN birla_fibre_names bfn
                 
         THEN sp.product_qty / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
 
+        WHEN  LOWER(sp.product_uom) = 'kg'
+                AND sp.is_deleted = 0  AND ( $companyTypeId = 3 OR $companyTypeId = 2)                
+        THEN (sp.product_qty / 1000) / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
+
+        WHEN  LOWER(sp.product_uom) = 'metric ton'
+                AND sp.is_deleted = 0 AND ( $companyTypeId = 3 OR $companyTypeId = 2)                 
+        THEN sp.product_qty / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
+
             ELSE 0
             
                 END
@@ -2546,6 +2622,12 @@ SUM(
          AND sp.is_deleted = 0 
          
  THEN sp.product_qty / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
+
+ 
+
+        WHEN  LOWER(sp.product_uom) = 'meter'
+                AND sp.is_deleted = 0 AND ( $companyTypeId = 3 OR $companyTypeId = 2)                 
+        THEN sp.product_qty / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
      ELSE 0
  END
 ) AS woven_volume
@@ -2553,7 +2635,9 @@ SUM(
 FROM shipment s
 JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
 JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Woven'
-JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
+JOIN LATERAL regexp_split_to_table(p.birla_fibre_name, '&') AS fibre_name ON TRUE
+JOIN birla_fibre_names bfn 
+    ON TRIM(fibre_name) = bfn.birla_fibre_name AND bfn.is_deleted = 0
 WHERE (s.is_received = 1 OR s.is_shipped = 1) AND s.is_deleted = 0 AND s.buyer_company_key_id = $companyId and s.is_cancelled= 0 and s.is_rejected = 0
 and s.is_rejected = 0 and s.is_cancelled = 0
 AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
@@ -2582,13 +2666,21 @@ COUNT(sp.product_id) AS total_woven,
          AND sp.is_deleted = 0 
          
  THEN sp.product_qty / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
+
+ 
+
+        WHEN  LOWER(sp.product_uom) = 'meter'
+                AND sp.is_deleted = 0 AND ( $companyTypeId = 3 OR $companyTypeId = 2)                 
+        THEN sp.product_qty / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
      ELSE 0
  END
 ) AS woven_volume
 FROM shipment s
 JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
 JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Woven'
-JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
+JOIN LATERAL regexp_split_to_table(p.birla_fibre_name, '&') AS fibre_name ON TRUE
+JOIN birla_fibre_names bfn 
+    ON TRIM(fibre_name) = bfn.birla_fibre_name AND bfn.is_deleted = 0
 WHERE s.is_received = 1  AND s.is_deleted = 0 AND s.buyer_company_key_id = $companyId
 and s.is_rejected = 0 and s.is_cancelled = 0
 AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
@@ -2617,13 +2709,21 @@ COUNT(sp.product_id) AS total_woven,
          AND sp.is_deleted = 0 
          
  THEN sp.product_qty / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
+
+ 
+
+        WHEN  LOWER(sp.product_uom) = 'meter'
+                AND sp.is_deleted = 0 AND ( $companyTypeId = 3 OR $companyTypeId = 2)                 
+        THEN sp.product_qty / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
      ELSE 0
  END
 ) AS woven_volume 
 FROM shipment s
 JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
 JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Woven'
-JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
+JOIN LATERAL regexp_split_to_table(p.birla_fibre_name, '&') AS fibre_name ON TRUE
+JOIN birla_fibre_names bfn 
+    ON TRIM(fibre_name) = bfn.birla_fibre_name AND bfn.is_deleted = 0
 WHERE s.is_shipped = 1 and  s.is_received = 0  AND s.is_deleted = 0 AND s.buyer_company_key_id = $companyId and s.is_cancelled = 0 and is_rejected = 0
 and s.is_rejected = 0 and s.is_cancelled = 0
 AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
@@ -2654,13 +2754,21 @@ COUNT(sp.product_id) AS total_woven,
          AND sp.is_deleted = 0 
          
  THEN sp.product_qty / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
+
+ 
+
+        WHEN  LOWER(sp.product_uom) = 'meter'
+                AND sp.is_deleted = 0 AND ( $companyTypeId = 3 OR $companyTypeId = 2)                 
+        THEN sp.product_qty / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
      ELSE 0
  END
 ) AS woven_volume
 FROM shipment s
 JOIN shipment_product sp ON sp.shipment_id = s.shipment_id AND sp.is_deleted = 0
 JOIN product p ON p.product_id = sp.product_id  AND p.product_classification = 'Woven'
-JOIN birla_fibre_names bfn ON bfn.birla_fibre_name = p.birla_fibre_name and bfn.is_deleted = 0
+JOIN LATERAL regexp_split_to_table(p.birla_fibre_name, '&') AS fibre_name ON TRUE
+JOIN birla_fibre_names bfn 
+    ON TRIM(fibre_name) = bfn.birla_fibre_name AND bfn.is_deleted = 0
 WHERE s.is_rejected = 1 AND s.is_deleted = 0 AND s.buyer_company_key_id = $companyId
 AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
    OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
@@ -2709,7 +2817,7 @@ JOIN birla_fibre_names bfn
 Inner JOIN shipment s
     ON s.shipment_id = sp.shipment_id AND s.is_deleted = 0
     WHERE s.buyer_company_key_id = $companyId 
-    ${(value?.companyTypeId == 2) ? " AND LOWER(sp.product_uom) = 'meter'" : "AND p.product_classification = 'Woven'"}  
+    ${(value?.companyTypeId == 2 || value?.companyTypeId == 3) ? " AND LOWER(sp.product_uom) = 'meter'" : "AND p.product_classification = 'Woven'"}  
     and (s.is_received = 1 OR s.is_shipped = 1) and s.is_cancelled = 0 and is_rejected = 0 
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
@@ -2755,7 +2863,7 @@ JOIN birla_fibre_names bfn
 Inner JOIN shipment s
     ON s.shipment_id = sp.shipment_id AND s.is_deleted = 0
     WHERE s.buyer_company_key_id = $companyId 
-    ${(value?.companyTypeId == 2) ? " AND LOWER(sp.product_uom) = 'meter'" : "AND p.product_classification = 'Woven'"} 
+    ${(value?.companyTypeId == 2 || value?.companyTypeId == 3) ? " AND LOWER(sp.product_uom) = 'meter'" : "AND p.product_classification = 'Woven'"} 
     and s.is_received = 1  and s.is_cancelled = 0 and is_rejected = 0
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
@@ -2801,7 +2909,7 @@ JOIN birla_fibre_names bfn
 Inner JOIN shipment s
     ON s.shipment_id = sp.shipment_id AND s.is_deleted = 0
     WHERE s.buyer_company_key_id = $companyId 
-    ${(value?.companyTypeId == 2) ? " AND LOWER(sp.product_uom) = 'meter'" : "AND p.product_classification = 'Woven'"} 
+    ${(value?.companyTypeId == 2 || value?.companyTypeId == 3) ? " AND LOWER(sp.product_uom) = 'meter'" : "AND p.product_classification = 'Woven'"} 
     and s.is_received = 0 
     and is_cancelled = 0 and is_shipped = 1 and is_rejected = 0
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
@@ -2841,6 +2949,14 @@ const birlaFibreWiseKnitCountReceivedShipments = async (value) => {
                 
         THEN sp.product_qty / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
 
+        WHEN  LOWER(sp.product_uom) = 'kg'
+                AND sp.is_deleted = 0  AND ( $companyTypeId = 3 OR $companyTypeId = 2)                
+        THEN (sp.product_qty / 1000) / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
+
+        WHEN  LOWER(sp.product_uom) = 'metric ton'
+                AND sp.is_deleted = 0 AND ( $companyTypeId = 3 OR $companyTypeId = 2)                 
+        THEN sp.product_qty / NULLIF(array_length(regexp_split_to_array(p.birla_fibre_name, '&'), 1),0)
+
             ELSE 0
             
                 END
@@ -2858,7 +2974,7 @@ JOIN birla_fibre_names bfn
 Inner JOIN shipment s
     ON s.shipment_id = sp.shipment_id AND s.is_deleted = 0 
     WHERE s.buyer_company_key_id = $companyId 
-    ${(value?.companyTypeId == 2) ? " AND LOWER(sp.product_uom) = 'kg'" : "AND p.product_classification = 'Knit'"}
+    ${(value?.companyTypeId == 2 || value?.companyTypeId == 3) ? " AND LOWER(sp.product_uom) = 'kg'" : "AND p.product_classification = 'Knit'"}
     and (s.is_received = 1 OR s.is_shipped = 1) and s.is_cancelled = 0 and is_rejected = 0
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
@@ -2908,7 +3024,7 @@ JOIN birla_fibre_names bfn
 Inner JOIN shipment s
     ON s.shipment_id = sp.shipment_id AND s.is_deleted = 0
     WHERE s.buyer_company_key_id = $companyId 
-    ${(value?.companyTypeId == 2) ? " AND LOWER(sp.product_uom) = 'kg'" : "AND p.product_classification = 'Knit'"}
+    ${(value?.companyTypeId == 2 || value?.companyTypeId == 3) ? " AND LOWER(sp.product_uom) = 'kg'" : "AND p.product_classification = 'Knit'"}
     and s.is_received = 1  and s.is_cancelled = 0 and is_rejected = 0
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
 OR (s.shipment_date >= CAST($fromDate::DATE AS DATE)  
@@ -2958,7 +3074,7 @@ JOIN birla_fibre_names bfn
 Inner JOIN shipment s
     ON s.shipment_id = sp.shipment_id AND s.is_deleted = 0
     WHERE s.buyer_company_key_id = $companyId 
-    ${(value?.companyTypeId == 2) ? " AND LOWER(sp.product_uom) = 'kg'" : "AND p.product_classification = 'Knit'"} 
+    ${(value?.companyTypeId == 2 || value?.companyTypeId == 3) ? " AND LOWER(sp.product_uom) = 'kg'" : "AND p.product_classification = 'Knit'"} 
     and s.is_received = 0
     and is_cancelled = 0 and is_shipped = 1 and is_rejected = 0
     AND ( $fromDate :: VARCHAR = '' OR $toDate :: VARCHAR = '' 
