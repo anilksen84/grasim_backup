@@ -128,7 +128,7 @@ const getDispatchedShipmentsRecords = async (results) => {
   
 //console.log('obj7',obj7)
     const shipmentDTO = Object.values(obj7).map(ship => new shipmentStatusMapper().map(ship));
-    console.log('shipmentDTO',shipmentDTO)
+    //console.log('shipmentDTO',shipmentDTO)
    // const birlaCountDTO = Object.values(obj4).map(birla => new birlaWiseCountMapper().map(birla));
    // const birlaKnitCountDTO = Object.values(obj5).map(birla => new birlaWiseCountMapper().map(birla));
   //  const birlaWovenCountDTO = Object.values(obj6).map(birla => new birlaWiseCountMapper().map(birla));
@@ -138,7 +138,7 @@ const getDispatchedShipmentsRecords = async (results) => {
         return acc;
       }, {});
 
-    console.log('shipmentStatusCount',shipmentStatusCount)
+   // console.log('shipmentStatusCount',shipmentStatusCount)
 
       shipmentStatusCount['Total Dispatched']['description'] = 'totalDispatchedShipments';
       shipmentStatusCount['Accepted']['description'] = 'acceptedShipments';
@@ -209,7 +209,7 @@ const transformedTotalDispatchedShipments = [
   ];
 
 const graphData = (results?.companyTypeId == 2) ? await dashboardShipmentDAO.getDispatchShipmentsKgMtrGraphData(results) : await dashboardShipmentDAO.getDispatchShipmentsGraphData(results)
-console.log('wechecking',graphData)
+//console.log('wechecking',graphData)
 const groupedData = {};
 
 graphData.forEach(
