@@ -1943,6 +1943,50 @@ const getProductType = async (value) => {
 };
 
 
+const getLabMarketingCount = async (value) => {
+   
+    const data = await sequelize.query(
+        `SELECT
+  (CASE 
+   
+      WHEN (is_shortlisted = 1 AND is_verified = 0 AND is_rejected = 0 AND is_reject_reason = 0 AND is_cancelled_trf = 0) 
+        THEN 'Shortlisted'
+      WHEN (is_verified = 1 AND is_rejected = 0 AND is_reject_reason = 0) 
+        THEN 'Verified'
+      WHEN (is_verified = 0 AND is_rejected = 1 AND is_reject_reason = 0) 
+        THEN 'Not Verified'
+      WHEN (is_submitted = 1 AND is_reject_reason = 1) 
+        THEN 'Rejected'
+      WHEN (is_submitted = 1 AND is_cancelled_trf = 1 AND is_shortlisted = 0 AND is_verified = 0 AND is_rejected = 0 AND is_reject_reason = 0) 
+        THEN 'Cancelled'
+      ELSE 'Not Shortlisted'
+  END) AS status,
+  COUNT(*) AS status_count
+FROM tracer_trf 
+INNER JOIN birla_fibre_list bf 
+          ON bf.fibre_name = tracer_trf.birla_fibre 
+          AND bf.is_active = 1 
+          AND bf.is_deleted = 0
+WHERE tracer_trf.company_key_id IN (SELECT company_key_id FROM vw_companies WHERE is_deleted=0)
+  AND tracer_trf.is_deleted=0
+  AND courier_id IS NOT NULL
+  AND (
+        CASE 
+          WHEN 733 IN (SELECT user_id FROM users WHERE is_marketing_lab = 1) 
+            THEN tracer_trf.tracer_region = (SELECT country FROM company WHERE company_id=562)
+          ELSE tracer_trf.tracer_region IS NOT NULL            
+        END
+      )
+GROUP BY status
+ORDER BY status_count DESC;`,
+        {
+            type: QueryTypes.SELECT
+        }
+    );
+    return data;
+};
+
+
 export default {
     birlaFibreWiseMeterCountSentOrders,
     birlaFibreWiseKgCountSentOrders,
@@ -1979,6 +2023,7 @@ export default {
     topFiveVerifiedBrand,
     topFiveRejectedReason,
     topNotVerifiedReason,
-    getProductType
+    getProductType,
+    getLabMarketingCount
 
 }

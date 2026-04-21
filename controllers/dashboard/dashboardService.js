@@ -1634,6 +1634,8 @@ const getTracerTestRecords = async (results) => {
     const topFiveVerifiedBrand = await dashboardDAO.topFiveVerifiedBrand(results)
     const topFiveRejectedReason = await dashboardDAO.topFiveRejectedReason(results)
     const topNotVerifiedReason = await dashboardDAO.topNotVerifiedReason(results)
+
+    console.log('getTotalRecords', getTotalRecords)
     const cardsData = getTotalRecords.reduce((acc, item) => {
         const status = item.status;
         // const count = parseInt(item.totaltrf, 10);
@@ -1698,6 +1700,84 @@ const getAllCompanyTypes = async () => {
       return products.map((product) => new ProductDTOMapper().map(product))
   }
 
+
+  const getTracerTestLabMarketingRecords = async (results) => {
+    if(results.childCompany!= ''){
+      results.companyId = results.childCompany
+    }
+    const getTotalRecords = await dashboardDAO.getLabMarketingCount(results);
+
+    
+
+    
+   // const graphData = await dashboardDAO.getTracerTestRecords(results)
+   // const topFiveVerifiedBrand = await dashboardDAO.topFiveVerifiedBrand(results)
+   // const topFiveRejectedReason = await dashboardDAO.topFiveRejectedReason(results)
+    //const topNotVerifiedReason = await dashboardDAO.topNotVerifiedReason(results)
+
+    const totalTrfCount = getTotalRecords
+  .filter(r => ['Verified','Not Verified','Rejected','Shortlisted','Not Shortlisted'].includes(r.status))
+  .reduce((sum, r) => sum + Number(r.status_count), 0);
+
+getTotalRecords.push({ status: 'Total TRF', status_count: totalTrfCount });
+
+console.log('getTotalRecords', getTotalRecords)
+    const cardsData = getTotalRecords.reduce((acc, item) => {
+        const status = item.status;
+        // const count = parseInt(item.totaltrf, 10);
+        // if (status === "Not Shortlisted" || status === "Verified") {
+        //   acc[status] = (acc[status] || 0) + count;
+        // }
+        acc[status] = item.status_count
+        return acc;
+      }, {});
+    //   const groupedData = {};
+
+    //   graphData.forEach(({ status, totaltrf, trf_period, birla_fibre }) => {
+    //     if (!groupedData[status]) {
+    //       groupedData[status] = {};
+    //     }
+      
+    //     if (!groupedData[status][trf_period]) {
+    //       groupedData[status][trf_period] = {
+    //         birla_fibre: {}
+    //       };
+    //     }
+      
+    //     const fibreMap = groupedData[status][trf_period].birla_fibre;
+      
+    //     if (!fibreMap[birla_fibre]) {
+    //       fibreMap[birla_fibre] = 0;
+    //     }
+      
+    //     fibreMap[birla_fibre] += Number(totaltrf);
+    //   });
+      const orderedKeys = ["Total TRF","Shortlisted", "Not Shortlisted", "Verified", "Not Verified", "Rejected", "Cancelled", "Under Testing"];
+
+      const reOrderStatus = {};
+      orderedKeys.forEach(key => {
+        // If cardsData[key] is undefined or falsy, default to 0
+        reOrderStatus[key] = cardsData[key] ?? 0;
+      });
+   // const graphChart = ["Total TRF","Submitted", "Verified", "Not Verified", "Rejected", "Cancelled", "Under Testing"];
+
+// const rearrangedGraphData = Object.fromEntries(
+//     graphChart.map(key => [key, groupedData[key]])
+// );
+//       console.log(reOrderStatus);
+      delete reOrderStatus["Under Testing"]
+//       delete rearrangedGraphData["Under Testing"]
+    
+    return {
+        cardsData:reOrderStatus,
+        // graphData:rearrangedGraphData,
+        // verifiedBrand:topFiveVerifiedBrand,
+        // rejectedReason:topFiveRejectedReason,
+        // notVerifiedReason:topNotVerifiedReason
+    }
+}
+
+
 export default {
     getSentOrdersRecords,
     getReceivedOrdersRecords,
@@ -1707,5 +1787,6 @@ export default {
     getSentOrdersNewRecords,
     getTracerTestRecords,
     getAllCompanyTypes,
-    getProductType
+    getProductType,
+    getTracerTestLabMarketingRecords
 }

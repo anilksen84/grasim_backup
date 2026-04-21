@@ -336,6 +336,29 @@ const getCompanyTypes = async (req, res) => {
 
 
 
+  const getTracerTestLabMarketingRecords = async (req, res) => {
+    logger.info(`${LoggerMessages.infoMessages.entered} getTracerTestRecords`, { filepath: filePath })
+    const companyId = req.user.companyId
+    req.query.companyId = companyId
+    const companyType = req.user.companyTypeId
+    req.query.companyType = companyType
+    // const { fromDate, toDate, productClassification, blendPercentage, supplierType,supplierName,birlaFibreName } = req.query;
+    const validator = await dashboardValidator.tracerTestValidator.validateAsync(req.query)
+    const result = await dashboardService.getTracerTestLabMarketingRecords(validator);
+   // console.log('res',result)
+    res.status(httpStatus.OK).
+        send(
+            {
+                success: true,
+                msg: PRODUCTS.FETCHED_SUCCESS_MESSAGE,
+                data: result,
+            }
+        );
+    logger.info(`${LoggerMessages.infoMessages.exited} getTracerTestRecords`, { filepath: filePath })
+}
+
+
+
 
 export default {
     getSentOrdersRecords,
@@ -351,5 +374,6 @@ export default {
     getChildCompany,
     getInventroyRecordsageingWise,
     getInventroyRecords,
-    getProductType
+    getProductType,
+    getTracerTestLabMarketingRecords
 }
