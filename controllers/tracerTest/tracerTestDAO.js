@@ -1159,7 +1159,7 @@ ORDER BY ttf.trf_id DESC;`, {
   })
   return resp;
 }
-
+// removed tracer_img join because its not use 
 // DAO to Download TRF for VCP
 const uspGetDownloadTrfVcp = async (values) => {
 
@@ -1252,7 +1252,8 @@ const uspGetDownloadTrfVcp = async (values) => {
             WHEN (tracer_trf.is_submitted = 1 AND  tracer_trf.is_reject_reason = 1) THEN 'Rejected'
         END) as status
     FROM tracer_trf
-     INNER JOIN trf_image trf1 ON trf1.trf_id = tracer_trf.trf_id --and trf1.is_deleted = 0
+    
+    -- INNER JOIN trf_image trf1 ON trf1.trf_id = tracer_trf.trf_id --and trf1.is_deleted = 0
     INNER JOIN vw_companies vwc ON vwc.company_key_id = tracer_trf.company_key_id
     INNER JOIN vw_companies vwc1 ON vwc1.company_key_id = tracer_trf.company_key_id
     LEFT JOIN company pc ON pc.company_id = vwc1.parent_company_id    
