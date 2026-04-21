@@ -13,6 +13,7 @@ import stockDTOMapper from '../../utils/dtoMapper/stockDTOMapper.js';
 import CompanyDTOMapper from '../../utils/dtoMapper/CompanyDTOMapper.js';
 import GeoDashboardDTOMapper from "../../utils/dtoMapper/GeoDashoardDTOMapper.js";
 import ProductDTOMapper from '../../utils/dtoMapper/ProductDTOMapper.js';
+import { DASHBOARD_DESCRIPTIONS } from "../../helpers/commonStrings.js";
 
 
 
@@ -191,7 +192,8 @@ const getSentOrdersRecords = async (results) => {
 
         total_mtr_volume_spg: (parseInt((obj75[keyName] && obj75[keyName].pcs_volume)?obj75[keyName].pcs_volume:0) + parseInt((obj75.Placed && obj75.Placed.pcs_volume)?obj75.Placed.pcs_volume:0) + parseInt((obj75.Fulfilled && obj75.Fulfilled.pcs_volume)?obj75.Fulfilled.pcs_volume:0)) - (parseInt((obj75.Fulfilled && obj75.Fulfilled.pcs_volume)?obj75.Fulfilled.pcs_volume:0) + parseInt((obj76[keyName] && obj76[keyName].received_qty_pcs)?obj76[keyName].received_qty_pcs:0)),
 
-        description:'Pending Orders'
+        // description:'Pending Orders'
+        description: DASHBOARD_DESCRIPTIONS.PENDING_ORDERS_SENT_SECTION
     };
 
     //console.log('hhhhhhh',obj1)
@@ -228,7 +230,8 @@ const getSentOrdersRecords = async (results) => {
 
        total_mtr_volume_spg: (parseInt((obj75.Fulfilled && obj75.Fulfilled.pcs_volume)?obj75.Fulfilled.pcs_volume:0)  + parseInt((obj75[keyName] && obj75[keyName].pcs_volume)?obj75[keyName].pcs_volume:0) + parseInt((obj75.Placed && obj75.Placed.pcs_volume)?obj75.Placed.pcs_volume:0)),
 
-       description:'fulfilled & Partially Fulfilled'
+        // description:'fulfilled & Partially Fulfilled'
+        description: DASHBOARD_DESCRIPTIONS.FULFILLED_AND_PARTIALLY_FULFILLED_ORDERS
     };
 
     obj1["TotalPlaced"] = {
@@ -270,7 +273,8 @@ const getSentOrdersRecords = async (results) => {
         total_mtr_volume_spg: (parseInt((obj75.Fulfilled && obj75.Fulfilled.pcs_volume)?obj75.Fulfilled.pcs_volume:0)  + parseInt((obj75[keyName] && obj75[keyName].pcs_volume)?obj75[keyName].pcs_volume:0) + parseInt((obj75.Placed && obj75.Placed.pcs_volume)?obj75.Placed.pcs_volume:0)),
 
        
-        description:'Placed Orders'
+        // description:'Placed Orders'
+        description: DASHBOARD_DESCRIPTIONS.PLACED_ORDERS
     };
 
     if (!obj1.hasOwnProperty("Cancelled"))
@@ -677,8 +681,10 @@ Object.keys(groupedDataBirlaWise).forEach(order_status => {
 delete orderStatusCount["Partially Fulfilled"];
 delete orderStatusCount["open"];
 delete orderStatusCount["totalOrder"];
+// orderStatusCount["cancelled"]['description'] = 'Cancelled Orders'
+orderStatusCount["cancelled"]['description'] = DASHBOARD_DESCRIPTIONS.CANCELLED_ORDERS
+//delete orderStatusCount["placed"];
 
-orderStatusCount["cancelled"]['description'] = 'Cancelled Orders'
 const orderedKeys = ["placed", "fulfilled & Partially Fulfilled", "pending", "cancelled"];
 
 const reorderedSentOrderCount = {};
@@ -874,7 +880,9 @@ const getReceivedOrdersRecords = async (results) => {
         total_mtr_volume_spg:(parseInt((obj75[keyName] && obj75[keyName].mtr_volume)?obj75[keyName].mtr_volume:0) + parseInt((obj75.Placed && obj75.Placed.mtr_volume)?obj75.Placed.mtr_volume:0) + parseInt((obj75.Fulfilled && obj75.Fulfilled.mtr_volume)?obj75.Fulfilled.mtr_volume:0)) - (parseInt((obj75.Fulfilled && obj75.Fulfilled.mtr_volume)?obj75.Fulfilled.mtr_volume:0) + parseInt((obj76[keyName] && obj76[keyName].received_qty_mtr)?obj76[keyName].received_qty_mtr:0)),
 
         total_mtr_volume_spg: (parseInt((obj75[keyName] && obj75[keyName].pcs_volume)?obj75[keyName].pcs_volume:0) + parseInt((obj75.Placed && obj75.Placed.pcs_volume)?obj75.Placed.pcs_volume:0) + parseInt((obj75.Fulfilled && obj75.Fulfilled.pcs_volume)?obj75.Fulfilled.pcs_volume:0)) - (parseInt((obj75.Fulfilled && obj75.Fulfilled.pcs_volume)?obj75.Fulfilled.pcs_volume:0) + parseInt((obj76[keyName] && obj76[keyName].received_qty_pcs)?obj76[keyName].received_qty_pcs:0)),
-         description: 'Pending Orders'
+        //  description: 'Pending Orders'
+        description: DASHBOARD_DESCRIPTIONS.PENDING_ORDERS_RECEIVED_SECTION
+
      };
  
      console.log('hhhhhhh',obj1)
@@ -910,7 +918,9 @@ const getReceivedOrdersRecords = async (results) => {
 
        total_mtr_volume_spg: (parseInt((obj75.Fulfilled && obj75.Fulfilled.pcs_volume)?obj75.Fulfilled.pcs_volume:0)  + parseInt((obj75[keyName] && obj75[keyName].pcs_volume)?obj75[keyName].pcs_volume:0)),
 
-         description: 'fulfilled & Partially Fulfilled'
+        //  description: 'fulfilled & Partially Fulfilled'
+        description: DASHBOARD_DESCRIPTIONS.FULFILLED_AND_PARTIALLY_FULFILLED_ORDERS
+
      };
  
      obj1["TotalReceived"] = {
@@ -952,7 +962,9 @@ const getReceivedOrdersRecords = async (results) => {
 
         total_mtr_volume_spg: (parseInt((obj75.Fulfilled && obj75.Fulfilled.pcs_volume)?obj75.Fulfilled.pcs_volume:0)  + parseInt((obj75[keyName] && obj75[keyName].pcs_volume)?obj75[keyName].pcs_volume:0) + parseInt((obj75.Placed && obj75.Placed.pcs_volume)?obj75.Placed.pcs_volume:0)),
 
-         description: 'TotalReceived'
+        //  description: 'TotalReceived'
+        description: DASHBOARD_DESCRIPTIONS.RECEIVED_ORDERS
+
      };
 
      console.log('test12TT1234',obj1)
@@ -1465,7 +1477,9 @@ const getReceivedOrdersRecords = async (results) => {
 //orderStatusCount["cancelled"]['total_kg_volume_spg'] = (parseInt((obj75.Cancelled && obj75.Cancelled.kg_volume)?obj75.Cancelled.kg_volume:0));
 //orderStatusCount["cancelled"]['total_mtr_volume_spg'] = (parseInt((obj75.Cancelled && obj75.Cancelled.mtr_volume)?obj75.Cancelled.mtr_volume:0));
 //orderStatusCount["cancelled"]['total_pcs_volume_spg'] = (parseInt((obj75.Cancelled && obj75.Cancelled.pcs_volume)?obj75.Fulfilled.pcs_volume:0));
- orderStatusCount["cancelled"]['description'] = 'Cancelled Orders'
+//  orderStatusCount["cancelled"]['description'] = 'Cancelled Orders'
+ orderStatusCount["cancelled"]['description'] = DASHBOARD_DESCRIPTIONS.DECLINED_ORDERS
+
  //delete orderStatusCount["placed"];
  
  const orderedKeys = ["received", "fulfilled & Partially Fulfilled", "pending", "cancelled"];

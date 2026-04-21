@@ -305,5 +305,46 @@ const COMMON = {
     PULP: "Pulp"
 }
 
-export { ORDERS, USERS, PROCESS_LOSS, PRODUCTS, BANNERS, SHIPMENTS, COMPANIES, BUSINESS_UNIT, AUDIT, TRCER_TESTS, TAGS, EMAIL_SUBJECTS, BANNER_PRIORITY, COMMON }
+const DASHBOARD_DESCRIPTIONS = {
+    // SENT ORDERS SECTION
+    PLACED_ORDERS:
+        "Total number of orders placed by the buyer.",
+    FULFILLED_AND_PARTIALLY_FULFILLED_ORDERS:
+        "Orders that have been fully or partially fulfilled by suppliers.",
+    PENDING_ORDERS_SENT_SECTION:
+        "Orders for which shipments have not yet been dispatched, are dispatched but not yet received by the buyer, or are partially fulfilled by the supplier.",
+    CANCELLED_ORDERS:
+        // "Orders that have been cancelled by the buyer.",
+        "Orders that were cancelled.",
+
+    // RECEIVED ORDERS SECTION
+    RECEIVED_ORDERS:
+        "Total number of orders received by the buyer.",
+    PENDING_ORDERS_RECEIVED_SECTION:
+        "Orders for which shipments have not yet been dispatched, are dispatched but not yet received by the buyer, or are partially fulfilled by the supplier.",
+    DECLINED_ORDERS:
+        "Orders that were cancelled.",
+
+    // RECEIVED SHIPMENTS SECTION
+    RECEIVED_SHIPMENTS:
+        "Total number of shipments initiated by suppliers against the buyer’s orders.",
+    ACTUALLY_RECEIVED_SHIPMENTS:
+        "Shipments that have been physically delivered to the buyer and successfully acknowledged as received.",
+    PENDING_SHIPMENTS:
+        "Shipments that are pending delivery, including those not yet dispatched or not yet received.",
+    REJECTED_SHIPMENTS:
+        "Shipments that were rejected by buyers.",
+
+    // DISPATCHED SHIPMENTS SECTION
+    TOTAL_DISPATCHED_SHIPMENTS:
+        "Total number of shipments dispatched by suppliers against confirmed orders.",
+    ACCEPTED_SHIPMENTS:
+        "Shipments that have been received and accepted by the buyer after validation.",
+    SHIPPED_SHIPMENTS:
+        "Shipments that have been shipped and are yet to be received.",
+    CANCELLED_SHIPMENTS:
+        "Shipments that were cancelled by the supplier."
+};
+
+export { ORDERS, USERS, PROCESS_LOSS, PRODUCTS, BANNERS, SHIPMENTS, COMPANIES, BUSINESS_UNIT, AUDIT, TRCER_TESTS, TAGS, EMAIL_SUBJECTS, BANNER_PRIORITY,COMMON, DASHBOARD_DESCRIPTIONS }
 

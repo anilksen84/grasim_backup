@@ -11,6 +11,7 @@ import birlaWiseCountMapper from "../../utils/dtoMapper/dashboardBirlaWiseCountD
 import GeoDashboardDTOMapper from "../../utils/dtoMapper/GeoDashoardDTOMapper.js";
 
 import dashboardShipmentDAO from "./dashboardShipmentDAO.js";
+import { DASHBOARD_DESCRIPTIONS } from "../../helpers/commonStrings.js";
 
 
 // the below function is used to fetch totalDispatched shipments, 
@@ -140,10 +141,11 @@ const getDispatchedShipmentsRecords = async (results) => {
 
    // console.log('shipmentStatusCount',shipmentStatusCount)
 
-      shipmentStatusCount['Total Dispatched']['description'] = 'totalDispatchedShipments';
-      shipmentStatusCount['Accepted']['description'] = 'acceptedShipments';
-      shipmentStatusCount['Shipped']['description'] = 'shippedShipments';
-      shipmentStatusCount['Cancelled']['description'] = 'cancelled';
+      shipmentStatusCount['Total Dispatched']['description'] = DASHBOARD_DESCRIPTIONS.TOTAL_DISPATCHED_SHIPMENTS;
+      // shipmentStatusCount['Total Dispatched']['description'] = DASHBOARD_DESCRIPTIONS.DECLINED_ORDERS;
+      shipmentStatusCount['Accepted']['description'] = DASHBOARD_DESCRIPTIONS.ACCEPTED_SHIPMENTS;
+      shipmentStatusCount['Shipped']['description'] = DASHBOARD_DESCRIPTIONS.SHIPPED_SHIPMENTS;
+      shipmentStatusCount['Cancelled']['description'] = DASHBOARD_DESCRIPTIONS.CANCELLED_SHIPMENTS;
      // shipmentStatusCount['rejected']['description'] = 'rejected';
 
 
@@ -456,11 +458,11 @@ const getReceivedShipmentsRecords = async (results) => {
 
     //console.log('shipmentStatusCount',shipmentStatusCount)
 
-      shipmentStatusCount['Total Incoming']['description'] = 'totalDispatchedShipments';
-      shipmentStatusCount['Received']['description'] = 'acceptedShipments';
-      shipmentStatusCount['To Be Received']['description'] = 'shippedShipments';
+      shipmentStatusCount['Total Incoming']['description'] = DASHBOARD_DESCRIPTIONS.RECEIVED_SHIPMENTS;
+      shipmentStatusCount['Received']['description'] = DASHBOARD_DESCRIPTIONS.ACTUALLY_RECEIVED_SHIPMENTS;
+      shipmentStatusCount['To Be Received']['description'] = DASHBOARD_DESCRIPTIONS.PENDING_SHIPMENTS;
      // shipmentStatusCount['Cancelled']['description'] = 'cancelled';
-      shipmentStatusCount['Rejected']['description'] = 'rejected';
+      shipmentStatusCount['Rejected']['description'] = DASHBOARD_DESCRIPTIONS.REJECTED_SHIPMENTS;
 
     if(results.productClassification) {
         results.knitProdClass = 'Knit';
