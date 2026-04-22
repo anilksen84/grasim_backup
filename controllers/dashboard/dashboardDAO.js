@@ -1972,15 +1972,44 @@ WHERE tracer_trf.company_key_id IN (SELECT company_key_id FROM vw_companies WHER
   AND courier_id IS NOT NULL
   AND (
         CASE 
-          WHEN 733 IN (SELECT user_id FROM users WHERE is_marketing_lab = 1) 
-            THEN tracer_trf.tracer_region = (SELECT country FROM company WHERE company_id=562)
+          WHEN $userId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1) 
+            THEN tracer_trf.tracer_region = (SELECT country FROM company WHERE company_id=$companyId)
           ELSE tracer_trf.tracer_region IS NOT NULL            
         END
       )
-GROUP BY status
+
+
+AND ($fromDate::VARCHAR = '' OR $toDate::VARCHAR = '' 
+           OR (tracer_trf.created_date >= CAST($fromDate::DATE AS DATE)  
+               AND tracer_trf.created_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY')))
+  ${(value?.supplierType && value.supplierType > 0) ? 
+        " AND tracer_trf.company_key_id IN (SELECT c.company_id FROM company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id WHERE ct.company_type_id = $supplierType)" : ""}
+  ${(value?.supplierName && value.supplierName != '') ? 
+        " AND tracer_trf.company_key_id = ANY (STRING_TO_ARRAY($supplierName::VARCHAR, ',')::INT[])" : ""}
+  ${(value?.birlaFibreName && value.birlaFibreName != '') ? 
+        " AND tracer_trf.birla_fibre = ANY (STRING_TO_ARRAY($birlaFibreName::VARCHAR, ','))" : ""}  
+        
+  ${((value?.status && value?.status == 'Shortlisted')) 
+  ?   "AND tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_cancelled_trf = 0"  :" "}
+  ${((value?.status && value?.status == 'Verified')) 
+  ?   "AND tracer_trf.is_verified = 1 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0"  :" "}
+  ${((value?.status && value?.status == 'Not Verified')) 
+  ?   " AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 1 AND tracer_trf.is_reject_reason = 0 "  :" "}
+  ${((value?.status && value?.status == 'Rejected')) 
+  ?   "AND tracer_trf.is_submitted = 1 AND tracer_trf.is_reject_reason = 1"  :" "}
+  ${((value?.status && value?.status == 'Cancelled')) 
+  ?   "AND tracer_trf.is_submitted = 1 AND tracer_trf.is_cancelled_trf = 1 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0 " :" "}
+  ${((value?.status && value?.status == 'Not Shortlisted')) 
+  ?   "AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_cancelled_trf = 0"  :" "}
+
+ ${(value?.applicantCountry && value.applicantCountry !== '') ? 
+        " AND tracer_trf.company_key_id IN (SELECT c.company_id FROM company c  WHERE c.country = $applicantCountry)" : ""}
+  
+  GROUP BY status
 ORDER BY status_count DESC;`,
         {
-            type: QueryTypes.SELECT
+            type: QueryTypes.SELECT,
+            bind: value
         }
     );
     return data;

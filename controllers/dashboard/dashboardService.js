@@ -1702,13 +1702,8 @@ const getAllCompanyTypes = async () => {
 
 
   const getTracerTestLabMarketingRecords = async (results) => {
-    if(results.childCompany!= ''){
-      results.companyId = results.childCompany
-    }
-    const getTotalRecords = await dashboardDAO.getLabMarketingCount(results);
-
     
-
+    const getTotalRecords = await dashboardDAO.getLabMarketingCount(results);
     
    // const graphData = await dashboardDAO.getTracerTestRecords(results)
    // const topFiveVerifiedBrand = await dashboardDAO.topFiveVerifiedBrand(results)

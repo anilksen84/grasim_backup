@@ -99,6 +99,22 @@ const productTypeValidator = Joi.object().keys({
     crAllow : Joi.string().allow(""),
 }).options({ abortEarly: false })
 
+
+const tracerTestLabMarketingValidator = Joi.object().keys({
+    companyId: Joi.number().required(),
+    userId: Joi.number().required(),
+    fromDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default("").required(),
+    toDate: Joi.date().format('YYYY-MM-DD').raw().allow("").default("").required(),
+    granularity : Joi.string().required().trim(),
+    supplierType: Joi.number().allow("").required(),
+    supplierName: Joi.string().allow("").trim().required(),
+    birlaFibreName: Joi.string().allow("").trim().required(),
+    companyType: Joi.number().allow(""),
+    status: Joi.string().allow("").trim().required(),
+    applicantCountry:Joi.string().allow("").trim().required(),
+    //childCompany : Joi.number().allow("").required(),
+}).options({ abortEarly: false })
+
 export default {
     sendOrdersValidator,
     receviedOrdersValidator,
@@ -106,6 +122,7 @@ export default {
     geoValidator,
     tracerTestValidator,
     inventoryValidator,
-    productTypeValidator
+    productTypeValidator,
+    tracerTestLabMarketingValidator
     
 }

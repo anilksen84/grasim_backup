@@ -342,8 +342,11 @@ const getCompanyTypes = async (req, res) => {
     req.query.companyId = companyId
     const companyType = req.user.companyTypeId
     req.query.companyType = companyType
+
+    const userId = req.user.userId
+    req.query.userId = userId
     // const { fromDate, toDate, productClassification, blendPercentage, supplierType,supplierName,birlaFibreName } = req.query;
-    const validator = await dashboardValidator.tracerTestValidator.validateAsync(req.query)
+    const validator = await dashboardValidator.tracerTestLabMarketingValidator.validateAsync(req.query)
     const result = await dashboardService.getTracerTestLabMarketingRecords(validator);
    // console.log('res',result)
     res.status(httpStatus.OK).
