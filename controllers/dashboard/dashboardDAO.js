@@ -2015,6 +2015,112 @@ ORDER BY status_count DESC;`,
     return data;
 };
 
+const topFiveVerifiedBrandLabMarketing = async (value) => {
+    //console.log("KHNASSSS", value)
+    return await sequelize.query(`
+    select count(brand_name) as total_trf, brand_name from tracer_trf t
+     INNER JOIN birla_fibre_list bf 
+    ON bf.fibre_name = t.birla_fibre 
+    AND bf.is_active = 1 
+    AND bf.is_deleted = 0
+where t.is_verified = 1 AND  t.is_submitted = 1 
+            AND t.is_deleted = 0
+    AND (
+        CASE 
+          WHEN $userId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1) 
+            THEN t.tracer_region = (SELECT country FROM company WHERE company_id=$companyId)
+          ELSE t.tracer_region IS NOT NULL            
+        END
+      )
+            AND ($fromDate::VARCHAR = '' OR $toDate::VARCHAR = '' 
+                 OR (t.created_date >= CAST($fromDate::DATE AS DATE)  
+                     AND t.created_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY')))
+            ${(value?.supplierType && value.supplierType > 0) ? 
+              " AND t.company_key_id IN (SELECT c.company_id FROM company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id WHERE ct.company_type_id = $supplierType)" : ""}
+            ${(value?.supplierName && value.supplierName != '') ? 
+              " AND t.company_key_id = ANY (STRING_TO_ARRAY($supplierName::VARCHAR, ',')::INT[])" : ""}
+            ${(value?.birlaFibreName && value.birlaFibreName != '') ? 
+              " AND t.birla_fibre = ANY (STRING_TO_ARRAY($birlaFibreName::VARCHAR, ','))" : ""}
+              group by brand_name order by total_trf desc limit 5`, 
+
+        
+      {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
+
+
+  const topFiveRejectedReasonLabMarketing = async (value) => {
+    //console.log("KHNASSSS", value)
+    return await sequelize.query(`
+    SELECT val AS reject_reason, COUNT(*) AS cnt FROM tracer_trf t JOIN birla_fibre_list bf ON bf.fibre_name = t.birla_fibre AND bf.is_active = 1 AND bf.is_deleted = 0 CROSS JOIN LATERAL unnest(string_to_array(t.reject_reason_text, ',')) AS val
+where t.is_reject_reason = 1 
+            AND t.is_deleted = 0
+
+            AND (
+        CASE 
+          WHEN $userId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1) 
+            THEN t.tracer_region = (SELECT country FROM company WHERE company_id=$companyId)
+          ELSE t.tracer_region IS NOT NULL            
+        END
+      )
+
+            AND ($fromDate::VARCHAR = '' OR $toDate::VARCHAR = '' 
+                 OR (t.created_date >= CAST($fromDate::DATE AS DATE)  
+                     AND t.created_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY')))
+            ${(value?.supplierType && value.supplierType > 0) ? 
+              " AND t.company_key_id IN (SELECT c.company_id FROM company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id WHERE ct.company_type_id = $supplierType)" : ""}
+            ${(value?.supplierName && value.supplierName != '') ? 
+              " AND t.company_key_id = ANY (STRING_TO_ARRAY($supplierName::VARCHAR, ',')::INT[])" : ""}
+            ${(value?.birlaFibreName && value.birlaFibreName != '') ? 
+              " AND t.birla_fibre = ANY (STRING_TO_ARRAY($birlaFibreName::VARCHAR, ','))" : ""}
+              GROUP BY val order by cnt desc limit 5`, 
+
+        
+      {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
+const topNotVerifiedReasonLabMarketing = async (value) => {
+    //console.log("KHNASSSS", value)
+    return await sequelize.query(`
+    SELECT val AS text, COUNT(*)::INT AS value FROM tracer_trf t JOIN birla_fibre_list bf ON bf.fibre_name = t.birla_fibre AND bf.is_active = 1 AND bf.is_deleted = 0 CROSS JOIN LATERAL unnest(string_to_array(t.not_verified_reason_text, ',')) AS val
+where t.is_verified = 0 
+
+and t.not_verified_reason_text != ''
+            AND t.is_deleted = 0
+
+            AND (
+        CASE 
+          WHEN $userId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1) 
+            THEN t.tracer_region = (SELECT country FROM company WHERE company_id=$companyId)
+          ELSE t.tracer_region IS NOT NULL            
+        END
+      )
+            
+			-- AND val NOT ILIKE 'dummy%'
+            AND ($fromDate::VARCHAR = '' OR $toDate::VARCHAR = '' 
+                 OR (t.created_date >= CAST($fromDate::DATE AS DATE)  
+                     AND t.created_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY')))
+            ${(value?.supplierType && value.supplierType > 0) ? 
+              " AND t.company_key_id IN (SELECT c.company_id FROM company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id WHERE ct.company_type_id = $supplierType)" : ""}
+            ${(value?.supplierName && value.supplierName != '') ? 
+              " AND t.company_key_id = ANY (STRING_TO_ARRAY($supplierName::VARCHAR, ',')::INT[])" : ""}
+            ${(value?.birlaFibreName && value.birlaFibreName != '') ? 
+              " AND t.birla_fibre = ANY (STRING_TO_ARRAY($birlaFibreName::VARCHAR, ','))" : ""}
+              GROUP BY val order by value desc limit 30`, 
+
+        
+      {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
 
 export default {
     birlaFibreWiseMeterCountSentOrders,
@@ -2053,6 +2159,9 @@ export default {
     topFiveRejectedReason,
     topNotVerifiedReason,
     getProductType,
-    getLabMarketingCount
+    getLabMarketingCount,
+    topFiveVerifiedBrandLabMarketing,
+    topNotVerifiedReasonLabMarketing,
+    topFiveRejectedReasonLabMarketing
 
 }

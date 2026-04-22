@@ -1706,9 +1706,9 @@ const getAllCompanyTypes = async () => {
     const getTotalRecords = await dashboardDAO.getLabMarketingCount(results);
     
    // const graphData = await dashboardDAO.getTracerTestRecords(results)
-   // const topFiveVerifiedBrand = await dashboardDAO.topFiveVerifiedBrand(results)
-   // const topFiveRejectedReason = await dashboardDAO.topFiveRejectedReason(results)
-    //const topNotVerifiedReason = await dashboardDAO.topNotVerifiedReason(results)
+    const topFiveVerifiedBrand = await dashboardDAO.topFiveVerifiedBrandLabMarketing(results)
+    const topFiveRejectedReason = await dashboardDAO.topFiveRejectedReasonLabMarketing(results)
+    const topNotVerifiedReason = await dashboardDAO.topNotVerifiedReasonLabMarketing(results)
 
     const totalTrfCount = getTotalRecords
   .filter(r => ['Verified','Not Verified','Rejected','Shortlisted','Not Shortlisted'].includes(r.status))
@@ -1766,9 +1766,9 @@ console.log('getTotalRecords', getTotalRecords)
     return {
         cardsData:reOrderStatus,
         // graphData:rearrangedGraphData,
-        // verifiedBrand:topFiveVerifiedBrand,
-        // rejectedReason:topFiveRejectedReason,
-        // notVerifiedReason:topNotVerifiedReason
+        verifiedBrand:topFiveVerifiedBrand,
+        rejectedReason:topFiveRejectedReason,
+         notVerifiedReason:topNotVerifiedReason
     }
 }
 
