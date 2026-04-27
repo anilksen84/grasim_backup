@@ -23,6 +23,10 @@ class ShipmentProductEntity {
     ppi
     gpg
     gauge
+    yarn_count
+    diameter
+    stitch_length
+    course_length
     selected_process
     process_loss_garmenter
     process_loss_ffm

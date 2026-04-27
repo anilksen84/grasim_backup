@@ -89,7 +89,11 @@ const updateShipmentProduct = async (value) => {
                                     epi = $epi,
                                     ppi = $ppi,                                  
                                     gpg = $gpg,                                  
-                                    gauge = $gauge,                                  
+                                    gauge = $gauge,   
+                                    yarn_count = $yarn_count, 
+                                    diameter = $diameter, 
+                                    stitch_length = $stitch_length, 
+                                    course_length = $course_length,                            
                                     selected_process = $selected_process,                                  
                                     process_loss_garmenter = $process_loss_garmenter,                                  
                                     process_loss_ffm = $process_loss_ffm,                                  
@@ -98,7 +102,26 @@ const updateShipmentProduct = async (value) => {
                                     process_loss_flatknitting = $process_loss_flatknitting                                  
                                 WHERE shipment_product_id = $shipment_product_id;`,
     {
-      bind: value,
+      bind: {
+        ...value,
+        mpg: value.mpg || null,
+        glm: value.glm || null,
+        fabric_gsm: value.fabric_gsm || null,
+        fabric_width: value.fabric_width || null,
+        epi: value.epi || null,
+        ppi: value.ppi || null,
+        gpg: value.gpg || null,
+        gauge: value.gauge || null,
+        yarn_count: value.yarn_count || null,
+        diameter: value.diameter || null,
+        stitch_length: value.stitch_length || null,
+        course_length: value.course_length || null,
+        process_loss_garmenter: value.process_loss_garmenter || null,
+        process_loss_ffm: value.process_loss_ffm || null,
+        process_loss_gfm: value.process_loss_gfm || null,
+        process_loss_spinner: value.process_loss_spinner || null,
+        process_loss_flatknitting: value.process_loss_flatknitting || null,
+      },
       type: QueryTypes.UPDATE,
     }
   );
@@ -338,7 +361,8 @@ const getProductAndLotsDataGroupByConsumedLotProductId = async (
 SELECT shipment_product_id, 
   shipment_id,
 	product_qty as shipped_qty,
-	p.blend_percentage,
+	sp.blend_percentage,
+  sp.product_uom,
   mpg,
   gpg,
   fabric_gsm,
@@ -366,6 +390,7 @@ SELECT
 	sp.shipment_product_id, 
 	sp.shipped_qty,
 	sp.blend_percentage,
+  sp.product_uom as shipped_product_uom,
   sp.mpg,
   sp.gpg,
   sp.fabric_gsm,
@@ -392,7 +417,7 @@ SELECT
 	)
 
 SELECT sum(consume_product_qty) as total_consumed_qty, max(product_uom) as consumed_product_uom, max(shipment_id) as shipment_id, shipment_product_id, 
-consumed_product_type_id, max(shipped_qty) as shipped_qty, max(blend_percentage) as blend_percentage, max(mpg) as mpg, max(gpg) as gpg, max(fabric_gsm) as fabric_gsm, 
+consumed_product_type_id, max(shipped_qty) as shipped_qty, max(blend_percentage) as blend_percentage, max(shipped_product_uom) as shipped_product_uom, max(mpg) as mpg, max(gpg) as gpg, max(fabric_gsm) as fabric_gsm, 
 max(fabric_width) as fabric_width, max(selected_process) as selected_process, shipped_product_type_id, max(consumed_blend_percentage) as consumed_blend_percentage,
 max(product_classification) as product_classification, max(process_loss_garmenter) as process_loss_garmenter, max(process_loss_ffm) as process_loss_ffm,
 max(process_loss_gfm) as process_loss_gfm, max(process_loss_spinner) as process_loss_spinner, max(process_loss_flatknitting) as process_loss_flatknitting, 
@@ -2850,7 +2875,11 @@ const downloadOutgoingShipments = async (
                                             sp.epi,
                                             sp.ppi,
                                             sp.gpg,
-                                            sp.gauge
+                                            sp.gauge,
+                                            sp.yarn_count,
+                                            sp.diameter,
+                                            sp.stitch_length,
+                                            sp.course_length
                                             
                                     FROM shipment
 
@@ -3963,6 +3992,10 @@ const getProductDetailsByOrderShipment = async (value) => {
         sp.ppi,
         sp.gpg,
         sp.gauge,
+        sp.yarn_count,
+        sp.diameter,
+        sp.stitch_length,
+        sp.course_length,
         sp.selected_process,        
         sp.process_loss_garmenter,        
         sp.process_loss_ffm,        
@@ -4345,14 +4378,33 @@ const getShipmentProductIdByProduct = async (value) => {
 const insertIntoShipmentProductShipment = async (value) => {
   // console.log("till", value);
   return await sequelize.query(
-    `INSERT INTO shipment_product(shipment_product_id,shipment_id, shipment_product_lot_no, blend_percentage,
-    product_id, product_description, product_qty, product_qty_received, product_uom, created_by, mpg, glm, gpg, gauge,
+    `INSERT INTO shipment_product(shipment_product_id,shipment_id, shipment_product_lot_no, blend_percentage, product_id, product_description, 
+    product_qty, product_qty_received, product_uom, created_by, mpg, glm, gpg, gauge, yarn_count, diameter, stitch_length, course_length,
     fabric_gsm, fabric_width, epi, ppi, selected_process, process_loss_garmenter, process_loss_ffm, process_loss_gfm, process_loss_spinner, process_loss_flatknitting)
-VALUES ((SELECT MAX(shipment_product_id) from shipment_product)+1,$shipmentId, $shipmentProductLotNo, $blendPercentage,
-    $productId, $productDescription, $productQty, 0, $productUom, $userId, $mpg, $glm, $gpg, $gauge, $fabricGsm,
+    VALUES ((SELECT MAX(shipment_product_id) from shipment_product)+1,$shipmentId, $shipmentProductLotNo, $blendPercentage, $productId, $productDescription, 
+    $productQty, 0, $productUom, $userId, $mpg, $glm, $gpg, $gauge, $yarnCount, $diameter, $stitchLength, $courseLength, $fabricGsm, 
     $fabricWidth, $epi, $ppi, $selectedProcess, $processLossGarmenter, $processLossFfm, $processLossGfm, $processLossSpinner, $processLossFlatknitting);`,
     {
-      bind: value,
+      bind: {
+        ...value,
+        mpg: value.mpg || null,
+        glm: value.glm || null,
+        fabricGsm: value.fabricGsm || null,
+        fabricWidth: value.fabricWidth || null,
+        epi: value.epi || null,
+        ppi: value.ppi || null,
+        gpg: value.gpg || null,
+        gauge: value.gauge || null,
+        yarnCount: value.yarnCount || null,
+        diameter: value.diameter || null,
+        stitchLength: value.stitchLength || null,
+        courseLength: value.courseLength || null,
+        processLossGarmenter: value.processLossGarmenter || null,
+        processLossFfm: value.processLossFfm || null,
+        processLossGfm: value.processLossGfm || null,
+        processLossSpinner: value.processLossSpinner || null,
+        processLossFlatknitting: value.processLossFlatknitting || null,
+      },
       type: QueryTypes.INSERT,
     }
   );

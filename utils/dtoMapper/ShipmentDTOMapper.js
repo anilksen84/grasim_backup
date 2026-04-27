@@ -74,7 +74,8 @@ class ShipmentDTOMapper extends IDTOMapper {
                 product_classification: shipmentData.product_classification, count_value: shipmentData.count_value, product_qty: qtyCheck(shipmentData.product_qty), product_uom: shipmentData.product_uom, product_description: shipmentData.product_description,
                 process_loss_garmenter: shipmentData.process_loss_garmenter, process_loss_ffm: shipmentData.process_loss_ffm, process_loss_gfm: shipmentData.process_loss_gfm, process_loss_spinner: shipmentData.process_loss_spinner, process_loss_flatknitting: shipmentData.process_loss_flatknitting,
                 blend_percentage: shipmentData.blend_percentage, product_qty_received: qtyCheck(shipmentData.product_qty_received), product_received_description: shipmentData.product_received_description,
-                glm: shipmentData.glm, mpg: shipmentData.mpg, fabric_gsm: shipmentData.fabric_gsm, fabric_width: shipmentData.fabric_width, epi: shipmentData.epi, ppi: shipmentData.ppi, gpg: shipmentData.gpg, gauge: shipmentData.gauge
+                glm: shipmentData.glm, mpg: shipmentData.mpg, fabric_gsm: shipmentData.fabric_gsm, fabric_width: shipmentData.fabric_width, epi: shipmentData.epi, ppi: shipmentData.ppi, gpg: shipmentData.gpg, gauge: shipmentData.gauge, 
+                yarn_count: shipmentData.yarn_count, diameter: shipmentData.diameter, stitch_length: shipmentData.stitch_length, course_length: shipmentData.course_length
             }]
             shipment.shipmentProducts = productArray.map((product) => new ShipmentProductDTOMapper().map(product))
         } else if (shipmentData.productData != undefined) { // this condition is executed in the case of Incoming Shipment
