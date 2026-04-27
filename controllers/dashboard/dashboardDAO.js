@@ -2015,6 +2015,77 @@ ORDER BY status_count DESC;`,
     return data;
 };
 
+const getTracerTestLabMarketingRecords = async (value) => {
+    console.log("KHNASSSS", value)
+    return await sequelize.query(`
+    WITH filtered_trfs AS (
+        SELECT
+          CASE
+            WHEN $granularity = 'year'  THEN TO_CHAR(DATE_TRUNC('year', t.created_date), 'YYYY')
+            WHEN $granularity = 'month' THEN TO_CHAR(DATE_TRUNC('month', t.created_date), 'YYYY-MM')
+            WHEN $granularity = 'week'  THEN TO_CHAR(DATE_TRUNC('week', t.created_date), 'YYYY-MM-DD')
+            WHEN $granularity = 'day'   THEN TO_CHAR(DATE_TRUNC('day', t.created_date), 'YYYY-MM-DD')
+            ELSE TO_CHAR(DATE_TRUNC($granularity, t.created_date), 'YYYY-MM-DD')
+          END AS trf_period,
+          t.birla_fibre,
+       (CASE 
+       WHEN (is_shortlisted = 1 AND is_verified = 0 AND is_rejected = 0 AND is_reject_reason = 0 AND is_cancelled_trf = 0) 
+        THEN 'Shortlisted'
+      WHEN (is_verified = 1 AND is_rejected = 0 AND is_reject_reason = 0) 
+        THEN 'Verified'
+      WHEN (is_verified = 0 AND is_rejected = 1 AND is_reject_reason = 0) 
+        THEN 'Not Verified'
+      WHEN (is_submitted = 1 AND is_reject_reason = 1) 
+        THEN 'Rejected'
+      WHEN (is_submitted = 1 AND is_cancelled_trf = 1 AND is_shortlisted = 0 AND is_verified = 0 AND is_rejected = 0 AND is_reject_reason = 0) 
+        THEN 'Cancelled'
+      ELSE 'Not Shortlisted'
+  END) AS status,
+          COUNT(DISTINCT t.trf_id) AS totalTRF
+        FROM tracer_trf t
+        INNER JOIN birla_fibre_list bf 
+          ON bf.fibre_name = t.birla_fibre 
+         AND bf.is_active = 1 
+         AND bf.is_deleted = 0
+        -- WHERE t.company_key_id = $companyId
+        WHERE t.company_key_id IN (SELECT company_key_id FROM vw_companies WHERE is_deleted=0)
+  AND t.is_deleted=0
+  AND courier_id IS NOT NULL
+  AND (
+        CASE 
+          WHEN $userId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1) 
+            THEN t.tracer_region = (SELECT country FROM company WHERE company_id=$companyId)
+          ELSE t.tracer_region IS NOT NULL            
+        END
+      )
+          AND ( $fromDate::VARCHAR = '' OR $toDate::VARCHAR = '' 
+                OR (t.created_date >= CAST($fromDate::DATE AS DATE)  
+                    AND t.created_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY')))
+          ${(value?.supplierType && value.supplierType > 0) ? 
+            " AND company_key_id IN (SELECT c.company_id FROM company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id WHERE ct.company_type_id = $supplierType)" : ""}
+          ${(value?.supplierName && value.supplierName != '') ? 
+            " AND company_key_id = ANY (STRING_TO_ARRAY($supplierName::VARCHAR, ',')::INT[])" : ""}
+          ${(value?.birlaFibreName && value.birlaFibreName != '') ? 
+            " AND birla_fibre = ANY (STRING_TO_ARRAY($birlaFibreName::VARCHAR, ','))" : ""}
+        GROUP BY trf_period, t.birla_fibre, status
+    )
+    
+    -- return the individual statuses
+    SELECT trf_period, birla_fibre, status, totalTRF
+    FROM filtered_trfs
+    ${(value?.status && value.status != '') ? 
+            " WHERE status = ANY (STRING_TO_ARRAY($status::VARCHAR, ','))" : "WHERE status IN ('Shortlisted','Not Shortlisted','Rejected','Verified','Not Verified','Under Testing','Cancelled')"}
+
+-- total TRF (submitted, not cancelled, not deleted) grouped by period + fibre
+-- if applied filter then total object will not ne visible then total object visible in case of if status is null
+     
+` ,
+   {
+        type: QueryTypes.SELECT,
+        bind: value
+    })
+}
+
 const topFiveVerifiedBrandLabMarketing = async (value) => {
     //console.log("KHNASSSS", value)
     return await sequelize.query(`
@@ -2162,6 +2233,7 @@ export default {
     getLabMarketingCount,
     topFiveVerifiedBrandLabMarketing,
     topNotVerifiedReasonLabMarketing,
-    topFiveRejectedReasonLabMarketing
+    topFiveRejectedReasonLabMarketing,
+    getTracerTestLabMarketingRecords
 
 }

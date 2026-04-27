@@ -1705,7 +1705,7 @@ const getAllCompanyTypes = async () => {
     
     const getTotalRecords = await dashboardDAO.getLabMarketingCount(results);
     
-   // const graphData = await dashboardDAO.getTracerTestRecords(results)
+    const graphData = await dashboardDAO.getTracerTestLabMarketingRecords(results)
     const topFiveVerifiedBrand = await dashboardDAO.topFiveVerifiedBrandLabMarketing(results)
     const topFiveRejectedReason = await dashboardDAO.topFiveRejectedReasonLabMarketing(results)
     const topNotVerifiedReason = await dashboardDAO.topNotVerifiedReasonLabMarketing(results)
@@ -1716,7 +1716,7 @@ const getAllCompanyTypes = async () => {
 
 getTotalRecords.push({ status: 'Total TRF', status_count: totalTrfCount });
 
-console.log('getTotalRecords', getTotalRecords)
+console.log('graphData', graphData)
     const cardsData = getTotalRecords.reduce((acc, item) => {
         const status = item.status;
         // const count = parseInt(item.totaltrf, 10);
@@ -1726,27 +1726,27 @@ console.log('getTotalRecords', getTotalRecords)
         acc[status] = item.status_count
         return acc;
       }, {});
-    //   const groupedData = {};
+      const groupedData = {};
 
-    //   graphData.forEach(({ status, totaltrf, trf_period, birla_fibre }) => {
-    //     if (!groupedData[status]) {
-    //       groupedData[status] = {};
-    //     }
+      graphData.forEach(({ status, totaltrf, trf_period, birla_fibre }) => {
+        if (!groupedData[status]) {
+          groupedData[status] = {};
+        }
       
-    //     if (!groupedData[status][trf_period]) {
-    //       groupedData[status][trf_period] = {
-    //         birla_fibre: {}
-    //       };
-    //     }
+        if (!groupedData[status][trf_period]) {
+          groupedData[status][trf_period] = {
+            birla_fibre: {}
+          };
+        }
       
-    //     const fibreMap = groupedData[status][trf_period].birla_fibre;
+        const fibreMap = groupedData[status][trf_period].birla_fibre;
       
-    //     if (!fibreMap[birla_fibre]) {
-    //       fibreMap[birla_fibre] = 0;
-    //     }
+        if (!fibreMap[birla_fibre]) {
+          fibreMap[birla_fibre] = 0;
+        }
       
-    //     fibreMap[birla_fibre] += Number(totaltrf);
-    //   });
+        fibreMap[birla_fibre] += Number(totaltrf);
+      });
       const orderedKeys = ["Total TRF","Shortlisted", "Not Shortlisted", "Verified", "Not Verified", "Rejected", "Cancelled", "Under Testing"];
 
       const reOrderStatus = {};
@@ -1754,18 +1754,18 @@ console.log('getTotalRecords', getTotalRecords)
         // If cardsData[key] is undefined or falsy, default to 0
         reOrderStatus[key] = cardsData[key] ?? 0;
       });
-   // const graphChart = ["Total TRF","Submitted", "Verified", "Not Verified", "Rejected", "Cancelled", "Under Testing"];
+    const graphChart = ["Total TRF","Shortlisted", "Not Shortlisted", "Verified", "Not Verified", "Rejected", "Cancelled", "Under Testing"];
 
-// const rearrangedGraphData = Object.fromEntries(
-//     graphChart.map(key => [key, groupedData[key]])
-// );
+const rearrangedGraphData = Object.fromEntries(
+    graphChart.map(key => [key, groupedData[key]])
+);
 //       console.log(reOrderStatus);
       delete reOrderStatus["Under Testing"]
-//       delete rearrangedGraphData["Under Testing"]
+      delete rearrangedGraphData["Under Testing"]
     
     return {
         cardsData:reOrderStatus,
-        // graphData:rearrangedGraphData,
+         graphData:rearrangedGraphData,
         verifiedBrand:topFiveVerifiedBrand,
         rejectedReason:topFiveRejectedReason,
          notVerifiedReason:topNotVerifiedReason
