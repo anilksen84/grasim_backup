@@ -104,6 +104,7 @@ const getStockLotsByShipmentProductId = async(results)=>{
   results.productClassification = shipmentProduct?.product_classification;
   results.shipmentProductTypeId = shipmentProduct?.product_type_id;
   results.birlaFibreName = shipmentProduct?.birla_fibre_name;
+  results.shipmentProductUom = shipmentProduct?.product_uom;
  
   if(shipmentProduct?.selected_process.endsWith('GM')){
     results.productTypeId = 4

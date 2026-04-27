@@ -22,6 +22,10 @@ class ShipmentProductDTO {
     ppi
     gpg
     gauge
+    yarnCount
+    diameter
+    stitchLength
+    courseLength
     selectedProcess
     processLossGarmenter
     processLossFfm

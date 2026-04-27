@@ -33,6 +33,10 @@ class ShipmentProductDTOMapper extends IDTOMapper {
         shipmentProduct.ppi = data.ppi
         shipmentProduct.gpg = data.gpg
         shipmentProduct.gauge = data.gauge
+        shipmentProduct.yarnCount = data.yarn_count
+        shipmentProduct.diameter = data.diameter
+        shipmentProduct.stitchLength = data.stitch_length
+        shipmentProduct.courseLength = data.course_length
         shipmentProduct.selectedProcess = data.selected_process
         shipmentProduct.processLossGarmenter = data.process_loss_garmenter
         shipmentProduct.processLossFfm = data.process_loss_ffm

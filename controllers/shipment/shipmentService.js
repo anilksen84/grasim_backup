@@ -15,6 +15,7 @@ import orderServices from "../order/orderServices.js";
 import {
   validateProductStockLot,
   validateProductStockLotForKnits,
+  validateProductStockLotForKnitsInMeter,
   validateProductStockLotForFlatknit
 } from "./MassBalancingFunctions.js";
 import {
@@ -1387,9 +1388,15 @@ const placeShipmentServices = async (value) => {
                 product
               );
             } else {
-              [minQty, maxQty, formulas] = validateProductStockLotForKnits(
+              if(product["consumed_product_uom"] === 'Meter' || product["shipped_product_uom"] === 'Meter') { // TO TRIGGER KNITS IN METER MASS BALANCING FORMULAES IF EITHER SHIPPED OR CONSUMED PRODUCT UOM IS METER.
+                [minQty, maxQty, formulas] = validateProductStockLotForKnitsInMeter(
                 product
               );
+              } else { // OTHERWISE TRIGGER KNITS IN KG MASS BALANCING FORMULAES FOR COMPUTATIONS.
+                [minQty, maxQty, formulas] = validateProductStockLotForKnits(
+                product
+              );
+              }              
             }
             // To throw an error if lot is not present for all birla fibres present in shipment product
             let isAllBirlafibrePresent = checkFibres(product.birla_fibre_name, product.consumed_birla_fibre_name);
@@ -4778,6 +4785,11 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId, isDumm
             // TO RESTRICT THE SHIPMENTS FOR FLATKNIT VIA BULK UPLOAD FOR TIME BEING.
             if(shipmentProduct?.product_classification === "Flatknit"){
               err_message = `Row no # ${rowCount} Shipment for Flatknit products is not supported via bulk upload. Please place the shipment via UI for Flatknit product ${product}`;
+              errors.push({ err_message });
+            }
+            // TO RESTRICT THE SHIPMENTS FOR KNITS VIA BULK UPLOAD FOR TIME BEING.
+            if(shipmentProduct?.product_classification === "Knit"){
+              err_message = `Row no # ${rowCount} Shipment for Knit products is not supported via bulk upload. Please place the shipment via UI for Knit product ${product}`;
               errors.push({ err_message });
             }
             const permissibleProducts = await shipmentDAO.getShipmentProductsForCsv({
