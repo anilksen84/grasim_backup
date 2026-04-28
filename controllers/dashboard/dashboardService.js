@@ -1635,7 +1635,7 @@ const getTracerTestRecords = async (results) => {
     const topFiveRejectedReason = await dashboardDAO.topFiveRejectedReason(results)
     const topNotVerifiedReason = await dashboardDAO.topNotVerifiedReason(results)
 
-    console.log('getTotalRecords', getTotalRecords)
+    console.log('getTotalRecords1', graphData)
     const cardsData = getTotalRecords.reduce((acc, item) => {
         const status = item.status;
         // const count = parseInt(item.totaltrf, 10);
@@ -1716,6 +1716,7 @@ const getAllCompanyTypes = async () => {
 
 getTotalRecords.push({ status: 'Total TRF', status_count: totalTrfCount });
 
+
 console.log('graphData', graphData)
     const cardsData = getTotalRecords.reduce((acc, item) => {
         const status = item.status;
@@ -1754,6 +1755,8 @@ console.log('graphData', graphData)
         // If cardsData[key] is undefined or falsy, default to 0
         reOrderStatus[key] = cardsData[key] ?? 0;
       });
+
+      console.log('groupedData',groupedData)
     const graphChart = ["Total TRF","Shortlisted", "Not Shortlisted", "Verified", "Not Verified", "Rejected", "Cancelled", "Under Testing"];
 
 const rearrangedGraphData = Object.fromEntries(
