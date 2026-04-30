@@ -1709,6 +1709,9 @@ const getAllCompanyTypes = async () => {
     const topFiveVerifiedBrand = await dashboardDAO.topFiveVerifiedBrandLabMarketing(results)
     const topFiveRejectedReason = await dashboardDAO.topFiveRejectedReasonLabMarketing(results)
     const topNotVerifiedReason = await dashboardDAO.topNotVerifiedReasonLabMarketing(results)
+    const topCountryForLabMarketing = await dashboardDAO.topCountryLabMarketing(results)
+
+    console.log('topCountryForLabMarketing',topCountryForLabMarketing)
 
     const totalTrfCount = getTotalRecords
   .filter(r => ['Verified','Not Verified','Rejected','Shortlisted','Not Shortlisted'].includes(r.status))
@@ -1717,7 +1720,7 @@ const getAllCompanyTypes = async () => {
 getTotalRecords.push({ status: 'Total TRF', status_count: totalTrfCount });
 
 
-console.log('graphData', graphData)
+//console.log('graphData', graphData)
     const cardsData = getTotalRecords.reduce((acc, item) => {
         const status = item.status;
         // const count = parseInt(item.totaltrf, 10);
@@ -1762,6 +1765,96 @@ console.log('graphData', graphData)
 const rearrangedGraphData = Object.fromEntries(
     graphChart.map(key => [key, groupedData[key]])
 );
+
+
+// Normalize country names
+function normalizeCountry(name) {
+  const lower = name.trim().toLowerCase();
+  if (lower.includes("india")) return "India";
+  if (lower.includes("turkey")) return "Turkey";
+  if (lower.includes("bangladesh")) return "Bangladesh";
+  if (lower.includes("indonesia")) return "Indonesia";
+  if (lower.includes("italy")) return "Italy";
+  if (lower.includes("south korea") || lower.includes("korea south")) return "South Korea";
+  if (lower.includes("england")) return "United Kingdom";
+  return name.charAt(0).toUpperCase() + name.slice(1);
+}
+
+// Helper to aggregate one country
+function aggregateCountry(data, countryName) {
+  return data.reduce((acc, item) => {
+    const country = normalizeCountry(item.country);
+    if (country === countryName) {
+      const count = parseInt(item.status_count, 10);
+      acc.total += count;
+      switch (item.status.toLowerCase()) {
+        case 'verified':
+          acc.verified += count;
+          break;
+        case 'not verified':
+          acc.not_verified += count;
+          break;
+        case 'rejected':
+          acc.rejected += count;
+          break;
+        case 'cancelled':
+          acc.cancelled += count;
+          break;
+      }
+    }
+    return acc;
+  }, { country: countryName, total: 0, verified: 0, not_verified: 0, rejected: 0, cancelled: 0 });
+}
+
+// Fixed 5 countries
+var contryArray
+if(results.userId === 4609) {
+  var contryArray = ["India", "Bangladesh","Turkey", "Italy", "Spain"];
+}
+if(results.userId === 734) {
+  var contryArray = ["India", "Bangladesh","Turkey", "Italy", "Spain"];
+}
+if(results.userId === 733) {
+  var contryArray = ["India", "Bangladesh","Turkey", "Italy", "Spain"];
+}
+
+const fixedCountries = contryArray;//["India", "Bangladesh","Turkey", "Italy", "Spain"];
+const result = [];
+//console.log('fixedCountries1',results.userId)
+// Aggregate fixed countries
+//console.log('fixedCountries',fixedCountries)
+fixedCountries.forEach(c => {
+  result.push(aggregateCountry(topCountryForLabMarketing, c));
+});
+
+// Aggregate rest
+const restSummary = topCountryForLabMarketing.reduce((acc, item) => {
+  const country = normalizeCountry(item.country);
+  if (!fixedCountries.includes(country)) {
+    const count = parseInt(item.status_count, 10);
+    acc.total += count;
+    switch (item.status.toLowerCase()) {
+      case 'verified':
+        acc.verified += count;
+        break;
+      case 'not verified':
+        acc.not_verified += count;
+        break;
+      case 'rejected':
+        acc.rejected += count;
+        break;
+      case 'cancelled':
+        acc.cancelled += count;
+        break;
+    }
+  }
+  return acc;
+}, { country: "Rest of the World", total: 0, verified: 0, not_verified: 0, rejected: 0, cancelled: 0 });
+
+result.push(restSummary);
+
+console.log('countryWiseTrf ',result)
+
 //       console.log(reOrderStatus);
       delete reOrderStatus["Under Testing"]
       delete rearrangedGraphData["Under Testing"]
@@ -1771,7 +1864,8 @@ const rearrangedGraphData = Object.fromEntries(
          graphData:rearrangedGraphData,
         verifiedBrand:topFiveVerifiedBrand,
         rejectedReason:topFiveRejectedReason,
-         notVerifiedReason:topNotVerifiedReason
+         notVerifiedReason:topNotVerifiedReason,
+         countryWiseTrf:result
     }
 }
 
