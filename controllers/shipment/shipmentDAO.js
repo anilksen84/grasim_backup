@@ -1171,6 +1171,7 @@ const getTracerResult = async (value) => {
                                         s.buyer_company_bu_id,
                                         (select company_bu_name from company_bu where company_bu_id=s.buyer_company_bu_id)as buyer_company_bu_name,  
                                         s.shipment_date,
+                                        s.is_received,
                                         s.received_date,
                                         o.order_id,
                                         o.order_number,
@@ -1213,14 +1214,14 @@ const getTracerResult = async (value) => {
                                     LEFT OUTER JOIN order_shipments os on os.shipment_id = s.shipment_id AND os.is_deleted = 0	
                                     LEFT JOIN shipment_certificate sc on sc.shipment_id = s.shipment_id AND sc.is_deleted = 0				
                                     LEFT OUTER JOIN orders o on o.order_id = os.order_id
-                                    where s.shipment_id IN (${value.shipmentIdVals}) 
+                                    where s.shipment_id IN (${value.shipmentIdVals}) and s.is_shipped = 1
 
                                     UNION
                                     SELECT 
                                         ext_vendor_shipment_id, asset_id,  Invoice_number, Invoice_date,
                                         shipment_transport_mode, null, seller_company_name, seller_company_type_name,
                                         buyer_company_key_id, buyer_company_name, buyer_company_type_name,
-                                        null, null,null,null, shipment_date, null,
+                                        null, null,null,null, shipment_date, 0, null,
                                         null, order_number, null, null,
                                         product_name,
                                         product_description,
@@ -2258,7 +2259,7 @@ const countShipmentProducts = async (value) => {
 const getShipmentIdByAssetsId = async (value) => {
   const res = await sequelize.query(
     `SELECT shipment_id FROM shipment
-                WHERE asset_id = $assetsId AND is_deleted=0 AND is_cancelled = 0 AND is_rejected = 0 order by created_date desc limit 1`,
+                WHERE asset_id = $assetsId AND is_shipped = 1 AND is_deleted=0 AND is_cancelled = 0 AND is_rejected = 0 order by created_date desc limit 1`,
     {
       bind: value,
       type: QueryTypes.SELECT,

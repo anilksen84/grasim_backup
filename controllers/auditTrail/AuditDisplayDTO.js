@@ -19,6 +19,8 @@ class AuditDisplayDTO {
     sdReceivedDateCol
     pdProductCol
     pdQuantityCol
+    pdReceivedQuantityCol
+    tierDescriptionCol
     pdUnitCol
     pdDescriptionCol
     tierBrand
