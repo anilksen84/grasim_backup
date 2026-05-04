@@ -301,11 +301,13 @@ const getStocklotsDownload = async(results)=>{
 }
 
 /* 
- DAO to get all the permissible stocks basis count value, blend percentage, product classification and selected process.
+ DAO to get all the permissible stocks basis count value, blend percentage, product classification, product UOM and selected process.
  COUNT VALUE - Filtration basis count value is applicable if the consumed product is Greige or Yarn and shipped product is finish or greige. (NEED TO CONFIRM ON THE CASES WHERE COUNT_VALUE IS NA FOR SHIPPED AND CONSUMED PRODUCT).
  PRODUCT CLASSIFICATION - Filtration basis product classification is applicable if and only if the consumed product is either Finish or Greige.
  BLEND PERCENTAGE - Stock lots with +/- 2 and 100% blends are allowed if consumed product is either Yarn or Fibre, otherwise +/- 2 of shipped product blend percentage is applicable. Once a lot is attached then on subequent attachment, if 1st lot is at 100 then all shall be at 100, otherwise +/- 2 shall be followed.
  If consumed product is Yarn, all stock lots with blend ranging from -2% of blend % of the selected product to 100% will be visible. Once user selects first stock, it’ll only be permitted to attach additional stocks with blend between +-2% of the blend of first stock lot attached. - Revised to handle china cases on 06.10.2025.
+ PRODUCT UOM - Case 1 - To filter stock lots by unit of measurement, ensuring that if the shipment product is in kg, only stock lots in kg are available, and likewise for meters (Currently, applicable when shipment product is Finished Fabric and consumed product is Greige Fabric). 
+               Case 2 - At the time of the first stock attachment while shipping a garment product, knits can be selected in either kg or meters. Once the initial selection is made, the system will lock subsequent stock attachments to the same unit (Currently, applicable when shipment product is Garment and consumed product is either Finished or Greige Fabric).
  SELECTED PROCESS - Used when shipment is placed from IP login. Basis selected process we shall be displaying the stock lots and only one type of lot shall be allowed for a single product in a shipment.
  */
 const getStockLotsByShipmentProductId = async(results)=>{
@@ -348,6 +350,16 @@ const getStockLotsByShipmentProductId = async(results)=>{
          AND ((p.product_type_id IN (3,4) AND p.product_classification = $productClassification)
          OR (p.product_type_id NOT IN (3,4)))
         AND (($blendPercentage = 0 AND ((sl.blend_percentage between $minBlend and $maxBlend OR (sl.blend_percentage = 100 AND p.product_type_id in (1, 2)))) OR sl.blend_percentage between $minBlend and $maxBlend))  
+        AND (
+            -- Case 1: To ensure consistency in Product UoM.
+            NOT (p.product_type_id = 3 AND $shipmentProductTypeId = 4)
+            OR sl.product_uom = $shipmentProductUom
+        )
+        AND (
+            -- Case 2: When shipment product is garment enforce same UOM as first attached stock
+            $shipmentProductTypeId != 5 OR $attachedStockUom = ''
+            OR sl.product_uom = $attachedStockUom
+        )
          AND sl.company_key_id IN (
                 SELECT company_key_id FROM vw_companies WHERE company_key_id = $companyKeyid
                 UNION
@@ -429,6 +441,7 @@ const getStockLotsByShipmentProductId = async(results)=>{
                 sp.selected_process,
                 sp.blend_percentage,
                 sp.product_id,
+                sp.product_uom,
                 p.product_type_id,
                 p.count_value,
                 p.birla_fibre_name,

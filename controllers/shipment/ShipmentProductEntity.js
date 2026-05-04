@@ -21,11 +21,18 @@ class ShipmentProductEntity {
     fabric_width
     epi
     ppi
+    gpg
+    gauge
+    yarn_count
+    diameter
+    stitch_length
+    course_length
     selected_process
     process_loss_garmenter
     process_loss_ffm
     process_loss_gfm
     process_loss_spinner
+    process_loss_flatknitting
 }
 export default ShipmentProductEntity
 

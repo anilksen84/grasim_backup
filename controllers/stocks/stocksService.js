@@ -104,12 +104,13 @@ const getStockLotsByShipmentProductId = async(results)=>{
   results.productClassification = shipmentProduct?.product_classification;
   results.shipmentProductTypeId = shipmentProduct?.product_type_id;
   results.birlaFibreName = shipmentProduct?.birla_fibre_name;
+  results.shipmentProductUom = shipmentProduct?.product_uom;
  
   if(shipmentProduct?.selected_process.endsWith('GM')){
     results.productTypeId = 4
   } else if(shipmentProduct?.selected_process.endsWith('FFM')){
     results.productTypeId = 3
-  } else if(shipmentProduct?.selected_process.endsWith('GFM')){
+  } else if(shipmentProduct?.selected_process.endsWith('GFM') || shipmentProduct?.selected_process.endsWith('FK')){
     results.productTypeId = 2
     // If consumed product is Yarn, permitting all the stock lots with blend ranging from -2% of blend % of the selected product to 100%.
     if(results.blendPercentage){
