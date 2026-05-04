@@ -1944,7 +1944,7 @@ const getProductType = async (value) => {
 
 
 const getLabMarketingCount = async (value) => {
-   
+   console.log('check value', value)
     const data = await sequelize.query(
         `SELECT
   (CASE 
@@ -2016,7 +2016,7 @@ ORDER BY status_count DESC;`,
 };
 
 const getTracerTestLabMarketingRecords = async (value) => {
-    console.log("KHNASSSS", value)
+    //console.log("KHNASSSS", value)
     return await sequelize.query(`
     WITH filtered_trfs AS (
         SELECT
@@ -2302,6 +2302,19 @@ AND ($fromDate::VARCHAR = '' OR $toDate::VARCHAR = ''
               " AND tracer_trf.company_key_id = ANY (STRING_TO_ARRAY($supplierName::VARCHAR, ',')::INT[])" : ""}
             ${(value?.birlaFibreName && value.birlaFibreName != '') ? 
               " AND tracer_trf.birla_fibre = ANY (STRING_TO_ARRAY($birlaFibreName::VARCHAR, ','))" : ""}
+              ${((value?.status && value?.status == 'Shortlisted')) 
+            ?   "AND tracer_trf.is_shortlisted = 1 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_cancelled_trf = 0"  :" "}
+            ${((value?.status && value?.status == 'Verified')) 
+            ?   "AND tracer_trf.is_verified = 1 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0"  :" "}
+            ${((value?.status && value?.status == 'Not Verified')) 
+            ?   " AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 1 AND tracer_trf.is_reject_reason = 0 "  :" "}
+            ${((value?.status && value?.status == 'Rejected')) 
+            ?   "AND tracer_trf.is_submitted = 1 AND tracer_trf.is_reject_reason = 1"  :" "}
+            ${((value?.status && value?.status == 'Cancelled')) 
+            ?   "AND tracer_trf.is_submitted = 1 AND tracer_trf.is_cancelled_trf = 1 AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0 " :" "}
+            ${((value?.status && value?.status == 'Not Shortlisted')) 
+            ?   "AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_cancelled_trf = 0"  :" "}
+
 GROUP BY c.country, status
 ORDER BY  status_count DESC;`, 
 
