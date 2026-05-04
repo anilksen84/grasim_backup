@@ -2002,9 +2002,7 @@ AND ($fromDate::VARCHAR = '' OR $toDate::VARCHAR = ''
   ${((value?.status && value?.status == 'Not Shortlisted')) 
   ?   "AND tracer_trf.is_shortlisted = 0 AND tracer_trf.is_verified = 0 AND tracer_trf.is_rejected = 0 AND tracer_trf.is_reject_reason = 0 AND tracer_trf.is_cancelled_trf = 0"  :" "}
 
- ${(value?.applicantCountry && value.applicantCountry !== '') ? 
-        " AND tracer_trf.company_key_id IN (SELECT c.company_id FROM company c  WHERE c.country = $applicantCountry)" : ""}
-  
+ 
   GROUP BY status
 ORDER BY status_count DESC;`,
         {
@@ -2081,8 +2079,6 @@ const getTracerTestLabMarketingRecords = async (value) => {
   ${((value?.status && value?.status == 'Not Shortlisted')) 
   ?   "AND t.is_shortlisted = 0 AND t.is_verified = 0 AND t.is_rejected = 0 AND t.is_reject_reason = 0 AND tracer_trf.is_cancelled_trf = 0"  :" "}
 
- ${(value?.applicantCountry && value.applicantCountry !== '') ? 
-        " AND t.company_key_id IN (SELECT c.company_id FROM company c  WHERE c.country = $applicantCountry)" : ""}
 
         GROUP BY trf_period, t.birla_fibre, status
     ),
@@ -2128,6 +2124,30 @@ const getTracerTestLabMarketingRecords = async (value) => {
               ELSE t.tracer_region IS NOT NULL            
             END
           )
+
+  AND ($fromDate::VARCHAR = '' OR $toDate::VARCHAR = '' 
+           OR (t.created_date >= CAST($fromDate::DATE AS DATE)  
+               AND t.created_date < DATE_ADD(CAST($toDate::DATE AS DATE), INTERVAL '1 DAY')))
+  ${(value?.supplierType && value.supplierType > 0) ? 
+        " AND t.company_key_id IN (SELECT c.company_id FROM company c INNER JOIN company_type_map ctm ON ctm.company_id = c.company_id INNER JOIN company_type ct ON ct.company_type_id = ctm.company_type_id WHERE ct.company_type_id = $supplierType)" : ""}
+  ${(value?.supplierName && value.supplierName != '') ? 
+        " AND t.company_key_id = ANY (STRING_TO_ARRAY($supplierName::VARCHAR, ',')::INT[])" : ""}
+  ${(value?.birlaFibreName && value.birlaFibreName != '') ? 
+        " AND t.birla_fibre = ANY (STRING_TO_ARRAY($birlaFibreName::VARCHAR, ','))" : ""}  
+        
+  ${((value?.status && value?.status == 'Shortlisted')) 
+  ?   "AND t.is_shortlisted = 1 AND t.is_verified = 0 AND t.is_rejected = 0 AND t.is_reject_reason = 0 AND t.is_cancelled_trf = 0"  :" "}
+  ${((value?.status && value?.status == 'Verified')) 
+  ?   "AND t.is_verified = 1 AND t.is_rejected = 0 AND t.is_reject_reason = 0"  :" "}
+  ${((value?.status && value?.status == 'Not Verified')) 
+  ?   " AND t.is_verified = 0 AND t.is_rejected = 1 AND t.is_reject_reason = 0 "  :" "}
+  ${((value?.status && value?.status == 'Rejected')) 
+  ?   "AND t.is_submitted = 1 AND t.is_reject_reason = 1"  :" "}
+  ${((value?.status && value?.status == 'Cancelled')) 
+  ?   "AND t.is_submitted = 1 AND t.is_cancelled_trf = 1 AND t.is_shortlisted = 0 AND t.is_verified = 0 AND t.is_rejected = 0 AND t.is_reject_reason = 0 " :" "}
+  ${((value?.status && value?.status == 'Not Shortlisted')) 
+  ?   "AND t.is_shortlisted = 0 AND t.is_verified = 0 AND t.is_rejected = 0 AND t.is_reject_reason = 0 AND tracer_trf.is_cancelled_trf = 0"  :" "}
+
     GROUP BY trf_period, t.birla_fibre, status
 )
 
