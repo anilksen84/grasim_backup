@@ -1786,7 +1786,9 @@ function aggregateCountry(data, countryName) {
     const country = normalizeCountry(item.country);
     if (country === countryName) {
       const count = parseInt(item.status_count, 10);
-      acc.total += count;
+      if(item.status != 'Cancelled'){
+        acc.total += count;
+      }
       switch (item.status.toLowerCase()) {
         case 'verified':
           acc.verified += count;
@@ -1800,6 +1802,7 @@ function aggregateCountry(data, countryName) {
         case 'cancelled':
           acc.cancelled += count;
           break;
+      
       }
     }
     return acc;
@@ -1833,7 +1836,9 @@ const restSummary = topCountryForLabMarketing.reduce((acc, item) => {
   const country = normalizeCountry(item.country);
   if (!fixedCountries.includes(country)) {
     const count = parseInt(item.status_count, 10);
-    acc.total += count;
+     if(item.status != 'Cancelled'){
+      acc.total += count;
+     }
     switch (item.status.toLowerCase()) {
       case 'verified':
         acc.verified += count;

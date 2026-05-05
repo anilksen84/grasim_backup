@@ -59,7 +59,7 @@ FROM (
         o.order_id,
         o.order_status,
         o.order_date,
-        o.order_company_key_id
+        o.order_company_key_id,o.supplier_company_key_id
     FROM orders o
     WHERE o.order_company_key_id = $companyId
       AND o.is_deleted = 0
@@ -376,7 +376,7 @@ FROM (
         o.order_id,
         o.order_status,
         o.order_date,
-        o.order_company_key_id
+        o.order_company_key_id,o.supplier_company_key_id
     FROM orders o
     WHERE o.order_company_key_id = $companyId
       AND o.is_deleted = 0
@@ -2277,7 +2277,7 @@ and t.not_verified_reason_text != ''
 }
 
 const topCountryLabMarketing = async (value) => {
-    //console.log("KHNASSSS", value)
+    console.log("KHNASSSS11", value)
     return await sequelize.query(`
     SELECT
   c.country ,
