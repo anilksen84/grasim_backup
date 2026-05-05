@@ -1972,7 +1972,7 @@ WHERE tracer_trf.company_key_id IN (SELECT company_key_id FROM vw_companies WHER
   AND courier_id IS NOT NULL
   AND (
         CASE 
-          WHEN $userId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1) 
+          WHEN $userId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1 and is_dummy = 'No') 
             THEN tracer_trf.tracer_region = (SELECT country FROM company WHERE company_id=$companyId)
           ELSE tracer_trf.tracer_region IS NOT NULL            
         END
@@ -2051,7 +2051,7 @@ const getTracerTestLabMarketingRecords = async (value) => {
   AND courier_id IS NOT NULL
   AND (
         CASE 
-          WHEN $userId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1) 
+          WHEN $userId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1 and is_dummy = 'No') 
             THEN t.tracer_region = (SELECT country FROM company WHERE company_id=$companyId)
           ELSE t.tracer_region IS NOT NULL            
         END
@@ -2077,7 +2077,7 @@ const getTracerTestLabMarketingRecords = async (value) => {
   ${((value?.status && value?.status == 'Cancelled')) 
   ?   "AND t.is_submitted = 1 AND t.is_cancelled_trf = 1 AND t.is_shortlisted = 0 AND t.is_verified = 0 AND t.is_rejected = 0 AND t.is_reject_reason = 0 " :" "}
   ${((value?.status && value?.status == 'Not Shortlisted')) 
-  ?   "AND t.is_shortlisted = 0 AND t.is_verified = 0 AND t.is_rejected = 0 AND t.is_reject_reason = 0 AND tracer_trf.is_cancelled_trf = 0"  :" "}
+  ?   "AND t.is_shortlisted = 0 AND t.is_verified = 0 AND t.is_rejected = 0 AND t.is_reject_reason = 0 AND t.is_cancelled_trf = 0"  :" "}
 
 
         GROUP BY trf_period, t.birla_fibre, status
@@ -2119,7 +2119,7 @@ const getTracerTestLabMarketingRecords = async (value) => {
       AND courier_id IS NOT NULL
       AND (
             CASE 
-              WHEN $userId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1) 
+              WHEN $userId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1 and is_dummy = 'No') 
                 THEN t.tracer_region = (SELECT country FROM company WHERE company_id=$companyId)
               ELSE t.tracer_region IS NOT NULL            
             END
@@ -2146,7 +2146,7 @@ const getTracerTestLabMarketingRecords = async (value) => {
   ${((value?.status && value?.status == 'Cancelled')) 
   ?   "AND t.is_submitted = 1 AND t.is_cancelled_trf = 1 AND t.is_shortlisted = 0 AND t.is_verified = 0 AND t.is_rejected = 0 AND t.is_reject_reason = 0 " :" "}
   ${((value?.status && value?.status == 'Not Shortlisted')) 
-  ?   "AND t.is_shortlisted = 0 AND t.is_verified = 0 AND t.is_rejected = 0 AND t.is_reject_reason = 0 AND tracer_trf.is_cancelled_trf = 0"  :" "}
+  ?   "AND t.is_shortlisted = 0 AND t.is_verified = 0 AND t.is_rejected = 0 AND t.is_reject_reason = 0 AND t.is_cancelled_trf = 0"  :" "}
 
     GROUP BY trf_period, t.birla_fibre, status
 )
@@ -2182,7 +2182,7 @@ where t.is_verified = 1 AND  t.is_submitted = 1
             AND t.is_deleted = 0
     AND (
         CASE 
-          WHEN $userId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1) 
+          WHEN $userId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1 and is_dummy = 'No') 
             THEN t.tracer_region = (SELECT country FROM company WHERE company_id=$companyId)
           ELSE t.tracer_region IS NOT NULL            
         END
@@ -2216,7 +2216,7 @@ where t.is_reject_reason = 1
 
             AND (
         CASE 
-          WHEN $userId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1) 
+          WHEN $userId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1 and is_dummy = 'No') 
             THEN t.tracer_region = (SELECT country FROM company WHERE company_id=$companyId)
           ELSE t.tracer_region IS NOT NULL            
         END
@@ -2251,7 +2251,7 @@ and t.not_verified_reason_text != ''
 
             AND (
         CASE 
-          WHEN $userId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1) 
+          WHEN $userId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1 and is_dummy = 'No') 
             THEN t.tracer_region = (SELECT country FROM company WHERE company_id=$companyId)
           ELSE t.tracer_region IS NOT NULL            
         END
@@ -2306,7 +2306,7 @@ WHERE tracer_trf.company_key_id IN (SELECT company_key_id FROM vw_companies WHER
   AND courier_id IS NOT NULL
   AND (
   case
-        WHEN $userId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1) 
+        WHEN $userId IN (SELECT user_id FROM users WHERE is_marketing_lab = 1 and is_dummy = 'No') 
             THEN tracer_trf.tracer_region = (SELECT country FROM company WHERE company_id=$companyId)
           ELSE tracer_trf.tracer_region IS NOT NULL            
         END

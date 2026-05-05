@@ -1806,28 +1806,29 @@ function aggregateCountry(data, countryName) {
   }, { country: countryName, total: 0, verified: 0, not_verified: 0, rejected: 0, cancelled: 0 });
 }
 
-// Fixed 5 countries
-var contryArray
-if(results.userId === 4609) {
-  var contryArray = ["India", "Bangladesh","Turkey", "Italy", "Spain"];
-}
-if(results.userId === 734) {
-  var contryArray = ["India", "Bangladesh","Turkey", "Italy", "Spain"];
-}
-if(results.userId === 733) {
-  var contryArray = ["India", "Bangladesh","Turkey", "Italy", "Spain"];
-}
+//console.log('aggregateCountry',aggregateCountry)
 
-const fixedCountries = contryArray;//["India", "Bangladesh","Turkey", "Italy", "Spain"];
+const countryTotals = topCountryForLabMarketing.reduce((acc, item) => {
+  const country = normalizeCountry(item.country);
+  const count = parseInt(item.status_count, 10);
+  acc[country] = (acc[country] || 0) + count;
+  return acc;
+}, {});
+
+// Sort countries by total count and take top 5
+const fixedCountries = Object.entries(countryTotals)
+  .sort((a, b) => b[1] - a[1])
+  .slice(0, 5)
+  .map(([country]) => country);
+
 const result = [];
-//console.log('fixedCountries1',results.userId)
-// Aggregate fixed countries
-//console.log('fixedCountries',fixedCountries)
+
+// Aggregate top 5 countries
 fixedCountries.forEach(c => {
   result.push(aggregateCountry(topCountryForLabMarketing, c));
 });
 
-// Aggregate rest
+// Aggregate rest of the world
 const restSummary = topCountryForLabMarketing.reduce((acc, item) => {
   const country = normalizeCountry(item.country);
   if (!fixedCountries.includes(country)) {
