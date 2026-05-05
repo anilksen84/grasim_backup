@@ -25,6 +25,8 @@ class AuditDisplayDTOMapper extends IDTOMapper {
         audit.sdReceivedDateCol = data.sd_received_date_col
         audit.pdProductCol = data.pd_product_col
         audit.pdQuantityCol = data.pd_quantity_col
+        audit.pdReceivedQuantityCol = data.pd_product_received_quantity_col
+        audit.tierGeoLocationProductReceivedQtyCol = data.tier_geolocation_product_received_qty
         audit.pdUnitCol = data.pd_unit_col
         audit.pdDescriptionCol = data.pd_description_col
         audit.tierBrand = data.tier_brand

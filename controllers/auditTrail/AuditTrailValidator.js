@@ -40,6 +40,8 @@ const updateAuditListing = Joi.object().keys({
     sdReceivedDateCol: Joi.number().required(),
     pdProductCol: Joi.number().required(),
     pdQuantityCol: Joi.number().required(),
+    pdReceivedQuantityCol: Joi.number().required(),
+    tierGeoLocationProductReceivedQtyCol: Joi.number().required(),
     pdUnitCol: Joi.number().required(),
     pdDescriptionCol: Joi.number().required(),
     tierBrand: Joi.number().required(),

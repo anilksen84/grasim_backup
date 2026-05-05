@@ -60,6 +60,8 @@ const getTotalrecordCount = async (results) => {
                                     SELECT company_key_id FROM vw_companies WHERE parent_company_id=$companyKeyid)
                                     AND orders.is_deleted = 0`}
 
+                                    AND orders.order_status <> 'Open'
+
 
                                             AND (
                                                 $searchText::varchar IS NULL 
@@ -130,6 +132,8 @@ const getAuditListing = async (results) => {
                                     SELECT company_key_id FROM vw_companies WHERE parent_company_id=$companyKeyid)
                                     AND orders.is_deleted = 0`}
 
+                                    AND orders.order_status <> 'Open'
+
 
                                             AND (
                                                 $searchText::varchar IS NULL 
@@ -185,7 +189,7 @@ const insertAuditTrail = async (value) => {
         tier_buyer_state_col , tier_buyer_city_col , tier_shipment_date_col , 
         tier_received_date_col ,  tier_product_col ,  tier_quantity_col , tier_unit_col ,
           tier_description_col , tier_buyer_po_col , tier_buyer_col ,
-        modified_by ,  modified_date )
+        modified_by ,  modified_date, pd_product_received_quantity_col, tier_geolocation_product_received_qty )
 VALUES ((Select MAX(audit_display_preference_id) from audit_display_preference)+1, $companyId, $sdSellerCol, $sdBuyerCol, 
        $sdInvoiceNumberCol, $sdMotCol,$sdCountryCol,
        $sdStateCol,$sdCityCol,$sdBuyerCountryCol,
@@ -197,7 +201,7 @@ VALUES ((Select MAX(audit_display_preference_id) from audit_display_preference)+
        $tierBuyerStateCol,$tierBuyerCityCol,$tierShipmentDateCol, 
        $tierReceivedDateCol, $tierProductCol, $tierQuantityCol, $tierUnitCol, 
         $tierDescriptionCol, $tierBuyerPOCol, $tierBuyerCol,
-       $userId, now()
+       $userId, now(), $pdReceivedQuantityCol, $tierGeoLocationProductReceivedQtyCol
        );`,
 
         {
@@ -224,6 +228,8 @@ const updateAuditTrail = async (value) => {
         sd_buyer_po_col = $sdBuyerPOCol,
         pd_product_col = $pdProductCol,
         pd_quantity_col = $pdQuantityCol,
+        pd_product_received_quantity_col = $pdReceivedQuantityCol,
+        tier_geolocation_product_received_qty = $tierGeoLocationProductReceivedQtyCol,
         pd_unit_col = $pdUnitCol,
         pd_description_col = $pdDescriptionCol,
         tier_brand = $tierBrand,
