@@ -18,6 +18,8 @@ const updateDefinedProcessLossValidator = Joi.array().items({
     max_process_loss_woven: Joi.number().required(),
     min_process_loss_knits: Joi.number().required(),
     max_process_loss_knits: Joi.number().required(),
+    min_process_loss_flatknit: Joi.number().required(),
+    max_process_loss_flatknit: Joi.number().required(),
 }).options({ abortEarly: false })
 
 export default {

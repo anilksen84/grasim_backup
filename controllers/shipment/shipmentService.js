@@ -15,6 +15,8 @@ import orderServices from "../order/orderServices.js";
 import {
   validateProductStockLot,
   validateProductStockLotForKnits,
+  validateProductStockLotForKnitsInMeter,
+  validateProductStockLotForFlatknit
 } from "./MassBalancingFunctions.js";
 import {
   validateProductStockLotCsv,
@@ -1381,10 +1383,20 @@ const placeShipmentServices = async (value) => {
               [minQty, maxQty, formulas] = validateProductStockLot(
                 product
               );
-            } else {
-              [minQty, maxQty, formulas] = validateProductStockLotForKnits(
+            } else if (product?.product_classification === 'Flatknit') {
+              [minQty, maxQty, formulas] = validateProductStockLotForFlatknit(
                 product
               );
+            } else {
+              if(product["consumed_product_uom"] === 'Meter' || product["shipped_product_uom"] === 'Meter') { // TO TRIGGER KNITS IN METER MASS BALANCING FORMULAES IF EITHER SHIPPED OR CONSUMED PRODUCT UOM IS METER.
+                [minQty, maxQty, formulas] = validateProductStockLotForKnitsInMeter(
+                product
+              );
+              } else { // OTHERWISE TRIGGER KNITS IN KG MASS BALANCING FORMULAES FOR COMPUTATIONS.
+                [minQty, maxQty, formulas] = validateProductStockLotForKnits(
+                product
+              );
+              }              
             }
             // To throw an error if lot is not present for all birla fibres present in shipment product
             let isAllBirlafibrePresent = checkFibres(product.birla_fibre_name, product.consumed_birla_fibre_name);
@@ -1437,6 +1449,7 @@ const placeShipmentServices = async (value) => {
               product['formula_ffm'] = formulas['formula_ffm'];
               product['formula_gfm'] = formulas['formula_gfm'];
               product['formula_spinner'] = formulas['formula_spinner'];
+              product['formula_flatknitting'] = formulas['formula_flatknitting'];
               product['company_id'] = companyId;
               product['company_type_short_name'] = companyTypeId;
               // product['created_date'] = Date.now();
@@ -2360,6 +2373,23 @@ const uploadProductServices = async (value, companyId, userId) => {
           errors.push({ err_message });
         }
 
+        if (data1[i]?.product_classification === "Flatknit" && getProductCategoryTypeId !== 5) {
+          const err_message =
+            "Row no # " +
+            rowcount +
+            " Product Classification #" + data1[i].product_classification + " is not correct with product type #" + data1[i].product_type + "Only Grament products can be classified as flatknit.";
+            errors.push({ err_message });
+        }
+
+        // VALIDATING COUNT VALUE: FOR GARMENT PRODUCTS IT MUST BE NA.
+        if (data1[i]?.product_count_value != "NA" && getProductCategoryTypeId === 5) {
+          const err_message =
+            "Row no # " +
+            rowcount +
+            " Count Value #" + data1[i].product_count_value + " is not correct with product type #" + data1[i].product_type + "Count value for Grament products must be NA.";
+            errors.push({ err_message });
+        }
+
         const checkFibreName =
           await shipmentDAO.checkFibreNameExists({ birlaFibreName: data1[i].product_birla_fibre_name });
 
@@ -2405,6 +2435,7 @@ const uploadProductServices = async (value, companyId, userId) => {
             product_uom: data1[i].product_unit,
             product_classification: data1[i].product_classification,
             count_value: data1[i].product_count_value,
+            blend_percentage: data1[i].blend_percentage,
             birla_fibre_name: data1[i].product_birla_fibre_name,
             userId: userId,
           });
@@ -4751,6 +4782,16 @@ const shipmentBulkUpload = async (data, companyId, companyTypeId, userId, isDumm
           console.log(shipmentProduct?.length, "shipmentProduct", shipmentProduct, shipmentProduct?.product_id > 0)
           // TO CHECK WHETHER THE SHIPPED PRODUCT EXISTS OR NOT
           if (shipmentProduct?.product_id > 0) {
+            // TO RESTRICT THE SHIPMENTS FOR FLATKNIT VIA BULK UPLOAD FOR TIME BEING.
+            if(shipmentProduct?.product_classification === "Flatknit"){
+              err_message = `Row no # ${rowCount} Shipment for Flatknit products is not supported via bulk upload. Please place the shipment via UI for Flatknit product ${product}`;
+              errors.push({ err_message });
+            }
+            // TO RESTRICT THE SHIPMENTS FOR KNITS VIA BULK UPLOAD FOR TIME BEING.
+            if(shipmentProduct?.product_classification === "Knit"){
+              err_message = `Row no # ${rowCount} Shipment for Knit products is not supported via bulk upload. Please place the shipment via UI for Knit product ${product}`;
+              errors.push({ err_message });
+            }
             const permissibleProducts = await shipmentDAO.getShipmentProductsForCsv({
               sellerCompanyKeyId: companyId, buyerCompanyKeyId: buyerCompanyId, productId: shipmentProduct?.product_id
             });
