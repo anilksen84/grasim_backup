@@ -2530,7 +2530,7 @@ FROM (
         o.order_id,
         o.order_status,
         o.order_date,
-        o.order_company_key_id,o.supplier_company_key_id
+        o.order_company_key_id,o.supplier_company_key_id,
         o.created_date
     FROM orders o
     WHERE o.supplier_company_key_id = $companyId
